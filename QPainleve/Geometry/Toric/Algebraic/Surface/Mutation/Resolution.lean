@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Pullback
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 

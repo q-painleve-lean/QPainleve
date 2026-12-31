@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.ContractionNumerics
 public import QPainleve.SignedClusterModularGroup.Realization.Inversion.Contracted

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.OrderedStarPath
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Ordered.StarPath
 
 /-!
 # The cluster word of a resolved toric star path

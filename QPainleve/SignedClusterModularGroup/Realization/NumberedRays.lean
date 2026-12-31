@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Set.PowersetCard
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 
 import Mathlib.Order.Hom.PowersetCard

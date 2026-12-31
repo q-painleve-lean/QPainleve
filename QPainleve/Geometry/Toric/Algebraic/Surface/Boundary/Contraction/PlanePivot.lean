@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.PlanePivot
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.RayPoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Point
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 

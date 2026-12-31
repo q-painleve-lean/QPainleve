@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.RayPoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Point
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component

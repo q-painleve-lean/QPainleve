@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Branches
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Branches.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Automorphism
 
 /-!

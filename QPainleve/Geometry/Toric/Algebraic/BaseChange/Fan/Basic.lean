@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import QPainleve.Geometry.Toric.Algebraic.RegularChart
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Factorial
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.RegularChart

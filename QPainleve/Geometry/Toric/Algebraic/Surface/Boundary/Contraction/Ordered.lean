@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.OrderedBlowdown
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.NumberedMarking
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Numbered.Marking
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.BlowupNumbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 

@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
 
 /-!

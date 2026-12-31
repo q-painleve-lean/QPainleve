@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Sequence
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.NumberedMarking
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Numbered.Marking
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.LinearAlgebra.BilinearForm.Isometry

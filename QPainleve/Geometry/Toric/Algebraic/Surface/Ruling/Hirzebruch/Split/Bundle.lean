@@ -13,7 +13,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Gluin
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Sections
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.SplitTransition
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Split.Transition
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 

@@ -17,7 +17,7 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
-import QPainleve.Geometry.Toric.Algebraic.RegularChart
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom

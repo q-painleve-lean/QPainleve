@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
-public import QPainleve.Geometry.Toric.Algebraic.Lattice
+public import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
 import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
 
 /-!

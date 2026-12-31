@@ -10,8 +10,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.CommonPresentati
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.SignedReconstruction
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.CycleAction
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NumberedPrime
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 
 /-!

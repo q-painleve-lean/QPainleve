@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.ResolvedMutation
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.ResolvedEvaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Resolved
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 

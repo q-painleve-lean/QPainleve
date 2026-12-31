@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced

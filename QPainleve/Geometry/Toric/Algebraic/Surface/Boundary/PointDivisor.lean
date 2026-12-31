@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.PointDivisor
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 public import TauCeti.AlgebraicGeometry.LineBundle.Degree
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality

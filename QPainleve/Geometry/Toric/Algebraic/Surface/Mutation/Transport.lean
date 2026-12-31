@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Internal
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Boundary
 import QPainleve.LinearAlgebra.Dual.Basis
 

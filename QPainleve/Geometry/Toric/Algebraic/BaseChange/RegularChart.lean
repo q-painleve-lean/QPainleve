@@ -5,22 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import QPainleve.Algebra.MonoidAlgebra.Smooth
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.RegularChart
-public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
 
 /-!
-# Algebraic coordinates of a regular toric chart
+# Polynomial coordinates of a regular toric chart
 
-The primitive rays of a regular cone extend to a basis of the lattice. The corresponding
-affine chart has one polynomial coordinate for each ray and one Laurent coordinate for each
-remaining basis vector. The coordinate ring is factorial and is standard smooth of relative
-dimension the rank of the lattice.
-
-The construction uses Tau Ceti's `regularDualSemigroupEquiv` and Mathlib's
-`AddMonoidAlgebra.curryAlgEquiv`. See Fulton, *Introduction to Toric Varieties*, §2.1.
+Currying Tau Ceti's `regularChartRingEquiv` presents the coordinate ring of a regular toric chart
+as a multivariate polynomial ring in the ray variables over the Laurent algebra of the
+complementary torus variables.
 -/
 
 public noncomputable section
@@ -46,8 +38,7 @@ variable (R : Type*) [CommSemiring R]
 variables over the Laurent algebra of the complementary variables. -/
 def affineChartRingEquivMvPolynomial :
     affineChartRing R hi σ ≃ₐ[R] MvPolynomial (ToricRay σ) (AddMonoidAlgebra R (ι →₀ ℤ)) :=
-  (AddMonoidAlgebra.domCongr R R (regularDualSemigroupEquiv hi hσ hb)).trans
-    (AddMonoidAlgebra.curryAlgEquiv R)
+  (regularChartRingEquiv R hi hσ hb).trans (AddMonoidAlgebra.curryAlgEquiv R)
 
 /-- The regular-chart equivalence splits a character into its ray and complementary exponents. -/
 @[simp]
@@ -56,7 +47,7 @@ theorem affineChartRingEquivMvPolynomial_single (m : dualSemigroup hi σ) (a : R
       MvPolynomial.monomial (regularDualSemigroupEquiv hi hσ hb m).1
         (AddMonoidAlgebra.single (regularDualSemigroupEquiv hi hσ hb m).2 a) := by
   simp only [affineChartRingEquivMvPolynomial, AlgEquiv.trans_apply,
-    AddMonoidAlgebra.domCongr_single, MvPolynomial.monomial]
+    regularChartRingEquiv_single, MvPolynomial.monomial]
   exact AddMonoidAlgebra.curryAlgEquiv_single (R := R) _ _ _
 
 /-- The coordinate character of a primitive ray is its polynomial variable. -/

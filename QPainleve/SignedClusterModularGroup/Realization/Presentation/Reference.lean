@@ -13,7 +13,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 

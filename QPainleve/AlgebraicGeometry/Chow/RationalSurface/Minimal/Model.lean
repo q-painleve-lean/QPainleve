@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ruling
+public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ruling.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.CurveLinearSystem
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.LinearSystem
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalCurve
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Curve
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.SquareOne
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothProjective
 

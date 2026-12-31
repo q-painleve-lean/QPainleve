@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NumberedPrime
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective

@@ -9,8 +9,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Evaluatio
 public import QPainleve.SignedClusterModularGroup.Realization.CenterFibers
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NumberedPrime
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.CenterFiber
 import QPainleve.SignedClusterModularGroup.Realization.Evaluation
 

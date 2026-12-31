@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.RelativeProj.Ruling.Sections
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Anticanonical
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Fiber
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.SplitBundle
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Split.Bundle
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!

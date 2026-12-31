@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.DivisorRatio
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.BranchCoordinates
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Branches.Coordinates
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support

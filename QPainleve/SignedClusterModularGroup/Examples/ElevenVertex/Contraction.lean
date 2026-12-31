@@ -35,7 +35,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup

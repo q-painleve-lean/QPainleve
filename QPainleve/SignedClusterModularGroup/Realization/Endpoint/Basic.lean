@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Basic
 
 /-!
 # Marked comparison at the endpoints of a cluster word

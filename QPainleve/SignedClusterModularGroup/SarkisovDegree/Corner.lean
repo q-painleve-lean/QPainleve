@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 

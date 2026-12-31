@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Canonical.Primitive
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch

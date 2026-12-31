@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.ExceptionalCurve
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 

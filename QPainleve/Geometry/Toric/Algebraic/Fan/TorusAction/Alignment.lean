@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Descent
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Descent
 public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contraction
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Basic
 
 /-!
 # Aligning centers on nodal contractions of ordered toric models

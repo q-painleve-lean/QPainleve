@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Curves.Node.Comap
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.InternalBlowup
-import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalBlowup
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Blowup
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension

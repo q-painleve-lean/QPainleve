@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.EulerPairing
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Cone
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 
 /-!

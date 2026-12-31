@@ -9,8 +9,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Survivors
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Numbered
 
 import QPainleve.Algebra.Field.Reference
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ContractedNumbering
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.OrderedContraction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Contraction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Ordered
 import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Construction
 
 /-!

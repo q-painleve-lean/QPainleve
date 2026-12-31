@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import Mathlib.Data.List.FinRange

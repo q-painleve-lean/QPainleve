@@ -17,7 +17,7 @@ import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective

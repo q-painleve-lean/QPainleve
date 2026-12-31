@@ -15,7 +15,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.ChartProduct
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
-import QPainleve.Geometry.Toric.Algebraic.Lattice
+import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
 import Mathlib.LinearAlgebra.Transvection.Basic
 import TauCeti.Data.Fin.Rev
 

@@ -11,7 +11,7 @@ import QPainleve.Algebra.MonoidAlgebra.GradedCotangent
 import QPainleve.Geometry.Toric.Algebraic.Cone.Regularity
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Dimension
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FunctionField
-import QPainleve.Geometry.Toric.Algebraic.RegularChart
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Scheme.Regular.LocalRing

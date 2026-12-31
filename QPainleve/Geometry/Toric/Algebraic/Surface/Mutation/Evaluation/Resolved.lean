@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Defined
 public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 public import TauCeti.Algebra.Group.FreeAbelianCharacter
 
 import QPainleve.Algebra.Cluster.Word.Chart

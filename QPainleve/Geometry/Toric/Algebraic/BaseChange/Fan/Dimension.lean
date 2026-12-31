@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FunctionField
-import QPainleve.Geometry.Toric.Algebraic.RegularChart
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Scheme.KrullDimension
 

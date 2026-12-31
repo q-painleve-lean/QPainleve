@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.BoundaryQuotient
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotient
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 
 /-!

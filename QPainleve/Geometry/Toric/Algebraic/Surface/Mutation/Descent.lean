@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.OrderedBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Ordered
 
 /-!
 # Descent of toric mutation through nodal blowups

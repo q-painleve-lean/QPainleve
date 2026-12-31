@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!

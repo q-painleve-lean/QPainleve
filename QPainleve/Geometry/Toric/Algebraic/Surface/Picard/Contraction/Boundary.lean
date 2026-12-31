@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Projection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Basic
 
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial

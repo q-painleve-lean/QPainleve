@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.PlanePivot
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.PlanePivot
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane

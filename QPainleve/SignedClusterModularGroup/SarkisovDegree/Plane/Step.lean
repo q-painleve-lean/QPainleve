@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Logarithm
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.PolePropagation
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Terminal.Basic
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Projective

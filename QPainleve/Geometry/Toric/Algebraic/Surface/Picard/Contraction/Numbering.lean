@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

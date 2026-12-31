@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.InternalIndices
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension

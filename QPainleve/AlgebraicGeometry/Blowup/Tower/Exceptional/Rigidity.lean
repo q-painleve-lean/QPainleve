@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.GlobalSections
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Rigidity
 
 /-! # Rigidity of total exceptional divisors -/

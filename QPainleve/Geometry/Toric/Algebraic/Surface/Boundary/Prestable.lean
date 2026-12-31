@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant

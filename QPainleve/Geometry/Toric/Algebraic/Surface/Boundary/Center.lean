@@ -22,7 +22,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 import TauCeti.AlgebraicGeometry.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
-import QPainleve.Geometry.Toric.Algebraic.RegularChart
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section

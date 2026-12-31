@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Fin.Embedding
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity

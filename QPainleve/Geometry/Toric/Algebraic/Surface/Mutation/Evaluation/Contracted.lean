@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Chart
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Comparison
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational

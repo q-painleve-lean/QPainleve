@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.ContractedEvaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Contracted
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Descent
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Ordered
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

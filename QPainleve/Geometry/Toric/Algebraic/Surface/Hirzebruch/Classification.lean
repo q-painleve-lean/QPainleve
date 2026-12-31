@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ruling.ProjectiveBundle
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.SplitBundle
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Split.Bundle
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Minimal.Basic
 
 /-!

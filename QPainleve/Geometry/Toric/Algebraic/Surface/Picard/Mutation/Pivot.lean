@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Ruling

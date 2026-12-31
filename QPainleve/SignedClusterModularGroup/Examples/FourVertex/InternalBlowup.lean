@@ -19,9 +19,9 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.BlowupNumbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective

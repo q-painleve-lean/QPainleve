@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Complement
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Centers
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import TauCeti.AlgebraicGeometry.Blowup.Pullback
 
 import QPainleve.Algebra.Polynomial.Laurent.Basic

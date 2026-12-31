@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Factorization
 public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Isomorphism
 

@@ -9,7 +9,7 @@ public import Mathlib.Data.ZMod.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 
 import Mathlib.Analysis.Normed.Module.Connected
-import QPainleve.Geometry.Toric.Algebraic.Lattice
+import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
 import QPainleve.GroupTheory.Perm.Cycle
 
 /-!

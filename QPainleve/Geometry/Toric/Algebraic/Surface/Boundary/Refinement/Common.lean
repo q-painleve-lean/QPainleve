@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.PositiveRefinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Positive
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Orientation

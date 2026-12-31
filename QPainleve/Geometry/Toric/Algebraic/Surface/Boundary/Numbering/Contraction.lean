@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.BlowupNumbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Survivors
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 
 /-!

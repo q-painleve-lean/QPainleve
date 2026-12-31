@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Presentation
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.CycleAction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.CycleAction
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.PositiveRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Positive
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Branches
 

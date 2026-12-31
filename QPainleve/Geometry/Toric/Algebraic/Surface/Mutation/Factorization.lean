@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Indeterminacy
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.OrderedBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Ordered
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic

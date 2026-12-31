@@ -12,7 +12,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification

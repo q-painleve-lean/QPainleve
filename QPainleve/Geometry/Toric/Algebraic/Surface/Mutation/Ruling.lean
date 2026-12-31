@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Negation
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Torus

@@ -16,14 +16,14 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.PositiveComplexity
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalBlowup
-import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalReduction
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Blowup
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Reduction
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.PointTower
 import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Reduction
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective

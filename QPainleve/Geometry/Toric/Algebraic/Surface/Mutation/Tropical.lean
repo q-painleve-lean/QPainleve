@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Defined
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.Contraction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Word
 

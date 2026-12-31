@@ -17,7 +17,7 @@ import Mathlib.Combinatorics.Quiver.Covering
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Isomorphism
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
-import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.OrderedStarPath
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Ordered.StarPath
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.ResolvedMutation
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
