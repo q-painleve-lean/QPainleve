@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Moduli.Ordered.Scalar.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Total
+public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct.RightEquiv
 public import TauCeti.CategoryTheory.Sites.Descent.Stackification.OfPseudofunctor.Universal
 
 /-! # Relative scalar rigidification of the stable ordered family
@@ -98,6 +99,14 @@ def toStableRigidificationCompProjectionIso :
     Bicategory.whiskerLeftIso π (toStackificationOfPseudofunctorCompLiftIso.{1, 1, 2} J
       (stableScalarFamilyProjection k o v d roots s r)) ≪≫
     stableFamilyScalarProjectionCompIso k o v d roots s r
+
+/-- Apply the rigidification to the ordered module, transporting the given
+identification along its compatibility with the configuration projection. -/
+abbrev toRelativeStableRigidification {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}}
+    (α : T ⟶ Ω) : stableFamilyOver k o v d roots s r α ⟶
+      stableRigidificationOver k o v d roots s r α :=
+  twoFiberProduct.mapRight.{2, 1, 0, 1} α (q)
+    (toStableRigidificationCompProjectionIso k o v d roots s r).symm
 
 /-- Two arrows identified after stackification already have the same image
 in the configuration stack. In particular a nontrivial configuration

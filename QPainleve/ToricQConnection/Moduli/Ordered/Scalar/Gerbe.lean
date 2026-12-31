@@ -59,12 +59,6 @@ variable {T : LocallyDiscrete (Over (Spec (CommRingCat.of k)))ᵒᵖ ⥤ᵖ Cat.
 local notation "A" => stableFamilyOver k o v d roots s r α
 local notation "B" => stableRigidificationOver k o v d roots s r α
 
-/-- Apply the rigidification to the ordered module, transporting the given
-identification along its compatibility with the configuration projection. -/
-abbrev toRelativeStableRigidification : A ⟶ B :=
-  twoFiberProduct.mapRight.{2, 1, 0, 1} α (q)
-    (toStableRigidificationCompProjectionIso k o v d roots s r).symm
-
 local notation "p" => toRelativeStableRigidification k o v d roots s r α
 
 instance : (p).IsRelativeGerbe J :=

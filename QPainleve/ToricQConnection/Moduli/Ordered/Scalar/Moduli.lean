@@ -89,7 +89,7 @@ def relativeStableModuliIso
   (p).moduliSheafIsoOfIsSheaf J (relativeStableModuli k o v d roots s r α h).property
 
 /-- The comparison extends the rigidification map on presheaves of classes. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem toSheafify_relativeStableModuliIso_hom_hom
     (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
       Function.Surjective (labelledScalars _ V)) :

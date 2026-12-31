@@ -37,6 +37,48 @@ lemma mapRight_app_obj_fst (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct �
 lemma mapRight_app_obj_snd (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
     (((mapRight α κ e).app U).toFunctor.obj x).snd = (κ.app U).toFunctor.obj x.snd := (rfl)
 
+/-- The configuration identification is the given one followed by the triangle. -/
+@[simp]
+lemma mapRight_app_obj_iso_hom (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
+    (((mapRight α κ e).app U).toFunctor.obj x).iso.hom =
+      eqToHom (congrArg (α.app U).toFunctor.obj (mapRight_app_obj_fst α κ e U x)) ≫
+        x.iso.hom ≫ (e.hom.as.app U).toNatTrans.app x.snd ≫
+        eqToHom (congrArg (β.app U).toFunctor.obj (mapRight_app_obj_snd α κ e U x).symm) := by
+  change ((mapRightSquareIso α κ e).hom.as.app U).toNatTrans.app x =
+    𝟙 _ ≫ x.iso.hom ≫ (e.hom.as.app U).toNatTrans.app x.snd ≫ 𝟙 _
+  rw [mapRightSquareIso_hom_app, Category.id_comp, Category.comp_id]
+
+/-- The inverse configuration identification first undoes the triangle. -/
+@[simp]
+lemma mapRight_app_obj_iso_inv (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
+    (((mapRight α κ e).app U).toFunctor.obj x).iso.inv =
+      eqToHom (congrArg (β.app U).toFunctor.obj (mapRight_app_obj_snd α κ e U x)) ≫
+        (e.inv.as.app U).toNatTrans.app x.snd ≫ x.iso.inv ≫
+        eqToHom (congrArg (α.app U).toFunctor.obj (mapRight_app_obj_fst α κ e U x).symm) := by
+  change ((𝟙 _ ≫ (e.inv.as.app U).toNatTrans.app x.snd) ≫ x.iso.inv) =
+    𝟙 _ ≫ (e.inv.as.app U).toNatTrans.app x.snd ≫ x.iso.inv ≫ 𝟙 _
+  simp only [Category.id_comp, Category.comp_id]
+
+/-- The comparison preserves the first component of an arrow. -/
+@[simp]
+lemma mapRight_app_map_fst (U : LocallyDiscrete Cᵒᵖ) {x y : (twoFiberProduct α β').obj U}
+    (f : x ⟶ y) :
+    (((mapRight α κ e).app U).toFunctor.map f).fst =
+      eqToHom (mapRight_app_obj_fst α κ e U x) ≫ f.fst ≫
+        eqToHom (mapRight_app_obj_fst α κ e U y).symm := by
+  change f.fst = 𝟙 _ ≫ f.fst ≫ 𝟙 _
+  rw [Category.id_comp, Category.comp_id]
+
+/-- The comparison applies the given functor to the second component of an arrow. -/
+@[simp]
+lemma mapRight_app_map_snd (U : LocallyDiscrete Cᵒᵖ) {x y : (twoFiberProduct α β').obj U}
+    (f : x ⟶ y) :
+    (((mapRight α κ e).app U).toFunctor.map f).snd =
+      eqToHom (mapRight_app_obj_snd α κ e U x) ≫ (κ.app U).toFunctor.map f.snd ≫
+        eqToHom (mapRight_app_obj_snd α κ e U y).symm := by
+  change (κ.app U).toFunctor.map f.snd = 𝟙 _ ≫ (κ.app U).toFunctor.map f.snd ≫ 𝟙 _
+  rw [Category.id_comp, Category.comp_id]
+
 /-- The left projection isomorphism acts by the identity on the left object. -/
 @[simp]
 lemma mapRightCompFst_hom_app (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
@@ -64,6 +106,19 @@ def mapRightToPullbackCompFst :
 def mapRightToPullbackCompSnd :
     mapRightToPullback α κ e ≫ snd κ (fst β α) ≅ mapRight α κ e ≫ swap α β :=
   liftCompSnd _ _ _ _ _
+
+/-- The comparison carries the structure cell of the iterated pullback to
+the square pasted from the right projection and the exchange of factors. -/
+@[reassoc]
+lemma whiskerLeft_mapRightToPullback_iso_hom :
+    mapRightToPullback α κ e ◁ (iso κ (fst β α)).hom =
+      (α_ _ _ _).inv ≫ (mapRightToPullbackCompFst α κ e).hom ▷ κ ≫
+        ((mapRightCompSnd α κ e).symm ≪≫
+          whiskerLeftIso _ (swapCompFst α β).symm ≪≫ (α_ _ _ _).symm).hom ≫
+        (mapRightToPullbackCompSnd α κ e).inv ▷ (fst β α) ≫ (α_ _ _ _).hom :=
+  whiskerLeft_lift_iso_hom κ (fst β α) (snd α β') (mapRight α κ e ≫ swap α β)
+    ((mapRightCompSnd α κ e).symm ≪≫
+      whiskerLeftIso _ (swapCompFst α β).symm ≪≫ (α_ _ _ _).symm)
 
 /-- The right-leg square is a 2-pullback. Fibrewise the comparison changes the
 triangle by `e`, swaps the factors and applies inverse pullback pasting. -/

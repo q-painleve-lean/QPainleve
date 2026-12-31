@@ -24,21 +24,17 @@ variable {C : Type u} [Category.{v} C] {F G : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat
 /-- If target classes form a sheaf, a relative gerbe presents it as the
 sheafification of the source classes. -/
 def moduliSheafIsoOfIsSheaf : F.moduliSheaf J ≅ (⟨G.moduliFunctor, h⟩ : Sheaf J (Type z)) :=
-  let φ : F.moduliSheaf J ⟶ (⟨G.moduliFunctor, h⟩ : Sheaf J (Type z)) :=
-    ObjectProperty.homMk (sheafifyLift J η.moduliFunctorMap h)
-  -- The type-valued criterion works even when the site is larger than the fibres.
-  have : IsIso φ :=
-    (J.W_sheafToPresheaf_map_iff_isIso _).1 <| J.W.of_precomp _ _ (J.W_toSheafify _) <| by
-      rw [ObjectProperty.ι_map, ObjectProperty.homMk_hom, toSheafify_sheafifyLift]
-      exact J.W_of_isLocallyBijective_type _
-  asIso φ
+  η.moduliSheafIso J ≪≫ (sheafificationIso (⟨G.moduliFunctor, h⟩ : Sheaf J (Type z))).symm
 
 /-- The comparison extends the induced map of presheaves of classes. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem toSheafify_moduliSheafIsoOfIsSheaf_hom_hom :
     toSheafify J F.moduliFunctor ≫ (η.moduliSheafIsoOfIsSheaf J h).hom.hom =
-      η.moduliFunctorMap :=
-  toSheafify_sheafifyLift J η.moduliFunctorMap h
+      η.moduliFunctorMap := by
+  rw [moduliSheafIsoOfIsSheaf, Iso.trans_hom, moduliSheafIso_hom]
+  change toSheafify J F.moduliFunctor ≫ sheafifyMap J η.moduliFunctorMap ≫
+    (isoSheafify J h).inv = _
+  rw [isoSheafify_inv, sheafifyMap_sheafifyLift, toSheafify_sheafifyLift, Category.comp_id]
 
 /-- On representatives the comparison applies the relative gerbe. -/
 @[simp↓]
