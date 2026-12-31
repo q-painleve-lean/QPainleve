@@ -97,7 +97,7 @@ variable (x : (configurationStack k o v d roots).obj ⟨op B⟩)
 
 /-- Ordered modules over the pullbacks of a single configuration form
 an fpqc stack, even when its torsor is nontrivial. -/
-theorem orderedOver_isStack :
+theorem orderedOver_pullbackSection_isStack :
     ((pullbackSection Ω x).op.toPseudofunctor.comp (orderedOver k o v d roots s r)).IsStack
       ((fpqcTopology.over (Spec (CommRingCat.of k))).over B) :=
   orderedOver_isStack_of_section k o v d roots s r (pullbackSection Ω x)
@@ -107,7 +107,7 @@ variable [Fintype (Set.range v)]
 
 /-- Stable modules over the pullbacks of a single configuration form
 an fppf stack. The configuration supplies all comparison isomorphisms. -/
-theorem stableOver_isStack (hv : ∀ i, IsPrimitive (v i)) :
+theorem stableOver_pullbackSection_isStack (hv : ∀ i, IsPrimitive (v i)) :
     ((pullbackSection Ω x).op.toPseudofunctor.comp (stableOver k o v d roots s r)).IsStack
       ((fppfTopology.over (Spec (CommRingCat.of k))).over B) :=
   stableOver_isStack_of_section k o v d roots s r (pullbackSection Ω x)
