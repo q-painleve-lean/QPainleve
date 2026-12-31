@@ -810,6 +810,87 @@ theorem exists_non_isomorphic_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
   rw [hc₁, hc₂]
   exact ⟨h₁, h₂⟩
 
+/-- `ℙ²` blown up at one smooth boundary point is strictly non-toric (in any characteristic). -/
+theorem not_exists_toric_pairIso_projectivePlaneOnePoint
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (projectivePlaneOnePoint F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (by norm_num) _ _ b'
+
+/-- The Picard integral lattice of `ℙ²` blown up at one boundary point has signature `(1, 0, 1)`. -/
+theorem signature_picardLattice_projectivePlaneOnePoint
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fˣ) :
+    (projectivePlaneOnePoint F b hi c).picardLattice.signature = (1, 0, 1) := by
+  rw [(projectivePlaneOnePoint F b hi c).signature_picardLattice,
+    (projectivePlaneOnePoint F b hi c).picardLatticeCarrierEquiv.symm.finrank_eq,
+    finrank_picard_projectivePlaneOnePoint F b hi c]
+
+/-- `ℙ²` blown up at one smooth point on each side is strictly non-toric (in any
+characteristic). -/
+theorem not_exists_toric_pairIso_projectivePlaneThreePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 3 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (projectivePlaneThreePoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (by norm_num) _ _ b'
+
+/-- The Picard integral lattice of `ℙ²` blown up at three boundary points has signature
+`(1, 0, 3)`. -/
+theorem signature_picardLattice_projectivePlaneThreePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 3 → Fˣ) :
+    (projectivePlaneThreePoints F b hi c).picardLattice.signature = (1, 0, 3) := by
+  rw [(projectivePlaneThreePoints F b hi c).signature_picardLattice,
+    (projectivePlaneThreePoints F b hi c).picardLatticeCarrierEquiv.symm.finrank_eq,
+    finrank_picard_projectivePlaneThreePoints F b hi c]
+
+/-- The anticanonical boundary class on `ℙ²` blown up at three boundary points is primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_projectivePlaneThreePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 3 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (projectivePlaneThreePoints F b hi c).boundaryLineBundleClass) :=
+  (projectivePlaneThreePoints F b hi c).isPrimitive_boundaryLineBundleClass_of_square_lt_eight
+    (by rw [classIntersectionNumber_boundary_self_projectivePlaneThreePoints]; norm_num)
+
+/-- `𝔽_0 = ℙ¹ × ℙ¹` blown up at two opposite boundary points is strictly non-toric (in any
+characteristic). -/
+theorem not_exists_toric_pairIso_hirzebruchZeroTwoOppositePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 2 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (hirzebruchZeroTwoOppositePoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (by norm_num) _ _ b'
+
+/-- The Picard integral lattice of `𝔽_0` blown up at two opposite boundary points has signature
+`(1, 0, 3)`. -/
+theorem signature_picardLattice_hirzebruchZeroTwoOppositePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ) :
+    (hirzebruchZeroTwoOppositePoints F b hi c).picardLattice.signature = (1, 0, 3) := by
+  rw [(hirzebruchZeroTwoOppositePoints F b hi c).signature_picardLattice,
+    (hirzebruchZeroTwoOppositePoints F b hi c).picardLatticeCarrierEquiv.symm.finrank_eq,
+    finrank_picard_hirzebruchZeroTwoOppositePoints F b hi c]
+
+/-- The anticanonical boundary class on `𝔽_0` blown up at two opposite boundary points is
+primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_hirzebruchZeroTwoOppositePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (hirzebruchZeroTwoOppositePoints F b hi c).boundaryLineBundleClass) :=
+  (hirzebruchZeroTwoOppositePoints F b hi c).isPrimitive_boundaryLineBundleClass_of_square_lt_eight
+    (by rw [classIntersectionNumber_boundary_self_hirzebruchZeroTwoOppositePoints]; norm_num)
+
 end AlgClosed
 
 end QPainleve.CyclePair

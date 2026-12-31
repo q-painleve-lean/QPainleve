@@ -29,12 +29,13 @@ correspondence and studying their properties.
   [`CyclePair.exists_pairIso_of_root_free_signed_period`](QPainleve/AlgebraicGeometry/LogCalabiYau/Torelli/Basic.lean)
   and [`CyclePair.exists_pairIso_of_root_free_signed_period_of_nef`](QPainleve/AlgebraicGeometry/LogCalabiYau/Torelli/Basic.lean)
 - **Cluster modular groups.** Let (Y, D) be a Looijenga pair whose boundary
-  class is primitive and nef with self-intersection zero. If D has n components,
+  class is nef with self-intersection zero. If D has n components,
   the pair admits a toric seed with 12 − n vertices. The signed and unsigned
   cluster modular groups of this seed are anti-isomorphic to the signed boundary
   isometry group and the boundary rotation group of the Picard lattice of Y,
   respectively.
-  [`exists_picardGroupEquivs_of_anticanonical_cycle`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean)
+  [`CyclePair.exists_picardGroupEquivs`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean)
+  ([`exists_picardGroupEquivs_of_anticanonical_cycle`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean))
 
 ## Relation to Tau Ceti
 

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Lattice
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
@@ -30,13 +31,17 @@ canonical self-intersections (`K_{ℙ²}² = 9`, `K_{𝔽_k}² = 8`), and root-f
 * `QPainleve.CyclePair.projectivePlane`,
   `QPainleve.CyclePair.boundaryOrthogonal_projectivePlane_eq_bot`,
   `QPainleve.CyclePair.isRootFree_projectivePlane`,
-  `QPainleve.CyclePair.finrank_picard_projectivePlane`, and
-  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_projectivePlane`.
+  `QPainleve.CyclePair.finrank_picard_projectivePlane`,
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_projectivePlane`,
+  `QPainleve.CyclePair.hasBoundaryComplexity_projectivePlane`, and
+  `QPainleve.CyclePair.signature_picardLattice_projectivePlane`.
 * `QPainleve.CyclePair.hirzebruch`,
   `QPainleve.CyclePair.boundaryOrthogonal_hirzebruch_eq_bot`,
   `QPainleve.CyclePair.isRootFree_hirzebruch`,
-  `QPainleve.CyclePair.finrank_picard_hirzebruch`, and
-  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruch`.
+  `QPainleve.CyclePair.finrank_picard_hirzebruch`,
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruch`,
+  `QPainleve.CyclePair.hasBoundaryComplexity_hirzebruch`, and
+  `QPainleve.CyclePair.signature_picardLattice_hirzebruch`.
 -/
 
 public noncomputable section
@@ -487,5 +492,43 @@ theorem classIntersectionNumber_boundary_self_hirzebruch
       (hirzebruch F b k hi).boundaryLineBundleClass = 8 := by
   rw [← (hirzebruch F b k hi).classIntersectionNumber_canonical_self]
   exact Fan.hirzebruch_classIntersectionNumber_canonical_self F b k hi
+
+/-- The coordinate triangle on `ℙ²` has boundary complexity `0` (`e(𝔾_m²) = 0`). -/
+theorem hasBoundaryComplexity_projectivePlane
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    (projectivePlane F b hi).boundaryIdeal.HasBoundaryComplexity 0 :=
+  hasBoundaryComplexity_ofToricFan F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi)
+
+/-- The toric boundary on every Hirzebruch surface `𝔽_k` has boundary complexity `0`. -/
+theorem hasBoundaryComplexity_hirzebruch
+    (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+    (hirzebruch F b k hi).boundaryIdeal.HasBoundaryComplexity 0 :=
+  hasBoundaryComplexity_ofToricFan F (Fan.isRegular_hirzebruch b k hi)
+    (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)
+    (Fan.hirzebruchCyclicRays_spec b k hi)
+
+section AlgClosed
+
+variable [IsAlgClosed F]
+
+/-- The Picard integral lattice of `ℙ²` has signature `(1, 0, 0)`. -/
+theorem signature_picardLattice_projectivePlane
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    (projectivePlane F b hi).picardLattice.signature = (1, 0, 0) := by
+  rw [(projectivePlane F b hi).signature_picardLattice,
+    (projectivePlane F b hi).picardLatticeCarrierEquiv.symm.finrank_eq,
+    finrank_picard_projectivePlane F b hi]
+
+/-- The Picard integral lattice of every Hirzebruch surface `𝔽_k` has signature `(1, 0, 1)`. -/
+theorem signature_picardLattice_hirzebruch
+    (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+    (hirzebruch F b k hi).picardLattice.signature = (1, 0, 1) := by
+  rw [(hirzebruch F b k hi).signature_picardLattice,
+    (hirzebruch F b k hi).picardLatticeCarrierEquiv.symm.finrank_eq,
+    finrank_picard_hirzebruch F b k hi]
+
+end AlgClosed
 
 end QPainleve.CyclePair
