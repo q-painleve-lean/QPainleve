@@ -14,7 +14,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.InternalBlowup
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Translation
-import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Subdivision
 
 /-!
 # Ordered models for a resolved toric isomorphism

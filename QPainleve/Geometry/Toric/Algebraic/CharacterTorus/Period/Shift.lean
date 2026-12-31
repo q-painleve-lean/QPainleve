@@ -10,6 +10,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
 
 /-!
 # Invariance of period exclusions under integral shifts
+
+An integral shift of boundary center parameters that is orthogonal to the distinguished relation
+`d` preserves admissibility of the resulting toric period character over every commutative ring.
 -/
 
 public section

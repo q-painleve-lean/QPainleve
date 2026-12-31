@@ -11,6 +11,9 @@ import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
 
 /-!
 # Distinguished sections under fan subdivision
+
+Under a subdivision of fans, the distinguished section of a two-ray cone maps along the induced
+morphism of toric schemes to the distinguished section of the containing cone in the target fan.
 -/
 
 public section

@@ -11,7 +11,13 @@ import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.BaseChange
 import QPainleve.RingTheory.AlgebraicIndependent.Uncountable
 import TauCeti.Algebra.MvPolynomial.Laurent.Polynomial
 
-/-! # Evaluation at algebraically independent centres -/
+/-!
+# Evaluation at algebraically independent centres
+
+Characterizes injectivity of evaluation on the localized center ring via algebraic independence
+of center parameters and establishes existence of injective admissible center points over
+uncountable fields.
+-/
 
 public section
 

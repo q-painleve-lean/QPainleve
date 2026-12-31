@@ -9,7 +9,12 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
-/-! # Surface properties of internal blowups of complete regular fans -/
+/-!
+# Surface properties of internal blowups of complete regular fans
+
+An ordered internal blowup tower over a complete regular rank-two toric surface over a field
+remains projective, integral, and smooth of relative dimension two over the base field.
+-/
 
 public section
 

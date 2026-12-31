@@ -11,7 +11,13 @@ public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.CharacterMap
 
 import QPainleve.LinearAlgebra.Basis.DiagonalTorus
 
-/-! # Transport of center coordinates, shifts and periods -/
+/-!
+# Transport of center coordinates, shifts, and periods
+
+Defines `transportCenters` for pulling back tuples of boundary center units along a `ℤ`-linear
+map of label lattices, together with its compatibility with multiplication, torus translations,
+integral shifts, composition, and `periodMap`.
+-/
 
 public noncomputable section
 

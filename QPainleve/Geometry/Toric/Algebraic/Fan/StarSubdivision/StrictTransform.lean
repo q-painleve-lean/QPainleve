@@ -15,6 +15,11 @@ import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 
 /-!
 # Strict transforms of toric boundaries under point blowups
+
+On a regular toric surface, blowing up the distinguished point of a two-ray cone realizes the
+star subdivision of that cone. This file relates the product of the strict transform of the
+toric boundary and the exceptional divisor on the blowup to the toric boundary ideal sheaf of
+the star-subdivided fan.
 -/
 
 public noncomputable section

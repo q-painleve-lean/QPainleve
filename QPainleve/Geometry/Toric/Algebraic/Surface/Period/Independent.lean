@@ -8,7 +8,12 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Independent
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.RootPowers
 
-/-! # Independent centres for a toric period -/
+/-!
+# Independent centres for a toric period
+
+Over an uncountable algebraically closed field extension of a countable base ring, there exist
+algebraically independent unit center tuples realizing generic toric period characters.
+-/
 
 public section
 

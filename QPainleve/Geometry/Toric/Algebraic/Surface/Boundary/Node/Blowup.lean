@@ -13,6 +13,9 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Blowups of distinguished sections on toric surfaces
+
+Blowing up the distinguished closed point of a cone on a regular rank-two toric surface produces
+an integral exceptional divisor.
 -/
 
 public section

@@ -9,7 +9,12 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Transport
 public import QPainleve.Algebra.Cluster.ChargeKernel.Family
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
 
-/-! # The elementary mutation of marked parameters -/
+/-!
+# The elementary mutation of marked parameters
+
+Transports boundary center parameters across an elementary toric mutation and verifies
+compatibility with torus translations and admissibility of the resulting period characters.
+-/
 
 public noncomputable section
 

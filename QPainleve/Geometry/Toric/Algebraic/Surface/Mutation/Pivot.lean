@@ -462,7 +462,6 @@ local notation "S(" I ", " D ")" =>
 
 variable (hΦ : Φ.IsRegular) (τ : Φ.Ray)
 
-local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "D₀" => comap (Φ.rayIdealSheaf K τ) π₀
 local notation "D₁" => comap (rayIdealSheaf (Ψ) K (r τ)) π₁
 

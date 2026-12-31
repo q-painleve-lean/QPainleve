@@ -29,11 +29,11 @@ def shiftCenters {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ) (t : �
 /-- As a tuple, the shift is multiplication by the coordinatewise powers of
 the parameter. This form rewrites directly under `periodMap`. -/
 theorem shiftCenters_def {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ) (t : ι → G) :
-    shiftCenters q h t = (fun i ↦ q ^ h i) * t := by rfl
+    shiftCenters q h t = (fun i ↦ q ^ h i) * t := (rfl)
 
 @[simp] theorem shiftCenters_apply {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ)
     (t : ι → G) (i : ι) :
-    shiftCenters q h t i = q ^ h i * t i := by rfl
+    shiftCenters q h t i = q ^ h i * t i := (rfl)
 
 @[simp] theorem shiftCenters_zero {G : Type*} [DivInvMonoid G] (q : G) (t : ι → G) :
     shiftCenters q 0 t = t := by funext i; simp

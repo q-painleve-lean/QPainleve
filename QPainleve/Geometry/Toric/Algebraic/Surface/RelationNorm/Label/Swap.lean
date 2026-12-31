@@ -9,7 +9,13 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Label.Diff
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Reflection
 import TauCeti.LinearAlgebra.Pi.Swap
 
-/-! # A root on one ray acts by exchanging the two labels -/
+/-!
+# A root on one ray acts by exchanging the two labels
+
+For two distinct labels on the same ray, the integral reflection along `labelDifference` belongs
+to the relation root system and acts on the relation kernel by transposing the two coordinates,
+fixing every relation with equal entries at those two labels.
+-/
 
 public noncomputable section
 

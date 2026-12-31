@@ -9,7 +9,13 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Reflection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
 
-/-! # Lifting a reflection of relations to the torus of labelled centers -/
+/-!
+# Lifting a reflection of relations to the torus of labelled centers
+
+An integral reflection on the relation lattice lifts via a coroot shift on the torus of labelled
+boundary centers to an involution that intertwines `periodMap` with the reflection and preserves
+admissibility whenever the distinguished relation is fixed.
+-/
 
 public section
 

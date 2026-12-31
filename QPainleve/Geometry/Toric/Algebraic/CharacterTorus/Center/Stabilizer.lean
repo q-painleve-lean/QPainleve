@@ -7,7 +7,12 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
 
-/-! # Characters of the stabilizer of a labelled family -/
+/-!
+# Characters of the stabilizer of a labelled family
+
+Identifies the subgroup of lattice characters trivial on the span of a labelled ray family with
+multiplicative characters of the quotient lattice.
+-/
 
 public noncomputable section
 

@@ -9,7 +9,13 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Reflection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Label.Swap
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 
-/-! # The lift of a label difference which swaps the two centers -/
+/-!
+# The lift of a label difference which swaps the two centers
+
+Shifting a tuple of boundary centers along the coroot of `labelDifference` exchanges the two
+center parameters on that ray and transforms `periodMap` by the corresponding transposition on
+the relation kernel.
+-/
 
 public section
 

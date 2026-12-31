@@ -97,7 +97,6 @@ variable (hΦ : Φ.IsRegular) (u : Φ.Ray) (d : Kˣ)
 
 local notation "a" => Ray.mutationBoundaryIso b ρ hOpp c
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
-local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "char" => LinearMap.toAddMonoidHom (b.detDualEquiv v)
 local notation "r₀" => Φ.characterRuling K char (Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp)
 local notation "r₁" =>

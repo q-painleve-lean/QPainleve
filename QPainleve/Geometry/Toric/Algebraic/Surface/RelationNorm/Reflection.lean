@@ -10,7 +10,13 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 public import Mathlib.LinearAlgebra.Reflection
 import Mathlib.LinearAlgebra.RootSystem.OfBilinear
 
-/-! # Integral reflections on the lattice of relations -/
+/-!
+# Integral reflections on the lattice of relations
+
+Given a relation `α` with a coroot lift pairing to `2` on `α`, the associated integral reflection
+`relationReflection` defines an involutive `ℤ`-linear automorphism of the kernel of the ray
+charge map that preserves the radical of the relation norm.
+-/
 
 public noncomputable section
 

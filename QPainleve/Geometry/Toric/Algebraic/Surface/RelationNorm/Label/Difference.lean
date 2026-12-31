@@ -8,7 +8,13 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Intersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 
-/-! # Pairing with a difference of labels on the same ray -/
+/-!
+# Pairing with a difference of labels on the same ray
+
+When two labels `i, j` sit on the same primitive ray generator (`v i = v j`), their difference
+`e_i - e_j` defines a `(-2)`-root `labelDifference` in the relation kernel. This file computes
+its intersection pairing, polar bilinear pairing, and canonical coroot lift.
+-/
 
 public noncomputable section
 
