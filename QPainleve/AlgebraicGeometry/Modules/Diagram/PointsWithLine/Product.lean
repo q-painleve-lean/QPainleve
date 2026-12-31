@@ -80,7 +80,7 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
 /-- The two projections give the product of the discrete category of relative
 points and the groupoid of lines on each test scheme. -/
-instance pointsWithLine_isEquivalence_fst_prod_toLines :
+instance isEquivalence_fst_prod'_pointsWithLineToLines :
     (((sigmaOver.fst (H)).app i).toFunctor.prod'
       ((pointsWithLineToLines f).app i).toFunctor).IsEquivalence := by
   apply sigmaOver.isEquivalence_fst_prod'_of_comp_ι

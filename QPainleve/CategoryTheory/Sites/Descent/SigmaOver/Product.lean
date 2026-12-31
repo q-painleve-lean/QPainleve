@@ -16,18 +16,11 @@ open CategoryTheory Opposite Bicategory
 
 namespace CategoryTheory.Pseudofunctor.sigmaOver
 
-universe u v w v'
+universe u v w
 
 variable {C : Type u} [Category.{v} C] {S T : C}
     {D : Type*} [Category* D]
-
-/-- A functor out of the total fibre is faithful as soon as its restriction
-to each summand is faithful. -/
-theorem faithful_of_comp_ι {F : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', w}}
-    (q : Obj F T ⥤ D) (h : ∀ a : T ⟶ S, (ι F a ⋙ q).Faithful) : q.Faithful :=
-  Functor.Faithful.of_iso (descFunctorUniq (fun a ↦ ι F a ⋙ q) q (fun _ ↦ Iso.refl _)).symm
-
-variable {F : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v, w}} (q : Obj F T ⥤ D)
+    {F : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v, w}} (q : Obj F T ⥤ D)
 
 /-- The first coordinate rules out arrows between different summands,
 so fullness can be checked separately on each one. -/
