@@ -1,0 +1,82 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Pushout.Torsion
+public import QPainleve.LinearAlgebra.Pushout.Subquotient
+public import Mathlib.RingTheory.Length
+import TauCeti.RingTheory.Length
+
+/-!
+# Length lost by gluing inside a common module
+
+Gluing two copies of a module along a submodule gives two subquotients
+of the same length as the kernel of the map to a common ambient module.
+Taking images first makes both subquotients vanish. Over a ring, gluing
+along a maximal ideal loses one unit of length in each subquotient.
+If the ideal contains a nonzerodivisor, the lost kernel is the full torsion.
+-/
+
+public section
+
+open Module Submodule
+
+namespace LinearMap.Pushout
+
+section
+
+variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] (S : Submodule R M)
+
+local notation "L" => range (inl S.subtype S.subtype)
+local notation "D" => range (inr S.subtype S.subtype)
+local notation "U" => (L) ⊓ (D)
+
+/-- Both sides of the common submodule recover the length of the original
+quotient. No finiteness assumption is needed. -/
+theorem length_subquotient_overlap_subtype :
+    length R ((L).Subquotient (U)) = length R (M ⧸ S) ∧
+    length R ((D).Subquotient (U)) = length R (M ⧸ S) := by
+  rw [← (cokerEquivInlSubquotient S.subtype S.subtype).length_eq,
+    ← (cokerEquivInrSubquotient S.subtype S.subtype).length_eq, S.range_subtype]
+  exact ⟨rfl, rfl⟩
+
+/-- Length of the kernel of the comparison with any common embedding. -/
+theorem length_ker_lift_subtype_of_injective (i : M →ₗ[R] N) (hi : Function.Injective i) :
+    length R (ker (lift S.subtype S.subtype i i rfl)) = length R (M ⧸ S) := by
+  rw [ker_lift_subtype_of_injective S i hi,
+    ← (cokerEquivKerRetract S.subtype S.subtype LinearMap.id rfl).length_eq, S.range_subtype]
+
+/-- If the two images are taken before forming the subquotients, neither
+of the two steps detects any length. -/
+theorem length_subquotient_map_range_eq_zero (i : M →ₗ[R] N) :
+    let a := lift S.subtype S.subtype i i rfl
+    length R (((L).map a).Subquotient ((D).map a)) = 0 ∧
+    length R (((D).map a).Subquotient ((L).map a)) = 0 := by
+  dsimp only
+  rw [map_lift_range_inl, map_lift_range_inr, and_self, length_eq_zero_iff,
+    Submodule.Subquotient.subsingleton_iff]
+
+end
+
+section
+
+open scoped nonZeroDivisors
+
+variable {R : Type*} [CommRing R] (I : Ideal R)
+
+local notation "W" => Pushout I.subtype I.subtype
+
+/-- Gluing along a maximal ideal containing a nonzerodivisor creates
+one unit of torsion length. -/
+theorem length_torsion_eq_one_of_isMaximal [I.IsMaximal] {u : R} (hu : u ∈ I) (hr : u ∈ R⁰) :
+    length R (torsion R (W)) = 1 := by
+  rw [← (quotientEquivTorsion I hu hr).length_eq]
+  exact Ideal.length_quotient_eq_one I
+
+end
+
+end LinearMap.Pushout
