@@ -49,3 +49,14 @@ theorem Submodule.mem_biSup_range_iff {I R R₂ M : Type*} [Semiring R] [Semirin
   · rintro ⟨u, hu, y, rfl⟩
     exact Submodule.sum_mem _ fun i hi ↦
       mem_iSup_of_mem i (mem_iSup_of_mem (hu i hi) (LinearMap.mem_range_self _ _))
+
+/-- If the composite has range equal to the part of `U` reached by `f`, the preimage
+of `U` is the sum of the range of the first map and the kernel of `f`. -/
+theorem Submodule.comap_eq_range_sup_ker {R S T L M N : Type*}
+    [Semiring R] [Semiring S] [Semiring T] {σ : R →+* S} {τ : S →+* T} {ρ : R →+* T}
+    [RingHomCompTriple σ τ ρ] [RingHomSurjective σ] [RingHomSurjective τ] [RingHomSurjective ρ]
+    [AddCommMonoid L] [Module R L] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module T N]
+    {f : M →ₛₗ[τ] N} {g : L →ₛₗ[σ] M} {U : Submodule T N}
+    (h : f.range ⊓ U = (f.comp g).range) : U.comap f = g.range ⊔ f.ker := by
+  rw [← Submodule.comap_map_eq, ← LinearMap.range_comp, ← h, Submodule.comap_inf,
+    LinearMap.range_le_iff_comap.mp le_rfl, top_inf_eq]

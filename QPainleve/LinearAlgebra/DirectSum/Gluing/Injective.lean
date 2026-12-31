@@ -43,6 +43,14 @@ theorem gluingBoundary_flip : gluingBoundary H t s r l = -(δ) := by
   rw [comp_apply, comp_apply, LinearMap.neg_apply, gluingBoundary_lof, gluingBoundary_lof,
     neg_sub]
 
+/-- An edge contributes zero to the boundary at every vertex other than its endpoints. -/
+theorem component_gluingBoundary_lof_eq_zero {i : V} {e : E}
+    (hs : i ≠ s e) (ht : i ≠ t e) (x : K e) :
+    ((component R V H i).comp (δ)) (lof R E K e x) = 0 := by
+  rw [comp_apply, gluingBoundary_lof, map_sub]
+  change (of H (s e) _ : ⨁ j, H j) i - (of H (t e) _ : ⨁ j, H j) i = _
+  rw [of_eq_of_ne _ _ _ hs, of_eq_of_ne _ _ _ ht, sub_self]
+
 /-- If the support has no incoming edge and no other edge with this source,
 the boundary at the source equals the outgoing contribution. -/
 theorem gluingBoundary_apply_source (z : ⨁ e, K e) {e : E}
@@ -58,10 +66,8 @@ theorem gluingBoundary_apply_source (z : ⨁ e, K e) {e : E}
     · simp [he]
     rw [of_eq_of_ne _ _ _ (ht e he), sub_zero]
   · intro j hj hje
-    rw [comp_apply, gluingBoundary_lof, map_sub]
-    change (of H (s j) _ : ⨁ i, H i) (s e) - (of H (t j) _ : ⨁ i, H i) (s e) = _
     have hz := DFinsupp.mem_support_iff.mp hj
-    rw [of_eq_of_ne _ _ _ (hs j hz hje), of_eq_of_ne _ _ _ (ht j hz), sub_self]
+    exact component_gluingBoundary_lof_eq_zero H s t l r (hs j hz hje) (ht j hz) (z j)
   · intro he
     simp [show z e = 0 by simpa using he]
 
@@ -152,16 +158,6 @@ theorem ker_vertex_le_range_right (e : E)
   rw [mem_ker, vertex_eq_zero_iff, gluingBoundary_flip, range_neg]
   exact (vertex_eq_zero_iff H s t l r _ _).mp hx
 
-end Gluing
-
-end Ordered
-
-namespace Gluing
-
-variable [LinearOrder V]
-
-local notation "ι" => vertex H s t l r
-
 /-- A vertex embeds if sources are unique below it, targets are unique above it,
 and the maps pointing away from it are injective. -/
 theorem vertex_injective_of_outward (hst : ∀ e, s e < t e) (i : V)
@@ -171,21 +167,27 @@ theorem vertex_injective_of_outward (hst : ∀ e, s e < t e) (i : V)
   rw [← ker_eq_bot, ker_eq_bot']
   intro x hx
   obtain ⟨z, hz⟩ := (vertex_eq_zero_iff H s t l r i x).mp hx
-  have hz₀ : z = 0 := by
-    apply _root_.DirectSum.ext
-    intro e
-    by_cases he : s e < i
-    · exact apply_eq_zero_of_gluingBoundary_eq_zero_of_source_lt H s t l r
-        (fun j _ ↦ hst j) hs hl (fun a ha ↦ by rw [hz, lof_eq_of, of_eq_of_ne _ _ _ ha.ne]) he
-    have hz' (a : V) (ha : i < a) : gluingBoundary H t s r l z a = 0 := by
-      rw [gluingBoundary_flip, LinearMap.neg_apply, hz, DFinsupp.neg_apply, lof_eq_of,
-        of_eq_of_ne _ _ _ ha.ne', neg_zero]
-    have he' := (not_lt.mp he).trans_lt (hst e)
-    let : Preorder V := inferInstanceAs (Preorder Vᵒᵈ)
-    exact apply_eq_zero_of_gluingBoundary_eq_zero_of_source_lt H t s r l
-      (fun j _ ↦ hst j) ht hr hz' he'
-  rw [hz₀, map_zero] at hz
-  exact of_injective i (show of H i x = of H i 0 by rw [map_zero]; exact hz.symm)
+  classical
+  have hi : (δ) z i = 0 := by
+    change ((component R V H i).comp (δ)) z = _
+    rw [directSum_apply_eq_sum_support]
+    refine Finset.sum_eq_zero fun e he ↦ ?_
+    have hne := DFinsupp.mem_support_iff.mp he
+    refine component_gluingBoundary_lof_eq_zero H s t l r (i := i) (e := e) ?_ ?_ (z e)
+    · intro h
+      have hz' (a : V) (ha : i < a) : gluingBoundary H t s r l z a = 0 := by
+        rw [gluingBoundary_flip, LinearMap.neg_apply, hz, DFinsupp.neg_apply, lof_eq_of,
+          of_eq_of_ne _ _ _ ha.ne', neg_zero]
+      have he' : i < t e := h.trans_lt (hst e)
+      let : Preorder V := inferInstanceAs (Preorder Vᵒᵈ)
+      exact hne (apply_eq_zero_of_gluingBoundary_eq_zero_of_source_lt H t s r l
+        (fun j _ ↦ hst j) ht hr hz' he')
+    · intro h
+      exact hne (apply_eq_zero_of_gluingBoundary_eq_zero_of_source_lt H s t l r
+        (fun j _ ↦ hst j) hs hl
+        (fun a ha ↦ by rw [hz, lof_eq_of, of_eq_of_ne _ _ _ ha.ne])
+        ((hst e).trans_eq h.symm))
+  rwa [hz, lof_eq_of, of_eq_same] at hi
 
 /-- With both endpoint families injective, each vertex embeds in the gluing. -/
 theorem vertex_injective (hst : ∀ e, s e < t e) (hs : Function.Injective s)
@@ -194,5 +196,7 @@ theorem vertex_injective (hst : ∀ e, s e < t e) (hs : Function.Injective s)
   vertex_injective_of_outward H s t l r hst i hs.injOn ht.injOn (fun e _ ↦ hl e) (fun e _ ↦ hr e)
 
 end Gluing
+
+end Ordered
 
 end QPainleve.DirectSum

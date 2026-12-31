@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Injective
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Step
+import QPainleve.Algebra.Module.Submodule.Range
 
 /-!
 # Gluing along the integer line
@@ -86,27 +87,20 @@ theorem vertex_injective_int (i : ℤ) (hl : ∀ j < i, Function.Injective (l j)
   vertex_injective_of_outward H id (· + 1) l r (fun j ↦ lt_add_one j) i Function.injective_id.injOn
     (add_left_injective 1).injOn hl (fun j hj ↦ hr j (Int.lt_add_one_iff.mp hj))
 
-private theorem comap_eq_range_sup_ker {M N L : Type*}
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup L] [Module R L]
-    {f : M →ₗ[R] N} {g : L →ₗ[R] M} {U : Submodule R N}
-    (h : f.range ⊓ U = (f.comp g).range) : U.comap f = g.range ⊔ f.ker := by
-  rw [← Submodule.comap_map_eq, ← LinearMap.range_comp, ← h, Submodule.comap_inf,
-    LinearMap.range_le_iff_comap.mp le_rfl, top_inf_eq]
-
 variable {i : ℤ} {S : Set ℤ}
 
 /-- Before assuming injectivity, the inverse image of the right span also
 contains the kernel of the vertex map. -/
 theorem comap_vertexSpan_right (hs : S ⊆ Ici (i + 1)) (hi : i + 1 ∈ S) :
     (P S).comap (ι i) = (l i).range ⊔ (ι i).ker := by
-  apply comap_eq_range_sup_ker
+  apply Submodule.comap_eq_range_sup_ker
   rw [range_vertex_inf_vertexSpan_right H l r hs hi, edge_eq_vertex_comp_left]
   rfl
 
 /-- Pulling back the left span gives the right edge image plus the vertex kernel. -/
 theorem comap_vertexSpan_left (hs : S ⊆ Iic i) (hi : i ∈ S) :
     (P S).comap (ι (i + 1)) = (r i).range ⊔ (ι (i + 1)).ker := by
-  apply comap_eq_range_sup_ker
+  apply Submodule.comap_eq_range_sup_ker
   rw [range_vertex_inf_vertexSpan_left H l r hs hi, edge_eq_vertex_comp_right]
 
 /-- Adding the left endpoint contributes the left cokernel of the joining edge. -/

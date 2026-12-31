@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
-public import TauCeti.RingTheory.Pure.Basic
+public import QPainleve.RingTheory.Pure.Basic
 import QPainleve.RingTheory.Flat.Quotient
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 
@@ -14,7 +14,8 @@ import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 # Flat quotients and universal injectivity of interval inclusions
 
 For an integer gluing, the quotient by an interval is flat over the base
-if the outward maps beyond its two ends are injective with flat cokernels.
+if the outward maps have flat cokernels and those strictly beyond the
+two boundary edges are injective.
 This makes the interval inclusion pure without a splitting or a flatness
 hypothesis on any vertex.
 -/
@@ -35,9 +36,9 @@ local notation "P" => vertexSpan H id (· + 1) l r
 local notation "ι" => vertex H id (· + 1) l r
 local notation "W" => Gluing H id (· + 1) l r
 
-/-- Injective left maps with flat cokernels below a cut give a flat quotient
-by the upper tail. -/
-theorem flat_quotient_vertexSpan_Ici (a : ℤ) (hl : ∀ j < a, Function.Injective (l j))
+/-- Flat left cokernels below the cut suffice when the left maps are injective
+strictly before the boundary edge. -/
+theorem flat_quotient_vertexSpan_Ici (a : ℤ) (hl : ∀ j < a - 1, Function.Injective (l j))
     (hf : ∀ i < a, Module.Flat R (H i ⧸ (l i).range)) :
     Module.Flat R ((W) ⧸ P (Ici a)) := by
   refine Submodule.flat_quotient_of_flat_grades (F := fun i ↦ P (Ici i))
@@ -53,12 +54,12 @@ theorem flat_quotient_vertexSpan_Ici (a : ℤ) (hl : ∀ j < a, Function.Injecti
     rw [he]
     exact Module.Flat.of_linearEquiv ((quotientLeftEquivVertexSpanInsert H l r
       (i := i) (ker_vertex_le_range_left H id (· + 1) l r i (fun j _ ↦ lt_add_one j)
-        Function.injective_id.injOn (fun j hj ↦ hl j (lt_trans hj hi)))
+        Function.injective_id.injOn (fun j hj ↦ hl j (by change j < i at hj; omega)))
       Subset.rfl self_mem_Ici).symm.restrictScalars R)
 
-/-- Injective right maps with flat cokernels above a cut give a flat quotient
-by the lower tail. -/
-theorem flat_quotient_vertexSpan_Iic (b : ℤ) (hr : ∀ j ≥ b, Function.Injective (r j))
+/-- Flat right cokernels above the cut suffice when the right maps are injective
+strictly after the boundary edge. -/
+theorem flat_quotient_vertexSpan_Iic (b : ℤ) (hr : ∀ j > b, Function.Injective (r j))
     (hf : ∀ i ≥ b, Module.Flat R (H (i + 1) ⧸ (r i).range)) :
     Module.Flat R ((W) ⧸ P (Iic b)) := by
   suffices Module.Flat R ((W) ⧸ P (Iic (- -b))) by rwa [neg_neg] at this
@@ -79,13 +80,27 @@ theorem flat_quotient_vertexSpan_Iic (b : ℤ) (hr : ∀ j ≥ b, Function.Injec
     rw [he]
     exact Module.Flat.of_linearEquiv ((quotientRightEquivVertexSpanInsert H l r
       (i := j) (ker_vertex_le_range_right H id (· + 1) l r j (fun k _ ↦ lt_add_one k)
-        (add_left_injective 1).injOn (fun k hk ↦ hr k (hj.trans (lt_of_add_lt_add_right hk).le)))
+        (add_left_injective 1).injOn (fun k hk ↦ hr k (hj.trans_lt (lt_of_add_lt_add_right hk))))
       Subset.rfl self_mem_Iic).symm.restrictScalars R)
+
+/-- The upper tail stays embedded after every base change. -/
+theorem isPure_subtype_vertexSpan_Ici (a : ℤ) (hl : ∀ j < a - 1, Function.Injective (l j))
+    (hf : ∀ i < a, Module.Flat R (H i ⧸ (l i).range)) :
+    ((P (Ici a)).subtype.restrictScalars R).IsPure := by
+  have := flat_quotient_vertexSpan_Ici H l r a hl hf
+  exact Submodule.isPure_subtype_restrictScalars_of_flat_quotient _
+
+/-- The lower tail stays embedded after every base change. -/
+theorem isPure_subtype_vertexSpan_Iic (b : ℤ) (hr : ∀ j > b, Function.Injective (r j))
+    (hf : ∀ i ≥ b, Module.Flat R (H (i + 1) ⧸ (r i).range)) :
+    ((P (Iic b)).subtype.restrictScalars R).IsPure := by
+  have := flat_quotient_vertexSpan_Iic H l r b hr hf
+  exact Submodule.isPure_subtype_restrictScalars_of_flat_quotient _
 
 section Interval
 
 variable {a b : ℤ} (hab : a ≤ b)
-    (hl : ∀ j < a, Function.Injective (l j)) (hr : ∀ j ≥ b, Function.Injective (r j))
+    (hl : ∀ j < a - 1, Function.Injective (l j)) (hr : ∀ j > b, Function.Injective (r j))
     (hf : ∀ i < a, Module.Flat R (H i ⧸ (l i).range))
     (hg : ∀ i ≥ b, Module.Flat R (H (i + 1) ⧸ (r i).range))
 
@@ -102,10 +117,18 @@ theorem flat_quotient_vertexSpan_Icc : Module.Flat R ((W) ⧸ P (Icc a b)) := by
 /-- Every such interval remains embedded after tensoring over the base. -/
 theorem isPure_subtype_vertexSpan_Icc : ((P (Icc a b)).subtype.restrictScalars R).IsPure := by
   have := flat_quotient_vertexSpan_Icc H l r hab hl hr hf hg
-  exact LinearMap.isPure_of_exact_of_flat (g := (P (Icc a b)).mkQ.restrictScalars R)
-    (P (Icc a b)).subtype_injective (LinearMap.exact_subtype_mkQ _) (P (Icc a b)).mkQ_surjective
+  exact Submodule.isPure_subtype_restrictScalars_of_flat_quotient _
 
 end Interval
+
+/-- The cokernel of a vertex map is flat if the outward edge cokernels are flat. -/
+theorem flat_quotient_range_vertex (i : ℤ)
+    (hl : ∀ j < i - 1, Function.Injective (l j)) (hr : ∀ j > i, Function.Injective (r j))
+    (hf : ∀ j < i, Module.Flat R (H j ⧸ (l j).range))
+    (hg : ∀ j ≥ i, Module.Flat R (H (j + 1) ⧸ (r j).range)) :
+    Module.Flat R ((W) ⧸ (ι i).range) := by
+  rw [← vertexSpan_singleton H id (· + 1) l r i, ← Icc_self]
+  exact flat_quotient_vertexSpan_Icc H l r (le_refl i) hl hr hf hg
 
 variable (i : ℤ) (hl : ∀ j < i, Function.Injective (l j)) (hr : ∀ j ≥ i, Function.Injective (r j))
     (hf : ∀ j < i, Module.Flat R (H j ⧸ (l j).range))
@@ -113,21 +136,18 @@ variable (i : ℤ) (hl : ∀ j < i, Function.Injective (l j)) (hr : ∀ j ≥ i,
 
 include hl hr hf hg
 
-/-- The cokernel of a vertex map is flat if the outward edge cokernels are flat. -/
-theorem flat_quotient_range_vertex : Module.Flat R ((W) ⧸ (ι i).range) := by
-  rw [← vertexSpan_singleton H id (· + 1) l r i, ← Icc_self]
-  exact flat_quotient_vertexSpan_Icc H l r (le_refl i) hl hr hf hg
-
 /-- A vertex remains embedded after arbitrary base change. -/
 theorem isPure_vertex : ((ι i).restrictScalars R).IsPure := by
-  have := flat_quotient_range_vertex H l r i hl hr hf hg
+  have := flat_quotient_range_vertex H l r i (fun j hj ↦ hl j (by omega))
+    (fun j hj ↦ hr j hj.le) hf hg
   exact LinearMap.isPure_of_exact_of_flat (g := (ι i).range.mkQ.restrictScalars R)
     (vertex_injective_int H l r i hl hr) (LinearMap.exact_map_mkQ_range (ι i))
     (ι i).range.mkQ_surjective
 
 /-- A flat vertex and outward injections with flat cokernels make the whole gluing flat. -/
 theorem flat_of_flat_vertex [Module.Flat R (H i)] : Module.Flat R (W) := by
-  have := flat_quotient_range_vertex H l r i hl hr hf hg
+  have := flat_quotient_range_vertex H l r i (fun j hj ↦ hl j (by omega))
+    (fun j hj ↦ hr j hj.le) hf hg
   exact Function.Exact.flat_of_injective_of_surjective (f := (ι i).restrictScalars R)
     (g := (ι i).range.mkQ.restrictScalars R) (LinearMap.exact_map_mkQ_range (ι i))
     (vertex_injective_int H l r i hl hr) (ι i).range.mkQ_surjective

@@ -91,7 +91,7 @@ theorem iSup_range_vertex : ⨆ i, (ι i).range = ⊤ := by
 variable {M : Type*} [AddCommGroup M] [Module R M]
 
 /-- A map out of the gluing is determined by its restrictions to the vertices. -/
-@[ext] theorem hom_ext {a b : W →ₗ[R] M}
+@[ext high + 1] theorem hom_ext {a b : W →ₗ[R] M}
     (h : ∀ i x, a (ι i x) = b (ι i x)) : a = b := by
   apply Submodule.hom_ext_of_iSup_eq_top (iSup_range_vertex H s t l r)
   rintro i _ ⟨x, rfl⟩
