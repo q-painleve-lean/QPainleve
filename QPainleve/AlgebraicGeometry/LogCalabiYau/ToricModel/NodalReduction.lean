@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Presentation.InternalBlowup
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.InternalBlowup
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic

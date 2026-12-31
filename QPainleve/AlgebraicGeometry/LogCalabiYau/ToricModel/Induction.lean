@@ -10,7 +10,8 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.IsSepClosed
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
@@ -21,9 +22,9 @@ import QPainleve.Geometry.Toric.Fan.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Classification
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.PositiveComplexity
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Presentation.NodalBlowup
-import QPainleve.Geometry.Toric.Fan.Presentation.NodalReduction
-import QPainleve.Geometry.Toric.Fan.Presentation.PointTower
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalBlowup
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalReduction
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.PointTower
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Reduction
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
@@ -256,5 +257,14 @@ theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.hasToricPresentation_of_a
       hasToricPresentation_of_hirzebruch k₀ (b := b) hΦ hc b k r hr C hE' hK'
     exact hpresentation.of_comap_iso (e := a.symm)
       (by rw [finiteFanScheme_over, ← ha, Iso.symm_hom, Iso.inv_hom_id_assoc])
+
+/-- Every log Calabi–Yau cycle pair admits a toric presentation in a prescribed rank-two lattice
+frame. -/
+theorem _root_.QPainleve.CyclePair.hasToricPresentation
+    {n : ℕ} [NeZero n] (P : CyclePair k₀ n)
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    P.boundaryIdeal.HasToricPresentation (P.surface ↘ S) b i :=
+  P.boundaryIdeal.hasToricPresentation_of_anticanonical_cycle k₀ b hi P.cycle
+    P.isEffectiveCartier_boundaryIdeal P.anticanonical
 
 end TauCeti.Toric.Fan

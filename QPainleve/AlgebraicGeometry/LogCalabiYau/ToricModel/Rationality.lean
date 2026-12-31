@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Normalization

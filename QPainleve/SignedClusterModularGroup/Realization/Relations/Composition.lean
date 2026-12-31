@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.PicardAction
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 /-!
 # Composition of the integer invariants of signed loops

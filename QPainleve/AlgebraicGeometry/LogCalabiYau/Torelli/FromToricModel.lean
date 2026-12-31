@@ -9,20 +9,19 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
-public import QPainleve.AlgebraicGeometry.SurfacePair.Torelli
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Action
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.EffectiveTransport
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ample
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Isometry
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Signed
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Source
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Contraction
-import QPainleve.Geometry.Toric.Fan.Presentation.Recognition
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
@@ -45,8 +44,6 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve
 open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass
-
-open scoped QPainleve.RationalSurface
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -93,7 +90,9 @@ local instance smoothRationalSurface (X : Scheme) [X.Over S]
   SmoothOfRelativeDimension.smooth 2 _
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
-  [Y.IsProjectiveOver k₀]
+  [Y.IsProjectiveOver k₀] [IsIntegral X] [IsIntegral Y] [IsNoetherian X] [IsNoetherian Y]
+  [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
+  [∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y)]
   [SmoothOfRelativeDimension 2 overBase[k₀,X]] [SmoothOfRelativeDimension 2 overBase[k₀,Y]]
   [Scheme.IsRationalOver overBase[k₀,X]] [Scheme.IsRationalOver overBase[k₀,Y]]
   (D : X.IdealSheafData) {E : Y.IdealSheafData}
@@ -110,32 +109,29 @@ of the source. A Picard isometry sending one ample class to an ample class,
 matching the specified boundary components and intertwining the signed periods
 is induced by a pair isomorphism with the given action on the ordered branches. -/
 theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
-  (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
-      (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X)]])
-  (hclass : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ j,
-    G P(E,C.boundaryPrimeEquiv hE (cycleVertexPerm act j)) = P(D,A.boundaryPrimeEquiv hD j)]])
-  (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = canonical[k₀,X])
-  (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonical[k₀,Y])
-  (hrootD : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X, (r : X) ∉ D.support →
-    Chow.realIntersectionBilinForm k₀ X (Chow.realPrimeDivisorClass k₀ r)
-      (Chow.realPrimeDivisorClass k₀ r) ≠ -2])
-  (hrootE : withRationalSurface[k₀,Y,∀ r : CodimensionOnePoint Y, (r : Y) ∉ E.support →
-    Chow.realIntersectionBilinForm k₀ Y (Chow.realPrimeDivisorClass k₀ r)
-      (Chow.realPrimeDivisorClass k₀ r) ≠ -2])
-  (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-    (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
-    (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
-    (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C (ofAdd x) =
-      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    (G : LinearMap.BilinForm.IsometryEquiv
+      (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X))
+    (hclass : ∀ j,
+      G P(E,C.boundaryPrimeEquiv hE (cycleVertexPerm act j)) = P(D,A.boundaryPrimeEquiv hD j))
+    (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = canonical[k₀,X])
+    (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonical[k₀,Y])
+    (hrootD : ∀ r : CodimensionOnePoint X, (r : X) ∉ D.support →
+      Chow.realIntersectionBilinForm k₀ X (Chow.realPrimeDivisorClass k₀ r)
+        (Chow.realPrimeDivisorClass k₀ r) ≠ -2)
+    (hrootE : ∀ r : CodimensionOnePoint Y, (r : Y) ∉ E.support →
+      Chow.realIntersectionBilinForm k₀ Y (Chow.realPrimeDivisorClass k₀ r)
+        (Chow.realPrimeDivisorClass k₀ r) ≠ -2)
+    (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
+      (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
+    (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
+      (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
+    (hperiod : ∀ (x : E.boundaryOrthogonal k₀) (y : D.boundaryOrthogonal k₀), G x.val = y.val →
+      hE.boundaryPeriod gE C (ofAdd x) =
+        hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ))
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
     {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
-    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
-      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
-        (N := .ofBoundary E) A C G act)]] :=
-  withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
+    Nonempty (SurfacePair.SignedTorelliPairIso (M := ⟨_, D⟩)
+      (N := ⟨_, E⟩) A C G act) := by
   -- The inverse of the prescribed pullback transports the source contraction.
   obtain ⟨Φ, hΦ, hc, r, s, c, m, W, T, hT, a, ha, hB, hdistinct, hcenters, v, hv⟩ :=
     D.exists_toric_contraction_of_root_free_presentation hpres hD hcanD hrootD
@@ -214,60 +210,54 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
   · exact fun j ↦ (congrArg F.symm (hex j)).trans
       (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply F _)
   · exact fun j ↦ (congrArg F.symm (hclasses j).symm).trans
-      (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply F _)]]
+      (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply F _)
 
-omit [NeZero (2 : k₀)] in
-omit [IsAlgClosed k₀] in
+omit [NeZero (2 : k₀)] [IsAlgClosed k₀] [Scheme.IsRationalOver overBase[k₀,X]] in
 private theorem prime_self_intersection_ne_neg_two_of_disjoint
     {F : X.IdealSheafData}
-    (hroot : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X, (r : X) ∉ F.support →
+    (hroot : ∀ r : CodimensionOnePoint X, (r : X) ∉ F.support →
       Chow.realIntersectionBilinForm k₀ X (Chow.realPrimeDivisorClass k₀ r)
-        (Chow.realPrimeDivisorClass k₀ r) ≠ -2])
+        (Chow.realPrimeDivisorClass k₀ r) ≠ -2)
     (r : CodimensionOnePoint X) (hr : Disjoint (closure {(r : X)}) F.support) :
-    withRationalSurface[k₀,X,Chow.classIntersectionNumber k₀ X
-      (primeDivisorClass r) (primeDivisorClass r) ≠ -2] := withRationalSurface[k₀,X,by
+    Chow.classIntersectionNumber k₀ X (primeDivisorClass r) (primeDivisorClass r) ≠ -2 := by
   have hout : (r : X) ∉ F.support :=
     fun hs ↦ Set.disjoint_left.mp hr (subset_closure (Set.mem_singleton _)) hs
-  change Chow.classIntersectionNumber k₀ X (primeDivisorClass r) (primeDivisorClass r) ≠ -2
   intro h
   apply hroot r hout
   rw [Chow.realPrimeDivisorClass_def, Chow.realIntersectionBilinForm_tmul,
     one_mul, toMul_ofMul, h]
-  norm_num]
+  norm_num
 
 include A C act hD hE in
 /-- For root-free pairs with nef anticanonical boundary of square zero, a toric
 presentation of the source and compatibility of the boundary classes and signed
 periods suffice to realize the prescribed Picard pullback and branch action. -/
 theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef
-  (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
-      (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X)]])
-  (hclass : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ j,
-    G P(E,C.boundaryPrimeEquiv hE (cycleVertexPerm act j)) = P(D,A.boundaryPrimeEquiv hD j)]])
-  (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = canonical[k₀,X])
-  (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonical[k₀,Y])
-  (hrootD : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X, (r : X) ∉ D.support →
-    Chow.realIntersectionBilinForm k₀ X (Chow.realPrimeDivisorClass k₀ r)
-      (Chow.realPrimeDivisorClass k₀ r) ≠ -2])
-  (hrootE : withRationalSurface[k₀,Y,∀ r : CodimensionOnePoint Y, (r : Y) ∉ E.support →
-    Chow.realIntersectionBilinForm k₀ Y (Chow.realPrimeDivisorClass k₀ r)
-      (Chow.realPrimeDivisorClass k₀ r) ≠ -2])
-  (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-    (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
-    (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
-    (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C (ofAdd x) =
-      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    (G : LinearMap.BilinForm.IsometryEquiv
+      (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X))
+    (hclass : ∀ j,
+      G P(E,C.boundaryPrimeEquiv hE (cycleVertexPerm act j)) = P(D,A.boundaryPrimeEquiv hD j))
+    (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = canonical[k₀,X])
+    (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonical[k₀,Y])
+    (hrootD : ∀ r : CodimensionOnePoint X, (r : X) ∉ D.support →
+      Chow.realIntersectionBilinForm k₀ X (Chow.realPrimeDivisorClass k₀ r)
+        (Chow.realPrimeDivisorClass k₀ r) ≠ -2)
+    (hrootE : ∀ r : CodimensionOnePoint Y, (r : Y) ∉ E.support →
+      Chow.realIntersectionBilinForm k₀ Y (Chow.realPrimeDivisorClass k₀ r)
+        (Chow.realPrimeDivisorClass k₀ r) ≠ -2)
+    (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
+      (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
+    (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
+      (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
+    (hperiod : ∀ (x : E.boundaryOrthogonal k₀) (y : D.boundaryOrthogonal k₀), G x.val = y.val →
+      hE.boundaryPeriod gE C (ofAdd x) =
+        hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ))
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
-    (hnefD : (canonical[k₀,X])⁻¹.IsNef k₀ overBase[k₀,X]) (hnefE :
-      (canonical[k₀,Y])⁻¹.IsNef k₀ overBase[k₀,Y])
+    (hnefD : (canonical[k₀,X])⁻¹.IsNef k₀ overBase[k₀,X])
+    (hnefE : (canonical[k₀,Y])⁻¹.IsNef k₀ overBase[k₀,Y])
     (hsq : Chow.classIntersectionNumber k₀ Y (canonical[k₀,Y])⁻¹ (canonical[k₀,Y])⁻¹ = 0) :
-    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
-      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
-        (N := .ofBoundary E) A C G act)]] :=
-  withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
+    Nonempty (SurfacePair.SignedTorelliPairIso (M := ⟨_, D⟩)
+      (N := ⟨_, E⟩) A C G act) := by
   let : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := overBase[k₀,D.subscheme])).isReduced
   let : IsReduced E.subscheme :=
@@ -289,7 +279,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
   let H := LineBundleClass.mk H₀
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
     k₀ A C hD hE act G hclass hcanD hcanE hrootD hrootE gD gE hperiod hpres hH
-    ((Chow.isAmple_iff_of_map_effectiveClasses k₀ H G hEff).mpr hH)]]
+    ((Chow.isAmple_iff_of_map_effectiveClasses k₀ H G hEff).mpr hH)
 
 end RationalSurfaces
 

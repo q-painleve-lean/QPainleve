@@ -120,9 +120,9 @@ theorem exists_root_free_fibers_with_compatible_periods
         (hg₁ : ∀ v : irreducibleComponents ((M c₁).boundaryIdeal.subscheme.singularLocus k₀).blowup,
           ((M c₁).boundaryIdeal.subscheme.blowupComponent v).toScheme.genus k₀ = 0),
         ∀ x : B.orthogonal (Submodule.span ℤ (Set.range d)),
-          (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₁ (M c₁).imageCycle
+          (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₁ (M c₁).cycle
             (ofAdd ((M c₁).boundaryOrthogonalMarking (hmark c₁) x)) =
-          (M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₀ (M c₀).imageCycle
+          (M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₀ (M c₀).cycle
             (ofAdd ((M c₀).boundaryOrthogonalMarking (hmark c₀)
               ((signedOrthogonalRestriction B d g).val x))) := by
   classical

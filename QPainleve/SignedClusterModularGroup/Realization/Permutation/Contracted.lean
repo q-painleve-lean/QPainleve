@@ -130,7 +130,7 @@ theorem ContractedToricFiber.exists_reindex (hc : centers(d) = centers(c) ∘ σ
   have hp : (e.inv ≫ p.projection) ≫ M.surface ↘ S =
       π' ≫ (Φ.finiteFanSchemeToSpec k₀) := by
     rw [Category.assoc, p.projection_over, ← Category.assoc, hπ]
-  have hB : p.boundaryMap ≫ M.pair.hom.left = (A').2.boundaryι ≫ e.inv ≫ p.projection := by
+  have hB : p.boundaryMap ≫ M.boundaryι = (A').2.boundaryι ≫ e.inv ≫ p.projection := by
     rw [p.boundary_comp, ← Category.assoc, hβ]
   have hk : ((A).2.boundaryι.ker).comap e.inv = (A').2.boundaryι.ker := by
     rw [← hβ, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]

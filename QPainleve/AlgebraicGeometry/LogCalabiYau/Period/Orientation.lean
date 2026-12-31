@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
 
 /-!
 # Orientation in a square of nodal cycles

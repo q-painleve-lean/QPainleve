@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Map
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
 
 /-!
 # Pullback of periods under subdivision of a nodal cycle

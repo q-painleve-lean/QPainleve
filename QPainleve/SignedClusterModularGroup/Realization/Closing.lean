@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Iteration
 
 import QPainleve.SignedClusterModularGroup.Realization.BranchAction
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 /-!
 # Closing marked toric realizations

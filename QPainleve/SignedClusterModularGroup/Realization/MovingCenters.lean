@@ -74,7 +74,7 @@ variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiv
     (Fan.internalBlowupTower k₀ b Q.rays centers[k₀,d]).2.boundaryι.ker.support)
 
 local notation "proj" => (e.hom ≫ U.toBase)
-local notation "Pair" => SurfacePair.pair (SurfacePair.ofBoundary (K := k₀) E)
+local notation "Pair" => SurfacePair.pair (SurfacePair.mk (k := k₀) _ E)
 local notation "μ[" c "]" => Fan.internalBlowupPicardMarking k₀ b Q.rays centers[k₀,c] Q.regular
 
 variable (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,c] M)
@@ -150,8 +150,7 @@ private theorem exists_nodal_model_of_numbered_contraction
   obtain ⟨g, hg⟩ := exists_marking_of_same_contracted_rays Q hU e he hE p hT a hp hrays
   let F : X ⤏ XTor[r] := Fan.contractedXEvaluation k₀ b Q.rays χ[k₀,d] Q.regular proj
   let P : MarkedSurface k₀ n H XTor[r] :=
-    ⟨MarkedPair.ofBoundary E C g, F⟩
-  have hker : P.boundaryIdeal = E := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) E
+    ⟨⟨⟨⟨_, E⟩, C⟩, g⟩, F⟩
   have hvOver : v.IsOver SpecC := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% hv, he, WithBoundary.boundaryι_toBase_assoc,
       (Fan.boundaryIdealSheaf Q.fan k₀).over_eq_subschemeι_comp,
@@ -160,10 +159,7 @@ private theorem exists_nodal_model_of_numbered_contraction
     { projection := proj
       modification := inferInstanceAs (IsModification proj)
       projection_over := he
-      support_comap := by
-        change (P.boundaryIdeal.comap proj).support = _
-        rw [hker]
-        exact hE
+      support_comap := hE
       boundaryMap := v
       boundary_comp := hv
       boundary_over := hvOver
@@ -173,10 +169,8 @@ private theorem exists_nodal_model_of_numbered_contraction
         rw [MarkedPair.picardMarking_apply]
         exact hg x
       evaluation_eq := by rfl }
-  have hTower : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ SpecC) (𝟙 P.surface) U :=
-    hker ▸ hU
   exact ⟨P, q, Q.hasNodalModel_of_contraction (p := q)
-    ⟨Y, l, U, e.symm, hTower, rfl⟩, Iso.refl Pair, Category.comp_id proj⟩
+    ⟨Y, l, U, e.symm, hU, rfl⟩, Iso.refl Pair, Category.comp_id proj⟩
 
 local notation "Z" => Sigma.fst (A[d])
 local notation "ιd" => WithBoundary.boundaryι (Sigma.snd (A[d]))
@@ -274,7 +268,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
   let er := (Equiv.ofInjective re re.injective).trans
     ((Set.equivOfEq hrange).trans (Equiv.ofInjective rd rd.injective).symm)
   let er' := (C.boundaryPrimeEquiv hCart).trans
-    (er.trans (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal).symm)
+    (er.trans (M.cycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal).symm)
   have hkn : k = n := by simpa only [Nat.card_zmod] using Nat.card_congr er'
   subst k
   let ρ := Q.rayOrder Q.origin
@@ -285,8 +279,8 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
   have hsurvive : p.projection (prime[c,ρ]).val ∈ M.boundaryIdeal.boundaryPrimes := by
     rw [hpoint, ← Scheme.Hom.comp_apply, ← p.boundary_comp, Scheme.Hom.comp_apply]
     rw [p.component_zero]
-    simpa only [NodalCycleNumbering.boundaryPrimeEquiv_apply_val, M.imageCycle_genericPoint] using
-      (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal 0).property
+    simpa only [NodalCycleNumbering.boundaryPrimeEquiv_apply_val] using
+      (M.cycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal 0).property
   let x : E.boundaryPrimes := ⟨_, (hrays ρ).mpr hsurvive⟩
   obtain ⟨t, ht⟩ := (C.boundaryPrimeEquiv hCart).surjective x
   have ht' : v (Q.cycle.componentGenericPoint Q.origin) = C.componentGenericPoint t := by

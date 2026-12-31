@@ -75,7 +75,7 @@ structure ContractedToricFiber (c : Multiplicative (Fin r → ℤ) →* kˣ)
   /-- The map on the strict boundary, identified with the original toric boundary. -/
   boundaryMap : Dtor[Φ] ⟶ P.boundary
   /-- The boundary map is the restriction of the projection. -/
-  boundary_comp : boundaryMap ≫ P.pair.hom.left = (Model[b,s,c]).2.boundaryι ≫ projection
+  boundary_comp : boundaryMap ≫ P.boundaryι = (Model[b,s,c]).2.boundaryι ≫ projection
   /-- The boundary map is over the common field. -/
   [boundary_over : boundaryMap.IsOver S]
   /-- The restriction is a subdivision with respect to the two oriented numberings. -/

@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Bound
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.MonomialImage
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 import QPainleve.LinearAlgebra.Reflection
 import QPainleve.SignedClusterModularGroup.Boundary.Reflection

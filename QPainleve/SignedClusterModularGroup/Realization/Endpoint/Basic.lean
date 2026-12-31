@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
@@ -198,7 +198,7 @@ theorem nonempty_markedToricEndpointComparison
   subst f
   have hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (SurfacePair.boundaryIso f').hom =
       rightBoundary ≫ q.boundaryMap := by
-    rw [← cancel_mono M'.pair.hom.left]
+    rw [← cancel_mono M'.boundaryι]
     simpa only [← hu, ← hu', Category.assoc, SurfacePair.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, q.boundary_comp] using hboundary
   obtain ⟨j, hrotation, hpoint⟩ := exists_endpoint_rotation p q e hΔΦ hΔΩ U hleft hright f' hcomm

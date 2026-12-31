@@ -204,8 +204,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
     (hj : f(D, T) (C.componentGenericPoint j) = A.componentGenericPoint 0)
     (hj' : f(E, T') (C'.componentGenericPoint j) =
       A'.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0)) :
-    Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
-      (N := .ofBoundary E) A A' G act) := by
+    Nonempty (SurfacePair.SignedTorelliPairIso (M := ⟨_, D⟩)
+      (N := ⟨_, E⟩) A A' G act) := by
   let : LinearMap.IsPerfPair form[k₀,Y] :=
     LinearMap.IsPerfPair.congr (form[k₀,X]) G.toLinearEquiv G.toLinearEquiv (form[k₀,Y])
       (LinearMap.ext₂ fun x y ↦ G.symm.map_app y x)

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.Period
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.ContractedAlignment

@@ -11,6 +11,8 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
+
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Blowdown
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
@@ -69,23 +71,15 @@ local notation "I[" p "]" =>
   vanishingIdeal (Closeds.mk (closure (Singleton.singleton p)) isClosed_closure)
 local notation "singleTower[" p "]" => BlowupTower.nil.snoc (I[p])
 
-private structure NodalAnticanonicalSurface where
-  surface : Scheme
-  over : surface.Over S
-  integral : IsIntegral surface
-  projective : surface.IsProjectiveOver k
-  smooth : SmoothOfRelativeDimension 2 (CategoryTheory.over surface S over)
-  rational : Scheme.IsRationalOver (CategoryTheory.over surface S over)
-  boundary : surface.IdealSheafData
-  cartier : boundary.IsEffectiveCartier
+private structure NodalAnticanonicalSurface extends SurfacePair k where
+  [rational : Scheme.IsRationalOver (toSurfacePair.surface ↘ S)]
+  cartier : toSurfacePair.boundaryIdeal.IsEffectiveCartier
   nodal : AtWorstNodalOfRelativeDimensionOne
-    (boundary.subschemeι ≫ CategoryTheory.over surface S over)
+    (toSurfacePair.boundaryι ≫ toSurfacePair.surface ↘ S)
   canonical : LineBundleClass.mk cartier.toInvertibleSheaf =
-    LineBundleClass.mk (@Scheme.canonicalBundle k _ surface over 2 smooth)
+    LineBundleClass.mk (Scheme.canonicalBundle k toSurfacePair.surface 2)
 
-attribute [local instance] NodalAnticanonicalSurface.over NodalAnticanonicalSurface.integral
-  NodalAnticanonicalSurface.projective NodalAnticanonicalSurface.smooth
-  NodalAnticanonicalSurface.rational
+attribute [local instance] NodalAnticanonicalSurface.rational
 
 variable [IsAlgClosed k] {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
@@ -104,10 +98,10 @@ private structure CenterContraction (c : Fin r → kˣ) (m : ℕ)
     (A : NodalAnticanonicalSurface k) where
   top : Scheme
   tower : BlowupTower A.surface m top
-  nodal : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) tower
+  nodal : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) tower
   iso : Y[c] ≅ top
   over : iso.hom ≫ tower.toBase ≫ (A.surface ↘ S) = base[c]
-  support : (A.boundary.comap (iso.hom ≫ tower.toBase)).support = (B[c]).support
+  support : (A.boundaryIdeal.comap (iso.hom ≫ tower.toBase)).support = (B[c]).support
 
 variable {k b s} in
 private abbrev CenterContraction.projection {c : Fin r → kˣ} {m : ℕ}
@@ -136,7 +130,7 @@ private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := b
       projective := (WithBoundary.toTower (Sigma.snd (Model[c]))).isProjectiveOver k (h := ⟨rfl⟩)
       smooth := inferInstance
       rational := hT.isRationalOver (Z ↘ S)
-      boundary := B[c]
+      boundaryIdeal := B[c]
       cartier := hB
       nodal := atWorstNodalOfRelativeDimensionOne_internalBlowupBoundary k b s hΦ hc c
       canonical := canonicalClass_internalBlowupTower k b s c hΦ hBase hB
@@ -146,10 +140,10 @@ omit [Nonempty Φ.cones] [IsAlgClosed k] in
 private theorem exists_prepend {c : Fin r → kˣ} {m n : ℕ}
     {A C : NodalAnticanonicalSurface k} (P : CenterContraction k b s c m A)
     {W : Scheme} {U : BlowupTower C.surface n W}
-    (hU : IsNodalBoundaryTower C.boundary (C.surface ↘ S) (𝟙 C.surface) U)
+    (hU : IsNodalBoundaryTower C.boundaryIdeal (C.surface ↘ S) (𝟙 C.surface) U)
     (a : A.surface ≅ W) {f : A.surface ⟶ C.surface} (ha : a.hom ≫ U.toBase = f)
     (hover : f ≫ (C.surface ↘ S) = A.surface ↘ S)
-    (hs : (C.boundary.comap f).support = A.boundary.support) :
+    (hs : (C.boundaryIdeal.comap f).support = A.boundaryIdeal.support) :
     ∃ P' : CenterContraction k b s c (n + m) C, P'.projection = P.projection ≫ f := by
   obtain ⟨W', T, e, hT, hbase, hbound⟩ := hU.exists_append_of_iso P.nodal a.symm
     (by rw [Iso.symm_hom, ← hover, ← ha, Category.assoc, Iso.inv_hom_id_assoc])
@@ -168,7 +162,7 @@ omit [IsAlgClosed k] in
 private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface k}
     (e : (Chow.intersectionBilinForm k A.surface).IsometryEquiv
       (Chow.intersectionBilinForm k B.surface))
-    (q : A.boundary.boundaryPrimes ≃ B.boundary.boundaryPrimes)
+    (q : A.boundaryIdeal.boundaryPrimes ≃ B.boundaryIdeal.boundaryPrimes)
     (hq :
       let : IsNoetherian A.surface := isNoetherian_of_finiteType (A.surface ↘ S)
       let : IsNoetherian B.surface := isNoetherian_of_finiteType (B.surface ↘ S)
@@ -179,8 +173,8 @@ private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface
     e (Additive.ofMul K[A.surface]) = Additive.ofMul K[B.surface] := by
   let : IsNoetherian A.surface := isNoetherian_of_finiteType (A.surface ↘ S)
   let : IsNoetherian B.surface := isNoetherian_of_finiteType (B.surface ↘ S)
-  let : IsReduced A.boundary.subscheme := A.nodal.isReduced
-  let : IsReduced B.boundary.subscheme := B.nodal.isReduced
+  let : IsReduced A.boundaryIdeal.subscheme := A.nodal.isReduced
+  let : IsReduced B.boundaryIdeal.subscheme := B.nodal.isReduced
   let := (A.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let := (B.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hpoint {W : Scheme} {C : W.IdealSheafData} (z : C.boundaryPrimes) :
@@ -188,7 +182,7 @@ private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface
     Subtype.ext (coe_boundaryPrimeEmbedding C z)
   have hK := A.cartier.map_ofMul_inv_toInvertibleSheaf_of_boundaryPrimes B.cartier
     e.toLinearEquiv.toLinearMap.toAddMonoidHom q (fun x ↦ by
-      rw [hpoint (C := A.boundary) x, hpoint (C := B.boundary) (q x)]
+      rw [hpoint (C := A.boundaryIdeal) x, hpoint (C := B.boundaryIdeal) (q x)]
       simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
         LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using
         hq x)
@@ -200,9 +194,9 @@ include hc in
 private theorem isExceptional_of_survivingRay {c d : Fin r → kˣ} {m n : ℕ}
     {A B : NodalAnticanonicalSurface k}
     (P : CenterContraction k b s c m A) (U : CenterContraction k b s d n B)
-    (hmatch : ∀ ρ, P.projection (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes ↔
-      U.projection (prime[d,ρ]).val ∈ B.boundary.boundaryPrimes)
-    (ρ : Φ.Ray) (hρ : P.projection (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes)
+    (hmatch : ∀ ρ, P.projection (prime[c,ρ]).val ∈ A.boundaryIdeal.boundaryPrimes ↔
+      U.projection (prime[d,ρ]).val ∈ B.boundaryIdeal.boundaryPrimes)
+    (ρ : Φ.Ray) (hρ : P.projection (prime[c,ρ]).val ∈ A.boundaryIdeal.boundaryPrimes)
     (hE : (I[P.projection (prime[c,ρ]).val]).IsExceptionalCurveOfFirstKind) :
     (I[U.projection (prime[d,ρ]).val]).IsExceptionalCurveOfFirstKind := by
   let : (Z).IsProjectiveOver k := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
@@ -224,12 +218,12 @@ private theorem isExceptional_of_survivingRay {c d : Fin r → kˣ} {m n : ℕ}
     P.support d U.nodal U.iso U.over U.support hR
   let q := (Equiv.ofInjective j j.injective).trans
     ((Set.equivOfEq hR).trans (Equiv.ofInjective j' j'.injective).symm)
-  have hq (x : A.boundary.boundaryPrimes) : j x = j' (q x) :=
+  have hq (x : A.boundaryIdeal.boundaryPrimes) : j x = j' (q x) :=
     (congrArg Subtype.val ((Equiv.ofInjective j' j'.injective).apply_symm_apply
       ((Set.equivOfEq hR) (Equiv.ofInjective j j.injective x)))).symm
   have hk := map_canonical_of_boundaryPrimes k e q (fun x ↦ he x (q x) (hq x))
-  let x : A.boundary.boundaryPrimes := ⟨_, hρ⟩
-  let y : B.boundary.boundaryPrimes := ⟨_, (hmatch ρ).mp hρ⟩
+  let x : A.boundaryIdeal.boundaryPrimes := ⟨_, hρ⟩
+  let y : B.boundaryIdeal.boundaryPrimes := ⟨_, (hmatch ρ).mp hρ⟩
   have hx := (contractedBoundaryRayEmbedding_eq_iff k hΦ b s c P.projection P.support x ρ).mpr rfl
   have hy := (contractedBoundaryRayEmbedding_eq_iff k hΦ b s d U.projection U.support y ρ).mpr rfl
   let x' : CodimensionOnePoint A.surface := ⟨x.val, (mem_boundaryPrimes.mp x.property).2⟩
@@ -252,8 +246,8 @@ private theorem projectsTo_boundaryPrime_iff
     {A C : NodalAnticanonicalSurface k} {f : A.surface ⟶ C.surface} {p : C.surface}
     (hp : IsClosed ({p} : Set C.surface))
     (hiso : ∀ z : C.surface, z ≠ p → z ∈ f.isoLocus)
-    (hB : (C.boundary.comap f).support = A.boundary.support) (x : A.surface) :
-    f x ∈ C.boundary.boundaryPrimes ↔ x ∈ A.boundary.boundaryPrimes ∧ f x ≠ p := by
+    (hB : (C.boundaryIdeal.comap f).support = A.boundaryIdeal.support) (x : A.surface) :
+    f x ∈ C.boundaryIdeal.boundaryPrimes ↔ x ∈ A.boundaryIdeal.boundaryPrimes ∧ f x ≠ p := by
   by_cases hx : f x = p
   · have h := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) (C.surface ↘ S) hp
     simp only [hx, mem_boundaryPrimes, h, (by decide : ((2 : ℕ) : ℕ∞) ≠ 1),
@@ -265,15 +259,15 @@ private theorem projectsTo_boundaryPrime_iff
 variable [NeZero (2 : k)] in
 private theorem exists_prepend_exceptional_blowdown {c : Fin r → kˣ} {m : ℕ}
     {A : NodalAnticanonicalSurface k} (P : CenterContraction k b s c m A)
-    (ρ : Φ.Ray) (hρ : P.projection (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes)
+    (ρ : Φ.Ray) (hρ : P.projection (prime[c,ρ]).val ∈ A.boundaryIdeal.boundaryPrimes)
     (hE : (I[P.projection (prime[c,ρ]).val]).IsExceptionalCurveOfFirstKind) :
     ∃ (C : NodalAnticanonicalSurface k) (P' : CenterContraction k b s c (1 + m) C),
-      ∀ τ, P'.projection (prime[c,τ]).val ∈ C.boundary.boundaryPrimes ↔
-        P.projection (prime[c,τ]).val ∈ A.boundary.boundaryPrimes ∧ τ ≠ ρ := by
+      ∀ τ, P'.projection (prime[c,τ]).val ∈ C.boundaryIdeal.boundaryPrimes ↔
+        P.projection (prime[c,τ]).val ∈ A.boundaryIdeal.boundaryPrimes ∧ τ ≠ ρ := by
   let x := P.projection (prime[c,ρ]).val
-  have hEsub : (I[x]).support ≤ A.boundary.support := by
+  have hEsub : (I[x]).support ≤ A.boundaryIdeal.support := by
     rw [← SetLike.coe_subset_coe, coe_support_vanishingIdeal, Closeds.coe_mk]
-    exact A.boundary.support.isClosed.closure_subset_iff.mpr
+    exact A.boundaryIdeal.support.isClosed.closure_subset_iff.mpr
       (Set.singleton_subset_iff.mpr (mem_boundaryPrimes.mp hρ).1)
   obtain ⟨Y, t, f, p, hY, hP, hS, hover, hmod, hp, hcenter, hExc, e, he, hC, hK, hn,
     hT, hred, -⟩ := A.cartier.exists_nodal_boundary_blowdown A.nodal A.canonical hE hEsub
@@ -285,9 +279,18 @@ private theorem exists_prepend_exceptional_blowdown {c : Fin r → kˣ} {m : ℕ
   have hBir : Scheme.BirationalOver (A.surface ↘ S) t := ⟨v, by
     simpa only [Scheme.PartialIso.IsOver, Category.assoc, Category.comp_id, hft] using
       congrArg (· ≫ t) hv⟩
-  let C : NodalAnticanonicalSurface k := ⟨Y, ⟨t⟩, hY, hP, hS,
-    hBir.symm.isRationalOver _ _, A.boundary.map f, hC, hn, hK⟩
-  have hs : (C.boundary.comap f).support = A.boundary.support :=
+  let C : NodalAnticanonicalSurface k :=
+    { surface := Y
+      over := ⟨t⟩
+      integral := hY
+      projective := hP
+      smooth := hS
+      rational := hBir.symm.isRationalOver _ _
+      boundaryIdeal := A.boundaryIdeal.map f
+      cartier := hC
+      nodal := hn
+      canonical := hK }
+  have hs : (C.boundaryIdeal.comap f).support = A.boundaryIdeal.support :=
     (support_radical _).symm.trans (congrArg (fun D : A.surface.IdealSheafData ↦ D.support) hred)
   obtain ⟨P', hproj⟩ := exists_prepend k b s P hT e he (comp_over f S) hs
   have hiso (z : Y) (hz : z ≠ p) : z ∈ f.isoLocus := by
@@ -303,8 +306,8 @@ private theorem exists_prepend_exceptional_blowdown {c : Fin r → kˣ} {m : ℕ
   rw [hmem, ← SetLike.mem_coe, coe_support_vanishingIdeal, Closeds.coe_mk]
   refine ⟨fun ht ↦ ?_, fun h ↦ h ▸ subset_closure (Set.mem_singleton _)⟩
   have hsame := CodimensionOnePoint.eq_of_specializes
-    (x := A.boundary.boundaryPrimeEmbedding ⟨_, hτ⟩)
-    (y := A.boundary.boundaryPrimeEmbedding ⟨_, hρ⟩)
+    (x := A.boundaryIdeal.boundaryPrimeEmbedding ⟨_, hτ⟩)
+    (y := A.boundaryIdeal.boundaryPrimeEmbedding ⟨_, hρ⟩)
     (specializes_iff_mem_closure.mpr
       (by simpa only [coe_boundaryPrimeEmbedding] using ht))
   have hpoint : P.projection (prime[c,ρ]).val = P.projection (prime[c,τ]).val :=
@@ -314,7 +317,7 @@ private theorem exists_prepend_exceptional_blowdown {c : Fin r → kˣ} {m : ℕ
   let := (A.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let : IsNormalScheme A.surface := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
   let := isModification_orderedContraction k hΦ b s c P.nodal P.iso
-  let z : A.boundary.boundaryPrimes := ⟨_, hρ⟩
+  let z : A.boundaryIdeal.boundaryPrimes := ⟨_, hρ⟩
   have hτ' := (contractedBoundaryRayEmbedding_eq_iff k hΦ b s c P.projection P.support z τ).mpr
     hpoint.symm
   exact hτ'.symm.trans
@@ -322,7 +325,7 @@ private theorem exists_prepend_exceptional_blowdown {c : Fin r → kˣ} {m : ℕ
 
 private abbrev prefixSurface (A : NodalAnticanonicalSurface k) {m : ℕ} {Y : Scheme}
     {T : BlowupTower A.surface m Y}
-    (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T) :
+    (hT : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) T) :
     NodalAnticanonicalSurface k := by
   let : IsNoetherian A.surface := isNoetherian_of_finiteType (A.surface ↘ S)
   let h := hT.radical_comap_toBase A.cartier A.nodal
@@ -335,25 +338,25 @@ private abbrev prefixSurface (A : NodalAnticanonicalSurface k) {m : ℕ} {Y : Sc
         T.isProjectiveOver k (h := ⟨rfl⟩)
       smooth := hT.isClosedPointTower.smoothOfRelativeDimension (A.surface ↘ S)
       rational := hT.isClosedPointTower.isRationalOver (A.surface ↘ S)
-      boundary := (A.boundary.comap T.toBase).radical
+      boundaryIdeal := (A.boundaryIdeal.comap T.toBase).radical
       cartier := h.1
       nodal := h.2
       canonical := (hT.canonicalClass_radical_comap_toBase_iff A.cartier A.nodal).mpr A.canonical }
 
 private abbrev extendPrefix {A : NodalAnticanonicalSurface k} {l : ℕ} {Y : Scheme}
     {T : BlowupTower A.surface l Y}
-    (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T)
+    (hT : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) T)
     {p : Y} (hp : IsClosed ({p} : Set Y))
-    (hn : (A.boundary.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
+    (hn : (A.boundaryIdeal.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
       ((T.toBase ≫ 𝟙 A.surface) ≫ (A.surface ↘ S)) p) :=
   hT.snoc p hp (I := (Y.fromSpecResidueField p).ker) rfl hn
 
 omit [Nonempty Φ.cones] in
 private theorem exists_prepend_last_step {c : Fin r → kˣ} {l m : ℕ}
     {A : NodalAnticanonicalSurface k} {Y : Scheme} {T : BlowupTower A.surface l Y}
-    (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T)
+    (hT : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) T)
     {p : Y} (hp : IsClosed ({p} : Set Y))
-    (hn : (A.boundary.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
+    (hn : (A.boundaryIdeal.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
       ((T.toBase ≫ 𝟙 A.surface) ≫ (A.surface ↘ S)) p)
     (P : CenterContraction k b s c m (prefixSurface k A (extendPrefix k hT hp hn))) :
     ∃ P' : CenterContraction k b s c (1 + m) (prefixSurface k A hT),
@@ -368,14 +371,14 @@ private theorem exists_prepend_last_step {c : Fin r → kˣ} {l m : ℕ}
   have hcomp : f ≫ (C₀.surface ↘ S) = C₁.surface ↘ S := by
     rw [hs₁, toBase_snoc, Category.assoc]
     rfl
-  have hs : (C₀.boundary.comap f).support = C₁.boundary.support := by
+  have hs : (C₀.boundaryIdeal.comap f).support = C₁.boundaryIdeal.support := by
     simp only [C₀, C₁, prefixSurface, toBase_snoc, f, support_comap,
       support_radical, comap_comp]
-  have hpnode : C₀.boundary.IsNodeOfReducedBoundary (C₀.surface ↘ S) p := by
+  have hpnode : C₀.boundaryIdeal.IsNodeOfReducedBoundary (C₀.surface ↘ S) p := by
     have hs₀ : C₀.surface ↘ S = T.toBase ≫ A.surface ↘ S := rfl
     rw [hs₀]
     simpa only [C₀, prefixSurface, isNodeOfReducedBoundary_radical, Category.comp_id] using hn
-  have hU : IsNodalBoundaryTower C₀.boundary (C₀.surface ↘ S) (𝟙 C₀.surface)
+  have hU : IsNodalBoundaryTower C₀.boundaryIdeal (C₀.surface ↘ S) (𝟙 C₀.surface)
       (BlowupTower.nil.snoc J) := by
     refine .snoc .nil p hp rfl ?_
     rwa [toBase_nil, Category.id_comp, comap_id, Category.id_comp]
@@ -385,19 +388,19 @@ private theorem exists_prepend_last_step {c : Fin r → kˣ} {l m : ℕ}
 
 private theorem exists_prepend_source_blowdown {c : Fin r → kˣ} {l m : ℕ}
     {A : NodalAnticanonicalSurface k} {Y : Scheme} {T : BlowupTower A.surface l Y}
-    (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T)
+    (hT : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) T)
     {p : Y} (hp : IsClosed ({p} : Set Y))
-    (hn : (A.boundary.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
+    (hn : (A.boundaryIdeal.comap (T.toBase ≫ 𝟙 A.surface)).IsNodeOfReducedBoundary
       ((T.toBase ≫ 𝟙 A.surface) ≫ (A.surface ↘ S)) p)
     (P : CenterContraction k b s c m (prefixSurface k A (extendPrefix k hT hp hn))) :
     ∃ (ρ : Φ.Ray) (P' : CenterContraction k b s c (1 + m) (prefixSurface k A hT)),
       P'.projection = P.projection ≫ (Y.fromSpecResidueField p).ker.blowupToBase ∧
       P.projection (prime[c,ρ]).val ∈
-          (prefixSurface k A (extendPrefix k hT hp hn)).boundary.boundaryPrimes ∧
+          (prefixSurface k A (extendPrefix k hT hp hn)).boundaryIdeal.boundaryPrimes ∧
       (I[P.projection (prime[c,ρ]).val]).IsExceptionalCurveOfFirstKind ∧
-      ∀ τ, P'.projection (prime[c,τ]).val ∈ (prefixSurface k A hT).boundary.boundaryPrimes ↔
+      ∀ τ, P'.projection (prime[c,τ]).val ∈ (prefixSurface k A hT).boundaryIdeal.boundaryPrimes ↔
         P.projection (prime[c,τ]).val ∈
-          (prefixSurface k A (extendPrefix k hT hp hn)).boundary.boundaryPrimes ∧ τ ≠ ρ := by
+          (prefixSurface k A (extendPrefix k hT hp hn)).boundaryIdeal.boundaryPrimes ∧ τ ≠ ρ := by
   let C₀ := prefixSurface k A hT
   let C₁ := prefixSurface k A (extendPrefix k hT hp hn)
   let : C₀.surface.Over S := C₀.over
@@ -408,10 +411,10 @@ private theorem exists_prepend_source_blowdown {c : Fin r → kˣ} {l m : ℕ}
   let : SmoothOfRelativeDimension 2 (C₁.surface ↘ S) := C₁.smooth
   let : IsIntegral C₁.surface := C₁.integral
   let : C₁.surface.IsProjectiveOver k := C₁.projective
-  have hs : (C₀.boundary.comap f).support = C₁.boundary.support := by
+  have hs : (C₀.boundaryIdeal.comap f).support = C₁.boundaryIdeal.support := by
     simp only [C₀, C₁, prefixSurface, toBase_snoc, f, support_comap,
       support_radical, comap_comp]
-  have hpnode : C₀.boundary.IsNodeOfReducedBoundary (C₀.surface ↘ S) p := by
+  have hpnode : C₀.boundaryIdeal.IsNodeOfReducedBoundary (C₀.surface ↘ S) p := by
     have hs₀ : C₀.surface ↘ S = T.toBase ≫ A.surface ↘ S := rfl
     rw [hs₀]
     simpa only [C₀, prefixSurface, isNodeOfReducedBoundary_radical, Category.comp_id] using hn
@@ -437,12 +440,12 @@ private theorem exists_prepend_source_blowdown {c : Fin r → kˣ} {l m : ℕ}
   have hη : η ∈ (J.comap f).support := by
     rw [← SetLike.mem_coe, ← (J.comap f).range_subschemeι]
     exact Set.mem_range_self _
-  have hηD : η ∈ C₁.boundary.boundaryPrimes := by
+  have hηD : η ∈ C₁.boundaryIdeal.boundaryPrimes := by
     refine mem_boundaryPrimes.mpr ⟨?_, hexc.isEffectiveCartier.coheight_subschemeι_genericPoint⟩
     rw [← hs, ← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage,
       (hmem η).mp hη]
     exact mem_support_of_isNodeOfReducedBoundary hpnode
-  let x : C₁.boundary.boundaryPrimes := ⟨η, hηD⟩
+  let x : C₁.boundaryIdeal.boundaryPrimes := ⟨η, hηD⟩
   let ρ := contractedBoundaryRayEmbedding k hΦ b s c P.projection P.support x
   have hx : P.projection (prime[c,ρ]).val = η :=
     contraction_internalBlowupBoundaryPrimeEquiv k hΦ b s c P.projection P.support x
@@ -465,20 +468,20 @@ include hc in
 variable [NeZero (2 : k)] in
 private theorem exists_matching_contractionAux {c d : Fin r → kˣ}
     (A : NodalAnticanonicalSurface k) {l : ℕ} {Y : Scheme} {T : BlowupTower A.surface l Y}
-    (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T) :
+    (hT : IsNodalBoundaryTower A.boundaryIdeal (A.surface ↘ S) (𝟙 A.surface) T) :
     ∀ {m : ℕ} {B : NodalAnticanonicalSurface k}
       (P : CenterContraction k b s c m (prefixSurface k A hT))
       (U : CenterContraction k b s d m B),
-      (∀ ρ, P.projection (prime[c,ρ]).val ∈ (prefixSurface k A hT).boundary.boundaryPrimes ↔
-        U.projection (prime[d,ρ]).val ∈ B.boundary.boundaryPrimes) →
+      (∀ ρ, P.projection (prime[c,ρ]).val ∈ (prefixSurface k A hT).boundaryIdeal.boundaryPrimes ↔
+        U.projection (prime[d,ρ]).val ∈ B.boundaryIdeal.boundaryPrimes) →
       ∃ (C : NodalAnticanonicalSurface k) (U' : CenterContraction k b s d (l + m) C),
-        ∀ ρ, (P.projection ≫ T.toBase) (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes ↔
-          U'.projection (prime[d,ρ]).val ∈ C.boundary.boundaryPrimes := by
+        ∀ ρ, (P.projection ≫ T.toBase) (prime[c,ρ]).val ∈ A.boundaryIdeal.boundaryPrimes ↔
+          U'.projection (prime[d,ρ]).val ∈ C.boundaryIdeal.boundaryPrimes := by
   induction hT with
   | nil =>
     intro m B P U hmatch
-    have hred : A.boundary.radical = A.boundary :=
-      A.boundary.isReduced_subscheme_iff_radical_eq.mp A.nodal.isReduced
+    have hred : A.boundaryIdeal.radical = A.boundaryIdeal :=
+      A.boundaryIdeal.isReduced_subscheme_iff_radical_eq.mp A.nodal.isReduced
     rw [Nat.zero_add]
     refine ⟨B, U, fun ρ ↦ ?_⟩
     simpa only [prefixSurface, toBase_nil, Category.comp_id, comap_id, hred] using hmatch ρ
@@ -502,9 +505,9 @@ private theorem exists_matching_contractionAux {c d : Fin r → kˣ}
 omit [Nonempty Φ.cones] in
 private theorem exists_nilContraction (c : Fin r → kˣ) (A : NodalAnticanonicalSurface k)
     (e : Y[c] ≅ A.surface) (he : e.hom ≫ (A.surface ↘ S) = base[c])
-    (hs : (A.boundary.comap e.hom).support = (B[c]).support) :
+    (hs : (A.boundaryIdeal.comap e.hom).support = (B[c]).support) :
     ∃ P : CenterContraction k b s c 0 A, P.projection = e.hom ∧
-      ∀ ρ, P.projection (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes := by
+      ∀ ρ, P.projection (prime[c,ρ]).val ∈ A.boundaryIdeal.boundaryPrimes := by
   let T : BlowupTower A.surface 0 A.surface := .nil
   have hproj : e.hom ≫ T.toBase = e.hom := by simp only [T, toBase_nil, Category.comp_id]
   let P : CenterContraction k b s c 0 A := ⟨_, T, .nil, e,
@@ -519,7 +522,7 @@ private theorem exists_nilContraction (c : Fin r → kˣ) (A : NodalAnticanonica
 include hΦ hc in
 private theorem prestableFamily_contractedBoundary {d : Fin r → kˣ} {m : ℕ}
     {C : NodalAnticanonicalSurface k} (W : CenterContraction k b s d m C) :
-    PrestableFamily (C.boundary.subscheme ↘ S) := by
+    PrestableFamily (C.boundaryIdeal.subscheme ↘ S) := by
   let j := WithBoundary.boundaryι (Sigma.snd (Model[d]))
   let E := Φ.boundaryIdealSheaf k
   have : GeometricallyConnected (E.subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
@@ -531,16 +534,16 @@ private theorem prestableFamily_contractedBoundary {d : Fin r → kˣ} {m : ℕ}
     rw [Scheme.Hom.support_ker]
     exact (isConnected_range j.continuous).closure
   let : IsModification W.projection := isModification_orderedContraction k hΦ b s d W.nodal W.iso
-  have himage : W.projection '' ((B[d]).support : Set Y[d]) = C.boundary.support := by
+  have himage : W.projection '' ((B[d]).support : Set Y[d]) = C.boundaryIdeal.support := by
     rw [← W.support, support_comap, Closeds.coe_preimage]
     exact Set.image_preimage_eq _ W.projection.surjective
-  have hbase : _root_.IsConnected (C.boundary.support : Set C.surface) := by
+  have hbase : _root_.IsConnected (C.boundaryIdeal.support : Set C.surface) := by
     rw [← himage]
     exact hconn.image _ W.projection.continuous.continuousOn
-  let : ConnectedSpace C.boundary.subscheme :=
-    C.boundary.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorph.connectedSpace_iff.mpr
-      (isConnected_iff_connectedSpace.mp (C.boundary.range_subschemeι.symm ▸ hbase))
-  rw [C.boundary.over_eq_subschemeι_comp]
+  let : ConnectedSpace C.boundaryIdeal.subscheme :=
+    C.boundaryIdeal.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorph.connectedSpace_iff.mpr
+      (isConnected_iff_connectedSpace.mp (C.boundaryIdeal.range_subschemeι.symm ▸ hbase))
+  rw [C.boundaryIdeal.over_eq_subschemeι_comp]
   exact {
     toIsProper := inferInstance
     toGeometricallyConnected := (GeometricallyConnected.iff_connectedSpace_of_isSepClosed _).mpr
@@ -579,19 +582,23 @@ theorem exists_nodal_contraction_of_same_surviving_rays [NeZero (2 : k)]
   let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
   let A : NodalAnticanonicalSurface k :=
-    ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, D, hD, hN, hK⟩
+    { surface := X
+      boundaryIdeal := D
+      cartier := hD
+      nodal := hN
+      canonical := hK }
   let A' := prefixSurface k A hT
   let B := centerSurface k b s hΦ hc d
   let : A'.surface.Over S := A'.over
   have he' : e.hom ≫ (A'.surface ↘ S) = base[c] := he
-  have hB' : (A'.boundary.comap e.hom).support = (B[c]).support := by
+  have hB' : (A'.boundaryIdeal.comap e.hom).support = (B[c]).support := by
     simpa only [A', prefixSurface, A, support_comap, support_radical, comap_comp] using hB
   obtain ⟨P, hP, hAll⟩ := exists_nilContraction k b s hΦ c A' e he' hB'
   have hBstruct : B.surface ↘ S =
       (WithBoundary.toTower (Sigma.snd (Model[d]))).toBase ≫ Z ↘ S := rfl
   have hd : (Iso.refl B.surface).hom ≫ (B.surface ↘ S) = base[d] := by
     rw [Iso.refl_hom, Category.id_comp, hBstruct]
-  have hBd : (B.boundary.comap (Iso.refl (Y[d])).hom).support = (B[d]).support := by
+  have hBd : (B.boundaryIdeal.comap (Iso.refl (Y[d])).hom).support = (B[d]).support := by
     simp only [B, centerSurface, Iso.refl_hom, comap_id]
   obtain ⟨U, -, hAll'⟩ := exists_nilContraction k b s hΦ d B (Iso.refl _) hd hBd
   obtain ⟨C, W, hW⟩ := exists_matching_contractionAux k b s hΦ hc A hT P U
@@ -601,7 +608,7 @@ theorem exists_nodal_contraction_of_same_surviving_rays [NeZero (2 : k)]
       (atWorstNodalOfRelativeDimensionOne_internalBlowupBoundary k b s hΦ hc d).isReduced
   have htotal := congrArg vanishingIdeal W.support
   rw [vanishingIdeal_support, vanishingIdeal_support, hred] at htotal
-  exact ⟨C.surface, W.top, C.surface ↘ S, C.boundary, W.tower, W.iso, C.integral, C.projective,
+  exact ⟨C.surface, W.top, C.surface ↘ S, C.boundaryIdeal, W.tower, W.iso, C.integral, C.projective,
     C.smooth, C.cartier, C.rational, prestableFamily_contractedBoundary k b s hΦ hc W,
     C.canonical, W.nodal, W.over, htotal,
     fun ρ ↦ by simpa only [hP] using hW ρ⟩

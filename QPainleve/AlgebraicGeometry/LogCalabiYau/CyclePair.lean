@@ -1,0 +1,206 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.AlgebraicGeometry.Birational.Birational
+public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
+public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
+public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+
+import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
+
+/-!
+# Numbered surface pairs and log Calabi–Yau cycle pairs
+
+A `NumberedSurfacePair` equips a `SurfacePair` with a prestable boundary and a cyclic numbering of
+its components, nodes, and branch orientations. A `CyclePair` (Looijenga pair) further records that
+the ambient surface is rational and that the boundary is anticanonical (`ω_Y(D) ≅ 𝒪_Y`), matching
+Layer 6 of Tau Ceti's `LogCalabiYauPairs` roadmap.
+
+Because `SurfacePair.boundary` is definitionally `boundaryIdeal.subscheme`, the cycle numbering
+acts directly on the boundary subscheme and prime divisors without any auxiliary image-boundary
+isomorphism.
+-/
+
+public noncomputable section
+
+open AlgebraicGeometry CategoryTheory DihedralGroup Order TauCeti.AlgebraicGeometry
+open Scheme Scheme.IdealSheafData
+
+universe u
+
+namespace QPainleve
+
+variable (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
+
+local notation "S" => Spec (CommRingCat.of k)
+
+open SurfacePair
+
+/-- A surface pair whose nodal boundary has numbered components, nodes, and branch orientations. -/
+structure NumberedSurfacePair extends SurfacePair k where
+  /-- The boundary is a prestable curve. -/
+  [prestable : PrestableFamily (toSurfacePair.boundary ↘ S)]
+  /-- Numbered components, nodes, and branch orientations of the boundary. -/
+  cycle : Scheme.NodalCycleNumbering (k := k) (X := toSurfacePair.boundary)
+    (Empty.elim : Empty → (toSurfacePair.boundary ↘ S).smoothLocus) n
+
+namespace NumberedSurfacePair
+
+attribute [instance] prestable
+
+variable {k n} (P : NumberedSurfacePair k n) {Q : NumberedSurfacePair k n}
+
+/-- Reverse the boundary orientation, keeping component zero fixed. -/
+@[expose, simps toSurfacePair cycle]
+def reverse : NumberedSurfacePair k n := { P with cycle := P.cycle.reverse }
+
+@[simp]
+theorem reverse_reverse : P.reverse.reverse = P :=
+  congrArg (fun c ↦ { P with cycle := c }) P.cycle.reverse_reverse
+
+/-- The ambient codimension-one point of the numbered component of a Cartier boundary. -/
+def boundaryPrime (j : ZMod n) : CodimensionOnePoint P.surface :=
+  P.boundaryIdeal.boundaryPrimeEmbedding
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j)
+
+/-- Unfolding lemma for `boundaryPrime`. -/
+theorem boundaryPrime_def (j : ZMod n) :
+    P.boundaryPrime j = P.boundaryIdeal.boundaryPrimeEmbedding
+      (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j) := (rfl)
+
+@[simp]
+theorem boundaryPrime_mk {X : Scheme.{u}} [X.Over S] [IsIntegral X] [X.IsProjectiveOver k]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] (D : X.IdealSheafData)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) (j : ZMod n) :
+    letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+    (NumberedSurfacePair.mk (SurfacePair.mk (k := k) X D) A).boundaryPrime j =
+      D.boundaryPrimeEmbedding
+        (A.boundaryPrimeEquiv (D.isEffectiveCartier_of_prestable (k := k)) j) := (rfl)
+
+/-- On underlying points the boundary prime is the image of the component's generic point. -/
+@[simp]
+theorem coe_boundaryPrime (j : ZMod n) :
+    (P.boundaryPrime j : P.surface) = P.boundaryι (P.cycle.componentGenericPoint j) := by
+  rw [boundaryPrime, coe_boundaryPrimeEmbedding, NodalCycleNumbering.boundaryPrimeEquiv_apply_val]
+
+/-- Reversal negates the label of each boundary prime. -/
+@[simp]
+theorem reverse_boundaryPrime (j : ZMod n) :
+    P.reverse.boundaryPrime j = P.boundaryPrime (-j) := by
+  apply Subtype.ext
+  rw [P.reverse.coe_boundaryPrime, P.coe_boundaryPrime]
+  exact congrArg P.boundaryι (P.cycle.reverse_componentGenericPoint j)
+
+/-- Under a pair isomorphism, the ambient prime follows the forward dihedral action. -/
+theorem map_boundaryPrime (e : P.pair ≅ Q.pair) (j : ZMod n) :
+    CodimensionOnePoint.mapOfIsOpenImmersion (surfaceIso e).hom (P.boundaryPrime j) =
+      Q.boundaryPrime
+        (cycleVertexPerm ((boundaryIso e).boundaryCycleAction P.cycle Q.cycle) j) := by
+  apply Subtype.ext
+  simp only [CodimensionOnePoint.coe_mapOfIsOpenImmersion, coe_boundaryPrime]
+  rw [← Scheme.Hom.comp_apply, ← boundaryIso_hom_comp, Scheme.Hom.comp_apply]
+  exact congrArg Q.boundaryι ((boundaryIso e).apply_componentGenericPoint P.cycle Q.cycle j)
+
+/-- Distinct labels give distinct ambient prime divisors. -/
+theorem boundaryPrime_injective : Function.Injective P.boundaryPrime :=
+  P.boundaryIdeal.boundaryPrimeEmbedding.injective.comp
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).injective
+
+/-- The numbering enumerates exactly the prime divisors supported on the boundary. -/
+theorem mem_range_boundaryPrime_iff (x : CodimensionOnePoint P.surface) :
+    x ∈ Set.range P.boundaryPrime ↔ (x : P.surface) ∈ P.boundaryIdeal.support :=
+  (P.cycle.mem_support_iff_mem_range_numberedPrime P.isEffectiveCartier_boundaryIdeal x).symm
+
+/-- The two numbered prime divisors meet exactly at the nodes joining their labels. -/
+theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :
+    closure {(P.boundaryPrime a : P.surface)} ∩ closure {(P.boundaryPrime b : P.surface)} =
+      P.cycle.ambientNode '' {e | (e = a ∧ b = a + 1) ∨ (e = b ∧ a = b + 1)} := by
+  simpa only [boundaryPrime, coe_boundaryPrimeEmbedding] using
+    P.cycle.closure_boundaryPrime_inter_of_ne P.isEffectiveCartier_boundaryIdeal hab
+
+end NumberedSurfacePair
+
+/-- A **log Calabi–Yau cycle pair** (Looijenga pair) over `k`: a smooth projective rational
+surface equipped with an oriented, cyclically numbered prestable anticanonical boundary
+(`ω_Y(D) ≅ 𝒪_Y`). -/
+structure CyclePair extends NumberedSurfacePair k n where
+  /-- The ambient surface is rational over `k`. -/
+  [rational : Scheme.IsRationalOver (toSurfacePair.surface ↘ S)]
+  /-- The boundary is anticanonical: `𝒪_Y(-D) ≅ ω_Y`. -/
+  anticanonical :
+    LineBundleClass.mk toNumberedSurfacePair.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k toSurfacePair.surface 2)
+
+namespace CyclePair
+
+attribute [instance] rational
+
+variable {k n} (P : CyclePair k n)
+
+/-- Construct a `CyclePair` from a rational two-dimensional `IsLogCalabiYauPair` equipped with
+a prestable boundary cycle numbering. -/
+def ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
+    [Scheme.IsRationalOver (X ↘ S)] {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) : CyclePair k n where
+  toSurfacePair := SurfacePair.ofIsLogCalabiYauPair hD
+  cycle := A
+  anticanonical := hD.mk_canonicalBundle.symm
+
+/-- Reverse the orientation of a cycle pair, keeping component zero fixed. -/
+@[expose, simps toNumberedSurfacePair]
+def reverse : CyclePair k n :=
+  { P with toNumberedSurfacePair := P.toNumberedSurfacePair.reverse }
+
+@[simp]
+theorem reverse_reverse : P.reverse.reverse = P :=
+  congrArg (fun c ↦ { P with cycle := c }) P.cycle.reverse_reverse
+
+/-- The total boundary line bundle class of a cycle pair is the anticanonical class `K⁻¹`. -/
+theorem boundaryLineBundleClass_eq_canonical_inv :
+    P.boundaryLineBundleClass = (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2))⁻¹ :=
+  congrArg Inv.inv P.anticanonical
+
+/-- A cycle pair is *root-free* when it has no internal `(-2)`-curves (prime divisors disjoint
+from the boundary of self-intersection `-2`). -/
+def IsRootFree : Prop :=
+  ∀ r : CodimensionOnePoint P.surface,
+    Disjoint (closure {(r : P.surface)}) P.boundaryIdeal.support →
+    Chow.classIntersectionNumber k P.surface (LineBundleClass.primeDivisorClass r)
+      (LineBundleClass.primeDivisorClass r) ≠ -2
+
+/-- Unfolding lemma for `IsRootFree`. -/
+theorem isRootFree_def :
+    P.IsRootFree ↔
+      ∀ r : CodimensionOnePoint P.surface,
+        Disjoint (closure {(r : P.surface)}) P.boundaryIdeal.support →
+        Chow.classIntersectionNumber k P.surface (LineBundleClass.primeDivisorClass r)
+          (LineBundleClass.primeDivisorClass r) ≠ -2 := Iff.rfl
+
+/-- A cycle pair has a *nef square-zero boundary* when its anticanonical boundary class is nef
+with self-intersection zero. -/
+def IsNefSquareZero : Prop :=
+  P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) ∧
+    Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
+      P.boundaryLineBundleClass = 0
+
+/-- Unfolding lemma for `IsNefSquareZero`. -/
+theorem isNefSquareZero_def :
+    P.IsNefSquareZero ↔
+      P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) ∧
+        Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
+          P.boundaryLineBundleClass = 0 := Iff.rfl
+
+end CyclePair
+
+end QPainleve

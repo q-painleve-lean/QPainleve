@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Torelli
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Action
 public import QPainleve.Geometry.Toric.Fan.Picard.CommonPresentation
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.SignedReconstruction
 
@@ -159,8 +159,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     (hj : f (C.componentGenericPoint j) = A.componentGenericPoint 0)
     (hj' : g (C'.componentGenericPoint j) =
       A'.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0)) :
-    Nonempty (SurfacePair.SignedTorelliPairIso («M» := .ofBoundary D)
-      (N := .ofBoundary E) A A' G act) := by
+    Nonempty (SurfacePair.SignedTorelliPairIso («M» := ⟨_, D⟩)
+      (N := ⟨_, E⟩) A A' G act) := by
   have hu j := And.intro (hdet j) ((hnodes j).imp fun _ h ↦ And.intro h.1 h.2.1)
   obtain ⟨F, ⟨hF, -, t, ht, htB, hmark⟩, -⟩ :=
     exists_common_toric_presentation_of_picard_isometry k₀ b b' s s' (center c) (center d)
@@ -221,6 +221,6 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     simpa only [picardMap, ofMul_toMul] using! congrArg Additive.ofMul (hG x.toMul)
   · rw [← hact]
     congr 1
-    exact Iso.ext (SurfacePair.boundaryIso_hom («M» := .ofBoundary D) (N := .ofBoundary E) φ)
+    exact Iso.ext (SurfacePair.boundaryIso_hom («M» := ⟨_, D⟩) (N := ⟨_, E⟩) φ)
 
 end TauCeti.Toric.Fan

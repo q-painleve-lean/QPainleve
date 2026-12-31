@@ -15,8 +15,8 @@ import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.SignExtension
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 /-!
 # The faithful signed Picard action of a toric presentation

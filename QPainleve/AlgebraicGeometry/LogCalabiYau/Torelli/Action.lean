@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 
 /-!
 # Picard and branch actions of isomorphisms of surface pairs
 
 The signed Torelli problem asks for a point of the fiber over a prescribed Picard
-isometry and dihedral element. Different isomorphisms may have the same actions.
-The order on branches distinguishes the two orientations even in lengths one and two.
+isometry and dihedral element. The order on branches distinguishes the two orientations
+even in lengths one and two.
 -/
 
 public noncomputable section
@@ -132,50 +132,5 @@ theorem boundaryCycleAction_eq :
 end SignedTorelliPairIso
 
 end SurfacePair
-
-open SurfacePair IsClosedImmersion
-
-namespace NumberedSurfacePair
-
-variable {M N : NumberedSurfacePair k n}
-
-/-- Passing to the scheme-theoretic images of both boundaries preserves the full action. -/
-@[simp]
-theorem torelliAction_mapImageArrowIso (e : M.pair ≅ N.pair) :
-    torelliAction (M := .ofBoundary M.boundaryIdeal) (N := .ofBoundary N.boundaryIdeal)
-      M.imageCycle N.imageCycle (mapImageArrowIso e) = torelliAction M.cycle N.cycle e := by
-  refine Prod.ext (DFunLike.ext _ _ fun x ↦ ?_) ?_
-  · erw [torelliAction_fst, torelliAction_fst, Chow.picardPullbackIsometry_apply,
-      Chow.picardPullbackIsometry_apply, surfaceIso_hom, surfaceIso_hom, mapImageArrowIso_hom_right]
-  · erw [torelliAction_snd, torelliAction_snd, ← imagePairIso_boundaryAction]
-    congr 1
-    exact Iso.ext ((boundaryIso_hom (M := .ofBoundary M.boundaryIdeal)
-      (N := .ofBoundary N.boundaryIdeal) (mapImageArrowIso e)).trans (imagePairIso_hom e).symm)
-
-variable (M N : NumberedSurfacePair k n)
-  (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
-    (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n)
-
-/-- Taking image boundaries gives a bijection on isomorphisms realizing fixed actions. -/
-def signedTorelliPairIsoEquivImage :
-    SignedTorelliPairIso M.cycle N.cycle G act ≃
-      SignedTorelliPairIso (M := .ofBoundary M.boundaryIdeal) (N := .ofBoundary N.boundaryIdeal)
-        M.imageCycle N.imageCycle G act :=
-  mapImageArrowIso.subtypeEquiv fun e ↦ by
-    rw [torelliAction_mapImageArrowIso]
-    exact Iff.rfl
-
-@[simp]
-theorem signedTorelliPairIsoEquivImage_apply_coe (e : SignedTorelliPairIso M.cycle N.cycle G act) :
-    (signedTorelliPairIsoEquivImage M N G act e).val = mapImageArrowIso e.val := (rfl)
-
-@[simp]
-theorem signedTorelliPairIsoEquivImage_symm_apply_coe
-    (e : SignedTorelliPairIso (M := .ofBoundary M.boundaryIdeal)
-      (N := .ofBoundary N.boundaryIdeal) M.imageCycle N.imageCycle G act) :
-    ((signedTorelliPairIsoEquivImage M N G act).symm e).val =
-      (mapImageArrowIso (A := M.pair) (B := N.pair)).symm e.val := (rfl)
-
-end NumberedSurfacePair
 
 end QPainleve

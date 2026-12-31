@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.WeightedBoundary
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Boundary classes of geometric realizations

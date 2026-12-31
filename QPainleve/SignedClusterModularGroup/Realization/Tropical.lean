@@ -90,12 +90,11 @@ theorem rayBoundaryOrders_tropical (j : ZMod n) :
   rw [R.boundaryAction_eq] at hpoint
   have himage :
       (SurfacePair.surfaceIso R.iso).hom
-        (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal j).val =
-        (M'.imageCycle.boundaryPrimeEquiv M'.isEffectiveCartier_boundaryIdeal
+        (M.cycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal j).val =
+        (M'.cycle.boundaryPrimeEquiv M'.isEffectiveCartier_boundaryIdeal
           (cycleVertexPerm g j)).val := by
     simpa only [NumberedSurfacePair.coe_boundaryPrime,
       Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-      NumberedSurfacePair.imageCycle_genericPoint,
       CodimensionOnePoint.coe_mapOfIsOpenImmersion] using
       congrArg Subtype.val hpoint
   simpa only [ContractedToricFiber.numberedBoundaryRays_apply,

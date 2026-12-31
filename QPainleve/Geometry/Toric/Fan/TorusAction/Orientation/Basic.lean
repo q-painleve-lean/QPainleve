@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 public import QPainleve.Geometry.Toric.Fan.Boundary.Contraction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Comparison

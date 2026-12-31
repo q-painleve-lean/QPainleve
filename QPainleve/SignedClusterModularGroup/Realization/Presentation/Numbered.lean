@@ -13,8 +13,8 @@ import QPainleve.Algebra.Cluster.Word.Reindex
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Signed loop substitutions in numbered Picard coordinates
@@ -83,7 +83,7 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   have hclass : M.boundaryClass = d :=
-    funext (MarkedPair.boundaryClass_ofBoundary D A μ)
+    funext (MarkedPair.boundaryClass_mk D A μ)
   obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry
     (LinearMap.IsPerfPair.bijective_right B).surjective e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩

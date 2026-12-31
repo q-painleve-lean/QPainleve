@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 public import QPainleve.Geometry.Toric.Fan.Mutation.Orientation
 
 import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph

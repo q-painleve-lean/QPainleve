@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Anticanonical
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Anticanonical
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
-public import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Torelli
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Basic
 
 /-!
 # Signed Torelli for marked surface pairs
@@ -67,9 +67,9 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       Disjoint (closure {(z : P₁.surface)}) P₁.boundaryIdeal.support →
       Chow.classIntersectionNumber k₀ P₁.surface (primeDivisorClass z) (primeDivisorClass z) ≠ -2)
     (hper : ∀ x : H.orthogonal (Submodule.span ℤ (Set.range d)),
-      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁
+      (hE).anticanonicalBoundaryPeriod P₁.cycle hk₁
         (ofAdd (P₁.boundaryOrthogonalMarking hQ x)) =
-      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀
+      (hD).anticanonicalBoundaryPeriod P₀.cycle hk₀
         (ofAdd (P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val x)))) :
     let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hn₁ hsq
     ∃ a : P₀.pair ≅ P₁.pair,
@@ -92,17 +92,17 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv]
   have hclass j : G (Additive.ofMul (primeDivisorClass
       (P₁.boundaryIdeal.boundaryPrimeEmbedding
-        (P₁.imageCycle.boundaryPrimeEquiv hE (cycleVertexPerm act j))))) =
+        (P₁.cycle.boundaryPrimeEquiv hE (cycleVertexPerm act j))))) =
       Additive.ofMul (primeDivisorClass
-        (P₀.boundaryIdeal.boundaryPrimeEmbedding (P₀.imageCycle.boundaryPrimeEquiv hD j))) := by
-    rw [P₀.boundaryPrimeEmbedding_imageCycle, P₁.boundaryPrimeEmbedding_imageCycle,
+        (P₀.boundaryIdeal.boundaryPrimeEmbedding (P₀.cycle.boundaryPrimeEquiv hD j))) := by
+    rw [← P₀.boundaryPrime_def, ← P₁.boundaryPrime_def,
       ← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
       toIsometry_apply_boundaryAction H d hrot g]
   have hperiod (x : P₁.boundaryIdeal.boundaryOrthogonal k₀)
       (y : P₀.boundaryIdeal.boundaryOrthogonal k₀)
       (hxy : G x.val = y.val) :
-      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
-      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd y) ^
+      (hE).anticanonicalBoundaryPeriod P₁.cycle hk₁ (ofAdd x) =
+      (hD).anticanonicalBoundaryPeriod P₀.cycle hk₀ (ofAdd y) ^
         (cycleOrientationSign act : ℤ) := by
     obtain ⟨z, rfl⟩ := (P₁.boundaryOrthogonalMarking hQ).surjective x
     rw [P₁.coe_boundaryOrthogonalMarking_apply, hG] at hxy
@@ -112,12 +112,10 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       rw [P₀.coe_boundaryOrthogonalMarking_apply, coe_signedOrthogonalRestriction_apply,
         Units.smul_def, map_zsmul, hxy, Submodule.coe_smul]
     rw [hper, hy, ofAdd_zsmul, map_zpow, hact]
-  obtain ⟨e⟩ := P₀.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period_of_nef
-    P₀.imageCycle P₁.imageCycle hD hE act G hclass hk₀ hk₁ hroot₀ hroot₁ hperiod
+  obtain ⟨f⟩ := P₀.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period_of_nef
+    P₀.cycle P₁.cycle hD hE act G hclass hk₀ hk₁ hroot₀ hroot₁ hperiod
     (by simpa only [← hk₀] using hn₀) (by simpa only [← hk₁] using hn₁)
     (by simpa only [← hk₁] using hsq)
-  let f := (NumberedSurfacePair.signedTorelliPairIsoEquivImage
-    P₀.toNumberedSurfacePair P₁.toNumberedSurfacePair G act).symm e
   refine ⟨f.val, f.boundaryCycleAction_eq, fun z ↦ ?_⟩
   simp only [f.pullback_eq, ofMul_toMul, hG]
 

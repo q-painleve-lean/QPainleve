@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
@@ -21,9 +21,6 @@ For a marked surface, nefness of the reduced boundary is tested by pairing
 its total class with each numbered component. When pairing on the right represents every
 linear functional, primitivity, nefness and square zero can all be tested on
 representatives in a bilinear presentation of an ambient lattice.
-This lets the Picard lattice be the orthogonal complement of contracted
-exceptional classes and lets the intersection computations use divisor
-coefficients before quotienting by linear equivalence.
 -/
 
 public section
@@ -54,12 +51,10 @@ theorem exists_nef_square_zero_boundary_of_pairIso
     ∃ h' : N.boundaryIdeal.IsEffectiveCartier, LineBundleClass.IsNef k (N.surface ↘ S) classOf(h') ∧
       Chow.classIntersectionNumber k N.surface classOf(h') classOf(h') = 0 := by
   let e := surfaceIso f.symm
-  let : e.hom.IsOver S := inferInstanceAs ((surfaceIso f.symm).hom.IsOver S)
   have h' : N.boundaryIdeal.IsEffectiveCartier :=
     comap_boundaryIdeal_surfaceIso f.symm ▸ h.comap (surfaceIso f.symm).hom
   have hclass : LineBundleClass.pullback e.hom classOf(h) = classOf(h') :=
     pullback_boundaryLineBundleClass f.symm h' h
-  let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   refine ⟨h', ?_, ?_⟩
   · rw [← hclass]
     simpa only [comp_over] using hnef.pullback e.hom
@@ -84,9 +79,8 @@ theorem intersectionForm_boundaryClass
       (-2 : ℤ) * (if i = j then 1 else 0) +
         (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
   rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
-    M.picardMarking_boundaryClass, ← M.boundaryPrimeEmbedding_imageCycle,
-    ← M.boundaryPrimeEmbedding_imageCycle]
-  exact M.imageCycle.intersectionBilinForm_numberedPrime M.isEffectiveCartier_boundaryIdeal
+    M.picardMarking_boundaryClass, M.boundaryPrime_def, M.boundaryPrime_def]
+  exact M.cycle.intersectionBilinForm_numberedPrime M.isEffectiveCartier_boundaryIdeal
     hnef hsq i j
 
 /-- The marked classes distinguish the components of a nef square-zero boundary. -/
@@ -166,8 +160,7 @@ theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
 
 /-- Given an isometry into an ambient bilinear space and a surjective
 bilinear presentation of that space, the target conditions for the reduced
-boundary can be checked on any lifts of its numbered components. The pairing
-to one uses an arbitrary vector in the presenting module. -/
+boundary can be checked on any lifts of its numbered components. -/
 theorem primitive_nef_square_zero_iff_of_isometry
     (hB : Function.Surjective B.flip) {A V : Type*} [AddCommGroup A] [AddCommGroup V]
     {C : LinearMap.BilinForm ℤ A} {F : LinearMap.BilinForm ℤ V}

@@ -36,9 +36,7 @@ open Scheme Scheme.IdealSheafData TopologicalSpace
 
 namespace QPainleve.SignedClusterModularGroup
 
-open SurfacePair (boundaryImageIso_hom_comp surfaceIso boundaryIso imagePairIso
-  imagePairIso_hom_comp)
-open NumberedSurfacePair (imagePairIso_boundaryAction)
+open SurfacePair (surfaceIso boundaryIso boundaryIso_hom_comp)
 
 variable {k : Type} [Field k] [IsAlgClosed k]
 
@@ -73,21 +71,13 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))
 
 namespace ContractedToricFiber
 
-/-- The toric boundary projection remains an oriented subdivision after identifying the
-marked boundary with the closed subscheme cut out by its ideal. -/
-theorem isOrientedCycleSubdivision_comp_boundaryImage :
-    (p.boundaryMap ≫ P.boundaryImageIso.hom).IsOrientedCycleSubdivision T P.imageCycle := by
-  exact p.orientedSubdivision.comp
-    (P.boundaryImageIso.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one _ _
-      (by rw [P.boundaryCycleAction_boundaryImageIso, map_one]))
-
 variable (u : ZMod m ≃ Φ.Ray)
   (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k (u j))
 
 include p hcomp in
 private theorem projection_prime_origin :
     p.projection (prime[b,s,hΦ,c] (u origin)).val =
-      P.pair.hom.left (P.cycle.componentGenericPoint 0) := by
+      P.boundaryι (P.cycle.componentGenericPoint 0) := by
   have hprime := Fan.internalBlowupBoundaryPrime_val k hΦ b s (center c) (u origin)
   rw [← hcomp origin, ← T.componentGenericPoint_def] at hprime
   rw [hprime, ← Hom.comp_apply, ← p.boundary_comp, Hom.comp_apply, p.component_zero]
@@ -109,39 +99,32 @@ theorem comp_evaluation_eq_of_marked_actions
     (surfaceIso e).hom.toRationalMap.comp Q.evaluation = P.evaluation := by
   let := P.isPerfPair_intersectionForm
   let := Q.isPerfPair_intersectionForm
-  let vB := imagePairIso e
-  have hv := imagePairIso_hom_comp e
-  have hB : vB.boundaryCycleAction P.imageCycle Q.imageCycle = DihedralGroup.r 0 :=
-    (imagePairIso_boundaryAction e).trans (hact.trans DihedralGroup.one_def)
+  let vB := boundaryIso e
+  have hv := boundaryIso_hom_comp e
+  have hB : vB.boundaryCycleAction P.cycle Q.cycle = DihedralGroup.r 0 :=
+    hact.trans DihedralGroup.one_def
   have gP := hp.genus_zero
   have gQ := hq.genus_zero
   obtain ⟨_, _, A, eP, hA, heP⟩ := hp
   symm at heP
   obtain ⟨_, _, B, eQ, hB', heQ⟩ := hq
   symm at heQ
-  let f := p.boundaryMap ≫ P.boundaryImageIso.hom
-  let g := q.boundaryMap ≫ Q.boundaryImageIso.hom
-  have hf : f ≫ P.boundaryIdeal.subschemeι = (Model[b,s,c]).2.boundaryι ≫ p.projection := by
-    simpa only [f, Category.assoc, boundaryImageIso_hom_comp] using p.boundary_comp
-  have hg : g ≫ Q.boundaryIdeal.subschemeι = (Model[b,s,d]).2.boundaryι ≫ q.projection := by
-    simpa only [g, Category.assoc, boundaryImageIso_hom_comp] using q.boundary_comp
-  let x := P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal 0
-  let y := Q.imageCycle.boundaryPrimeEquiv Q.isEffectiveCartier_boundaryIdeal 0
+  let x := P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal 0
+  let y := Q.cycle.boundaryPrimeEquiv Q.isEffectiveCartier_boundaryIdeal 0
   have hdet := Fan.det_succ_of_nodalCycleNumbering k b hΦ hc T hcomp hfirst
   have hnodes := Fan.exists_cone_of_numbered_node k b hΦ hc T hcomp
   rw [p.evaluation_eq, q.evaluation_eq]
   simpa only [heP, heQ] using
     (Fan.comp_contractedXEvaluation_eq_of_matching_markings k b s hΦ c d hA hB' eP eQ
-        P.imageCycle Q.imageCycle T hc
+        P.cycle Q.cycle T hc
         (by rw [heP]; exact p.projection_over) (by rw [heQ]; exact q.projection_over)
         (by rw [← comap_comp, heP]; exact p.support_comap)
         (by rw [← comap_comp, heQ]; exact q.support_comap)
         u (fun j ↦ (T.component_apply j).symm.trans (hcomp j)) hdet hnodes
         P.isEffectiveCartier_boundaryIdeal Q.isEffectiveCartier_boundaryIdeal
-        gP gQ f g
-        (by simpa only [heP] using hf) (by simpa only [heQ] using hg)
-        (isOrientedCycleSubdivision_comp_boundaryImage p)
-        (isOrientedCycleSubdivision_comp_boundaryImage q)
+        gP gQ p.boundaryMap q.boundaryMap
+        (by simpa only [heP] using p.boundary_comp) (by simpa only [heQ] using q.boundary_comp)
+        p.orientedSubdivision q.orientedSubdivision
         (by
           intro ρ
           simpa only [heP, heQ, boundaryRayEmbedding_def,
@@ -155,10 +138,10 @@ theorem comp_evaluation_eq_of_marked_actions
         (by simp only [x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val])
         (by simp only [y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val])
         (u origin)
-        (by simpa only [heP, x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-          P.imageCycle_genericPoint] using p.projection_prime_origin u hcomp)
-        (by simpa only [heQ, y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-          Q.imageCycle_genericPoint] using q.projection_prime_origin u hcomp))
+        (by simpa only [heP, x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val] using
+          p.projection_prime_origin u hcomp)
+        (by simpa only [heQ, y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val] using
+          q.projection_prime_origin u hcomp))
 
 end ContractedToricFiber
 

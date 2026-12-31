@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Identification
 
 import QPainleve.Geometry.Toric.Fan.Picard.Complexity
-import QPainleve.Geometry.Toric.Fan.Presentation.Induction
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 
 /-!
 # Cluster modular groups of anticanonical pairs

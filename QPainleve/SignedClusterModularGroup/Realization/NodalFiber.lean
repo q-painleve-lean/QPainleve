@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 

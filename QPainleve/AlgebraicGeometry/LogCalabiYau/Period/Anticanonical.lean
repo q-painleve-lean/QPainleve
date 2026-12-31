@@ -1,0 +1,149 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Genus
+public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+
+import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
+
+/-!
+# Period of a numbered anticanonical cycle
+
+On a smooth projective rational surface a toric presentation supplies genus zero
+for every normalized component. Only the numbering enters the resulting character.
+Reversing the numbering inverts it.
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier.anticanonicalBoundaryPeriod`:
+  oriented period character of a numbered anticanonical cycle.
+* `QPainleve.CyclePair.period`: the oriented period character of a `CyclePair` (Looijenga pair).
+-/
+
+public section
+
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry TauCeti.Toric LineBundleClass
+
+namespace AlgebraicGeometry.Scheme.IdealSheafData
+
+variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
+
+local notation "S" => Spec (CommRingCat.of k₀)
+local notation "g(" X ")" => (X ↘ S)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
+
+variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
+  [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
+  {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
+  {n : ℕ} [NeZero n] {ι : Type} {p : ι → (D.subscheme ↘ Spec (.of k₀)).smoothLocus}
+  (hD : D.IsEffectiveCartier) (A : Scheme.NodalCycleNumbering p n)
+
+include A in
+/-- Every normalized component of a numbered anticanonical cycle on a smooth
+projective rational surface has genus zero. -/
+theorem IsEffectiveCartier.genus_blowupComponent_eq_zero_of_anticanonical
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup) :
+    (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
+  let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
+  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver g(X)).isIntegral_of_smooth
+  have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
+    (isIntegralLattice_intCast 2) A hD hK
+  exact hpres.genus_blowupComponent_eq_zero hD v
+
+variable [IsIntegral X]
+
+/-- The oriented period of a numbered anticanonical cycle on a smooth projective
+rational surface. The numbering fixes the order of the branches. -/
+noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
+    Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ :=
+  hD.boundaryPeriod (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A
+
+/-- The anticanonical character agrees with the general boundary period for any
+proof of genus zero of the normalized components. -/
+theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
+      (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
+    hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A :=
+  (rfl)
+
+/-- Changing the initial component of a numbered boundary preserves the period. -/
+@[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_rotate
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) (a : ZMod n)
+    (x : Multiplicative (D.boundaryOrthogonal k₀)) :
+    hD.anticanonicalBoundaryPeriod (A.rotate a) hK x = hD.anticanonicalBoundaryPeriod A hK x :=
+  DFunLike.congr_fun
+    (hD.boundaryPeriod_rotate (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A a) x
+
+/-- Reversing the branch order inverts the period. -/
+@[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_reverse
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (x : Multiplicative (D.boundaryOrthogonal k₀)) :
+    hD.anticanonicalBoundaryPeriod A.reverse hK x = (hD.anticanonicalBoundaryPeriod A hK x)⁻¹ :=
+  DFunLike.congr_fun
+    (hD.boundaryPeriod_reverse (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A) x
+
+/-- The period is trivial precisely for classes restricting trivially to the boundary. -/
+@[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_one_iff
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (x : Multiplicative (D.boundaryOrthogonal k₀)) :
+    hD.anticanonicalBoundaryPeriod A hK x = 1 ↔ pullback D.subschemeι x.toAdd.val.toMul = 1 :=
+  hD.boundaryPeriod_eq_one_iff (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A x
+
+end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve.CyclePair
+
+variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
+  {n : ℕ} [NeZero n] (P : CyclePair k₀ n)
+
+/-- Every normalized component of the boundary of a cycle pair has genus zero. -/
+theorem genus_blowupComponent_eq_zero
+    (v : irreducibleComponents (P.boundary.singularLocus k₀).blowup) :
+    (P.boundary.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 :=
+  P.isEffectiveCartier_boundaryIdeal.genus_blowupComponent_eq_zero_of_anticanonical
+    P.cycle P.anticanonical v
+
+/-- The oriented period character `φ_P : D^⊥ → kˣ` of a log Calabi–Yau cycle pair. -/
+noncomputable def period :
+    Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀) →* k₀ˣ :=
+  P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod P.cycle P.anticanonical
+
+/-- Unfolding lemma for `CyclePair.period`. -/
+theorem period_def :
+    P.period =
+      P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod P.cycle P.anticanonical :=
+  (rfl)
+
+/-- The period character agrees with the general boundary period for any proof of genus zero. -/
+theorem period_eq_boundaryPeriod
+    (gP : ∀ v : irreducibleComponents (P.boundary.singularLocus k₀).blowup,
+      (P.boundary.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
+    P.period = P.isEffectiveCartier_boundaryIdeal.boundaryPeriod gP P.cycle :=
+  (rfl)
+
+/-- Reversing the orientation of a cycle pair inverts its period character. -/
+@[simp]
+theorem period_reverse (x : Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀)) :
+    P.reverse.period x = (P.period x)⁻¹ :=
+  P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_reverse P.cycle P.anticanonical x
+
+/-- The period of a class is trivial precisely when its restriction to the boundary is trivial. -/
+@[simp]
+theorem period_eq_one_iff (x : Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀)) :
+    P.period x = 1 ↔ pullback P.boundaryι x.toAdd.val.toMul = 1 :=
+  P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_one_iff
+    P.cycle P.anticanonical x
+
+end QPainleve.CyclePair
