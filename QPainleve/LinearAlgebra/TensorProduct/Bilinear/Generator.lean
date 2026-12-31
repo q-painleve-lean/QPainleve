@@ -24,13 +24,6 @@ variable {R L V W : Type*} [CommSemiring R] [AddCommMonoid L] [Module R L]
     [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W]
     (b : L →ₗ[R] V →ₗ[R] W)
 
-/-- A single surjective evaluation implies joint surjectivity. -/
-theorem surjective_lift_of_surjective_apply {x : L} (h : Surjective (b x)) :
-    Surjective (TensorProduct.lift b) := by
-  intro w
-  obtain ⟨v, rfl⟩ := h w
-  exact ⟨x ⊗ₜ[R] v, rfl⟩
-
 /-- When the parameter line is free, a bijective linearization yields an
 actual parameter giving an isomorphism. -/
 theorem exists_bijective_apply_of_bijective_lift [Module.Invertible R L] [Module.Free R L]

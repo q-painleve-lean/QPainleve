@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Evaluation
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Pi
+public import TauCeti.RingTheory.RingHom.FaithfullyFlat
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Pi
 import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Generator
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
@@ -24,6 +25,34 @@ public section
 open Function Module TauCeti TensorProduct
 
 universe u
+
+section
+
+open LinearMap
+
+variable {R M N V W : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module R N] [AddCommMonoid V] [Module R V]
+    [AddCommMonoid W] [Module R W]
+
+/-- Package isomorphisms on the members of a finite principal cover as a
+single isomorphism over a faithfully flat finitely presented algebra. -/
+theorem LinearMap.exists_fppf_bijective_baseChange₂_apply_of_exists_finset
+    (d : M →ₗ[R] N) (b : M →ₗ[R] V →ₗ[R] W) (S : Type u) [CommRing S] [Algebra R S]
+    (h : ∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s,
+      ∃ x ∈ ker (d.baseChange (Localization.Away r)),
+        Bijective (b.baseChange₂ (Localization.Away r) x)) :
+    ∃ (T : Type u) (_ : CommRing T) (_ : Algebra S T) (_ : Algebra R T)
+      (_ : IsScalarTower R S T), Module.FaithfullyFlat S T ∧ Algebra.FinitePresentation S T ∧
+        ∃ x ∈ ker (d.baseChange T), Bijective (b.baseChange₂ T x) := by
+  obtain ⟨s, hs, h⟩ := h
+  let A : s → Type u := fun r ↦ Localization.Away r.val
+  obtain ⟨hf, hp⟩ := AlgHom.faithfullyFlat_finitePresentation_pi_localizationAway S s hs
+  refine ⟨∀ r, A r, inferInstance, inferInstance, inferInstance, inferInstance,
+    RingHom.faithfullyFlat_algebraMap_iff.mp hf, RingHom.finitePresentation_algebraMap.mp hp,
+    ?_⟩
+  exact d.exists_bijective_baseChange₂_apply_pi A b fun r ↦ h r r.property
+
+end
 
 namespace LinearMap
 
@@ -71,8 +100,8 @@ theorem exists_fppf_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker :
       I ≤ RingHom.ker (algebraMap R S) := by
   constructor
   · rintro ⟨T, _, _, _, _, _, _, x, hx, hb'⟩
-    apply d.fittingIdeal_coker_dualMap_le_ker_of_surjective_lift_baseChange₂_of_faithfullyFlat
-      S T b
+    apply d.fittingIdeal_coker_dualMap_le_ker_of_surjective_of_faithfullyFlat
+      S T (TensorProduct.lift ((b.baseChange₂ T).comp (ker (d.baseChange T)).subtype))
     exact surjective_lift_of_surjective_apply _ (x := ⟨x, hx⟩) hb'.2
   · intro h
     exact d.exists_fppf_bijective_baseChange₂_apply_of_exists_finset b S

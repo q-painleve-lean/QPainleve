@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
-public import TauCeti.RingTheory.RingHom.FaithfullyFlat
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 
 /-! # Evaluating solutions over a finite product of algebras -/
@@ -15,8 +14,6 @@ import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 public section
 
 open Function TensorProduct
-
-universe u
 
 variable {R M N V W : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [AddCommMonoid V] [Module R V]
@@ -63,21 +60,3 @@ theorem LinearMap.exists_bijective_baseChange₂_apply_pi [Finite ι] (d : M →
       rfl
     rw [← Bijective.of_comp_iff' (piLeft R W S).bijective, he]
     exact e.bijective.comp (piLeft R V S).bijective
-
-/-- Package isomorphisms on the members of a finite principal cover as a
-single isomorphism over a faithfully flat finitely presented algebra. -/
-theorem LinearMap.exists_fppf_bijective_baseChange₂_apply_of_exists_finset
-    (d : M →ₗ[R] N) (b : M →ₗ[R] V →ₗ[R] W) (S : Type u) [CommRing S] [Algebra R S]
-    (h : ∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s,
-      ∃ x ∈ ker (d.baseChange (Localization.Away r)),
-        Bijective (b.baseChange₂ (Localization.Away r) x)) :
-    ∃ (T : Type u) (_ : CommRing T) (_ : Algebra S T) (_ : Algebra R T)
-      (_ : IsScalarTower R S T), Module.FaithfullyFlat S T ∧ Algebra.FinitePresentation S T ∧
-        ∃ x ∈ ker (d.baseChange T), Bijective (b.baseChange₂ T x) := by
-  obtain ⟨s, hs, h⟩ := h
-  let A : s → Type u := fun r ↦ Localization.Away r.val
-  obtain ⟨hf, hp⟩ := AlgHom.faithfullyFlat_finitePresentation_pi_localizationAway S s hs
-  refine ⟨∀ r, A r, inferInstance, inferInstance, inferInstance, inferInstance,
-    RingHom.faithfullyFlat_algebraMap_iff.mp hf, RingHom.finitePresentation_algebraMap.mp hp,
-    ?_⟩
-  exact d.exists_bijective_baseChange₂_apply_pi A b fun r ↦ h r r.property

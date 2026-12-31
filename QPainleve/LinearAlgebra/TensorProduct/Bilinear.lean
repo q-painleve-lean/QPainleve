@@ -26,6 +26,13 @@ variable {R L V W : Type*} [CommSemiring R] [AddCommMonoid L] [Module R L]
     [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W]
     (b : L →ₗ[R] V →ₗ[R] W) (S : Type*) [CommSemiring S] [Algebra R S]
 
+/-- A single surjective evaluation implies joint surjectivity. -/
+theorem surjective_lift_of_surjective_apply {x : L} (h : Surjective (b x)) :
+    Surjective (TensorProduct.lift b) := by
+  intro w
+  obtain ⟨v, rfl⟩ := h w
+  exact ⟨x ⊗ₜ[R] v, rfl⟩
+
 /-- Scalar extension commutes with precomposition in the first variable. -/
 theorem baseChange₂_comp {L' : Type*} [AddCommMonoid L'] [Module R L'] (f : L' →ₗ[R] L) :
     (b.comp f).baseChange₂ S = (b.baseChange₂ S).comp (f.baseChange S) := by
