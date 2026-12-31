@@ -260,4 +260,22 @@ theorem not_disjoint_boundary_of_period_injective (hinj : Function.Injective P.p
 theorem isRootFree_of_period_injective (hinj : Function.Injective P.period) : P.IsRootFree :=
   P.isRootFree_def.mpr fun q hq ↦ (P.not_disjoint_boundary_of_period_injective hinj q hq).elim
 
+/-- When the boundary orthogonal complement `D^⊥` is trivial, the period character is constantly
+`1`. -/
+@[simp]
+theorem period_eq_one_of_boundaryOrthogonal_eq_bot (hbot : P.boundaryOrthogonal = ⊥)
+    (x : Multiplicative P.boundaryOrthogonal) : P.period x = 1 := by
+  have hx : x = 1 := Multiplicative.toAdd.injective (Subtype.ext (by
+    simpa [hbot] using x.toAdd.property))
+  rw [hx, map_one]
+
+/-- When the boundary orthogonal complement `D^⊥` is trivial, the period character is vacuously
+injective. -/
+theorem period_injective_of_boundaryOrthogonal_eq_bot (hbot : P.boundaryOrthogonal = ⊥) :
+    Function.Injective P.period := fun x y _ ↦
+  Multiplicative.toAdd.injective (Subtype.ext (by
+    have hx : x.toAdd.val = 0 := by simpa [hbot] using x.toAdd.property
+    have hy : y.toAdd.val = 0 := by simpa [hbot] using y.toAdd.property
+    exact hx.trans hy.symm))
+
 end QPainleve.CyclePair

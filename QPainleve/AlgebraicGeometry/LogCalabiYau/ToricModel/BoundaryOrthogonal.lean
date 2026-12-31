@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.BoundaryOrthogonal
@@ -247,3 +248,39 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
   exact congrArg Neg.neg (e₂.map_app y' x')
 
 end AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation
+
+namespace QPainleve.CyclePair
+
+open AlgebraicGeometry TauCeti.Toric
+open scoped TensorProduct
+
+variable {k : Type} [Field k] [IsAlgClosed k]
+  {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
+  {n : ℕ} [NeZero n] (P : CyclePair k n) {r : ℕ}
+
+/-- If a `CyclePair` admits a toric presentation whose center rays span `ℚ ⊗[ℤ] N`, then its
+boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` has rank `r - 2`. -/
+theorem finrank_boundaryOrthogonal_of_toricPresentation
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
+    (hspan : Submodule.span ℚ
+      (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] (T.rays j).primitiveGenerator) = ⊤) :
+    Module.finrank ℤ P.boundaryOrthogonal = r - 2 :=
+  T.finrank_boundaryOrthogonal_of_span_baseChange hspan
+
+/-- A `CyclePair` admitting a toric presentation with at most one internal blow-up center (`r ≤ 1`)
+has trivial boundary orthogonal complement `D^⊥ = ⊥`. -/
+theorem boundaryOrthogonal_eq_bot_of_toricPresentation_le_one
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r) (hr : r ≤ 1) :
+    P.boundaryOrthogonal = ⊥ :=
+  T.boundaryOrthogonal_eq_bot_of_card_le_one hr
+
+/-- A `CyclePair` admitting a toric presentation with at most one internal blow-up center (`r ≤ 1`)
+is root-free (contains no internal `(-2)`-curves). -/
+theorem isRootFree_of_toricPresentation_le_one
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r) (hr : r ≤ 1) :
+    P.IsRootFree :=
+  P.isRootFree_of_boundaryOrthogonal_eq_bot
+    (P.boundaryOrthogonal_eq_bot_of_toricPresentation_le_one T hr)
+
+end QPainleve.CyclePair

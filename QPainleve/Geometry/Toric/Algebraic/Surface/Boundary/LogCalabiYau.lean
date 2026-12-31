@@ -242,6 +242,19 @@ theorem boundaryOrthogonal_ofToricFan_eq_bot
   have hH : H = 0 := c.classDegree_injective hN (hdeg.trans (map_zero _).symm)
   exact (congrArg e hH).trans (map_zero e)
 
+/-- Every prime curve on a complete regular toric surface meets the toric boundary. -/
+theorem not_disjoint_boundary_ofToricFan
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (q : CodimensionOnePoint (Φ.finiteFanScheme F)) :
+    ¬ Disjoint (closure {(q : Φ.finiteFanScheme F)})
+      ((Φ.boundaryIdealSheaf F).support : Set (Φ.finiteFanScheme F)) :=
+  (ofToricFan F hΦ hc b u hu).not_disjoint_boundary_of_boundaryOrthogonal_eq_bot
+    (boundaryOrthogonal_ofToricFan_eq_bot F hΦ hc b u hu) q
+
 /-- Every complete regular toric surface cycle pair is root-free (contains no internal
 `(-2)`-curves), since its boundary orthogonal complement is trivial. -/
 theorem isRootFree_ofToricFan

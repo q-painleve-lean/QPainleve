@@ -397,6 +397,16 @@ abbrev projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
   ofToricFan F (Fan.isRegular_projectiveSpace b hi) (Fan.isComplete_projectiveSpace b hi) b
     (Fan.projectivePlaneCyclicRays b hi) (Fan.projectivePlaneCyclicRays_spec b hi)
 
+/-- The boundary orthogonal complement of `ℙ²` with its coordinate triangle is trivial. -/
+@[simp]
+theorem boundaryOrthogonal_projectivePlane_eq_bot (b : Basis (Fin 2) ℤ N)
+    (hi : IsIntegralLattice i)
+    [SmoothOfRelativeDimension 2 ((Fan.projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
+    (projectivePlane F b hi).boundaryOrthogonal = ⊥ :=
+  boundaryOrthogonal_ofToricFan_eq_bot F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi)
+
 /-- `ℙ²` with its coordinate triangle is root-free (contains no internal `(-2)`-curves). -/
 theorem isRootFree_projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     [SmoothOfRelativeDimension 2 ((Fan.projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
@@ -412,6 +422,16 @@ abbrev hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
     CyclePair F 4 :=
   ofToricFan F (Fan.isRegular_hirzebruch b k hi) (Fan.isComplete_hirzebruch b k hi) b
     (Fan.hirzebruchCyclicRays b k hi) (Fan.hirzebruchCyclicRays_spec b k hi)
+
+/-- The boundary orthogonal complement of `𝔽_k` with its toric boundary is trivial. -/
+@[simp]
+theorem boundaryOrthogonal_hirzebruch_eq_bot (b : Basis (Fin 2) ℤ N) (k : ℤ)
+    (hi : IsIntegralLattice i)
+    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+    (hirzebruch F b k hi).boundaryOrthogonal = ⊥ :=
+  boundaryOrthogonal_ofToricFan_eq_bot F (Fan.isRegular_hirzebruch b k hi)
+    (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)
+    (Fan.hirzebruchCyclicRays_spec b k hi)
 
 /-- Every Hirzebruch surface `𝔽_k` with its toric boundary is root-free (contains no internal
 `(-2)`-curves). -/

@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.FromToricModel
 
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 
 /-!
@@ -247,5 +248,23 @@ theorem nonempty_signedTorelliPairIso_iff_of_nef (hrootP : P.IsRootFree) (hrootQ
   ⟨fun ⟨e⟩ ↦ signedTorelli_conditions_of_signedTorelliPairIso P Q act G e,
     fun ⟨hclass, hperiod⟩ ↦ P.exists_pairIso_of_root_free_signed_period_of_nef Q act G
       hclass hrootP hrootQ hperiod hnefP hnefQ⟩
+
+/-- **Signed Torelli when `D^⊥ = ⊥`** (in particular for toric pairs and pairs with at most one
+internal blow-up): root-freeness and period compatibility hold automatically, so matching the
+numbered boundary classes and preserving an ample class is both necessary and sufficient. -/
+theorem nonempty_signedTorelliPairIso_iff_of_boundaryOrthogonal_eq_bot
+    (hbotP : P.boundaryOrthogonal = ⊥) (hbotQ : Q.boundaryOrthogonal = ⊥) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      ∃ H : LineBundleClass Q.surface, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple := by
+  rw [P.nonempty_signedTorelliPairIso_iff Q act G
+    (P.isRootFree_of_boundaryOrthogonal_eq_bot hbotP)
+    (Q.isRootFree_of_boundaryOrthogonal_eq_bot hbotQ)]
+  refine ⟨fun ⟨hclass, _, hH⟩ ↦ ⟨hclass, hH⟩, fun ⟨hclass, hH⟩ ↦ ⟨hclass, ?_, hH⟩⟩
+  intro x y _
+  simp [P.period_eq_one_of_boundaryOrthogonal_eq_bot hbotP,
+    Q.period_eq_one_of_boundaryOrthogonal_eq_bot hbotQ]
 
 end QPainleve.CyclePair
