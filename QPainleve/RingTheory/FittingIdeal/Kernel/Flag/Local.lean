@@ -53,6 +53,6 @@ theorem exists_fppf_bijective_map_le_iff_fittingIdeal_le_ker :
           ∀ i, ((P i).baseChange T).map ((b i).baseChange₂ T x) ≤ (Q i).baseChange T) ↔
       I ≤ RingHom.ker (algebraMap R S) := by
   simp_rw [← forall_mem_iSup_inclusionRelations_baseChange_eq_zero_iff]
-  exact d.exists_fppf_bijective_iff_fittingIdeal_range_dualMap_sup_le_ker _ S hd a ha
+  exact d.exists_fppf_bijective_iff_fittingIdeal_range_dualMap_sup_le_ker _ a S hd ha
 
 end LinearMap
