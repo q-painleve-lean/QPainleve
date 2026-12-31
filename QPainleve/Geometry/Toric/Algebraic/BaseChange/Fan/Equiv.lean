@@ -13,6 +13,13 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 An equivalence of finite fans induces an isomorphism of the associated toric schemes over any
 commutative ring `R`, refining `TauCeti.Toric.FanHom.schemeMap`.
+
+## Main declarations
+
+* `TauCeti.Toric.FanEquiv.schemeIso`: the scheme isomorphism induced by a `FanEquiv`.
+* `TauCeti.Toric.FanEquiv.mapsTo_affineChartι` and
+  `TauCeti.Toric.FanEquiv.preimage_range_zeroChart`: compatibility with affine cone charts and the
+  dense-torus zero-cone chart.
 -/
 
 public section
@@ -77,12 +84,7 @@ private theorem mapsTo_zeroChart (e : FanEquiv Φ Ψ) (R : Type u) [CommRing R]
     (hΦ : (⊥ : PointedCone ℝ V) ∈ Φ.cones) (hΨ : (⊥ : PointedCone ℝ V') ∈ Ψ.cones) :
     Set.MapsTo (e.toFanHom.schemeMap R)
       (Set.range (Φ.affineChartι R ⟨⊥, hΦ⟩)) (Set.range (Ψ.affineChartι R ⟨⊥, hΨ⟩)) := by
-  have h : e.coneEquiv ⟨⊥, hΦ⟩ = ⟨⊥, hΨ⟩ := by
-    apply Subtype.ext
-    rw [e.coneEquiv_apply_coe]
-    ext x
-    simp [PointedCone.mem_map, eq_comm]
-  rw [← h]
+  rw [← e.coneEquiv_bot hΦ hΨ]
   exact e.mapsTo_affineChartι R _
 
 /-- A fan equivalence identifies the preimage of the zero-cone chart. -/

@@ -17,6 +17,16 @@ import TauCeti.Geometry.Toric.Algebraic.Fan.Divisor.ClassGroup
 An integral lattice equivalence transports each cone by its real extension and
 induces a native `FanEquiv`. This lets fans originally presented in different
 lattices be compared in the same lattice.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.mapEquiv` and `TauCeti.Toric.Fan.mapEquivIso`: transport a fan along an
+  integral lattice equivalence together with the induced `FanEquiv`.
+* `TauCeti.Toric.Fan.cones_eq_of_subset_of_support_subset` and
+  `TauCeti.Toric.Fan.cones_eq_of_isComplete_of_subset`: rigidity of fans with matching support.
+* `TauCeti.Toric.FanEquiv.coneEquiv_bot`, `TauCeti.Toric.FanEquiv.mapsTo_coneEquiv`, and
+  `TauCeti.Toric.FanEquiv.eq_of_rayEquiv_eq`: cone action and uniqueness of fan equivalences on a
+  complete fan.
 -/
 
 public noncomputable section
@@ -109,6 +119,16 @@ namespace TauCeti.Toric.FanEquiv
 variable {N N' V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
+
+/-- A fan equivalence sends the zero cone to the zero cone. -/
+@[simp]
+theorem coneEquiv_bot (hΦ : (⊥ : PointedCone ℝ V) ∈ Φ.cones)
+    (hΨ : (⊥ : PointedCone ℝ V') ∈ Ψ.cones) :
+    e.coneEquiv ⟨⊥, hΦ⟩ = ⟨⊥, hΨ⟩ := by
+  apply Subtype.ext
+  rw [e.coneEquiv_apply_coe]
+  ext x
+  simp [PointedCone.mem_map, eq_comm]
 
 /-- The real map of a fan equivalence sends a cone into its image cone. -/
 theorem mapsTo_coneEquiv (σ : Φ.cones) :

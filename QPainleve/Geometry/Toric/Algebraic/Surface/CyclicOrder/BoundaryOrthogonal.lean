@@ -78,12 +78,10 @@ def rayCycleBlowupPicardIsometry (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   map_app' p q := by
     let : Module.Free ℤ N := Module.Free.of_basis b
     let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-    change (Q) (Φ.rayCycleClassGroupEquivPicard k hΦ b u (fun j ↦ (hu j).1) p.1, p.2)
-        (Φ.rayCycleClassGroupEquivPicard k hΦ b u (fun j ↦ (hu j).1) q.1, q.2) =
-      (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).blowupIntersectionForm hN κ p q
     simp only [LinearMap.BilinForm.prod_apply, LinearMap.neg_apply, dotProductBilin_apply_apply,
-      dotProduct, RayCycle.blowupIntersectionForm_apply,
-      Φ.intersectionBilinForm_rayCycleClassGroupEquivPicard k hΦ hc b u hu, sub_eq_add_neg]
+      dotProduct, RayCycle.blowupIntersectionForm_apply, sub_eq_add_neg]
+    exact congrArg (· + _)
+      (Φ.intersectionBilinForm_rayCycleClassGroupEquivPicard k hΦ hc b u hu p.1 q.1)
 
 @[simp]
 theorem rayCycleBlowupPicardIsometry_apply (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
@@ -138,24 +136,24 @@ theorem map_span_strictBoundaryClass_eq_range_markedBoundaryMap
   congr 1
   ext y
   simp only [Set.mem_range, Function.comp_apply, LinearEquiv.coe_toLinearMap]
+  have hpt (l : ZMod n) :
+      (Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu).toLinearEquiv
+          (c.strictBoundaryClass (u.symm ∘ s) l) =
+        (Φ.rayChartDivisorToPicard k hΦ (Pi.single (u l) 1),
+          fun j ↦ if s j = u l then -1 else 0) := by
+    rw [show (Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu).toLinearEquiv
+        (c.strictBoundaryClass (u.symm ∘ s) l) =
+        Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu
+          (c.strictBoundaryClass (u.symm ∘ s) l) from rfl,
+      Φ.rayCycleBlowupPicardIsometry_strictBoundaryClass k hΦ hc b u hu s l,
+      markedBoundaryMap_apply]
+    exact Prod.ext rfl (funext fun a ↦ by simp [Pi.single_apply, apply_ite])
   constructor
   · rintro ⟨l, rfl⟩
-    refine ⟨u l, ?_⟩
-    change (Φ.rayChartDivisorToPicard k hΦ (Pi.single (u l) 1),
-        fun j ↦ if s j = u l then -1 else 0) =
-      Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu (c.strictBoundaryClass (u.symm ∘ s) l)
-    rw [Φ.rayCycleBlowupPicardIsometry_strictBoundaryClass k hΦ hc b u hu s l,
-      markedBoundaryMap_apply]
-    exact Prod.ext rfl (funext fun a ↦ by simp [Pi.single_apply, apply_ite])
+    exact ⟨u l, (hpt l).symm⟩
   · rintro ⟨ρ, rfl⟩
     obtain ⟨l, rfl⟩ := u.surjective ρ
-    refine ⟨l, ?_⟩
-    change Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu (c.strictBoundaryClass (u.symm ∘ s) l) =
-      (Φ.rayChartDivisorToPicard k hΦ (Pi.single (u l) 1),
-        fun j ↦ if s j = u l then -1 else 0)
-    rw [Φ.rayCycleBlowupPicardIsometry_strictBoundaryClass k hΦ hc b u hu s l,
-      markedBoundaryMap_apply]
-    exact Prod.ext rfl (funext fun a ↦ by simp [Pi.single_apply, apply_ite])
+    exact ⟨l, hpt l⟩
 
 /-- Membership in Tau Ceti's combinatorial `RayCycle.boundaryOrthogonal` is equivalent to
 membership of its image in the geometric boundary orthogonal complement. -/
@@ -310,19 +308,18 @@ theorem orderedForm_boundaryOrthogonalToRelation [LinearOrder κ]
   let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let c := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
   let e := Φ.rayCycleBoundaryOrthogonalIsometry k hΦ hc b u hu s
-  obtain ⟨p, rfl⟩ := e.toLinearEquiv.surjective x
-  obtain ⟨q, rfl⟩ := e.toLinearEquiv.surjective y
+  obtain ⟨p, hp⟩ := e.toLinearEquiv.surjective x
+  obtain ⟨q, hq⟩ := e.toLinearEquiv.surjective y
+  have hx : x = e p := hp.symm
+  have hy : y = e q := hq.symm
   have hccomp : c ∘ (u.symm ∘ s) = Ray.primitiveGenerator (Phi := Φ) ∘ s := by
     funext j
     simp [c]
   have hord := c.orderedForm_toricCoordEquiv hN (u.symm ∘ s) i₀ hs p q
-  change LinearMap.BilinForm.orderedForm b.det.toMultilinearMap.toBilinMap
-      (Ray.primitiveGenerator (Phi := Φ) ∘ s)
-      (boundaryOrthogonalToRelation k hΦ s B (e p)).val
-      (boundaryOrthogonalToRelation k hΦ s B (e q)).val = -Q (e p).val (e q).val
-  rw [Φ.val_boundaryOrthogonalToRelation_rayCycleBoundaryOrthogonalIsometry k hΦ hc b u hu s p,
-    Φ.val_boundaryOrthogonalToRelation_rayCycleBoundaryOrthogonalIsometry k hΦ hc b u hu s q]
-  rw [← hccomp, hord]
+  rw [hx, hy,
+    Φ.val_boundaryOrthogonalToRelation_rayCycleBoundaryOrthogonalIsometry k hΦ hc b u hu s p,
+    Φ.val_boundaryOrthogonalToRelation_rayCycleBoundaryOrthogonalIsometry k hΦ hc b u hu s q,
+    ← hccomp, hord]
   exact congrArg Neg.neg (e.map_app q p).symm
 
 /-- The geometric boundary orthogonal complement is saturated in the marked Picard group. -/

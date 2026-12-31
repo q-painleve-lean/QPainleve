@@ -176,7 +176,7 @@ private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     obtain ⟨ht₀, _⟩ := (hsign t).resolve_right (fun h ↦ ht'.not_ge h.2)
     have hzero : b.detDualEquiv v[t] v[l] = 0 := by
       rw [b.detDualEquiv_swap, ht.antisymm ht₀, neg_zero]
-    rcases (u l).eq_or_eq_neg_of_detCharacter_eq_zero b
+    rcases (u l).eq_or_eq_neg_of_detDualEquiv_eq_zero b
       (u t).isPrimitiveGenerator.isPrimitive hzero with he | he
     · exact u.injective (Ray.primitiveGenerator_injective he)
     · have hdet := (hu t).1
@@ -230,7 +230,7 @@ private theorem range_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     · exact Or.inr (Or.inr (Or.inr (congrArg (fun k ↦ v[k])
         (((hneg' t).mp (by rw [hneg]; omega)).trans hprev.symm))))
     · have hzero : b.detDualEquiv v[t] v[l] = 0 := by rw [b.detDualEquiv_swap, ht, neg_zero]
-      rcases (u l).eq_or_eq_neg_of_detCharacter_eq_zero b
+      rcases (u l).eq_or_eq_neg_of_detDualEquiv_eq_zero b
         (u t).isPrimitiveGenerator.isPrimitive hzero with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inr (Or.inl (h.trans hm.symm)))

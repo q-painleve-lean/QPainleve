@@ -191,7 +191,7 @@ private theorem centerEval_pivotBinomial_ne_zero (hprim : IsPrimitive v)
     (hsame : u = v → d ≠ c) (hopp : u = -v → d * c ≠ 1) :
     centerEval b ρ d B ≠ 0 := by
   by_cases h : pivotChar u = 0
-  · rcases ρ.eq_or_eq_neg_of_detCharacter_eq_zero b hprim h with hvu | hvu
+  · rcases ρ.eq_or_eq_neg_of_detDualEquiv_eq_zero b hprim h with hvu | hvu
     · rw [centerEval_pivotBinomial_of_zsmul b ρ c d 1 (by simp [hvu])]
       intro he
       apply hsame hvu.symm

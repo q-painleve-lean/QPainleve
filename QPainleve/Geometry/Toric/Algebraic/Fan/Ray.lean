@@ -13,6 +13,18 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 Each ray of a fan has a canonical primitive lattice generator, obtained from the
 primitive generator of its own one-dimensional cone. Subdivision and fan equivalences
 preserve primitive generators of rays.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.nonempty_ray_of_isComplete`: a complete fan in a nontrivial lattice has a ray.
+* `TauCeti.Toric.Fan.Ray.ofPrimitiveGenerator`,
+  `TauCeti.Toric.Fan.Ray.primitiveGenerator_injective`,
+  `TauCeti.Toric.Fan.Ray.toCone_le_iff`, and `TauCeti.Toric.Fan.Ray.mem_rayDualSemigroup_iff`:
+  construction, injectivity, cone containment, and dual-semigroup characterization of rays via
+  their primitive generators.
+* `TauCeti.Toric.Fan.IsSubdivision.rayEmbedding_comp_eq_of_primitiveGenerator_eq` and
+  `TauCeti.Toric.FanEquiv.primitiveGenerator_rayEquiv`: compatibility with subdivisions and fan
+  equivalences.
 -/
 
 public noncomputable section

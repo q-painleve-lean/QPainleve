@@ -64,7 +64,7 @@ private theorem mutationCharacter_ne_zero_iff (ρ : Φ.Ray) :
         rw [e, Ray.primitiveGenerator_ofPrimitiveGenerator, map_neg,
           b.detDualEquiv_self, neg_zero])⟩
   · rintro ⟨h₁, h₂⟩ h
-    rcases ρ.eq_or_eq_neg_of_detCharacter_eq_zero b p.isPrimitiveGenerator.isPrimitive h with
+    rcases ρ.eq_or_eq_neg_of_detDualEquiv_eq_zero b p.isPrimitiveGenerator.isPrimitive h with
       he | he
     · exact h₁ (Ray.primitiveGenerator_injective he.symm)
     · exact h₂ (Ray.primitiveGenerator_injective (by simpa using congrArg Neg.neg he.symm))

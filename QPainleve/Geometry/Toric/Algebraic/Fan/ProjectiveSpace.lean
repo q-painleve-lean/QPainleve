@@ -14,6 +14,11 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 The primitive ray generators of the fan of projective space are the vectors of
 the chosen basis and the negative of their sum. This identifies the rays in the
 native `Fan.projectiveSpace` with its defining family of lattice vectors.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.range_primitiveGenerator_projectiveSpace`: the primitive ray generators of
+  `Fan.projectiveSpace b hi` are precisely `Set.range (projectiveSpaceGenerator b)`.
 -/
 
 public section
@@ -50,13 +55,10 @@ theorem range_primitiveGenerator_projectiveSpace [Fintype ι] [Nonempty ι]
       exact subset_hull (Set.mem_image_of_mem _ (Set.mem_image_of_mem _ hk))
     exact ⟨k, (r.primitiveGenerator_eq_iff.mpr ⟨hm, hprim k⟩).symm⟩
   · rintro ⟨k, rfl⟩
-    let C := hull ℝ {i (projectiveSpaceGenerator b k)}
-    have hC : C ∈ (projectiveSpace b hi).cones := (mem_projectiveSpace_cones b hi).mpr
-      ⟨{k}, Set.singleton_ne_univ k,
+    have hC : hull ℝ {i (projectiveSpaceGenerator b k)} ∈ (projectiveSpace b hi).cones :=
+      (mem_projectiveSpace_cones b hi).mpr ⟨{k}, Set.singleton_ne_univ k,
         by rw [projectiveSpaceCone_def, Set.image_singleton, Set.image_singleton]⟩
-    have hne : i (projectiveSpaceGenerator b k) ≠ 0 := by
-      exact (map_ne_zero_iff i hi.injective).mpr (hprim k).ne_zero
-    let r : (projectiveSpace b hi).Ray := ⟨⟨C, hC⟩, finrank_span_coe_hull_singleton hne⟩
-    exact ⟨r, r.primitiveGenerator_eq_iff.mpr ⟨subset_hull (Set.mem_singleton _), hprim k⟩⟩
+    exact ⟨Ray.ofPrimitiveGenerator (hprim k) hC,
+      Ray.primitiveGenerator_ofPrimitiveGenerator (hprim k) hC⟩
 
 end TauCeti.Toric.Fan

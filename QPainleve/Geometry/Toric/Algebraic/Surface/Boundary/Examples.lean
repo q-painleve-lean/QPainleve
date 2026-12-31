@@ -111,20 +111,17 @@ theorem projectivePlaneCyclicRays_spec (b : Basis (Fin 2) ℤ N) (hi : IsIntegra
   refine ⟨?_, exists_cone_projectivePlane_of_ray_ne b hi hne⟩
   have h10 : b.detDualEquiv (b 1) (b 0) = -1 := by
     rw [b.detDualEquiv_swap, b.detDualEquiv_apply_basis_zero_one]
-  fin_cases j
-  · change b.detDualEquiv (projectivePlaneCyclicRays b hi 0).primitiveGenerator
-      (projectivePlaneCyclicRays b hi 1).primitiveGenerator = 1
-    simp only [primitiveGenerator_projectivePlaneCyclicRays_zero,
+  have hj : j = 0 ∨ j = 1 ∨ j = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) j
+  have h11 : (1 : ZMod 3) + 1 = 2 := by decide
+  have h21 : (2 : ZMod 3) + 1 = 0 := by decide
+  rcases hj with rfl | rfl | rfl
+  · simp only [zero_add, primitiveGenerator_projectivePlaneCyclicRays_zero,
       primitiveGenerator_projectivePlaneCyclicRays_one, b.detDualEquiv_apply_basis_zero_one]
-  · change b.detDualEquiv (projectivePlaneCyclicRays b hi 1).primitiveGenerator
-      (projectivePlaneCyclicRays b hi 2).primitiveGenerator = 1
-    simp only [primitiveGenerator_projectivePlaneCyclicRays_one,
+  · simp only [h11, primitiveGenerator_projectivePlaneCyclicRays_one,
       primitiveGenerator_projectivePlaneCyclicRays_two, map_sub, map_neg,
       b.detDualEquiv_self, h10]
     ring
-  · change b.detDualEquiv (projectivePlaneCyclicRays b hi 2).primitiveGenerator
-      (projectivePlaneCyclicRays b hi 0).primitiveGenerator = 1
-    simp only [primitiveGenerator_projectivePlaneCyclicRays_two,
+  · simp only [h21, primitiveGenerator_projectivePlaneCyclicRays_two,
       primitiveGenerator_projectivePlaneCyclicRays_zero, map_sub, map_neg,
       LinearMap.sub_apply, LinearMap.neg_apply, b.detDualEquiv_self, h10]
     ring
@@ -154,25 +151,21 @@ theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F]
       (projectivePlaneCyclicRays b hi (j - 1)).primitiveGenerator +
         (projectivePlaneCyclicRays b hi (j + 1)).primitiveGenerator =
           (-1 : ℤ) • (projectivePlaneCyclicRays b hi j).primitiveGenerator := by
-    fin_cases j
-    · change (projectivePlaneCyclicRays b hi 2).primitiveGenerator +
-        (projectivePlaneCyclicRays b hi 1).primitiveGenerator =
-        (-1 : ℤ) • (projectivePlaneCyclicRays b hi 0).primitiveGenerator
-      simp only [primitiveGenerator_projectivePlaneCyclicRays_zero,
+    have hj : j = 0 ∨ j = 1 ∨ j = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) j
+    have h0m : (0 : ZMod 3) - 1 = 2 := by decide
+    have h11 : (1 : ZMod 3) + 1 = 2 := by decide
+    have h2m : (2 : ZMod 3) - 1 = 1 := by decide
+    have h21 : (2 : ZMod 3) + 1 = 0 := by decide
+    rcases hj with rfl | rfl | rfl
+    · simp only [h0m, zero_add, primitiveGenerator_projectivePlaneCyclicRays_zero,
         primitiveGenerator_projectivePlaneCyclicRays_one,
         primitiveGenerator_projectivePlaneCyclicRays_two, neg_one_zsmul]
       abel
-    · change (projectivePlaneCyclicRays b hi 0).primitiveGenerator +
-        (projectivePlaneCyclicRays b hi 2).primitiveGenerator =
-        (-1 : ℤ) • (projectivePlaneCyclicRays b hi 1).primitiveGenerator
-      simp only [primitiveGenerator_projectivePlaneCyclicRays_zero,
+    · simp only [sub_self, h11, primitiveGenerator_projectivePlaneCyclicRays_zero,
         primitiveGenerator_projectivePlaneCyclicRays_one,
         primitiveGenerator_projectivePlaneCyclicRays_two, neg_one_zsmul]
       abel
-    · change (projectivePlaneCyclicRays b hi 1).primitiveGenerator +
-        (projectivePlaneCyclicRays b hi 0).primitiveGenerator =
-        (-1 : ℤ) • (projectivePlaneCyclicRays b hi 2).primitiveGenerator
-      simp only [primitiveGenerator_projectivePlaneCyclicRays_zero,
+    · simp only [h2m, h21, primitiveGenerator_projectivePlaneCyclicRays_zero,
         primitiveGenerator_projectivePlaneCyclicRays_one,
         primitiveGenerator_projectivePlaneCyclicRays_two, neg_one_zsmul]
       abel
@@ -260,39 +253,34 @@ theorem hirzebruchCyclicRays_spec (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIn
         (hirzebruchRayEquiv b k hi c).toCone ≤ σ := by
     refine ⟨⟨hirzebruchCone b k i {a, c}, (mem_hirzebruch_cones b k hi).mpr ⟨{a, c}, hadm, rfl⟩⟩,
       ?_, ?_⟩
-    · change (hirzebruchRayEquiv b k hi a).toCone.val ≤ hirzebruchCone b k i {a, c}
-      rw [hirzebruchRayEquiv_apply, hirzebruchRay_toCone_val]
+    · rw [Subtype.mk_le_mk, hirzebruchRayEquiv_apply, hirzebruchRay_toCone_val]
       exact hirzebruchCone_mono b k (by simp)
-    · change (hirzebruchRayEquiv b k hi c).toCone.val ≤ hirzebruchCone b k i {a, c}
-      rw [hirzebruchRayEquiv_apply, hirzebruchRay_toCone_val]
+    · rw [Subtype.mk_le_mk, hirzebruchRayEquiv_apply, hirzebruchRay_toCone_val]
       exact hirzebruchCone_mono b k (by simp)
   have h10 : b.detDualEquiv (b 1) (b 0) = -1 := by
     rw [b.detDualEquiv_swap, b.detDualEquiv_apply_basis_zero_one]
-  fin_cases j
+  have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 :=
+    (by decide : ∀ x : ZMod 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) j
+  have h11 : (1 : ZMod 4) + 1 = 2 := by decide
+  have h21 : (2 : ZMod 4) + 1 = 3 := by decide
+  have h31 : (3 : ZMod 4) + 1 = 0 := by decide
+  rcases hj with rfl | rfl | rfl | rfl
   · refine ⟨?_, mkCone 0 1 (by simp [hirzebruchAdmissible_iff])⟩
-    change b.detDualEquiv (hirzebruchCyclicRays b k hi 0).primitiveGenerator
-      (hirzebruchCyclicRays b k hi 1).primitiveGenerator = 1
-    simp only [primitiveGenerator_hirzebruchCyclicRays_zero,
+    simp only [zero_add, primitiveGenerator_hirzebruchCyclicRays_zero,
       primitiveGenerator_hirzebruchCyclicRays_one, b.detDualEquiv_apply_basis_zero_one]
   · refine ⟨?_, mkCone 1 3 (by simp [hirzebruchAdmissible_iff])⟩
-    change b.detDualEquiv (hirzebruchCyclicRays b k hi 1).primitiveGenerator
-      (hirzebruchCyclicRays b k hi 2).primitiveGenerator = 1
-    simp only [primitiveGenerator_hirzebruchCyclicRays_one,
+    simp only [h11, primitiveGenerator_hirzebruchCyclicRays_one,
       primitiveGenerator_hirzebruchCyclicRays_two, map_sub, map_neg, map_zsmul,
       b.detDualEquiv_self, h10, smul_eq_mul]
     ring
   · refine ⟨?_, mkCone 3 2 (by simp [hirzebruchAdmissible_iff])⟩
-    change b.detDualEquiv (hirzebruchCyclicRays b k hi 2).primitiveGenerator
-      (hirzebruchCyclicRays b k hi 3).primitiveGenerator = 1
-    simp only [primitiveGenerator_hirzebruchCyclicRays_two,
+    simp only [h21, primitiveGenerator_hirzebruchCyclicRays_two,
       primitiveGenerator_hirzebruchCyclicRays_three, map_sub, map_neg, map_zsmul,
       LinearMap.sub_apply, LinearMap.neg_apply, LinearMap.smul_apply,
       b.detDualEquiv_self, b.detDualEquiv_apply_basis_zero_one, smul_eq_mul]
     ring
   · refine ⟨?_, mkCone 2 0 (by simp [hirzebruchAdmissible_iff])⟩
-    change b.detDualEquiv (hirzebruchCyclicRays b k hi 3).primitiveGenerator
-      (hirzebruchCyclicRays b k hi 0).primitiveGenerator = 1
-    simp only [primitiveGenerator_hirzebruchCyclicRays_three,
+    simp only [h31, primitiveGenerator_hirzebruchCyclicRays_three,
       primitiveGenerator_hirzebruchCyclicRays_zero, map_neg, LinearMap.neg_apply, h10]
     ring
 
@@ -336,30 +324,22 @@ theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F]
         simpa only [rayCycleOfCyclicRays_apply, vadd_eq_add, add_comm (-1 : ZMod 4),
           add_comm (1 : ZMod 4), ← sub_eq_add_neg] using hrel)).symm
     rw [hwall]
+  have h0m : (0 : ZMod 4) - 1 = 3 := by decide
+  have h11 : (1 : ZMod 4) + 1 = 2 := by decide
+  have h2m : (2 : ZMod 4) - 1 = 1 := by decide
+  have h21 : (2 : ZMod 4) + 1 = 3 := by decide
+  have h3m : (3 : ZMod 4) - 1 = 2 := by decide
+  have h31 : (3 : ZMod 4) + 1 = 0 := by decide
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa using hwall 0 0 (by
-      change (hirzebruchCyclicRays b k hi 3).primitiveGenerator +
-        (hirzebruchCyclicRays b k hi 1).primitiveGenerator =
-        (0 : ℤ) • (hirzebruchCyclicRays b k hi 0).primitiveGenerator
-      simp)
+  · simpa using hwall 0 0 (by simp [h0m])
   · simpa using hwall 1 (-k) (by
-      change (hirzebruchCyclicRays b k hi 0).primitiveGenerator +
-        (hirzebruchCyclicRays b k hi 2).primitiveGenerator =
-        (-k) • (hirzebruchCyclicRays b k hi 1).primitiveGenerator
-      simp only [primitiveGenerator_hirzebruchCyclicRays_zero,
+      simp only [sub_self, h11, primitiveGenerator_hirzebruchCyclicRays_zero,
         primitiveGenerator_hirzebruchCyclicRays_one,
         primitiveGenerator_hirzebruchCyclicRays_two, neg_smul]
       abel)
-  · simpa using hwall 2 0 (by
-      change (hirzebruchCyclicRays b k hi 1).primitiveGenerator +
-        (hirzebruchCyclicRays b k hi 3).primitiveGenerator =
-        (0 : ℤ) • (hirzebruchCyclicRays b k hi 2).primitiveGenerator
-      simp)
+  · simpa using hwall 2 0 (by simp [h2m, h21])
   · simpa using hwall 3 k (by
-      change (hirzebruchCyclicRays b k hi 2).primitiveGenerator +
-        (hirzebruchCyclicRays b k hi 0).primitiveGenerator =
-        k • (hirzebruchCyclicRays b k hi 3).primitiveGenerator
-      simp only [primitiveGenerator_hirzebruchCyclicRays_zero,
+      simp only [h3m, h31, primitiveGenerator_hirzebruchCyclicRays_zero,
         primitiveGenerator_hirzebruchCyclicRays_two,
         primitiveGenerator_hirzebruchCyclicRays_three, smul_neg]
       abel)
@@ -390,18 +370,13 @@ theorem hirzebruch_classIntersectionNumber_canonical_self (F : Type u) [Field F]
   rw [Φ.classIntersectionNumber_canonical_self F (isRegular_hirzebruch b k hi)
     (isComplete_hirzebruch b k hi) b (hirzebruchCyclicRays b k hi)
     (hirzebruchCyclicRays_spec b k hi)]
-  change (∑ j : Fin 4, (2 + Φ.rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
-      (hirzebruchCyclicRays b k hi (j : ZMod 4)))) = 8
-  rw [Fin.sum_univ_four]
-  change (2 + Φ.rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
-      (hirzebruchCyclicRays b k hi 0)) +
-    (2 + Φ.rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
-      (hirzebruchCyclicRays b k hi 1)) +
-    (2 + Φ.rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
-      (hirzebruchCyclicRays b k hi 2)) +
-    (2 + Φ.rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
-      (hirzebruchCyclicRays b k hi 3)) = 8
-  rw [h0, h1, h2, h3]
+  have huniv : (Finset.univ : Finset (ZMod 4)) = {0, 1, 2, 3} := by decide
+  rw [huniv]
+  simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
+    (by decide : (0 : ZMod 4) ≠ 1), (by decide : (0 : ZMod 4) ≠ 2),
+    (by decide : (0 : ZMod 4) ≠ 3), (by decide : (1 : ZMod 4) ≠ 2),
+    (by decide : (1 : ZMod 4) ≠ 3), (by decide : (2 : ZMod 4) ≠ 3),
+    or_self, not_false_eq_true, h0, h1, h2, h3]
   ring
 
 end TauCeti.Toric.Fan

@@ -302,9 +302,10 @@ theorem finrank_picard_ofToricFan_add_two
   let : Module.Free ℤ N := Module.Free.of_basis b
   let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let c := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
-  change Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n
-  rw [← (Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)).finrank_eq]
-  exact c.finrank_classGroup_add_two hN
+  have hfin : Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n := by
+    rw [← (Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)).finrank_eq]
+    exact c.finrank_classGroup_add_two hN
+  exact hfin
 
 /-- The Picard rank of a complete regular toric surface with `n` boundary rays is `n - 2`. -/
 theorem finrank_picard_ofToricFan
@@ -360,11 +361,14 @@ theorem ofToricFan_boundaryClass (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : 
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
   apply (ofToricFan F hΦ hc b u hu).picardMarking.injective
   rw [MarkedPair.picardMarking_boundaryClass, MarkedPair.picardMarking_apply]
-  change Additive.ofMul (LineBundleClass.primeDivisorClass
-      ((CyclePair.ofToricFan F hΦ hc b u hu).boundaryPrime j)) =
-    Φ.rayCyclePicardIsometry F hΦ hc b u hu _
-  rw [CyclePair.ofToricFan_boundaryPrime, Fan.rayCyclePicardIsometry_apply,
-    Fan.rayCycleClassGroupEquivPicard_rayDivisorClass]
+  have hprime : (ofToricFan F hΦ hc b u hu).boundaryPrime j = Φ.rayGenericPoint F (u j) :=
+    CyclePair.ofToricFan_boundaryPrime F hΦ hc b u hu j
+  have hmark : (ofToricFan F hΦ hc b u hu).marking
+      ((Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).rayDivisorClass j) =
+      Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
+        ((Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).rayDivisorClass j) :=
+    Φ.rayCyclePicardIsometry_apply F hΦ hc b u hu _
+  rw [hprime, hmark, Φ.rayCycleClassGroupEquivPicard_rayDivisorClass]
   rfl
 
 end QPainleve.MarkedPair

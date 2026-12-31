@@ -14,6 +14,15 @@ public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 In rank two, a surjective integral character vanishing on a ray generates its annihilator,
 and the determinant pairing separates distinct rays and identifies primitive vectors on the
 line of a ray up to sign.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.Ray.ne_of_detDualEquiv_ne_zero` and
+  `Module.Basis.ray_neighbors_ne_of_det`: separation of rays by the determinant pairing.
+* `TauCeti.Toric.Fan.Ray.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero`: annihilator
+  generation in rank two.
+* `TauCeti.Toric.Fan.Ray.eq_or_eq_neg_of_detDualEquiv_eq_zero`: a primitive vector pairing to `0`
+  with a ray generator equals that generator or its negative.
 -/
 
 public noncomputable section
@@ -61,12 +70,12 @@ theorem Ray.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero (ρ : Φ.Ray)
   refine ⟨a x, AddMonoidHom.toIntLinearMap_injective (c.ext fun l ↦ ?_)⟩
   fin_cases l
   · simp [hc, ha, hm]
-  · change a x * m (c 1) = a (c 1)
+  · simp only [Fin.mk_one, AddMonoidHom.coe_toIntLinearMap, smul_apply, smul_eq_mul]
     rw [heval a ha x, mul_right_comm, hmul, one_mul]
 
 /-- A primitive vector with determinant pairing zero against the ray generator is the generator
 or its negative. -/
-theorem Ray.eq_or_eq_neg_of_detCharacter_eq_zero (ρ : Φ.Ray) (b : Module.Basis (Fin 2) ℤ N)
+theorem Ray.eq_or_eq_neg_of_detDualEquiv_eq_zero (ρ : Φ.Ray) (b : Module.Basis (Fin 2) ℤ N)
     {v : N} (hprim : IsPrimitive v) (h : b.detDualEquiv v ρ.primitiveGenerator = 0) :
     v = ρ.primitiveGenerator ∨ v = -ρ.primitiveGenerator := by
   let u := ρ.primitiveGenerator

@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
+public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 
 /-!
@@ -17,12 +17,24 @@ Over a Noetherian factorial domain, every line bundle class on a nonempty regula
 represented by an invariant ray divisor, and the relations are precisely the principal divisors of
 lattice characters. This file wraps Tau Ceti's `BaseChange.ClassGroup` presentation in the
 ray-divisor homomorphism `TauCeti.Toric.Fan.rayChartDivisorToPicard`.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.rayChartDivisorToPicard`: the additive homomorphism sending a ray-divisor
+  coefficient vector to its line bundle class on the toric scheme.
+* `TauCeti.Toric.Fan.rayChartDivisorToPicard_eq_classGroupAddEquivLineBundleClass`,
+  `TauCeti.Toric.Fan.rayChartDivisorToPicard_single`,
+  `TauCeti.Toric.Fan.rayChartDivisorToPicard_apply`: compatibility with Tau Ceti's class-group
+  isomorphism and expansion in prime ray classes.
+* `TauCeti.Toric.Fan.rayChartDivisorToPicard_surjective` and
+  `TauCeti.Toric.Fan.exact_characterDivisor_rayChartDivisorToPicard`: surjectivity and exactness
+  with `Fan.characterDivisor`.
 -/
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative
-open TauCeti.AlgebraicGeometry (CodimensionOnePoint LineBundleClass SchemeWeilDivisor WeilDivisor)
+open AlgebraicGeometry
+open TauCeti.AlgebraicGeometry (LineBundleClass)
 open TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
 
 namespace TauCeti.Toric.Fan

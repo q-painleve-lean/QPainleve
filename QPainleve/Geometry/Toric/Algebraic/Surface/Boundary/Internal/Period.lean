@@ -91,6 +91,7 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   let P := ofInternalBlowup F hΦ hc b u hu s c
   let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
+  -- Step 1: transport the toric presentation along `internalBlowupTower_eq_alongBoundary`
   let h := Fan.internalBlowupTower_eq_alongBoundary F b s c
   let a := T.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
   have htr := Fan.transport_boundaryPresentation F h.symm T.iso.symm
@@ -114,6 +115,7 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
       (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι
         (fun j ↦ (s j).internalCenter F b (c j))).2.boundaryι.ker.support :=
     htr.2
+  -- Step 2: show `toricBoundaryToBase` agrees with `boundaryIsoOfInternalBlowup` (hence oriented)
   let : LinearMap.IsPerfPair (Chow.intersectionBilinForm F P.surface) :=
     P.isPerfPair_intersectionBilinForm
   let g := Fan.toricBoundaryToBase F (fun j ↦ (s j).internalCenter F b (c j)) a hD
@@ -128,13 +130,18 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
           V₂.2.boundaryι ≫ (eqToIso (congrArg Sigma.fst hV)).inv = V₁.2.boundaryι := by
         rintro V₁ _ rfl
         simp
-      change _ ≫ ((Iso.refl _).symm ≪≫ eqToIso (congrArg Sigma.fst h)).inv ≫
-          BlowupTower.nil.toBase = _
-      rw [Iso.refl_symm, Iso.refl_trans, BlowupTower.toBase_nil, Category.comp_id]
+      have hstep : a.inv ≫ T.tower.toBase = (eqToIso (congrArg Sigma.fst h)).inv := by
+        have hnil : T.tower.toBase = 𝟙 _ := BlowupTower.toBase_nil
+        have ha : a.inv = (eqToIso (congrArg Sigma.fst h)).inv := by
+          simp [a, T, toricPresentationOfInternalBlowup,
+            SurfacePair.toricPresentationOfInternalBlowup]
+        exact (congrArg (a.inv ≫ ·) hnil).trans ((Category.comp_id _).trans ha)
+      rw [hstep]
       exact hcomp (Φ.internalBlowupTower F b s c) _ h
     rw [hg_eq]
     refine eB.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one B P.cycle ?_
     rw [boundaryCycleAction_boundaryIsoOfInternalBlowup, map_one]
+  -- Step 3: match `markedBoundaryPeriod` with `orderedBoundaryPeriod` and `CyclePair.period`
   have hper := Fan.markedBoundaryPeriod_eq_orderedBoundaryPeriod F hΦ b s B T.isNodal a he hD
     P.isEffectiveCartier_boundaryIdeal P.genus_blowupComponent_eq_zero P.cycle hsub
   have hval := DFunLike.congr_fun hper (ofAdd (T.boundaryOrthogonalEquivChargeKernel x))
@@ -143,11 +150,23 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
       (T.boundaryOrthogonalEquivChargeKernel x) = x := by
     rw [T.boundaryOrthogonalEquivChargeKernel_eq he hD, LinearEquiv.symm_apply_apply]
   rw [hlhs] at hval
-  change P.period (ofAdd x) = _
   rw [P.period_def,
     P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
       P.cycle P.anticanonical P.genus_blowupComponent_eq_zero]
   exact hval
+
+omit [IsAlgClosed F] [NeZero (2 : F)] in
+private theorem dualGraphVertexEquiv_nodalCycleNumberingOfCyclicRays [PerfectField F]
+    [IsSepClosed F] (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    [PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F))] (j : ZMod n) :
+    (Φ.boundaryIdealSheaf F).subscheme.dualGraphVertexEquiv Empty.elim
+        ((Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu).vertex j) =
+      Φ.boundaryNormalizationComponentEquiv F (u j) := by
+  simpa only [← Scheme.NodalCycleNumbering.component_apply] using
+    Φ.component_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu j
 
 /-- **Variation of the period map on `CyclePair`s.** Changing the internal blow-up center
 parameters from `d` to `c` rescales the anticanonical period of `CyclePair.ofInternalBlowup` (in
@@ -182,18 +201,6 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
         (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))) :=
     LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
-  have hcomp : ∀ j,
-      (Φ.boundaryIdealSheaf F).subscheme.dualGraphVertexEquiv Empty.elim (B.vertex j) =
-        Φ.boundaryNormalizationComponentEquiv F (u j) := fun j ↦ by
-    simpa only [← Scheme.NodalCycleNumbering.component_apply] using
-      Φ.component_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu j
-  have hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 :=
-    fun j ↦ (hu j).1
-  have hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.boundaryIdealSheaf F).subschemeι
-        ((Φ.boundaryIdealSheaf F).subscheme.dualGraphEdgeEquiv Empty.elim (B.edge j)).val =
-        (Φ.distinguishedSection (R := F) σ) (IsLocalRing.closedPoint F) :=
-    Φ.node_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   dsimp only
   rw [period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s c,
     period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s d]
@@ -207,7 +214,9 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   rw [hkey c, hkey d]
   simpa only [Fan.rayChargeKernelEquiv_symm_apply] using
-    Fan.orderedBoundaryPeriod_div F hΦ b s B u hcomp hdet hnodes c d
+    Fan.orderedBoundaryPeriod_div F hΦ b s B u
+      (dualGraphVertexEquiv_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu)
+      (fun j ↦ (hu j).1) (Φ.node_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu) c d
       ((Fan.rayChargeKernelEquiv s).symm x)
 
 /-- Two internal blow-up parameter tuples `c, d : Fin r → Fˣ` produce the same anticanonical
@@ -274,22 +283,12 @@ theorem exists_ofInternalBlowup_period (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
         (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))) :=
     LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
-  have hcomp : ∀ j,
-      (Φ.boundaryIdealSheaf F).subscheme.dualGraphVertexEquiv Empty.elim (B.vertex j) =
-        Φ.boundaryNormalizationComponentEquiv F (u j) := fun j ↦ by
-    simpa only [← Scheme.NodalCycleNumbering.component_apply] using
-      Φ.component_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu j
-  have hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 :=
-    fun j ↦ (hu j).1
-  have hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.boundaryIdealSheaf F).subschemeι
-        ((Φ.boundaryIdealSheaf F).subscheme.dualGraphEdgeEquiv Empty.elim (B.edge j)).val =
-        (Φ.distinguishedSection (R := F) σ) (IsLocalRing.closedPoint F) :=
-    Φ.node_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   let ψ : Multiplicative (Fan.rayChargeMap s).ker →* Fˣ :=
     φ.comp (Fan.rayChargeKernelEquiv s).toAddEquiv.toMultiplicative.toMonoidHom
   obtain ⟨c, hcper⟩ :=
-    Fan.orderedBoundaryPeriod_surjective F hΦ b s B u hcomp hdet hnodes ψ
+    Fan.orderedBoundaryPeriod_surjective F hΦ b s B u
+      (dualGraphVertexEquiv_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu)
+      (fun j ↦ (hu j).1) (Φ.node_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu) ψ
   refine ⟨c, fun x ↦ ?_⟩
   rw [period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s c x, hcper]
   exact congrArg φ (congrArg ofAdd

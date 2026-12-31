@@ -115,9 +115,12 @@ abbrev toricPresentationOfInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplet
   isNodal := .nil
   iso := Iso.refl _
   iso_over := by
-    change 𝟙 _ ≫ BlowupTower.nil.toBase ≫
-      ((Φ.internalBlowupTower F b s c).2.toTower.toBase ≫ (Φ.finiteFanScheme F ↘ Spec (.of F))) = _
-    simp [BlowupTower.toBase_nil, Fan.finiteFanScheme_over]
+    have hover : 𝟙 _ ≫ (BlowupTower.nil (X := (ofInternalBlowup F hΦ hc b s c).surface)).toBase ≫
+        ((ofInternalBlowup F hΦ hc b s c).surface ↘ Spec (.of F)) =
+        (Φ.internalBlowupTower F b s c).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec F := by
+      rw [Category.id_comp, BlowupTower.toBase_nil, Category.id_comp]
+      exact congrArg (_ ≫ ·) (Φ.finiteFanScheme_over F)
+    exact hover
   iso_boundary := by
     let U := Φ.internalBlowupTower F b s c
     let : Nonempty Φ.cones := hc.nonempty_cones
@@ -125,9 +128,12 @@ abbrev toricPresentationOfInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplet
       isReduced_of_isOpenImmersion (asIso U.2.boundaryι.toImage).inv
     have hrad : U.2.boundaryι.ker.radical = U.2.boundaryι.ker :=
       (isReduced_subscheme_iff_radical_eq _).mp hred
-    change ((U.2.boundaryι.ker.comap BlowupTower.nil.toBase).radical).comap (𝟙 _) = _
-    rw [BlowupTower.toBase_nil, comap_id, comap_id]
-    exact hrad
+    have hbd : (((ofInternalBlowup F hΦ hc b s c).boundaryIdeal.comap
+        (BlowupTower.nil (X := (ofInternalBlowup F hΦ hc b s c).surface)).toBase).radical).comap
+        (𝟙 _) = U.2.boundaryι.ker := by
+      rw [BlowupTower.toBase_nil, comap_id, comap_id]
+      exact hrad
+    exact hbd
 
 /-- Every ordered internal blow-up of a complete regular toric surface admits a toric presentation.
 -/
@@ -209,8 +215,7 @@ def ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2
     Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
   let e := SurfacePair.boundaryIsoOfInternalBlowup F hΦ hc b s c
   letI : PrestableFamily (P.boundary ↘ Spec (.of F)) :=
-    (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) e.hom _).mp
-      (by rw [comp_over]; infer_instance)
+    SurfacePair.prestableFamily_ofInternalBlowup F hΦ hc b s c
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   let A := e.mapNodalCycleNumbering B (q := fun x : Empty ↦ x.elim)
   let hpres := SurfacePair.hasToricPresentation_ofInternalBlowup F hΦ hc b s c
@@ -356,9 +361,8 @@ theorem finrank_picard_ofInternalBlowup_add_two (hΦ : Φ.IsRegular) (hc : Φ.Is
     Module.Finite.equiv e₁
   have hpic : Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n :=
     finrank_picard_ofToricFan_add_two F hΦ hc b u hu
-  change Module.finrank ℤ
-      (Additive (LineBundleClass (Φ.internalBlowupTower F b s c).1)) + 2 = n + r
-  rw [← e₂.finrank_eq, Module.finrank_prod, Module.finrank_pi, Fintype.card_fin,
+  rw [show (ofInternalBlowup F hΦ hc b u hu s c).surface = (Φ.internalBlowupTower F b s c).1
+    from rfl, ← e₂.finrank_eq, Module.finrank_prod, Module.finrank_pi, Fintype.card_fin,
     add_right_comm, hpic]
 
 /-- The Picard rank of an `r`-point internal blow-up of a complete regular toric surface with `n`

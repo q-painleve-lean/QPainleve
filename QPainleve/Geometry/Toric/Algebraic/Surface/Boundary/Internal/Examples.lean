@@ -88,6 +88,16 @@ def hirzebruchZeroOppositeRays (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice
     Fin 2 → (Fan.hirzebruch b 0 hi).Ray :=
   ![Fan.hirzebruchCyclicRays b 0 hi 0, Fan.hirzebruchCyclicRays b 0 hi 2]
 
+@[simp]
+theorem hirzebruchZeroOppositeRays_zero (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    hirzebruchZeroOppositeRays b hi 0 = Fan.hirzebruchCyclicRays b 0 hi 0 :=
+  (rfl)
+
+@[simp]
+theorem hirzebruchZeroOppositeRays_one (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    hirzebruchZeroOppositeRays b hi 1 = Fan.hirzebruchCyclicRays b 0 hi 2 :=
+  (rfl)
+
 /-- `ℙ²` blown up at one smooth boundary point on the side `b 0` with parameter `c ∈ Fˣ`. -/
 abbrev projectivePlaneOnePoint (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fˣ) :
     CyclePair F 3 :=
@@ -251,11 +261,7 @@ theorem intersectionBilinForm_projectivePlaneThreePointsCharge_self
     b.det.isAlt_toBilinMap (b 1)
   have h01 : b.det.toMultilinearMap.toBilinMap (b 0) (b 1) = 1 := by
     rw [MultilinearMap.toBilinMap_apply]
-    have : ![b 0, b 1] = b := by
-      ext k
-      fin_cases k <;> rfl
-    change b.det ![b 0, b 1] = 1
-    rw [this, b.det_self]
+    exact (congrArg b.det (funext fun k ↦ by fin_cases k <;> rfl)).trans b.det_self
   have hval : LinearMap.BilinForm.orderedForm b.det.toMultilinearMap.toBilinMap
       (Fan.Ray.primitiveGenerator ∘ projectivePlaneClockwiseRays b hi)
       (projectivePlaneThreePointsCharge b hi).val
@@ -453,9 +459,8 @@ def hirzebruchZeroTwoOppositePointsCharge (b : Basis (Fin 2) ℤ N) (hi : IsInte
       (Fan.Ray.primitiveGenerator ∘ hirzebruchZeroOppositeRays b hi)) :=
   ⟨fun _ ↦ 1, by
     rw [LinearMap.mem_ker, Fintype.linearCombination_apply, Fin.sum_univ_two]
-    change (1 : ℤ) • (Fan.hirzebruchCyclicRays b 0 hi 0).primitiveGenerator +
-      (1 : ℤ) • (Fan.hirzebruchCyclicRays b 0 hi 2).primitiveGenerator = 0
-    simp only [one_zsmul, Fan.primitiveGenerator_hirzebruchCyclicRays_zero,
+    simp only [Function.comp_apply, one_zsmul, hirzebruchZeroOppositeRays_zero,
+      hirzebruchZeroOppositeRays_one, Fan.primitiveGenerator_hirzebruchCyclicRays_zero,
       Fan.primitiveGenerator_hirzebruchCyclicRays_two, zero_smul, sub_zero, add_neg_cancel]⟩
 
 /-- On `𝔽_0 = ℙ¹ × ℙ¹` blown up at two opposite boundary points, `D² = 6`. -/
@@ -519,17 +524,13 @@ theorem intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self
     simp only [Fin.isValue, show ¬((0 : Fin 2) < 0) by decide, show (0 : Fin 2) < 1 by decide,
       show ¬((1 : Fin 2) < 0) by decide, show ¬((1 : Fin 2) < 1) by decide, ↓reduceIte,
       Fin.reduceEq, one_mul, mul_one, zero_add]
-    have h0 : (hirzebruchZeroOppositeRays b hi 0).primitiveGenerator = b 0 := by
-      change (Fan.hirzebruchCyclicRays b 0 hi 0).primitiveGenerator = b 0
-      simp
-    have h1 : (hirzebruchZeroOppositeRays b hi 1).primitiveGenerator = -b 0 := by
-      change (Fan.hirzebruchCyclicRays b 0 hi 2).primitiveGenerator = -b 0
-      simp
     have h00 : b.det.toMultilinearMap.toBilinMap (b 0) (b 0) = 0 :=
       b.det.isAlt_toBilinMap (b 0)
     have hd01 : b.det.toMultilinearMap.toBilinMap (b 0) (-b 0) = 0 := by
       rw [map_neg, h00, neg_zero]
-    simp only [Function.comp_apply, h0, h1, hd01]
+    simp only [Function.comp_apply, hirzebruchZeroOppositeRays_zero,
+      hirzebruchZeroOppositeRays_one, Fan.primitiveGenerator_hirzebruchCyclicRays_zero,
+      Fan.primitiveGenerator_hirzebruchCyclicRays_two, zero_smul, sub_zero, hd01]
     ring
   linarith
 
@@ -592,13 +593,9 @@ private theorem eq_smul_hirzebruchZeroTwoOppositePointsCharge
     x = (x : Fin 2 → ℤ) 0 • hirzebruchZeroTwoOppositePointsCharge b hi := by
   have hx := x.property
   rw [LinearMap.mem_ker, Fintype.linearCombination_apply, Fin.sum_univ_two] at hx
-  have h0r : (hirzebruchZeroOppositeRays b hi 0).primitiveGenerator = b 0 := by
-    change (Fan.hirzebruchCyclicRays b 0 hi 0).primitiveGenerator = b 0
-    simp
-  have h1r : (hirzebruchZeroOppositeRays b hi 1).primitiveGenerator = -b 0 := by
-    change (Fan.hirzebruchCyclicRays b 0 hi 2).primitiveGenerator = -b 0
-    simp
-  simp only [Function.comp_apply, h0r, h1r] at hx
+  simp only [Function.comp_apply, hirzebruchZeroOppositeRays_zero,
+    hirzebruchZeroOppositeRays_one, Fan.primitiveGenerator_hirzebruchCyclicRays_zero,
+    Fan.primitiveGenerator_hirzebruchCyclicRays_two, zero_smul, sub_zero] at hx
   have h0 := congrArg (b.repr · 0) hx
   simp only [map_add, map_neg, map_zsmul, map_zero, add_apply, neg_apply,
     smul_apply, zero_apply, Basis.repr_self, Finsupp.single_eq_same,
