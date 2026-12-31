@@ -10,9 +10,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Finite
 public import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
-public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Pair
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intersection
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 import TauCeti.RingTheory.Ideal.Operations
 
@@ -129,16 +127,10 @@ theorem isScalarFlag_baseChange_inf_opposite_of_fiber {n : ℕ} {c : Fin n → R
     ∀ i, IsBaseChange S (toBaseChangeInf S (G i) (F (-u) s)) := by
   obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S t
   have htop := sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle
-  refine ⟨?_, fun i ↦ isBaseChange_toBaseChangeInf (top_unique
-    (htop.ge.trans (sup_le_sup_right (hg.mem_Icc i).1 _))) (hg.injective_lTensor_subtype hi i)⟩
   rw [baseChangeAction_of]
-  apply (hg.baseChange S (fun _ ↦ hi)).inf
-  · intro x hx'
-    apply baseChange_apply_mem_baseChange _ hx'
-    intro y hy
-    simpa only [map_neg, hmu, neg_zero, add_zero, Module.End.smul_def] using
-      ((isRayEquivariant_extend he (-u)).smul_mem_iff m s y).mpr hy
-  · rw [← baseChange_sup, htop, baseChange_top]
-    exact le_top
+  refine hg.baseChange_inf S htop ?_ hi
+  intro y hy
+  simpa only [mem_comap, map_neg, hmu, neg_zero, add_zero, Module.End.smul_def] using
+    ((isRayEquivariant_extend he (-u)).smul_mem_iff m s y).mpr hy
 
 end QPainleve.IntegralTorus

@@ -39,12 +39,10 @@ theorem flat_quotient_extend_of_rayEquivariant (u : N)
     let i := hu.choose
     have hv : v i = u := hu.choose_spec
     have := hf i hv
-    refine flat_quotient_of_flat_grades (ha i hv) (he i hv) fun n _ ↦ ?_
-    have ht (m : Dual ℤ N) : ∃ T : M ≃ₗ[R] M, ∀ j, (P i j).map T.toLinearMap = P i (j + m u) :=
-      (exists_ray_shift (ι := Unit) (v := fun _ ↦ u) (F := fun _ ↦ P i)
-        (fun _ ↦ hp i hv) m).imp fun _ h ↦ h.1 ()
-    obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts ht (hm i hv) n
-    exact Module.Flat.of_linearEquiv e.symm
+    refine flat_quotient_of_lattice_shifts (ha i hv) (he i hv) ?_ (hm i hv)
+    intro m
+    exact (exists_ray_shift (ι := Unit) (v := fun _ ↦ u) (F := fun _ ↦ P i)
+      (fun _ ↦ hp i hv) m).imp fun _ h ↦ h.1 ()
   · rw [extend_apply' _ _ _ hu, Pi.top_apply]
     infer_instance
 

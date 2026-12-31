@@ -8,10 +8,10 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
-public import Mathlib.RingTheory.IsTensorProduct
-import Mathlib.RingTheory.Flat.Equalizer
+import QPainleve.RingTheory.Pure.Subquotient
 import TauCeti.LinearAlgebra.LinearMap.DomRestrict
 import TauCeti.LinearAlgebra.Submodule.Transversality
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-! # Pullback of a spanning pair with one flat quotient -/
 
@@ -37,7 +37,11 @@ def toBaseChangeInf : ↥(P ⊓ Q) →ₗ[R] ↥(P.baseChange S ⊓ Q.baseChange
 
 end
 
-section
+end Submodule
+
+open Submodule
+
+namespace IsBaseChange
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {S : Type*} [CommSemiring S] [Algebra R S] {P Q : Submodule R M}
@@ -49,10 +53,8 @@ tensor with the ambient extended inclusion. -/
     (h.equiv x).val = (P ⊓ Q).subtype.baseChange S x := by
   have he : (P.baseChange S ⊓ Q.baseChange S).subtype.comp h.equiv.toLinearMap =
       (P ⊓ Q).subtype.baseChange S := by
-    refine AlgebraTensorModule.ext fun s y ↦ ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, IsBaseChange.equiv_tmul,
-      subtype_apply, coe_smul_of_tower, coe_toBaseChangeInf, baseChange_tmul,
-      TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+    refine LinearMap.ext_one_tmul fun y ↦ ?_
+    simp [IsBaseChange.equiv_tmul]
   exact LinearMap.congr_fun he x
 
 /-- For a linear map preserving intersections the comparison intertwines
@@ -61,14 +63,25 @@ theorem coe_equiv_toBaseChangeInf_map {N : Type*} [AddCommMonoid N] [Module R N]
     {P' Q' : Submodule R N} (h' : IsBaseChange S (toBaseChangeInf S P' Q'))
     (f : M →ₗ[R] N) (hf : ∀ x ∈ P ⊓ Q, f x ∈ P' ⊓ Q') (x : S ⊗[R] ↥(P ⊓ Q)) :
     (h'.equiv ((f.restrict hf).baseChange S x)).val = f.baseChange S (h.equiv x).val := by
-  rw [coe_equiv_toBaseChangeInf, coe_equiv_toBaseChangeInf, ← LinearMap.comp_apply,
+  rw [h'.coe_equiv_toBaseChangeInf, h.coe_equiv_toBaseChangeInf, ← LinearMap.comp_apply,
     ← LinearMap.comp_apply, ← baseChange_comp, ← baseChange_comp]
   rfl
 
-end
+end IsBaseChange
+
+namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {P Q : Submodule R M}
-    (h : P ⊔ Q = ⊤) [Module.Flat R (M ⧸ Q)]
+    (h : P ⊔ Q = ⊤)
+
+include h in
+/-- Extension of scalars preserves the intersection of two submodules that span. -/
+theorem baseChange_inf_of_sup_eq_top (S : Type*) [Ring S] [Algebra R S] :
+    (P ⊓ Q).baseChange S = P.baseChange S ⊓ Q.baseChange S := by
+  rw [← ker_baseChange_mkQ_prod_mkQ, ker_baseChange_of_surjective S _
+    ((surjective_prod_mkQ_iff P Q).mpr h), ker_prod, ker_mkQ, ker_mkQ]
+
+variable [Module.Flat R (M ⧸ Q)]
 
 include h in
 /-- When the rows span and the second quotient is flat, tensor
@@ -78,8 +91,8 @@ theorem injective_lTensor_subtype_inf_of_sup_eq_top {A : Type*} [AddCommGroup A]
   have hf := (surjective_mkQ_comp_subtype_iff Q P).mpr (codisjoint_iff.mpr (sup_comm P Q ▸ h))
   have he := exact_inclusion_inf_ker_domRestrict P Q.mkQ
   rw [ker_mkQ] at he
-  rw [← subtype_comp_inclusion _ P inf_le_left, lTensor_comp]
-  exact hp.comp (lTensor_injective_of_exact_of_flat _ hf _ (inclusion_injective _) he A)
+  exact injective_lTensor_subtype_of_isPure_inclusion
+    (LinearMap.isPure_of_exact_of_flat (inclusion_injective _) he hf) hp
 
 variable (S : Type*) [Ring S] [Algebra R S] (hp : Injective (P.subtype.lTensor S))
 
@@ -89,9 +102,7 @@ def infBaseChangeEquivOfSupEqTop :
     S ⊗[R] ↥(P ⊓ Q) ≃ₗ[S] ↥(P.baseChange S ⊓ Q.baseChange S) :=
   ((P ⊓ Q).baseChangeEquivOfInjective
     (injective_lTensor_subtype_inf_of_sup_eq_top h hp)).trans
-    (LinearEquiv.ofEq _ _ (by
-      rw [← ker_baseChange_mkQ_prod_mkQ, ker_baseChange_of_surjective S _
-        ((surjective_prod_mkQ_iff P Q).mpr h), ker_prod, ker_mkQ, ker_mkQ]))
+    (LinearEquiv.ofEq _ _ (baseChange_inf_of_sup_eq_top h S))
 
 local notation "e" => infBaseChangeEquivOfSupEqTop h S hp
 
