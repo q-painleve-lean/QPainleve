@@ -58,4 +58,28 @@ theorem existsUnique_comp_eq_iff_vertex_comp_eq
   rw [existsUnique_comp_eq_and_comp_eq_iff hlr, LinearMap.ext_iff]
   simp only [comp_apply, vertex_eq_vertex_add_one_iff H l r i hi hj]
 
+variable {H l r} {S : Type*} [Ring S]
+    {H' : ℤ → Type*} [∀ j, AddCommGroup (H' j)] [∀ j, Module S (H' j)]
+    {K' : ℤ → Type*} [∀ j, AddCommGroup (K' j)] [∀ j, Module S (K' j)]
+    {l' : ∀ j, K' j →ₗ[S] H' j} {r' : ∀ j, K' j →ₗ[S] H' (j + 1)}
+
+local notation "ι'" => vertex H' _root_.id (· + 1) l' r'
+
+/-- A map acting vertexwise preserves the left edge image as long as
+the target vertex kernel lies in that image. -/
+theorem mapsTo_range_of_vertex
+    (g : Gluing H _root_.id (· + 1) l r → Gluing H' _root_.id (· + 1) l' r')
+    (f : ∀ j, H j → H' j) (hg : ∀ j x, g (ι j x) = ι' j (f j x))
+    (hi : (ι' i).ker ≤ (l' i).range) :
+    Set.MapsTo (f i) (Set.range (l i)) (Set.range (l' i)) := by
+  rintro _ ⟨x, rfl⟩
+  have he := congrArg g (vertex_left_eq_vertex_right H _root_.id (· + 1) l r i x)
+  simp only [hg, id_eq] at he
+  have h := comap_vertexSpan_right H' l' r' (S := Set.Ici (i + 1)) le_rfl self_mem_Ici
+  rw [sup_eq_left.mpr hi] at h
+  change f i (l i x) ∈ (l' i).range
+  rw [← h, Submodule.mem_comap, he]
+  exact range_vertex_le_vertexSpan H' _root_.id (· + 1) l' r' self_mem_Ici
+    (mem_range_self _ _)
+
 end QPainleve.DirectSum.Gluing
