@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 
 /-! # The diagonal rank condition from cohomology -/

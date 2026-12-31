@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import TauCeti.RingTheory.Pure.Basic
 

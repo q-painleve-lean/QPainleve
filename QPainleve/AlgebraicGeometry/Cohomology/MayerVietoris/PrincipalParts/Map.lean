@@ -43,7 +43,6 @@ variable {Q : ι → Type*} [∀ i, AddCommGroup (Q i)] [∀ i, Module R (Q i)]
     (hv' : ∀ w, (∀ i, ¬p i → b i w = 0) ↔ e' w ∈ range
       (sectionsRestrictionLinear N (homOfLE (inf_le_right : U ⊓ V ≤ V))))
 variable (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
-    [DecidablePred p]
 variable (hδ' : Surjective (mayerVietorisBoundaryLinear N U V hUV))
 
 include hl ht in

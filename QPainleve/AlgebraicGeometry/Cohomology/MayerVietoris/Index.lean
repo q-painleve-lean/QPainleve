@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.One
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
 import QPainleve.Algebra.Module.LinearMap.Index
 import QPainleve.LinearAlgebra.Quotient.Prod.Index
+import QPainleve.LinearAlgebra.Quotient.Prod.Partition
 
 /-! # The correction for failure of approximation within each open -/
 
@@ -106,7 +107,6 @@ theorem finite_cokernel_pi_iff_of_finite_cohomologyOne
     Module.Finite R ((∀ i, P i) ⧸ range D) ↔
       Module.Finite R ((∀ i : Subtype p, P i.val) ⧸ range F) ∧
         Module.Finite R ((∀ i : {i // ¬p i}, P i.val) ⧸ range G) := by
-  classical
   rw [Module.Finite.equiv_iff (quotientRangePiEquivSubtypeProd a p)]
   exact finite_cokernel_prod_iff_of_finite_cohomologyOne (f := F) (g := G) hUV e
     (fun w ↦ by rw [← hu]; simp [funext_iff]) (fun w ↦ by rw [← hv]; simp [funext_iff]) hδ
@@ -121,7 +121,6 @@ theorem index_pi_eq_finrank_cohomology_sub_of_partition
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
       Module.finrank R ((∀ i : Subtype p, P i.val) ⧸ range F) -
       Module.finrank R ((∀ i : {i // ¬p i}, P i.val) ⧸ range G) := by
-  classical
   let E := quotientRangePiEquivSubtypeProd a p
   have := (Module.Finite.equiv_iff E).mp inferInstance
   have hf : ∀ w, (F) w = 0 ↔ e w ∈ range

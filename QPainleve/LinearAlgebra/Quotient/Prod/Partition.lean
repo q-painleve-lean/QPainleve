@@ -16,7 +16,7 @@ When both vanish there is a remaining obstruction, measured by the
 difference of the lifts modulo the sum of the two kernels.
 -/
 
-public section
+public noncomputable section
 
 open Function Submodule
 
@@ -45,10 +45,7 @@ def cokernelPiToProd :
     (cokerToCokerComp_mk (D) (LinearMap.pi fun i : Subtype p ↦ proj i.val) y)
     (cokerToCokerComp_mk (D) (LinearMap.pi fun i : {i // ¬p i} ↦ proj i.val) y)
 
-section
-
-variable [DecidablePred p]
-
+open Classical in
 /-- Split the simultaneous cokernel into the cokernel of the pair of grouped maps. -/
 def quotientRangePiEquivSubtypeProd :
     ((∀ i, P i) ⧸ range D) ≃ₗ[R]
@@ -62,6 +59,7 @@ def quotientRangePiEquivSubtypeProd :
         fun i : {i // ¬p i} ↦ y i.val) := by
   rw [quotientRangePiEquivSubtypeProd, cokerEquivOfComp_mk, LinearEquiv.piEquivPiSubtypeProd_apply]
 
+open Classical in
 @[simp] theorem quotientRangePiEquivSubtypeProd_symm_mk
     (z : (∀ i : Subtype p, P i.val) × (∀ i : {i // ¬p i}, P i.val)) :
     (quotientRangePiEquivSubtypeProd a p).symm (Submodule.Quotient.mk z) =
@@ -74,15 +72,10 @@ def quotientRangePiEquivSubtypeProd :
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   rw [quotientRangePiEquivSubtypeProd_mk, cokernelProdToProd_mk, cokernelPiToProd_mk]
 
-end
-
 /-- Any two local obstruction classes admit a common representative. -/
 theorem surjective_cokernelPiToProd : Surjective (cokernelPiToProd a p) := by
-  classical
   simpa only [Function.comp_def, cokernelProdToProd_quotientRangePiEquivSubtypeProd] using
     (surjective_cokernelProdToProd (F) (G)).comp (quotientRangePiEquivSubtypeProd a p).surjective
-
-variable [DecidablePred p]
 
 /-- Class supported on the second group of equations, obtained from one
 vector. Its sign corresponds to subtracting the first lift from the second. -/
@@ -93,6 +86,7 @@ def toCokernelPi : W →ₗ[R] ((∀ i, P i) ⧸ range D) :=
     quotientRangePiEquivSubtypeProd a p (toCokernelPi a p w) = toCokernelProd (F) (G) w :=
   (quotientRangePiEquivSubtypeProd a p).apply_symm_apply _
 
+open Classical in
 @[simp] theorem toCokernelPi_apply (w : W) :
     toCokernelPi a p w = Submodule.Quotient.mk (fun i ↦ if p i then 0 else a i w) := by
   rw [toCokernelPi, comp_apply, LinearEquiv.coe_toLinearMap, toCokernelProd_apply,

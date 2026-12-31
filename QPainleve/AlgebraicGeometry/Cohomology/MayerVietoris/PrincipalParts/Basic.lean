@@ -42,7 +42,6 @@ local notation "F" => LinearMap.pi fun i : Subtype p ↦ a (Subtype.val i)
 local notation "G" => LinearMap.pi fun i : {i // ¬p i} ↦ a (Subtype.val i)
 
 variable (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
-    [DecidablePred p]
 
 local notation "hF" => (fun w ↦ Iff.trans funext_iff (Iff.trans Subtype.forall (hu w)))
 local notation "hG" => (fun w ↦ Iff.trans funext_iff (Iff.trans Subtype.forall (hv w)))
@@ -116,13 +115,11 @@ theorem cokernelPiEquivCohomologyOne_mk (w z : W) (y : ∀ i, P i)
     cohomologyOneToCokernelPi_boundary, LinearEquiv.symm_apply_apply,
     toCokernelPi_sub_eq_mk a p w z y hw hz]
 
-omit [DecidablePred p] in
 include hUV hu hv hδ in
 /-- Simultaneous approximation is equivalent to approximation within each
 group and vanishing of the first cohomology. -/
 theorem surjective_pi_iff_cohomologyOne :
     Surjective D ↔ Surjective F ∧ Surjective G ∧ Subsingleton (Cohomology M 1) := by
-  classical
   rw [← range_eq_top, ← Submodule.Quotient.subsingleton_iff]
   constructor
   · intro h
