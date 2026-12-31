@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
-public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Slopes
-import QPainleve.LinearAlgebra.End.Invariant
+public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.PrincipalParts
 
 /-! # Principal parts of torus submodules at one end
 
@@ -56,7 +55,10 @@ theorem surjective_pi_mkQ_of_distinct_slopes
     (fun i w ↦ hp i w w.property)
   · rintro _ ⟨w, rfl⟩
     exact subset_span ⟨⟨(p.F ^ m).val w, hF m w.property⟩, funext (he w w.property)⟩
-  · have hg := (hX k).restrict_surjective_iff.mpr (Module.End.surjOn_zpow_of_mapsTo_neg (hX (-k)))
+  · have hs : (S : Set W) ⊆ p.X ^ k • (S : Set W) := by
+      rw [Set.subset_smul_set_iff, ← zpow_neg]
+      exact (hX (-k)).image_subset
+    have hg := (hX k).restrict_surjective_iff.mpr hs
     rw [Set.smul_set_range]
     exact (congrArg Set.range (funext fun w : S ↦ (hx w w.property).symm)).trans
       (hg.range_comp (f.domRestrict S))
