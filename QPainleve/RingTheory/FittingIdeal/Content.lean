@@ -39,7 +39,7 @@ theorem minorsIdeal_one_iSup {ι : Sort*} (P : ι → Submodule R M) :
   exact ⟨fun h i φ _ hx ↦ h φ i hx, fun h φ i x hx ↦ h i φ x hx⟩
 
 /-- The content of a submodule of a line is the annihilator of its quotient. -/
-theorem minorsIdeal_one_eq_annihilator_of_invertible [Module.Invertible R M]
+theorem minorsIdeal_one_eq_annihilator_quotient_of_invertible [Module.Invertible R M]
     (P : Submodule R M) :
     P.minorsIdeal 1 = Module.annihilator R (M ⧸ P) := by
   refine le_antisymm (minorsIdeal_one_le_iff.mpr fun φ x hx ↦ ?_) fun r hr ↦ ?_
@@ -58,7 +58,7 @@ theorem minorsIdeal_one_eq_annihilator_of_invertible [Module.Invertible R M]
 of the relation submodule, with no finiteness assumption on the relations. -/
 theorem fittingIdeal_quotient_of_invertible [Module.Invertible R M] (P : Submodule R M) :
     fittingIdeal R (M ⧸ P) 0 = P.minorsIdeal 1 := by
-  rw [minorsIdeal_one_eq_annihilator_of_invertible]
+  rw [minorsIdeal_one_eq_annihilator_quotient_of_invertible]
   apply fittingIdeal_zero_eq_annihilator_of_fittingIdeal_one_eq_top
   have h := invertible_iff_fittingIdeal.mp (inferInstance : Module.Invertible R M)
   exact top_unique (h.1.ge.trans

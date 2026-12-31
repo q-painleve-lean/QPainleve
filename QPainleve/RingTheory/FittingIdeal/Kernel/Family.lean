@@ -43,7 +43,7 @@ theorem map_fittingIdeal_sup_iSup_range_dualMap [Module.Invertible S (S ⊗[R] C
       ⨆ i, ((ker (d.baseChange S)).map ((e i).baseChange S)).minorsIdeal 1 := by
   apply eq_of_forall_ge_iff
   intro J
-  rw [map_fittingIdeal_sup_dualMap_le_iff, iSup_le_iff]
+  rw [map_fittingIdeal_range_dualMap_sup_le_iff, iSup_le_iff]
   simp_rw [forall_mem_iSup_range_dualMap_baseChange_iff, minorsIdeal_one_le_iff_le_smul_top,
     map_le_iff_le_comap, IsMemLE.le_iff_mem_imp_mem, mem_comap]
   exact ⟨fun h i x hx ↦ h x hx i, fun h _ hx i ↦ h i hx⟩
@@ -67,7 +67,7 @@ theorem fittingIdeal_sup_iSup_range_dualMap_le_ker_iff :
     fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R S) ↔
       fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) ∧
         ∀ i, ker (d.baseChange S) ≤ ker ((e i).baseChange S) := by
-  rw [fittingIdeal_sup_dualMap_le_ker_iff d _ S hd]
+  rw [fittingIdeal_range_dualMap_sup_le_ker_iff d _ S hd]
   apply and_congr_right
   intro _
   simp_rw [← Ideal.mem_bot, forall_mem_iSup_range_dualMap_baseChange_iff, bot_smul,

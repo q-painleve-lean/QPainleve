@@ -37,12 +37,22 @@ and the dual of the target quotient. -/
 theorem inclusionRelations_def :
     b.inclusionRelations P Q = map₂ (Dual.transpose.comp (b.flip.compr₂ Q.mkQ)) P ⊤ := by rfl
 
+/-- Relations for a sum of source stages are the sum of their relations. -/
+theorem inclusionRelations_sup_left (P' : Submodule R V) :
+    b.inclusionRelations (P ⊔ P') Q = b.inclusionRelations P Q ⊔ b.inclusionRelations P' Q :=
+  map₂_sup_left _ _ _ _
+
+/-- Relations commute with arbitrary suprema of source stages. -/
+theorem inclusionRelations_iSup_left {ι : Sort*} (U : ι → Submodule R V) :
+    b.inclusionRelations (⨆ i, U i) Q = ⨆ i, b.inclusionRelations (U i) Q :=
+  map₂_iSup_left _ _ _
+
 /-- Computing the relation module requires only generators of the source stage. -/
 theorem inclusionRelations_span_range {κ : Type*} (v : κ → V) :
     b.inclusionRelations (span R (Set.range v)) Q =
       ⨆ j, range (Q.mkQ.comp (b.flip (v j))).dualMap := by
-  simp only [inclusionRelations, span_range_eq_iSup, map₂_iSup_left,
-    map₂_span_singleton_eq_map, Submodule.map_top]
+  rw [span_range_eq_iSup, inclusionRelations_iSup_left]
+  simp only [inclusionRelations, map₂_span_singleton_eq_map, Submodule.map_top]
   rfl
 
 /-- A relation is a finite sum of evaluations on elements of `P`
@@ -70,6 +80,33 @@ theorem inclusionRelations_le_iff (U : Submodule R (Dual R M)) :
       ∀ x ∈ P, ∀ φ : Dual R (W ⧸ Q), φ.comp (Q.mkQ.comp (b.flip x)) ∈ U := by
   simp only [inclusionRelations, map₂_le, mem_top, forall_true_left]
   rfl
+
+section
+
+variable {P Q}
+
+/-- A single evaluation followed by a form on the target quotient is a relation. -/
+theorem comp_mem_inclusionRelations {x : V} (hx : x ∈ P) (φ : Dual R (W ⧸ Q)) :
+    φ.comp (Q.mkQ.comp (b.flip x)) ∈ b.inclusionRelations P Q :=
+  (b.inclusionRelations_le_iff P Q _).mp le_rfl x hx φ
+
+/-- Enlarging the source and shrinking the target can only add relations. -/
+@[gcongr] theorem inclusionRelations_mono {P' : Submodule R V} {Q' : Submodule R W}
+    (hP : P ≤ P') (hQ : Q' ≤ Q) :
+    b.inclusionRelations P Q ≤ b.inclusionRelations P' Q' := by
+  rw [inclusionRelations_le_iff]
+  intro x hx φ
+  rw [← Submodule.factor_comp_mk hQ]
+  exact b.comp_mem_inclusionRelations (hP hx) (φ.comp (Submodule.factor hQ))
+
+end
+
+/-- A finite source stage and a finite dual of the target quotient give
+a finitely generated module of relations. -/
+theorem fg_inclusionRelations (hP : P.FG) [Module.Finite R (Dual R (W ⧸ Q))] :
+    (b.inclusionRelations P Q).FG := by
+  rw [inclusionRelations_def]
+  exact FG.map₂ _ hP Module.Finite.fg_top
 
 /-- The zero source stage imposes no relations. -/
 @[simp] theorem inclusionRelations_bot_left : b.inclusionRelations ⊥ Q = ⊥ :=
@@ -129,9 +166,8 @@ theorem finitePresentation_quotient_sup_inclusionRelations [Finite ι]
     (U : ∀ i, Submodule R (A i)) (T : ∀ i, Submodule R (B i))
     (hu : ∀ i, (U i).FG) [∀ i, Module.Finite R (Dual R (B i ⧸ T i))] :
     FinitePresentation R (Dual R M ⧸ (D ⊔ ⨆ i, (f i).inclusionRelations (U i) (T i))) := by
-  have h : (⨆ i, (f i).inclusionRelations (U i) (T i)).FG := by
-    refine fg_iSup _ fun i ↦ ?_
-    exact FG.map₂ _ (hu i) Module.Finite.fg_top
+  have h : (⨆ i, (f i).inclusionRelations (U i) (T i)).FG :=
+    fg_iSup _ fun i ↦ (f i).fg_inclusionRelations (U i) (T i) (hu i)
   have := FinitePresentation.quotient (h.map D.mkQ)
   exact FinitePresentation.of_equiv (quotientQuotientEquivQuotientSup D _)
 
