@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.CategoryTheory.Functor.Prod
 public import QPainleve.CategoryTheory.Quotient.ScalarOrbit
 
 /-! # Recording a functor together with an arrow modulo scalars -/
@@ -53,5 +54,13 @@ theorem faithful_prod'_scalarOrbit_iff :
     have hq : (Q).map f = (Q).map k := congrArg (·.1) e
     obtain ⟨g, rfl⟩ := (scalarOrbit_iff _ _ _).mp ((Quotient.functor_map_eq_iff _ _ _).mp hq)
     exact (h f g (congrArg (·.2) e.symm)).symm
+
+/-- Above the scalar class of an object, the second component is determined
+up to isomorphism. -/
+theorem mem_essImage_prod'_scalarOrbit_iff (X : C) (Y : D) :
+    ((Q).prod' F).essImage ((Q).obj X, Y) ↔ Nonempty (F.obj X ≅ Y) :=
+  Functor.mem_essImage_prod'_iff _ _ X Y fun Z ⟨e⟩ ↦ by
+    obtain ⟨i, _⟩ := (Q).mapIso_surjective (X := Z) (Y := X) e
+    exact ⟨i⟩
 
 end MonoidHom

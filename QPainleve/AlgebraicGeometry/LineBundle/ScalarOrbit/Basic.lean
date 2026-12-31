@@ -30,11 +30,21 @@ local notation "U" =>
 
 /-- A line-valued functor has weight one if each scalar acts by the same
 unit on the underlying line bundle. -/
-@[expose] def HasWeightOne : Prop :=
+def HasWeightOne : Prop :=
   ∀ (X : C) (g : Γ(Y, ⊤)ˣ), (L.map (a g X)).iso.hom.hom =
     globalSectionsSmul (L.obj X).of.obj g
 
 variable {L s}
+
+/-- Weight one is tested on the underlying morphisms of line bundles. -/
+theorem hasWeightOne_iff : L.HasWeightOne s ↔
+    ∀ (X : C) (g : Γ(Y, ⊤)ˣ), (L.map (a g X)).iso.hom.hom =
+      globalSectionsSmul (L.obj X).of.obj g := by rfl
+
+/-- A weight-one functor sends a scalar to multiplication by the same unit. -/
+theorem HasWeightOne.map_scalar (h : L.HasWeightOne s) (X : C) (g : Γ(Y, ⊤)ˣ) :
+    (L.map (a g X)).iso.hom.hom = globalSectionsSmul (L.obj X).of.obj g :=
+  hasWeightOne_iff.mp h X g
 
 /-- A prescribed line isomorphism picks out exactly one scalar in each orbit. -/
 theorem HasWeightOne.existsUnique_map_eq (h : L.HasWeightOne s) {X Z : C}
@@ -48,12 +58,12 @@ theorem HasWeightOne.existsUnique_map_eq (h : L.HasWeightOne s) {X Z : C}
   intro g
   rw [← (U).map_injective_iff, Functor.map_comp, Functor.map_comp]
   change _ ↔ (L.map f).iso.hom.hom ≫ (L.map (a g Z)).iso.hom.hom = e.iso.hom.hom
-  rw [h Z g]
+  rw [h.map_scalar Z g]
   rfl
 
 /-- Recording both the scalar class and the map of lines recovers
 the original arrow, with no choice of trivialization. -/
-def HasWeightOne.fullyFaithfulProd (h : L.HasWeightOne s) :
+def HasWeightOne.fullyFaithfulProd' (h : L.HasWeightOne s) :
     ((Q).prod' L).FullyFaithful :=
   have : ((Q).prod' L).Full :=
     (full_prod'_scalarOrbit_iff s L).mpr fun f e ↦ (h.existsUnique_map_eq f e).exists

@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.CommonLine
-public import QPainleve.AlgebraicGeometry.LineBundle.ScalarOrbit.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.ScalarOrbit
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Basic
-public import QPainleve.CategoryTheory.Functor.Prod
 
 /-! # The common line and the relative scalar quotient of ordered diagrams -/
 
@@ -38,11 +37,8 @@ entire ray diagram, including all intermediate flags. -/
 theorem hasWeightOne_commonLine (X : C) :
     ((commonLine.{u,v} P h).app (O X)).toFunctor.HasWeightOne
       (labelledScalarAction (labelledPropertyAt P X)) := by
-  intro M g
-  erw [labelledScalarAction_hom_app (labelledPropertyAt P X) g M,
-    commonLine_map.{u,v} P h (X := X), intersectionLine_map_scalar.{u,v} P h (X := X)]
-  erw [globalSectionsSmul_naturality, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rfl
+  rw [commonLine_app_toFunctor.{u,v} P h X]
+  exact ObjectProperty.hasWeightOne_windowLine _ _ _ _
 
 /-- Scalar classes paired with the common line. -/
 abbrev scalarProjectionWithCommonLine (X : C) :=
@@ -51,7 +47,7 @@ abbrev scalarProjectionWithCommonLine (X : C) :=
 /-- Recording both components recovers arrows of the full ray diagram. -/
 def fullyFaithfulScalarProjectionWithCommonLine (X : C) :
     (scalarProjectionWithCommonLine.{u,v} P h X).FullyFaithful :=
-  (hasWeightOne_commonLine.{u,v} P h X).fullyFaithfulProd
+  (hasWeightOne_commonLine.{u,v} P h X).fullyFaithfulProd'
 
 /-- On each fixed base, a pair occurs exactly when the specified line is
 isomorphic to the zero intersection of the representative. -/
@@ -59,9 +55,7 @@ theorem mem_essImage_scalarProjectionWithCommonLine_iff (M : R X)
     (L : Core (TauCeti.AlgebraicGeometry.InvertibleSheaf (S.obj X))) :
     (scalarProjectionWithCommonLine.{u,v} P h X).essImage ((scalarProjection _).obj M, L) ↔
       Nonempty (((commonLine.{u,v} P h).app (O X)).toFunctor.obj M ≅ L) :=
-  Functor.mem_essImage_prod'_iff _ _ M L fun Z ⟨e⟩ ↦ by
-    obtain ⟨a, _⟩ := (scalarProjection (labelledPropertyAt P X)).mapIso_surjective
-      (X := Z) (Y := M) e
-    exact ⟨a⟩
+  MonoidHom.mem_essImage_prod'_scalarOrbit_iff (labelledScalarAction (labelledPropertyAt P X))
+    ((commonLine.{u,v} P h).app (O X)).toFunctor M L
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram
