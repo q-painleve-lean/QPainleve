@@ -43,8 +43,9 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation �
     {h : finrank ℤ N = 2} {q : Rˣ} {M : Type*}
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M} {u w : N} {x : Dual ℤ N}
-    (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hv : ∀ i, v i = u ∨ v i = -u → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
+    (pos : Option {i // v i = u}) (neg : Option {i // v i = -u})
+    (hv : ∀ i, i ∈ pos.map Subtype.val ∨ i ∈ neg.map Subtype.val →
+      IsRayEquivariant a (v i) (P i) ∧ Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
       (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R ((P i 0).Subquotient (P i 1)))
     (hu : x u = 0) (hw : x w = 1) (hinj : Set.InjOn v {i | x (v i) ≠ 0})
     {A : Type*} [CommSemiring A] [Algebra R A] [Module A M] [IsScalarTower R A M]
@@ -62,23 +63,25 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation �
     [Nonempty (U ⊓ V : (projectiveLine R).Opens)]
     (hUV : U ⊔ V = ⊤) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
 
-local notation "F" => Function.extend v P (fun _ ↦ ⊤)
+local notation "F₊" => Option.elim pos (⊤ : ℤ → Submodule R M) (fun i ↦ P (Subtype.val i))
+local notation "F₋" => Option.elim neg (⊤ : ℤ → Submodule R M) (fun i ↦ P (Subtype.val i))
 local notation "κ" => {i // x (v i) ≠ 0}
 local notation "D₀" => Submodule.restrictScalars R
   (Submodule.comap f (Submodule.restrictScalars A Z))
 
 variable {r s : ℤ}
 
-local notation "H" => (F u r ⊓ F (-u) s : Submodule R M)
+local notation "H" => (F₊ r ⊓ F₋ s : Submodule R M)
 
-include he hv hu hw hinj hb hg p hZ hUV hU hV in
+include hv hu hw hinj hb hg p hZ hUV hU hV in
 /-- The nonvertical diagonal on the full preimage of an invariant generic
 subspace `Z`, subject to the two opposite cuts, has finite defects. Its
 index is the degree of the saturation of the corresponding `L` in the
 degree-one twist. The comparison with `L` only concerns membership on
 the overlap and the extension tests only concern members of `Z`. -/
 theorem finite_and_diagonalIndex_inf_opposite_eq_degree [Finite κ]
-    (hn : ∀ i, x (v i) ≠ 0 → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
+    (hn : ∀ i, x (v i) ≠ 0 → IsRayEquivariant a (v i) (P i) ∧
+      Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
       (∃ d : Dual ℤ N, d (v i) = 1) ∧ IsNoetherian R
         (((P i 0).comap (D₀).subtype).Subquotient ((P i 1).comap (D₀).subtype)))
     (e : H ≃ₗ[R] Γ(E.obj, U ⊓ V))
@@ -99,7 +102,7 @@ theorem finite_and_diagonalIndex_inf_opposite_eq_degree [Finite κ]
         (LinearMap.range ((genericFiber (projectiveLine R)).map ((O₁) ⊴ₗ
           E.saturatedSubbundleι L hX)).hom.hom) hX) := by
   have hd := (forall_mem_invtSubmodule_comap_iff hw hb p f hg Z).mpr hZ
-  obtain ⟨sl, sr⟩ := surjective_pi_mkQ_inf_opposite he hd hv hu hn hinj r s c
+  obtain ⟨sl, sr⟩ := surjective_pi_mkQ_inf_opposite hd pos neg hv hu hn hinj r s c
   refine projectiveLine.finite_and_diagonalIndex_inf_eq_degree L hUV hU hV
     (fun i : κ ↦ P i.val (c i)) (fun i ↦ 0 < x (v i.val)) (D := D₀) e hD hl ?_ sl sr
   intro y hy

@@ -34,6 +34,24 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 local notation "E" => Function.extend v P (fun _ ↦ ⊤)
 
+/-- A horizontal character admits polynomial denominators at every cut
+of a specified primitive row with finite initial grade. -/
+theorem IsRayEquivariant.hasPolynomialDenominators {G : ℤ → Submodule R M}
+    (hg : IsRayEquivariant a u G) (hx : x u = 0)
+    (ha : Antitone G) (hex : (⨆ j, G j) = ⊤)
+    (hd : ∃ d : Dual ℤ N, d u = 1)
+    (hf : Module.Finite R ((G 0).Subquotient (G 1))) (r : ℤ) :
+    (G r).HasPolynomialDenominators (a (of (ofAdd x))) := by
+  refine hasPolynomialDenominators_of_finite_grades ha hex (fun j _ ↦ ?_) (fun j _ ↦ ?_)
+  · have hm : (G j).map (a (of (ofAdd x))) = G j :=
+      ((isRayEquivariant_def _ _ _).mp hg x j).trans
+        (by rw [hx, add_zero])
+    exact ⟨hm.le, hm.ge.trans le_sup_left⟩
+  · obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := G)
+      (fun m ↦ (exists_ray_shift (v := fun _ : Unit ↦ u) (F := fun _ ↦ G)
+        (fun _ ↦ hg) m).imp fun _ h ↦ h.1 ()) hd j
+    exact Module.Finite.equiv e
+
 include he
 
 private theorem hasPolynomialDenominators_extend (hx : x u = 0)
@@ -44,14 +62,8 @@ private theorem hasPolynomialDenominators_extend (hx : x u = 0)
   by_cases hu : ∃ i, v i = u
   · rw [Function.extend_def, dite_eq_left hu]
     obtain ⟨ha, hex, hd, hf⟩ := hv _ hu.choose_spec
-    refine hasPolynomialDenominators_of_finite_grades ha hex (fun j _ ↦ ?_) (fun j _ ↦ ?_)
-    · have hm : (P hu.choose j).map (a (of (ofAdd x))) = P hu.choose j :=
-        ((isRayEquivariant_def _ _ _).mp (he hu.choose) x j).trans
-          (by rw [hu.choose_spec, hx, add_zero])
-      exact ⟨hm.le, hm.ge.trans le_sup_left⟩
-    · obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P hu.choose)
-        (fun m ↦ (exists_ray_shift he m).imp fun _ h ↦ h.1 hu.choose) hd j
-      exact Module.Finite.equiv e
+    exact (he hu.choose).hasPolynomialDenominators
+      (by rw [hu.choose_spec, hx] : x (v hu.choose) = 0) ha hex hd hf r
   · simp only [Function.extend_apply' _ _ _ hu, Pi.top_apply, hasPolynomialDenominators_top]
 
 variable (hv : ∀ i, v i = u ∨ v i = -u → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
