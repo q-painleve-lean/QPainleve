@@ -22,8 +22,9 @@ public noncomputable section
 
 open scoped DirectSum
 open LinearMap
+open _root_.DirectSum
 
-namespace DirectSum
+namespace QPainleve.DirectSum
 
 variable {R : Type*} [Ring R] {V E : Type*} [DecidableEq V] [DecidableEq E]
     (H : V → Type*) [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
@@ -52,6 +53,10 @@ def vertex (i : V) : H i →ₗ[R] W := (δ).range.mkQ.comp (lof R V H i)
 
 local notation "ι" => vertex H s t l r
 
+-- Use the vertex before the general Submodule.mkQ_apply rule unfolds the representative.
+@[simp high] theorem mkQ_lof (i : V) (x : H i) :
+    (δ).range.mkQ (lof R V H i x) = ι i x := (rfl)
+
 /-- A vertex element vanishes precisely when it is a boundary. -/
 theorem vertex_eq_zero_iff (i : V) (x : H i) :
     ι i x = 0 ↔ lof R V H i x ∈ (δ).range :=
@@ -60,7 +65,7 @@ theorem vertex_eq_zero_iff (i : V) (x : H i) :
 /-- The two endpoint maps agree in the gluing. -/
 theorem vertex_left_eq_vertex_right (e : E) (x : K e) :
     ι (s e) (l e x) = ι (t e) (r e x) := by
-  rw [vertex, vertex, comp_apply, comp_apply, ← sub_eq_zero, ← map_sub,
+  rw [← mkQ_lof, ← mkQ_lof, ← sub_eq_zero, ← map_sub,
     ← gluingBoundary_lof H s t l r, ← mem_ker, Submodule.ker_mkQ]
   exact mem_range_self _ _
 
@@ -96,7 +101,7 @@ variable (f : ∀ i, H i →ₗ[R] M)
 def lift : W →ₗ[R] M :=
   (δ).range.liftQ (toModule R V M f) (by
     rw [range_le_ker_iff]
-    apply DirectSum.linearMap_ext R
+    apply _root_.DirectSum.linearMap_ext R
     intro e
     apply LinearMap.ext
     intro x
@@ -113,4 +118,4 @@ theorem range_lift : (lift H s t l r f hf).range = ⨆ i, (f i).range := by
 
 end Gluing
 
-end DirectSum
+end QPainleve.DirectSum

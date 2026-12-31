@@ -14,10 +14,9 @@ import TauCeti.LinearAlgebra.Submodule.Quotient
 
 public noncomputable section
 
-open scoped DirectSum
 open LinearMap
 
-namespace DirectSum
+namespace QPainleve.DirectSum
 
 variable {R : Type*} [Ring R] {V E : Type*} [DecidableEq V] [DecidableEq E]
     (H : V → Type*) [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
@@ -58,4 +57,4 @@ def quotientEquivVertexSpanInsert (hU : (P S).comap (ι i) = U) :
 
 end Gluing
 
-end DirectSum
+end QPainleve.DirectSum

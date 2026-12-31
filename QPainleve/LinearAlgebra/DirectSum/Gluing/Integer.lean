@@ -13,7 +13,7 @@ public import QPainleve.LinearAlgebra.DirectSum.Gluing.Step
 # Gluing along the integer line
 
 The edge at `i` maps to vertices `i` and `i + 1`. Its image is precisely
-the intersection across that cut. When the endpoint maps are injective,
+the intersection across that cut. When the outward maps are injective,
 adding a vertex to either end of an interval contributes the quotient
 of that vertex by the image of the intervening edge.
 -/
@@ -23,7 +23,7 @@ public noncomputable section
 open Set
 open LinearMap (mem_range_self comp_apply)
 
-namespace DirectSum.Gluing
+namespace QPainleve.DirectSum.Gluing
 
 variable {R : Type*} [Ring R]
     (H : ℤ → Type*) [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
@@ -78,13 +78,11 @@ theorem range_vertex_inf_vertexSpan_left {i : ℤ} {S : Set ℤ} (hs : S ⊆ Iic
   · rw [edge_eq_vertex_comp_right, comp_apply]
     exact mem_range_self _ _
 
-variable (hl : ∀ i, Function.Injective (l i)) (hr : ∀ i, Function.Injective (r i))
-
-include hl hr in
-/-- Each vertex embeds in the quotient of the full direct sum. -/
-theorem vertex_injective_int (i : ℤ) : Function.Injective (ι i) :=
-  vertex_injective H id (· + 1) l r (fun j ↦ lt_add_one j) Function.injective_id hl
-    (add_left_injective 1) hr i
+/-- A vertex embeds when the endpoint maps pointing away from it are injective. -/
+theorem vertex_injective_int (i : ℤ) (hl : ∀ j < i, Function.Injective (l j))
+    (hr : ∀ j ≥ i, Function.Injective (r j)) : Function.Injective (ι i) :=
+  vertex_injective_of_outward H id (· + 1) l r (fun j ↦ lt_add_one j) Function.injective_id
+    (add_left_injective 1) i hl (fun j hj ↦ hr j (Int.lt_add_one_iff.mp hj))
 
 variable {i : ℤ} {S : Set ℤ}
 
@@ -135,4 +133,4 @@ def quotientRightEquivVertexSpanInsert (hk : (ι (i + 1)).ker ≤ (r i).range)
         (Set.mem_insert (i + 1) S) (mem_range_self _ _)⟩ : P (insert (i + 1) S)) :=
   quotientEquivVertexSpanInsert_mk _ _ _ _ _ _ _ _ _
 
-end DirectSum.Gluing
+end QPainleve.DirectSum.Gluing

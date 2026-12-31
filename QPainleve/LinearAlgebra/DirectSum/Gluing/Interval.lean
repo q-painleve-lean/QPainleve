@@ -18,10 +18,9 @@ every finite interval, even before proving injectivity of the vertex maps.
 
 public noncomputable section
 
-open scoped DirectSum
 open LinearMap
 
-namespace DirectSum
+namespace QPainleve.DirectSum
 
 variable {R : Type*} [Ring R] {V E : Type*} [LinearOrder V] [DecidableEq E]
     (H : V → Type*) [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
@@ -63,11 +62,6 @@ theorem vertexSpan_Iic_inf_Ici {a b : V} (hab : a ≤ b) :
   exact (cutSpan_Iic_le_range_vertex H s t l r h b).trans
     (range_vertex_le_vertexSpan H s t l r ⟨le_rfl, hab⟩)
 
-/-- The two tails meeting at one vertex intersect in its image. -/
-theorem vertexSpan_Iic_inf_Ici_self (i : V) :
-    P (Iic i) ⊓ P (Ici i) = (ι i).range := by
-  rw [vertexSpan_Iic_inf_Ici H s t l r h le_rfl, Icc_self, vertexSpan_singleton]
-
 /-- Spans on overlapping closed intervals intersect in the span on the overlap. -/
 theorem vertexSpan_Icc_inf_Icc {a b c d : V} (hab : a ⊔ c ≤ b ⊓ d) :
     P (Icc a b) ⊓ P (Icc c d) = P (Icc (a ⊔ c) (b ⊓ d)) := by
@@ -82,4 +76,4 @@ theorem vertexSpan_Icc_inf_Icc {a b c d : V} (hab : a ⊔ c ≤ b ⊓ d) :
 
 end Gluing
 
-end DirectSum
+end QPainleve.DirectSum

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.Basic
+import QPainleve.LinearAlgebra.Quotient.Prod
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Flat quotients by intersections of codisjoint submodules -/
@@ -21,9 +22,7 @@ theorem Submodule.flat_quotient_inf_of_sup_eq_top {R A M : Type*} [CommRing R] [
     {U V : Submodule A M} (h : U ⊔ V = ⊤)
     [Module.Flat R (M ⧸ U)] [Module.Flat R (M ⧸ V)] :
     Module.Flat R (M ⧸ (U ⊓ V)) := by
-  have hs : Function.Surjective (U.mkQ.prod V.mkQ) := by
-    rw [← range_eq_top, range_prod_eq (by rwa [Submodule.ker_mkQ, Submodule.ker_mkQ]),
-      Submodule.range_mkQ, Submodule.range_mkQ, Submodule.prod_top]
+  have hs := (Submodule.surjective_prod_mkQ_iff U V).mpr h
   rw [← show (U.mkQ.prod V.mkQ).ker = U ⊓ V by rw [ker_prod, Submodule.ker_mkQ,
     Submodule.ker_mkQ]]
   exact Module.Flat.of_linearEquiv ((quotKerEquivOfSurjective _ hs).restrictScalars R)
