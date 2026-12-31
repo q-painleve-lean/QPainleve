@@ -35,13 +35,15 @@ variable {R A B P Q M M' N L Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
 /-- Add finitely many equations to a differential `d` so that, over every
 test algebra, a parameter in its kernel solves the enlarged system exactly
 when its two maps form a commuting square with `F` and `G`. It suffices that
-the difference of the composites be semilinear. Only the lattice `L` in
-the localized target `Z` needs to be projective over the ground ring. -/
+the difference of the composites be semilinear with finitely generated image.
+Only the lattice `L` in the localized target `Z` needs to be projective over
+the ground ring. -/
 theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal
-    [Module.Finite R P] [Module.Finite A M] [Module.Projective R L]
+    [Module.Finite A M] [Module.Projective R L]
     (T : Submonoid B) (j : L →ₗ[B] Z) [IsLocalizedModule T j]
     (hj : (j.restrictScalars R).IsPure) (d : P →ₗ[R] Q)
     (b : P →ₗ[R] M →ₗ[R] N) (c : P →ₗ[R] M' →ₗ[R] Z) (F : M →ₗ[R] M') (G : N →ₗ[R] Z)
+    [Module.Finite R (b.compr₂ G - c.compl₁₂ LinearMap.id F).range]
     (σ : A →ₐ[R] B)
     (h : ∀ p, ∀ a : A, ∀ x, G (b p (a • x)) - c p (F (a • x)) =
       σ a • (G (b p x) - c p (F x))) :

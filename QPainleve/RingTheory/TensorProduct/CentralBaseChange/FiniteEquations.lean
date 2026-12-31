@@ -31,17 +31,22 @@ variable {R : Type*} [CommSemiring R] {A B : Type*} [Semiring A] [Algebra R A]
     [AddCommMonoid P] [Module R P]
 
 /-- A single finite list of equations over the ground ring detects vanishing
-of a semilinear family at every scalar extension. The source must be finite
-over its acting algebra, but may be infinite over the ground ring.
-The scalar homomorphism need not be invertible. -/
+of a semilinear family with finitely generated image at every scalar extension.
+The source must be finite over its acting algebra, but may be infinite over
+the ground ring. The scalar homomorphism need not be invertible. -/
 theorem exists_baseChange_apply_eq_zero_iff_of_semilinear
-    [Module.Finite A M] [Module.Finite R P] [Module.Projective R N]
-    {σ : A →ₐ[R] B} (f : P →ₗ[R] M →ₗ[R] N)
+    [Module.Finite A M] [Module.Projective R N]
+    {σ : A →ₐ[R] B} (f : P →ₗ[R] M →ₗ[R] N) [Module.Finite R f.range]
     (h : ∀ p, ∀ a : A, ∀ x, f p (a • x) = σ a • f p x) :
     ∃ (n : ℕ) (d : P →ₗ[R] Fin n → R), ∀ (S : Type u) [CommSemiring S] [Algebra R S]
       (z : S ⊗[R] P), d.baseChange S z = 0 ↔ f.baseChange₂ S z = 0 := by
   obtain ⟨k, m, hm⟩ := Module.Finite.exists_fin (R := A) (M := M)
   let e (i : Fin k) := f.flip (m i)
+  have : Module.Finite R (LinearMap.pi e).range := by
+    let eval : (M →ₗ[R] N) →ₗ[R] Fin k → N := LinearMap.pi fun i ↦ applyₗ (m i)
+    change Module.Finite R (eval.comp f).range
+    rw [range_comp]
+    infer_instance
   obtain ⟨n, d, hd⟩ := (LinearMap.pi e).exists_ker_baseChange_eq_of_projective
   refine ⟨n, d, fun S _ _ z ↦ ?_⟩
   rw [← mem_ker, hd, mem_ker, f.baseChange₂_apply_eq_zero_iff_of_span_eq_top S h hm,
@@ -86,20 +91,30 @@ variable {R A B P M N Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
     [Module A M] [IsScalarTower R A M] [AddCommGroup N] [Module R N] [Module B N]
     [IsScalarTower R B N] [AddCommGroup Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
 
-/-- A family with poles has finite equations as soon as the underlying
+/-- A family with poles and finitely generated image has finite equations if the
 lattice is projective over the base and remains embedded after tensoring.
 The same list detects vanishing in the localization on every test algebra. -/
 theorem exists_baseChange_apply_eq_zero_iff_of_isLocalizedModule
-    [Module.Finite A M] [Module.Finite R P] [Module.Projective R N]
-    (f : P →ₗ[R] M →ₗ[R] Z) (T : Submonoid B) (j : N →ₗ[B] Z) [IsLocalizedModule T j]
+    [Module.Finite A M] [Module.Projective R N]
+    (f : P →ₗ[R] M →ₗ[R] Z) [Module.Finite R f.range]
+    (T : Submonoid B) (j : N →ₗ[B] Z) [IsLocalizedModule T j]
     (hj : (j.restrictScalars R).IsPure) {σ : A →ₐ[R] B}
     (h : ∀ p, ∀ a : A, ∀ x, f p (a • x) = σ a • f p x) :
     ∃ (n : ℕ) (d : P →ₗ[R] Fin n → R), ∀ (S : Type u) [CommRing S] [Algebra R S]
       (z : S ⊗[R] P), d.baseChange S z = 0 ↔ f.baseChange₂ S z = 0 := by
+  have hf (p : f.range) (a : A) (x : M) :
+      f.range.subtype p (a • x) = σ a • f.range.subtype p x := by
+    obtain ⟨p, rfl⟩ := f.surjective_rangeRestrict p
+    exact h p a x
   obtain ⟨t, g, he, hg⟩ :=
-    IsLocalizedModule.exists_compr₂_eq_lsmul_of_semilinear T j h hj.injective
+    IsLocalizedModule.exists_compr₂_eq_lsmul_of_semilinear T j hf hj.injective
   obtain ⟨n, d, hd⟩ := g.exists_baseChange_apply_eq_zero_iff_of_semilinear (σ := σ) hg
-  exact ⟨n, d, fun S _ _ z ↦ (hd S z).trans (f.baseChange₂_apply_eq_zero_iff_of_isLocalizedModule
-    (t := t) (hj.lTensor_injective S) he z)⟩
+  refine ⟨n, d.comp f.rangeRestrict, fun S _ _ z ↦ ?_⟩
+  rw [baseChange_comp, comp_apply, hd,
+    f.range.subtype.baseChange₂_apply_eq_zero_iff_of_isLocalizedModule
+      (t := t) (hj.lTensor_injective S) he]
+  have eq : f.range.subtype.compl₁₂ f.rangeRestrict LinearMap.id = f := rfl
+  rw [← eq, baseChange₂_compl₁₂, baseChange_id]
+  rfl
 
 end LinearMap
