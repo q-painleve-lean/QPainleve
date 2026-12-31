@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Finite
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Pointwise
 

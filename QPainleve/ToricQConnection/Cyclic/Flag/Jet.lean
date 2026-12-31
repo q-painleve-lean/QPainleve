@@ -10,7 +10,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Jet
 public import QPainleve.RingTheory.FittingIdeal.Vanishing
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Length
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
 import Mathlib.RingTheory.Flat.LocallyFree
 
 /-!
@@ -88,8 +88,10 @@ theorem jetIdeal_le_ker_iff {S : Type*} [CommRing S] [Algebra R S]
   have hD := g.finite_projective_subquotient_variable (Fin.last r) i b
   rw [g.flag.last] at hD
   obtain ⟨_, _⟩ := hD
-  rw [minorsIdeal_one_range_le_ker_iff, baseChange_clearedJetMap_eq_zero_iff _ _ _ _
-    (g.flag.mem_Icc i).2 hi]
+  have hle : w ^ b • D i ≤ P := (smul_mono_right _ (g.flag.mem_Icc i).2).trans
+    (pow_smul_le ((g.variable_smul_le hn i).trans (g.flag.mem_Icc i).2) b)
+  rw [minorsIdeal_one_range_le_ker_iff, baseChange_clearedJetMap_eq_zero_iff _ _ _ _ hi
+    (by rw [inf_eq_right.mpr hle, inf_eq_right.mpr (baseChange_mono S hle)])]
 
 /-- For a pure target lattice the ideal itself is independent of the
 choice of pole bound. -/
@@ -126,23 +128,19 @@ theorem jetIdeal_le_ker_iff_map_eq
   rw [h.flag.last, g.flag.last] at htop
   have hp := eq_of_le_of_length_subquotient_le htop hu hfin hlen
   have H := g.flag.baseChange S (fun _ ↦ hj)
-  intro j
-  induction j using Fin.reverseInduction with
-  | last => rwa [h.flag.last, g.flag.last]
-  | cast i ih =>
-    have := h.flag.finite i
-    have := h.flag.projective i
-    have := H.finite i
-    have := H.projective i
-    refine map_eq_of_injective_of_surjective_subquotient ?_
-      (map_le_iff_le_comap.mp (hle _)) ih (H.monotone (Fin.castSucc_le_succ i))
-    intro φ hs
-    obtain ⟨π, hπ⟩ := Subquotient.exists_surjective_baseChange S (C i.succ) (C i.castSucc)
-    refine Function.Injective.of_comp_right (g := π) ?_ hπ
-    refine (Module.bijective_of_surjective_of_rankAtStalk_eq (φ := φ ∘ₗ π)
-      (hs.comp hπ) ?_).1
-    intro m hm
-    rw [Module.rankAtStalk_baseChange]
-    exact (h.flag.rank i _).trans (H.rank i _).symm
+  refine Submodule.map_eq_of_map_last H.monotone hle (by rwa [h.flag.last, g.flag.last]) ?_
+  intro i φ hs
+  have := h.flag.finite i
+  have := h.flag.projective i
+  have := H.finite i
+  have := H.projective i
+  let π := Subquotient.baseChangeMap S (C i.succ) (C i.castSucc)
+  have hπ := Subquotient.baseChangeMap_surjective S (C i.succ) (C i.castSucc)
+  refine Function.Injective.of_comp_right (g := π) ?_ hπ
+  refine (Module.bijective_of_surjective_of_rankAtStalk_eq (φ := φ ∘ₗ π)
+    (hs.comp hπ) ?_).1
+  intro m hm
+  rw [Module.rankAtStalk_baseChange]
+  exact (h.flag.rank i _).trans (H.rank i _).symm
 
 end QPainleve.ToricQConnection.HasCyclicFlag

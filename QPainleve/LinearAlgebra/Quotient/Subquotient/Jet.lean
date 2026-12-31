@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Vanishing
+public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
-import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Testing lattice inclusions on a finite jet
@@ -35,15 +34,12 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
 include hf hb hd in
 private theorem le_comap_pow_smul :
     z ^ (b + 1) • L ≤ (w ^ b • D).comap ((w ^ b).toLinearMap ∘ₗ f) := by
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ L).mp hx
-  have he : f ((z ^ (b + 1)) • y) = (w ^ (b + 1)) • f y := by
-    simpa only [zpow_natCast] using
-      TauCeti.apply_zpow_smul (a := z) (b := w) (f := f) hf (↑(b + 1 : ℕ) : ℤ) y
-  change w ^ b • f ((z ^ (b + 1)) • y) ∈ w ^ b • D
-  apply smul_mem_pointwise_smul _ _ D
-  rw [he, pow_succ' w, mul_smul]
-  exact hd (smul_mem_pointwise_smul _ _ P (hb hy))
+  have he : (z ^ (b + 1) • L).map f = w ^ (b + 1) • L.map f := by
+    simpa only [zpow_natCast] using map_zpow_smul_of_semiconj hf (↑(b + 1 : ℕ)) L
+  rw [← map_le_iff_le_comap, Submodule.map_comp, he, pow_succ' w, mul_smul]
+  rw [← map_le_iff_le_comap, Submodule.map_comp] at hb
+  change w ^ b • L.map f ≤ P at hb
+  exact smul_mono_right (w ^ b) ((smul_mono_right w hb).trans hd)
 
 /-- The order-`b + 1` map induced by `w ^ b ∘ f`, with the required
 target stage absorbed in its denominator. -/
@@ -65,7 +61,7 @@ theorem clearedJetMap_def :
 
 /-- The cleared jet vanishes exactly when the original map preserves
 the specified stages. -/
-theorem clearedJetMap_eq_zero_iff :
+@[simp] theorem clearedJetMap_eq_zero_iff :
     clearedJetMap hf hb hc hd = 0 ↔ C.map f ≤ D := by
   rw [clearedJetMap_def, Subquotient.map_eq_zero_iff, Submodule.map_comp]
   exact map_le_map_iff_of_injective (w ^ b).injective _ _
@@ -77,14 +73,14 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGrou
   {f : M →ₗ[R] N} (hf : Function.Semiconj f z w) {b : ℕ}
   (hb : L ≤ P.comap ((w ^ b).toLinearMap ∘ₗ f)) (hc : C ≤ L) (hd : w • P ≤ D)
 
-/-- Only the target lattice has to stay embedded for the jet test to
-hold after base change. -/
-theorem baseChange_clearedJetMap_eq_zero_iff (hd' : D ≤ P)
-    {S : Type*} [Ring S] [Algebra R S] (hi : Function.Injective (P.subtype.lTensor S)) :
+/-- The jet test survives base change when the target lattice stays embedded
+and its intersection with the cleared denominator is preserved. -/
+theorem baseChange_clearedJetMap_eq_zero_iff
+    {S : Type*} [Ring S] [Algebra R S] (hi : Function.Injective (P.subtype.lTensor S))
+    (h : (P ⊓ w ^ b • D).baseChange S = P.baseChange S ⊓ (w ^ b • D).baseChange S) :
     (clearedJetMap hf hb hc hd).baseChange S = 0 ↔
       (C.baseChange S).map (f.baseChange S) ≤ D.baseChange S := by
-  have hle : w ^ b • D ≤ P := (smul_mono_right _ hd').trans (pow_smul_le (hd.trans hd') b)
-  rw [clearedJetMap_def, Subquotient.baseChange_map_eq_zero_iff _ _ _ hi (.inl hle),
+  rw [clearedJetMap_def, Subquotient.baseChange_map_eq_zero_iff _ _ _ hi h,
     baseChange_linearEquiv_smul, LinearMap.baseChange_comp, Submodule.map_comp]
   exact map_le_map_iff_of_injective (LinearEquiv.baseChange R S N N (w ^ b)).injective _ _
 

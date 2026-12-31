@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.FittingIdeal.Content
-public import TauCeti.LinearAlgebra.TensorProduct.Tower
+import TauCeti.RingTheory.FittingIdeal.BaseChange
 
 /-! # The ideal cutting out vanishing of a linear map after base change -/
 
@@ -20,15 +20,8 @@ theorem minorsIdeal_one_range_le_ker_iff {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module.Projective R N]
     (f : M →ₗ[R] N) (S : Type*) [CommRing S] [Algebra R S] :
     f.range.minorsIdeal 1 ≤ RingHom.ker (algebraMap R S) ↔ f.baseChange S = 0 := by
-  rw [(TensorProduct.isBaseChange R N S).minorsIdeal_one_le_ker_iff]
-  constructor
-  · intro h
-    apply LinearMap.ext_one_tmul
-    intro x
-    rw [baseChange_tmul]
-    exact h _ (mem_range_self f x)
-  · rintro h _ ⟨x, rfl⟩
-    rw [TensorProduct.mk_apply, ← baseChange_tmul, h]
-    rfl
+  rw [← Ideal.map_eq_bot_iff_le_ker, ← Submodule.minorsIdeal_baseChange,
+    ← LinearMap.range_baseChange, Submodule.minorsIdeal_one_eq_bot_iff
+      (Module.eval_apply_injective S), LinearMap.range_eq_bot]
 
 end LinearMap

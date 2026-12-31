@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import Mathlib.RingTheory.Length
+import TauCeti.RingTheory.Length
 
 /-! # Equality of nested submodules from finite colength -/
 
@@ -22,11 +23,12 @@ theorem eq_of_le_of_length_subquotient_le {R A M : Type*} [Ring R] [Ring A]
     (hfin : Module.length R (W.Subquotient Q) ≠ ⊤)
     (hlen : Module.length R (W.Subquotient P) ≤ Module.length R (W.Subquotient Q)) :
     P = Q := by
-  obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R hu h
-  rw [Module.length_eq_add_of_exact _ _ hi hs he] at hlen
-  have hz : Module.length R (Q.Subquotient P) ≤ 0 :=
-    (ENat.add_le_add_iff_right hfin).mp (by rwa [zero_add])
-  exact le_antisymm h (Subquotient.subsingleton_iff.mp
-    (Module.length_eq_zero_iff.mp (le_bot_iff.mp hz)))
+  have hs := (Subquotient.shortExact_restrictScalars R hu h).2.2
+  have hi := TauCeti.injective_of_surjective_of_length_eq hs hfin
+    (le_antisymm hlen (Module.length_le_of_surjective _ hs))
+  apply le_antisymm h
+  simpa [inf_eq_right.mpr hu] using
+    (Subquotient.map_injective_iff (p := W) (q := P) (p' := W) (q' := Q)
+      LinearMap.id le_rfl h).mp hi
 
 end Submodule
