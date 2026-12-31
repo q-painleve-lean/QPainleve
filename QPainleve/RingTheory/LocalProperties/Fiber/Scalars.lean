@@ -9,7 +9,6 @@ public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.RingTheory.Pure.Algebra
 import QPainleve.LinearAlgebra.TensorProduct.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-!
