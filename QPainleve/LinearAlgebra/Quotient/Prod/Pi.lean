@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Index
 public import QPainleve.LinearAlgebra.Pi.Pair
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.Algebra.Module.LinearMap.Index
 
 /-! # Eliminating two equations from a family of linear maps -/
@@ -33,8 +34,7 @@ theorem finite_ker_pi_iff_of_pair :
     Module.Finite R (ker (pi f)) ↔
       Module.Finite R (ker ((pi fun i : {i : ι // ¬ (i = a ∨ i = b)} ↦ f i.val).comp
         (ker ((f a).prod (f b))).subtype)) := by
-  rw [← ker_comp_of_ker_eq_bot (pi f)
-      (ker_eq_bot_of_injective (LinearEquiv.piPairProdCompl R N hab).injective),
+  rw [← LinearEquiv.ker_comp (LinearEquiv.piPairProdCompl R N hab) (pi f),
     LinearEquiv.piPairProdCompl_comp_pi]
   exact Module.Finite.equiv_iff (kerProdEquivKerCompSubtype _ _)
 
@@ -53,22 +53,19 @@ local notation "e" => LinearEquiv.piPairProdCompl R N hab
 def quotientRangePiEquivProd :
     ((∀ i, N i) ⧸ range (pi f)) ≃ₗ[R]
       ((N a × N b) × (∀ i : T, N i.val)) ⧸ range ((F).prod (G)) :=
-  Submodule.Quotient.equiv _ _ (e) (by
-    rw [← range_comp, LinearEquiv.piPairProdCompl_comp_pi])
+  cokerEquivOfComp (LinearEquiv.refl R M) (e)
+    (by rw [LinearEquiv.refl_toLinearMap, comp_id, LinearEquiv.piPairProdCompl_comp_pi])
 
 @[simp] theorem quotientRangePiEquivProd_mk (x : ∀ i, N i) :
     quotientRangePiEquivProd f hab (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ((x a, x b), fun i : T ↦ x i.val) := by
-  rw [quotientRangePiEquivProd, Submodule.Quotient.equiv_apply, mapQ_apply,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.piPairProdCompl_apply]
+  rw [quotientRangePiEquivProd, cokerEquivOfComp_mk, LinearEquiv.piPairProdCompl_apply]
 
 @[simp] theorem quotientRangePiEquivProd_symm_mk
     (x : (N a × N b) × (∀ i : T, N i.val)) :
     (quotientRangePiEquivProd f hab).symm (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ((e).symm x) := by
-  apply (quotientRangePiEquivProd f hab).symm_apply_eq.mpr
-  rw [quotientRangePiEquivProd, Submodule.Quotient.equiv_apply, mapQ_apply,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
+  rw [quotientRangePiEquivProd, cokerEquivOfComp_symm_mk]
 
 include hab
 

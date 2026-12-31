@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.Prod.Kernel
 public import TauCeti.Algebra.Module.SnakeLemma
 import TauCeti.LinearAlgebra.Isomorphisms
 
@@ -39,10 +40,6 @@ variable (f : M →ₗ[R] P) (g : M →ₗ[R] Q)
 
 local notation "F" => f.prod g
 local notation "G" => g.comp f.ker.subtype
-
-private theorem inr_comp_restrict_ker :
-    (inr R P Q).comp (G) = (F).comp (ker f).subtype :=
-  LinearMap.ext fun x ↦ Prod.ext (mem_ker.mp x.prop).symm rfl
 
 /-- The second inclusion on the cokernel of the restricted second component. -/
 def quotientRangeProdInr :

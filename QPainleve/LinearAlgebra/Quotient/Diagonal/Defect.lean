@@ -7,6 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Elimination
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
+public import QPainleve.LinearAlgebra.Submodule.Splitting
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.RingTheory.Finiteness.Finsupp
 
@@ -23,22 +25,6 @@ public section
 open Module LinearMap Function
 
 namespace Submodule
-
-/-- Two steps induced on a submodule span it precisely when the two
-intersections span it in the ambient module. -/
-theorem sup_comap_subtype_eq_top_iff {R N : Type*} [Semiring R] [AddCommMonoid N]
-    [Module R N] {S P Q : Submodule R N} :
-    P.comap S.subtype ⊔ Q.comap S.subtype = ⊤ ↔ S ⊓ P ⊔ S ⊓ Q = S := by
-  rw [← (map_injective_of_injective S.injective_subtype).eq_iff, map_sup,
-    map_comap_subtype, map_comap_subtype, map_top, range_subtype]
-
-/-- Vanishing of the dimension correction for a pair of induced steps. -/
-theorem finrank_quotient_sup_comap_subtype_eq_zero_iff {K N : Type*}
-    [DivisionRing K] [AddCommGroup N] [Module K N] {S P Q : Submodule K N}
-    [FiniteDimensional K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype))] :
-    finrank K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype)) = 0 ↔
-      S ⊓ P ⊔ S ⊓ Q = S := by
-  rw [finrank_zero_iff, Quotient.subsingleton_iff, sup_comap_subtype_eq_top_iff]
 
 variable {ι K M U V : Type*} [DivisionRing K] [AddCommGroup M] [Module K M]
     [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
@@ -69,12 +55,10 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_pair
     rw [ker_eq_bot.mpr hj]
     infer_instance
   have hk' : FiniteDimensional K (ker ((G).comp (L).subtype)) := by
-    rw [← ker_comp_of_ker_eq_bot _ (ker_eq_bot_of_injective e.injective), h]
+    rw [← LinearEquiv.ker_comp e _, h]
     exact Module.Finite.ker_comp j d
-  have hr : (LinearMap.range ((G).comp (L).subtype)).map e.toLinearMap =
-      LinearMap.range (d.comp j) := by
-    rw [← range_comp, h]
-  have hc := (Module.Finite.equiv_iff (Quotient.equiv _ _ e hr)).mpr
+  have hc := (Module.Finite.equiv_iff (cokerEquivOfComp (g := d.comp j)
+    (LinearEquiv.refl K _) e h)).mpr
     (Module.Finite.quotient_range_comp j d)
   have hc' := (finite_quotient_range_pi_mkQ_iff_of_pair A hab).mpr ⟨inferInstance, hc⟩
   refine ⟨(finite_ker_pi_mkQ_iff_of_pair A hab).mpr hk', hc', ?_⟩
