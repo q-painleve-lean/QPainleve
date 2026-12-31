@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 public import Mathlib.Algebra.Module.LinearMap.Index
-import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Index
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Index
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
 
 /-! # The diagonal index of a twist on the projective line -/
@@ -31,7 +31,7 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 2 
 local notation "L" => projectiveLine k
 
 variable (E : FiniteLocallyFreeSheaf.FixedRank (projectiveLine k) n) (t : ℤ)
-    {U V : (projectiveLine k).Opens} [Nonempty (U ⊓ V : (projectiveLine k).Opens)]
+    {U V : (projectiveLine k).Opens}
     {ι W : Type*} [AddCommGroup W] [Module k W]
     {P : ι → Type*} [∀ i, AddCommGroup (P i)] [∀ i, Module k (P i)]
     (hUV : U ⊔ V = ⊤) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
@@ -62,6 +62,17 @@ theorem finite_and_index_pi_eq_degree_add_sub
       Module.finrank k ((∀ i : {i // ¬p i}, P i.val) ⧸ LinearMap.range G) := by
   let N : InvertibleSheaf L := ObjectProperty.FullSubcategory.mk
     (Proj.twistingSheaf 𝒜 t) inferInstance
+  have : Nonempty (U ⊓ V : (projectiveLine k).Opens) := by
+    by_contra hempty
+    have hd : Disjoint U V := TopologicalSpace.Opens.coe_disjoint.mp
+      (Set.disjoint_left.mpr fun x hx hy ↦ hempty ⟨⟨x, hx, hy⟩⟩)
+    have ha := hU.sup_of_disjoint hV hd
+    rw [hUV] at ha
+    have hdim := ha.topologicalKrullDim_le_zero_of_subset
+      (projectiveLine k ↘ Spec (.of k)) isClosed_univ (Set.Subset.refl _)
+    rw [(Homeomorph.Set.univ (projectiveLine k)).isHomeomorph.topologicalKrullDim_eq,
+      Scheme.IsCurveOver.topologicalKrullDim_eq_one k] at hdim
+    exact absurd hdim (by decide)
   have hi := (E.twist N).obj.presheaf_map_injective (U ⊓ V).leTop
   rw [twist_obj_obj] at hi
   let B := E.obj.obj ⊗ Proj.twistingSheaf 𝒜 t

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.One
 public import QPainleve.LinearAlgebra.Quotient.Prod.Partition
-import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-! # The obstruction to gluing principal parts on a two-open cover
 
@@ -45,72 +44,92 @@ local notation "G" => LinearMap.pi fun i : {i // ¬p i} ↦ a (Subtype.val i)
 variable (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
     [DecidablePred p]
 
-include hUV hu hv in
-private theorem boundary_eq_zero_iff (w : W) :
-    mayerVietorisBoundaryLinear M U V hUV (e w) = 0 ↔ toCokernelPi a p w = 0 := by
-  rw [← mem_ker (f := toCokernelPi a p), ker_toCokernelPi]
-  refine mayerVietorisBoundaryLinear_eq_zero_iff_mem_sup hUV e ?_ ?_ w
-  · intro x
-    rw [← hu]
-    simp [funext_iff]
-  · intro x
-    rw [← hv]
-    simp [funext_iff]
+local notation "hF" => (fun w ↦ Iff.trans funext_iff (Iff.trans Subtype.forall (hu w)))
+local notation "hG" => (fun w ↦ Iff.trans funext_iff (Iff.trans Subtype.forall (hv w)))
+local notation "j₂" => cohomologyOneToCokernelProd (f := F) (g := G) hUV e hF hG hδ
 
-/-- First cohomology maps to the simultaneous cokernel by taking the
-principal parts on the second open of a representative on the overlap. -/
+/-- Transport the comparison for the two grouped maps to the simultaneous cokernel. -/
 def cohomologyOneToCokernelPi :
     Cohomology M 1 →ₗ[R] ((∀ i, P i) ⧸ range D) :=
-  letI : Algebra R Γ(X, ⊤) := ((X.baseRingToStructurePresheaf R).app (Opposite.op ⊤)).hom.toAlgebra
-  haveI := isScalarTower_sections R M (U ⊓ V)
-  haveI := isScalarTower_cohomology R X M 1
-  let δ := (mayerVietorisBoundaryLinear M U V hUV).restrictScalars R ∘ₗ e.toLinearMap
-  δ.liftOfSurjective (hδ.comp e.surjective)
-    ⟨toCokernelPi a p, fun w hw ↦ (boundary_eq_zero_iff hUV e a p hu hv w).mp hw⟩
+  (quotientRangePiEquivSubtypeProd a p).symm.toLinearMap ∘ₗ j₂
 
 local notation "j" => cohomologyOneToCokernelPi hUV e a p hu hv hδ
 
+@[simp] theorem quotientRangePiEquivSubtypeProd_cohomologyOneToCokernelPi (x : Cohomology M 1) :
+    quotientRangePiEquivSubtypeProd a p ((j) x) = (j₂) x :=
+  (quotientRangePiEquivSubtypeProd a p).apply_symm_apply _
+
 @[simp] theorem cohomologyOneToCokernelPi_boundary (s : Γ(M, U ⊓ V)) :
     (j) (mayerVietorisBoundaryLinear M U V hUV s) = toCokernelPi a p (e.symm s) := by
-  obtain ⟨w, rfl⟩ := e.surjective s
-  rw [LinearEquiv.symm_apply_apply, cohomologyOneToCokernelPi]
-  exact LinearMap.equivOfSurjective_apply _ _
+  apply (quotientRangePiEquivSubtypeProd a p).injective
+  rw [quotientRangePiEquivSubtypeProd_cohomologyOneToCokernelPi,
+    cohomologyOneToCokernelProd_boundary, quotientRangePiEquivSubtypeProd_toCokernelPi]
 
 /-- Detect a cohomology class from its simultaneous principal parts. -/
-theorem injective_cohomologyOneToCokernelPi : Injective (j) := by
-  rw [← ker_eq_bot, Submodule.eq_bot_iff]
-  simp only [mem_ker]
-  intro x
-  obtain ⟨s, rfl⟩ := hδ x
-  obtain ⟨w, rfl⟩ := e.surjective s
-  rw [cohomologyOneToCokernelPi_boundary, LinearEquiv.symm_apply_apply]
-  exact (boundary_eq_zero_iff hUV e a p hu hv w).mpr
+theorem injective_cohomologyOneToCokernelPi : Injective (j) :=
+  (quotientRangePiEquivSubtypeProd a p).symm.injective.comp
+    (injective_cohomologyOneToCokernelProd (f := F) (g := G) hUV e hF hG hδ)
 
 /-- The cokernel of the full diagonal is an extension of the two individual
 cokernels by first cohomology. The right map is always surjective. -/
 theorem exact_cohomologyOneToCokernelPi_cokernelPiToProd :
     Function.Exact (j) (cokernelPiToProd a p) := by
-  rw [LinearMap.exact_iff, (exact_toCokernelPi_cokernelPiToProd a p).linearMap_ker_eq,
-    cohomologyOneToCokernelPi]
-  exact (LinearMap.range_liftOfSurjective ..).symm
+  refine (Function.Exact.iff_of_ladder_linearEquiv (e₁ := LinearEquiv.refl R _)
+    (e₂ := quotientRangePiEquivSubtypeProd a p) (e₃ := LinearEquiv.refl R _)
+    (g₁₂ := j₂) (g₂₃ := cokernelProdToProd (F) (G)) ?_ ?_).mp
+    (exact_cohomologyOneToCokernelProd_cokernelProdToProd (f := F) (g := G) hUV e hF hG hδ)
+  · exact LinearMap.ext fun x ↦
+      (quotientRangePiEquivSubtypeProd_cohomologyOneToCokernelPi hUV e a p hu hv hδ x).symm
+  · exact LinearMap.ext (cokernelProdToProd_quotientRangePiEquivSubtypeProd a p)
 
 /-- No individual lifting hypothesis is needed to test when cohomology
 accounts for the entire simultaneous obstruction. -/
 theorem surjective_cohomologyOneToCokernelPi_iff :
-    Surjective (j) ↔ Surjective F ∧ Surjective G := by
-  rw [surjective_iff_eq_zero_of_exact
-    (exact_cohomologyOneToCokernelPi_cokernelPiToProd hUV e a p hu hv hδ),
-    ← range_eq_top, ← range_eq_top,
-    ← Submodule.Quotient.subsingleton_iff, ← Submodule.Quotient.subsingleton_iff]
+    Surjective (j) ↔ Surjective F ∧ Surjective G :=
+  (EquivLike.comp_surjective (j₂) (quotientRangePiEquivSubtypeProd a p).symm).trans
+    (surjective_cohomologyOneToCokernelProd_iff (f := F) (g := G) hUV e hF hG hδ)
+
+variable (su : Surjective (LinearMap.pi fun i : Subtype p ↦ a i.val))
+    (sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ a i.val))
+
+/-- Lifting on each open identifies the simultaneous obstruction with first
+cohomology. The principal parts may have arbitrary target modules. -/
+def cokernelPiEquivCohomologyOne :
+    ((∀ i, P i) ⧸ range D) ≃ₗ[R] Cohomology M 1 :=
+  (LinearEquiv.ofBijective (cohomologyOneToCokernelPi hUV e a p hu hv hδ)
+    ⟨injective_cohomologyOneToCokernelPi hUV e a p hu hv hδ,
+      (surjective_cohomologyOneToCokernelPi_iff hUV e a p hu hv hδ).mpr ⟨su, sv⟩⟩).symm
+
+local notation "E₁" => cokernelPiEquivCohomologyOne hUV e a p hu hv hδ su sv
+
+@[simp] theorem cokernelPiEquivCohomologyOne_symm_apply (x : Cohomology M 1) :
+    (E₁).symm x = cohomologyOneToCokernelPi hUV e a p hu hv hδ x := by
+  rw [cokernelPiEquivCohomologyOne, LinearEquiv.symm_symm]
+  rfl
+
+/-- The class of prescribed principal parts is the boundary of the
+difference between any two lifts, in second-minus-first order. -/
+theorem cokernelPiEquivCohomologyOne_mk (w z : W) (y : ∀ i, P i)
+    (hw : ∀ i, p i → a i w = y i) (hz : ∀ i, ¬p i → a i z = y i) :
+    (E₁) (Submodule.Quotient.mk y) = mayerVietorisBoundaryLinear M U V hUV (e (z - w)) := by
+  rw [← LinearEquiv.eq_symm_apply, cokernelPiEquivCohomologyOne_symm_apply,
+    cohomologyOneToCokernelPi_boundary, LinearEquiv.symm_apply_apply,
+    toCokernelPi_sub_eq_mk a p w z y hw hz]
+
+omit [DecidablePred p] in
+include hUV hu hv hδ in
+/-- Simultaneous approximation is equivalent to approximation within each
+group and vanishing of the first cohomology. -/
+theorem surjective_pi_iff_cohomologyOne :
+    Surjective D ↔ Surjective F ∧ Surjective G ∧ Subsingleton (Cohomology M 1) := by
+  classical
+  rw [← range_eq_top, ← Submodule.Quotient.subsingleton_iff]
   constructor
   · intro h
-    have hs := surjective_cokernelPiToProd a p
-    rw [h] at hs
-    have := subsingleton_of_forall_eq 0
-      ((hs.forall (p := fun y ↦ y = 0)).mpr fun _ ↦ rfl)
-    exact ⟨(Prod.fst_surjective (β := (∀ i : {i // ¬p i}, P i.val) ⧸ range G)).subsingleton,
-      (Prod.snd_surjective (α := (∀ i : Subtype p, P i.val) ⧸ range F)).subsingleton⟩
-  · rintro ⟨_, _⟩
-    exact Subsingleton.elim _ _
+    obtain ⟨sf, sg⟩ := (surjective_cohomologyOneToCokernelPi_iff hUV e a p hu hv hδ).mp
+      (fun x ↦ ⟨0, Subsingleton.elim _ x⟩)
+    exact ⟨sf, sg, (injective_cohomologyOneToCokernelPi hUV e a p hu hv hδ).subsingleton⟩
+  · rintro ⟨sf, sg, _⟩
+    exact (cokernelPiEquivCohomologyOne hUV e a p hu hv hδ sf sg).injective.subsingleton
 
 end TauCeti.AlgebraicGeometry
