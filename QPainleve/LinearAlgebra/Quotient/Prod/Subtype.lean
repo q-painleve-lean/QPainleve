@@ -42,6 +42,31 @@ noncomputable def quotientRangePiEquivSubtype (h : Function.Surjective F) :
     (LinearEquiv.refl R M) _ (piEquivPiSubtypeProd_comp_pi f p)).trans
       (quotientRangeProdEquiv _ _ h).symm
 
+/-- Subtract any lift of the selected coordinates before restricting to the other rows. -/
+theorem quotientRangePiEquivSubtype_mk_of_lift (h : Function.Surjective F)
+    (y : ∀ i, N i) (x : M) (hx : ∀ i : Subtype p, f i.val x = y i.val) :
+    quotientRangePiEquivSubtype f p h (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk (fun i : {i // ¬p i} ↦ y i.val - f i.val x) := by
+  classical
+  have he : (fun i : Subtype p ↦ y i.val) = (F) x := (funext hx).symm
+  rw [quotientRangePiEquivSubtype, LinearEquiv.trans_apply]
+  erw [cokerEquivOfComp_mk, LinearEquiv.piEquivPiSubtypeProd_apply, he,
+    quotientRangeProdEquiv_symm_mk]
+  rfl
+
+/-- For a representative split into two blocks the first block supplies its own lift. -/
+@[simp] theorem quotientRangePiEquivSubtype_mk [DecidablePred p] (h : Function.Surjective F)
+    (x : M) (y : ∀ i : {i // ¬p i}, N i.val) :
+    quotientRangePiEquivSubtype f p h (Submodule.Quotient.mk
+      ((LinearEquiv.piEquivPiSubtypeProd R p N).symm ((F) x, y))) =
+      Submodule.Quotient.mk (y - (G) x) := by
+  have he := (LinearEquiv.piEquivPiSubtypeProd R p N).apply_symm_apply ((F) x, y)
+  rw [LinearEquiv.piEquivPiSubtypeProd_apply] at he
+  erw [quotientRangePiEquivSubtype_mk_of_lift f p h _ x
+    (fun i ↦ congrFun (congrArg Prod.fst he).symm i)]
+  exact congrArg Submodule.Quotient.mk
+    (congrArg (fun z ↦ z - (G) x) (congrArg Prod.snd he))
+
 open scoped Classical in
 /-- The inverse inserts zeros on the selected coordinates. -/
 @[simp] theorem quotientRangePiEquivSubtype_symm_mk (h : Function.Surjective F)

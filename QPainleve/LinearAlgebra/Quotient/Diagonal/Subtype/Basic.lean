@@ -84,6 +84,31 @@ noncomputable def cokernelPiMkQEquivSubtype (ha : Surjective A)
       (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ B (H).subtype
         (by simpa using ht))).symm
 
+/-- After subtracting a lift of the selected residues, pull the remaining differences
+back to the quotients of the common intersection. -/
+theorem cokernelPiMkQEquivSubtype_mk_of_lift (ha : Surjective A)
+    (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) (y : ∀ i, M ⧸ P i) (x : M)
+    (hx : ∀ i : Subtype p, (P i.val).mkQ x = y i.val) :
+    cokernelPiMkQEquivSubtype P p ha ht (Quotient.mk y) =
+      Quotient.mk (fun i : J ↦ (quotientComapEquivOfSupEqTop (H).subtype (P i.val)
+        (by simpa using ht i)).symm (y i.val - (P i.val).mkQ x)) := by
+  simp only [cokernelPiMkQEquivSubtype, LinearEquiv.trans_apply]
+  rw [quotientRangePiEquivSubtype_mk_of_lift _ _ _ y x hx]
+  erw [cokerEquivOfComp_symm_mk]
+  rfl
+
+/-- Compute the residual class directly on a representative split into two blocks. -/
+@[simp] theorem cokernelPiMkQEquivSubtype_mk [DecidablePred p] (ha : Surjective A)
+    (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) (x : M) (y : ∀ i : J, M ⧸ P i.val) :
+    cokernelPiMkQEquivSubtype P p ha ht (Quotient.mk
+      ((LinearEquiv.piEquivPiSubtypeProd R p (fun i ↦ M ⧸ P i)).symm ((A) x, y))) =
+      Quotient.mk (fun i : J ↦ (quotientComapEquivOfSupEqTop (H).subtype (P i.val)
+        (by simpa using ht i)).symm (y i - (P i.val).mkQ x)) := by
+  simp only [cokernelPiMkQEquivSubtype, LinearEquiv.trans_apply]
+  rw [quotientRangePiEquivSubtype_mk]
+  erw [cokerEquivOfComp_symm_mk]
+  rfl
+
 open scoped Classical in
 /-- A residual class extends by zero on the selected coordinates and
 by the quotient comparisons on the remaining ones. -/

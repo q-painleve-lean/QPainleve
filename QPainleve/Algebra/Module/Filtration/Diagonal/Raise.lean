@@ -107,18 +107,6 @@ theorem of_surjective_eq_sum [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i 
   rw [Nat.cast_add, Nat.cast_add] at heq
   exact eq_sub_of_add_eq heq
 
-/-- For constant ranks on each row, the signed sum of the intervening
-grades recovers the weighted formula at the new cut. -/
-theorem index_eq_of_constant_grades {e : ℤ} {d : ι → ℕ}
-    (he : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) (l : ι → ℤ) :
-    (r : ℤ) + ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (c i), d i) -
-      ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (l i), d i) =
-      e - ∑ i, l i * (d i : ℤ) := by
-  rw [sub_eq_iff_eq_add, he]
-  simpa using
-    (Finset.interval_index d (show l ⊓ c ≤ c from inf_le_right) e).trans
-      (Finset.interval_index d (show l ⊓ c ≤ l from inf_le_left) e).symm
-
 /-- At a surjective cut the weighted index determines the rank for constant grades. -/
 theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (c i)) r)
     (ha : ∀ i j, min (l i) (c i) ≤ j → j < max (l i) (c i) → F i (j + 1) ≤ F i j)
@@ -133,6 +121,6 @@ theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (
     ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i)) s ∧
       (s : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
   obtain ⟨s, hs, hsum⟩ := H.of_surjective_eq_sum ha hs hf hp (fun i _ ↦ d i) hd
-  exact ⟨s, hs, hsum.trans (index_eq_of_constant_grades (c := c) (d := d) he l)⟩
+  exact ⟨s, hs, hsum.trans (Finset.index_eq_of_constant_grades (c := c) (d := d) he l)⟩
 
 end Submodule.HasDiagonalRank

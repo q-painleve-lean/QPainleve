@@ -15,6 +15,7 @@ import QPainleve.Algebra.QuantumTorus.Ray.Grade
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.Algebra.Module.Filtration.Diagonal.FiberIndex
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
+import QPainleve.Algebra.BigOperators.Finset.Int
 import TauCeti.RingTheory.Ideal.Operations
 
 /-! # Prescribed opposite bounds in a geometrically stable family -/
@@ -87,9 +88,13 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
     refine ⟨n, fun a h₀ h₁ ↦ ?_⟩
     obtain ⟨w, hw, hw'⟩ := hn a h₀ h₁
     have hf' i := hflat i (a i)
-    refine ⟨w, hw, hw'.trans (HasDiagonalRank.index_eq_of_constant_grades
+    refine ⟨w, hw, hw'.trans (Finset.index_eq_of_constant_grades
       (c := c) (d := d) hr a), fun S _ _ ↦ ?_⟩
-    obtain ⟨hrank, hlift⟩ := hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0) h₀ S
+    have heq : U S = ⨅ i : I, (P i (a i)).baseChange S := by
+      refine iInf_congr fun i ↦ ?_
+      rw [h₀ i i.property]
+    rw [heq]
+    obtain ⟨hrank, hlift⟩ := hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0) S
       ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)
     exact ⟨hrank, fun z hz ↦ hlift (fun i ↦ P i (z i)) (fun i ↦ ha i (hz i))⟩
   intro m hm
@@ -102,7 +107,7 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
   obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0 (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
     (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
-  rw [HasDiagonalRank.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
+  rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
   have hG (i) : Antitone (G i) := fun _ _ h ↦ baseChange_mono K (ha i h)
@@ -157,7 +162,7 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
   obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
     (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
-  rw [HasDiagonalRank.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
+  rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
   rw [← ker_filtrationDiagonal] at hk
   rw [filtrationDiagonal_def] at hk hq hd'
   obtain ⟨hk', hq'⟩ := hfin.mp ⟨hk, hq⟩
