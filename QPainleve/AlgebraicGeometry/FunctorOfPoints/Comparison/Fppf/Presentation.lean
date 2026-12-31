@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf
-public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Product
+public import QPainleve.Algebra.Category.CommAlgCat.FiniteProducts
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Local
 import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 import QPainleve.CategoryTheory.Sites.CoverPreserving
