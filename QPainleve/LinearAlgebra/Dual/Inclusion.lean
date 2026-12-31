@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.Module.Submodule.Range
 import TauCeti.LinearAlgebra.Prod.Pi
 import Mathlib.RingTheory.Finiteness.Bilinear
 public import TauCeti.Algebra.Module.FinitePresentation
@@ -63,15 +64,9 @@ theorem mem_inclusionRelations_iff {ψ : Dual R M} :
         ∑ x ∈ s, (φ x).comp (Q.mkQ.comp (b.flip x)) = ψ := by
   have h := b.inclusionRelations_span_range Q P.subtype
   rw [← LinearMap.coe_range, Submodule.range_subtype, span_eq] at h
-  rw [h, mem_iSup_iff_exists_finset]
-  refine exists_congr fun s ↦ ?_
-  rw [mem_iSup_finset_iff_exists_sum]
-  constructor
-  · rintro ⟨μ, hμ⟩
-    choose φ hφ using fun x ↦ mem_range.mp (μ x).property
-    exact ⟨φ, (Finset.sum_congr rfl fun x _ ↦ hφ x).trans hμ⟩
-  · rintro ⟨φ, hφ⟩
-    exact ⟨fun x ↦ ⟨_, mem_range_self _ (φ x)⟩, hφ⟩
+  rw [h]
+  simpa only [subtype_apply, iSup_true, implies_true, true_and, dualMap_apply'] using
+    Submodule.mem_biSup_range_iff (fun x : P ↦ (Q.mkQ.comp (b.flip x)).dualMap) (fun _ ↦ True) ψ
 
 /-- To test containment of the relations it suffices to evaluate pairs
 of sections and forms, without choosing generators. -/
