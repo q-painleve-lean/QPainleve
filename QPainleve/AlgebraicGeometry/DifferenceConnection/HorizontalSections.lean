@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SectionsMap
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Sections
 
 /-! # Rational horizontal maps determined by one affine open -/
 
