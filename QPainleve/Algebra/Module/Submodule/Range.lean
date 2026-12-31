@@ -55,8 +55,17 @@ of `U` is the sum of the range of the first map and the kernel of `f`. -/
 theorem Submodule.comap_eq_range_sup_ker {R S T L M N : Type*}
     [Semiring R] [Semiring S] [Semiring T] {σ : R →+* S} {τ : S →+* T} {ρ : R →+* T}
     [RingHomCompTriple σ τ ρ] [RingHomSurjective σ] [RingHomSurjective τ] [RingHomSurjective ρ]
-    [AddCommMonoid L] [Module R L] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module T N]
+    [AddCommMonoid L] [Module R L] [AddCommGroup M] [Module S M] [AddCommMonoid N] [Module T N]
     {f : M →ₛₗ[τ] N} {g : L →ₛₗ[σ] M} {U : Submodule T N}
     (h : f.range ⊓ U = (f.comp g).range) : U.comap f = g.range ⊔ f.ker := by
-  rw [← Submodule.comap_map_eq, ← LinearMap.range_comp, ← h, Submodule.comap_inf,
-    LinearMap.range_le_iff_comap.mp le_rfl, top_inf_eq]
+  refine le_antisymm ?_ (sup_le ?_ (LinearMap.ker_le_comap _))
+  · intro x hx
+    obtain ⟨y, hy⟩ : f x ∈ (f.comp g).range := by
+      rw [← h]
+      exact ⟨LinearMap.mem_range_self _ _, hx⟩
+    change f (g y) = f x at hy
+    refine Submodule.mem_sup.mpr ⟨g y, LinearMap.mem_range_self _ _, x - g y, ?_,
+      by rw [add_comm, sub_add_cancel]⟩
+    rw [LinearMap.mem_ker, sub_eq_add_neg, map_add, ← hy, ← map_add, add_neg_cancel, map_zero]
+  · rw [← Submodule.map_le_iff_le_comap, ← LinearMap.range_comp, ← h]
+    exact inf_le_right

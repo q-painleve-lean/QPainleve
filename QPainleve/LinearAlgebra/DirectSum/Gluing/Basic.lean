@@ -35,10 +35,15 @@ variable {R : Type*} [Ring R] {V E : Type*} [DecidableEq V] [DecidableEq E]
 def gluingBoundary : (⨁ e, K e) →ₗ[R] ⨁ i, H i :=
   toModule R E _ fun e ↦ (lof R V H (s e)).comp (l e) - (lof R V H (t e)).comp (r e)
 
+theorem gluingBoundary_def :
+    gluingBoundary H s t l r =
+      toModule R E _ fun e ↦ (lof R V H (s e)).comp (l e) - (lof R V H (t e)).comp (r e) :=
+  (rfl)
+
 @[simp] theorem gluingBoundary_lof (e : E) (x : K e) :
     gluingBoundary H s t l r (lof R E K e x) =
       lof R V H (s e) (l e x) - lof R V H (t e) (r e x) := by
-  rw [gluingBoundary, toModule_lof, LinearMap.sub_apply, comp_apply, comp_apply]
+  rw [gluingBoundary_def, toModule_lof, LinearMap.sub_apply, comp_apply, comp_apply]
 
 /-- The module obtained by identifying the two images of each edge module. -/
 abbrev Gluing := (⨁ i, H i) ⧸ (gluingBoundary H s t l r).range
@@ -52,6 +57,8 @@ local notation "δ" => gluingBoundary H s t l r
 def vertex (i : V) : H i →ₗ[R] W := (δ).range.mkQ.comp (lof R V H i)
 
 local notation "ι" => vertex H s t l r
+
+theorem vertex_def (i : V) : ι i = (δ).range.mkQ.comp (lof R V H i) := (rfl)
 
 -- Use the vertex before the general Submodule.mkQ_apply rule unfolds the representative.
 @[simp high] theorem mkQ_lof (i : V) (x : H i) :

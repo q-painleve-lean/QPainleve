@@ -123,6 +123,14 @@ def cutProjection : W →ₗ[R] (W ⧸ B S) := by
 
 local notation "π" => cutProjection H s t l r
 
+@[simp] theorem cutProjection_vertex_of_mem {i : V} (hi : i ∈ S) (x : H i) :
+    π S (ι i x) = (B S).mkQ (ι i x) := by
+  rw [cutProjection, lift_vertex, ite_eq_left hi, comp_apply]
+
+@[simp] theorem cutProjection_vertex_of_notMem {i : V} (hi : i ∉ S) (x : H i) :
+    π S (ι i x) = 0 := by
+  rw [cutProjection, lift_vertex, ite_eq_right hi, LinearMap.zero_apply]
+
 theorem cutProjection_eq_mkQ {x : W} (hx : x ∈ P S) : π S x = (B S).mkQ x := by
   suffices P S ≤ ker (π S - (B S).mkQ) by
     simpa only [mem_ker, LinearMap.sub_apply, sub_eq_zero] using this hx
@@ -130,8 +138,7 @@ theorem cutProjection_eq_mkQ {x : W} (hx : x ∈ P S) : π S x = (B S).mkQ x := 
   refine fun i hi ↦ range_le_ker_iff.mpr ?_
   apply LinearMap.ext
   intro y
-  rw [comp_apply, LinearMap.sub_apply, cutProjection, lift_vertex, ite_eq_left hi,
-    comp_apply, sub_self]
+  rw [comp_apply, LinearMap.sub_apply, cutProjection_vertex_of_mem H s t l r S hi, sub_self]
   rfl
 
 theorem cutProjection_eq_zero {x : W} (hx : x ∈ P Sᶜ) : π S x = 0 := by
@@ -140,8 +147,7 @@ theorem cutProjection_eq_zero {x : W} (hx : x ∈ P Sᶜ) : π S x = 0 := by
   refine fun i hi ↦ range_le_ker_iff.mpr ?_
   apply LinearMap.ext
   intro y
-  rw [comp_apply, cutProjection, lift_vertex, ite_eq_right (show i ∉ S from hi),
-    LinearMap.zero_apply]
+  exact cutProjection_vertex_of_notMem H s t l r S hi y
 
 /-- Exactly the crossing edge images are shared by the two sides. -/
 theorem vertexSpan_inf_vertexSpan_compl : P S ⊓ P Sᶜ = B S := by
