@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
+public import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Basic
 import TauCeti.Algebra.Algebra.Hom
 import TauCeti.LinearAlgebra.Dual.Divisibility
 

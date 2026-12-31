@@ -5,68 +5,36 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Cokernel
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Isomorphisms
+import TauCeti.RingTheory.Ideal.Colon
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
-import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Basic
 
 /-!
-# Factorization at one marked edge of a ray
+# Scalar factorizations through injective linear maps
 
-For an ordinary flag the forward arrow `X : N →ₗ[L] P` is injective and its
-cokernel is killed by the equation `f` of the mark. Lifting multiplication by
-`f` through `X` gives the unique backward arrow. A morphism of forward arrows
-automatically commutes with the backward arrows.
-
-When `L` is an algebra over the coefficient ring `R`, flatness of the graded
-piece over `R` suffices to recover the same backward arrow after arbitrary
-change of coefficients. Neither regularity of `f` nor flatness of the vertex
-modules is required. The base change statements use the local instance
-`TauCeti.CentralBaseChange.module` for the action of `S ⊗[R] L`.
+For an injection the scaled inverse with kernel multiplier one is the
+unique backward map whose two composites are scalar multiplication.
+The criterion descends to successive quotients along a surjection.
 -/
 
 public section
 
-open LinearMap
-open scoped TensorProduct
-
-namespace QPainleve.ToricQConnection.RayEdge
+namespace LinearMap
 
 variable {L N P : Type*} [CommRing L] [AddCommGroup N] [Module L N]
   [AddCommGroup P] [Module L P] {X : N →ₗ[L] P} {f : L}
 
-/-- A factorization at the target forces the marked equation to kill the graded piece. -/
+/-- A scalar factoring through a linear map annihilates its cokernel. -/
 theorem mem_annihilator_cokernel {Y : P →ₗ[L] N} (h : X ∘ₗ Y = f • LinearMap.id) :
     f ∈ Module.annihilator L (P ⧸ range X) := by
-  rw [Submodule.annihilator_quotient, Submodule.mem_colon]
-  exact fun p _ ↦ ⟨Y p, DFunLike.congr_fun h p⟩
+  exact Submodule.mem_annihilator_quotient_iff.mpr fun p ↦ ⟨Y p, DFunLike.congr_fun h p⟩
 
-variable (hX : Function.Injective X) (hf : f ∈ Module.annihilator L (P ⧸ range X))
-
-/-- The backward arrow obtained by lifting multiplication by the marked equation. -/
-noncomputable def backward : P →ₗ[L] N :=
-  codRestrictOfInjective (f • (LinearMap.id : P →ₗ[L] P)) X hX (by
-    simpa [Submodule.annihilator_quotient, Submodule.mem_colon] using hf)
-
-/-- The round trip at the target is multiplication by the marked equation. -/
-@[simp] theorem comp_backward : X ∘ₗ backward hX hf = f • LinearMap.id :=
-  codRestrictOfInjective_comp ..
-
-/-- The same equation holds at the source, by injectivity of the forward arrow. -/
-@[simp] theorem backward_comp : backward hX hf ∘ₗ X = f • LinearMap.id := by
-  apply (cancel_left hX).mp
-  rw [← comp_assoc, comp_backward, smul_comp, comp_smul, id_comp, comp_id]
-
-@[simp] theorem apply_backward (p : P) : X (backward hX hf p) = f • p :=
-  DFunLike.congr_fun (comp_backward hX hf) p
-
-@[simp] theorem backward_apply (n : N) : backward hX hf (X n) = f • n :=
-  DFunLike.congr_fun (backward_comp hX hf) n
+variable (hX : Function.Injective X)
 
 include hX in
-/-- An injective edge admits a unique backward arrow with both round trips
-given by the marked equation precisely when its graded piece is annihilated
-by that equation. -/
+/-- An injection admits a unique backward map with both composites equal to
+multiplication by a scalar precisely when that scalar kills the cokernel. -/
 theorem existsUnique_backward_iff :
     (∃! Y : P →ₗ[L] N, X ∘ₗ Y = f • LinearMap.id ∧ Y ∘ₗ X = f • LinearMap.id) ↔
       f ∈ Module.annihilator L (P ⧸ range X) := by
@@ -74,8 +42,15 @@ theorem existsUnique_backward_iff :
   · rintro ⟨Y, ⟨h, -⟩, -⟩
     exact mem_annihilator_cokernel h
   · intro h
-    refine ⟨backward hX h, ⟨comp_backward .., backward_comp ..⟩, fun Y hY ↦ ?_⟩
-    exact (cancel_left hX).mp (hY.1.trans (comp_backward hX h).symm)
+    have hk : (1 : L) ∈ Module.annihilator L (ker X) := by
+      simp [ker_eq_bot.mpr hX, Module.mem_annihilator]
+    have hcomp : X ∘ₗ X.scaledInverse hk h = f • LinearMap.id := by
+      rw [comp_scaledInverse, mul_one]
+      rfl
+    refine ⟨X.scaledInverse hk h, ⟨hcomp, ?_⟩, fun Y hY ↦ ?_⟩
+    · rw [scaledInverse_comp, mul_one]
+      rfl
+    · exact (cancel_left hX).mp (hY.1.trans hcomp.symm)
 
 /-- A square on forward arrows determines a square on backward arrows.
 Only the receiving forward arrow has to be injective. -/
@@ -126,23 +101,4 @@ theorem existsUnique_backward_codRestrict_iff (hex : Function.Exact X π) (U : S
 
 end Flag
 
-section BaseChange
-
-open TauCeti.CentralBaseChange
-
-attribute [local instance low] TauCeti.CentralBaseChange.module
-
-variable {R : Type*} [CommRing R] (S : Type*) [CommRing S] [Algebra R S]
-  [Algebra R L] [Module R N] [IsScalarTower R L N] [Module R P] [IsScalarTower R L P]
-
-/-- Forming the backward arrow commutes with arbitrary coefficient change
-when the graded piece is flat over the coefficient ring. -/
-theorem backward_map [Module.Flat R (P ⧸ range X)] :
-    backward (map_injective_of_flat_cokernel (R := R) S hX)
-      (mem_annihilator_cokernel_map S hf) = map (A := R) S (backward hX hf) := by
-  apply (cancel_left (map_injective_of_flat_cokernel (R := R) S hX)).mp
-  rw [comp_backward, ← map_comp, comp_backward, map_smul_eq_tmul_smul, map_id]
-
-end BaseChange
-
-end QPainleve.ToricQConnection.RayEdge
+end LinearMap

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
+public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Basic
+public import TauCeti.LinearAlgebra.Isomorphisms
 import Mathlib.RingTheory.Flat.Equalizer
 
 /-!
@@ -64,5 +65,29 @@ theorem mem_annihilator_cokernel_map {f : L} (hf : f ∈ Module.annihilator L (P
   induction x using TensorProduct.inductionOn with
   | tmul s p => simp [Module.mem_annihilator.mp hf p]
   | add x y hx hy => rw [smul_add, hx, hy, zero_add]
+
+section
+
+variable {A M N : Type*} [CommRing A] [Algebra R A]
+  [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+  [AddCommGroup N] [Module R N] [Module A N] [IsScalarTower R A N]
+  {g : M →ₗ[A] N} {f : A}
+
+/-- The scaled inverse of an injection with flat cokernel commutes with
+arbitrary extension of coefficients. Neither module needs to be flat. -/
+theorem scaledInverse_map [Module.Flat R (N ⧸ range g)] (hg : Function.Injective g)
+    (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
+    (map (A := R) S g).scaledInverse (c := 1)
+      (by simp [ker_eq_bot.mpr (map_injective_of_flat_cokernel (R := R) S hg),
+        Module.mem_annihilator]) (mem_annihilator_cokernel_map S hf) =
+      map (A := R) S (g.scaledInverse (c := 1)
+        (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) := by
+  apply (cancel_left (map_injective_of_flat_cokernel (R := R) S hg)).mp
+  rw [comp_scaledInverse, ← map_comp, comp_scaledInverse, mul_one, mul_one]
+  change _ = map (A := R) S (f • (LinearMap.id : N →ₗ[A] N))
+  rw [map_smul_eq_tmul_smul, map_id]
+  rfl
+
+end
 
 end TauCeti.CentralBaseChange

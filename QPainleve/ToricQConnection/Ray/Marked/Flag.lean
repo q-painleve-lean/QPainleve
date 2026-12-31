@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.Flag
-public import QPainleve.ToricQConnection.Ray.Marked.Factorization
+public import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Factorization
 
 /-!
 # Ordinary flags on a marked ray
@@ -44,7 +44,7 @@ theorem existsUnique_backward_iff :
     (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
       ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
       ∀ i : Fin n, f i ∈ Module.annihilator L ((F i.castSucc).Subquotient (F i.succ)) := by
-  have he (i : Fin n) := RayEdge.existsUnique_backward_comap_iff (f := f i) hπ
+  have he (i : Fin n) := LinearMap.existsUnique_backward_comap_iff (f := f i) hπ
     (hF (Fin.castSucc_le_succ i))
   constructor
   · rintro ⟨Y, hY, -⟩ i
@@ -88,7 +88,7 @@ theorem existsUnique_morphism_iff
     let A : ∀ j, V j →ₗ[L] W j := fun j ↦
       a.restrict fun _ hx ↦ (comap_le_comap_comp_iff hπ hsq).mpr (h j) hx
     have hA (i : Fin n) : Z i ∘ₗ A i.succ = A i.castSucc ∘ₗ X i := rfl
-    refine ⟨A, ⟨rfl, hA, fun i ↦ RayEdge.backward_naturality
+    refine ⟨A, ⟨rfl, hA, fun i ↦ LinearMap.backward_naturality
       (inclusion_injective _) (hY i) (hY' i) (hA i)⟩, ?_⟩
     rintro B ⟨h₀, hB, -⟩
     exact funext fun j ↦ (cancel_left (W j).injective_subtype).mp
