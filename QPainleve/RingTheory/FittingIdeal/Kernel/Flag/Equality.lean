@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Evaluation
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Transport
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 import QPainleve.RingTheory.LocalProperties.Fiber.Geometric
 import QPainleve.RingTheory.FittingIdeal.Kernel.Generator
-import Mathlib.RingTheory.Flat.Equalizer
+import QPainleve.RingTheory.Pure.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.Algebra.Module.Submodule.Map
 
@@ -95,7 +95,7 @@ include hd in
 /-- A single solution acting surjectively at a faithful evaluation
 identifies the stages it carries into one another. This applies over the
 test algebra itself, including when it has nilpotents. -/
-theorem map_baseChange₂_eq_of_surjective_of_le
+theorem map_baseChange₂_eq_of_surjective_eval_of_le
     {X Y : Type*} [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y]
     (a : M →ₗ[R] X →ₗ[R] Y) [Module.Finite S (S ⊗[R] X)] [Module.Finite S (S ⊗[R] Y)]
     [Projective S (S ⊗[R] Y)] [FaithfulSMul S (S ⊗[R] Y)]
@@ -147,14 +147,14 @@ theorem fittingIdeal_sup_inclusionRelations_le_ker_iff_map₂_eq :
   refine and_congr_right fun h ↦ ⟨fun hle i ↦ ?_, fun he i ↦ (he i).le⟩
   have := Projective.of_equiv (quotientBaseChangeEquiv S (Q i))
   exact d.map₂_ker_baseChange_eq_of_le S hd (b i) (P i) (Q i)
-    (fun m _ ↦ lTensor_injective_of_exact_of_flat _ ((Q i).baseChange S).mkQ_surjective
-      _ ((Q i).baseChange S).injective_subtype (exact_subtype_mkQ _) _) h
+    (fun m _ ↦ (isPure_subtype_restrictScalars_of_flat_quotient
+      ((Q i).baseChange S) (R := S)).lTensor_injective m.ResidueField) h
     (fun K _ _ _ _ _ x hx hn ↦ hb K x hx hn i) (hle i)
 
 /-- The equalities persist over every further algebra, with the solution
 module recomputed there. No geometric hypothesis in the larger universe
 or flatness of the second extension is required. -/
-theorem map₂_ker_baseChange_eq_of_inclusionRelations
+theorem map₂_ker_baseChange_eq_of_fittingIdeal_sup_inclusionRelations_le_ker
     (h : fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R S))
     (T : Type*) [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T] (i : ι) :
     map₂ ((b i).baseChange₂ T) (ker (d.baseChange T)) ((P i).baseChange T) =

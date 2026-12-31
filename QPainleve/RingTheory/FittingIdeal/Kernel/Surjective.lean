@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Faithful
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 
 /-! # The Fitting condition from surjective evaluations -/
 

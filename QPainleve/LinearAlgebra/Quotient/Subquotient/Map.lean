@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.LinearMap.Bilinear
+public import Mathlib.Algebra.Module.Submodule.Equiv
+public import Mathlib.LinearAlgebra.BilinearMap
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
@@ -92,21 +93,28 @@ open Submodule
 variable {R M V W : Type*} [CommRing R]
     [AddCommMonoid M] [Module R M] [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
-    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x)) (hq : ∀ x, Q ≤ Q'.comap (b x))
+    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x))
+    (hq : ∀ x, P ⊓ Q ≤ Q'.comap (b x))
 
-/-- A family of linear maps on pairs of submodules induces a family of
-linear maps on their subquotients. Neither pair needs to be nested. -/
-def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
+/-- A bilinear map preserving the numerators and their intersections with
+the denominators induces a bilinear map on the subquotients. -/
+noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
+  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
   mapQLinear (Q.comap P.subtype) (Q'.comap P'.subtype) ∘ₗ
-    (b.restrict₂ hp).codRestrict _ (fun x y hy ↦ by
-      change (b.restrict₂ hp x y : W) ∈ Q'
-      rw [restrict₂_apply]
-      exact hq x hy)
+    a.codRestrict _ (fun x y hy ↦ by
+      change P'.subtype (a x y) ∈ Q'
+      unfold a
+      erw [codRestrict₂_apply, domRestrict₂_apply]
+      exact hq x ⟨y.property, hy⟩)
 
-@[simp] theorem subquotient₂_apply (x : M) :
-    b.subquotient₂ hp hq x = Subquotient.map (b x) (hp x) (hq x) := by
-  ext y
-  simp only [comp_apply, mkQ_apply, Subquotient.map_mk]
-  exact congrArg Submodule.Quotient.mk (Subtype.ext (b.restrict₂_apply hp x y))
+@[simp] theorem subquotient₂_apply (x : M) (y : P) :
+    b.subquotient₂ hp hq x (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk (⟨b x y, hp x y.property⟩ : P') := by
+  unfold subquotient₂
+  apply congrArg Submodule.Quotient.mk
+  apply P'.injective_subtype
+  exact codRestrict₂_apply (b.domRestrict₂ P) P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property) x y
 
 end LinearMap

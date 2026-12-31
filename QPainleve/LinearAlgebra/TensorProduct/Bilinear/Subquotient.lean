@@ -7,14 +7,15 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Transport
-import QPainleve.LinearAlgebra.TensorProduct.Preimage
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
 # Bilinear images of intermediate submodules after scalar extension
 
-A family of maps preserving two bounds induces a bilinear map on the
-subquotients. After any scalar extension, the image of a stage on the
+A family preserving the numerators and their intersections with the
+denominators induces a bilinear map on the subquotients.
+After any scalar extension, the image of a stage on the
 subquotient computes the ambient image modulo the target denominator.
 The submodule of parameters may be specified over the new base.
 -/
@@ -29,7 +30,8 @@ namespace LinearMap
 variable {R S M V W : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommMonoid M] [Module R M] [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
-    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x)) (hq : ∀ x, Q ≤ Q'.comap (b x))
+    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x))
+    (hq : ∀ x, P ⊓ Q ≤ Q'.comap (b x))
 
 variable (L : Submodule S (S ⊗[R] M)) (A : Submodule R (P.Subquotient Q))
     (B : Submodule R (P'.Subquotient Q'))
@@ -42,12 +44,14 @@ theorem map_comap_map₂_subquotient₂_baseChange :
       ((Q'.comap P'.subtype).mkQ.baseChange S)).map (P'.subtype.baseChange S) =
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S := by
-  let a := b.restrict₂ hp
-  have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) :=
-    b.restrict₂_apply hp x y
+  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
+  have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) := by
+    unfold a
+    erw [codRestrict₂_apply, domRestrict₂_apply]
   have he (x : M) (y : P) : (Q'.comap P'.subtype).mkQ (a x y) =
       b.subquotient₂ hp hq x ((Q.comap P.subtype).mkQ y) := by
-    rw [mkQ_apply, mkQ_apply, subquotient₂_apply, Subquotient.map_mk]
+    rw [mkQ_apply, mkQ_apply, subquotient₂_apply]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (ha x y))
   have hm := map_map₂_baseChange₂_of_comm _ a _ _ he L (A.comap (Q.comap P.subtype).mkQ)
   rw [map_comap_eq_of_surjective (Submodule.mkQ_surjective _)] at hm
@@ -61,9 +65,7 @@ theorem map₂_baseChange₂_intermediate_sup_eq
     (h : map₂ ((b.subquotient₂ hp hq).baseChange₂ S) L (A.baseChange S) = B.baseChange S) :
     map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
       (P' ⊓ Q').baseChange S = (intermediate P' Q' B).baseChange S := by
-  rw [← map_comap_map₂_subquotient₂_baseChange b hp hq, h, intermediate_def B,
-    baseChange_map, baseChange_comap_of_surjective_mkQ_comp S B _
-      (B.mkQ_surjective.comp (Q'.comap P'.subtype).mkQ_surjective)]
+  rw [← map_comap_map₂_subquotient₂_baseChange b hp hq, h, baseChange_intermediate_eq_map B]
 
 /-- The ambient test detects equality on the extended subquotient if the
 kernel of the extended inclusion vanishes in the target subquotient. -/
@@ -73,9 +75,8 @@ theorem map₂_subquotient₂_baseChange_eq_iff
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S = (intermediate P' Q' B).baseChange S := by
   refine ⟨b.map₂_baseChange₂_intermediate_sup_eq hp hq L A B, fun h ↦ ?_⟩
-  rw [← map_comap_map₂_subquotient₂_baseChange b hp hq, intermediate_def B, baseChange_map,
-    baseChange_comap_of_surjective_mkQ_comp S B _
-      (B.mkQ_surjective.comp (Q'.comap P'.subtype).mkQ_surjective)] at h
+  rw [← map_comap_map₂_subquotient₂_baseChange b hp hq,
+    baseChange_intermediate_eq_map B] at h
   have he := congrArg (comap (P'.subtype.baseChange S)) h
   rw [comap_map_eq_self (hi.trans (ker_le_comap _)),
     comap_map_eq_self (hi.trans (ker_le_comap _)),

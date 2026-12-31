@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-import TauCeti.LinearAlgebra.TensorProduct.Tower
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Transport of bilinear images after extending scalars -/
@@ -49,17 +48,3 @@ theorem LinearMap.map_cancelBaseChange_map₂ (b : M →ₗ[R] V →ₗ[R] W)
   apply LinearMap.ext
   intro x
   exact LinearMap.ext (b.baseChange₂_baseChange₂_apply S x)
-
-/-- If the kernel commutes with the second extension, scalar extension
-of the image under evaluation against that kernel gives exactly the
-image under evaluation against the kernel over the top ring. -/
-theorem LinearMap.map_cancelBaseChange_baseChange_map₂_ker
-    {N : Type*} [AddCommMonoid N] [Module R N] (d : M →ₗ[R] N)
-    (b : M →ₗ[R] V →ₗ[R] W) (P : Submodule R V)
-    (hk : ker ((d.baseChange S).baseChange T) = (ker (d.baseChange S)).baseChange T) :
-    ((Submodule.map₂ (b.baseChange₂ S) (ker (d.baseChange S)) (P.baseChange S)).baseChange T).map
-      (cancelBaseChange R S T T W).toLinearMap =
-      Submodule.map₂ (b.baseChange₂ T) (ker (d.baseChange T)) (P.baseChange T) := by
-  rw [Submodule.baseChange_map₂, LinearMap.map_cancelBaseChange_map₂,
-    Submodule.map_cancelBaseChange_baseChange_baseChange, ← hk, baseChange_baseChange,
-    LinearEquiv.ker_comp, ker_comp, Submodule.map_comap_eq_of_surjective (LinearEquiv.surjective _)]

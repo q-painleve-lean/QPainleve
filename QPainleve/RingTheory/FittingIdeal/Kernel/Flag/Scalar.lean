@@ -7,7 +7,8 @@ module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Equality
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.BaseChange
-import Mathlib.RingTheory.Flat.Equalizer
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
+import QPainleve.RingTheory.Pure.Basic
 
 /-! # The ideal matching two scalar flags by a line of solutions -/
 
@@ -50,9 +51,9 @@ theorem fittingIdeal_sup_inclusionRelations_le_ker_iff_of_isScalarFlag
     (V := fun _ ↦ V) (W := fun _ ↦ W) (fun _ ↦ b) F G ?_
   intro K _ _ _ _ _ x hx hn j
   refine ⟨(hb K x hx hn).comp (injective_subtype _), ?_⟩
-  rw [H.finrank_baseChange K (fun _ ↦ ?_) j, H'.finrank_baseChange K (fun _ ↦ ?_) j]
+  rw [H.finrank_baseChange K j (fun _ ↦ H.injective_lTensor_subtype ?_ j),
+    H'.finrank_baseChange K j (fun _ ↦ H'.injective_lTensor_subtype ?_ j)]
   all_goals
-    exact lTensor_injective_of_exact_of_flat _ (mkQ_surjective _) _
-      (injective_subtype _) (exact_subtype_mkQ _) _
+    exact (isPure_subtype_restrictScalars_of_flat_quotient _ (R := R)).lTensor_injective K
 
 end LinearMap

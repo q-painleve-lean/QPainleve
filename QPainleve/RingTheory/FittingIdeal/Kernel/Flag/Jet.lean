@@ -32,7 +32,8 @@ variable {R M N V W : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
     (d : M →ₗ[R] N) (b : M →ₗ[R] V →ₗ[R] W) (S : Type u) [CommRing S] [Algebra R S]
     {P Q : Submodule R V} {P' Q' : Submodule R W}
-    (hp : ∀ x, P ≤ P'.comap (b x)) (hq : ∀ x, Q ≤ Q'.comap (b x))
+    (hp : ∀ x, P ≤ P'.comap (b x))
+    (hq : ∀ x, P ⊓ Q ≤ Q'.comap (b x))
     {n : ℕ} {T : Module.End R (P.Subquotient Q)} {T' : Module.End R (P'.Subquotient Q')}
     {c c' : Fin n → R} {r : Fin n → ℕ}
     {F : Fin (n + 1) → Submodule R (P.Subquotient Q)}
