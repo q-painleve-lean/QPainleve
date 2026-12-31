@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumPlane.Boundary
 public import QPainleve.RingTheory.Ideal.PrincipalLayers
 import QPainleve.LinearAlgebra.End.QuotientRangePow.Basic
-import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Infinitesimal thickenings of the quantum boundary

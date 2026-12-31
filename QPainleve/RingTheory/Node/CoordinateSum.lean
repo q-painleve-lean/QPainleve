@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Node.Basic
-public import Mathlib.Algebra.DualNumber
-import TauCeti.Algebra.DualNumber.Basic
+public import TauCeti.Algebra.DualNumber.Basic
 
 /-!
 # Cutting the split node by the sum of its coordinates
