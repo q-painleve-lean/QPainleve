@@ -73,7 +73,7 @@ def liftEquivariant : W →ₗ[R] M :=
     liftEquivariant d l r T f hf (ι i x) = T (ofAdd i) (f x) := by
   rw [liftEquivariant, lift_vertex, LinearMap.comp_apply]
 
-theorem liftEquivariant_translate (i : G) (z : W) :
+@[simp] theorem liftEquivariant_translate (i : G) (z : W) :
     liftEquivariant d l r T f hf (translate d l r i z) =
       T (ofAdd i) (liftEquivariant d l r T f hf z) := by
   suffices (liftEquivariant d l r T f hf).comp (translate d l r i) =
