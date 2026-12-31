@@ -41,7 +41,7 @@ theorem primitiveGenerator_starSubdivisionAlongRay_of_basis (hΦ : Φ.IsRegular)
   let hreg := isRegular_iff.mp hΦ _ σ.property
   obtain ⟨e, he⟩ := hreg.exists_rayEquiv_of_basis Φ.lattice b hσ
   obtain ⟨d, hd, -, -⟩ := Φ.exists_starSubdivisionAlong_basis hΦ σ.property b hσ 0
-  apply Ray.primitiveGenerator_eq_of_mem_of_isPrimitive _ _ (hd ▸ d.isPrimitive 0)
+  refine (Ray.primitiveGenerator_eq_iff _).mpr ⟨?_, hd ▸ d.isPrimitive 0⟩
   rw [coe_toCone_starSubdivisionAlongRay, hreg.toIsToricCone.barycenter_eq_add Φ.lattice e,
     ← he 0, ← he 1]
   exact PointedCone.subset_hull (Set.mem_singleton _)
@@ -70,9 +70,8 @@ theorem range_primitiveGenerator_starSubdivisionAlong (hΦ : Φ.IsRegular) (σ :
     have hsΦ := ((Φ.not_le_leastCone_starSubdivisionAlong_iff hΦ σ.property hσ
       s.toCone.property).mp hleast).1
     let t : Φ.Ray := ⟨⟨s.toCone.val, hsΦ⟩, s.property⟩
-    exact Set.mem_insert_of_mem _ ⟨t,
-      t.primitiveGenerator_eq_of_mem_of_isPrimitive s.primitiveGenerator_mem
-        s.isPrimitiveGenerator.isPrimitive⟩
+    exact Set.mem_insert_of_mem _ ⟨t, t.primitiveGenerator_eq_iff.mpr
+      ⟨s.primitiveGenerator_mem, s.isPrimitiveGenerator.isPrimitive⟩⟩
   · intro _ hx
     rcases Set.mem_insert_iff.mp hx with rfl | ⟨t, rfl⟩
     · exact Set.mem_range_self r

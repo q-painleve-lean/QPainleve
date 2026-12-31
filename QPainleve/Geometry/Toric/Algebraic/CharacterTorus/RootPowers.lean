@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Map
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 import QPainleve.Algebra.Ring.Units
 import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
@@ -69,7 +69,7 @@ theorem AvoidsRootPowers.map (h : AvoidsRootPowers b v t q) {S : Type*} [CommRin
   intro x hx n
   have he := (h x hx n).map f
   rw [map_sub] at he
-  rw [← map_periodMap v t f, ← map_zpow]
+  rw [periodMap_map, MonoidHom.comp_apply, ← map_zpow]
   exact he
 
 /-- It suffices to test the signed root periods at every field-valued point.
@@ -87,7 +87,7 @@ theorem avoidsRootPowers_iff_forall_field {R : Type u} [CommRing R] (t : ι → 
   let f := Ideal.Quotient.mk m
   have he := hf (R ⧸ m) f x hx n
   apply he
-  rw [← map_periodMap v t f, ← map_zpow, ← Units.val_inj, ← sub_eq_zero]
+  rw [periodMap_map, MonoidHom.comp_apply, ← map_zpow, ← Units.val_inj, ← sub_eq_zero]
   have heq := (Ideal.Quotient.eq_zero_iff_mem.mpr ha)
   rw [map_sub] at heq
   exact heq

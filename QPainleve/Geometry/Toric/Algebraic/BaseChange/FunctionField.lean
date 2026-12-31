@@ -63,11 +63,6 @@ theorem algebraMap_finiteFanScheme_functionField_injective :
     ((Scheme.ΓSpecIso B).symm.commRingCatIsoToRingEquiv.injective
       ((Spec B).germToFunctionField_injective ⊤ h))
 
-private def zeroChartExponent : (N →+ ℤ) →+ dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) where
-  toFun m := ⟨m, by simp⟩
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
 /-- On the torus, the rational character is the monomial of the corresponding exponent. -/
 @[simp]
 theorem functionFieldMap_zeroConeChartι_character (m : N →+ ℤ) :

@@ -44,7 +44,7 @@ theorem hirzebruch_range_primitiveGenerator (b : Basis (Fin 2) ℤ N) (hi : IsIn
   have hgen : ∀ j : Fin 4,
       (hirzebruchRay hi c (-k) j).primitiveGenerator = hirzebruchGenerator c (-k) j := by
     intro j
-    refine (hirzebruchRay hi c (-k) j).primitiveGenerator_eq_of_mem_of_isPrimitive ?_ ?_
+    refine (hirzebruchRay hi c (-k) j).primitiveGenerator_eq_iff.mpr ⟨?_, ?_⟩
     · rw [hirzebruchRay_toCone_val, hirzebruchCone_def]
       exact PointedCone.subset_hull
         ⟨hirzebruchGenerator c (-k) j, ⟨j, Set.mem_singleton j, rfl⟩, rfl⟩

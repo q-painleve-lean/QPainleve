@@ -61,7 +61,7 @@ private theorem bijective_rayDualFaceHom (hdim : Module.finrank ℤ N = 2)
       (f.val : N →+ ℤ) x) hab
   · intro a
     obtain ⟨n, hn⟩ := ρ.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero hdim hm hprim
-      (by simpa only [mem_rayCharacterFace, ← Ray.primitiveGenerator_def] using a.property)
+      (by simpa only [mem_rayCharacterFace, Ray.primitiveGenerator_toToricRay] using a.property)
     exact ⟨n, Subtype.ext (Subtype.ext hn)⟩
 
 private def rayDualFaceEquiv (hdim : Module.finrank ℤ N = 2)
@@ -144,7 +144,8 @@ theorem binomialCenterEval_single_eq_zero (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) (a : S) (r : k)
     (ha : (a : N →+ ℤ) v ≠ 0) :
     ρ.binomialCenterEval k hdim hm hprim c (single a r) = 0 := by
-  have hn : a ∉ F := by simpa only [mem_rayCharacterFace, ← Ray.primitiveGenerator_def] using ha
+  have hn : a ∉ F := by
+    simpa only [mem_rayCharacterFace, Ray.primitiveGenerator_toToricRay] using ha
   simp [binomialCenterEval, orbitCoordinateMap, AddSubmonoid.faceRestriction_single_of_notMem, hn]
 
 /-- A monomial of exponent `n • m` evaluates to the corresponding Laurent power. -/

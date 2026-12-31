@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
-import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Map
+import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import TauCeti.RingTheory.TensorProduct.MonoidAlgebra
@@ -185,10 +185,8 @@ theorem map_periodMap_centers {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : 
     (Units.map ((algebraMap (AddMonoidAlgebra k (ι → ℤ)) (AddMonoidAlgebra B (ι → ℤ))) :
       AddMonoidAlgebra k (ι → ℤ) →* AddMonoidAlgebra B (ι → ℤ))).comp
       (periodMap v (centers k ι)) = periodMap v (centers B ι) := by
-  apply MonoidHom.ext
-  intro x
-  rw [MonoidHom.comp_apply, map_periodMap]
-  congr 2
+  rw [← periodMap_map]
+  congr 1
   funext j
   classical
   apply Units.ext

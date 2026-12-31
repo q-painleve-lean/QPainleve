@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Map
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 public import QPainleve.ToricQConnection.Configuration.Period.Basic
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 

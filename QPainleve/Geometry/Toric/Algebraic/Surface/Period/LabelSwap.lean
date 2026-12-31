@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Reflection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Label.Swap
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Map
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 
 /-! # The lift of a label difference which swaps the two centers -/
 

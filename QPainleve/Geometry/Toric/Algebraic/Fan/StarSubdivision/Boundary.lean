@@ -127,7 +127,7 @@ private theorem schemeMap_rayGenericPoint_starSubdivisionAlong
     single_mem_rayChartIdeal_iff]
   right
   have hprim : primitiveGenerator (Ψ).lattice hC r = (ρ).primitiveGenerator :=
-    (ρ).primitiveGenerator_def.symm
+    (ρ).primitiveGenerator_toToricRay (ρ).toCone le_rfl
   simpa only [m', coe_dualSemigroupMap, IsSubdivision.toFanHom_latticeMap,
     AddMonoidHom.comp_id, hprim] using hchar
 

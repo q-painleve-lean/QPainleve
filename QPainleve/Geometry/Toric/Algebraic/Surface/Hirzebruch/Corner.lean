@@ -448,7 +448,7 @@ theorem exists_hirzebruch_toric_elementary_transformation (hΦ : Φ.IsRegular) (
     rw [r'.toCone_eq_hull_primitiveGenerator, hr']
   let u := Ψ.starSubdivisionAlongRay hΨ υ.property (ne_bot_of_card_toricRay_eq_two hυ)
   have hu : u.primitiveGenerator = b 1 := by
-    apply u.primitiveGenerator_eq_of_mem_of_isPrimitive _ (b.isPrimitive 1)
+    refine u.primitiveGenerator_eq_iff.mpr ⟨?_, b.isPrimitive 1⟩
     rw [hRay, hrHull]
     exact subset_hull (Set.mem_singleton _)
   refine ⟨Ψ, hΨ, σ, υ, hσ, hυ, d, hc', hcone, hd₀, hd₁, ?_, hstar, ha, hu, ?_⟩

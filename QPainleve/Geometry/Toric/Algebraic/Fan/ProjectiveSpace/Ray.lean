@@ -50,7 +50,7 @@ theorem range_primitiveGenerator_projectiveSpace [Fintype ι] [Nonempty ι]
     have hm : i (projectiveSpaceGenerator b k) ∈ r.toCone.val := by
       rw [← hS, projectiveSpaceCone_def]
       exact subset_hull (Set.mem_image_of_mem _ (Set.mem_image_of_mem _ hk))
-    exact ⟨k, (r.primitiveGenerator_eq_of_mem_of_isPrimitive hm (hprim k)).symm⟩
+    exact ⟨k, (r.primitiveGenerator_eq_iff.mpr ⟨hm, hprim k⟩).symm⟩
   · rintro ⟨k, rfl⟩
     let C := hull ℝ {i (projectiveSpaceGenerator b k)}
     have hC : C ∈ (projectiveSpace b hi).cones := (mem_projectiveSpace_cones b hi).mpr
@@ -59,8 +59,7 @@ theorem range_primitiveGenerator_projectiveSpace [Fintype ι] [Nonempty ι]
     have hne : i (projectiveSpaceGenerator b k) ≠ 0 := by
       exact (map_ne_zero_iff i hi.injective).mpr (hprim k).ne_zero
     let r : (projectiveSpace b hi).Ray := ⟨⟨C, hC⟩, finrank_span_coe_hull_singleton hne⟩
-    exact ⟨r, r.primitiveGenerator_eq_of_mem_of_isPrimitive
-      (subset_hull (Set.mem_singleton _)) (hprim k)⟩
+    exact ⟨r, r.primitiveGenerator_eq_iff.mpr ⟨subset_hull (Set.mem_singleton _), hprim k⟩⟩
 
 variable (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
 

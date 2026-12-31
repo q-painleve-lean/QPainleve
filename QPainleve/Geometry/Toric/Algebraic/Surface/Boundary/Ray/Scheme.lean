@@ -83,7 +83,8 @@ private theorem exists_rayChartEquation :
   obtain ⟨l, b, hb⟩ := (isRegularCone_toCone ρ).exists_basis_sum
   let q := dualSemigroupCoord Φ.lattice hσ hb (Sum.inl r)
   refine ⟨q, ?_, rayChartIdeal_eq_span_rayCoordinate Φ.lattice hσ r k hb⟩
-  rw [Ray.primitiveGenerator_def, ← (hb r).eq_primitiveGenerator Φ.lattice hσ]
+  rw [← ρ.primitiveGenerator_toToricRay ρ.toCone le_rfl,
+    ← (hb r).eq_primitiveGenerator Φ.lattice hσ]
   simp [q]
 
 private theorem inf_ker_eq_bot_of_rayChartEquation (q : S) (hq : (q : N →+ ℤ) v = 1) :

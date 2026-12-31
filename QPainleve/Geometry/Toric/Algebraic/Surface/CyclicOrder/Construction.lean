@@ -242,10 +242,8 @@ private theorem primitiveGenerator_eq_of_isFaceOf_adjacentCone {Φ : Fan lattice
   have hcases : ∀ j : Fin 2, j = 0 ∨ j = 1 :=
     Fin.forall_fin_two.mpr ⟨Or.inl rfl, Or.inr rfl⟩
   rcases hcases m with he | he
-  · exact Or.inl (a.primitiveGenerator_eq_of_mem_of_isPrimitive
-      (by simpa [he, w] using hm) hx)
-  · exact Or.inr (a.primitiveGenerator_eq_of_mem_of_isPrimitive
-      (by simpa [he, w] using hm) hy)
+  · exact Or.inl (a.primitiveGenerator_eq_iff.mpr ⟨by simpa [he, w] using hm, hx⟩)
+  · exact Or.inr (a.primitiveGenerator_eq_iff.mpr ⟨by simpa [he, w] using hm, hy⟩)
 
 public section
 

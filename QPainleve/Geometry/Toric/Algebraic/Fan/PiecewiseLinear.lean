@@ -182,7 +182,7 @@ theorem mapPiecewiseLinearRayEquiv_primitiveGenerator (ρ : Φ.Ray) :
     rw [← SetLike.mem_coe, mapPiecewiseLinearRayEquiv_toCone, coe_mapPiecewiseLinearConeEquiv, hmap]
     exact Set.mem_image_of_mem e ρ.primitiveGenerator_mem
   have hp := (b.toIntLinearEquiv.isPrimitive_iff).mpr ρ.isPrimitiveGenerator.isPrimitive
-  rw [τ.primitiveGenerator_eq_of_mem_of_isPrimitive hmem hp]
+  rw [τ.primitiveGenerator_eq_iff.mpr ⟨hmem, hp⟩]
   exact hmap
 
 end TauCeti.Toric.Fan
