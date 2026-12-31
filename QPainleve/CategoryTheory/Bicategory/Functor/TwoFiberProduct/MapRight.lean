@@ -55,6 +55,11 @@ def mapRightToPullback : twoFiberProduct α β' ⟶ twoFiberProduct κ (fst β �
     ((mapRightCompSnd α κ e).symm ≪≫
       whiskerLeftIso _ (swapCompFst α β).symm ≪≫ (α_ _ _ _).symm)
 
+/-- The first projection recovers the original right object. -/
+def mapRightToPullbackCompFst :
+    mapRightToPullback α κ e ≫ fst κ (fst β α) ≅ snd α β' :=
+  liftCompFst _ _ _ _ _
+
 /-- Projecting the iterated pullback gives the original comparison with factors swapped. -/
 def mapRightToPullbackCompSnd :
     mapRightToPullback α κ e ≫ snd κ (fst β α) ≅ mapRight α κ e ≫ swap α β :=
