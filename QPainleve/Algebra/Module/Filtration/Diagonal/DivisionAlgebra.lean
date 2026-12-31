@@ -101,15 +101,16 @@ theorem filteredCentralizer_eq_bot_of_index_eq_one
   exact Subalgebra.eq_bot_of_finrank_one (Nat.dvd_one.mp (Int.natCast_dvd_natCast.mp hd))
 
 omit ht in
-/-- Any linear system of intertwiners respecting the zero steps has
-dimension at most one when both stable objects have index one and the
-same graded dimensions. The system can impose further homogeneous
-constraints, such as preservation of intermediate flags. -/
-theorem rank_le_one_of_index_eq_one
+/-- For stable objects of equal positive index and matching graded dimensions,
+a scalar source centralizer bounds the rank of any linear system of
+intertwiners respecting the zero steps by one. -/
+theorem rank_le_one_of_filteredCentralizer_eq_bot
     {N V : Type*} [AddCommGroup N] [Module K N] [AddCommMonoid V] [Module K V]
     {B : Λ → Module.End K N} {Q : ι → ℤ → Submodule K N}
     (hq : IsIndexStable B (fun i ↦ Q i 0))
-    (hi : (filtrationDiagonal P 0).index = 1) (hj : (filtrationDiagonal Q 0).index = 1)
+    (hi : 0 < (filtrationDiagonal P 0).index)
+    (hj : (filtrationDiagonal P 0).index = (filtrationDiagonal Q 0).index)
+    (he : E = ⊥)
     (hd : ∀ i n, finrank K ((P i n).Subquotient (P i (n + 1))) =
       finrank K ((Q i n).Subquotient (Q i (n + 1))))
     (hu : ∀ i n, ∃ l, (P i 0).map (A l) = P i n ∧ (Q i 0).map (B l) = Q i n)
@@ -126,14 +127,32 @@ theorem rank_le_one_of_index_eq_one
     have : Nontrivial M := by
       by_contra! h
       exact hne (Subsingleton.elim _ _)
-    obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq (by omega) (hi.trans hj.symm)
+    obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq hi hj
       ha hex hs hf hd hu hne (hc x) (hm x)
-    have he := hp.filteredCentralizer_eq_bot_of_index_eq_one ha hex hs hf
-      (fun i n ↦ (hu i n).imp fun _ h' ↦ h'.1) hi
     refine ⟨x, fun y ↦ ?_⟩
     obtain ⟨c, hcy, _⟩ := (φ x).existsUnique_eq_smul_of_filteredCentralizer_eq_bot hb.1 (hc x)
       he (φ y) (hc y) (by rw [range_eq_top.mpr hb.2]; exact le_top)
       (fun i ↦ (hm y i).trans (hstep i 0).ge)
     exact ⟨c, hφ (by rw [map_smul, hcy])⟩
+
+omit ht in
+/-- Any linear system of intertwiners respecting the zero steps has
+dimension at most one when both stable objects have index one and the
+same graded dimensions. The system can impose further homogeneous
+constraints, such as preservation of intermediate flags. -/
+theorem rank_le_one_of_index_eq_one
+    {N V : Type*} [AddCommGroup N] [Module K N] [AddCommMonoid V] [Module K V]
+    {B : Λ → Module.End K N} {Q : ι → ℤ → Submodule K N}
+    (hq : IsIndexStable B (fun i ↦ Q i 0))
+    (hi : (filtrationDiagonal P 0).index = 1) (hj : (filtrationDiagonal Q 0).index = 1)
+    (hd : ∀ i n, finrank K ((P i n).Subquotient (P i (n + 1))) =
+      finrank K ((Q i n).Subquotient (Q i (n + 1))))
+    (hu : ∀ i n, ∃ l, (P i 0).map (A l) = P i n ∧ (Q i 0).map (B l) = Q i n)
+    (φ : V →ₗ[K] M →ₗ[K] N) (hφ : Function.Injective φ)
+    (hc : ∀ x l, φ x ∘ₗ A l = B l ∘ₗ φ x)
+    (hm : ∀ x i, (P i 0).map (φ x) ≤ Q i 0) : Module.rank K V ≤ 1 := by
+  exact hp.rank_le_one_of_filteredCentralizer_eq_bot ha hex hs hf hq (by omega)
+    (hi.trans hj.symm) (hp.filteredCentralizer_eq_bot_of_index_eq_one ha hex hs hf
+      (fun i n ↦ (hu i n).imp fun _ h ↦ h.1) hi) hd hu φ hφ hc hm
 
 end Submodule.IsIndexStable

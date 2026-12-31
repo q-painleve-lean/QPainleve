@@ -23,6 +23,12 @@ def filteredCentralizer (A : Λ → Module.End R M) (P : ι → Submodule R M) :
     Subalgebra R (Module.End R M) :=
   Subalgebra.centralizer R (Set.range A) ⊓ ⨅ i, (P i).endPreserving R
 
+/-- The filtered centralizer is the intersection of the centralizer of the
+operators with the subalgebras preserving each step. -/
+theorem filteredCentralizer_def (A : Λ → Module.End R M) (P : ι → Submodule R M) :
+    filteredCentralizer A P =
+      Subalgebra.centralizer R (Set.range A) ⊓ ⨅ i, (P i).endPreserving R := (rfl)
+
 variable {A : Λ → Module.End R M} {P : ι → Submodule R M}
 
 theorem mem_filteredCentralizer_iff {f : Module.End R M} :
@@ -107,10 +113,8 @@ theorem LinearMap.existsUnique_eq_smul_of_filteredCentralizer_eq_bot
     (g : M →ₗ[R] N) (hg : ∀ l, g ∘ₗ A l = B l ∘ₗ g)
     (hr : LinearMap.range g ≤ LinearMap.range f)
     (hu : ∀ i, (P i).map g ≤ (P i).map f) : ∃! c : R, g = c • f := by
-  let u := (LinearEquiv.ofInjective f hb).symm.toLinearMap ∘ₗ
-    g.codRestrict (LinearMap.range f) (fun x ↦ hr (g.mem_range_self x))
-  have heq : f ∘ₗ u = g := LinearMap.ext fun x ↦
-    LinearEquiv.ofInjective_symm_apply f (h := hb) ⟨g x, hr (g.mem_range_self x)⟩
+  let u := g.codLift f hb (fun x ↦ hr (g.mem_range_self x))
+  have heq : f ∘ₗ u = g := g.comp_codLift f hb _
   have hc' (l : Λ) : u ∘ₗ A l = A l ∘ₗ u := by
     apply (LinearMap.cancel_left hb).mp
     rw [← LinearMap.comp_assoc, heq, ← LinearMap.comp_assoc, hc,
