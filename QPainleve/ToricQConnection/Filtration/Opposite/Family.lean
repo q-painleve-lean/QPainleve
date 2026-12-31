@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Opposite.Band
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Restriction
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Rank
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
 import QPainleve.Algebra.QuantumTorus.Ray.Grade
