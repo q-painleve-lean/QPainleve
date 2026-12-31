@@ -20,3 +20,18 @@ theorem Int.exists_uniform_lower {I : Type*} [Finite I] (c : I → ℤ) :
   have := hb i
   dsimp
   omega
+
+/-- A weighted family of integer bounds eventually lies below a
+prescribed tuple as soon as its stationary coordinates do. -/
+theorem Int.exists_forall_sub_mul_le {I : Type*} [Finite I]
+    {l c : I → ℤ} {b : I → ℕ} (h : ∀ i, b i = 0 → l i ≤ c i) :
+    ∃ n : ℕ, ∀ k : ℕ, n ≤ k → (fun i ↦ l i - (k : ℤ) * b i) ≤ c := by
+  obtain ⟨n, hn⟩ := Int.exists_uniform_lower (c - l)
+  refine ⟨n, fun k hk i ↦ ?_⟩
+  by_cases hb : b i = 0
+  · simpa [hb] using h i hb
+  have hu : -(n : ℤ) ≤ c i - l i := hn i
+  have hv := Nat.le_mul_of_pos_right k (Nat.pos_of_ne_zero hb)
+  dsimp
+  rw [← Nat.cast_mul]
+  omega

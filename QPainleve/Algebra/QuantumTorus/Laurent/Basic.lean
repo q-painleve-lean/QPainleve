@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
+import QPainleve.Algebra.Polynomial.Laurent.Submodule
 import QPainleve.RingTheory.Noetherian.Semilinear
 
 /-! # Integral torus submodules in Laurent coordinates -/
@@ -44,19 +45,6 @@ theorem laurentShift_apply (x : M) : p.laurentShift hx x = p.F.val x := by rfl
 theorem laurentShift_bijective : Function.Bijective (p.laurentShift hx) := by
   exact MulAction.bijective p.F
 
-include hx in
-/-- In a torus-invariant subspace, all Laurent scalars preserve membership. -/
-theorem smul_mem_of_mapsTo_lift {P : Submodule R M} (hp : ∀ a, Set.MapsTo (p.lift a) P P)
-    (a : R[T;T⁻¹]) {x : M} (hx' : x ∈ P) : a • x ∈ P := by
-  induction a using LaurentPolynomial.induction_on' with
-  | add a b ha hb => rw [add_smul]; exact P.add_mem ha hb
-  | C_mul_T n a =>
-    rw [mul_smul, laurentPolynomialC_smul]
-    apply P.smul_mem
-    change Algebra.lsmul R R M (T n : R[T;T⁻¹]) x ∈ P
-    rw [AlgHom.apply_laurentPolynomial_T_of_apply_T_one hx]
-    exact ((p.mapsTo_lift_iff P).mp hp).1 n hx'
-
 /-- In the Noetherian case a Laurent submodule is a torus submodule precisely
 when it is preserved in the forward direction by the shift. -/
 theorem mapsTo_lift_restrictScalars_iff [IsNoetherian R[T;T⁻¹] M]
@@ -88,19 +76,33 @@ def laurentOrderIso :
     {P : Submodule R M // ∀ a, Set.MapsTo (p.lift a) P P} ≃o
       {P : Submodule R[T;T⁻¹] M // Set.MapsTo (p.laurentShift hx) P P} where
   toFun P := by
-    let Q : Submodule R[T;T⁻¹] M :=
-      { P.val.toAddSubmonoid with
-        smul_mem' := fun a _ h ↦ p.smul_mem_of_mapsTo_lift hx P.prop a h }
-    exact ⟨Q, (p.mapsTo_lift_restrictScalars_iff hx Q).mp P.prop⟩
+    have hX := ((p.mapsTo_lift_iff P.val).mp P.prop).1
+    have hmap : P.val.map (Algebra.lsmul R R M (T 1 : R[T;T⁻¹])) = P.val := by
+      rw [hx]
+      apply le_antisymm
+      · apply Submodule.map_le_iff_le_comap.mpr
+        intro x hx'
+        simpa only [zpow_one, Submodule.mem_comap, SetLike.mem_coe] using hX 1 hx'
+      · intro x hx'
+        refine ⟨(p.X⁻¹).val x, ?_, ?_⟩
+        · simpa using hX (-1) hx'
+        · exact smul_inv_smul p.X x
+    let Q := Submodule.laurentOfMapEq hmap
+    exact ⟨Q, (p.mapsTo_lift_restrictScalars_iff hx Q).mp (by simpa [Q] using P.prop)⟩
   invFun P := ⟨P.val.restrictScalars R, (p.mapsTo_lift_restrictScalars_iff hx P.val).mpr P.prop⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv _ := Subtype.ext rfl
-  map_rel_iff' := Iff.rfl
+  left_inv _ := Subtype.ext (Submodule.restrictScalars_laurentOfMapEq _)
+  right_inv _ := Subtype.ext (Submodule.laurentOfMapEq_restrictScalars _)
+  map_rel_iff' := by
+    intro P Q
+    simp only [Equiv.coe_fn_mk, Subtype.mk_le_mk, IsMemLE.le_iff_mem_imp_mem,
+      Submodule.mem_laurentOfMapEq]
+    rfl
 
 @[simp]
 theorem laurentOrderIso_apply
     (P : {P : Submodule R M // ∀ a, Set.MapsTo (p.lift a) P P}) :
-    (p.laurentOrderIso hx P).val.restrictScalars R = P.val := by rfl
+    (p.laurentOrderIso hx P).val.restrictScalars R = P.val :=
+  Submodule.restrictScalars_laurentOfMapEq _
 
 @[simp]
 theorem mem_laurentOrderIso

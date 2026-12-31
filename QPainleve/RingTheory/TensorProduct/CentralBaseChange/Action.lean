@@ -46,6 +46,29 @@ theorem baseChangeAction_tmul_eq_smul (ρ : B →ₐ[R] Module.End R M) (s : S) 
   let := ρ.isScalarTower_compHom (M := M)
   exact tmul_smul_tmul s t b x
 
+section
+
+variable {R}
+
+/-- Extending an action restricted along an algebra homomorphism
+agrees with restricting the extended action. -/
+theorem baseChangeAction_comp {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : B →ₐ[R] Module.End R M) (σ : A →ₐ[R] B) :
+    baseChangeAction R S (ρ.comp σ) = (baseChangeAction R S ρ).comp
+      (Algebra.TensorProduct.map (AlgHom.id S S) σ) := by
+  refine Algebra.TensorProduct.ext' fun s a ↦ AlgebraTensorModule.ext fun t n ↦ ?_
+  simp only [AlgHom.comp_apply, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
+    baseChangeAction_tmul]
+
+/-- The extension of the representation of an algebra on a module
+is the central action on the extended module. -/
+@[simp] theorem baseChangeAction_lsmul [Module B M] [IsScalarTower R B M] :
+    baseChangeAction R S (Algebra.lsmul R R M (A := B)) = lsmul R S B M := by
+  refine Algebra.TensorProduct.ext' fun s a ↦ ?_
+  rw [baseChangeAction_tmul_eq_smul, lsmul_tmul]
+
+end
+
 /-- An intertwiner of two representations extends to the entire scalar-extended algebra. -/
 theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M']
     (ρ : B →ₐ[R] Module.End R M) (σ : B →ₐ[R] Module.End R M') (e : M →ₗ[R] M')
