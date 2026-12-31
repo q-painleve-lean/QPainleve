@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Affine
+import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
 import TauCeti.RingTheory.LocalProperties.Fiber
-import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 
 /-! # Faithful scalar actions on affine sections -/
 
@@ -39,17 +39,13 @@ theorem faithfulSMul_moduleSpecΓ_of_mono {R : CommRingCat.{u}} {E M : (Spec R).
 
 variable {X : Scheme.{u}} {M : X.Modules} {U : X.Opens}
 
-private noncomputable def sectionsEquiv (M : X.Modules) (hU : IsAffineOpen U) :
-    Γ(M, U) ≃ₗ[Γ(X, U)] moduleSpecΓFunctor.obj ((pullback hU.fromSpec).obj M) :=
-  (M.fromSpecSectionsEquiv hU).trans
-    (moduleSpecΓFunctor.mapIso ((restrictFunctorIsoPullback hU.fromSpec).app M)).toLinearEquiv
-
 /-- Faithfulness on the canonical spectrum of an affine open detects
 faithfulness on the open itself, even without quasi-coherence. -/
 theorem faithfulSMul_sections_of_fromSpec (hU : IsAffineOpen U)
     (h : FaithfulSMul Γ(X, U) (moduleSpecΓFunctor.obj ((pullback hU.fromSpec).obj M))) :
     FaithfulSMul Γ(X, U) Γ(M, U) :=
-  FaithfulSMul.of_injective (sectionsEquiv M hU).symm (sectionsEquiv M hU).symm.injective
+  FaithfulSMul.of_injective (M.fromSpecPullbackSectionsEquiv hU).symm
+    (M.fromSpecPullbackSectionsEquiv hU).symm.injective
 
 /-- After any scalar extension, faithfulness on the corresponding affine
 pullback implies faithfulness on the tensor product of sections. -/
@@ -60,10 +56,7 @@ theorem faithfulSMul_baseChange_sections_of_fromSpec [M.IsQuasicoherent]
     let := φ.hom.toAlgebra
     FaithfulSMul S (S ⊗[Γ(X, U)] Γ(M, U)) := by
   let := φ.hom.toAlgebra
-  let g : S ⊗[Γ(X, U)] Γ(M, U) ≃ₗ[S] moduleSpecΓFunctor.obj
-      ((pullback (Spec.map φ)).obj ((pullback hU.fromSpec).obj M)) :=
-    (LinearEquiv.baseChange _ S _ _ (sectionsEquiv M hU)).trans
-      (φ.moduleSpecΓPullbackIso ((pullback hU.fromSpec).obj M)).toLinearEquiv
+  let g := M.fromSpecPullbackSectionsEquivBaseChange hU φ
   exact FaithfulSMul.of_injective g.symm g.symm.injective
 
 end AlgebraicGeometry.Scheme.Modules
