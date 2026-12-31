@@ -417,11 +417,7 @@ def negBoundaryOrthogonalLatticeIsometryOrderedForm
               b.det.toMultilinearMap.toBilinMap hω
               (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
               (T.boundaryOrthogonalEquivRelation z) := by
-        change LinearMap.BilinForm.orderedFormLatticeCarrierEquiv
-            b.det.toMultilinearMap.toBilinMap hω
-            (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
-            (T.boundaryOrthogonalEquivRelation (c.symm (c z))) = _
-        rw [LinearEquiv.symm_apply_apply]
+        simp only [e, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
       let L := LinearMap.BilinForm.orderedFormLattice b.det.toMultilinearMap.toBilinMap hω
         (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
       exact (congrArg₂ (fun u v ↦ L.integralForm u v) (he p) (he q)).trans

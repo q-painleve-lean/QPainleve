@@ -282,10 +282,6 @@ def pairIsoBoundaryOrthogonalIsometry (e : P.pair ≅ Q.pair) :
   Q.boundaryOrthogonalIsometry P (DihedralGroup.cycleVertexPerm act).symm
     (Chow.picardPullbackIsometry k (SurfacePair.surfaceIso e)) fun j ↦ by
       have hmap := P.map_boundaryPrime e ((DihedralGroup.cycleVertexPerm act).symm j)
-      change CodimensionOnePoint.mapOfIsOpenImmersion (SurfacePair.surfaceIso e).hom
-        (P.boundaryPrime ((DihedralGroup.cycleVertexPerm act).symm j)) =
-          Q.boundaryPrime (DihedralGroup.cycleVertexPerm act
-            ((DihedralGroup.cycleVertexPerm act).symm j)) at hmap
       rw [Equiv.apply_symm_apply] at hmap
       have hpull := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
         (SurfacePair.surfaceIso e).hom

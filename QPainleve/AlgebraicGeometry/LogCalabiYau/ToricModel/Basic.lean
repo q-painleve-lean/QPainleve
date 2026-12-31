@@ -141,12 +141,9 @@ abbrev HasToricPresentation (P : SurfacePair K) (b : Module.Basis (Fin 2) ℤ N)
 /-- Toric presentability is invariant under isomorphisms of surface pairs. -/
 theorem hasToricPresentation_of_pairIso {P Q : SurfacePair K} {b : Module.Basis (Fin 2) ℤ N}
     (e : P.pair ≅ Q.pair) (h : Q.HasToricPresentation b i) : P.HasToricPresentation b i := by
-  have hcomap : Q.boundaryIdeal.comap (surfaceIso e).hom = P.boundaryIdeal :=
-    comap_boundaryIdeal_surfaceIso e
   have h' : (P.boundaryIdeal.comap (surfaceIso e).inv).HasToricPresentation
       (Q.surface ↘ S) b i := by
-    rw [← hcomap, ← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id,
-      Scheme.IdealSheafData.comap_id]
+    rw [comap_boundaryIdeal_surfaceIso_inv e]
     exact h
   exact h'.of_comap_iso (comp_over (surfaceIso e).hom S)
 
