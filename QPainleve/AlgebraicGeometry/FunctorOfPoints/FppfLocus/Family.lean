@@ -91,7 +91,7 @@ theorem exists_ideal_fppfLocally_iff_le_ker
       (A := fun i : s ↦ A i) Q hs T ((hi T).mp ht)⟩
     apply le_ker_of_fppfLocally Q (I := I) _ (Algebra.ofId R T)
     intro B _ _ g hb
-    rw [show g.toRingHom = algebraMap R B from RingHom.ext fun r ↦ g.commutes r]
+    rw [Algebra.ext_id B g (Algebra.ofId R B)]
     exact (hi B).mpr fun i ↦
       (HasFppfWitness.of Q (hq B (B ⊗[R] A i) hb)).fppfLocally Q
   have hm (i : ι) : I.map (algebraMap R (A i)) = J i :=

@@ -43,7 +43,7 @@ theorem of_isScalarTower (h : ∀ (T : Type u) [CommRing T] [Algebra A T] [Algeb
     [IsScalarTower R A T], P T ↔ I ≤ RingHom.ker (algebraMap A T)) : I.CutsOutOn P := by
   intro T _ _ f
   let : Algebra A T := f.toRingHom.toAlgebra
-  have : IsScalarTower R A T := .of_algebraMap_eq fun r ↦ (f.commutes r).symm
+  have : IsScalarTower R A T := IsScalarTower.of_algHom f
   exact h T
 
 /-- The criterion can be evaluated at any structure map. -/
@@ -57,7 +57,8 @@ theorem self_iff {L : Ideal R} :
       P T ↔ L ≤ RingHom.ker (algebraMap R T) := by
   refine ⟨fun h T _ _ ↦ h (Algebra.ofId R T), ?_⟩
   intro h T _ _ f
-  rw [h T, show f.toRingHom = algebraMap R T from RingHom.ext fun r ↦ f.commutes r]
+  rw [Algebra.ext_id T f (Algebra.ofId R T)]
+  exact h T
 
 /-- The extension of a defining ideal cuts out the same condition. -/
 theorem map (h : I.CutsOutOn P) (f : A →ₐ[R] B) :

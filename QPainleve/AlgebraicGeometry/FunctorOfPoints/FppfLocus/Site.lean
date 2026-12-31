@@ -36,7 +36,7 @@ theorem mem_fppfTopologyAlgebraic_iff_fppfLocally {S : Sieve (op A)}
     obtain ⟨hfl, hc⟩ := (TauCeti.faithfullyFlat_pi_iff _).mp hf
     obtain ⟨i, hi⟩ := hc x
     let : Algebra A (B i) := (f i).hom.toRingHom.toAlgebra
-    have : IsScalarTower R A (B i) := .of_algebraMap_eq fun r ↦ ((f i).hom.commutes r).symm
+    have : IsScalarTower R A (B i) := IsScalarTower.of_algHom (f i).hom
     exact ⟨B i, inferInstance, inferInstance, inferInstance, inferInstance, hfl i,
       hp i, hi, (hS (f i)).mp (hs i)⟩
   · intro h
