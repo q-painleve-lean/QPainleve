@@ -191,15 +191,4 @@ include hf hg in
     ι' a (((e).symm g).val.1 x) = g.val.val (ι a x) :=
   ((backward g).exists.choose_spec a x).symm
 
-include hf hg in
-/-- The extension respects both families at every integer translate,
-although its type only tests the two refinements at zero. -/
-theorem gluingRefinementHomEquiv_map_le (z : pairs) (a : ℤ) :
-    (∀ i, (P (Ici (a + 1)) ⊔ (F i).map (ι a)).map (e z).val.val ≤
-        Q (Ici (a + 1)) ⊔ (F' i).map (ι' a)) ∧
-    ∀ j, (P (Iic (a - 1)) ⊔ (G j).map (ι a)).map (e z).val.val ≤
-        Q (Iic (a - 1)) ⊔ (G' j).map (ι' a) := by
-  exact (map_gluing_refinements_le_iff_zero q l r l' r' U U' hu hv hu' hv'
-    F G F' G' (e z).val a).mpr (e z).property
-
 end Units
