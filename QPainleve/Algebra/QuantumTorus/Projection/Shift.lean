@@ -20,7 +20,9 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -191,4 +193,4 @@ theorem projectionShiftTransport_lTensor {K : Type*} [AddCommMonoid K] [Module R
   rw [projectionShiftEquiv_projectionShiftTransport, projectionShiftEquiv_lTensor,
     projectionShiftEquiv_lTensor, projectionShiftEquiv_projectionShiftTransport]
 
-end QPainleve.IntegralTorus
+end Orientation

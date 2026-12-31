@@ -14,7 +14,9 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -110,4 +112,4 @@ theorem projectionLaurentEquiv_zero {w : N} (hw : x w = 1) (p : R[T;T⁻¹]) :
     (inc) ((projectionGradeZeroEquiv o h q hx).symm a) = (a : A) := by
   rw [← coe_projectionGradeZeroEquiv o h q hx, AlgEquiv.apply_symm_apply]
 
-end QPainleve.IntegralTorus
+end Orientation
