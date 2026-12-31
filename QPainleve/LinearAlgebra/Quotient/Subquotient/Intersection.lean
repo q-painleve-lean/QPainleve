@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-! # Naturality and presentations of the second isomorphism theorem -/
 
@@ -16,12 +15,6 @@ namespace Submodule
 
 variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {P Q S : Submodule R M} (h : Q ≤ P) (hs : P ≤ Q ⊔ S)
-
-@[simp] theorem subquotientEquivOfEq_refl :
-    subquotientEquivOfEq Q P Q P rfl rfl = LinearEquiv.refl R _ := by
-  ext x
-  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-  simp
 
 local notation "e" => infSubquotientEquivOfLeSup h hs
 
@@ -57,5 +50,9 @@ local notation "E" => subquotientEquivOfInf h hs hH hK
     E (Quotient.mk x) = Quotient.mk (inclusion (hH.le.trans inf_le_left) x) := by
   subst H K
   rw [subquotientEquivOfInf_rfl, infSubquotientEquivOfLeSup_apply_mk]
+
+@[simp] theorem subquotientEquivOfInf_symm_mk (x : H) :
+    (E).symm (Quotient.mk (inclusion (hH.le.trans inf_le_left) x)) = Quotient.mk x :=
+  (LinearEquiv.symm_apply_eq _).mpr (subquotientEquivOfInf_mk h hs hH hK x).symm
 
 end Submodule

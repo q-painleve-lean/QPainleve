@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Intersection
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Equiv
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 
 /-!
 # Flags on the two sides of a vertical lattice modification
@@ -61,9 +61,17 @@ local notation "g" => negativeGradeToShoulder hQ hs hf hf'
     subquotientEquivOfInf_mk, Subquotient.congr_symm, Subquotient.congr_mk]
   rfl
 
+/-- A representative on the shoulder represents the translated class exactly
+when it differs from the translated representative by an element of `Q₀`. -/
+theorem negativeGradeToShoulder_mk_eq_mk_iff (x : Q₀) (y : ↥H) :
+    g (Submodule.Quotient.mk x) = Submodule.Quotient.mk y ↔ F x - y ∈ Q₀ := by
+  rw [negativeGradeToShoulder, LinearEquiv.trans_apply, LinearEquiv.symm_apply_eq,
+    Subquotient.congr_mk, subquotientEquivOfInf_mk, Subquotient.mk_eq_mk_iff]
+  rfl
+
 /-- The translated stage consists of the translated representatives
 satisfying the positive bound. -/
-theorem intermediate_map_negativeGradeToShoulder (A : Submodule R (Q₀.Subquotient Q₁)) :
+@[simp] theorem intermediate_map_negativeGradeToShoulder (A : Submodule R (Q₀.Subquotient Q₁)) :
     Subquotient.intermediate H K (A.map (g).toLinearMap) =
       P₁ ⊓ (Subquotient.intermediate Q₀ Q₁ A).map F.toLinearMap := by
   rw [negativeGradeToShoulder, LinearEquiv.coe_trans, Submodule.map_comp,
@@ -72,7 +80,8 @@ theorem intermediate_map_negativeGradeToShoulder (A : Submodule R (Q₀.Subquoti
 
 /-- Recover a stage of the initial negative grade from a shoulder stage
 by adjoining the denominator before applying the inverse translator. -/
-theorem intermediate_map_negativeGradeToShoulder_symm (B : Submodule R ((H).Subquotient K)) :
+@[simp] theorem intermediate_map_negativeGradeToShoulder_symm
+    (B : Submodule R ((H).Subquotient K)) :
     Subquotient.intermediate Q₀ Q₁ (B.map (g).symm.toLinearMap) =
       (Q₀ ⊔ Subquotient.intermediate H K B).map F.symm.toLinearMap := by
   symm
@@ -97,16 +106,27 @@ theorem negativeGradeToShoulder_symm_map (y : (H).Subquotient K) :
     negativeGradeToShoulder_symm_mk, ← Submodule.Quotient.mk_smul]
   apply congrArg Submodule.Quotient.mk
   apply Subtype.ext
-  exact (F.apply_eq_smul_iff_symm X X q).mp rel x
+  have h : Function.Semiconj F X (fun y ↦ q • X y) := rel
+  change X (F.symm x) = q • F.symm (X x)
+  rw [← map_smul]
+  exact (h.inverse_left F.left_inv F.right_inv x).symm
+
+include rel in
+/-- The translated action satisfies the same intertwining law on the two quotients,
+even if the scalar is not invertible. -/
+theorem negativeGradeToShoulder_map_eq_smul (x : Q₀.Subquotient Q₁) :
+    g (Subquotient.map X h₀ h₁ x) = q • Subquotient.map X hH hK (g x) := by
+  have h : Function.Semiconj (g).symm (fun y ↦ q • Subquotient.map X hH hK y)
+      (Subquotient.map X h₀ h₁) := fun y ↦ by
+    rw [map_smul, negativeGradeToShoulder_symm_map hQ hs hf hf' h₀ h₁ hH hK rel]
+  exact h.inverse_left (g).symm.left_inv (g).symm.right_inv x
 
 /-- The forward translator scales the action by the inverse unit. -/
 theorem negativeGradeToShoulder_map {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
     (x : Q₀.Subquotient Q₁) :
-    Subquotient.map X hH hK (g x) = (↑u⁻¹ : R) • g (Subquotient.map X h₀ h₁ x) := by
-  apply (g).symm.injective
-  rw [map_smul, LinearEquiv.symm_apply_apply, ← (g).symm_apply_apply x,
-    negativeGradeToShoulder_symm_map hQ hs hf hf' h₀ h₁ hH hK hu,
-    smul_smul, Units.inv_mul, one_smul, LinearEquiv.apply_symm_apply]
+    Subquotient.map X hH hK (g x) = (↑u⁻¹ : R) • g (Subquotient.map X h₀ h₁ x) :=
+  (smul_eq_iff_eq_inv_smul u).mp
+    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ h₁ hH hK hu x).symm
 
 end Negative
 
@@ -130,7 +150,7 @@ def positiveShoulderFlagEquiv :
   have he (x) : e (Subquotient.map X hH hK x) =
       (↑(1 : Rˣ) : R) • Subquotient.map X h₀ h₁ (e x) := by
     rw [Units.val_one, one_smul, infSubquotientEquivOfLeSup_map hP hs hP hs X h₀ h₁]
-  exact (scalarFlagMapEquiv (e) he c d (Q := ⊥) (P := ⊤) (Q' := ⊥) (P' := ⊤)
+  exact ((e).scalarFlagMapEquiv he c d (Q := ⊥) (P := ⊤) (Q' := ⊥) (P' := ⊤)
     (by rw [Submodule.map_bot]) (by rw [Submodule.map_top, LinearEquiv.range])).symm.trans
     (Equiv.subtypeEquivRight fun _ ↦ by simp)
 
@@ -140,14 +160,14 @@ def positiveShoulderFlagEquiv :
       (A.val j).comap (e).toLinearMap := by
   rw [comap_equiv_eq_map_symm]
   simp only [positiveShoulderFlagEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
-    scalarFlagMapEquiv_symm_apply]
+    LinearEquiv.scalarFlagMapEquiv_symm_apply]
 
 @[simp] theorem positiveShoulderFlagEquiv_symm_apply
     (B : {B // IsScalarFlag (Subquotient.map X hH hK) c d ⊥ ⊤ B}) (j) :
     ((positiveShoulderFlagEquiv hP hs h₀ h₁ hH hK c d).symm B).val j =
       (B.val j).map (e).toLinearMap := by
   simp only [positiveShoulderFlagEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
-    Equiv.subtypeEquivRight_symm_apply, scalarFlagMapEquiv_apply]
+    Equiv.subtypeEquivRight_symm_apply, LinearEquiv.scalarFlagMapEquiv_apply]
 
 end Positive
 
@@ -168,8 +188,8 @@ bijectively to flags of values `ξᵢ` on the negative shoulder. -/
 def negativeShoulderFlagEquiv :
     {A // IsScalarFlag (Subquotient.map X h₀ h₁) (fun i ↦ (q : R) * c i) d ⊥ ⊤ A} ≃
       {B // IsScalarFlag (Subquotient.map X hH hK) c d ⊥ ⊤ B} :=
-  scalarFlagMapEquiv (g) (((g).apply_eq_smul_iff_symm _ _ _).mpr
-    (negativeGradeToShoulder_symm_map hQ hs hf hf' h₀ h₁ hH hK rel)) c d
+  (g).scalarFlagMapEquiv
+    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ h₁ hH hK rel) c d
     (by rw [Submodule.map_bot]) (by rw [Submodule.map_top, LinearEquiv.range])
 
 local notation "φ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ h₁ hH hK rel c d
@@ -177,12 +197,12 @@ local notation "φ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ h₁ hH hK re
 @[simp] theorem negativeShoulderFlagEquiv_apply
     (A : {A // IsScalarFlag (Subquotient.map X h₀ h₁) (fun i ↦ (q : R) * c i) d ⊥ ⊤ A}) (j) :
     (φ A).val j = (A.val j).map (g).toLinearMap := by
-  apply scalarFlagMapEquiv_apply
+  apply LinearEquiv.scalarFlagMapEquiv_apply
 
 @[simp] theorem negativeShoulderFlagEquiv_symm_apply
     (B : {B // IsScalarFlag (Subquotient.map X hH hK) c d ⊥ ⊤ B}) (j) :
     ((φ).symm B).val j = (B.val j).map (g).symm.toLinearMap := by
-  apply scalarFlagMapEquiv_symm_apply
+  apply LinearEquiv.scalarFlagMapEquiv_symm_apply
 
 end NegativeFlags
 

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Vertical.Shoulder
+public import QPainleve.ToricQConnection.Vertical.Shoulder.Basic
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intersection
 
@@ -46,8 +46,10 @@ theorem positiveShoulderFlagEquiv_trans_scalarFlagEquiv
   apply Subtype.ext
   funext j
   rw [Equiv.trans_apply, Equiv.trans_apply, Subquotient.scalarFlagEquiv_apply,
-    positiveShoulderFlagEquiv_apply, Subquotient.intermediate_comap_infSubquotientEquivOfLeSup,
+    positiveShoulderFlagEquiv_apply,
     scalarFlagInfEquiv_apply, Subquotient.scalarFlagEquiv_apply]
+  simpa only [subquotientEquivOfInf_rfl] using
+    Subquotient.intermediate_comap_subquotientEquivOfInf hP hs rfl rfl (A.val j)
 
 end Positive
 
