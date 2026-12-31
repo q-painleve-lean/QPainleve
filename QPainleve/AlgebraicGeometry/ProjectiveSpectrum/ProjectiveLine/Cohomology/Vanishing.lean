@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.HigherDirectImage.TwoOpens
-public import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveLine.FinitePresentation
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
 import QPainleve.AlgebraicGeometry.Cohomology.Fiber.Detection
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveLine.Vanishing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Vanishing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Evaluation.Basic
 import QPainleve.Topology.ClosedPoints
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Pullback
@@ -79,7 +79,7 @@ local notation "K" I:arg => AlgebraicClosure (Ideal.ResidueField I)
 for evaluation to be invertible and for the direct image to be finite
 locally free and commute with arbitrary base change. -/
 theorem
-    isFiniteLocallyFree_pushforward_and_isIso_counit_and_pushforwardBaseChange_of_trivial_fibers
+    pushforward_and_isIso_counit_of_trivial_geometric_fibers
     (E : FiniteLocallyFreeSheaf (projectiveLine R))
     (ht : ∀ (I : Ideal R) [I.IsMaximal], ∃ n : ℕ,
       Nonempty ((PB(K I)).obj E.obj ≅ SheafOfModules.free (ULift.{u} (Fin n)))) :
@@ -115,7 +115,7 @@ theorem mem_essImage_pullback_iff_trivial_geometric_fibers
       (isFiniteLocallyFree _).ι.mapIso e⟩⟩
   · intro ht
     obtain ⟨hp, he, _⟩ :=
-      isFiniteLocallyFree_pushforward_and_isIso_counit_and_pushforwardBaseChange_of_trivial_fibers
+      pushforward_and_isIso_counit_of_trivial_geometric_fibers
         R E ht
     exact FiniteLocallyFreeSheaf.mem_essImage_pullback_iff_exists.mpr
       ⟨_, hp, ⟨asIso ((pullbackPushforwardAdjunction π(R)).counit.app E.obj)⟩⟩

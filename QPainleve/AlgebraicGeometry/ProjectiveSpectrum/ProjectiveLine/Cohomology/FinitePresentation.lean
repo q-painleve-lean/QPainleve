@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.FinitePresentation
+import QPainleve.AlgebraicGeometry.Cohomology.Free
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.DimensionShifting
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
@@ -50,17 +51,16 @@ theorem exists_epi_subsingleton_cohomology_zero_and_projective_cohomology_one
   let L : FiniteLocallyFreeSheaf P := ⟨_, isFiniteLocallyFree_tensor_twistingSheaf R
     (isFiniteLocallyFree_free P I) (-(n : ℤ))⟩
   let A := 𝒪(-(n : ℤ))
-  have : Fintype I := .ofFinite I
-  have : HasBiproduct (C := (P).Modules) fun _ : I ↦ A := HasBiproduct.of_hasCoproduct _
-  let e : L.obj ≅ ⨁ fun _ : I ↦ A :=
-    β_ _ _ ≪≫ (A.biproductConstIsoTensorFree (R := (P).sheaf) I).symm
-  let b (q : ℕ) := cohomologyBaseLinearEquivOfIso R e q ≪≫ₗ
-    cohomologyBiproductLinearEquiv R (fun _ : I ↦ A) q
-  refine ⟨L, p, inferInstance, ?_, Module.Projective.of_equiv (b 1).symm⟩
+  let e : L.obj ≅ A ⊗ SheafOfModules.free I := β_ _ _
+  obtain ⟨t₀⟩ := nonempty_linearEquiv_cohomology_tensor_free R A I 0
+  obtain ⟨t₁⟩ := nonempty_linearEquiv_cohomology_tensor_free R A I 1
+  let b₀ := (cohomologyBaseLinearEquivOfIso R e 0).trans t₀
+  let b₁ := (cohomologyBaseLinearEquivOfIso R e 1).trans t₁
+  refine ⟨L, p, inferInstance, ?_, Module.Projective.of_equiv b₁.symm⟩
   have : Subsingleton (Cohomology A 0) :=
     TauCeti.SymmetricAlgebra.subsingleton_cohomology_zero_twistingSheaf_of_neg
       (by omega) (Pi.basisFun R (Fin 2))
-  exact (b 0).injective.subsingleton
+  exact b₀.injective.subsingleton
 
 /-- First cohomology on the relative projective line is finitely
 presented for any finitely presented sheaf. -/

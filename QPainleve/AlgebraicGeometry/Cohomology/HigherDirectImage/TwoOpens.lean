@@ -29,16 +29,18 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 include hU hV hI hc
 
+private theorem qcqs_of_two_affine_opens : CompactSpace X ∧ QuasiSeparatedSpace X := by
+  refine ⟨?_, Scheme.quasiSeparatedSpace_of_two_affine_opens hU hV hI.isCompact hc⟩
+  constructor
+  simpa only [← TopologicalSpace.Opens.coe_sup, hc, TopologicalSpace.Opens.coe_top] using
+    hU.isCompact.union hV.isCompact
+
 /-- Finitely presented sections of a base-flat sheaf with vanishing
 first cohomology give a vector bundle on the affine base. -/
 theorem isFiniteLocallyFree_pushforward_of_subsingleton_cohomology_one
     (hM : M.IsFlatOver (X ↘ Spec (.of R))) [Module.FinitePresentation R (Cohomology M 0)] :
     isFiniteLocallyFree (Spec (.of R)) ((pushforward (X ↘ Spec (.of R))).obj M) := by
-  have : CompactSpace X := by
-    constructor
-    simpa only [← TopologicalSpace.Opens.coe_sup, hc, TopologicalSpace.Opens.coe_top] using
-      hU.isCompact.union hV.isCompact
-  have := Scheme.quasiSeparatedSpace_of_two_affine_opens hU hV hI.isCompact hc
+  obtain ⟨_, _⟩ := qcqs_of_two_affine_opens hU hV hI hc
   have hf {W : X.Opens} (hw : IsAffineOpen W) :
       Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op W)) :=
     flat_sections_of_flat_stalk R M hw fun x ↦ (isFlatOver_over_iff R M).mp hM x
@@ -59,11 +61,7 @@ theorem isIso_pushforwardBaseChange_of_subsingleton_cohomology_one
     {g : Y ⟶ X} (H : IsPullback g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R))
       (Spec.map (CommRingCat.ofHom (algebraMap R S)))) :
     IsIso ((pushforwardBaseChange H.toCommSq).app M) := by
-  have : CompactSpace X := by
-    constructor
-    simpa only [← TopologicalSpace.Opens.coe_sup, hc, TopologicalSpace.Opens.coe_top] using
-      hU.isCompact.union hV.isCompact
-  have := Scheme.quasiSeparatedSpace_of_two_affine_opens hU hV hI.isCompact hc
+  obtain ⟨_, _⟩ := qcqs_of_two_affine_opens hU hV hI hc
   have : QuasiCompact (Y ↘ Spec (.of S)) :=
     MorphismProperty.of_isPullback H inferInstance
   have : QuasiSeparated (Y ↘ Spec (.of S)) :=
