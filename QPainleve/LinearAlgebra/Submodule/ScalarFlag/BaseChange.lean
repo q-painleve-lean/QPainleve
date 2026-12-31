@@ -10,7 +10,6 @@ public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
 
 /-!
 # Scalar flags after change of base
@@ -51,15 +50,6 @@ theorem IsScalarStep.baseChange {a : R} {r : ℕ} (f : IsScalarStep T a r Q P)
   exact f.rank _
 
 namespace IsScalarFlag
-
-/-- If the bottom stage spans with a fixed submodule, intersecting each stage with it
-commutes with arbitrary scalar extension. -/
-theorem baseChange_inf_of_sup_eq_top {F : Fin (n + 1) → Submodule R M}
-    (H : IsScalarFlag T c d Q P F) {V : Submodule R M} (h : Q ⊔ V = ⊤)
-    (A : Type*) [Ring A] [Algebra R A] (j : Fin (n + 1)) :
-    (F j ⊓ V).baseChange A = (F j).baseChange A ⊓ V.baseChange A :=
-  Submodule.baseChange_inf_of_sup_eq_top
-    (top_unique (h.ge.trans (sup_le_sup_right (H.mem_Icc j).1 V))) A
 
 /-- Tensor injectivity at the top of a scalar flag propagates to every stage. -/
 theorem injective_lTensor_subtype {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)

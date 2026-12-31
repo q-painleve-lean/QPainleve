@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.LinearAlgebra.Quotient.Prod.Basic
-import TauCeti.RingTheory.Flat.Pi
+import QPainleve.RingTheory.Flat.Quotient
 
 /-! # Pure linear maps and submodules -/
 
@@ -71,7 +70,7 @@ when the two submodules span. -/
 theorem isPure_inf_of_sup_eq_top {U V : Submodule R M} (h : U ⊔ V = ⊤)
     [Module.Flat R (M ⧸ U)] [Module.Flat R (M ⧸ V)] :
     (U ⊓ V).subtype.IsPure := by
-  refine isPure_of_exact_of_flat (injective_subtype _) ?_ ((surjective_prod_mkQ_iff U V).mpr h)
-  rw [LinearMap.exact_iff, ker_prod, range_subtype, ker_mkQ, ker_mkQ]
+  have := flat_quotient_inf_of_sup_eq_top (R := R) h
+  exact isPure_subtype_restrictScalars_of_flat_quotient (U ⊓ V)
 
 end Submodule
