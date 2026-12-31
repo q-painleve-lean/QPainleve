@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
+public import TauCeti.LinearAlgebra.End.Restrict
+import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
@@ -68,6 +70,24 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (heq : ∀ i, IsRayEquivariant a (v i) (F i))
     (hs : ∀ l, S ∈ (a l).invtSubmodule)
 
+/-- Restricting the action to an invariant submodule preserves equivariance
+of the induced ray filtration. -/
+theorem IsRayEquivariant.comap_subtype {w : N} {P : ℤ → Submodule R M}
+    (hp : IsRayEquivariant a w P) (hs : ∀ l, S ∈ (a l).invtSubmodule) :
+    IsRayEquivariant (a.restrictEnd S hs) w (fun j ↦ (P j).comap S.subtype) := by
+  rw [isRayEquivariant_def]
+  intro m j
+  let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R S
+    (Units.map (a.restrictEnd S hs).toMonoidHom u)
+  change ((P j).comap S.subtype).map e.toLinearMap = _
+  ext y
+  obtain ⟨z, rfl⟩ := e.surjective y
+  rw [mem_map_equiv, LinearEquiv.symm_apply_apply]
+  change z.val ∈ P j ↔ ((a.restrictEnd S hs u z).val ∈ P (j + m w))
+  erw [a.coe_restrictEnd_apply S hs]
+  exact (hp.smul_mem_iff m j z.val).symm
+
 include heq in
 /-- Each character acts by a simultaneous shift preserving every torus
 submodule. Invariance under the inverse uses the full torus action. -/
@@ -77,8 +97,7 @@ theorem exists_ray_shift (m : Dual ℤ N) :
   let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom u)
   refine ⟨e, fun i n ↦ (isRayEquivariant_def _ _ _).mp (heq i) m n, fun S hs ↦ ?_⟩
-  exact le_antisymm ((Module.End.mem_invtSubmodule_iff_map_le _).mp (hs u))
-    (Module.End.mem_invtSubmodule_symm_iff_le_map.mp (hs ↑u⁻¹))
+  exact map_character_eq_of_forall_mem_invtSubmodule hs m
 
 include heq hs in
 /-- Monomials restrict to simultaneous shifts on the induced filtrations of
@@ -104,19 +123,28 @@ theorem of_smul_eq_ordered (n : Dual ℤ N) (L : Submodule R M) :
   exact Submodule.units_map_algebraMap_smul (A := A)
     (q ^ weight (n v, n (o.transverse h m))) (((p).X ^ n v * (p).F ^ n (o.transverse h m)) • L)
 
+/-- In coordinates adapted to `v`, the first operator shifts any equivariant
+row by the degree of the first character at that row's ray. -/
+theorem IsRayEquivariant.X_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant a u P)
+    (i : ℤ) : (p).X • P i = P (i + m u) := by
+  simpa only [of_smul_eq_ordered a hm, hm, o.apply_transverse, zpow_one, zpow_zero,
+    one_smul] using hp m i
+
+/-- The second operator shifts any equivariant row by the degree of the
+boundary character `intersectionForm v` at that row's ray. -/
+theorem IsRayEquivariant.F_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant a u P)
+    (i : ℤ) : (p).F • P i = P (i + β u) := by
+  simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
+    o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul] using hp β i
+
 /-- The conditions on all monomials reduce to the shift and one stabilizer. -/
 theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
     IsRayEquivariant a v P ↔
       (∀ i, (p).X • P i = P (i + 1)) ∧ ∀ i, (p).F • P i = P i := by
   constructor
   · intro hp
-    constructor
-    · intro i
-      simpa only [of_smul_eq_ordered a hm, hm, o.apply_transverse, zpow_one, zpow_zero,
-        one_smul] using hp m i
-    · intro i
-      simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
-        o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul, add_zero] using hp β i
+    exact ⟨fun i ↦ by simpa [hm] using hp.X_smul a hm i,
+      fun i ↦ by simpa using hp.F_smul a hm i⟩
   · rintro ⟨hu, hb⟩ n i
     rw [of_smul_eq_ordered a hm, show (p).F ^ n (o.transverse h m) • P i = P i from
       MulAction.mem_fixedBy_zpow (g := (p).F) (a := P i) (hb i) _]

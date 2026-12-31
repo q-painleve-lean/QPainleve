@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Opposite
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Order.MatchingIntersections
@@ -26,18 +27,18 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     (hq : IsRayEquivariant a (-u) Q)
     {T : Submodule R M} (ht : ∀ l, T ∈ (a l).invtSubmodule)
 
-local notation "J" => ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T
+local notation "J" => matchingIntersections P Q T
 
 include hp hq ht
 
 /-- All the matching intersections together generate an invariant submodule,
 even without a degree-one character or an exhaustion assumption. -/
-theorem iSup_inf_opposite_mem_invtSubmodule (l : OrientedTorus o h q) :
+theorem matchingIntersections_mem_invtSubmodule (l : OrientedTorus o h q) :
     (J) ∈ (a l).invtSubmodule := by
   apply forall_mem_invtSubmodule_iff_of.mpr _ l
   intro b
   let m := b.toAdd
-  rw [End.mem_invtSubmodule_iff_map_le, Submodule.map_iSup]
+  rw [End.mem_invtSubmodule_iff_map_le, matchingIntersections_def, Submodule.map_iSup]
   refine iSup_le fun j ↦ le_iSup_of_le (j + m u) ?_
   apply le_inf
   · refine le_inf ((map_mono (inf_le_left.trans inf_le_left)).trans ?_)
@@ -68,13 +69,13 @@ private theorem exists_opposite_shift (j : ℤ) :
 
 /-- Among invariant submodules, the translates generate the smallest one
 containing the part of the central intersection in T. -/
-theorem isLeast_iSup_inf_opposite :
+theorem isLeast_matchingIntersections :
     IsLeast {S : Submodule R M | (∀ l, S ∈ (a l).invtSubmodule) ∧ (P 0 ⊓ Q 0) ⊓ T ≤ S}
       (J) := by
-  refine ⟨⟨iSup_inf_opposite_mem_invtSubmodule hp hq ht, ?_⟩, ?_⟩
-  · simpa only [neg_zero] using le_iSup (fun j ↦ (P j ⊓ Q (-j)) ⊓ T) 0
+  refine ⟨⟨matchingIntersections_mem_invtSubmodule hp hq ht, ?_⟩, ?_⟩
+  · simpa only [neg_zero] using inf_le_matchingIntersections (P := P) (Q := Q) (T := T) 0
   rintro S ⟨hs, hle⟩
-  refine iSup_le fun j ↦ ?_
+  refine matchingIntersections_le_iff.mpr fun j ↦ ?_
   obtain ⟨e, hP, hQ, hE⟩ := exists_opposite_shift hp hq hm j
   have h := map_mono (f := e.toLinearMap) hle
   rwa [Submodule.map_inf _ e.injective, Submodule.map_inf _ e.injective,
@@ -97,15 +98,16 @@ include ha hb in
 /-- The matching intersections give the least invariant submodule of T
 containing its entire central intersection and covered by the two zero
 steps. This works even for nonexhaustive filtrations. -/
-theorem isLeast_iSup_inf_opposite_with_sup_eq :
+theorem isLeast_matchingIntersections_with_sup_eq :
     IsLeast {S : Submodule R M | (∀ l, S ∈ (a l).invtSubmodule) ∧ S ≤ T ∧
       (P 0 ⊓ Q 0) ⊓ T ≤ S ∧ (P 0 ⊓ S) ⊔ (Q 0 ⊓ S) = S} (J) := by
-  have H := isLeast_iSup_inf_opposite hp hq ht hm
-  refine ⟨⟨H.1.1, iSup_le fun _ ↦ inf_le_right, H.1.2, ?_⟩,
+  have H := isLeast_matchingIntersections hp hq ht hm
+  refine ⟨⟨H.1.1, matchingIntersections_le, H.1.2, ?_⟩,
     fun S hS ↦ H.2 ⟨hS.1, hS.2.2.1⟩⟩
   have hq' : Monotone fun j ↦ Q (-j) := fun _ _ h ↦ hb (neg_le_neg h)
   have hc := ha.inf_sup_inf_iSup_eq hq' T 0
   rw [neg_zero] at hc
+  rw [matchingIntersections_def]
   exact le_antisymm (sup_le inf_le_right inf_le_right)
     (hc.ge.trans (sup_le_sup (inf_le_inf_right _ (ha (Order.le_succ 0))) le_rfl))
 
@@ -115,7 +117,7 @@ include ha hb hex hex'
 
 /-- The same invariant submodule is the largest one inside T for which
 the induced steps cover across a single adjacent cut. -/
-theorem isGreatest_iSup_inf_opposite :
+theorem isGreatest_matchingIntersections :
     IsGreatest {S : Submodule R M | S ≤ T ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       (P 1 ⊓ S) ⊔ (Q 0 ⊓ S) = S} (J) := by
   have hq' : Monotone fun j ↦ Q (-j) := fun _ _ h ↦ hb (neg_le_neg h)
@@ -123,7 +125,8 @@ theorem isGreatest_iSup_inf_opposite :
     exact hex'.trans (iSup_le fun i ↦ le_iSup_of_le (-i) (by rw [neg_neg]))
   have H := ha.isGreatest_iSup_inf_inf hq' hex he
   simp only [Order.succ_eq_add_one] at H
-  have hi := iSup_inf_opposite_mem_invtSubmodule hp hq ht
+  rw [← matchingIntersections_def] at H
+  have hi := matchingIntersections_mem_invtSubmodule hp hq ht
   refine ⟨⟨H.1.1, hi, (forall_inf_sup_inf_opposite_eq_iff hp hq hi hm).mp H.1.2⟩, ?_⟩
   rintro S ⟨hle, hs, hc⟩
   exact H.2 ⟨hle, (forall_inf_sup_inf_opposite_eq_iff hp hq hs hm).mpr hc⟩
@@ -136,7 +139,7 @@ theorem le_iff_inf_opposite_zero_le
     {S : Submodule R M} (hs : ∀ l, S ∈ (a l).invtSubmodule) :
     T ≤ S ↔ (P 0 ⊓ Q 0) ⊓ T ≤ S := by
   refine ⟨fun h ↦ inf_le_right.trans h, fun h ↦ ?_⟩
-  have H := isGreatest_iSup_inf_opposite hp hq ht hm ha hb hex hex'
-  exact (H.2 ⟨le_rfl, ht, hc⟩).trans ((isLeast_iSup_inf_opposite hp hq ht hm).2 ⟨hs, h⟩)
+  have H := isGreatest_matchingIntersections hp hq ht hm ha hb hex hex'
+  exact (H.2 ⟨le_rfl, ht, hc⟩).trans ((isLeast_matchingIntersections hp hq ht hm).2 ⟨hs, h⟩)
 
 end QPainleve.IntegralTorus

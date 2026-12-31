@@ -13,7 +13,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
@@ -58,11 +58,6 @@ local notation "tensorIso" =>
 
 local instance [CommRing k] : MonoidalPreadditive (P).Modules :=
   TauCeti.SheafOfModules.monoidalPreadditive (P).sheaf
-
-local instance [CommRing k] (a : ℤ) : (tensorRight (𝒪(a))).IsEquivalence := by
-  rw [← Proj.symmetricAlgebraTwistingBundle_obj,
-    ← InvertibleSheaf.tensorRightDualEquivalence_inverse]
-  infer_instance
 
 section CommRing
 

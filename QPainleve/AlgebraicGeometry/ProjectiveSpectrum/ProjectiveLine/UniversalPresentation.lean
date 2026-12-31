@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Line
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LocalPresentation
 import QPainleve.Topology.Sets.Opens
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
 /-!
 # Uniform local presentations of bundles on the relative projective line
