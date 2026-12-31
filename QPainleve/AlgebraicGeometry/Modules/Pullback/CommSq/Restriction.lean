@@ -98,6 +98,7 @@ theorem modulesPullHom_restrictPullbackHom (f : (pullback p).obj E ⟶ (pullback
   exact pullHomMapObj_congr _ _ _ _ _ _ _ _ c.w
 
 /-- Restriction is compatible with multiplication by scalars on the test scheme. -/
+@[simp]
 theorem restrictPullbackHom_smul {S : Type u} [CommRing S]
     [V.Over (Spec (.of S))] [Y.Over (Spec (.of S))] [k.IsOver (Spec (.of S))]
     (s : S) (f : (pullback p).obj E ⟶ (pullback p).obj F) :
@@ -109,3 +110,11 @@ theorem restrictPullbackHom_smul {S : Type u} [CommRing S]
   rfl
 
 end CategoryTheory.CommSq
+
+/-- Pasting the pullback along a morphism over the base gives a pullback over the
+same base, with structure map through the second projection. -/
+theorem AlgebraicGeometry.Scheme.Hom.isPullback_fst_snd_comp_of_isOver
+    {X U V A B : Scheme.{u}} (j : X ⟶ U) [X.Over A] [U.Over A] [j.IsOver A]
+    {p : V ⟶ U} {v : V ⟶ B} {f : B ⟶ A} (H : IsPullback p v (U ↘ A) f) :
+    IsPullback (Limits.pullback.fst j p) (Limits.pullback.snd j p ≫ v) (X ↘ A) f := by
+  simpa only [HomIsOver.comp_over] using (IsPullback.of_hasPullback j p).paste_vert H

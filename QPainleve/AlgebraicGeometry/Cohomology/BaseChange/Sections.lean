@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Composition
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Maps on global sections in tensor coordinates
@@ -23,6 +24,22 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
+
+namespace CategoryTheory.IsPullback
+
+/-- On an affine scheme, global sections of a quasi-coherent module commute with
+arbitrary base change in the canonical degree-zero comparison. -/
+theorem bijective_cohomologyBaseChange_zero_of_isAffine
+    {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
+    {X Y : Scheme.{u}} [X.Over (Spec (.of R))] [Y.Over (Spec (.of S))]
+    {t : Y ⟶ X} [IsAffine X]
+    (h : IsPullback t (Y ↘ Spec (.of S)) (X ↘ Spec (.of R)) (Spec.algebraMap R S))
+    (M : X.Modules) [M.IsQuasicoherent] :
+    Function.Bijective (cohomologyBaseChange h.toCommSq M 0) := by
+  have := isIso_sectionsPullbackExtend_app h M (isAffineOpen_top X)
+  exact bijective_cohomologyBaseChange_zero_of_isIso_sectionsPullbackExtend h.toCommSq M
+
+end CategoryTheory.IsPullback
 
 namespace CategoryTheory.CommSq
 
@@ -50,18 +67,56 @@ theorem tensorSectionsMap_apply (f : (pullback t).obj M ⟶ (pullback t).obj N)
       (H.pullbackCohomologyMap 0 hN f ((e(M)).symm.toLinearMap.baseChange S v)) := by
   rfl
 
+/-- Pullback on global sections extended by scalars, without a base change hypothesis. -/
+def globalSectionsBaseChangeLinearMap (M : X.Modules) :
+    S ⊗[R] Γ(M, ⊤) →ₗ[S] Γ((pullback t).obj M, ⊤) :=
+  (cohomologyZeroBaseLinearEquiv S Y _).toLinearMap ∘ₗ cohomologyBaseChange H M 0 ∘ₗ
+    (e(M)).symm.toLinearMap.baseChange S
+
+/-- Compute the forward comparison via zeroth cohomology. -/
+theorem globalSectionsBaseChangeLinearMap_apply (M : X.Modules) (v : S ⊗[R] Γ(M, ⊤)) :
+    H.globalSectionsBaseChangeLinearMap M v =
+      cohomologyZeroBaseLinearEquiv S Y _
+        (cohomologyBaseChange H M 0 ((e(M)).symm.toLinearMap.baseChange S v)) := by
+  rfl
+
+/-- On a pure tensor the comparison scales the pullback of a section. -/
+@[simp] theorem globalSectionsBaseChangeLinearMap_tmul (M : X.Modules) (s : S) (m : Γ(M, ⊤)) :
+    H.globalSectionsBaseChangeLinearMap M (s ⊗ₜ[R] m) =
+      HSMul.hSMul (β := Γ((pullback t).obj M, ⊤)) s (t.pullbackSections M ⊤ m) := by
+  rw [globalSectionsBaseChangeLinearMap_apply, LinearMap.baseChange_tmul,
+    cohomologyBaseChange_tmul, LinearEquiv.map_smul,
+    t.cohomologyZeroBaseLinearEquiv_cohomologyPullback (R := R),
+    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
+
+/-- The bijective comparison acts by the forward comparison. -/
+theorem globalSectionsBaseChangeLinearEquiv_apply (M : X.Modules)
+    (hM : Function.Bijective (cohomologyBaseChange H M 0)) (v : S ⊗[R] Γ(M, ⊤)) :
+    globalSectionsBaseChangeLinearEquiv H M hM v = H.globalSectionsBaseChangeLinearMap M v := by
+  suffices (globalSectionsBaseChangeLinearEquiv H M hM).toLinearMap =
+      H.globalSectionsBaseChangeLinearMap M from DFunLike.congr_fun this v
+  refine LinearMap.ext_one_tmul fun m ↦ ?_
+  rw [LinearEquiv.coe_toLinearMap, globalSectionsBaseChangeLinearEquiv_tmul,
+    globalSectionsBaseChangeLinearMap_tmul]
+
 /-- The canonical comparison on sections agrees with base change on zeroth cohomology. -/
 theorem globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero
     (v : S ⊗[R] Cohomology N 0) :
     globalSectionsBaseChangeLinearEquiv H N hN ((e(N)).toLinearMap.baseChange S v) =
       cohomologyZeroBaseLinearEquiv S Y _ (cohomologyBaseChange H N 0 v) := by
-  induction v using TensorProduct.inductionOn with
-  | add v w hv hw => rw [map_add, map_add, hv, hw, map_add, map_add]
-  | tmul s n =>
-    rw [LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-      globalSectionsBaseChangeLinearEquiv_tmul, cohomologyBaseChange_tmul,
-      LinearEquiv.map_smul, t.cohomologyZeroBaseLinearEquiv_cohomologyPullback (R := R),
-      cohomologyZeroBaseLinearEquiv_apply]
+  simp only [globalSectionsBaseChangeLinearEquiv_apply, globalSectionsBaseChangeLinearMap_apply,
+    ← LinearEquiv.coe_baseChange, LinearEquiv.baseChange_symm, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.symm_apply_apply]
+
+/-- The tensor action agrees with the geometric map on sections even when
+base change fails for the source. -/
+theorem globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app
+    (f : (pullback t).obj M ⟶ (pullback t).obj N) (v : S ⊗[R] Γ(M, ⊤)) :
+    globalSectionsBaseChangeLinearEquiv H N hN (tensorSectionsMap H hN f v) =
+      f.app ⊤ (H.globalSectionsBaseChangeLinearMap M v) := by
+  rw [tensorSectionsMap_apply, globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero,
+    CommSq.cohomologyBaseChange_pullbackCohomologyMap, cohomologyZeroBaseLinearEquiv_naturality,
+    globalSectionsBaseChangeLinearMap_apply]
 
 /-- In geometric coordinates the tensor action is the map on global sections. -/
 theorem globalSectionsBaseChangeLinearEquiv_tensorSectionsMap
@@ -69,17 +124,8 @@ theorem globalSectionsBaseChangeLinearEquiv_tensorSectionsMap
     (f : (pullback t).obj M ⟶ (pullback t).obj N) (v : S ⊗[R] Γ(M, ⊤)) :
     globalSectionsBaseChangeLinearEquiv H N hN (tensorSectionsMap H hN f v) =
       f.app ⊤ (globalSectionsBaseChangeLinearEquiv H M hM v) := by
-  have surj : Function.Surjective ((e(M)).toLinearMap.baseChange S) := by
-    rw [← LinearEquiv.coe_baseChange]
-    exact LinearEquiv.surjective _
-  obtain ⟨x, rfl⟩ := surj v
-  rw [tensorSectionsMap_apply,
-    globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero,
-    globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero,
-    CommSq.cohomologyBaseChange_pullbackCohomologyMap]
-  simp only [← LinearEquiv.coe_baseChange, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.baseChange_symm, LinearEquiv.symm_apply_apply]
-  rw [cohomologyZeroBaseLinearEquiv_naturality]
+  rw [globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app,
+    globalSectionsBaseChangeLinearEquiv_apply]
 
 @[simp]
 theorem tensorSectionsMap_id :
