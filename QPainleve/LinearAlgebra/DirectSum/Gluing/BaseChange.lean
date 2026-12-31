@@ -31,6 +31,13 @@ local notation "B" => cutSpan H s t l r
 
 local notation "φ" => tensorEquiv S S H s t l r
 
+/-- The inverse tensor comparison on a vertex whose legs are written using
+`LinearMap.baseChange`. -/
+@[simp] theorem tensorEquiv_symm_vertex_baseChange (i : V) (x : S ⊗[R] H i) :
+    (φ).symm (vertex T s t (fun e ↦ (l e).baseChange S) (fun e ↦ (r e).baseChange S) i x) =
+      (vertex H s t l r i).baseChange S x :=
+  tensorEquiv_symm_vertex S S H s t l r i x
+
 /-- A span indexed by any set of vertices goes to the same span after base change. -/
 theorem map_tensorEquiv_vertexSpan (U : Set V) :
     ((P U).baseChange S).map (φ).toLinearMap = vertexSpan T s t L D U := by
