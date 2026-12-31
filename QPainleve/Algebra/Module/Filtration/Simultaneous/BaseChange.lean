@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Simultaneous.Basic
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous.Basic
 public import Mathlib.Data.Int.Interval
 
 /-! # Scalar extension of simultaneous interpolation along finite filtration intervals -/

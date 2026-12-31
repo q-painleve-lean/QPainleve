@@ -16,6 +16,7 @@ import QPainleve.Order.Int
 
 public section
 
+open scoped Pointwise
 open Polynomial Module
 
 namespace Submodule
@@ -65,34 +66,53 @@ private theorem exists_band [Finite Pos] (a : Pos → ℤ) :
   simp only [c, dite_eq_left i.prop, smul_eq_mul, Int.natCast_natAbs, abs_of_pos i.prop,
     sub_add_cancel]
 
+section
+
+variable (ha' : ∀ i, 0 < b i → Antitone (F i))
+    (hs' : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+
 include hz hD in
 /-- For any positive bounds the quotient by `X ^ k` is determined by the
 weighted jets, with the representative in each row given by restriction.
 One surjective diagonal at an unrelated cut suffices. -/
 theorem existsUnique_positiveStepJetEquiv_of_diagonal [Finite Pos] (a : Pos → ℤ) (k : ℕ) :
-    ∃! e : QuotSMulTop (z ^ k) ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) ≃ₗ[R]
+    ∃! e : QuotSMulTop (z ^ k) ↥(⨅ i : Pos, positiveStep ha' hs' i (a i)) ≃ₗ[R]
         ∀ i : Pos, (F i (a i)).Subquotient (F i (a i + k • b i)),
-      ∀ x : ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)), ∀ i : Pos,
+      ∀ x : ↥(⨅ i : Pos, positiveStep ha' hs' i (a i)), ∀ i : Pos,
         e (Quotient.mk x) i =
-          Quotient.mk (⟨x.val, (mem_positiveStep haPos hsPos).mp ((mem_iInf _).mp x.prop i)⟩ :
+          Quotient.mk (⟨x.val, (mem_positiveStep ha' hs').mp ((mem_iInf _).mp x.prop i)⟩ :
             F i (a i)) := by
-  obtain ⟨c, n, -, hd, -, hl, hk⟩ := exists_band ha hD a
-  have ea : a = fun i : Pos ↦ (c + (n : ℤ) • b) i := funext fun i ↦ (hk i).symm
+  have hpos : Function.Surjective (filtrationDiagonal (fun i : Pos ↦ F i) (fun i ↦ d i)) := by
+    intro y
+    obtain ⟨x, hx⟩ := hD (fun i ↦ if h : 0 < b i then y ⟨i, h⟩ else 0)
+    exact ⟨x, funext fun i ↦ by simpa [i.prop] using congrFun hx i.val⟩
+  obtain ⟨c, n, -, hd, -, hl, hk⟩ := exists_band (b := fun i : Pos ↦ b i)
+    (fun i ↦ ha' i i.prop) hpos (fun i ↦ a i.val)
+  obtain ⟨_, _, he, h⟩ := exists_equiv_translate_positiveStep_band
+    (fun i : Pos ↦ hs' i i.prop) hz hd hl n
+  have ea : a = c + (n : ℤ) • (fun i : Pos ↦ b i) :=
+    funext fun i ↦ (hk ⟨i, i.prop⟩).symm
   subst a
-  let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
-  have ht (i n) : (F i n).map T.toLinearMap = F i (n + b i) :=
-    map_equiv_eq_iff.mpr (hs i n)
-  have he (i : Pos) : (c + (n : ℤ) • b) i + b i ≤ (d + (n : ℤ) • b) i := by
-    rw [Pi.add_apply, Pi.add_apply, add_right_comm]
-    exact add_le_add_left (hd i) _
-  have h := surjective_simultaneous_add_zsmul ht hl n
-  refine ⟨positiveStepJetEquiv haPos hsPos hz he h k,
-    positiveStepJetEquiv_mk haPos hsPos hz he h k, ?_⟩
+  let P := fun i : Pos ↦ positiveStep ha' hs' i ((c + (n : ℤ) • (fun j : Pos ↦ b j)) i)
+  have hr : Function.Surjective (Subquotient.restriction P (fun i ↦ z • P i)) := by
+    rw [Subquotient.surjective_restriction_iff, Subquotient.surjective_simultaneous_iff_exists]
+    intro y hy
+    obtain ⟨x, hx, hxy⟩ := Subquotient.surjective_simultaneous_iff_exists.mp h y
+      (fun i ↦ (mem_positiveStep ha' hs').mp (hy i))
+    refine ⟨x, (mem_iInf _).mpr fun i ↦ (mem_positiveStep ha' hs').mpr ((mem_iInf _).mp hx i),
+      fun i ↦ ?_⟩
+    unfold P
+    rw [X_smul_positiveStep ha' hs' hz.2, mem_positiveStep]
+    exact ha' i i.prop (he ⟨i, i.prop⟩) (hxy i)
+  refine ⟨positiveStepJetEquiv ha' hs' hz hr k,
+    positiveStepJetEquiv_mk ha' hs' hz hr k, ?_⟩
   intro e h'
   apply LinearEquiv.ext
   intro y
   obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
-  exact funext fun i ↦ (h' x i).trans (positiveStepJetEquiv_mk haPos hsPos hz he h k x i).symm
+  exact funext fun i ↦ (h' x i).trans (positiveStepJetEquiv_mk ha' hs' hz hr k x i).symm
+
+end
 
 variable [Finite ι] [Module.Finite R (intersectionStep F d)] [Projective R (intersectionStep F d)]
     (hf : ∀ i, 0 < b i → ∀ j < d i, Module.Finite R ((F i j).Subquotient (F i (j + 1))))

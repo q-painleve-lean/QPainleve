@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 

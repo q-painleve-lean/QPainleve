@@ -19,19 +19,19 @@ open Polynomial
 
 namespace Submodule
 
-variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
     {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
     (ha : ∀ i, 0 < b i → Antitone (F i))
     (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
 
-local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
 variable (c : ι → ℤ)
 
 local notation "Neg" => {i // ¬0 < b i}
-local notation "P" => fun i : Pos ↦ positiveStep ha hs i (c i)
 local notation "E" => (⨅ i : Pos, positiveStep ha hs i (c i))
 local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Neg ↦ F i)
   ((fun i : Neg ↦ c i) + k • (fun i : Neg ↦ b i))
@@ -47,7 +47,35 @@ def positiveStepBandEquiv :
     exact (iInf_split (fun i ↦ F i (c i)) (fun i ↦ 0 < b i)).symm
   exact (submoduleOfEquivInf ((V) 0) L).trans (LinearEquiv.ofEq _ _ he)
 
-variable {c} {d : ι → ℤ}
+@[simp]
+theorem positiveStepBandEquiv_apply_val (x) :
+    (positiveStepBandEquiv ha hs c x).val = x.val.val := by
+  rfl
+
+@[simp]
+theorem positiveStepBandEquiv_symm_apply_val (y) :
+    ((positiveStepBandEquiv ha hs c).symm y).val.val = y.val := by
+  rfl
+
+end
+
+variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    (ha : ∀ i, 0 < b i → Antitone (F i))
+    (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+
+local notation "z" => (X : R[X])
+local notation "Pos" => {i // 0 < b i}
+
+variable {c : ι → ℤ}
+
+local notation "Neg" => {i // ¬0 < b i}
+local notation "P" => fun i : Pos ↦ positiveStep ha hs i (c i)
+local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Neg ↦ F i)
+  ((fun i : Neg ↦ c i) + k • (fun i : Neg ↦ b i))
+
+variable {d : ι → ℤ}
     (hd : ∀ i : {i // 0 < b i}, c i + b i ≤ d i)
     (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
 

@@ -34,6 +34,22 @@ variable {c d : ι → ℤ}
     (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
 include hz hl hd
 
+include hs in
+/-- The coordinate translates a simultaneous band without changing its positive
+width bounds. The same row transport acts on intersections and intervals. -/
+theorem exists_equiv_translate_positiveStep_band (k : ℤ) :
+    ∃ T : M ≃ₗ[R] M, (∀ i n, (F i n).map T.toLinearMap = F i (n + b i)) ∧
+      (∀ i : Pos, (c + k • b) i + b i ≤ (d + k • b) i) ∧
+      Function.Surjective (Subquotient.simultaneous (fun i ↦ F i ((c + k • b) i))
+        (fun i ↦ F i ((d + k • b) i))) := by
+  let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
+  have ht (i n) : (F i n).map T.toLinearMap = F i (n + b i) :=
+    map_equiv_eq_iff.mpr (hs i n)
+  refine ⟨T, ht, ?_, surjective_simultaneous_add_zsmul ht hl k⟩
+  intro i
+  rw [Pi.add_apply, Pi.add_apply, add_right_comm]
+  exact add_le_add_left (hd i) _
+
 /-- A single band suffices for any chosen positive cut reached by translating
 it. For the symmetric cut `c i = -k * |b i|`, take the target cut `a = 0`.
 Only the opposite rows need to be exhaustive. Multiplication by the
@@ -50,9 +66,7 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
       (Algebra.lsmul R R ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) z).IsPure := by
   have ea : a = fun i : Pos ↦ (c + k • b) i := funext fun i ↦ (hk i).symm
   subst a
-  let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
-  have ht (i n) : (F i n).map T.toLinearMap = F i (n + b i) :=
-    map_equiv_eq_iff.mpr (hs i n)
+  obtain ⟨T, ht, he, h⟩ := exists_equiv_translate_positiveStep_band hs hz hd hl k
   let e := (T ^ k).ofSubmodules _ _ (zpow_smul_intersectionStep ht c k)
   have := FinitePresentation.of_equiv (R := R) (M := ↥(intersectionStep F c))
     (N := ↥(intersectionStep F (c + k • b))) e
@@ -66,10 +80,6 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
           exact TauCeti.zpow_smul_eq_add_zsmul (g := T) (c := F i) (ht i) k (c i + b i))
   have := FinitePresentation.of_equiv j
   have := Flat.of_linearEquiv j.symm
-  have he (i : Pos) : (c + k • b) i + b i ≤ (d + k • b) i := by
-    rw [Pi.add_apply, Pi.add_apply, add_right_comm]
-    exact add_le_add_left (hd i) _
-  have h := surjective_simultaneous_add_zsmul ht hl k
   exact ⟨(finitePresentation_iInf_positiveStep_iff ha hs hz he h hb hx).mpr inferInstance,
     flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep ha hs hz he h⟩
 

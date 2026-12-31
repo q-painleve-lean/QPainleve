@@ -50,7 +50,7 @@ include hb hD hf hp hx
 /-- On the punctured line the original module is finitely presented and
 base flat. It is projective precisely when the positive lattice is.
 Here `B` may be any realization of the Laurent polynomial algebra. -/
-theorem finitePresentation_flat_and_projective_iff_of_diagonal :
+theorem finitePresentation_and_flat_of_diagonal :
     FinitePresentation R[X] ↥E ∧ FinitePresentation B M ∧ Flat R M ∧
       (Projective R[X] ↥E ↔ Projective B M) := by
   have hz : Function.Bijective fun x : M ↦ z • x :=
@@ -76,7 +76,7 @@ theorem projective_iInf_positiveStep_iff_of_diagonal :
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K], ∀ (t : K) (x : K ⊗[R] M),
         (Algebra.lsmul R R M (algebraMap R[X] B X)).baseChange K x = t • x → x = 0 := by
   obtain ⟨hE, hfp, hflat, h⟩ :=
-    finitePresentation_flat_and_projective_iff_of_diagonal ha hs hb hD hf hp hx B a
+    finitePresentation_and_flat_of_diagonal ha hs hb hD hf hp hx B a
   rw [h, projective_localization_polynomial_iff (Submonoid.powers z), and_iff_right hflat]
 
 /-- If the punctured module carries a fibrewise injective twisted shift,
@@ -89,7 +89,7 @@ theorem finite_projective_of_diagonal_of_twisted_commute {q : R} {T : Module.End
     (h : ∀ x, T (z • x) = q • z • T x) :
     (Module.Finite R[X] ↥E ∧ Projective R[X] ↥E) ∧ (Module.Finite B M ∧ Projective B M) := by
   obtain ⟨hE, hfp, hflat, he⟩ :=
-    finitePresentation_flat_and_projective_iff_of_diagonal ha hs hb hD hf hp hx B a
+    finitePresentation_and_flat_of_diagonal ha hs hb hD hf hp hx B a
   have hu := IsLocalization.Away.algebraMap_isUnit (S := B) z
   have hm := (projective_iff_flat_of_twisted_commute hq ht (Submonoid.powers z) hu
     (fun x ↦ by rw [IsScalarTower.algebraMap_smul, IsScalarTower.algebraMap_smul, h])).mpr hflat

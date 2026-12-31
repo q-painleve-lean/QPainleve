@@ -39,31 +39,44 @@ def positiveStepQuotEquiv (h : Function.Surjective fun x : M ↦ z • x)
     (by rw [pow_smul_positiveStep ha hs h, restrictScalars_positiveStep])
     (restrictScalars_positiveStep ha hs i n)
 
-variable {c d : ι → ℤ}
-    (hd : ∀ i : {i // 0 < b i}, c i + b i ≤ d i)
-    (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
+@[simp]
+theorem positiveStepQuotEquiv_mk (h : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (k : ℕ) (x : positiveStep ha hs i n) :
+    positiveStepQuotEquiv ha hs h i n k (Quotient.mk x) =
+      Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp x.prop⟩ : F i n) :=
+  subquotientEquivOfEq_mk _ _ _ _ _ _ _
+
+@[simp]
+theorem positiveStepQuotEquiv_symm_mk (h : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (k : ℕ) (x : F i n) :
+    (positiveStepQuotEquiv ha hs h i n k).symm (Quotient.mk x) =
+      Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mpr x.prop⟩ : positiveStep ha hs i n) :=
+  subquotientEquivOfEq_symm_mk _ _ _ _ _ _ _
+
+variable {c : {i // 0 < b i} → ℤ}
 local notation "P" => fun i : Pos ↦ positiveStep ha hs i (c i)
 local notation "E" => (⨅ i : Pos, positiveStep ha hs i (c i))
 
-/-- For all orders at once, the leading terms on the positive rows
-identify the coordinate-adic quotient of their common lattice with
-the product of the weighted intervals. -/
+variable (hl : Function.Surjective (Subquotient.restriction
+    (fun i ↦ positiveStep ha hs i (c i)) (fun i ↦ (X : R[X]) • positiveStep ha hs i (c i))))
+
+/-- Simultaneous interpolation of first jets, as in
+`surjective_restriction_positiveStep`, identifies the coordinate-adic quotient
+of the positive lattice with the product of weighted intervals at every order. -/
 def positiveStepJetEquiv (k : ℕ) :
     QuotSMulTop (z ^ k) ↥E ≃ₗ[R] ∀ i : Pos,
       (F i (c i)).Subquotient (F i (c i + k • b i)) :=
-  ((Subquotient.quotSMulTopEquivPi (P) z hz.1 (.inr hz.2)
-    (surjective_restriction_positiveStep ha hs hd hl hz.2) k).restrictScalars R).trans
+  ((Subquotient.quotSMulTopEquivPi (P) z hz.1 (.inr hz.2) hl k).restrictScalars R).trans
       (LinearEquiv.piCongrRight fun i ↦ positiveStepQuotEquiv ha hs hz.2 i (c i) k)
 
 @[simp]
 theorem positiveStepJetEquiv_mk (k : ℕ) (x : ↥E) (i : Pos) :
-    positiveStepJetEquiv ha hs hz hd hl k (Quotient.mk x) i =
+    positiveStepJetEquiv ha hs hz hl k (Quotient.mk x) i =
       Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp ((mem_iInf _).mp x.prop i)⟩ :
         F i (c i)) := by
   change positiveStepQuotEquiv ha hs hz.2 i (c i) k
-    (Subquotient.quotSMulTopEquivPi (P) z hz.1 (.inr hz.2)
-      (surjective_restriction_positiveStep ha hs hd hl hz.2) k (Quotient.mk x) i) = _
+    (Subquotient.quotSMulTopEquivPi (P) z hz.1 (.inr hz.2) hl k (Quotient.mk x) i) = _
   rw [Subquotient.quotSMulTopEquivPi_mk]
-  exact subquotientEquivOfEq_mk _ _ _ _ _ _ _
+  exact positiveStepQuotEquiv_mk ha hs hz.2 i (c i) k _
 
 end Submodule
