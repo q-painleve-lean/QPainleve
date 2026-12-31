@@ -11,7 +11,7 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Restriction
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.QuantumTorus.Ray.Grade
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.Algebra.Module.Filtration.Diagonal.FiberIndex
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
@@ -55,26 +55,6 @@ attribute [local instance] Submodule.extendedGroup
 local notation "U" S:arg =>
   (⨅ i : I, Submodule.baseChange S (P (Subtype.val i) (l (Subtype.val i))))
 
-omit [Fintype ι] in
-include ha he hx hu hf hp hd in
-private theorem grade_data :
-    (∀ i j, Module.Finite R ((P i j).Subquotient (P i (j + 1)))) ∧
-    (∀ i j, Projective R ((P i j).Subquotient (P i (j + 1)))) ∧
-    (∀ i j, ∀ p : PrimeSpectrum R,
-      rankAtStalk ((P i j).Subquotient (P i (j + 1))) p = d i) ∧
-    ∀ i j, Module.Flat R (M ⧸ P i j) := by
-  have E i j := (nonempty_gradeEquiv_of_lattice_shifts (F := P i)
-    (fun m ↦ (exists_ray_shift he m).imp fun _ h ↦ h.1 i) (hu i) j).some
-  have Hf i j := Module.Finite.equiv (E i j)
-  have Hp i j := Projective.of_equiv (E i j)
-  have Hd i j (p : PrimeSpectrum R) : rankAtStalk ((P i j).Subquotient (P i (j + 1))) p = d i := by
-    rw [← rankAtStalk_eq_of_equiv (E i j), hd]
-  have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
-    flat_quotient_of_flat_grades (ha i) (hx i) fun k _ ↦ by
-      have := Hp i k
-      infer_instance
-  exact ⟨Hf, Hp, Hd, hflat⟩
-
 include hv ha he hx hu hf hp hd H hr hi hs hle hb
 
 /-- For a family of positive index, geometric stability over the closed
@@ -94,17 +74,21 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
               ∀ z : J → ℤ, (∀ i : J, z i ≤ a i) →
                 Bijective (Subquotient.simultaneous (R := S) (M := ↥(U S))
                   (fun i : J ↦ G i (z i)) (fun i ↦ G i (a i))) := by
-  obtain ⟨Hf, Hp, Hd, hflat⟩ := grade_data ha he hx hu hf hp hd
+  obtain ⟨Hf, Hp, Hd, hflat⟩ :=
+    finite_projective_rankAtStalk_and_flat_of_rayEquivariant ha he hx hu hf hp hd
   suffices hh : ∀ m : Ideal R, m.IsMaximal → ∃ (K : Type u) (_ : Ring K) (_ : Algebra R K),
       m • (⊤ : Submodule R K) ≠ ⊤ ∧
         Surjective (LinearMap.pi fun i : I ↦ ((P i (l i)).baseChange K).mkQ) by
-    obtain ⟨n, hn⟩ := H.exists_forall_of_fixed_fibers ha (fun i _ ↦ hx i) (l := l) (b := b)
+    obtain ⟨n, hn⟩ := H.exists_forall_of_fixed_fibers (l := l) (b := b)
+      (fun i j _ _ ↦ ha i (by omega)) (fun i _ ↦ top_unique <| (hx i).ge.trans <|
+        iSup_le fun j ↦ le_iSup₂_of_le (min j (c i)) (min_le_right _ _) (ha i (min_le_left _ _)))
       (fun i j _ _ ↦ Hf i j) (fun i j _ _ ↦ Hp i j) (fun i j _ _ ↦ Hd i j) hr hh
     refine ⟨n, fun a h₀ h₁ ↦ ?_⟩
     obtain ⟨w, hw, hw'⟩ := hn a h₀ h₁
     have hf' i := hflat i (a i)
     exact ⟨w, hw, hw', fun S _ _ ↦ hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0)
-      (fun i _ ↦ ha i) h₀ S ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)⟩
+      (fun i _ _ hj ↦ ha i hj) h₀ S
+      ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)⟩
   intro m hm
   let K := AlgebraicClosure m.ResidueField
   refine ⟨K, inferInstance, inferInstance, ?_, ?_⟩
@@ -112,7 +96,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
     rw [IsScalarTower.algebraMap_eq R m.ResidueField K, RingHom.ker_comp_of_injective _
       (algebraMap m.ResidueField K).injective, Ideal.ker_algebraMap_residueField]
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
-  obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange ha 0
+  obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0
+    (fun i ↦ (ha i).antitoneOn _)
     (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) hr K
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
@@ -160,11 +145,13 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
     exact (sup_inf_opposite_eq_top he
       (fun j _ ↦ ⟨ha j, hx j, hu j, hf j⟩) (he i) (ha i) (hx i)
       hxu (hm i i.property) r s (l i)).ge
-  obtain ⟨Hf, Hp, Hd, hflat⟩ := grade_data ha he hx hu hf hp hd
+  obtain ⟨Hf, Hp, Hd, hflat⟩ :=
+    finite_projective_rankAtStalk_and_flat_of_rayEquivariant ha he hx hu hf hp hd
   have hfi (i : I) := hflat i (l i)
   obtain ⟨hfin, hidx⟩ := finite_iff_and_index_pi_mkQ_baseChange_comap_subtype
     (fun i ↦ P i (l i)) (fun i ↦ b i = 0) K hs' ht
-  obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange ha l
+  obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l
+    (fun i ↦ (ha i).antitoneOn _)
     (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) hr K
   rw [← ker_filtrationDiagonal] at hk
   rw [filtrationDiagonal_def] at hk hq hd'

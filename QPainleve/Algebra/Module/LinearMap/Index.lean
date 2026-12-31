@@ -10,7 +10,7 @@ public import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.SnakeLemma
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
-import TauCeti.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi.Basic
 import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
@@ -187,11 +187,8 @@ theorem finite_iff_and_index_pi_of_partition (p : ι → Prop) (a : ∀ i, W →
   classical
   intro b
   let e := LinearEquiv.piEquivPiSubtypeProd R p T
-  have he : e.toLinearMap.comp (LinearMap.pi a) = b := by
-    apply LinearMap.ext
-    intro w
-    rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.piEquivPiSubtypeProd_apply]
-    rfl
+  have he : e.toLinearMap.comp (LinearMap.pi a) = b :=
+    piEquivPiSubtypeProd_comp_pi a p
   refine ⟨and_congr (Module.Finite.equiv_iff (kerEquivOfComp (g := b) (LinearEquiv.refl R W) e he))
     (Module.Finite.equiv_iff (cokerEquivOfComp (g := b) (LinearEquiv.refl R W) e he)), ?_⟩
   rw [← he, index_equiv_comp]

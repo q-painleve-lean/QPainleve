@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.SubtypeRank
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Rank
 
 /-! # The moving diagonal inside the fixed intersection -/
 
@@ -33,7 +33,8 @@ local notation "U" S:arg =>
 on the remaining rows inside the recomputed fixed kernel has the same
 rank. Every further relaxation gives simultaneous lifts. -/
 theorem baseChange_moving_of_fixed [Finite ι] {r : ℕ} {a : ι → ℤ}
-    (H : HasDiagonalRank (fun i ↦ F i (a i)) r) (ha : ∀ i, ¬p i → Antitone (F i))
+    (H : HasDiagonalRank (fun i ↦ F i (a i)) r)
+    (ha : ∀ i, ¬p i → ∀ j ≤ a i, F i (a i) ≤ F i j)
     (h₀ : ∀ i, p i → a i = l i)
     (S : Type*) [CommRing S] [Algebra R S]
     (hi : Injective ((⨅ i, F i (a i)).subtype.lTensor S)) :
@@ -52,7 +53,7 @@ theorem baseChange_moving_of_fixed [Finite ι] {r : ℕ} {a : ι → ℤ}
     exact ((hasDiagonalRank_iff_subtype _ (fun i ↦ p i) _).mp (H.baseChange_of_injective S hi)).2.2
   refine ⟨hr, fun v hv ↦ ?_⟩
   have h (i : J) : G i (a i) ≤ G i (v i) :=
-    comap_mono (baseChange_mono S (ha i i.property (hv i)))
+    comap_mono (baseChange_mono S (ha i i.property (v i) (hv i)))
   exact ⟨Subquotient.simultaneous_injective _ _,
     Subquotient.surjective_simultaneous_of_surjective_pi_mkQ _ _ h hr.surjective⟩
 

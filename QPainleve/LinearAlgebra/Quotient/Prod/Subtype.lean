@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
-import TauCeti.LinearAlgebra.Pi
+public import QPainleve.LinearAlgebra.Pi.Basic
 
 /-! # Eliminating a subfamily of linear equations -/
 
@@ -21,10 +21,6 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
 local notation "F" => LinearMap.pi (fun i : Subtype p ↦ f i.val)
 local notation "G" => LinearMap.pi (fun i : {i // ¬p i} ↦ f i.val)
-
-private theorem piEquivPiSubtypeProd_comp_pi [DecidablePred p] :
-    (LinearEquiv.piEquivPiSubtypeProd R p N).toLinearMap ∘ₗ LinearMap.pi f = (F).prod (G) :=
-  LinearMap.ext fun x ↦ LinearEquiv.piEquivPiSubtypeProd_apply R p N (LinearMap.pi f x)
 
 /-- Solve the selected equations first, then solve the others on the
 common kernel. No finiteness of the index set is required. -/

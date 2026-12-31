@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import Mathlib.Order.Interval.Set.ProjIcc
 import QPainleve.RingTheory.Pure.Subquotient
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Flat.Pi
@@ -29,8 +30,9 @@ attribute [local instance] Submodule.extendedGroup
 field-valued point. Only the grades between the two cuts and flat
 principal parts at their common lower bound are required. -/
 theorem finite_and_index_filtrationDiagonal_baseChange
-    (H : HasDiagonalRank (fun i ↦ F i (c i)) r) (ha : ∀ i, Antitone (F i))
-    (a : ι → ℤ) (hfl : ∀ i, Module.Flat R (M ⧸ F i (min (a i) (c i))))
+    (H : HasDiagonalRank (fun i ↦ F i (c i)) r) (a : ι → ℤ)
+    (ha : ∀ i, AntitoneOn (F i) (Set.Icc (min (a i) (c i)) (max (a i) (c i))))
+    (hfl : ∀ i, Module.Flat R (M ⧸ F i (min (a i) (c i))))
     (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
       Module.Finite R ((F i j).Subquotient (F i (j + 1))))
     (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
@@ -50,7 +52,10 @@ theorem finite_and_index_filtrationDiagonal_baseChange
   have hm (i) (j : ℤ) (hj : j ∈ Set.Ico (l i) (c i)) :
       j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)) :=
     ⟨hj.1, hj.2.trans_le (le_max_right _ _)⟩
-  obtain ⟨t, ht, hte⟩ := H.lower_index (fun i j _ _ ↦ ha i (by omega)) hc
+  have hstep (i) (j : ℤ) (hj : j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i))) :
+      F i (j + 1) ≤ F i j :=
+    ha i ⟨hj.1, hj.2.le⟩ ⟨hj.1.trans (by omega), Int.add_one_le_iff.mpr hj.2⟩ (by omega)
+  obtain ⟨t, ht, hte⟩ := H.lower_index (fun i j hj hj' ↦ hstep i j (hm i j ⟨hj, hj'⟩)) hc
     (fun i j hj ↦ hf i j (hm i j hj)) (fun i j hj ↦ hp i j (hm i j hj)) d
     (fun i j hj ↦ hd i j (hm i j hj)) he
   have hs := ht.baseChange K
@@ -64,25 +69,57 @@ theorem finite_and_index_filtrationDiagonal_baseChange
     have := hf i j hu
     have := hp i j hu
     have := flat_filtrationInterval (F := F i) (R := R)
-      (fun _ _ _ ↦ ha i (by omega)) hj₁ fun k hk hk' ↦ by
+      (fun k hk hk' ↦ hstep i k ⟨hk, hk'.trans hu.2⟩) hj₁ fun k hk hk' ↦ by
         have := hp i k ⟨hk, hk'.trans hu.2⟩
         infer_instance
     have hi := isPure_subtype_restrictScalars_of_flat_quotient (R := R) (F i (l i))
+    have hle : F i j ≤ F i (l i) :=
+      ha i ⟨le_rfl, hj₁.trans hu.2.le⟩ ⟨hj₁, hu.2.le⟩ hj₁
     have hj' := injective_lTensor_subtype_of_isPure_inclusion
-      (isPure_inclusion_of_flat_subquotient (ha i hj₁)) (hi.lTensor_injective K)
-    let E := baseChangeSubquotientEquiv hj'
-      (Or.inl (ha i (show j ≤ j + 1 by omega)))
+      (isPure_inclusion_of_flat_subquotient hle) (hi.lTensor_injective K)
+    let E := baseChangeSubquotientEquiv hj' (Or.inl (hstep i j hu))
     have := Module.Finite.equiv E
     exact ⟨inferInstance, E.finrank_eq.symm.trans
       (TauCeti.Module.finrank_tensorProduct_eq_of_rankAtStalk_eq (funext (hd i j hu)))⟩
-  refine (index_filtrationDiagonal_iff_of_surjective (F := G)
-    (fun i _ _ h ↦ baseChange_mono K (ha i h)) hl
-    (fun i j hj ↦ (hg i j hj).1) (fun i j hj ↦ (hg i j hj).2) ?_ ?_).mpr ?_
-  · rw [filtrationDiagonal_def]
-    exact hs.1
-  · rw [intersectionStep_def]
+  let cut (u : ι → ℤ) (i : ι) : ℤ := Set.projIcc (l i) (a i) (hl i) (u i)
+  have cut_l : cut l = l := by funext i; simp only [cut, Set.projIcc_left]
+  have cut_a : cut a = a := by funext i; simp only [cut, Set.projIcc_right]
+  let B i j := G i (Set.projIcc (l i) (a i) (hl i) j)
+  have hB (i) : Antitone (B i) := by
+    intro x y hxy
+    have hmem (j) : (Set.projIcc (l i) (a i) (hl i) j : ℤ) ∈
+        Set.Icc (min (a i) (c i)) (max (a i) (c i)) := by
+      have hj := (Set.projIcc (l i) (a i) (hl i) j).property
+      exact ⟨hj.1, hj.2.trans (le_max_left _ _)⟩
+    exact baseChange_mono K (ha i (hmem x) (hmem y) (Set.monotone_projIcc (hl i) hxy))
+  have hjet (i) (j : ℤ) (hj : j ∈ Finset.Ico (l i) (a i)) :
+      Module.Finite K ((B i j).Subquotient (B i (j + 1))) ∧
+        finrank K ((B i j).Subquotient (B i (j + 1))) = d i := by
+    obtain ⟨hx, hy⟩ := Finset.mem_Ico.mp hj
+    unfold B
+    rw [Set.projIcc_of_mem (hl i) (x := j) ⟨hx, hy.le⟩,
+      Set.projIcc_of_mem (hl i) (x := j + 1) ⟨hx.trans (by omega), Int.add_one_le_iff.mpr hy⟩]
+    exact hg i j hj
+  have hs' : Function.Surjective (filtrationDiagonal B l) := by
+    rw [filtrationDiagonal_def]
+    exact (congrArg (fun u : ι → ℤ ↦ Function.Surjective (LinearMap.pi fun i ↦ (G i (u i)).mkQ))
+      cut_l).mpr hs.1
+  have hbase : intersectionStep B l = ⨅ i, G i (l i) := by
+    rw [intersectionStep_def]
+    exact congrArg (fun u : ι → ℤ ↦ ⨅ i, G i (u i)) cut_l
+  have hf' : Module.Finite K (intersectionStep B l) := by
+    rw [hbase]
     exact hs.2.1
-  · rw [intersectionStep_def]
+  have he' : (finrank K (intersectionStep B l) : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
+    rw [hbase]
     exact (congrArg (Nat.cast : ℕ → ℤ) hs.2.2).trans hte
+  have hidx := (index_filtrationDiagonal_iff_of_surjective hB hl
+    (fun i j hj ↦ (hjet i j hj).1) (fun i j hj ↦ (hjet i j hj).2) hs' hf').mpr he'
+  rw [intersectionStep_def, filtrationDiagonal_def] at hidx ⊢
+  exact (congrArg (fun u : ι → ℤ ↦
+    Module.Finite K ↥(⨅ i, G i (u i)) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (u i)) ⧸
+        LinearMap.range (LinearMap.pi fun i ↦ (G i (u i)).mkQ)) ∧
+      (LinearMap.pi fun i ↦ (G i (u i)).mkQ).index = e - ∑ i, a i * (d i : ℤ)) cut_a).mp hidx
 
 end Submodule.HasDiagonalRank

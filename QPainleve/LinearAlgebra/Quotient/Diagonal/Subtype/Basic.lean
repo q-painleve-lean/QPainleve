@@ -83,4 +83,19 @@ theorem nonempty_cokernelPiMkQEquivSubtype (ha : Surjective A)
   exact ⟨hc.some.trans (cokerEquivOfComp (f := E) (g := (LinearMap.pi fun i : J ↦
     (P i.val).mkQ) ∘ₗ (H).subtype) (LinearEquiv.refl R _) e he.symm).symm⟩
 
+/-- Eliminating a solvable group of rows preserves both defects and hence
+the index if the remaining principal parts can be reached one at a time. -/
+theorem finite_iff_and_index_pi_mkQ_comap_subtype (ha : Surjective A)
+    (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) :
+    (Module.Finite R (ker D) ∧ Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ↔
+      Module.Finite R (ker E) ∧
+        Module.Finite R ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E)) ∧
+      (D).index = (E).index := by
+  obtain ⟨e⟩ := nonempty_cokernelPiMkQEquivSubtype P p ha ht
+  rw [index_eq_finrank_sub, index_eq_finrank_sub, e.finrank_eq, Module.Finite.equiv_iff e,
+    ker_pi, iInf_congr fun i ↦ ker_mkQ (P i), ker_pi, iInf_congr fun i ↦ ker_mkQ ((Q) i),
+    ← map_subtype_iInf_comap_compl P p, ← (equivSubtypeMap _ _).finrank_eq,
+    ← Module.Finite.equiv_iff (equivSubtypeMap _ _)]
+  exact ⟨Iff.rfl, rfl⟩
+
 end Submodule

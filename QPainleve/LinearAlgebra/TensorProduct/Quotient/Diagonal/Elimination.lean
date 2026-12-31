@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Restriction
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
-import QPainleve.LinearAlgebra.Quotient.Diagonal.SubtypeRank
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Basic
 
 /-! # Eliminating principal parts before scalar extension -/
 

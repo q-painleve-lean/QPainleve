@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Fiber
 
 /-! # A common bound for lifting with fixed rows tested on closed fibers -/
@@ -27,7 +27,7 @@ suffices for a uniform bound on the other rows. Only the latter have
 to be exhaustive. The cokernel before relaxing them must be finite,
 but the individual principal parts can be infinite. -/
 theorem exists_surjective_filtrationDiagonal_weighted_of_fibers [Finite ι]
-    (ha : ∀ i, Antitone (F i)) (hx : ∀ i, b i ≠ 0 → ⨆ j, F i j = ⊤)
+    (ha : ∀ i, b i ≠ 0 → Antitone (F i)) (hx : ∀ i, b i ≠ 0 → ⨆ j, F i j = ⊤)
     (hc : Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)))
     (hs : ∀ m : Ideal R, m.IsMaximal → ∃ (K : Type*) (_ : Ring K) (_ : Algebra R K),
       m • (⊤ : Submodule R K) ≠ ⊤ ∧
@@ -37,9 +37,29 @@ theorem exists_surjective_filtrationDiagonal_weighted_of_fibers [Finite ι]
   rw [filtrationDiagonal_def] at ht
   have hf := finite_quotient_range_pi_subtype (fun i ↦ (F i (c i)).mkQ) (fun i ↦ b i = 0) ht
   have h := surjective_pi_mkQ_of_forall_exists_baseChange (fun i : I ↦ F i (c i)) hf hs
+  let G (i : ι) (j : ℤ) := F i (if b i = 0 then c i else j)
+  have hg (i) : Antitone (G i) := by
+    by_cases hi : b i = 0
+    · simpa only [G, ite_eq_left hi] using (antitone_const : Antitone fun _ : ℤ ↦ F i (c i))
+    · simpa only [G, ite_eq_right hi] using ha i hi
+  have he (i) (hi : b i ≠ 0) : ⨆ j, G i j = ⊤ := by
+    simpa only [G, ite_eq_right hi] using hx i hi
+  have hgc : (fun i ↦ G i (c i)) = fun i ↦ F i (c i) := by ext i; simp [G]
+  let onto (P : ι → Submodule R M) := Surjective (LinearMap.pi fun i ↦ (P i).mkQ)
+  have : Module.Finite R ((∀ i, M ⧸ G i (c i)) ⧸ LinearMap.range (filtrationDiagonal G c)) := by
+    rw [filtrationDiagonal_def]
+    let finite (P : ι → Submodule R M) :=
+      Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))
+    exact (congrArg finite hgc).mpr ht
   obtain ⟨k, -, hk⟩ := (exists_surjective_filtrationDiagonal_weighted_iff (c := c) (l := c)
-    ha (fun _ _ ↦ le_rfl) hx).mpr
-      ((surjective_pi_mkQ_ite_top_iff (fun i ↦ F i (c i)) (fun i ↦ b i = 0)).mpr h)
-  exact ⟨k, hk⟩
+    hg (fun _ _ ↦ le_rfl) he).mpr (by
+      let fixed (P : ι → Submodule R M) := onto fun i ↦ if b i = 0 then P i else ⊤
+      apply (congrArg fixed hgc).mpr
+      exact (surjective_pi_mkQ_ite_top_iff (fun i ↦ F i (c i)) (fun i ↦ b i = 0)).mpr h)
+  refine ⟨k, ?_⟩
+  have heq (i) : G i (c i - (k : ℤ) * b i) = F i (c i - (k : ℤ) * b i) := by
+    by_cases hi : b i = 0 <;> simp [G, hi]
+  rw [filtrationDiagonal_def] at hk ⊢
+  exact (congrArg onto (funext heq)).mp hk
 
 end Submodule
