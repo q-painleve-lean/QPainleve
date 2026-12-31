@@ -52,8 +52,9 @@ kernel after every base change. -/
 theorem exists_presentsAgreement_of_fg (hf : (D).FG) :
     ∃ (n : ℕ) (e : M →ₗ[A] Fin n → A), e.PresentsAgreement a x y ∧
       ∀ (T : Type v) [CommRing T] [Algebra A T], ker (e.baseChange T) ≤ ker (d.baseChange T) := by
-  obtain ⟨n, e, he, ht⟩ := d.exists_mem_ker_baseChange_iff_map_le.{v} b P Q hf
-  exact ⟨n, e, h.presentsAgreement_of_range_dualMap_eq he, fun T _ _ t h' ↦ ((ht T t).mp h').1⟩
+  obtain ⟨n, e, he⟩ := hf.exists_range_dualMap_eq
+  refine ⟨n, e, h.presentsAgreement_of_range_dualMap_eq he, fun T _ _ t ht ↦ ?_⟩
+  exact ((d.mem_ker_baseChange_iff_of_range_dualMap_eq_sup_inclusionRelations b P Q he t).mp ht).1
 
 /-- Finite generation of the stages suffices for finitely many flags
 on a finite parameter module. The targets of the original equations

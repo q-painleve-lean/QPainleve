@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import QPainleve.LinearAlgebra.Dual.Inclusion
 import QPainleve.LinearAlgebra.Dual.BaseChange
-import QPainleve.LinearAlgebra.Dual.FinitePresentation
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
@@ -87,8 +86,6 @@ open Module
 
 namespace LinearMap
 
-universe u
-
 variable {R S M N ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [Projective R N] (d : M →ₗ[R] N)
@@ -127,17 +124,5 @@ theorem mem_ker_baseChange_iff_of_range_dualMap_eq_sup_inclusionRelations
     mem_ker_baseChange_iff_forall_mem_range_dualMap,
     ← forall_mem_iSup_inclusionRelations_baseChange_eq_zero_iff]
   exact sup_le_iff (c := ker ((Module.Dual.baseChange S).flip x))
-
-/-- If the combined relations are finitely generated, a single map into a
-finite free module imposes both the equations and the inclusions on every
-test algebra. The index set of inclusions can itself be infinite. -/
-theorem exists_mem_ker_baseChange_iff_map_le (h : (D).FG) :
-    ∃ (n : ℕ) (e : M →ₗ[R] Fin n → R), range e.dualMap = D ∧
-      ∀ (S : Type u) [CommRing S] [Algebra R S] (x : S ⊗[R] M),
-        x ∈ ker (e.baseChange S) ↔ x ∈ ker (d.baseChange S) ∧
-          ∀ i, ((P i).baseChange S).map ((b i).baseChange₂ S x) ≤ (Q i).baseChange S := by
-  obtain ⟨n, e, he⟩ := h.exists_range_dualMap_eq
-  exact ⟨n, e, he, fun _ _ _ ↦
-    d.mem_ker_baseChange_iff_of_range_dualMap_eq_sup_inclusionRelations b P Q he⟩
 
 end LinearMap
