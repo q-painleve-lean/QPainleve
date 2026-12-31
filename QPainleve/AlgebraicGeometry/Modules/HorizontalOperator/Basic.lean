@@ -170,7 +170,6 @@ theorem horizontalOperator_apply (g : (P).obj M ⟶ (P).obj N) :
   horizontalOperatorAddMonoidHom_eq_zero_iff sq a b g
 
 /-- A map lies in the kernel precisely when the two composites agree. -/
-@[simp↓]
 theorem mem_ker_horizontalOperator_iff (g : (P).obj M ⟶ (P).obj N) :
     g ∈ LinearMap.ker (horizontalOperator R sq a b) ↔
       IsClearedHorizontal sq a b g := by
