@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Twist
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Intersection
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 
@@ -95,24 +96,13 @@ variable {X : Module.End R M} (h₀ : Q₀ ≤ Q₀.comap X)
     (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X)
     {q : R} (rel : ∀ x, F (X x) = q • X (F x))
 
-include hf' h₀ rel in
-/-- The translator pulls stability of the current negative step back to
-the next step, even when the intertwining scalar is not a unit. -/
-theorem negativeStep_le_comap : Q₁ ≤ Q₁.comap X := by
-  intro x hx
-  have he : Q₀.comap F.toLinearMap = Q₁ := by
-    rw [← hf', comap_map_eq_of_injective F.injective]
-  change X x ∈ Q₁
-  rw [← he, mem_comap, LinearEquiv.coe_toLinearMap, rel]
-  exact Q₀.smul_mem q (h₀ (map_le_iff_le_comap.mp hf'.le hx))
-
 include hQ h₀ hH in
 /-- Stability of the negative shoulder numerator and the current negative
 step implies stability of their intersection, the valley. -/
 theorem valley_le_comap_of_negativeShoulder : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X :=
   fun _ hx ↦ ⟨(hH ⟨hx.1, hQ hx.2⟩).1, h₀ hx.2⟩
 
-local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 /-- Returning a class by the inverse translator multiplies the action
@@ -143,7 +133,7 @@ theorem negativeGradeToShoulder_map_eq_smul (x : Q₀.Subquotient Q₁) :
 theorem map_negativeGradeToShoulder_eq_inv_smul {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
     (x : Q₀.Subquotient Q₁) :
     Subquotient.map X hH hK (g x) =
-      (↑u⁻¹ : R) • g (Subquotient.map X h₀ (negativeStep_le_comap hf' h₀ hu) x) :=
+      (↑u⁻¹ : R) • g (Subquotient.map X h₀ (le_comap_of_map_eq_of_twist hf' h₀ hu) x) :=
   (smul_eq_iff_eq_inv_smul u).mp
     (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ hH hu x).symm
 
@@ -207,7 +197,7 @@ variable (h₀ : Q₀ ≤ Q₀.comap X)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
 
-local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 /-- Negative flags of values `q ξᵢ` on the initial grade correspond

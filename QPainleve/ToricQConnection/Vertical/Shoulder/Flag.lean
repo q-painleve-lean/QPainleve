@@ -60,7 +60,7 @@ variable (hQ : Q₀ ≤ Qm) (hs : Qm ≤ P₁ ⊔ Q₀)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
 
-local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 local notation "v" => (fun i ↦ (q : R) * c i)

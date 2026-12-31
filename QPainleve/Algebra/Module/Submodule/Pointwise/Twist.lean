@@ -19,6 +19,18 @@ open scoped Pointwise
 
 variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
+/-- If `F` intertwines `X` with a scalar multiple of itself, the inverse
+translate of an `X`-invariant submodule is invariant even for a nonunit scalar. -/
+theorem le_comap_of_map_eq_of_twist {P Q : Submodule R M} {F : M ≃ₗ[R] M}
+    (hf : P.map F.toLinearMap = Q) {X : Module.End R M} (hQ : Q ≤ Q.comap X)
+    {q : R} (rel : ∀ x, F (X x) = q • X (F x)) : P ≤ P.comap X := by
+  intro x hx
+  have he : Q.comap F.toLinearMap = P := by
+    rw [← hf, comap_map_eq_of_injective F.injective]
+  change X x ∈ P
+  rw [← he, mem_comap, LinearEquiv.coe_toLinearMap, rel]
+  exact Q.smul_mem q (hQ (map_le_iff_le_comap.mp hf.le hx))
+
 /-- A unit rescaling and a power of a stabilizer preserve the image. -/
 theorem smul_eq_of_twist {B U V : M ≃ₗ[R] M} {r : R} (hr : IsUnit r) {k : ℤ}
     (hv : ∀ x, V x = r • U ((B ^ k) x)) {L : Submodule R M} (hL : B • L = L) :
