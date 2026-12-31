@@ -27,16 +27,16 @@ variable {R : Type*} [CommRing R] (A B M : Type*) [CommRing A] [Ring B]
 
 local notation "W" => Gluing H s t l r
 local notation "T" => (fun i ↦ A ⊗[R] H i)
-local notation "L" => (fun e ↦ LinearMap.baseChange A (l e))
-local notation "D" => (fun e ↦ LinearMap.baseChange A (r e))
+local notation "L" => (fun e ↦ AlgebraTensorModule.lTensor A A (l e))
+local notation "D" => (fun e ↦ AlgebraTensorModule.lTensor A A (r e))
 local notation "T₁" => (fun i ↦ M ⊗[R] H i)
 local notation "L₁" => (fun e ↦ AlgebraTensorModule.lTensor B M (l e))
 local notation "D₁" => (fun e ↦ AlgebraTensorModule.lTensor B M (r e))
 local notation "T₂" => (fun i ↦ M ⊗[A] (A ⊗[R] H i))
-local notation "L₂" => (fun e ↦ AlgebraTensorModule.lTensor B M (LinearMap.baseChange A (l e)))
-local notation "D₂" => (fun e ↦ AlgebraTensorModule.lTensor B M (LinearMap.baseChange A (r e)))
+local notation "L₂" => (fun e ↦ AlgebraTensorModule.lTensor B M (L e))
+local notation "D₂" => (fun e ↦ AlgebraTensorModule.lTensor B M (D e))
 local notation "c" => AlgebraTensorModule.cancelBaseChange R A B M
-local notation "φ" => baseChangeEquiv A H s t l r
+local notation "φ" => tensorEquiv A A H s t l r
 local notation "ψ" => tensorEquiv B M H s t l r
 local notation "θ" => tensorEquiv B M T s t L D
 

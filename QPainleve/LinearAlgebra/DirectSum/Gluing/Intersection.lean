@@ -42,40 +42,41 @@ local notation "P" => vertexSpan H s t l r
 local notation "F" => LinearEquiv.baseChange R S _ _ (restrictScalarsEquiv R H s t l r)
 local notation "L" => (fun e ↦ LinearMap.restrictScalars R (l e))
 local notation "D" => (fun e ↦ LinearMap.restrictScalars R (r e))
-local notation "φ" => baseChangeEquiv S H s t L D
+local notation "φ" => tensorEquiv S S H s t L D
 
 local notation "T" => (fun i ↦ S ⊗[R] H i)
-local notation "L₁" => (fun e ↦ LinearMap.baseChange S (L e))
-local notation "D₁" => (fun e ↦ LinearMap.baseChange S (D e))
+local notation "L₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (L e))
+local notation "D₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (D e))
 
 /-- The vertex span comparison over the coefficient ring. -/
-theorem map_baseChangeEquiv_restrictScalars_vertexSpan (U : Set V) :
+theorem map_tensorEquiv_restrictScalars_vertexSpan (U : Set V) :
     (((P U).restrictScalars R).baseChange S).map ((F) ≪≫ₗ (φ)).toLinearMap =
       vertexSpan T s t L₁ D₁ U := by
   change Submodule.map ((φ).toLinearMap.comp
     ((restrictScalarsEquiv R H s t l r).toLinearMap.baseChange S)) _ = _
   rw [Submodule.map_comp, ← baseChange_map, map_restrictScalarsEquiv_vertexSpan,
-    map_baseChangeEquiv_vertexSpan]
+    map_tensorEquiv_vertexSpan]
 
 local notation "B" => cutSpan H s t l r
 local notation "C" => (F) ≪≫ₗ (φ)
 
 /-- Crossing edges extend to the crossing edges of the new presentation. -/
-theorem map_baseChangeEquiv_restrictScalars_cutSpan (U : Set V) :
+theorem map_tensorEquiv_restrictScalars_cutSpan (U : Set V) :
     (((B U).restrictScalars R).baseChange S).map (C).toLinearMap =
       cutSpan T s t L₁ D₁ U := by
   change Submodule.map ((φ).toLinearMap.comp
     ((restrictScalarsEquiv R H s t l r).toLinearMap.baseChange S)) _ = _
   rw [Submodule.map_comp, ← baseChange_map, map_restrictScalarsEquiv_cutSpan,
-    map_baseChangeEquiv_cutSpan]
+    map_tensorEquiv_cutSpan]
 
 /-- The extended sides still intersect precisely in the extended cut. -/
 theorem baseChange_vertexSpan_inf_vertexSpan_compl (U : Set V) :
     ((P U).restrictScalars R).baseChange S ⊓ ((P Uᶜ).restrictScalars R).baseChange S =
       ((B U).restrictScalars R).baseChange S := by
   apply map_injective_of_injective (C).injective
-  rw [Submodule.map_inf _ (C).injective, map_baseChangeEquiv_restrictScalars_vertexSpan,
-    map_baseChangeEquiv_restrictScalars_vertexSpan, map_baseChangeEquiv_restrictScalars_cutSpan,
+  rw [Submodule.map_inf _ (C).injective, map_tensorEquiv_restrictScalars_vertexSpan,
+    map_tensorEquiv_restrictScalars_vertexSpan,
+    map_tensorEquiv_restrictScalars_cutSpan,
     vertexSpan_inf_vertexSpan_compl]
 
 /-- It suffices that the crossing edges factor through the overlap
@@ -86,10 +87,10 @@ theorem baseChange_vertexSpan_inf_of_cutSpan_le (U Z : Set V)
     ((P U).restrictScalars R).baseChange S ⊓ ((P Z).restrictScalars R).baseChange S =
       ((P (U ∩ Z)).restrictScalars R).baseChange S := by
   have he := map_mono (f := (C).toLinearMap) h
-  rw [map_baseChangeEquiv_restrictScalars_cutSpan,
-    map_baseChangeEquiv_restrictScalars_vertexSpan] at he
+  rw [map_tensorEquiv_restrictScalars_cutSpan,
+    map_tensorEquiv_restrictScalars_vertexSpan] at he
   apply map_injective_of_injective (C).injective
-  simp only [Submodule.map_inf _ (C).injective, map_baseChangeEquiv_restrictScalars_vertexSpan]
+  simp only [Submodule.map_inf _ (C).injective, map_tensorEquiv_restrictScalars_vertexSpan]
   exact vertexSpan_inf_vertexSpan_of_cutSpan_le _ _ _ _ _ U Z he
 
 end
@@ -108,7 +109,7 @@ local notation "P" => vertexSpan H s t l r
 local notation "F" => LinearEquiv.baseChange R S _ _ (restrictScalarsEquiv R H s t l r)
 local notation "L" => (fun e ↦ LinearMap.restrictScalars R (l e))
 local notation "D" => (fun e ↦ LinearMap.restrictScalars R (r e))
-local notation "φ" => baseChangeEquiv S H s t L D
+local notation "φ" => tensorEquiv S S H s t L D
 
 include h
 
@@ -118,7 +119,7 @@ theorem baseChange_vertexSpan_Iic_inf_Ici {a b : V} (hab : a ≤ b) :
       ((P (Icc a b)).restrictScalars R).baseChange S := by
   apply map_injective_of_injective ((F) ≪≫ₗ (φ)).injective
   simp only [Submodule.map_inf _ ((F) ≪≫ₗ (φ)).injective,
-    map_baseChangeEquiv_restrictScalars_vertexSpan]
+    map_tensorEquiv_restrictScalars_vertexSpan]
   exact vertexSpan_Iic_inf_Ici _ _ _ _ _ h hab
 
 /-- Overlapping intervals meet along the extended overlap. -/
@@ -128,7 +129,7 @@ theorem baseChange_vertexSpan_Icc_inf_Icc {a b c d : V} (hab : a ⊔ c ≤ b ⊓
         ((P (Icc (a ⊔ c) (b ⊓ d))).restrictScalars R).baseChange S := by
   apply map_injective_of_injective ((F) ≪≫ₗ (φ)).injective
   simp only [Submodule.map_inf _ ((F) ≪≫ₗ (φ)).injective,
-    map_baseChangeEquiv_restrictScalars_vertexSpan]
+    map_tensorEquiv_restrictScalars_vertexSpan]
   exact vertexSpan_Icc_inf_Icc _ _ _ _ _ h hab
 
 end

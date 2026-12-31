@@ -57,6 +57,14 @@ def restrictScalarsEquiv : W ≃ₗ[R] W₀ :=
       rw [← restrictScalars_gluingBoundary]
       rfl)
 
+/-- The comparison is the quotient equivalence induced by equality of the boundary images. -/
+theorem restrictScalarsEquiv_def :
+    restrictScalarsEquiv R H s t l r =
+      Submodule.quotEquivOfEq ((gluingBoundary H s t l r).range.restrictScalars R)
+        (gluingBoundary H s t L D).range (by
+          rw [← restrictScalars_gluingBoundary]
+          rfl) := (rfl)
+
 local notation "φ" => restrictScalarsEquiv R H s t l r
 
 @[simp] theorem restrictScalarsEquiv_mk (z : ⨁ i, H i) :
