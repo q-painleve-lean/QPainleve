@@ -92,6 +92,45 @@ theorem torelliAction_symm (e : M.pair ≅ N.pair) :
   exact (BilinForm.IsometryEquiv.symm_apply_apply (torelliAction A B e).1 _).symm.trans
     (congrArg (torelliAction A B e).1.symm hx)
 
+/-- Reindexing the source boundary cycle by `g` multiplies the dihedral Torelli action on the right
+by `g`. -/
+@[simp]
+theorem torelliAction_reindex_left (g : DihedralGroup n) (e : M.pair ≅ N.pair) :
+    torelliAction (A.reindex g) B e =
+      ((torelliAction A B e).1, (torelliAction A B e).2 * g) := by
+  refine Prod.ext rfl ?_
+  have h := torelliAction_trans (A.reindex g) A B (Iso.refl M.pair) e
+  rw [Iso.refl_trans] at h
+  have hsnd := congrArg Prod.snd h
+  simp only [torelliAction_snd] at hsnd ⊢
+  have hrefl : (boundaryIso (Iso.refl M.pair)).boundaryCycleAction (A.reindex g) A = g := by
+    have : (Iso.refl M.boundary).hom.IsOver S(k) := by rw [Iso.refl_hom]; infer_instance
+    exact ((boundaryIso (Iso.refl M.pair)).boundaryCycleAction_congr (A.reindex g) A _
+      boundaryIso_refl).trans (A.boundaryCycleAction_refl_reindex g)
+  rwa [hrefl] at hsnd
+
+/-- Reindexing the target boundary cycle by `g` multiplies the dihedral Torelli action on the left
+by `g⁻¹`. -/
+@[simp]
+theorem torelliAction_reindex_right (g : DihedralGroup n) (e : M.pair ≅ N.pair) :
+    torelliAction A (B.reindex g) e =
+      ((torelliAction A B e).1, g⁻¹ * (torelliAction A B e).2) := by
+  refine Prod.ext rfl ?_
+  have h := torelliAction_trans A B (B.reindex g) e (Iso.refl N.pair)
+  rw [Iso.trans_refl] at h
+  have hsnd := congrArg Prod.snd h
+  simp only [torelliAction_snd] at hsnd ⊢
+  have hrefl : (boundaryIso (Iso.refl N.pair)).boundaryCycleAction B (B.reindex g) = g⁻¹ := by
+    have hinv := torelliAction_symm (B.reindex g) B (Iso.refl N.pair)
+    have h1 := congrArg Prod.snd hinv
+    simp only [Iso.refl_symm, torelliAction_snd] at h1
+    have h2 : (boundaryIso (Iso.refl N.pair)).boundaryCycleAction (B.reindex g) B = g := by
+      have : (Iso.refl N.boundary).hom.IsOver S(k) := by rw [Iso.refl_hom]; infer_instance
+      exact ((boundaryIso (Iso.refl N.pair)).boundaryCycleAction_congr (B.reindex g) B _
+        boundaryIso_refl).trans (B.boundaryCycleAction_refl_reindex g)
+    rwa [h2] at h1
+  rwa [hrefl] at hsnd
+
 variable (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
   (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n)
 
@@ -162,6 +201,21 @@ theorem trans_val {C : NodalCycleNumbering r n}
     (f : SignedTorelliPairIso B C H act') :
     (e.trans f).val = e.val ≪≫ f.val := (rfl)
 
+/-- **Dihedral reduction.** Realizing a dihedral action `act` between `A` and `B` is equivalent to
+realizing the identity action `1` between `A` and the reindexed target cycle `B.reindex act`. -/
+def reindexRightEquiv :
+    SignedTorelliPairIso A B G act ≃ SignedTorelliPairIso A (B.reindex act) G 1 where
+  toFun e := ⟨e.val, by rw [torelliAction_reindex_right, e.property, inv_mul_cancel]⟩
+  invFun e := ⟨e.val, by
+    have h := e.property
+    rw [torelliAction_reindex_right, Prod.mk.injEq] at h
+    exact Prod.ext h.1 (by simpa only [mul_one] using (inv_mul_eq_iff_eq_mul.mp h.2))⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+@[simp]
+theorem reindexRightEquiv_apply_val : (reindexRightEquiv e).val = e.val := (rfl)
+
 end SignedTorelliPairIso
 
 end SurfacePair
@@ -184,6 +238,48 @@ abbrev SignedTorelliPairIso
       (Chow.intersectionBilinForm k P.surface))
     (act : DihedralGroup n) :=
   SurfacePair.SignedTorelliPairIso P.cycle Q.cycle G act
+
+/-- **Dihedral reduction on `NumberedSurfacePair`.** A signed Torelli isomorphism realizing `act`
+from `P` to `Q` is canonically equivalent to an orientation-preserving Torelli isomorphism from
+`P` to `Q.reindex act`. -/
+def signedTorelliPairIsoReindexEquiv
+    (G : (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface))
+    (act : DihedralGroup n) :
+    P.SignedTorelliPairIso Q G act ≃ P.SignedTorelliPairIso (Q.reindex act) G 1 :=
+  SurfacePair.SignedTorelliPairIso.reindexRightEquiv
+
+/-- A pair isomorphism `e : P.pair ≅ Q.pair` induces an isometry between the restricted
+intersection pairings on the boundary orthogonal complements `Q.boundaryOrthogonal` and
+`P.boundaryOrthogonal` via Picard pullback. -/
+def pairIsoBoundaryOrthogonalIsometry (e : P.pair ≅ Q.pair) :
+    ((Chow.intersectionBilinForm k Q.surface).restrict Q.boundaryOrthogonal).IsometryEquiv
+      ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal) :=
+  let act := (SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle
+  Q.boundaryOrthogonalIsometry P (DihedralGroup.cycleVertexPerm act).symm
+    (Chow.picardPullbackIsometry k (SurfacePair.surfaceIso e)) fun j ↦ by
+      have hmap := P.map_boundaryPrime e ((DihedralGroup.cycleVertexPerm act).symm j)
+      change CodimensionOnePoint.mapOfIsOpenImmersion (SurfacePair.surfaceIso e).hom
+        (P.boundaryPrime ((DihedralGroup.cycleVertexPerm act).symm j)) =
+          Q.boundaryPrime (DihedralGroup.cycleVertexPerm act
+            ((DihedralGroup.cycleVertexPerm act).symm j)) at hmap
+      rw [Equiv.apply_symm_apply] at hmap
+      have hpull := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
+        (SurfacePair.surfaceIso e).hom
+        (P.boundaryPrime ((DihedralGroup.cycleVertexPerm act).symm j))
+      rw [hmap] at hpull
+      simpa only [Chow.picardPullbackIsometry_apply, toMul_ofMul] using
+        congrArg Additive.ofMul hpull
+
+/-- Evaluation of `pairIsoBoundaryOrthogonalIsometry`: it acts by Picard pullback along
+`(surfaceIso e).hom`. -/
+@[simp]
+theorem coe_pairIsoBoundaryOrthogonalIsometry_apply (e : P.pair ≅ Q.pair)
+    (x : Q.boundaryOrthogonal) :
+    (P.pairIsoBoundaryOrthogonalIsometry Q e x : Additive (LineBundleClass P.surface)) =
+      Additive.ofMul (LineBundleClass.pullback (SurfacePair.surfaceIso e).hom x.val.toMul) := by
+  rw [pairIsoBoundaryOrthogonalIsometry, coe_boundaryOrthogonalIsometry_apply,
+    Chow.picardPullbackIsometry_apply]
 
 end NumberedSurfacePair
 

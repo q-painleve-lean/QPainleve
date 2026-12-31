@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Action
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Genus
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
@@ -198,6 +199,32 @@ theorem period_pullback {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair)
     Q.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
       Q.cycle Q.anticanonical Q.genus_blowupComponent_eq_zero]
   exact h
+
+/-- Naturality of the period character under a pair isomorphism, stated directly using the
+canonical pullback isometry `NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry`. -/
+theorem period_pairIsoBoundaryOrthogonalIsometry {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair)
+    (x : Q.boundaryOrthogonal) :
+    P.period (Multiplicative.ofAdd
+        (P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry Q.toNumberedSurfacePair e x)) =
+      Q.period (Multiplicative.ofAdd x) ^
+        (DihedralGroup.cycleOrientationSign
+          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) :=
+  P.period_pullback e (by simp)
+
+/-- Functoriality of the period character as a group homomorphism under a pair isomorphism:
+precomposing `P.period` with `pairIsoBoundaryOrthogonalIsometry` raises `Q.period` to the
+orientation sign of the induced dihedral action. -/
+theorem period_comp_pairIsoBoundaryOrthogonalIsometry {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair) :
+    P.period.comp
+        (P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry
+          Q.toNumberedSurfacePair e).toLinearEquiv.toAddEquiv.toMultiplicative.toMonoidHom =
+      Q.period ^
+        (DihedralGroup.cycleOrientationSign
+          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) := by
+  refine MonoidHom.ext fun x ↦ ?_
+  rw [MonoidHom.comp_apply, pow_apply]
+  have h := P.period_pairIsoBoundaryOrthogonalIsometry e x.toAdd
+  rwa [ofAdd_toAdd] at h
 
 /-- A morphism of cycle pairs inducing an oriented subdivision of their boundary cycles pulls back
 boundary-orthogonal Picard classes and preserves their periods. -/
