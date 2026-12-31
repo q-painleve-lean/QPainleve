@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
 public import TauCeti.CategoryTheory.Inserter.Preadditive
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Intertwiner
 import TauCeti.AlgebraicGeometry.VectorBundle.Saturated.Degree
@@ -25,14 +25,6 @@ universe u
 
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     {E F : RationalDifferenceConnection σ}
-
-/-- A regular horizontal morphism intertwines the semilinear operators
-on the two generic fibers. -/
-theorem semiconj_frobenius (f : E ⟶ F) :
-    Function.Semiconj ((genericFiber X).map f.hom.hom).hom
-      E.toFrobeniusModule.obj.frobenius F.toFrobeniusModule.obj.frobenius := by
-  rw [← toWithRationalHom_map_fiberMap, WithRationalHom.fiberMap_hom]
-  exact FrobeniusModuleCat.map_frobenius ((toWithRationalHom σ).map f).hom.hom
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     [IsLocallyNoetherian X] [IsNormalScheme X] (hX : topologicalKrullDim X ≤ 1)

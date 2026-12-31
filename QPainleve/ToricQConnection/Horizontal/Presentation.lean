@@ -56,12 +56,6 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal
     f.exists_baseChange_apply_eq_zero_iff_of_isLocalizedModule T j hj (σ := σ) h
   refine ⟨n, δ, fun S _ _ z ↦ ?_⟩
   rw [prod_baseChange_apply_eq_zero_iff, hδ]
-  simp only [f, baseChange₂_sub, baseChange₂_compr₂, baseChange₂_compl₁₂,
-    baseChange_id]
-  refine and_congr_right' ?_
-  let : AddCommGroup (S ⊗[R] M →ₗ[S] S ⊗[R] Z) := inferInstance
-  change (G.baseChange S).comp (b.baseChange₂ S z) -
-    (c.baseChange₂ S z).comp (F.baseChange S) = 0 ↔ _
-  rw [sub_eq_zero]
+  exact and_congr_right' (baseChange₂_compr₂_sub_compl₁₂_apply_eq_zero_iff S b c F G z)
 
 end Submonoid

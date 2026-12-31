@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
 
-/-! # Testing generic intertwiners on one affine open -/
+/-! # Testing generic intertwiners on sections -/
 
 public section
 
@@ -21,22 +21,25 @@ variable {X : Scheme.{u}} [IsIntegral X] {E F : FiniteLocallyFreeSheaf X}
     {U : X.Opens} [Nonempty U] {τ : X.functionField →+* X.functionField}
 
 /-- A bundle map intertwines two semilinear maps of generic fibers precisely
-when it intertwines their actions on sections of one nonempty affine open. -/
-theorem semiconj_genericFiber_map_iff (f : E ⟶ F) (hU : IsAffineOpen U)
+when the section square commutes on a source spanning the generic fiber.
+The shifts may take values on a different nonempty open. -/
+theorem semiconj_genericFiber_map_iff {V : X.Opens} [Nonempty V] (f : E ⟶ F)
+    (hs : Submodule.span X.functionField (Set.range (E.sectionsToGenericFiber U)) = ⊤)
     {G : ((genericFiber X).obj E).obj →ₛₗ[τ] ((genericFiber X).obj E).obj}
     {H : ((genericFiber X).obj F).obj →ₛₗ[τ] ((genericFiber X).obj F).obj}
-    {g : Γ(E.obj, U) → Γ(E.obj, U)} {h : Γ(F.obj, U) → Γ(F.obj, U)}
-    (hg : Function.Semiconj (E.sectionsToGenericFiber U) g G)
-    (hh : Function.Semiconj (F.sectionsToGenericFiber U) h H) :
-    Function.Semiconj ((genericFiber X).map f).hom G H ↔ Function.Semiconj (f.hom.app U) g h := by
+    {g : Γ(E.obj, U) → Γ(E.obj, V)} {h : Γ(F.obj, U) → Γ(F.obj, V)}
+    (hg : ∀ s, E.sectionsToGenericFiber V (g s) = G (E.sectionsToGenericFiber U s))
+    (hh : ∀ s, F.sectionsToGenericFiber V (h s) = H (F.sectionsToGenericFiber U s)) :
+    Function.Semiconj ((genericFiber X).map f).hom G H ↔
+      ∀ s, f.hom.app V (g s) = h (f.hom.app U s) := by
   constructor
   · intro he x
-    apply F.sectionsToGenericFiber_injective U
+    apply F.sectionsToGenericFiber_injective V
     rw [sectionsToGenericFiber_naturality, hg x, he, hh, sectionsToGenericFiber_naturality]
   · intro he
     let a := ((genericFiber X).map f).hom.hom
     have hc : a.comp G = H.comp a := by
-      apply LinearMap.ext_on_range (E.span_range_sectionsToGenericFiber_eq_top U hU)
+      apply LinearMap.ext_on_range hs
       intro x
       simp only [LinearMap.comp_apply, a]
       rw [← hg x, ← sectionsToGenericFiber_naturality, he, hh, sectionsToGenericFiber_naturality]
