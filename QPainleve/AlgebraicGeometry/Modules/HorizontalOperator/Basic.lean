@@ -164,6 +164,11 @@ theorem horizontalOperator_apply (g : (P).obj M ⟶ (P).obj N) :
         (P).map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p sq.w sq.w) -
       (δ (P) M L ≫ (g ▷ (P).obj L) ≫ μ (P) N L) ≫ (P).map b := by rfl
 
+/-- The linear operator vanishes precisely on cleared horizontal maps. -/
+@[simp] theorem horizontalOperator_eq_zero_iff (g : (P).obj M ⟶ (P).obj N) :
+    horizontalOperator R sq a b g = 0 ↔ IsClearedHorizontal sq a b g :=
+  horizontalOperatorAddMonoidHom_eq_zero_iff sq a b g
+
 /-- A map lies in the kernel precisely when the two composites agree. -/
 @[simp↓]
 theorem mem_ker_horizontalOperator_iff (g : (P).obj M ⟶ (P).obj N) :
