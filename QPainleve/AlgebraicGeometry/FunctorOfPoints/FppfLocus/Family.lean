@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
-public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Equations
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Equations
 import Mathlib.RingTheory.FiniteStability
 import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 import TauCeti.RingTheory.RingHom.FaithfullyFlat
