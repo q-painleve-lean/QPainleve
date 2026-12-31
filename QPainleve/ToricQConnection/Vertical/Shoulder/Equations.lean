@@ -19,7 +19,7 @@ carries the values multiplied by the translation parameter.
 
 public section
 
-open Submodule
+open Submodule Module.End
 
 namespace QPainleve.ToricQConnection
 
@@ -50,7 +50,7 @@ theorem scalarFlagIdeal_le_ker_iff_positiveShoulder
     rw [infSubquotientEquivOfLeSup_map hP hs hP hs X h₀ h₁, LinearEquiv.apply_symm_apply]
   simpa only [e, Units.val_one, one_mul, ← comap_equiv_eq_map_symm,
     Subquotient.intermediate_comap_infSubquotientEquivOfLeSup] using
-    Subquotient.scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map X hH hK c hi
+    Module.End.scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map X hH hK c hi
       (inf_le_inf_right Q₀ hP) e.symm (U := Subquotient.map X h₀ h₁) (q := 1)
       (fun _ x _ ↦ he x) H
 
@@ -74,7 +74,7 @@ theorem scalarFlagIdeal_le_ker_iff_negativeShoulder
         (fun j ↦ (P₁ ⊓ (Subquotient.intermediate Q₀ Q₁ (A j)).map F.toLinearMap).baseChange S) := by
   intro h₁
   simpa only [intermediate_map_negativeGradeToShoulder] using
-    Subquotient.scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map X hH
+    Module.End.scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map X hH
       (valley_le_comap_of_negativeShoulder hQ h₀ hH) c hi (inf_le_inf_left P₁ hQ)
       (negativeGradeToShoulder hQ hs hf hf') (U := Subquotient.map X h₀ h₁) (q := q)
       (fun _ x _ ↦ negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ hH rel x) H

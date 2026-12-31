@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.FittingIdeal.Inclusion
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-!
@@ -22,9 +21,9 @@ is a finitely generated ideal representing the scalar conditions.
 
 public noncomputable section
 
-namespace Submodule
+open Submodule
 
-section Conditions
+namespace Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     (T : Module.End R M) (c : Fin n → R) (F : Fin (n + 1) → Submodule R M)
@@ -89,7 +88,7 @@ theorem scalarFlagIdeal_map_equiv {N : Type*} [AddCommGroup N] [Module R N]
       LinearMap.id_apply, map_sub, _root_.map_smul, he i x hx]
   rw [h, inclusionIdeal_map_equiv]
 
-variable (S : Type*) [CommRing S] [Algebra R S]
+variable (S : Type*) [Ring S] [Algebra R S]
 
 /-- Every solution over a test algebra kills the equations, even if the
 given stages are not subbundles. -/
@@ -120,8 +119,23 @@ variable (hp : ∀ i : Fin n, Module.Projective R (M ⧸ F i.castSucc))
 
 include hp
 
+/-- With projective target quotients, the equations are equivalent to
+the prescribed scalar actions after arbitrary change of base. -/
+theorem scalarFlagIdeal_le_ker_iff :
+    scalarFlagIdeal T c F ≤ RingHom.ker (algebraMap R S) ↔
+      ∀ (i : Fin n) x, x ∈ (F i.succ).baseChange S →
+        T.baseChange S x - algebraMap R S (c i) • x ∈ (F i.castSucc).baseChange S := by
+  rw [scalarFlagIdeal, iSup_le_iff]
+  apply forall_congr'
+  intro i
+  have := hp i
+  rw [inclusionIdeal_le_ker_iff, baseChange_map, LinearMap.baseChange_sub,
+    LinearMap.baseChange_smul, LinearMap.baseChange_id, map_le_iff_le_comap]
+  simp only [algebraMap_smul]
+  rfl
+
 /-- The entry ideal commutes with arbitrary scalar extension. -/
-theorem scalarFlagIdeal_baseChange :
+@[simp] theorem scalarFlagIdeal_baseChange (S : Type*) [CommRing S] [Algebra R S] :
     scalarFlagIdeal (T.baseChange S) (fun i ↦ algebraMap R S (c i))
       (fun j ↦ (F j).baseChange S) = Ideal.map (algebraMap R S) (scalarFlagIdeal T c F) := by
   rw [scalarFlagIdeal, scalarFlagIdeal, Ideal.map_iSup]
@@ -130,22 +144,11 @@ theorem scalarFlagIdeal_baseChange :
   rw [← inclusionIdeal_baseChange, baseChange_map, LinearMap.baseChange_sub,
     LinearMap.baseChange_smul, LinearMap.baseChange_id, algebraMap_smul]
 
-/-- With projective target quotients, the equations are equivalent to
-the prescribed scalar actions after arbitrary change of base. -/
-theorem scalarFlagIdeal_le_ker_iff :
-    scalarFlagIdeal T c F ≤ RingHom.ker (algebraMap R S) ↔
-      ∀ (i : Fin n) x, x ∈ (F i.succ).baseChange S →
-        T.baseChange S x - algebraMap R S (c i) • x ∈ (F i.castSucc).baseChange S := by
-  rw [← Ideal.map_eq_bot_iff_le_ker, ← scalarFlagIdeal_baseChange T c F S hp]
-  apply scalarFlagIdeal_eq_bot_iff
-  intro i
-  have := hp i
-  have := Module.Projective.of_equiv (Submodule.quotientBaseChangeEquiv S (F i.castSucc))
-  exact Module.eval_apply_injective S
+end Module.End
 
-end Conditions
+open Module.End
 
-namespace IsScalarFlag
+namespace Submodule.IsScalarFlag
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {B : Module.End R M} {b : Fin n → R} {d : Fin n → ℕ} {P Q : Submodule R M}
@@ -154,16 +157,11 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 
 include H
 
-/-- Every stage has projective quotient if the last one does. -/
-theorem projective_quotient [Module.Projective R (M ⧸ P)] (j : Fin (n + 1)) :
-    Module.Projective R (M ⧸ F j) :=
-  projective_quotient_of_flag H.monotone (by rw [H.last]; infer_instance) H.projective j
-
 /-- Finiteness of the initial stage and finite projectivity of the
 quotient by the last stage suffice for finite generation of the equations. -/
 theorem fg_scalarFlagIdeal [Module.Finite R Q] [Module.Finite R (M ⧸ P)]
     [Module.Projective R (M ⧸ P)] : (scalarFlagIdeal T c F).FG := by
-  have hf := finite_of_flag H.monotone (by rw [H.first]; infer_instance) H.finite
+  have hf := H.monotone.finite_of_flag (by rw [H.first]; infer_instance) H.finite
   have : Module.Finite R P := H.last ▸ hf (Fin.last n)
   have := Module.Finite.of_submodule_quotient P
   refine scalarFlagIdeal_fg T c F (fun i ↦ Module.Finite.iff_fg.mp (hf i.succ)) fun i ↦ ?_
@@ -191,6 +189,4 @@ theorem scalarFlagIdeal_le_ker_iff_isScalarFlag [Module.Projective R (M ⧸ P)]
     P.mkQ_surjective P.subtype P.subtype_injective (LinearMap.exact_subtype_mkQ P) S)
   exact ⟨fun h ↦ { hs with scalar := h }, fun h ↦ h.scalar⟩
 
-end IsScalarFlag
-
-end Submodule
+end Submodule.IsScalarFlag

@@ -40,7 +40,7 @@ theorem inclusionIdeal_fg [Module.Finite R (Module.Dual R (M ⧸ Q))] (hP : P.FG
   (hP.map Q.mkQ).minorsIdeal_one
 
 /-- A genuine containment makes the ideal vanish, without projectivity. -/
-theorem inclusionIdeal_eq_bot_of_le (h : P ≤ Q) : P.inclusionIdeal Q = ⊥ := by
+@[simp] theorem inclusionIdeal_eq_bot_of_le (h : P ≤ Q) : P.inclusionIdeal Q = ⊥ := by
   rw [inclusionIdeal, map_mkQ_eq_bot_iff.mpr h, minorsIdeal_bot]
 
 /-- A functional on the ambient module contributes an entry precisely

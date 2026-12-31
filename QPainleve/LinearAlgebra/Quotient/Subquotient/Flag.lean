@@ -11,7 +11,9 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 public section
 
-namespace Submodule
+open Submodule
+
+namespace Monotone
 
 variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {n : ℕ}
     {F : Fin (n + 1) → Submodule A M} (hm : Monotone F) {R : Type*}
@@ -48,4 +50,4 @@ theorem projective_quotient_of_flag [Semiring R] [SMul R A] [Module R M] [IsScal
     have := projective_subquotient_trans (R := R) le_top (hm i.castSucc_le_succ)
     exact .of_equiv ((subquotientEquivOfEqTop _ rfl).restrictScalars R)
 
-end Submodule
+end Monotone

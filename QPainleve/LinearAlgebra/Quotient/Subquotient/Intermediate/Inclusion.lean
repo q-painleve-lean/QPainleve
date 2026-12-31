@@ -21,11 +21,11 @@ public section
 
 open scoped TensorProduct
 
-namespace Submodule.Subquotient
-
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {P Q : Submodule R M} {P' Q' : Submodule R N}
     {S : Type*} [Ring S] [Algebra R S]
+
+namespace Submodule.Subquotient
 
 /-- Test a pure tensor in the extended intermediate submodule by the
 class of its representative in the original subquotient. -/
@@ -40,6 +40,13 @@ theorem tmul_mem_baseChange_intermediate_iff (hi : Function.Injective (P.subtype
   rw [← mem_comap, comap_map_eq_of_injective hi, mem_comap, LinearMap.baseChange_tmul]
   rfl
 
+end Submodule.Subquotient
+
+namespace LinearMap
+
+open Submodule
+open Submodule.Subquotient (intermediate intermediate_def tmul_mem_baseChange_intermediate_iff)
+
 variable (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
     (A : Submodule R (P.Subquotient Q)) (B : Submodule R (P'.Subquotient Q'))
 
@@ -48,31 +55,24 @@ algebra whenever the target numerator stays embedded. -/
 theorem baseChange_intermediate_le_comap_iff (hi : Function.Injective (P'.subtype.lTensor S)) :
     (intermediate P Q A).baseChange S ≤
         ((intermediate P' Q' B).baseChange S).comap (f.baseChange S) ↔
-      A.baseChange S ≤ (B.baseChange S).comap ((map f hp hq).baseChange S) := by
-  rw [baseChange_le_iff_le_comap, baseChange_le_iff_le_comap]
-  have he (x : P) := tmul_mem_baseChange_intermediate_iff hi B 1 ⟨_, hp x.property⟩
-  constructor
-  · intro ha y hy
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
-    rw [mem_comap, restrictScalars_mem, mem_comap, TensorProduct.mk_apply,
-      LinearMap.baseChange_tmul, map_mk]
-    exact (he x).mp (ha ((coe_mem_intermediate A x).mpr hy))
-  · intro ha x hx
-    obtain ⟨hx, hx'⟩ := mem_intermediate_iff.mp hx
-    have H := ha hx'
-    rw [mem_comap, restrictScalars_mem, mem_comap, TensorProduct.mk_apply,
-      LinearMap.baseChange_tmul, map_mk] at H
-    exact (he ⟨x, hx⟩).mpr H
+      A.baseChange S ≤ (B.baseChange S).comap ((Subquotient.map f hp hq).baseChange S) := by
+  rw [baseChange_le_iff_le_comap, baseChange_le_iff_le_comap, intermediate_def A,
+    Submodule.map_le_iff_le_comap,
+    ← comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective (p := A)]
+  refine forall_congr' fun x ↦ forall_congr' fun _ ↦ ?_
+  simp only [mem_comap, restrictScalars_mem, TensorProduct.mk_apply, baseChange_tmul,
+    mkQ_apply, Subquotient.map_mk]
+  exact tmul_mem_baseChange_intermediate_iff hi B 1 ⟨_, hp x.property⟩
 
 /-- The entries on the quotient cut out precisely those base changes
 on which the map carries the first intermediate submodule into the second. -/
 theorem inclusionIdeal_le_ker_iff_baseChange_intermediate
     [Module.Projective R ((P'.Subquotient Q') ⧸ B)]
     (hi : Function.Injective (P'.subtype.lTensor S)) :
-    (A.map (map f hp hq)).inclusionIdeal B ≤ RingHom.ker (algebraMap R S) ↔
+    (A.map (Subquotient.map f hp hq)).inclusionIdeal B ≤ RingHom.ker (algebraMap R S) ↔
       (intermediate P Q A).baseChange S ≤
         ((intermediate P' Q' B).baseChange S).comap (f.baseChange S) := by
-  rw [inclusionIdeal_le_ker_iff, baseChange_map, map_le_iff_le_comap,
+  rw [inclusionIdeal_le_ker_iff, Submodule.baseChange_map, Submodule.map_le_iff_le_comap,
     baseChange_intermediate_le_comap_iff f hp hq A B hi]
 
-end Submodule.Subquotient
+end LinearMap

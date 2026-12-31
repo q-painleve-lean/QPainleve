@@ -19,7 +19,9 @@ of the upper bound, the equations test the actual intermediate stages.
 
 public section
 
-namespace Submodule.Subquotient
+open Submodule Submodule.Subquotient
+
+namespace Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {P Q : Submodule R M} (T : Module.End R M) (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T)
@@ -30,14 +32,14 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 form exactly the image ideal. -/
 theorem scalarFlagIdeal_baseChange_subquotient (h : Q ≤ P ∨ P ≤ Q)
     (hf : ∀ i : Fin n, Module.Projective R ((P.Subquotient Q) ⧸ F i.castSucc)) :
-    scalarFlagIdeal (map (T.baseChange S) (p := P.baseChange S) (q := Q.baseChange S)
+    scalarFlagIdeal (Subquotient.map (T.baseChange S) (p := P.baseChange S) (q := Q.baseChange S)
       (p' := P.baseChange S) (q' := Q.baseChange S)
       (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := P) (fun _ hz ↦ hp hz) hx)
       (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := Q) (fun _ hz ↦ hq hz) hx))
       (fun i ↦ algebraMap R S (c i))
       (fun j ↦ ((F j).baseChange S).map (baseChangeSubquotientEquiv hi h).toLinearMap) =
-        Ideal.map (algebraMap R S) (scalarFlagIdeal (map T hp hq) c F) := by
-  rw [← scalarFlagIdeal_baseChange _ _ _ S hf]
+        Ideal.map (algebraMap R S) (scalarFlagIdeal (Subquotient.map T hp hq) c F) := by
+  rw [← scalarFlagIdeal_baseChange _ _ _ hf S]
   apply scalarFlagIdeal_map_equiv
   intro _ x _
   exact LinearMap.congr_fun (baseChangeSubquotientEquiv_comp_map S T hp hq hi h hi h) x
@@ -49,7 +51,7 @@ theorem scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate
     {d : Fin n → ℕ} (hi : (∃ i, d i ≠ 0) → Function.Injective (P.subtype.lTensor S)) (h : Q ≤ P)
     {B : Module.End R (P.Subquotient Q)} {b : Fin n → R}
     (H : IsScalarFlag B b d ⊥ ⊤ F) :
-    scalarFlagIdeal (map T hp hq) c F ≤ RingHom.ker (algebraMap R S) ↔
+    scalarFlagIdeal (Subquotient.map T hp hq) c F ≤ RingHom.ker (algebraMap R S) ↔
       IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
         (Q.baseChange S) (P.baseChange S)
         (fun j ↦ (intermediate P Q (F j)).baseChange S) := by
@@ -59,14 +61,15 @@ theorem scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate
       induction j using Fin.induction with
       | zero => exact H.first
       | succ i ih => exact (H.eq_of_rank_eq_zero (not_exists.mp hd i |> not_not.mp)).trans ih
-    have H' : IsScalarFlag (map T hp hq) c d ⊥ ⊤ F := { H with scalar := by simp [hbot] }
+    have H' : IsScalarFlag (Subquotient.map T hp hq) c d ⊥ ⊤ F :=
+      { H with scalar := by simp [hbot] }
     refine iff_of_true ?_ (((isScalarFlag_intermediate_iff h _ _ _ _ _ _).mpr H').baseChange S hi)
     rw [(H.scalarFlagIdeal_eq_bot_iff_isScalarFlag _ _).mpr H']
     exact bot_le
   specialize hi hd
-  have H₀ : IsScalarFlag (map (0 : Module.End R M) (p := P) (q := Q)
+  have H₀ : IsScalarFlag (Subquotient.map (0 : Module.End R M) (p := P) (q := Q)
       (p' := P) (q' := Q) (by simp) (by simp)) 0 d ⊥ ⊤ F := by
-    rw [map_zero]
+    rw [Subquotient.map_zero]
     exact { H with scalar := by simp }
   have he := H₀.baseChange_subquotient S h _ _ hi
   rw [← Ideal.map_eq_bot_iff_le_ker, ← scalarFlagIdeal_baseChange_subquotient T hp hq c hi
@@ -83,7 +86,7 @@ theorem scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map
     {V : Type*} [AddCommGroup V] [Module R V] {U : Module.End R V}
     (e : V ≃ₗ[R] P.Subquotient Q) {q : Rˣ}
     {A : Fin (n + 1) → Submodule R V}
-    (he : ∀ (i : Fin n) x, x ∈ A i.succ → e (U x) = (q : R) • map T hp hq (e x))
+    (he : ∀ (i : Fin n) x, x ∈ A i.succ → e (U x) = (q : R) • Subquotient.map T hp hq (e x))
     {B : Module.End R V} {b : Fin n → R}
     (H : IsScalarFlag B b d ⊥ ⊤ A) :
     scalarFlagIdeal U (fun i ↦ (q : R) * c i) A ≤ RingHom.ker (algebraMap R S) ↔
@@ -92,7 +95,8 @@ theorem scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate_map
         (fun j ↦ (intermediate P Q ((A j).map e.toLinearMap)).baseChange S) := by
   have H' := H.map (T' := 0) e (u := 0) (by simp)
   rw [Submodule.map_bot, Submodule.map_top, LinearEquiv.range] at H'
-  rw [← scalarFlagIdeal_map_equiv U _ A e ((q : R) • map T hp hq) he, scalarFlagIdeal_smul]
+  rw [← scalarFlagIdeal_map_equiv U _ A e ((q : R) • Subquotient.map T hp hq) he,
+    scalarFlagIdeal_smul]
   exact scalarFlagIdeal_le_ker_iff_isScalarFlag_intermediate T hp hq c hi h H'
 
-end Submodule.Subquotient
+end Module.End
