@@ -13,6 +13,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+public import TauCeti.Algebra.Module.Submodule.Saturation
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
@@ -57,6 +58,25 @@ open SurfacePair
 abbrev SurfacePair.boundaryOrthogonal {k : Type u} [Field k] (P : SurfacePair k) :
     Submodule ℤ (Additive (LineBundleClass P.surface)) :=
   P.boundaryIdeal.boundaryOrthogonal k
+
+/-- The boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` is saturated in `Pic(Y)`. -/
+theorem SurfacePair.isClosed_saturation_boundaryOrthogonal {k : Type u} [Field k]
+    (P : SurfacePair k) :
+    (Submodule.saturation (nonZeroDivisors ℤ)).IsClosed P.boundaryOrthogonal := by
+  rw [Submodule.isClosed_saturation_iff]
+  intro r hr x hx
+  rw [SurfacePair.boundaryOrthogonal, Scheme.IdealSheafData.boundaryOrthogonal_def,
+    LinearMap.BilinForm.mem_orthogonal_iff] at hx ⊢
+  intro y hy
+  have h0 := hx y hy
+  rw [map_smul, smul_eq_mul] at h0
+  exact (mul_eq_zero.mp h0).resolve_left (mem_nonZeroDivisors_iff_ne_zero.mp hr)
+
+/-- The quotient `Pic(Y) / D^⊥` is torsion-free. -/
+instance SurfacePair.isTorsionFree_quotient_boundaryOrthogonal {k : Type u} [Field k]
+    (P : SurfacePair k) :
+    Module.IsTorsionFree ℤ (Additive (LineBundleClass P.surface) ⧸ P.boundaryOrthogonal) :=
+  Submodule.isClosed_saturation_nonZeroDivisors_iff.mp P.isClosed_saturation_boundaryOrthogonal
 
 /-- A surface pair whose nodal boundary has numbered components, nodes, and branch orientations. -/
 structure NumberedSurfacePair extends SurfacePair k where
@@ -241,6 +261,30 @@ theorem coe_boundaryOrthogonalEquiv_apply {m : ℕ} [NeZero m]
     (P.boundaryOrthogonalEquiv Q σ e h x : Additive (LineBundleClass Q.surface)) = e x.val :=
   (rfl)
 
+/-- A Picard isometry matching the numbered boundary primes restricts to an isometry between the
+restricted intersection pairings on the boundary orthogonal complements. -/
+def boundaryOrthogonalIsometry {m : ℕ} [NeZero m]
+    (Q : NumberedSurfacePair k m) (σ : ZMod n ≃ ZMod m)
+    (e : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k Q.surface))
+    (h : ∀ j, e (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass (Q.boundaryPrime (σ j)))) :
+    ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal).IsometryEquiv
+      ((Chow.intersectionBilinForm k Q.surface).restrict Q.boundaryOrthogonal) where
+  toLinearEquiv := P.boundaryOrthogonalEquiv Q σ e h
+  map_app' x y := e.map_app y.val x.val
+
+@[simp]
+theorem coe_boundaryOrthogonalIsometry_apply {m : ℕ} [NeZero m]
+    (Q : NumberedSurfacePair k m) (σ : ZMod n ≃ ZMod m)
+    (e : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k Q.surface))
+    (h : ∀ j, e (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass (Q.boundaryPrime (σ j))))
+    (x : P.boundaryOrthogonal) :
+    (P.boundaryOrthogonalIsometry Q σ e h x : Additive (LineBundleClass Q.surface)) = e x.val :=
+  (rfl)
+
 end NumberedSurfacePair
 
 /-- A **log Calabi–Yau cycle pair** (Looijenga pair) over `k`: a smooth projective rational
@@ -381,6 +425,17 @@ theorem isNefSquareZero_def :
       P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) ∧
         Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
           P.boundaryLineBundleClass = 0 := Iff.rfl
+
+/-- The boundary line bundle class of a nef square-zero cycle pair is nef. -/
+theorem IsNefSquareZero.isNef {P : CyclePair k n} (h : P.IsNefSquareZero) :
+    P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) :=
+  h.1
+
+/-- The boundary line bundle class of a nef square-zero cycle pair has self-intersection zero. -/
+theorem IsNefSquareZero.self_intersection_eq_zero {P : CyclePair k n} (h : P.IsNefSquareZero) :
+    Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
+      P.boundaryLineBundleClass = 0 :=
+  h.2
 
 @[simp]
 theorem isNefSquareZero_reverse : P.reverse.IsNefSquareZero ↔ P.IsNefSquareZero := Iff.rfl

@@ -117,6 +117,20 @@ abbrev IsLogCalabiYau : Prop :=
   M.boundaryIdeal.IsLogCalabiYauPair k 2
 
 @[simp]
+theorem ofIsLogCalabiYauPair_surface {X : Scheme.{u}} [X.Over S]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] {D : X.IdealSheafData}
+    (hD : D.IsLogCalabiYauPair k 2) :
+    (ofIsLogCalabiYauPair hD).surface = X :=
+  (rfl)
+
+@[simp]
+theorem ofIsLogCalabiYauPair_boundaryIdeal {X : Scheme.{u}} [X.Over S]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] {D : X.IdealSheafData}
+    (hD : D.IsLogCalabiYauPair k 2) :
+    (ofIsLogCalabiYauPair hD).boundaryIdeal = D :=
+  (rfl)
+
+@[simp]
 theorem isLogCalabiYau_ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S]
     [SmoothOfRelativeDimension 2 (X ↘ S)] {D : X.IdealSheafData}
     (hD : D.IsLogCalabiYauPair k 2) :
@@ -169,6 +183,12 @@ theorem boundaryIso_hom_comp (e : M.pair ≅ N.pair) :
     (boundaryIso e).hom ≫ N.boundaryι = M.boundaryι ≫ (surfaceIso e).hom :=
   congrArg (fun f ↦ f.left) (Arrow.w e.hom)
 
+/-- The inverse of a surface pair isomorphism intertwines the two boundary immersions. -/
+@[reassoc]
+theorem boundaryIso_inv_comp (e : M.pair ≅ N.pair) :
+    (boundaryIso e).inv ≫ M.boundaryι = N.boundaryι ≫ (surfaceIso e).inv :=
+  congrArg (fun f ↦ f.left) (Arrow.w e.inv)
+
 /-- A surface pair isomorphism pulls the ideal of the target boundary back to
 the ideal of the source boundary. -/
 @[simp]
@@ -193,6 +213,14 @@ theorem boundaryIso_refl : boundaryIso (M := M) (N := M) (Iso.refl M.pair) =
 theorem surfaceIso_symm (e : M.pair ≅ N.pair) :
     surfaceIso (M := N) (N := M) e.symm = (surfaceIso e).symm :=
   Functor.mapIso_symm (Arrow.rightFunc ⋙ Over.forget S) e
+
+/-- The inverse of a surface pair isomorphism pulls the source boundary ideal back to the
+target boundary ideal. -/
+@[simp]
+theorem comap_boundaryIdeal_surfaceIso_inv (e : M.pair ≅ N.pair) :
+    M.boundaryIdeal.comap (surfaceIso e).inv = N.boundaryIdeal := by
+  simpa only [← Iso.symm_hom, ← surfaceIso_symm] using
+    comap_boundaryIdeal_surfaceIso (M := N) (N := M) e.symm
 
 @[simp]
 theorem boundaryIso_symm (e : M.pair ≅ N.pair) :

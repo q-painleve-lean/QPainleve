@@ -207,6 +207,20 @@ private theorem coe_orthogonalMarking (κ : (A₀).orthogonal M₀) :
   rw [internal_picardHom_internalMarking, hT.boundaryOrthogonalIsometry_apply k,
     internal_picardHom_resolutionMarking, picardHom_apply_zero_right, toMul_ofMul]
 
+include hJ hT he hD in
+/-- The boundary-orthogonal comparison between the original surface and the marked internal
+blowup model preserves the restricted intersection pairings. -/
+def orthogonalMarkingIsometry :
+    ((A₀).restrict ((A₀).orthogonal M₀)).IsometryEquiv ((B₁).restrict ((B₁).orthogonal S₁)) where
+  toLinearEquiv := orthogonalMarking k hΦ hdim s m hm hprim c J hJ hT e he hD
+  map_app' x y := by
+    let : SmoothOfRelativeDimension 2 fZ := smoothZ
+    change B₁ (orthogonalMarking k hΦ hdim s m hm hprim c J hJ hT e he hD x).val
+        (orthogonalMarking k hΦ hdim s m hm hprim c J hJ hT e he hD y).val = A₀ x.val y.val
+    rw [coe_orthogonalMarking, coe_orthogonalMarking,
+      pairing_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e he]
+    simp only [LinearMap.BilinForm.prod_apply, map_zero, add_zero]
+
 variable [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
 
 include hJ hT he in
@@ -229,6 +243,26 @@ def picardBoundaryOrthogonalEquivChargeKernel : (A₀).orthogonal M₀ ≃ₗ[�
   let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
   (orthogonalMarking k hΦ hdim s m hm hprim c J hJ hT e he hD).trans
     (boundaryOrthogonalEquivChargeKernel k hΦ s B₁)
+
+include hJ hT he hD in
+/-- Applying `boundaryOrthogonalToRelation` after `orthogonalMarkingIsometry` computes the
+negative of the second (exceptional) coordinate, matching
+`picardBoundaryOrthogonalEquivChargeKernel` when the ambient pairing is perfect. -/
+theorem val_boundaryOrthogonalToRelation_orthogonalMarkingIsometry (κ : (A₀).orthogonal M₀) :
+    letI : SmoothOfRelativeDimension 2 fZ := smoothZ
+    (boundaryOrthogonalToRelation k hΦ s A₁
+        (orthogonalMarkingIsometry k hΦ hdim s m hm hprim c J hJ hT e he hD κ)).val =
+      (picardBoundaryOrthogonalEquivChargeKernel
+        k hΦ hdim s m hm hprim c J hJ hT e he hD κ).val := by
+  let : SmoothOfRelativeDimension 2 fZ := smoothZ
+  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
+  rw [boundaryOrthogonalToRelation_apply]
+  funext j
+  rw [picardBoundaryOrthogonalEquivChargeKernel, LinearEquiv.trans_apply,
+    boundaryOrthogonalEquivChargeKernel_apply]
+  simp [orthogonalMarkingIsometry, LinearMap.BilinForm.prod_apply, dotProductBilin_apply_apply,
+    dotProduct, Pi.single_apply]
+  rfl
 
 local notation "q" =>
   picardBoundaryOrthogonalEquivChargeKernel k hΦ hdim s m hm hprim c J hJ hT e he hD
@@ -582,6 +616,14 @@ local notation "charge" =>
 surface with the kernel of the charge map of its ordered toric presentation. -/
 def markedBoundaryChargeEquiv : D.boundaryOrthogonal k ≃ₗ[ℤ] ChargeKernel :=
   ((charge).symm.trans (LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k).symm)).symm
+
+/-- Evaluating `markedBoundaryChargeEquiv` agrees with
+`picardBoundaryOrthogonalEquivChargeKernel`. -/
+theorem markedBoundaryChargeEquiv_apply (κ : D.boundaryOrthogonal k) :
+    markedBoundaryChargeEquiv k hΦ b s hT e he hD κ =
+      charge (LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k) κ) := by
+  simp only [markedBoundaryChargeEquiv, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm]
+  rfl
 
 /-- The inverse charge coordinates give the same underlying Picard class as the
 inverse of the span-based comparison. -/

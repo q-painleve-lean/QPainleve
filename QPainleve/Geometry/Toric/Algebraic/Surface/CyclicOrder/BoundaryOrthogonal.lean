@@ -326,4 +326,25 @@ theorem orderedForm_boundaryOrthogonalToRelation [LinearOrder κ]
   rw [← hccomp, hord]
   exact congrArg Neg.neg (e.map_app q p).symm
 
+/-- The geometric boundary orthogonal complement is saturated in the marked Picard group. -/
+theorem isClosed_saturation_markedBoundary_orthogonal
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : κ → Φ.Ray) :
+    (Submodule.saturation (nonZeroDivisors ℤ)).IsClosed
+      ((Q).orthogonal (LinearMap.range (markedBoundaryMap k hΦ s))) := by
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  let c := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
+  let e := Φ.rayCycleBlowupPicardIsometry (κ := κ) k hΦ hc b u hu
+  rw [Submodule.isClosed_saturation_iff]
+  intro r hr y hy
+  obtain ⟨p, rfl⟩ := e.toLinearEquiv.surjective y
+  have hy' : e (r • p) ∈ (Q).orthogonal (LinearMap.range (markedBoundaryMap k hΦ s)) := by
+    rw [map_smul]
+    exact hy
+  exact (Φ.rayCycleBlowupPicardIsometry_mem_orthogonal_iff k hΦ hc b u hu s p).mpr
+    (Submodule.isClosed_saturation_iff.mp
+      (c.isClosed_saturation_boundaryOrthogonal hN (u.symm ∘ s)) r hr p
+      ((Φ.rayCycleBlowupPicardIsometry_mem_orthogonal_iff k hΦ hc b u hu s (r • p)).mp hy'))
+
 end TauCeti.Toric.Fan

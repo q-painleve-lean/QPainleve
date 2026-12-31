@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.SmoothRationalCurve
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-!
@@ -78,6 +79,20 @@ theorem classIntersectionNumber_canonical_self (P : CyclePair k n) :
   have hdim : topologicalKrullDim P.surface ≤ 2 :=
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)).le
   rw [← P.anticanonical, Chow.classIntersectionNumber_inv_inv k hdim]
+
+/-- **Smooth rational curves on a cycle pair.** For any effective Cartier curve `C ≅ ℙ¹_k` on
+`P.surface`, adjunction gives `C · D = C² + 2`. In particular, a `(-1)`-curve meets `D` with
+multiplicity `1` and a `(-2)`-curve is orthogonal to `D`. -/
+theorem classIntersectionNumber_boundary_eq_self_add_two (P : CyclePair k n)
+    {C : P.surface.IdealSheafData} (hC : C.IsEffectiveCartier)
+    (e : C.subscheme ≅ projectiveLine k) [e.hom.IsOver S] :
+    Chow.classIntersectionNumber k P.surface (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹
+        P.boundaryLineBundleClass =
+      Chow.classIntersectionNumber k P.surface (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹
+        (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹ + 2 :=
+  hC.classIntersectionNumber_eq_self_add_two_of_anticanonical e (by
+    rw [← LineBundleClass.mk_canonicalBundle_eq_mk_det k 2, inv_inv]
+    exact P.anticanonical.symm)
 
 /-- A pair isomorphism transports the nef square-zero boundary condition. -/
 theorem isNefSquareZero_of_pairIso (e : P.pair ≅ Q.pair) (h : P.IsNefSquareZero) :
@@ -180,8 +195,8 @@ theorem intersectionForm_boundaryClass
 /-- The marked classes distinguish the components of a nef square-zero boundary. -/
 theorem boundaryClass_injective_of_nef_square_zero (M : MarkedPair k n B)
     (hnef : LineBundleClass.IsNef k (M.surface ↘ S) M.boundaryLineBundleClass)
-    (hsq : let δ := M.boundaryLineBundleClass
-      Chow.classIntersectionNumber k M.surface δ δ = 0) :
+    (hsq : Chow.classIntersectionNumber k M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0) :
     Function.Injective (M.boundaryClass) := by
   have hconn := M.isConnected_support_boundaryIdeal.isPreconnected
   intro i j hij
