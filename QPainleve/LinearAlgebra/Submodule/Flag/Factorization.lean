@@ -17,8 +17,9 @@ to its inverse images between `P` and `ker π`. Here we use these inverse
 images directly, so the statements also apply to any interval of a flag.
 
 The inclusions of successive inverse images admit a unique family of
-backward arrows precisely when each graded piece downstairs is killed by
-the corresponding scalar. A map at the first vertex extends uniquely over
+backward arrows precisely when each scalar sends its step into the next
+one downstairs. Over a ring this means that the scalar kills the graded
+piece. A map at the first vertex extends uniquely over
 both sets of arrows if and only if the induced map preserves the flag.
 Repeated equations and stationary steps are allowed.
 -/
@@ -29,36 +30,7 @@ open LinearMap Submodule
 
 namespace Submodule.Flag
 
-section Backward
-
-variable {L P C : Type*} [CommRing L] [AddCommGroup P] [Module L P]
-  [AddCommGroup C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
-  {n : ℕ} {F : Fin (n + 1) → Submodule L C} (hF : Antitone F) (f : Fin n → L)
-
-local notation "V" => (fun j ↦ comap π (F j))
-local notation "X" => (fun i : Fin n ↦
-  inclusion (comap_mono (f := π) (hF (Fin.castSucc_le_succ i))))
-
-include hπ in
-/-- Simultaneous factorization of all scalars, including the edge from the
-kernel when the last step downstairs is zero. -/
-theorem existsUnique_backward_iff :
-    (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
-      ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
-      ∀ i : Fin n, f i ∈ Module.annihilator L ((F i.castSucc).Subquotient (F i.succ)) := by
-  have he (i : Fin n) := LinearMap.existsUnique_backward_comap_iff (f := f i) hπ
-    (hF (Fin.castSucc_le_succ i))
-  constructor
-  · rintro ⟨Y, hY, -⟩ i
-    refine (he i).mp ⟨Y i, hY i, fun y hy ↦ ?_⟩
-    exact (cancel_left (inclusion_injective _)).mp (hy.1.trans (hY i).1.symm)
-  · intro h
-    choose Y hY hu using fun i ↦ (he i).mpr (h i)
-    exact ⟨Y, hY, fun Z hZ ↦ funext fun i ↦ hu i (Z i) (hZ i)⟩
-
-end Backward
-
-section Morphism
+section Semiring
 
 variable {L P C : Type*} [CommSemiring L] [AddCommMonoid P] [Module L P]
   [AddCommMonoid C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
@@ -67,6 +39,24 @@ variable {L P C : Type*} [CommSemiring L] [AddCommMonoid P] [Module L P]
 local notation "V" => (fun j ↦ comap π (F j))
 local notation "X" => (fun i : Fin n ↦
   inclusion (comap_mono (f := π) (hF (Fin.castSucc_le_succ i))))
+
+include hπ in
+/-- For semimodules, all backward arrows exist uniquely exactly when each
+scalar takes its step of the flag into the next step. -/
+theorem existsUnique_backward_iff_forall_smul_mem :
+    (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
+      ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
+      ∀ i : Fin n, ∀ c ∈ F i.castSucc, f i • c ∈ F i.succ := by
+  have he (i : Fin n) := LinearMap.existsUnique_backward_comap_iff_forall_smul_mem
+    (f := f i) hπ (hF (Fin.castSucc_le_succ i))
+  constructor
+  · rintro ⟨Y, hY, -⟩ i
+    exact (he i).mp <|
+      (LinearMap.existsUnique_backward_iff_forall_smul_mem_range (inclusion_injective _)).mpr
+        (LinearMap.smul_mem_range_of_comp_eq_smul (hY i).1)
+  · intro h
+    choose Y hY hu using fun i ↦ (he i).mpr (h i)
+    exact ⟨Y, hY, fun Z hZ ↦ funext fun i ↦ hu i (Z i) (hZ i)⟩
 
 variable {P' C' : Type*} [AddCommMonoid P'] [Module L P'] [AddCommMonoid C'] [Module L C']
   {π' : P' →ₗ[L] C'} {G : Fin (n + 1) → Submodule L C'} (hG : Antitone G)
@@ -109,6 +99,28 @@ theorem existsUnique_morphism_iff
     exact funext fun j ↦ (cancel_left (W j).injective_subtype).mp
       (subtype_comp_eq_of_comp_inclusion («V» := (V)) («W» := (W)) h₀ hB j)
 
-end Morphism
+end Semiring
+
+section Quotient
+
+variable {L P C : Type*} [CommRing L] [AddCommMonoid P] [Module L P]
+  [AddCommGroup C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
+  {n : ℕ} {F : Fin (n + 1) → Submodule L C} (hF : Antitone F) (f : Fin n → L)
+
+local notation "V" => (fun j ↦ comap π (F j))
+local notation "X" => (fun i : Fin n ↦
+  inclusion (comap_mono (f := π) (hF (Fin.castSucc_le_succ i))))
+
+include hπ in
+/-- Simultaneous factorization of all scalars, including the edge from the
+kernel when the last step downstairs is zero. -/
+theorem existsUnique_backward_iff :
+    (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
+      ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
+      ∀ i : Fin n, f i ∈ Module.annihilator L ((F i.castSucc).Subquotient (F i.succ)) := by
+  rw [existsUnique_backward_iff_forall_smul_mem hπ hF f]
+  simp only [annihilator_subquotient, mem_colon, restrictScalars_mem, SetLike.mem_coe]
+
+end Quotient
 
 end Submodule.Flag
