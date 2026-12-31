@@ -8,12 +8,8 @@ module
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
-import QPainleve.Geometry.Toric.Algebraic.Surface.HalfPlane
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.RayInsertion
-import TauCeti.Data.Fin.Rev
 import TauCeti.Geometry.Toric.Algebraic.Cone.Inf
-import TauCeti.Geometry.Toric.Algebraic.Ray.Generation
+import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.RankTwo
 
 /-!
 # Common refinements of finite fans
@@ -151,8 +147,6 @@ theorem IsSubdivision.commonRefinement_eq {Φ Ψ : Fan i} (h : Φ.IsSubdivision 
 theorem commonRefinement_self (Φ : Fan i) : Φ.commonRefinement Φ = Φ :=
   (IsSubdivision.refl Φ).commonRefinement_eq
 
-open PointedCone
-
 /-- Two regular fans in a rank-two lattice with the same support admit a regular common
 subdivision. In particular, two complete regular surface fans have a complete regular
 common subdivision. -/
@@ -160,37 +154,10 @@ theorem exists_regular_common_subdivision (Φ Ψ : Fan i)
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hN : Module.finrank ℤ N = 2)
     (hs : Φ.support = Ψ.support) :
     ∃ Ω : Fan i, Ω.IsSubdivision Φ ∧ Ω.IsSubdivision Ψ ∧ Ω.IsRegular := by
-  classical
-  have hbase (τ : Ψ.cones) := hN ▸ (isRegular_iff.mp hΨ _ τ.property).exists_basis_finrank
-  choose b r hb using hbase
-  let v (p : Ψ.cones × Fin 2 × Bool) := if p.2.2 then b p.1 p.2.1 else -b p.1 p.2.1
-  let S : Set N := Set.range v ∩ i ⁻¹' Φ.support
-  let _ := Ψ.finite_cones.fintype
-  have hS : S.Finite := (Set.finite_range v).subset Set.inter_subset_left
-  have hm : ∀ u ∈ S, u ≠ 0 ∧ i u ∈ Φ.support := by
-    rintro u ⟨⟨p, rfl⟩, hp⟩
-    refine ⟨?_, hp⟩
-    rcases p with ⟨τ, j, s⟩
-    cases s <;> simp [v, (b τ).ne_zero j]
-  obtain ⟨Ω, hΩ, hreg, hrays⟩ := Φ.exists_regular_subdivision_containing_rays hΦ hN hS hm
-  have hsΩ := hΩ.support_eq.trans hs
-  refine ⟨Ω, hΩ, ⟨?_, hsΩ⟩, hreg⟩
-  intro σ hσ
-  let hσt := Ω.isToricCone hσ
-  have := ToricRay.finite_of_fg hσt.fg
-  let _ := Fintype.ofFinite (ToricRay σ)
-  let z := ∑ ρ : ToricRay σ, i (primitiveGenerator Ω.lattice hσt ρ)
-  have hz : z ∈ σ := Submodule.sum_mem _ fun ρ _ ↦
-    ρ.val.isFaceOf.le (primitiveGenerator_mem Ω.lattice hσt ρ)
-  obtain ⟨τ, hτ, hzτ⟩ := Ψ.mem_support.mp (hsΩ ▸ Ω.subset_support hσ hz)
-  let τ' : Ψ.cones := ⟨τ, hτ⟩
-  refine ⟨τ, hτ, hσt.le_of_sum_generators_mem Ω.lattice (Ψ.isToricCone hτ) _ _ (hb τ')
-    hzτ fun j ↦ Ω.nonneg_or_nonpos_basis_repr_on_cone (b τ') j ⟨σ, hσ⟩ (fun hp ↦ ?_)
-      (fun hn ↦ ?_)⟩
-  · exact hrays _ ⟨⟨⟨τ', j.rev, true⟩, by simp [v]⟩,
-      Set.mem_preimage.mpr (hΩ.support_eq ▸ hp)⟩
-  · exact hrays _ ⟨⟨⟨τ', j.rev, false⟩, by simp [v]⟩,
-      Set.mem_preimage.mpr (hΩ.support_eq ▸ hn)⟩
+  obtain ⟨Ω, hrt, hΩΨ⟩ :=
+    Fan.exists_reflTransGen_isTwoDimStarSubdivisionStep_isSubdivision hN hΦ hΨ hs
+  exact ⟨Ω, Fan.isSubdivision_of_reflTransGen_isTwoDimStarSubdivisionStep hrt, hΩΨ,
+    Fan.isRegular_of_reflTransGen_isTwoDimStarSubdivisionStep hrt hΦ⟩
 
 end TauCeti.Toric.Fan
 

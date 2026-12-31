@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
-public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 /-!
 # Basic lemmas for fan subdivisions
