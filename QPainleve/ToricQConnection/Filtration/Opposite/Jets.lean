@@ -33,36 +33,35 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 local notation "E" => Function.extend v P (fun _ ↦ ⊤)
 
-include he
-
-private theorem hasPolynomialDenominators_extend (hx : x u = 0)
-    (hv : ∀ i, v i = u → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
-      (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R ((P i 0).Subquotient (P i 1)))
-    (r : ℤ) : (E u r).HasPolynomialDenominators (a (of (ofAdd x))) := by
+omit [AddCommGroup N] [Free ℤ N] in
+private theorem exists_selection_extend (z : N) :
+    ∃ k : Option {i // v i = z},
+      E z = k.elim (⊤ : ℤ → Submodule R M) (fun i ↦ P i.val) := by
   classical
-  by_cases hu : ∃ i, v i = u
-  · rw [Function.extend_def, dite_eq_left hu]
-    obtain ⟨ha, hex, hd, hf⟩ := hv _ hu.choose_spec
-    exact (he hu.choose).hasPolynomialDenominators
-      (by rw [hu.choose_spec, hx] : x (v hu.choose) = 0) ha hex hd hf r
-  · simp only [Function.extend_apply' _ _ _ hu, Pi.top_apply, hasPolynomialDenominators_top]
+  by_cases hz : ∃ i, v i = z
+  · exact ⟨some ⟨hz.choose, hz.choose_spec⟩, by rw [Function.extend_def, dite_eq_left hz]; rfl⟩
+  · exact ⟨none, Function.extend_apply' _ _ _ hz⟩
 
 variable (hv : ∀ i, v i = u ∨ v i = -u → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
     (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R ((P i 0).Subquotient (P i 1)))
 
-include hv
+include he hv
 
 /-- Denominators for the two cuts can be chosen simultaneously. Only
 the initial grades of the present vertical rays need to be finite.
 No independence or surjectivity of the pair is assumed. -/
 theorem hasPolynomialDenominators_inf_opposite (hx : x u = 0) (r s : ℤ) :
     (E u r ⊓ E (-u) s).HasPolynomialDenominators (a (of (ofAdd x))) := by
-  refine (hasPolynomialDenominators_extend he hx (fun i hi ↦ hv i (.inl hi)) r).inf
-    (hasPolynomialDenominators_extend he (u := -u) (by rw [map_neg, hx, neg_zero])
-      (fun i hi ↦ hv i (.inr hi)) s) ?_
-  apply map_le_iff_le_comap.mp
-  exact ((isRayEquivariant_def _ _ _).mp (isRayEquivariant_extend he u) x r).le.trans
-    (by rw [hx, add_zero])
+  obtain ⟨pos, hp⟩ := exists_selection_extend (v := v) (P := P) u
+  obtain ⟨neg, hn⟩ := exists_selection_extend (v := v) (P := P) (-u)
+  rw [hp, hn]
+  refine hasPolynomialDenominators_inf_selected (P := P) pos neg (fun i hi ↦ ⟨he i, hv i ?_⟩)
+    hx r s
+  rcases hi with hi | hi
+  · obtain ⟨j, _, rfl⟩ := Option.mem_map.mp hi
+    exact .inl j.property
+  · obtain ⟨j, _, rfl⟩ := Option.mem_map.mp hi
+    exact .inr j.property
 
 variable {w : N} {G : ℤ → Submodule R M} (hg : IsRayEquivariant a w G)
     (ha : Antitone G) (hex : ⨆ j, G j = ⊤) (hx : x u = 0) (hw : x w ≠ 0)
