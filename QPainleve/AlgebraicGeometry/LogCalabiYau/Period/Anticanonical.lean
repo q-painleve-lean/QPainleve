@@ -12,6 +12,7 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Genus
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
+import QPainleve.AlgebraicGeometry.Curves.Node.InternalCurve
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 
 /-!
@@ -211,5 +212,52 @@ theorem period_pullback_of_subdivision {m : ℕ} [NeZero m] {Q : CyclePair k₀ 
   P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_pullback_of_subdivision
     Q.isEffectiveCartier_boundaryIdeal P.genus_blowupComponent_eq_zero
     Q.genus_blowupComponent_eq_zero f hcomm h a
+
+/-- Any prime curve disjoint from the boundary of a cycle pair defines a class in `D^⊥` with
+trivial period (`φ([B]) = 1`). In particular, every internal `(-2)`-curve lies in `ker φ`. -/
+theorem period_eq_one_of_disjoint (q : CodimensionOnePoint P.surface)
+    (hq : Disjoint (closure {(q : P.surface)}) (P.boundaryIdeal.support : Set P.surface)) :
+    ∃ hqK : Additive.ofMul (primeDivisorClass q) ∈ P.boundaryOrthogonal,
+      P.period (Multiplicative.ofAdd ⟨_, hqK⟩) = 1 := by
+  obtain ⟨hqK, hres⟩ :=
+    P.isEffectiveCartier_boundaryIdeal.restrictBoundaryOrthogonal_eq_one_of_disjoint_primeDivisor
+      P.genus_blowupComponent_eq_zero q hq
+  refine ⟨hqK, ?_⟩
+  rw [P.period_def,
+    P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+      P.cycle P.anticanonical P.genus_blowupComponent_eq_zero,
+    Scheme.IdealSheafData.IsEffectiveCartier.boundaryPeriod_apply, hres, map_one]
+
+/-- If the period character avoids `1` on every class of square `-2` in `D^⊥`, then the cycle pair
+is root-free (contains no internal `(-2)`-curves). -/
+theorem isRootFree_of_period_ne_one
+    (hroot : ∀ x : P.boundaryOrthogonal,
+      Chow.intersectionBilinForm k₀ P.surface x.val x.val = -2 →
+        P.period (Multiplicative.ofAdd x) ≠ 1) : P.IsRootFree := by
+  rw [P.isRootFree_def]
+  intro q hq hsq
+  obtain ⟨hqK, hper⟩ := P.period_eq_one_of_disjoint q hq
+  exact hroot ⟨_, hqK⟩
+    (by simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hsq) hper
+
+/-- If the period character of a cycle pair is injective, the boundary meets every prime curve. -/
+theorem not_disjoint_boundary_of_period_injective (hinj : Function.Injective P.period)
+    (q : CodimensionOnePoint P.surface) :
+    ¬ Disjoint (closure {(q : P.surface)}) (P.boundaryIdeal.support : Set P.surface) := by
+  have hres : Function.Injective
+      (P.isEffectiveCartier_boundaryIdeal.restrictBoundaryOrthogonal
+        P.genus_blowupComponent_eq_zero) := by
+    rw [← P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_injective_iff
+        P.genus_blowupComponent_eq_zero P.cycle,
+      ← P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+        P.cycle P.anticanonical P.genus_blowupComponent_eq_zero]
+    exact hinj
+  exact P.isEffectiveCartier_boundaryIdeal
+    |>.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective
+      P.genus_blowupComponent_eq_zero hres q
+
+/-- Any cycle pair with injective period character is root-free. -/
+theorem isRootFree_of_period_injective (hinj : Function.Injective P.period) : P.IsRootFree :=
+  P.isRootFree_def.mpr fun q hq ↦ (P.not_disjoint_boundary_of_period_injective hinj q hq).elim
 
 end QPainleve.CyclePair

@@ -8,9 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import TauCeti.Algebra.Module.Primitive.Basic
 
+import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
+import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.SmoothRationalCurve
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
@@ -168,6 +170,46 @@ theorem primeDivisorClass_boundaryPrime_injective (P : CyclePair k n) (h : P.IsN
       (P.isNefSquareZero_def.mp h).1 (P.isNefSquareZero_def.mp h).2
       ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
       ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)) hij)
+
+/-- If the boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` is trivial, then no prime divisor on
+`P.surface` is disjoint from the boundary. -/
+theorem _root_.QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot
+    (P : NumberedSurfacePair k n) (hbot : P.boundaryOrthogonal = ⊥)
+    (q : CodimensionOnePoint P.surface) :
+    ¬ Disjoint (closure {(q : P.surface)}) (P.boundaryIdeal.support : Set P.surface) := by
+  intro hdisj
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)
+  have hmem : Additive.ofMul (LineBundleClass.primeDivisorClass q) ∈ P.boundaryOrthogonal := by
+    rw [P.mem_boundaryOrthogonal_iff]
+    intro j
+    have hbj : (P.boundaryPrime j : P.surface) ∈ P.boundaryIdeal.support :=
+      (P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)
+    have hne : P.boundaryPrime j ≠ q := fun heq ↦
+      Set.disjoint_left.mp hdisj (subset_closure (Set.mem_singleton _)) (heq ▸ hbj)
+    have hsub : closure {(P.boundaryPrime j : P.surface)} ⊆ P.boundaryIdeal.support :=
+      P.boundaryIdeal.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hbj)
+    have hinter : ¬ (closure {(P.boundaryPrime j : P.surface)} ∩
+        closure {(q : P.surface)}).Nonempty := by
+      rintro ⟨x, hx₁, hx₂⟩
+      exact Set.disjoint_left.mp hdisj hx₂ (hsub hx₁)
+    rw [Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul]
+    have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hdim.le hne
+    have hnpos : ¬ 0 < Chow.classIntersectionNumber k P.surface
+        (LineBundleClass.primeDivisorClass (P.boundaryPrime j))
+        (LineBundleClass.primeDivisorClass q) := by
+      rwa [Chow.classIntersectionNumber_primeDivisorClass_pos_iff k hdim.le hne]
+    omega
+  rw [hbot, Submodule.mem_bot] at hmem
+  have hqOne : LineBundleClass.primeDivisorClass q = 1 := Additive.ofMul.injective hmem
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k P.surface
+  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim q hH
+  exact (ne_of_gt hpos) (by rw [hqOne, Chow.classIntersectionNumber_one_left])
+
+/-- Any cycle pair with trivial boundary orthogonal complement `D^⊥ = 0` is root-free. -/
+theorem isRootFree_of_boundaryOrthogonal_eq_bot (P : CyclePair k n)
+    (hbot : P.boundaryOrthogonal = ⊥) : P.IsRootFree :=
+  P.isRootFree_def.mpr fun q hdisj ↦
+    (P.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot hbot q hdisj).elim
 
 end CyclePair
 
