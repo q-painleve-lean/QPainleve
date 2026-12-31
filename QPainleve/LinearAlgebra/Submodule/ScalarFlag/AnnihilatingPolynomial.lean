@@ -10,7 +10,6 @@ public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.Algebra.Group.Action.FiniteProduct
 import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 import QPainleve.Algebra.Polynomial.Roots
-import TauCeti.RingTheory.LocalProperties.Fiber
 
 /-!
 # Annihilating polynomials of scalar flags
@@ -47,17 +46,6 @@ theorem mapsTo_aeval_prod_X_sub_C :
   · rename_i hi
     rw [H.eq_of_rank_eq_zero (not_ne_iff.mp hi), map_one]
     exact fun _ hx ↦ hx
-
-/-- The action of scalars on a positive-rank step is faithful over the
-entire base, even in the presence of nilpotents. -/
-theorem faithfulSMul_subquotient {i : Fin n} (hi : d i ≠ 0) :
-    FaithfulSMul R ((F i.succ).Subquotient (F i.castSucc)) := by
-  have := H.finite i
-  have := H.projective i
-  apply Module.faithfulSMul_of_forall_finrank_residueField_pos
-  intro p
-  rw [← Module.rankAtStalk_eq, H.rank]
-  exact Nat.pos_of_ne_zero hi
 
 /-- Every annihilating polynomial vanishes at the scalars of all
 positive-rank steps, including steps with coincident scalars. -/

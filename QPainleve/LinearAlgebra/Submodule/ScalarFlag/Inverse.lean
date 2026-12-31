@@ -36,18 +36,6 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 
 include rel h
 
-/-- Translating the positive flag by the inverse shift gives the flag
-from the new intersection to the inverse image of the lattice. -/
-theorem map_symm_inf_of_twist :
-    IsScalarFlag D (fun i ↦ q * ξ i) d (K ⊓ H.map F.symm.toLinearMap)
-      (H.map F.symm.toLinearMap) (fun j ↦ (L j).map F.symm.toLinearMap) := by
-  have hr (x : N) : D (F.symm x) = q • F.symm (D' x) := by
-    apply F.injective
-    rw [rel, map_smul, F.apply_symm_apply, F.apply_symm_apply]
-  have hm := h.map F.symm hr
-  rw [Submodule.map_inf _ F.symm.injective, (map_symm_eq_iff F).mpr rfl, inf_comm] at hm
-  exact hm
-
 /-- One factor at `q ξᵢ` per positive-rank step suffices to clear
 the inverse shift, even when the sections collide. -/
 theorem mapsTo_aeval_prod_X_sub_C_comp_symm :
