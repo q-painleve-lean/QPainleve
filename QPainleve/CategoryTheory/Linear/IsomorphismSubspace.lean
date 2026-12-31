@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Linear.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import QPainleve.LinearAlgebra.Eigenspace.Evaluation
+import TauCeti.CategoryTheory.Endomorphism
 
 /-! # Linear spaces of isomorphisms
 
@@ -23,17 +24,15 @@ namespace CategoryTheory.Linear
 variable {k C : Type*} [Field k] [IsAlgClosed k] [Category* C] [Preadditive C] [Linear k C]
     {X Y : C} [FiniteDimensional k (X ⟶ X)]
 
-private theorem nontrivial_hom_of_ne_zero {f : X ⟶ Y} (hf : f ≠ 0) : Nontrivial (X ⟶ X) :=
-  nontrivial_of_ne (𝟙 X) 0 fun he ↦ hf <| by
-    simpa using congrArg (fun u : X ⟶ X ↦ u ≫ f) he
-
 /-- Given an isomorphism `f`, the pencil `c • f - g` contains a singular
 member. If every nonzero member is invertible, `g` is a scalar multiple
 of `f`. -/
 theorem existsUnique_smul_eq_of_isIso_sub {f : X ⟶ Y} [IsIso f] (hf : f ≠ 0)
     (g : X ⟶ Y) (h : ∀ c : k, c • f - g ≠ 0 → IsIso (c • f - g)) :
     ∃! c : k, c • f = g := by
-  have := nontrivial_hom_of_ne_zero hf
+  have : Nontrivial (End X) :=
+    TauCeti.nontrivial_end_of_not_isZero (fun h ↦ hf (h.eq_zero_of_src f))
+  have : Nontrivial (X ⟶ X) := End.homEquiv.symm.nontrivial
   have hb : Function.Bijective ((Linear.comp (S := k) X X Y).flip f) :=
     ((asIso f).homToEquiv (Z := X)).bijective
   obtain ⟨c, hc, hu⟩ := LinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
@@ -54,7 +53,9 @@ theorem _root_.Submodule.rank_le_one_of_isIso_of_ne_zero (S : Submodule k (X ⟶
   · simp
   obtain ⟨f, hf⟩ := exists_ne (0 : S)
   have hf' : f.val ≠ 0 := fun e ↦ hf (Subtype.ext e)
-  have := nontrivial_hom_of_ne_zero hf'
+  have : Nontrivial (End X) :=
+    TauCeti.nontrivial_end_of_not_isZero (fun h ↦ hf' (h.eq_zero_of_src f.val))
+  have : Nontrivial (X ⟶ X) := End.homEquiv.symm.nontrivial
   apply LinearMap.rank_le_one_of_bijective_apply ((Linear.comp X X Y).flip ∘ₗ S.subtype)
   intro g hg
   have := h g.val g.property fun he ↦ hg (Subtype.ext he)
