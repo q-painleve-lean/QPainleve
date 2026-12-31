@@ -67,13 +67,13 @@ private theorem mapTwo_mul_x (a : A) :
   simp [koszulMapTwo]
 
 /-- Successive comparisons on equations add their increments. -/
-theorem koszulMapOne_comp (r' s' : ℕ) :
+@[simp] theorem koszulMapOne_comp (r' s' : ℕ) :
     koszulMapOne q r s ∘ₗ koszulMapOne q r' s' = koszulMapOne q (r + r') (s + s') := by
   simp only [koszulMapOne, prodMap_comp,
     Nat.add_comm r r', Nat.add_comm s s', pow_add, mulRight_mul]
 
 /-- The twisted comparison on relations is functorial in both bounds. -/
-theorem koszulMapTwo_comp (r' s' : ℕ) :
+@[simp] theorem koszulMapTwo_comp (r' s' : ℕ) :
     koszulMapTwo q m r s ∘ₗ koszulMapTwo q (m + r) r' s' =
       koszulMapTwo q m (r + r') (s + s') := by
   apply LinearMap.ext

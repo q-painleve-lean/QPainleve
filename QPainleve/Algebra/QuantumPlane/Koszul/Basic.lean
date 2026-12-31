@@ -137,6 +137,15 @@ power of the boundary ideal to the equations of the rectangle. -/
 theorem rectangleLayer_def (l : ℕ) :
     rectangleLayer q m n l = Ideal.span {X * Y} ^ l ⊔ rectangleIdeal q m n := by rfl
 
+/-- Modulo the rectangle equations, the layer consists of left multiples of
+the ordered boundary monomial. -/
+theorem mem_rectangleLayer_iff (l : ℕ) (z : A) :
+    z ∈ rectangleLayer q m n l ↔
+      ∃ a : A, ∃ b ∈ rectangleIdeal q m n, z = a * (Y ^ l * X ^ l) + b := by
+  rw [rectangleLayer_def, span_xy_pow, basis_apply]
+  simpa only [Ideal.span_insert, Ideal.span_eq] using
+    (Ideal.mem_span_insert (s := (rectangleIdeal q m n : Set A)) (x := z) (y := Y ^ l * X ^ l))
+
 @[simp] theorem rectangleLayer_zero : rectangleLayer q m n 0 = ⊤ := by
   rw [rectangleLayer, Submodule.pow_zero, Ideal.one_eq_top, top_sup_eq]
 
