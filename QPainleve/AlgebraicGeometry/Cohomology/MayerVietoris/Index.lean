@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
+import QPainleve.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Submodule.Prod.Basic
 
 /-! # The correction for failure of approximation within each open -/
@@ -141,9 +142,7 @@ theorem index_pi_eq_finrank_cohomology_sub_of_partition
   have hg : ∀ w, (G) w = 0 ↔ e w ∈ range
       (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))) :=
     fun w ↦ by rw [← hv]; simp [funext_iff]
-  rw [← index_prod_eq_finrank_cohomology_sub_of_cokernels hUV e hf hg hi hδ,
-    index_eq_finrank_sub, index_eq_finrank_sub,
-    ← (cohomologyZeroEquivKerPi hUV e a p hu hv hi).finrank_eq,
-    ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq, E.finrank_eq]
+  rw [(LinearMap.finite_iff_and_index_pi_of_partition p a).2]
+  exact index_prod_eq_finrank_cohomology_sub_of_cokernels hUV e hf hg hi hδ
 
 end TauCeti.AlgebraicGeometry

@@ -68,11 +68,8 @@ theorem finite_and_index_pi_eq_degree_add_sub
       (Set.disjoint_left.mpr fun x hx hy ↦ hempty ⟨⟨x, hx, hy⟩⟩)
     have ha := hU.sup_of_disjoint hV hd
     rw [hUV] at ha
-    have hdim := ha.topologicalKrullDim_le_zero_of_subset
-      (projectiveLine k ↘ Spec (.of k)) isClosed_univ (Set.Subset.refl _)
-    rw [(Homeomorph.Set.univ (projectiveLine k)).isHomeomorph.topologicalKrullDim_eq,
-      Scheme.IsCurveOver.topologicalKrullDim_eq_one k] at hdim
-    exact absurd hdim (by decide)
+    have : IsAffine (⊤ : (projectiveLine k).Opens).toScheme := ha
+    exact Scheme.IsCurveOver.not_isAffine k L (IsAffine.of_isIso (projectiveLine k).topIso.inv)
   have hi := (E.twist N).obj.presheaf_map_injective (U ⊓ V).leTop
   rw [twist_obj_obj] at hi
   let B := E.obj.obj ⊗ Proj.twistingSheaf 𝒜 t
