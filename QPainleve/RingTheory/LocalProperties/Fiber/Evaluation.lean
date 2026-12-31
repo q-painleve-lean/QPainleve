@@ -57,7 +57,7 @@ include he h hev hp
 /-- When nonzero geometric solutions evaluate to isomorphisms, invertible solutions
 of the system with auxiliary equations are unique unit multiples of the distinguished
 solution, subject only to those equations on its extension. -/
-theorem baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation
+theorem baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply
     {P : Type*} [AddCommMonoid P] [Module R P] (b : M →ₗ[R] P) (x : S ⊗[R] M) :
     (d.prod b).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       b.baseChange S ((1 : S) ⊗ₜ[R] e) = 0 ∧
@@ -80,7 +80,7 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_in
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation d he h hev hp
+  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
       (submoduleInclusionEquations v U W),
     baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
   simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
@@ -95,7 +95,7 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation d he h hev hp
+  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
       (submoduleInclusionEquations v U W),
     baseChange_submoduleInclusionEquations_eq_zero_iff v U W]
   simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]

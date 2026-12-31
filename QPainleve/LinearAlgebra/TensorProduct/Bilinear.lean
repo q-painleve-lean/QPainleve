@@ -64,7 +64,7 @@ variable {R : Type*} [CommSemiring R] (S : Type*) [CommSemiring S] [Algebra R S]
 namespace LinearMap
 
 /-- Lifting the pointwise scalar extension of a bilinear map extends both arguments. -/
-theorem liftBaseChange_eq_baseChange₂ (f : L →ₗ[R] M →ₗ[R] N) :
+theorem liftBaseChange_baseChangeHom_comp (f : L →ₗ[R] M →ₗ[R] N) :
     (baseChangeHom R S M N ∘ₗ f).liftBaseChange S = f.baseChange₂ S := by
   ext
   simp

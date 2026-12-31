@@ -79,7 +79,7 @@ the extended evaluation to the source and projects to the extended quotient. -/
   change (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
     ((((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ).baseChange S x) = _
   rw [← comp_apply, ← liftBaseChange_comp]
-  rw [liftBaseChange_eq_baseChange₂, liftBaseChange_eq_baseChange₂]
+  rw [liftBaseChange_baseChangeHom_comp, liftBaseChange_baseChangeHom_comp]
   change (((ev i).compl₁₂ LinearMap.id (P i).subtype).compr₂ (Q i).mkQ).baseChange₂ S x = _
   rw [baseChange₂_compr₂, baseChange₂_compl₁₂, LinearMap.baseChange_id]
   rfl
