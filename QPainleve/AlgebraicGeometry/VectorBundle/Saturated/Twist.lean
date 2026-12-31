@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Tensor
-public import TauCeti.AlgebraicGeometry.VectorBundle.Degree
+public import QPainleve.AlgebraicGeometry.VectorBundle.Degree.Action
 
 /-! # Degree of the saturation after twisting -/
 
@@ -37,11 +37,6 @@ theorem degree_saturatedSubbundle_range_actionHomRight :
         (LinearMap.range ((genericFiber X).map (N ⊴ₗ
           E.saturatedSubbundleι L hX)).hom.hom) hX).obj :=
     whiskerLeftSaturatedIso hX L ((InvertibleSheaf.toFiniteLocallyFree X).obj N)
-  let A := (E.saturatedSubbundle L hX).toFixedRank (x := genericPoint X) rfl
-  have h := FixedRank.vectorBundleDegree_actionObj k hX N A
-  rw [← degree_obj, FixedRank.actionObj_obj, ← degree_obj, toFixedRank_obj,
-    rank_saturatedSubbundle] at h
-  rw [← degree_congr k e]
-  exact h
+  rw [← degree_congr k e, degree_actionObj k hX, rank_saturatedSubbundle]
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

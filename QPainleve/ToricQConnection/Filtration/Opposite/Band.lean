@@ -10,7 +10,7 @@ public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
-import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-!

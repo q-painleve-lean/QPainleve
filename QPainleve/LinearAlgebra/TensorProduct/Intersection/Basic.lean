@@ -8,6 +8,8 @@ module
 public import QPainleve.RingTheory.Pure.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import QPainleve.LinearAlgebra.TensorProduct.Preimage
+import TauCeti.LinearAlgebra.Submodule.Transversality
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
@@ -90,6 +92,48 @@ noncomputable def iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange
     (hi : Function.Injective ((L).subtype.lTensor S)) (s : S) (x : ↥L) :
     (iInfEquivOfEq S he hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
   simp [iInfEquivOfEq]
+
+/-- Tensors with first factor one determine the intersection comparison. -/
+theorem eq_iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S))
+    (e : S ⊗[R] ↥L ≃ₗ[S] ↥(⨅ i, (P i).baseChange S))
+    (h : ∀ x, (e ((1 : S) ⊗ₜ[R] x)).val = (1 : S) ⊗ₜ[R] x.val) :
+    e = iInfEquivOfEq S he hi := by
+  apply LinearEquiv.toLinearMap_injective
+  ext x
+  simp [h]
+
+@[simp] theorem subtype_comp_iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S)) :
+    (⨅ i, (P i).baseChange S).subtype ∘ₗ (iInfEquivOfEq S he hi).toLinearMap =
+      (L).subtype.baseChange S := by
+  ext x
+  simp
+
+end
+
+section
+
+open LinearMap Function
+
+variable {ι : Sort*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {P : ι → Submodule R M} (S : Type*) [Ring S] [Algebra R S]
+
+local notation "H" => (⨅ i, P i)
+local notation "U" => (⨅ i, Submodule.baseChange S (P i))
+
+/-- The canonical identification with the recomputed intersection carries
+every further condition transverse to the original intersection to its
+restriction after scalar extension. The coefficient algebra need not be flat. -/
+theorem comap_iInfEquivOfEq_of_sup_eq_top
+    (he : (H).baseChange S = U) (hi : Injective ((H).subtype.lTensor S))
+    {W : Submodule R M} (h : (H) ⊔ W = ⊤) :
+    ((W.baseChange S).comap (U).subtype).comap (iInfEquivOfEq S he hi).toLinearMap =
+      (W.comap (H).subtype).baseChange S := by
+  rw [← comap_comp, subtype_comp_iInfEquivOfEq,
+    baseChange_comap_of_surjective_mkQ_comp S W _ (by
+    rw [surjective_mkQ_comp_subtype_iff, codisjoint_iff, sup_comm]
+    exact h)]
 
 end
 

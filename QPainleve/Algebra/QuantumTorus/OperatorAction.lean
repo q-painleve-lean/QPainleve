@@ -26,6 +26,15 @@ theorem Operators.zpow_smul_comm (i j : ℤ) (L : Submodule R M) :
     p.F ^ i • p.X ^ j • L = p.X ^ j • p.F ^ i • L := by
   rw [← mul_smul, p.zpow_comm, mul_smul, mul_smul, Submodule.units_map_algebraMap_smul]
 
+/-- The coordinate preserves the common submodule of two consecutive translates. -/
+theorem Operators.X_smul_inf_F_smul {H : Submodule R M} (hX : p.X • H = H) :
+    p.X • (H ⊓ p.F • H) = H ⊓ p.F • H := by
+  have he : p.F • p.X • H = p.X • p.F • H := by
+    simpa only [zpow_one] using p.zpow_smul_comm 1 1 H
+  have hi : p.X • (H ⊓ p.F • H) = p.X • H ⊓ p.X • p.F • H :=
+    Submodule.map_inf (DistribSMul.toLinearMap R M p.X) (MulAction.injective p.X)
+  rw [hi, ← he, hX]
+
 namespace Operators
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]

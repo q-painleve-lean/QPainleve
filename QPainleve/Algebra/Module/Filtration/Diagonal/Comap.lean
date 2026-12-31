@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-! # Diagonal defects for filtrations restricted to a submodule -/
 

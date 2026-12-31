@@ -23,6 +23,27 @@ universe u
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     (A : RationalDifferenceConnection σ) {U V : X.Opens} [Nonempty U] [Nonempty V]
 
+/-- Inside any prescribed nonempty open there is a nonempty affine
+open on which all the shifts in a finite family are regular, with
+regular inverses, and whose image lies in the prescribed source open. -/
+theorem exists_isAffineOpen_disjoint_singularSupport {ι : Type*} [Finite ι]
+    (E : ι → RationalDifferenceConnection σ) (U V : X.Opens) [Nonempty U] [Nonempty V] :
+    ∃ W : X.Opens, Nonempty W ∧ IsAffineOpen W ∧ W ≤ V ∧ W ≤ σ.hom ⁻¹ᵁ U ∧
+      ∀ i, Disjoint (W : Set X) (E i).singularSupport := by
+  let D : X.Opens := ⟨(⋃ i, (E i).singularSupport)ᶜ,
+    (isClosed_iUnion_of_finite fun i ↦ (E i).isClosed_singularSupport).isOpen_compl⟩
+  have hd : genericPoint X ∈ D :=
+    fun h ↦ by
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.mp h
+      exact (E i).genericPoint_notMem_singularSupport hi
+  have hx : genericPoint X ∈ V ⊓ σ.hom ⁻¹ᵁ U ⊓ D :=
+    ⟨⟨Scheme.genericPoint_mem V, σ.hom.genericPoint_mem_preimage_iff.mpr
+      (Scheme.genericPoint_mem U)⟩, hd⟩
+  obtain ⟨W, hw, hxw, hle⟩ := exists_isAffineOpen_mem_and_subset hx
+  obtain ⟨⟨hv, hu⟩, he⟩ := (and_congr_left' le_inf_iff).mp (le_inf_iff.mp hle)
+  exact ⟨W, ⟨⟨_, hxw⟩⟩, hw, hv, hu, fun i ↦ Set.disjoint_left.mpr
+    fun _ h h' ↦ he h (Set.mem_iUnion.mpr ⟨i, h'⟩)⟩
+
 /-- Away from the singular support, the forward operator preserves the
 local lattices, so `frobeniusSections` is defined. -/
 theorem mapsTo_localLattice_of_disjoint {s : Set X} (hd : Disjoint s A.singularSupport)
