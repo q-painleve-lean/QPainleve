@@ -8,9 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Uniform
 import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.FiniteProjective
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
-import QPainleve.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Affine
 import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
+import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
+import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
@@ -85,7 +86,9 @@ theorem eventually_finite_projective_cohomology_zero_and_baseChange_of_finite_fl
   have : IsAffineHom j := IsAffineHom.of_comp j π
   obtain ⟨hf, hp⟩ := finite_projective_cohomology_zero_pushforward_of_finite_flat R j L
   have : IsAffine Z := isAffine_of_isAffineHom (j ≫ π)
-  have hv := subsingleton_cohomology_succ_pushforward_of_isAffineHom j L.obj 0
+  have hv := (j.subsingleton_cohomology_pushforward_iff_of_isZeroHigherDirectImage L.obj
+    (j.isZero_higherDirectImage_succ_of_isAffineHom L.obj) 1).mpr
+      (subsingleton_cohomology_succ_of_isAffine L.obj 0)
   have hfin := hs.finite_cohomology R 0 h₃
   have hproj := hs.projective_cohomology_zero R h₃
   have hM : Subsingleton (Cohomology M 1) := subsingleton_cohomology_X₂ hs 1 h₃ hv
