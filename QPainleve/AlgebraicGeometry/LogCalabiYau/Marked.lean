@@ -19,6 +19,15 @@ import QPainleve.LinearAlgebra.BilinearForm.Isometry
 A `MarkedPair` equips a `NumberedSurfacePair` with a fixed isometry from an integral lattice to
 its Picard intersection form. The marking transports the numbered boundary prime classes and the
 boundary orthogonal complement into the fixed lattice.
+
+## Main declarations
+
+* `QPainleve.MarkedPair`: a `NumberedSurfacePair` with a fixed Picard lattice isometry `marking`,
+  dihedral reindexing (`reverse`, `rotate`, `reindex`), and `toCyclePair`.
+* `QPainleve.MarkedPair.picardMarking`: underlying `ℤ`-linear equivalence `L ≃ₗ[ℤ] Pic(Y)`.
+* `QPainleve.MarkedPair.boundaryClass`: numbered boundary prime divisor classes in the lattice `L`.
+* `QPainleve.MarkedPair.boundaryOrthogonalMarking`: transports the orthogonal complement of the
+  marked boundary classes in `L` to `D^⊥ ⊆ Pic(Y)`.
 -/
 
 public noncomputable section

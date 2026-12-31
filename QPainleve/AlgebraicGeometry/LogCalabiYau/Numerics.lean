@@ -18,12 +18,34 @@ import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.SmoothRationalCurve
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-!
-# Numerical tests for marked boundaries
+# Numerical theory of cycle pairs and marked boundaries
 
-For a marked surface, nefness of the reduced boundary is tested by pairing
-its total class with each numbered component. When pairing on the right represents every
-linear functional, primitivity, nefness and square zero can all be tested on
-representatives in a bilinear presentation of an ambient lattice.
+Establishes the intersection-theoretic invariants of log Calabi–Yau cycle pairs and marked surface
+pairs, matching Layer 8 (§8.1) of Tau Ceti's `LogCalabiYauPairs` roadmap:
+
+* For a `CyclePair`: adjunction for boundary components, `D² = K_Y²`, Noether's formula
+  `rank Pic(Y) + D² = 10`, unimodularity of the Picard lattice, characteristicity of `[D]`,
+  evenness of `D^⊥`, nef square-zero Gram matrix (negative cycle Laplacian), and root-freeness
+  when `D^⊥ = ⊥`.
+* For a `MarkedPair`: numerical tests for nefness, square zero, and primitivity directly in the
+  fixed marking lattice.
+
+## Main declarations
+
+* `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`: when
+  `D^⊥ = ⊥`, every prime curve meets the boundary.
+* `QPainleve.CyclePair.classIntersectionNumber_canonical_self`: `K_Y² = D²`.
+* `QPainleve.CyclePair.classIntersectionNumber_boundaryPrime`: negative cycle Laplacian Gram
+  matrix on nef square-zero cycle pairs.
+* `QPainleve.CyclePair.finrank_picard_add_boundary_self`,
+  `QPainleve.CyclePair.finrank_picard_of_isNefSquareZero`: Noether's formula `rank Pic + D² = 10`.
+* `QPainleve.CyclePair.isPerfPair_intersectionBilinForm`,
+  `QPainleve.CyclePair.isCharacteristic_boundaryLineBundleClass`,
+  `QPainleve.CyclePair.even_self_intersection_of_mem_boundaryOrthogonal`: unimodularity,
+  characteristicity of `[D]`, and evenness of `D^⊥`.
+* `QPainleve.MarkedPair.isNef_iff_nonneg_boundaryClass`,
+  `QPainleve.MarkedPair.nef_square_zero_iff`, `QPainleve.MarkedPair.primitive_nef_square_zero_iff`:
+  lattice-level numerical criteria for marked boundaries.
 -/
 
 public section

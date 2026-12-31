@@ -27,8 +27,16 @@ canonical self-intersections (`K_{ℙ²}² = 9`, `K_{𝔽_k}² = 8`), and root-f
   `TauCeti.Toric.Fan.hirzebruch_rayBoundarySelfIntersection`, and
   `TauCeti.Toric.Fan.hirzebruch_classIntersectionNumber_canonical_self`: boundary numbering,
   self-intersections `(0, k, 0, -k)`, and `K_{𝔽_k}² = 8`.
-* `QPainleve.CyclePair.projectivePlane`, `QPainleve.CyclePair.isRootFree_projectivePlane`,
-  `QPainleve.CyclePair.hirzebruch`, and `QPainleve.CyclePair.isRootFree_hirzebruch`.
+* `QPainleve.CyclePair.projectivePlane`,
+  `QPainleve.CyclePair.boundaryOrthogonal_projectivePlane_eq_bot`,
+  `QPainleve.CyclePair.isRootFree_projectivePlane`,
+  `QPainleve.CyclePair.finrank_picard_projectivePlane`, and
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_projectivePlane`.
+* `QPainleve.CyclePair.hirzebruch`,
+  `QPainleve.CyclePair.boundaryOrthogonal_hirzebruch_eq_bot`,
+  `QPainleve.CyclePair.isRootFree_hirzebruch`,
+  `QPainleve.CyclePair.finrank_picard_hirzebruch`, and
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruch`.
 -/
 
 public noncomputable section
@@ -446,30 +454,38 @@ theorem isRootFree_hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegr
     (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)
     (Fan.hirzebruchCyclicRays_spec b k hi)
 
-/-- The toric projective plane `ℙ²` over an algebraically closed field has Picard rank `1`. -/
-theorem finrank_picard_projectivePlane [IsAlgClosed F]
+/-- The toric projective plane `ℙ²` over any separably closed perfect field has Picard rank `1`. -/
+theorem finrank_picard_projectivePlane
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
-    Module.finrank ℤ (Additive (LineBundleClass (projectivePlane F b hi).surface)) = 1 := by
-  have hnoether := (projectivePlane F b hi).finrank_picard_add_boundary_self
-  rw [← (projectivePlane F b hi).classIntersectionNumber_canonical_self] at hnoether
-  have hK : Chow.classIntersectionNumber F (projectivePlane F b hi).surface
-      (LineBundleClass.mk (Scheme.canonicalBundle F (projectivePlane F b hi).surface 2))
-      (LineBundleClass.mk (Scheme.canonicalBundle F (projectivePlane F b hi).surface 2)) = 9 :=
-    Fan.projectivePlane_classIntersectionNumber_canonical_self F b hi
-  rw [hK] at hnoether
-  omega
+    Module.finrank ℤ (Additive (LineBundleClass (projectivePlane F b hi).surface)) = 1 :=
+  finrank_picard_ofToricFan F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi)
 
-/-- Every Hirzebruch surface `𝔽_k` over an algebraically closed field has Picard rank `2`. -/
-theorem finrank_picard_hirzebruch [IsAlgClosed F]
+/-- The coordinate triangle on `ℙ²` has self-intersection `D² = 9`. -/
+theorem classIntersectionNumber_boundary_self_projectivePlane
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    Chow.classIntersectionNumber F (projectivePlane F b hi).surface
+      (projectivePlane F b hi).boundaryLineBundleClass
+      (projectivePlane F b hi).boundaryLineBundleClass = 9 := by
+  rw [← (projectivePlane F b hi).classIntersectionNumber_canonical_self]
+  exact Fan.projectivePlane_classIntersectionNumber_canonical_self F b hi
+
+/-- Every Hirzebruch surface `𝔽_k` over any separably closed perfect field has Picard rank `2`. -/
+theorem finrank_picard_hirzebruch
     (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
-    Module.finrank ℤ (Additive (LineBundleClass (hirzebruch F b k hi).surface)) = 2 := by
-  have hnoether := (hirzebruch F b k hi).finrank_picard_add_boundary_self
-  rw [← (hirzebruch F b k hi).classIntersectionNumber_canonical_self] at hnoether
-  have hK : Chow.classIntersectionNumber F (hirzebruch F b k hi).surface
-      (LineBundleClass.mk (Scheme.canonicalBundle F (hirzebruch F b k hi).surface 2))
-      (LineBundleClass.mk (Scheme.canonicalBundle F (hirzebruch F b k hi).surface 2)) = 8 :=
-    Fan.hirzebruch_classIntersectionNumber_canonical_self F b k hi
-  rw [hK] at hnoether
-  omega
+    Module.finrank ℤ (Additive (LineBundleClass (hirzebruch F b k hi).surface)) = 2 :=
+  finrank_picard_ofToricFan F (Fan.isRegular_hirzebruch b k hi)
+    (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)
+    (Fan.hirzebruchCyclicRays_spec b k hi)
+
+/-- The toric boundary on every Hirzebruch surface `𝔽_k` has self-intersection `D² = 8`. -/
+theorem classIntersectionNumber_boundary_self_hirzebruch
+    (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+    Chow.classIntersectionNumber F (hirzebruch F b k hi).surface
+      (hirzebruch F b k hi).boundaryLineBundleClass
+      (hirzebruch F b k hi).boundaryLineBundleClass = 8 := by
+  rw [← (hirzebruch F b k hi).classIntersectionNumber_canonical_self]
+  exact Fan.hirzebruch_classIntersectionNumber_canonical_self F b k hi
 
 end QPainleve.CyclePair

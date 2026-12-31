@@ -18,6 +18,16 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 A toric presentation records a nodal blowup tower and its boundary-preserving
 comparison to an ordered internal blowup model. Toric presentability is the
 existence of such a presentation and transports along isomorphisms over the ground field.
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation`: a toric model of a surface pair via
+  a nodal blowup tower and an ordered internal blowup tower of a smooth complete toric surface.
+* `AlgebraicGeometry.Scheme.IdealSheafData.HasToricPresentation`: existence of a toric
+  presentation, transported along isomorphisms via `HasToricPresentation.of_comap_iso`.
+* `QPainleve.SurfacePair.HasToricPresentation`,
+  `QPainleve.SurfacePair.hasToricPresentation_iff_of_pairIso`: pair-level toric presentability and
+  isomorphism invariance.
 -/
 
 public section

@@ -9,8 +9,8 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Arrow
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-public import TauCeti.AlgebraicGeometry.LogCalabiYau.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
+public import TauCeti.AlgebraicGeometry.LogCalabiYau.Basic
 public import TauCeti.AlgebraicGeometry.Noetherian
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 

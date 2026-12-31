@@ -16,18 +16,18 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 import QPainleve.AlgebraicGeometry.Chow.Nef.EffectiveTransport
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ample
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Signed
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Source
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Contraction
-import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 
 /-!
-# Signed Torelli for root-free anticanonical pairs
+# Signed Torelli from a toric presentation
 
 Starting with a toric presentation of the source, a Picard isometry matching
 the boundary classes and signed periods and taking an ample class to an ample

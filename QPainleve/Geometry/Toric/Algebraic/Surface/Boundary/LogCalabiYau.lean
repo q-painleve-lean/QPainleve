@@ -10,11 +10,11 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.RayCycle
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 public import TauCeti.AlgebraicGeometry.LogCalabiYau.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.Boundary.Strata
@@ -38,9 +38,11 @@ the toric surface as a `QPainleve.CyclePair` (Looijenga pair).
 * `QPainleve.SurfacePair.ofToricFan` and `QPainleve.SurfacePair.hasToricPresentation_ofToricFan`:
   package a complete regular toric surface as a `SurfacePair` with a trivial toric presentation.
 * `QPainleve.CyclePair.ofToricFan`, `QPainleve.CyclePair.exists_ofToricFan`,
-  `QPainleve.CyclePair.boundaryOrthogonal_ofToricFan_eq_bot`, and
-  `QPainleve.CyclePair.isRootFree_ofToricFan`: package a complete regular toric surface as a
-  root-free log Calabi–Yau `CyclePair` whose boundary orthogonal complement is trivial.
+  `QPainleve.CyclePair.boundaryOrthogonal_ofToricFan_eq_bot`,
+  `QPainleve.CyclePair.isRootFree_ofToricFan`,
+  `QPainleve.CyclePair.finrank_picard_ofToricFan_add_two`, and
+  `QPainleve.CyclePair.finrank_picard_ofToricFan`: package a complete regular toric surface as a
+  root-free log Calabi–Yau `CyclePair` with `D^⊥ = ⊥` and `rank Pic(X_Φ) = n - 2`.
 * `QPainleve.MarkedPair.ofToricFan`: package a complete regular toric surface as a `MarkedPair`
   marked by Tau Ceti's combinatorial `RayCycle.classIntersectionForm`.
 * `TauCeti.Toric.Fan.rayCycleClassGroupEquivPicard_anticanonicalClass_eq_canonical_inv` and
@@ -269,6 +271,32 @@ theorem isRootFree_ofToricFan
   isRootFree_of_boundaryOrthogonal_eq_bot _
     (boundaryOrthogonal_ofToricFan_eq_bot F hΦ hc b u hu)
 
+/-- The Picard rank of a complete regular toric surface with `n` boundary rays satisfies
+`rank Pic(X_Φ) + 2 = n` over any separably closed perfect field. -/
+theorem finrank_picard_ofToricFan_add_two
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    Module.finrank ℤ (Additive (LineBundleClass (ofToricFan F hΦ hc b u hu).surface)) + 2 = n := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  let c := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
+  change Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n
+  rw [← (Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)).finrank_eq]
+  exact c.finrank_classGroup_add_two hN
+
+/-- The Picard rank of a complete regular toric surface with `n` boundary rays is `n - 2`. -/
+theorem finrank_picard_ofToricFan
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    Module.finrank ℤ (Additive (LineBundleClass (ofToricFan F hΦ hc b u hu).surface)) = n - 2 := by
+  have h := finrank_picard_ofToricFan_add_two F hΦ hc b u hu
+  omega
+
 end QPainleve.CyclePair
 
 namespace QPainleve.MarkedPair
@@ -396,3 +424,32 @@ theorem classIntersectionNumber_canonical_self
   rw [Φ.rayBoundarySelfIntersection_eq_neg_wallCoeff F hΦ hc b u hu j, sub_eq_add_neg]
 
 end TauCeti.Toric.Fan
+
+namespace QPainleve.CyclePair
+
+open TauCeti.Toric
+
+variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+/-- On a complete regular toric surface cycle pair, the boundary self-intersection is
+`D² = ∑_j (2 + D_j²)`. -/
+theorem classIntersectionNumber_boundary_self_ofToricFan
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+    Chow.classIntersectionNumber F (ofToricFan F hΦ hc b u hu).surface
+        (ofToricFan F hΦ hc b u hu).boundaryLineBundleClass
+        (ofToricFan F hΦ hc b u hu).boundaryLineBundleClass =
+      ∑ j : ZMod n, (2 + Φ.rayBoundarySelfIntersection F hΦ (u j)) := by
+  rw [← (ofToricFan F hΦ hc b u hu).classIntersectionNumber_canonical_self]
+  exact Φ.classIntersectionNumber_canonical_self F hΦ hc b u hu
+
+end QPainleve.CyclePair
