@@ -9,7 +9,6 @@ public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.FinitePresentation
 public import Mathlib.RingTheory.Spectrum.Prime.Basic
 import TauCeti.RingTheory.Flat.Annihilator
-import Mathlib.RingTheory.RingHom.FaithfullyFlat
 
 /-! # Conditions on algebras after fppf extension
 
@@ -67,10 +66,8 @@ theorem HasFppfWitness.of {T : Type u} [CommRing T] [Algebra R T] (h : Q T) :
 theorem HasFppfWitness.fppfLocally {T : Type u} [CommRing T] [Algebra R T]
     (h : HasFppfWitness Q T) : FppfLocally Q T := by
   obtain ⟨B, _, _, _, _, hf, hp, hB⟩ := h
-  have hs := (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mp
-    (RingHom.faithfullyFlat_algebraMap_iff.mpr hf)).2
   exact fun x ↦ ⟨B, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, hp, hs x, hB⟩
+    inferInstance, hp, PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := T) (B := B) x, hB⟩
 
 /-- Any equations necessary for the condition itself are necessary for its
 fppf localization. The equations may be infinite in number. -/

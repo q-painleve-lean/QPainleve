@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
+import TauCeti.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Basic
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Local equations on test algebras
@@ -65,17 +66,21 @@ theorem map (h : I.CutsOutOn P) (f : A →ₐ[R] B) :
   rw [h (g.comp f), map_le_iff_le_comap, RingHom.comap_ker]
   rfl
 
+open CategoryTheory TauCeti.FunctorOfPoints
+
 /-- A quotient algebra satisfies the condition exactly when its kernel
 contains the given ideal. -/
 theorem le_iff (h : I.CutsOutOn P) (K : Ideal A) : I ≤ K ↔ P (A ⧸ K) := by
-  rw [h (Ideal.Quotient.mkₐ R K)]
-  change I ≤ K ↔ I ≤ RingHom.ker (Ideal.Quotient.mk K)
-  rw [Ideal.mk_ker]
+  rw [← quotientMk_mem_closedSubfunctor_iff (A := CommAlgCat.of R A) (I := I) (K := K),
+    mem_closedSubfunctor_iff_le_ker, CommAlgCat.hom_quotientMk]
+  exact (h (Ideal.Quotient.mkₐ R K)).symm
 
 /-- Conditions on all test algebras determine the defining ideal uniquely. -/
 theorem unique (h : I.CutsOutOn P) (h' : J.CutsOutOn P) : I = J :=
-  le_antisymm ((h.le_iff _).mpr ((h'.le_iff _).mp le_rfl))
-    ((h'.le_iff _).mpr ((h.le_iff _).mp le_rfl))
+  closedSubfunctor_injective (A := CommAlgCat.of R A) <|
+    Subfunctor.eq_iff_forall_op_mem.mpr fun B φ ↦ by
+      rw [mem_closedSubfunctor_iff_le_ker, mem_closedSubfunctor_iff_le_ker]
+      exact (h φ.hom).symm.trans (h' φ.hom)
 
 variable {ι : Type*} [Finite ι] {C : ι → Type u}
     [∀ i, CommRing (C i)] [∀ i, Algebra R (C i)] {K : ∀ i, Ideal (C i)}

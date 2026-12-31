@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Family
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 
 /-! # Equations for an fppf local condition from affine open charts -/
 
@@ -52,11 +51,9 @@ theorem exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
     change x ∈ Set.range (Spec.map (f x))
     rw [hf, (hu x).range_fromSpec]
     exact hx x
-  obtain ⟨s, hc⟩ := PrimeSpectrum.exists_finset_forall_exists_mem_range_comap (R := R) A
-    fun x ↦ ⟨x, hx' x⟩
-  choose J hfg hj' using fun i : s ↦ hJ i.val
+  choose J hfg hj' using hJ
   obtain ⟨I, _, hfi, hi⟩ := exists_ideal_fppfLocally_iff_le_ker
-    (A := fun i : s ↦ A i) Q hc hq hj'
+    (A := A) Q (fun x ↦ ⟨x, hx' x⟩) hq hj'
   exact ⟨I, hfi.mpr hfg, hi⟩
 
 end TauCeti.FunctorOfPoints
