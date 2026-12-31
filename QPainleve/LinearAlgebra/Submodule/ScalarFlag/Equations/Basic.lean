@@ -49,6 +49,24 @@ theorem scalarFlagIdeal_le_iff_forall {I : Ideal R} :
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, LinearMap.sub_apply,
     LinearMap.smul_apply, LinearMap.id_apply]
 
+/-- Membership in the scalar flag ideal means being a finite linear combination of
+entries of the scalar equations across all consecutive stages. -/
+theorem mem_scalarFlagIdeal_iff {r : R} :
+    r ∈ scalarFlagIdeal T c F ↔
+      ∃ l : {a : R | ∃ (i : Fin n) (φ : M →ₗ[R] R),
+        F i.castSucc ≤ LinearMap.ker φ ∧ ∃ x ∈ F i.succ, φ (T x - c i • x) = a} →₀ R,
+        Finsupp.linearCombination R (↑) l = r := by
+  rw [← Finsupp.mem_span_iff_linearCombination]
+  refine SetLike.ext_iff.mp ?_ r
+  apply eq_of_forall_ge_iff
+  intro I
+  rw [scalarFlagIdeal_le_iff_forall, Submodule.span_le]
+  constructor
+  · rintro h _ ⟨i, φ, hφ, x, hx, rfl⟩
+    exact h i φ hφ x hx
+  · intro h i φ hφ x hx
+    exact h ⟨i, φ, hφ, x, hx, rfl⟩
+
 /-- Simultaneous unit rescaling of the operator and its specified values
 preserves the ideal, without assumptions on the chain. -/
 @[simp] theorem scalarFlagIdeal_smul (q : Rˣ) :

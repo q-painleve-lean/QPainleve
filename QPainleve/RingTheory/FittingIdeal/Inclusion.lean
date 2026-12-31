@@ -55,6 +55,23 @@ theorem inclusionIdeal_le_iff_forall {I : Ideal R} :
   · rintro h ψ _ ⟨x, hx, rfl⟩
     exact h (ψ.comp Q.mkQ) ((ker_mkQ Q).ge.trans (LinearMap.ker_le_ker_comp _ _)) x hx
 
+/-- An element of the inclusion ideal is a finite linear combination of values on
+`P` of functionals vanishing on `Q`. -/
+theorem mem_inclusionIdeal_iff {r : R} :
+    r ∈ inclusionIdeal P Q ↔
+      ∃ l : {a : R | ∃ φ : M →ₗ[R] R, Q ≤ LinearMap.ker φ ∧ ∃ x ∈ P, φ x = a} →₀ R,
+        Finsupp.linearCombination R (↑) l = r := by
+  rw [← Finsupp.mem_span_iff_linearCombination]
+  refine SetLike.ext_iff.mp ?_ r
+  apply eq_of_forall_ge_iff
+  intro I
+  rw [inclusionIdeal_le_iff_forall, Submodule.span_le]
+  constructor
+  · rintro h _ ⟨φ, hφ, x, hx, rfl⟩
+    exact h φ hφ x hx
+  · intro h φ hφ x hx
+    exact h ⟨φ, hφ, x, hx, rfl⟩
+
 /-- An equivalence transports both submodules without changing their
 inclusion ideal. -/
 @[simp] theorem inclusionIdeal_map_equiv {N : Type*} [AddCommGroup N] [Module R N]
