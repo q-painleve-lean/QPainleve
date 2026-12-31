@@ -119,14 +119,17 @@ theorem projectivePlaneCyclicRays_spec (b : Basis (Fin 2) ℤ N) (hi : IsIntegra
 /-- Every toric boundary component of `ℙ²` has self-intersection `1`. -/
 theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectField F]
     [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))]
     (j : ZMod 3) :
+    letI : SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F)) :=
+      (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty (projectiveSpace b hi).cones := (isComplete_projectiveSpace b hi).nonempty_cones
     letI : ((projectiveSpace b hi).finiteFanScheme F).IsProjectiveOver F :=
       (projectiveSpace b hi).isProjectiveOver_finiteFanScheme_of_isComplete F
         (isRegular_projectiveSpace b hi) (isComplete_projectiveSpace b hi) b
     (projectiveSpace b hi).rayBoundarySelfIntersection F (isRegular_projectiveSpace b hi)
       (projectivePlaneCyclicRays b hi j) = 1 := by
+  let : SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F)) :=
+    (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty (projectiveSpace b hi).cones := (isComplete_projectiveSpace b hi).nonempty_cones
   let : ((projectiveSpace b hi).finiteFanScheme F).IsProjectiveOver F :=
     (projectiveSpace b hi).isProjectiveOver_finiteFanScheme_of_isComplete F
@@ -169,8 +172,9 @@ theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F] [Perf
 
 /-- On `ℙ²`, the canonical self-intersection is `K_{ℙ²}² = 9`. -/
 theorem projectivePlane_classIntersectionNumber_canonical_self (F : Type u) [Field F]
-    [PerfectField F] [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
+    [PerfectField F] [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    letI : SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F)) :=
+      (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty (projectiveSpace b hi).cones := (isComplete_projectiveSpace b hi).nonempty_cones
     letI : ((projectiveSpace b hi).finiteFanScheme F).IsProjectiveOver F :=
       (projectiveSpace b hi).isProjectiveOver_finiteFanScheme_of_isComplete F
@@ -281,8 +285,9 @@ theorem hirzebruchCyclicRays_spec (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIn
 
 /-- The four toric boundary components of `𝔽_k` have self-intersections `(0, k, 0, -k)`. -/
 theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectField F]
-    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+    letI : SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F)) :=
+      (isRegular_hirzebruch b k hi).smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty (Fan.hirzebruch b k hi).cones :=
       (isComplete_hirzebruch b k hi).nonempty_cones
     letI : ((Fan.hirzebruch b k hi).finiteFanScheme F).IsProjectiveOver F :=
@@ -297,6 +302,8 @@ theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectFi
       (Fan.hirzebruch b k hi).rayBoundarySelfIntersection F (isRegular_hirzebruch b k hi)
         (hirzebruchCyclicRays b k hi 3) = -k := by
   let Φ := Fan.hirzebruch b k hi
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    (isRegular_hirzebruch b k hi).smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := (isComplete_hirzebruch b k hi).nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F
@@ -346,8 +353,9 @@ theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectFi
 
 /-- On every Hirzebruch surface `𝔽_k`, the canonical self-intersection is `K_{𝔽_k}² = 8`. -/
 theorem hirzebruch_classIntersectionNumber_canonical_self (F : Type u) [Field F] [PerfectField F]
-    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+    letI : SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F)) :=
+      (isRegular_hirzebruch b k hi).smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty (Fan.hirzebruch b k hi).cones :=
       (isComplete_hirzebruch b k hi).nonempty_cones
     letI : ((Fan.hirzebruch b k hi).finiteFanScheme F).IsProjectiveOver F :=
@@ -359,6 +367,8 @@ theorem hirzebruch_classIntersectionNumber_canonical_self (F : Type u) [Field F]
         (LineBundleClass.mk
           (Scheme.canonicalBundle F ((Fan.hirzebruch b k hi).finiteFanScheme F) 2)) = 8 := by
   let Φ := Fan.hirzebruch b k hi
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    (isRegular_hirzebruch b k hi).smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := (isComplete_hirzebruch b k hi).nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F
@@ -391,8 +401,7 @@ variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 /-- The projective plane `ℙ²` with its coordinate triangle as a log Calabi–Yau `CyclePair`. -/
-abbrev projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
+abbrev projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     CyclePair F 3 :=
   ofToricFan F (Fan.isRegular_projectiveSpace b hi) (Fan.isComplete_projectiveSpace b hi) b
     (Fan.projectivePlaneCyclicRays b hi) (Fan.projectivePlaneCyclicRays_spec b hi)
@@ -400,16 +409,14 @@ abbrev projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
 /-- The boundary orthogonal complement of `ℙ²` with its coordinate triangle is trivial. -/
 @[simp]
 theorem boundaryOrthogonal_projectivePlane_eq_bot (b : Basis (Fin 2) ℤ N)
-    (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
+    (hi : IsIntegralLattice i) :
     (projectivePlane F b hi).boundaryOrthogonal = ⊥ :=
   boundaryOrthogonal_ofToricFan_eq_bot F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi)
 
 /-- `ℙ²` with its coordinate triangle is root-free (contains no internal `(-2)`-curves). -/
-theorem isRootFree_projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F))] :
+theorem isRootFree_projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     (projectivePlane F b hi).IsRootFree :=
   isRootFree_ofToricFan F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
@@ -417,8 +424,7 @@ theorem isRootFree_projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLat
 
 /-- The Hirzebruch surface `𝔽_k` with its four-component toric boundary as a log Calabi–Yau
 `CyclePair`. -/
-abbrev hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+abbrev hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
     CyclePair F 4 :=
   ofToricFan F (Fan.isRegular_hirzebruch b k hi) (Fan.isComplete_hirzebruch b k hi) b
     (Fan.hirzebruchCyclicRays b k hi) (Fan.hirzebruchCyclicRays_spec b k hi)
@@ -426,8 +432,7 @@ abbrev hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
 /-- The boundary orthogonal complement of `𝔽_k` with its toric boundary is trivial. -/
 @[simp]
 theorem boundaryOrthogonal_hirzebruch_eq_bot (b : Basis (Fin 2) ℤ N) (k : ℤ)
-    (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+    (hi : IsIntegralLattice i) :
     (hirzebruch F b k hi).boundaryOrthogonal = ⊥ :=
   boundaryOrthogonal_ofToricFan_eq_bot F (Fan.isRegular_hirzebruch b k hi)
     (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)
@@ -435,8 +440,7 @@ theorem boundaryOrthogonal_hirzebruch_eq_bot (b : Basis (Fin 2) ℤ N) (k : ℤ)
 
 /-- Every Hirzebruch surface `𝔽_k` with its toric boundary is root-free (contains no internal
 `(-2)`-curves). -/
-theorem isRootFree_hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
-    [SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F))] :
+theorem isRootFree_hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
     (hirzebruch F b k hi).IsRootFree :=
   isRootFree_ofToricFan F (Fan.isRegular_hirzebruch b k hi)
     (Fan.isComplete_hirzebruch b k hi) b (Fan.hirzebruchCyclicRays b k hi)

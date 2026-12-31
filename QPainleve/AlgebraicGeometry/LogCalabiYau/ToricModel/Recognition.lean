@@ -65,10 +65,8 @@ private theorem exists_toric_iso_of_hirzebruch_model
       a.hom ≫ g(Y) = (Ψ.finiteFanSchemeToSpec K) ∧
         D.comap a.hom = Ψ.boundaryIdealSheaf K := by
   let : e.hom.IsOver S := ⟨he.trans (Φ.finiteFanScheme_over K).symm⟩
-  let : SmoothOfRelativeDimension 2 g((Φ.finiteFanScheme K)) := by
-    rw [Fan.finiteFanScheme_over K]
-    exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  let : SmoothOfRelativeDimension 2 g((Φ.finiteFanScheme K)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme K b
   let E := D.comap e.hom
   let hE : E.IsEffectiveCartier := hD.comap e.hom
   have hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonicalClass((Φ.finiteFanScheme K)) := by
@@ -151,18 +149,10 @@ theorem exists_toric_pairIso_of_hasBoundaryComplexity_zero
     (b : Module.Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     (hzero : P.boundaryIdeal.HasBoundaryComplexity 0) :
     ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete),
-      letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K)) := by
-        rw [Fan.finiteFanScheme_over K]
-        exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
       Nonempty ((SurfacePair.ofToricFan K hΦ hc b).pair ≅ P.pair) := by
   obtain ⟨Φ, hΦ, hc, e, he, hB⟩ :=
     P.boundaryIdeal.exists_toric_iso_of_hasBoundaryComplexity_zero K P.cycle b hi
       P.isEffectiveCartier_boundaryIdeal P.anticanonical hzero
-  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K)) := by
-    rw [Fan.finiteFanScheme_over K]
-    exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   obtain ⟨f, -, -⟩ := SurfacePair.existsUnique_pairIso_of_boundaryIdeal
     (SurfacePair.ofToricFan K hΦ hc b) P.toSurfacePair e
     (he.trans (Φ.finiteFanScheme_over K).symm) hB

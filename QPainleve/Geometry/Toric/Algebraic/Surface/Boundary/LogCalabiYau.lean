@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
@@ -63,9 +64,12 @@ variable (F : Type u) [Field F] [PerfectField F] {N V : Type u}
 /-- The reduced toric boundary of a complete regular rank-two fan over a perfect field defines a
 two-dimensional log Calabi–Yau pair in Tau Ceti's sense. -/
 theorem IsRegular.isLogCalabiYauPair_boundaryIdealSheaf
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] :
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
     (Φ.boundaryIdealSheaf F).IsLogCalabiYauPair F 2 := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := hc.nonempty_cones
   have hProj : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
@@ -123,20 +127,21 @@ variable (F : Type u) [Field F] [PerfectField F] {N V : Type u}
 
 /-- Package a complete regular toric surface together with its reduced toric boundary as a
 `SurfacePair`. -/
-abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] : SurfacePair F :=
+abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    SurfacePair F :=
+  letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   SurfacePair.ofIsLogCalabiYauPair (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b)
 
 /-- A complete regular toric surface with its reduced boundary is a log Calabi–Yau surface pair. -/
-theorem isLogCalabiYau_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] :
+theorem isLogCalabiYau_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
     (ofToricFan F hΦ hc b).IsLogCalabiYau :=
   hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b
 
 /-- Every complete regular toric surface pair trivially admits a toric presentation (with empty
 blowup towers). -/
 theorem hasToricPresentation_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (b : Basis (Fin 2) ℤ N) [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] :
+    (b : Basis (Fin 2) ℤ N) :
     (ofToricFan F hΦ hc b).HasToricPresentation b i :=
   hasToricPresentation_of_toric_boundary b hΦ hc (Iso.refl _)
     (by simp [Fan.finiteFanScheme_over]) (by simp)
@@ -154,10 +159,11 @@ variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
 /-- Package a complete regular toric surface over a separably closed perfect field, together with
 a positively oriented cyclic numbering of its rays, as a log Calabi–Yau `CyclePair`. -/
 abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) : CyclePair F n :=
+  letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   letI : Nonempty Φ.cones := hc.nonempty_cones
   letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -173,7 +179,6 @@ abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) �
 `u j`. -/
 @[simp]
 theorem ofToricFan_component (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
@@ -187,8 +192,7 @@ theorem ofToricFan_component (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basi
 
 /-- Every complete regular toric surface over a separably closed perfect field packages as a
 log Calabi–Yau `CyclePair` whose components are indexed by a cyclic ray numbering. -/
-theorem exists_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] :
+theorem exists_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
     ∃ (n : ℕ) (_ : NeZero n) (P : CyclePair F n),
       P.surface = Φ.finiteFanScheme F := by
   obtain ⟨n, hn, u, hu⟩ := Fan.exists_cyclicRayNumbering b hΦ hc
@@ -198,7 +202,6 @@ theorem exists_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (
 of `u j`. -/
 @[simp]
 theorem ofToricFan_boundaryPrime (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
@@ -216,11 +219,12 @@ toric boundary components. -/
 @[simp]
 theorem boundaryOrthogonal_ofToricFan_eq_bot
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
     (ofToricFan F hΦ hc b u hu).boundaryOrthogonal = ⊥ := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -245,7 +249,6 @@ theorem boundaryOrthogonal_ofToricFan_eq_bot
 /-- Every prime curve on a complete regular toric surface meets the toric boundary. -/
 theorem not_disjoint_boundary_ofToricFan
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
@@ -259,7 +262,6 @@ theorem not_disjoint_boundary_ofToricFan
 `(-2)`-curves), since its boundary orthogonal complement is trivial. -/
 theorem isRootFree_ofToricFan
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
@@ -281,13 +283,14 @@ variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
 a positively oriented cyclic numbering of its rays, as a `MarkedPair` marked by Tau Ceti's
 combinatorial `RayCycle.classIntersectionForm`. -/
 abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
     letI : Module.Free ℤ N := Module.Free.of_basis b
     let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
     MarkedPair F n ((Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).classIntersectionForm hN) :=
+  letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   letI : Nonempty Φ.cones := hc.nonempty_cones
   letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -298,12 +301,13 @@ abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) �
 is Tau Ceti's combinatorial boundary class `RayCycle.rayDivisorClass j`. -/
 @[simp]
 theorem ofToricFan_boundaryClass (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
     (ofToricFan F hΦ hc b u hu).boundaryClass j =
       (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).rayDivisorClass j := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -328,14 +332,17 @@ variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
 combinatorial anticanonical class `RayCycle.anticanonicalClass` maps to `-K_X = [𝒪_X(D)]`. -/
 theorem rayCycleClassGroupEquivPicard_anticanonicalClass_eq_canonical_inv
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty Φ.cones := hc.nonempty_cones
     Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
         (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).anticanonicalClass =
       Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2))⁻¹ := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -354,10 +361,11 @@ theorem rayCycleClassGroupEquivPicard_anticanonicalClass_eq_canonical_inv
 `K_X² = ∑_j (2 - c_j) = ∑_j (2 + D_j²)`. -/
 theorem classIntersectionNumber_canonical_self
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
-    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
       (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
@@ -365,6 +373,8 @@ theorem classIntersectionNumber_canonical_self
         (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2))
         (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2)) =
       ∑ j : ZMod n, (2 + Φ.rayBoundarySelfIntersection F hΦ (u j)) := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver

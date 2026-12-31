@@ -315,7 +315,18 @@ namespace CyclePair
 
 attribute [instance] rational
 
-variable {k n} (P : CyclePair k n)
+variable {k n}
+
+/-- Two `CyclePair`s with the same underlying `NumberedSurfacePair` are equal. -/
+@[ext]
+theorem ext {P Q : CyclePair k n}
+    (h : P.toNumberedSurfacePair = Q.toNumberedSurfacePair) : P = Q := by
+  cases P
+  cases Q
+  cases h
+  rfl
+
+variable (P : CyclePair k n)
 
 /-- Construct a `CyclePair` from a rational two-dimensional `IsLogCalabiYauPair` equipped with
 a prestable boundary cycle numbering. -/

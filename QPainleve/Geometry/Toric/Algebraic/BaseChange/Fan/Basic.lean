@@ -97,4 +97,13 @@ instance isReduced_finiteFanScheme (R : Type u) [CommRing R] [_root_.IsReduced R
   change IsReduced (Spec (.of (affineChartRing R Φ.lattice cone.val)))
   infer_instance
 
+/-- A regular fan scheme over a ring `R` with a rank-`d` lattice basis is smooth of relative
+dimension `d` over `Spec R`. -/
+theorem IsRegular.smoothOfRelativeDimension_finiteFanScheme (R : Type u) [CommRing R]
+    {Φ : Fan i} (hΦ : Φ.IsRegular) {d : ℕ} (b : Module.Basis (Fin d) ℤ N) :
+    SmoothOfRelativeDimension d (Φ.finiteFanScheme R ↘ Spec (.of R)) := by
+  rw [Φ.finiteFanScheme_over R]
+  exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin d)) ▸
+    hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec R
+
 end TauCeti.Toric.Fan

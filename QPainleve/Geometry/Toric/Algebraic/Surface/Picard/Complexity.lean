@@ -70,9 +70,8 @@ theorem hasBoundaryComplexity_internalBlowupTower (hc : Φ.IsComplete) :
   let : Nonempty Φ.cones := hc.nonempty_cones
   have h := hc.finrank_lineBundleClass_add_finrank K hΦ
   rw [rankTwo] at h
-  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (.of K)) := by
-    rw [finiteFanScheme_over K]
-    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (.of K)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme K b
   let := Fintype.ofFinite Φ.Ray
   let : Module.Finite ℤ (Additive (LineBundleClass (Φ.finiteFanScheme K))) :=
     Module.Finite.of_surjective (Φ.rayChartDivisorToPicard K hΦ).toIntLinearMap

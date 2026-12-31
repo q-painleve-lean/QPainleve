@@ -66,13 +66,6 @@ local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (b : Basis (Fin 2) ℤ N)
 
-omit [IsAlgClosed k₀] [NeZero (2 : k₀)] in
-private theorem smoothOfRelativeDimension_two {Φ : Fan i} (hΦ : Φ.IsRegular)
-    (d : Basis (Fin 2) ℤ N) : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
-  rw [finiteFanScheme_over]
-  exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-    hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-
 variable {b}
 
 private theorem exists_numbering_on_fan_model
@@ -83,14 +76,16 @@ private theorem exists_numbering_on_fan_model
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K[X])
     {Φ : Fan i} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
     (e : X[Φ] ≅ X) (he : e.hom ≫ X ↘ S = (Φ.finiteFanSchemeToSpec k₀)) :
-    letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two k₀ hΦ d
+    letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme k₀ d
     ∃ (hE : (D.comap e.hom).IsEffectiveCartier)
       (_ : PrestableFamily ((D.comap e.hom).subscheme ↘ S)),
       LineBundleClass.mk hE.toInvertibleSheaf = K[X[Φ]] ∧
       ∃ (m : ℕ) (_ : NeZero m),
         Nonempty (Scheme.NodalCycleNumbering
           (PEmpty.elim : PEmpty.{1} → ((D.comap e.hom).subscheme ↘ S).smoothLocus) m) := by
-  let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two k₀ hΦ d
+  let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme k₀ d
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : X[Φ].IsProjectiveOver k₀ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc d
   let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
@@ -174,7 +169,8 @@ private theorem hasToricPresentation_of_hirzebruch
     have hnext : (E.comap e.hom).HasBoundaryComplexity l := by
       rw [hasBoundaryComplexity_comap_iso]
       exact (hdrop l).mp (by simpa using hl)
-    let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := smoothOfRelativeDimension_two k₀ hΨ b
+    let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) :=
+      hΨ.smoothOfRelativeDimension_finiteFanScheme k₀ b
     have hEp := (ih hΨ hcΨ b k' r' hr' C hE' hK' hnext).of_comap_iso
       (e := e.symm) (by rw [Iso.symm_hom, ← hover, Iso.inv_hom_id_assoc])
     exact hasToricPresentation_of_nodal_blowup_and_internal_contraction k₀
@@ -200,7 +196,8 @@ private theorem hasToricPresentation_of_plane (hi : IsIntegralLattice i)
       (hover.comp_over.trans (finiteFanScheme_over k₀ (Φ := Φ))) he
   · let E := (D.comap (e.hom ≫ J[A.ambientNode 0].blowupToBase)).radical
     let : PrestableFamily (E.subscheme ↘ S) := hpre
-    let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two k₀ hΦ d
+    let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme k₀ d
     have hEp := hasToricPresentation_of_hirzebruch k₀ (b := b) hΦ hc d 1 r
       (by simpa only [Int.natCast_one] using hr) B hE hcan
     have hT := isNodalBoundaryTower_numbered_node A (0 : ZMod n)
@@ -254,7 +251,8 @@ theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.hasToricPresentation_of_a
   · obtain ⟨hE', hPre', hK', l, hl, ⟨C⟩⟩ := exists_numbering_on_fan_model k₀ B hE hKE hΦ hc b a ha
     let : PrestableFamily ((E.comap a.hom).subscheme ↘ S) := hPre'
     let : NeZero l := hl
-    let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two k₀ hΦ b
+    let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme k₀ b
     have hpresentation :=
       hasToricPresentation_of_hirzebruch k₀ (b := b) hΦ hc b k r hr C hE' hK'
     exact hpresentation.of_comap_iso (e := a.symm)

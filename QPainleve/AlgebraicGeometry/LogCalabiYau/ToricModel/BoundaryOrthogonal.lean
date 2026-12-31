@@ -135,9 +135,8 @@ def boundaryOrthogonalIsometry_rayCycle {n : ℕ} [NeZero n] (u : ZMod n ≃ P.f
   letI : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
     P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  letI : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) := by
-    rw [Fan.finiteFanScheme_over k]
-    exact hdim ▸ P.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
+  letI : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
+    P.regular.smoothOfRelativeDimension_finiteFanScheme k b
   let h := Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters
   let a := P.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
   let e₁ := P.fan.rayCycleBoundaryOrthogonalIsometry k P.regular P.complete b u hu P.rays
@@ -216,9 +215,8 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
   let : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
     P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) := by
-    rw [Fan.finiteFanScheme_over k]
-    exact hdim ▸ P.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
+  let : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
+    P.regular.smoothOfRelativeDimension_finiteFanScheme k b
   let h := Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters
   let a := P.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
   let e₂ := Fan.orthogonalMarkingIsometry k P.regular hdim P.rays
