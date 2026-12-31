@@ -34,24 +34,26 @@ variable {F : LocallyDiscrete B ⥤ᵖ Cat}
 
 variable {S : C ⥤ B} (A : MonoidFamily (S.toPseudofunctor.comp F)) (P : D ⥤ C)
 
-variable [∀ X, Balanced (F.obj X)] [∀ X, HasImages (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
+local notation "H" => S.toPseudofunctor.comp F
+local notation "K" => Pseudofunctor.comp (CategoryTheory.Functor.toPseudofunctor (P ⋙ S)) F
 
-local instance (S : C ⥤ B) (X : LocallyDiscrete C) :
-    HasImages ((S.toPseudofunctor.comp F).obj X) :=
-  inferInstanceAs (HasImages (F.obj (S.toPseudofunctor.obj X)))
+variable [∀ X, Balanced ((S.toPseudofunctor.comp F).obj X)]
+    [∀ X, HasImages ((S.toPseudofunctor.comp F).obj X)]
+    [∀ X, HasEqualizers ((S.toPseudofunctor.comp F).obj X)]
+    [∀ {X Y} (f : X ⟶ Y), ((S.toPseudofunctor.comp F).map f).toFunctor.PreservesEpimorphisms]
 
-local instance (S : C ⥤ B) (X : LocallyDiscrete C) :
-    HasEqualizers ((S.toPseudofunctor.comp F).obj X) :=
-  inferInstanceAs (HasEqualizers (F.obj (S.toPseudofunctor.obj X)))
+local instance (X : LocallyDiscrete D) : HasImages ((K).obj X) :=
+  inferInstanceAs (HasImages ((H).obj (P.toPseudofunctor.obj X)))
 
-local instance (S : C ⥤ B) (X : LocallyDiscrete C) :
-    Balanced ((S.toPseudofunctor.comp F).obj X) :=
-  inferInstanceAs (Balanced (F.obj (S.toPseudofunctor.obj X)))
+local instance (X : LocallyDiscrete D) : HasEqualizers ((K).obj X) :=
+  inferInstanceAs (HasEqualizers ((H).obj (P.toPseudofunctor.obj X)))
 
-local instance (S : C ⥤ B) {X Y : LocallyDiscrete C} (f : X ⟶ Y) :
-    ((S.toPseudofunctor.comp F).map f).toFunctor.PreservesEpimorphisms :=
-  inferInstanceAs (F.map (S.toPseudofunctor.map f)).toFunctor.PreservesEpimorphisms
+local instance (X : LocallyDiscrete D) : Balanced ((K).obj X) :=
+  inferInstanceAs (Balanced ((H).obj (P.toPseudofunctor.obj X)))
+
+local instance {X Y : LocallyDiscrete D} (f : X ⟶ Y) :
+    ((K).map f).toFunctor.PreservesEpimorphisms :=
+  inferInstanceAs ((H).map (P.toPseudofunctor.map f)).toFunctor.PreservesEpimorphisms
 
 variable [(S.toPseudofunctor.comp F).HasMonoidalComparisons]
     [((P ⋙ S).toPseudofunctor.comp F).HasMonoidalComparisons]

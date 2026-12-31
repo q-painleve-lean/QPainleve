@@ -47,21 +47,6 @@ def precomp : OrderedDiagram (S := P ⋙ S)
 @[simp] theorem precomp_eigenvalue (X : D) (i : I) (l : Fin (n i)) :
     (E.precomp P).eigenvalue X i l = E.eigenvalue (P.obj X) i l := by rfl
 
-open CategoryTheory.Limits
-
-local instance (X : LocallyDiscrete Scheme.{u}ᵒᵖ) : Balanced (modulesPseudofunctor.obj X) :=
-  inferInstanceAs (Balanced X.as.unop.Modules)
-
-local instance (X : LocallyDiscrete Scheme.{u}ᵒᵖ) : HasImages (modulesPseudofunctor.obj X) :=
-  inferInstanceAs (HasImages X.as.unop.Modules)
-
-local instance (X : LocallyDiscrete Scheme.{u}ᵒᵖ) : HasEqualizers (modulesPseudofunctor.obj X) :=
-  inferInstanceAs (HasEqualizers X.as.unop.Modules)
-
-local instance {X Y : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : X ⟶ Y) :
-    (modulesPseudofunctor.map f).toFunctor.PreservesEpimorphisms :=
-  inferInstanceAs (pullback f.as.unop).PreservesEpimorphisms
-
 variable (w : M → I → ℤ) (d : ∀ i, Fin (n i) → ℕ)
 
 /-- Restricting the ordered diagram gives exactly the pullback pseudofunctor,
