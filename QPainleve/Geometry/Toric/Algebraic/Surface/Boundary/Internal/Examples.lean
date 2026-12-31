@@ -33,10 +33,12 @@ internal blow-ups of `ℙ²` and `𝔽_0 = ℙ¹ × ℙ¹`, matching the concret
   with Picard rank `2`, `D² = 8`, `D^⊥ = ⊥`, and root-freeness.
 * `QPainleve.CyclePair.projectivePlaneThreePoints`: `ℙ²` blown up at one smooth point on each of
   the three sides (in clockwise order), with Picard rank `4`, `D² = 6`, complexity `3`,
-  `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1, 1)`, period variation, and surjectivity.
+  `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1, 1)`, period variation, period surjectivity,
+  and root-freeness for every nontrivial period (`exists_isRootFree_projectivePlaneThreePoints`).
 * `QPainleve.CyclePair.hirzebruchZeroTwoOppositePoints`: `𝔽_0 = ℙ¹ × ℙ¹` blown up at two
   opposite smooth boundary points, with Picard rank `4`, `D² = 6`, complexity `2`,
-  self-intersection `-2` on `(1, 1)`, period variation, and surjectivity.
+  `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1)`, period variation, period surjectivity, and
+  root-freeness for every nontrivial period (`exists_isRootFree_hirzebruchZeroTwoOppositePoints`).
 -/
 
 public noncomputable section
@@ -326,6 +328,67 @@ theorem exists_projectivePlaneThreePoints_period [NeZero (2 : F)]
   rw [LinearEquiv.apply_symm_apply] at h
   simpa [φ, projectivePlaneThreePointsCharge] using h
 
+private theorem eq_smul_projectivePlaneThreePointsCharge
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (x : LinearMap.ker (Fintype.linearCombination ℤ
+      (Fan.Ray.primitiveGenerator ∘ projectivePlaneClockwiseRays b hi))) :
+    x = (x : Fin 3 → ℤ) 0 • projectivePlaneThreePointsCharge b hi := by
+  have hx := x.property
+  rw [LinearMap.mem_ker, Fintype.linearCombination_apply, Fin.sum_univ_three] at hx
+  simp only [Function.comp_apply, projectivePlaneClockwiseRays_zero,
+    projectivePlaneClockwiseRays_one, projectivePlaneClockwiseRays_two,
+    Fan.primitiveGenerator_projectivePlaneCyclicRays_zero,
+    Fan.primitiveGenerator_projectivePlaneCyclicRays_one,
+    Fan.primitiveGenerator_projectivePlaneCyclicRays_two] at hx
+  have h0 := congrArg (b.repr · 0) hx
+  have h1 := congrArg (b.repr · 1) hx
+  simp only [map_add, map_sub, map_neg, map_zsmul, map_zero, add_apply, sub_apply,
+    neg_apply, smul_apply, zero_apply, Basis.repr_self,
+    Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1),
+    Finsupp.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul, mul_one, mul_zero] at h0 h1
+  ext j
+  fin_cases j <;> simp [projectivePlaneThreePointsCharge] <;> omega
+
+/-- **Root-free non-toric blow-up of `ℙ²`.** For any `t ∈ Fˣ` with `t ≠ 1`, there exist center
+parameters `c : Fin 3 → Fˣ` realizing period `t` on `(1, 1, 1)` such that the resulting log
+Calabi–Yau cycle pair `projectivePlaneThreePoints F b hi c` is root-free (matching the
+non-collinear case in Gross–Hacking–Keel). -/
+theorem exists_isRootFree_projectivePlaneThreePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t : Fˣ} (ht : t ≠ 1) :
+    ∃ c : Fin 3 → Fˣ,
+      let P := projectivePlaneThreePoints F b hi c
+      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+        (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+        (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+      P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
+        (projectivePlaneThreePointsCharge b hi))) = t ∧ P.IsRootFree := by
+  obtain ⟨c, hc⟩ := exists_projectivePlaneThreePoints_period F b hi t
+  refine ⟨c, hc, ?_⟩
+  let P := projectivePlaneThreePoints F b hi c
+  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+  let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
+  have hαsq : Chow.intersectionBilinForm F P.surface α.val α.val = -2 :=
+    intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c
+  refine P.isRootFree_of_period_ne_one fun y hy ↦ ?_
+  have hy_eq : y = (T.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0 • α := by
+    apply T.boundaryOrthogonalEquivRelation.injective
+    rw [map_zsmul, LinearEquiv.apply_symm_apply]
+    exact eq_smul_projectivePlaneThreePointsCharge b hi (T.boundaryOrthogonalEquivRelation y)
+  set m : ℤ := (T.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0
+  have hsq : m * m * (-2) = -2 := by
+    rw [hy_eq, Submodule.coe_smul_of_tower, LinearMap.BilinForm.smul_left,
+      LinearMap.BilinForm.smul_right, hαsq] at hy
+    simpa [smul_eq_mul, mul_assoc] using hy
+  have hm : m = 1 ∨ m = -1 := by
+    have hm2 : m * m = 1 := by omega
+    exact mul_self_eq_one_iff.mp hm2
+  rw [hy_eq, ofAdd_zsmul, map_zpow, hc]
+  rcases hm with hm | hm
+  · simpa [hm] using ht
+  · simpa [hm] using inv_ne_one.mpr ht
+
 /-- The generator `(1, 1)` of the charge relation kernel for `hirzebruchZeroTwoOppositePoints`. -/
 def hirzebruchZeroTwoOppositePointsCharge (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     LinearMap.ker (Fintype.linearCombination ℤ
@@ -463,6 +526,87 @@ theorem exists_hirzebruchZeroTwoOppositePoints_period [NeZero (2 : F)]
   have h := hc (T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi))
   rw [LinearEquiv.apply_symm_apply] at h
   simpa [φ, hirzebruchZeroTwoOppositePointsCharge] using h
+
+private theorem eq_smul_hirzebruchZeroTwoOppositePointsCharge
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (x : LinearMap.ker (Fintype.linearCombination ℤ
+      (Fan.Ray.primitiveGenerator ∘ hirzebruchZeroOppositeRays b hi))) :
+    x = (x : Fin 2 → ℤ) 0 • hirzebruchZeroTwoOppositePointsCharge b hi := by
+  have hx := x.property
+  rw [LinearMap.mem_ker, Fintype.linearCombination_apply, Fin.sum_univ_two] at hx
+  have h0r : (hirzebruchZeroOppositeRays b hi 0).primitiveGenerator = b 0 := by
+    change (Fan.hirzebruchCyclicRays b 0 hi 0).primitiveGenerator = b 0
+    simp
+  have h1r : (hirzebruchZeroOppositeRays b hi 1).primitiveGenerator = -b 0 := by
+    change (Fan.hirzebruchCyclicRays b 0 hi 2).primitiveGenerator = -b 0
+    simp
+  simp only [Function.comp_apply, h0r, h1r] at hx
+  have h0 := congrArg (b.repr · 0) hx
+  simp only [map_add, map_neg, map_zsmul, map_zero, add_apply, neg_apply,
+    smul_apply, zero_apply, Basis.repr_self, Finsupp.single_eq_same,
+    smul_eq_mul, mul_one] at h0
+  ext j
+  fin_cases j
+  · simp [hirzebruchZeroTwoOppositePointsCharge]
+  · simp [hirzebruchZeroTwoOppositePointsCharge]
+    omega
+
+/-- On `𝔽_0 = ℙ¹ × ℙ¹` blown up at two opposite boundary points, the boundary orthogonal
+complement `D^⊥` has rank `1`. -/
+theorem finrank_boundaryOrthogonal_hirzebruchZeroTwoOppositePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ) :
+    Module.finrank ℤ (hirzebruchZeroTwoOppositePoints F b hi c).boundaryOrthogonal = 1 := by
+  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+  let e : LinearMap.ker (Fintype.linearCombination ℤ
+      (Fan.Ray.primitiveGenerator ∘ hirzebruchZeroOppositeRays b hi)) ≃ₗ[ℤ] ℤ :=
+    { toFun := fun x ↦ (x : Fin 2 → ℤ) 0
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      invFun := fun m ↦ m • hirzebruchZeroTwoOppositePointsCharge b hi
+      left_inv := fun x ↦ (eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi x).symm
+      right_inv := fun m ↦ by simp [hirzebruchZeroTwoOppositePointsCharge] }
+  rw [(T.boundaryOrthogonalEquivRelation.trans e).finrank_eq, Module.finrank_self]
+
+/-- **Root-free non-toric blow-up of `𝔽_0 = ℙ¹ × ℙ¹`.** For any `t ∈ Fˣ` with `t ≠ 1`, there exist
+center parameters `c : Fin 2 → Fˣ` realizing period `t` on `(1, 1)` such that
+`hirzebruchZeroTwoOppositePoints F b hi c` is root-free. -/
+theorem exists_isRootFree_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t : Fˣ} (ht : t ≠ 1) :
+    ∃ c : Fin 2 → Fˣ,
+      let P := hirzebruchZeroTwoOppositePoints F b hi c
+      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+        (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+        (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+      P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
+        (hirzebruchZeroTwoOppositePointsCharge b hi))) = t ∧ P.IsRootFree := by
+  obtain ⟨c, hc⟩ := exists_hirzebruchZeroTwoOppositePoints_period F b hi t
+  refine ⟨c, hc, ?_⟩
+  let P := hirzebruchZeroTwoOppositePoints F b hi c
+  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+  let α := T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
+  have hαsq : Chow.intersectionBilinForm F P.surface α.val α.val = -2 :=
+    intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c
+  refine P.isRootFree_of_period_ne_one fun y hy ↦ ?_
+  have hy_eq : y = (T.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0 • α := by
+    apply T.boundaryOrthogonalEquivRelation.injective
+    rw [map_zsmul, LinearEquiv.apply_symm_apply]
+    exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi (T.boundaryOrthogonalEquivRelation y)
+  set m : ℤ := (T.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0
+  have hsq : m * m * (-2) = -2 := by
+    rw [hy_eq, Submodule.coe_smul_of_tower, LinearMap.BilinForm.smul_left,
+      LinearMap.BilinForm.smul_right, hαsq] at hy
+    simpa [smul_eq_mul, mul_assoc] using hy
+  have hm : m = 1 ∨ m = -1 := by
+    have hm2 : m * m = 1 := by omega
+    exact mul_self_eq_one_iff.mp hm2
+  rw [hy_eq, ofAdd_zsmul, map_zpow, hc]
+  rcases hm with hm | hm
+  · simpa [hm] using ht
+  · simpa [hm] using inv_ne_one.mpr ht
 
 end AlgClosed
 
