@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Map
-public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.TotalMap
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Map
 public import QPainleve.CategoryTheory.Bicategory.Functor.FiberRel.HomRel
 
 /-! # Quotient maps of total families
@@ -27,41 +26,6 @@ universe u v u₁ v₁ u₂ v₂
 
 variable {S : Type u} [Category.{v} S] (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{v₁, u₁})
     {G H : LocallyDiscrete (∫ᶜ F)ᵒᵖ ⥤ᵖ Cat.{v₂, u₂}} (η : G ⟶ H)
-
-variable (G) in
--- The underlying objects must compute definitionally for the map formula below.
-/-- Vary the dependent datum while keeping the parameter fixed. -/
-@[expose] def totalInclusion (A : ∫ᶜ F) :
-    G.obj ⟨op A⟩ ⥤ Fiber (towerForget F G) A.base :=
-  Fiber.inducedFunctor (F := ι G A) (by
-    rw [towerForget, ← Functor.assoc, comp_const]
-    rfl)
-
-@[simp] theorem totalInclusion_obj (A : ∫ᶜ F) (X : G.obj ⟨op A⟩) :
-    (totalInclusion F G A).obj X = totalPair F A.fiber G X := by rfl
-
-@[simp] theorem fiberInclusion_map_totalInclusion_map (A : ∫ᶜ F)
-    {X Y : G.obj ⟨op A⟩} (f : X ⟶ Y) :
-    fiberInclusion.map ((totalInclusion F G A).map f) = (ι G A).map f := by rfl
-
-instance [∀ i, (η.app i).toFunctor.Full] (U : LocallyDiscrete Sᵒᵖ) :
-    ((totalFamilyMap F η).app U).toFunctor.Full := by
-  rw [totalFamilyMap_app]
-  exact Fiber.full_mapSquare (F := map η) (p := towerForget F G) (q := towerForget F H)
-    (f := 𝟭 S) rfl U.as.unop
-
-instance [∀ i, (η.app i).toFunctor.EssSurj] (U : LocallyDiscrete Sᵒᵖ) :
-    ((totalFamilyMap F η).app U).toFunctor.EssSurj where
-  mem_essImage Y := by
-    rw [totalFamilyMap_app]
-    change Fiber (towerForget F H) U.as.unop at Y
-    obtain ⟨⟨A, y⟩, h⟩ := Y
-    obtain ⟨⟨V⟩⟩ := U
-    change A.base = V at h
-    subst V
-    let L := (η.app ⟨op A⟩).toFunctor
-    exact ⟨(totalInclusion F G A).obj (L.objPreimage y),
-      ⟨(totalInclusion F H A).mapIso (L.objObjPreimageIso y)⟩⟩
 
 /-- Test the kernel relation on the total family over fixed parameters.
 Only a functor out of the fibre over the chosen test object is needed. -/

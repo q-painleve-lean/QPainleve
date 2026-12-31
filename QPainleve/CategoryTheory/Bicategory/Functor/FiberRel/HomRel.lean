@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Bicategory.Adjunction.Precomp
 public import QPainleve.CategoryTheory.Bicategory.Functor.FiberRel.Basic
+import TauCeti.CategoryTheory.Functor.Basic
 
 /-! # Factoring a full essentially surjective transformation by its fibre relations -/
 
@@ -27,13 +28,15 @@ Naturality of the comparison isomorphisms gives stability under transitions. -/
 def homRel : F.FiberRel where
   rel i := (η.app i).toFunctor.homRel
   map {i j} f {X Y a b} h := by
-    let e := Cat.Hom.toNatIso (η.naturality f)
-    apply (cancel_mono (e.hom.app Y)).mp
-    erw [e.hom.naturality a, e.hom.naturality b]
-    exact congrArg (fun z ↦ e.hom.app X ≫ (G.map f).toFunctor.map z) h
+    exact (Functor.map_eq_map_iff_of_iso (Cat.Hom.toNatIso (η.naturality f))
+      (f := a) (g := b)).mpr (congrArg (G.map f).toFunctor.map h)
 
 @[simp] theorem homRel_rel (i : LocallyDiscrete B) :
     η.homRel.rel i = (η.app i).toFunctor.homRel := by rfl
+
+instance (i : LocallyDiscrete B) : Congruence (η.homRel.rel i) := by
+  rw [homRel_rel]
+  infer_instance
 
 theorem respects_homRel : η.homRel.Respects η :=
   (η.homRel.respects_iff η).mpr fun i _ _ a b h ↦ by rwa [homRel_rel, Functor.homRel_iff] at h
@@ -42,8 +45,13 @@ theorem respects_homRel : η.homRel.Respects η :=
 abbrev homRelLift : η.homRel.quotient ⟶ G := η.homRel.lift η η.respects_homRel
 
 instance (i : LocallyDiscrete B) [(η.app i).toFunctor.Full] [(η.app i).toFunctor.EssSurj] :
-    (η.homRelLift.app i).toFunctor.IsEquivalence :=
-  inferInstanceAs (Quotient.lift (η.app i).toFunctor.homRel (η.app i).toFunctor
+    (η.homRelLift.app i).toFunctor.IsEquivalence := by
+  rw [homRelLift, FiberRel.lift_app_toFunctor]
+  generalize η.homRel.quotient_obj i = e
+  generalize η.homRel.quotient.obj i = C at e ⊢
+  subst C
+  erw [eqToHom_refl]
+  exact inferInstanceAs (Quotient.lift (η.app i).toFunctor.homRel (η.app i).toFunctor
     (by simp)).IsEquivalence
 
 /-- Any transformation factoring up to isomorphism through `η` respects

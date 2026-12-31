@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Diagram
-public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.TotalQuotient
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Quotient
 
 /-! # The universal property of the relative scalar quotient over the test site -/
 
