@@ -11,7 +11,7 @@ public import QPainleve.LinearAlgebra.BilinearForm.Primitive
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 import QPainleve.AlgebraicGeometry.Curves.GenusZero
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 
 /-!
 # Line bundles of degree one along rational rulings

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Submodule.PolynomialDenominators
 public import QPainleve.Algebra.Module.Filtration.Jet.Scalar
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import TauCeti.LinearAlgebra.End.Aeval
 
 /-! # Recovering filtrations from jets on a submodule -/
@@ -34,6 +35,29 @@ theorem sup_eq_top (n : ℤ) : F n ⊔ H = ⊤ :=
   sup_eq_top_of_exists_aeval_mem (c := fun _ ↦ 0) (T := T) ha hex
     (fun j _ x hx ↦ by simpa only [zero_smul, sub_zero] using ht j (mem_map_of_mem hx))
     (fun _ _ x _ ↦ hasPolynomialDenominators_iff.mp h x)
+
+include ha ht in
+/-- Inside any invariant submodule contained in the union of the steps,
+each jet can be represented in the intersection with the denominator
+submodule. No exhaustiveness outside this submodule is needed. -/
+theorem inf_sup_inf_eq_of_mem_invtSubmodule {D : Submodule R M} (hd : D ∈ T.invtSubmodule)
+    (he : D ≤ ⨆ j, F j) (n : ℤ) :
+    D ⊓ F n ⊔ D ⊓ H = D := by
+  rw [End.mem_invtSubmodule_iff_forall_mem_of_mem] at hd
+  let G (j : ℤ) := (F j).comap D.subtype
+  have ha' : Antitone G := fun _ _ h ↦ comap_mono (ha h)
+  have he' : ⨆ j, G j = ⊤ := by
+    rw [← comap_iSup_of_directed D.subtype ha.directed_le, comap_subtype_eq_top]
+    exact he
+  have ht' (j) : (G j).map (T.restrict hd) ≤ G (j + 1) := by
+    apply map_le_iff_le_comap.mpr
+    exact fun _ hx ↦ ht j (mem_map_of_mem hx)
+  have hh : (H.comap D.subtype).HasPolynomialDenominators (T.restrict hd) := by
+    refine hasPolynomialDenominators_iff.mpr fun x ↦ ?_
+    obtain ⟨p, hp, hx⟩ := hasPolynomialDenominators_iff.mp h x
+    exact ⟨p, hp, by rw [mem_comap, subtype_apply, End.coe_aeval_restrict_apply]; exact hx⟩
+  have hsup := congrArg (map D.subtype) (hh.sup_eq_top ha' he' ht' n)
+  simpa only [G, map_sup, map_comap_subtype, map_top, range_subtype] using hsup
 
 include ha hex ht in
 /-- Membership in any step is determined by its intersection with `H`

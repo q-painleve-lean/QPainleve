@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SumCohomology
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 
 /-! # Binary exceptional coefficients and cohomology on total transforms
 

@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SectionLifting
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
