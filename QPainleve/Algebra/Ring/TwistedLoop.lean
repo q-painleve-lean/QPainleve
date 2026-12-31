@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Ring.Aut
 public import Mathlib.Algebra.Ring.Subring.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
+import QPainleve.Algebra.Group.SignedPow
 import TauCeti.Algebra.Group.Semiconj
 import TauCeti.LinearAlgebra.Basis.Semilinear
 
@@ -173,32 +174,7 @@ theorem induction_on {P : TwistedLoop σ f → Prop} (p : TwistedLoop σ f)
   | add _ _ hp hq => rw [map_add, map_add, hp, hq]
   | mul _ _ hp hq => rw [map_mul, map_mul, hp, hq]
 
-section Words
-
-variable {R : Type*} [Monoid R]
-
-private def word (x y : R) (i : ℤ) := x ^ i.toNat * y ^ (-i).toNat
-
-private theorem mul_word_forward (x y : R) (i : ℤ) :
-    x * word x y i = (if i < 0 then x * y else 1) * word x y (i + 1) := by
-  unfold word
-  by_cases h : i < 0
-  · rw [ite_eq_left h, show i.toNat = 0 by omega, show (i + 1).toNat = 0 by omega,
-      show (-i).toNat = (-(i + 1)).toNat + 1 by omega, pow_succ']
-    simp [mul_assoc]
-  · rw [ite_eq_right h, show (-i).toNat = 0 by omega, show (-(i + 1)).toNat = 0 by omega,
-      show (i + 1).toNat = i.toNat + 1 by omega, pow_succ']
-    simp
-
-private theorem word_neg (x y : R) (i : ℤ) : word x y (-i) = word y x i := by
-  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg i <;> simp [word]
-
-private theorem mul_word_backward (x y : R) (i : ℤ) :
-    y * word x y i = (if 0 < i then y * x else 1) * word x y (i - 1) := by
-  simpa only [word_neg, neg_lt_zero, show -i + 1 = -(i - 1) by omega] using
-    mul_word_forward y x (-i)
-
-end Words
+open Int (signedPow mul_signedPow_left mul_signedPow_right)
 
 section Lift
 
@@ -207,15 +183,15 @@ variable {R : Type*} [Semiring R] (g : L →+* R) (x y : R)
   (hxy : x * y = g f) (hyx : y * x = g (σ f))
 
 private def readPaths : (ℤ →₀ L) →+ R :=
-  liftAddHom fun i ↦ (AddMonoidHom.mulRight (word x y i)).comp g.toAddMonoidHom
+  liftAddHom fun i ↦ (AddMonoidHom.mulRight (signedPow x y i)).comp g.toAddMonoidHom
 
 private theorem readPaths_single (i : ℤ) (a : L) :
-    readPaths g x y (single i a) = g a * word x y i := by
+    readPaths g x y (single i a) = g a * signedPow x y i := by
   rw [readPaths, liftAddHom_apply_single]
   rfl
 
 private theorem readPaths_empty : readPaths g x y (single 0 1) = 1 := by
-  simp [readPaths_single, word]
+  simp [readPaths_single]
 
 include hx hxy in
 private theorem readPaths_forward (v : ℤ →₀ L) :
@@ -225,7 +201,7 @@ private theorem readPaths_forward (v : ℤ →₀ L) :
   apply Finsupp.sum_congr
   intro i _
   rw [forward_single, readPaths_single, readPaths_single, ← mul_assoc, hx, mul_assoc,
-    mul_word_forward, hxy, map_mul, mul_assoc]
+    mul_signedPow_left, hxy, map_mul, mul_assoc]
   split <;> simp
 
 include hy hyx in
@@ -236,7 +212,7 @@ private theorem readPaths_backward (v : ℤ →₀ L) :
   apply Finsupp.sum_congr
   intro i _
   rw [backward_single, readPaths_single, readPaths_single, ← mul_assoc, hy, mul_assoc,
-    mul_word_backward, hyx, map_mul, mul_assoc]
+    mul_signedPow_right, hyx, map_mul, mul_assoc]
   split <;> simp
 
 private theorem readPaths_smul (a : L) (v : ℤ →₀ L) :
@@ -327,13 +303,11 @@ private theorem act_Y_pow_empty (n : ℕ) :
       show -(n : ℤ) - 1 = -((n + 1 : ℕ) : ℤ) by omega]
     simp
 
-private theorem act_word_empty (i : ℤ) :
-    act (word (X σ f) (Y σ f) i) (single 0 1) = single i 1 := by
-  unfold word
-  by_cases h : 0 ≤ i
-  · rw [show (-i).toNat = 0 by omega, pow_zero, mul_one, act_X_pow_empty, Int.toNat_of_nonneg h]
-  · rw [show i.toNat = 0 by omega, pow_zero, one_mul, act_Y_pow_empty,
-      Int.toNat_of_nonneg (by omega), neg_neg]
+private theorem act_signedPow_empty (i : ℤ) :
+    act (signedPow (X σ f) (Y σ f) i) (single 0 1) = single i 1 := by
+  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg i
+  · rw [Int.signedPow_natCast, act_X_pow_empty]
+  · rw [Int.signedPow_neg_natCast, act_Y_pow_empty]
 
 /-- Coordinates of a loop operator obtained by applying it to the empty path. -/
 private def repr : TwistedLoop σ f ≃ₗ[L] ℤ →₀ L where
@@ -350,8 +324,8 @@ private def repr : TwistedLoop σ f ≃ₗ[L] ℤ →₀ L where
     apply Finsupp.sum_congr
     intro i _
     rw [readPaths_single]
-    change v i • act (word (X σ f) (Y σ f) i) (single 0 1) = _
-    rw [act_word_empty, smul_single, smul_eq_mul, mul_one]
+    change v i • act (signedPow (X σ f) (Y σ f) i) (single 0 1) = _
+    rw [act_signedPow_empty, smul_single, smul_eq_mul, mul_one]
 
 /-- The free left coefficient module on reduced paths. Positive indices
 follow `X`, negative indices follow `Y`, and zero is the empty path. -/
@@ -364,7 +338,7 @@ theorem basis_apply (i : ℤ) :
     basis σ f i = X σ f ^ i.toNat * Y σ f ^ (-i).toNat := by
   apply (basis σ f).repr.injective
   rw [Module.Basis.repr_self]
-  exact (act_word_empty σ f i).symm
+  exact (act_signedPow_empty σ f i).symm
 
 @[simp] theorem basis_natCast (n : ℕ) : basis σ f n = X σ f ^ n := by
   simp [basis_apply]
@@ -397,8 +371,8 @@ negative degree, with coefficient at the target. -/
 theorem X_mul_basis (i : ℤ) :
     X σ f * basis σ f i = (if i < 0 then f else 1) • basis σ f (i + 1) := by
   rw [basis_apply, basis_apply, smul_eq_C_mul]
-  change X σ f * word (X σ f) (Y σ f) i = _ * word (X σ f) (Y σ f) (i + 1)
-  rw [mul_word_forward, X_mul_Y]
+  change X σ f * signedPow (X σ f) (Y σ f) i = _ * signedPow (X σ f) (Y σ f) (i + 1)
+  rw [mul_signedPow_left, X_mul_Y]
   split <;> simp
 
 /-- Prepending the return arrow cancels a forward arrow precisely in
@@ -406,8 +380,8 @@ positive degree, with coefficient at the twisted source. -/
 theorem Y_mul_basis (i : ℤ) :
     Y σ f * basis σ f i = (if 0 < i then σ f else 1) • basis σ f (i - 1) := by
   rw [basis_apply, basis_apply, smul_eq_C_mul]
-  change Y σ f * word (X σ f) (Y σ f) i = _ * word (X σ f) (Y σ f) (i - 1)
-  rw [mul_word_backward, Y_mul_X]
+  change Y σ f * signedPow (X σ f) (Y σ f) i = _ * signedPow (X σ f) (Y σ f) (i - 1)
+  rw [mul_signedPow_right, Y_mul_X]
   split <;> simp
 
 /-- The vertex coefficients are supported at the empty path. -/
