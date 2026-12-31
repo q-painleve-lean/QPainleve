@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
-public import QPainleve.Algebra.Module.Filtration.Denominator
+public import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 import QPainleve.Algebra.Module.Filtration.Grade.Restriction
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
