@@ -1,0 +1,190 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.QuantumGroups.QuantumPlane.Basic
+public import TauCeti.RingTheory.Node.BranchSequence
+public import TauCeti.RingTheory.Node.NormalForm
+
+/-!
+# The boundary of the quantum plane
+
+The divisor cut out by `xy` is the ordinary node over the coefficient ring.
+In the ordered monomial basis, right multiplication by `xy` shifts both
+exponents and introduces a unit. The remaining monomials lift the two axes,
+with their constant term counted once. This gives a resolution by free left
+modules that splits over the base ring.
+-/
+
+public noncomputable section
+
+open TauCeti NodeAlgebra Polynomial
+
+namespace TauCeti.QuantumPlane
+
+variable {R : Type*} [CommRing R]
+
+section Restriction
+
+variable (q : R)
+
+/-- Restrict to the two axes. The two products of the coordinates vanish,
+so the restriction exists even for a noninvertible parameter. -/
+def toNode : QuantumPlane q →ₐ[R] NodeAlgebra R 0 :=
+  lift (coord 0 0) (coord 0 1) (by
+    rw [mul_comm (coord _ 1), coord_zero_mul_coord_one, map_zero, smul_zero])
+
+@[simp] theorem toNode_x : toNode q (x q) = coord 0 0 := lift_x _
+@[simp] theorem toNode_y : toNode q (y q) = coord 0 1 := lift_y _
+
+@[simp] theorem toNode_xy : toNode q (x q * y q) = 0 := by
+  rw [map_mul, toNode_x, toNode_y, coord_zero_mul_coord_one, map_zero]
+
+/-- Lift a function on the node by retaining just the two pure-power parts. -/
+def liftAxes : NodeAlgebra R 0 →ₗ[R] QuantumPlane q :=
+  (slabBasis (0 : R)).constr R fun n ↦ if n < 0 then x q ^ n.natAbs else y q ^ n.natAbs
+
+@[simp] theorem liftAxes_Z (n : ℤ) :
+    liftAxes q (Z 0 n) = if n < 0 then x q ^ n.natAbs else y q ^ n.natAbs := by
+  rw [liftAxes, ← slabBasis_apply, Module.Basis.constr_basis]
+
+@[simp] theorem liftAxes_coord_zero_pow (n : ℕ) :
+    liftAxes q (coord 0 0 ^ n) = x q ^ n := by
+  rw [← Z_neg_natCast, liftAxes_Z]
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  rw [ite_eq_left (by omega), Int.natAbs_neg, Int.natAbs_natCast]
+
+@[simp] theorem liftAxes_coord_one_pow (n : ℕ) :
+    liftAxes q (coord 0 1 ^ n) = y q ^ n := by
+  rw [← Z_natCast, liftAxes_Z, ite_eq_right (by omega), Int.natAbs_natCast]
+
+@[simp] theorem toNode_liftAxes (a : NodeAlgebra R 0) : toNode q (liftAxes q a) = a := by
+  suffices (toNode q).toLinearMap.comp (liftAxes q) = LinearMap.id from
+    DFunLike.congr_fun this a
+  apply (slabBasis (0 : R)).ext
+  intro n
+  rw [LinearMap.comp_apply, LinearMap.id_apply, slabBasis_apply, liftAxes_Z,
+    AlgHom.toLinearMap_apply, Z_def]
+  split <;> simp
+
+theorem toNode_surjective : Function.Surjective (toNode q) :=
+  Function.RightInverse.surjective (toNode_liftAxes q)
+
+/-- The two restrictions substitute `(X,0)` and `(0,X)` for the generators. -/
+theorem branchMap_comp_toNode :
+    (branchMap R).comp (toNode q) =
+      lift (q := q) (X, 0) (0, X) (by ext <;> simp) := by
+  apply algHom_ext
+  · rw [AlgHom.comp_apply, toNode_x, branchMap_coord_zero, lift_x]
+  · rw [AlgHom.comp_apply, toNode_y, branchMap_coord_one, lift_y]
+
+/-- A pair of branch polynomials comes from the quantum plane exactly when
+their constant terms coincide. -/
+theorem mem_range_branchMap_comp_toNode_iff (p : R[X] × R[X]) :
+    p ∈ ((branchMap R).comp (toNode q)).range ↔ p.1.coeff 0 = p.2.coeff 0 := by
+  rw [← mem_range_branchMap_iff, AlgHom.mem_range, AlgHom.mem_range,
+    (toNode_surjective q).exists]
+  rfl
+
+end Restriction
+
+variable (q : Rˣ)
+
+local notation "A" => QuantumPlane (q : R)
+local notation "B" => basis (q : R)
+local notation "D" => x (q : R) * y (q : R)
+
+/-- Right multiplication by the boundary equation on the ordered monomials. -/
+theorem basis_mul_xy {S : Type*} [CommSemiring S] (t : S) (j k : ℕ) :
+    basis t (j, k) * (x t * y t) = t ^ (k + 1) • basis t (j + 1, k + 1) := by
+  rw [x_eq_basis, y_eq_basis, basis_mul_basis, mul_smul_comm, basis_mul_basis,
+    smul_smul, one_mul, zero_add, mul_one, pow_one, pow_succ']
+
+/-- Divide the mixed monomials by `xy` on the right, discarding the two axes. -/
+def divXY : A →ₗ[R] A :=
+  (B).constr R fun
+    | (0, _) | (_, 0) => 0
+    | (j + 1, k + 1) => ((q⁻¹ : Rˣ) : R) ^ (k + 1) • B (j, k)
+
+@[simp] theorem divXY_mul_xy (a : A) : divXY q (a * (D)) = a := by
+  suffices (divXY q).comp (LinearMap.mulRight R (D)) = LinearMap.id from
+    DFunLike.congr_fun this a
+  apply (B).ext
+  rintro ⟨j, k⟩
+  rw [LinearMap.comp_apply, LinearMap.mulRight_apply, basis_mul_xy, map_smul,
+    divXY, Module.Basis.constr_basis]
+  simp only [smul_smul, ← mul_pow, Units.mul_inv, one_pow, one_smul, LinearMap.id_apply]
+
+/-- The pure and mixed monomials give complementary summands over the base. -/
+theorem liftAxes_add_divXY (a : A) :
+    liftAxes (q : R) (toNode (q : R) a) + divXY q a * (D) = a := by
+  suffices (liftAxes (q : R)).comp (toNode (q : R)).toLinearMap +
+      (LinearMap.mulRight R (D)).comp (divXY q) = LinearMap.id from
+    DFunLike.congr_fun this a
+  apply (B).ext
+  rintro ⟨j, k⟩
+  simp only [LinearMap.add_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
+    LinearMap.mulRight_apply, LinearMap.id_apply]
+  match j, k with
+  | 0, k =>
+    rw [divXY, Module.Basis.constr_basis, basis_apply]
+    simp
+  | j + 1, 0 =>
+    rw [divXY, Module.Basis.constr_basis, basis_apply]
+    simp
+  | j + 1, k + 1 =>
+    have h : B (j + 1, k + 1) = ((q⁻¹ : Rˣ) : R) ^ (k + 1) • (B (j, k) * (D)) := by
+      rw [basis_mul_xy, smul_smul, ← mul_pow, Units.inv_mul, one_pow, one_smul]
+    rw [h, map_smul, map_mul, toNode_xy, mul_zero, smul_zero, map_zero, zero_add,
+      map_smul, divXY_mul_xy, smul_mul_assoc]
+
+@[simp] theorem divXY_liftAxes (a : NodeAlgebra R 0) :
+    divXY q (liftAxes (q : R) a) = 0 := by
+  have h := liftAxes_add_divXY q (liftAxes (q : R) a)
+  rw [toNode_liftAxes, add_eq_left] at h
+  simpa only [h, map_zero] using (divXY_mul_xy q (divXY q (liftAxes (q : R) a))).symm
+
+/-- The boundary equation is right regular even over a nonreduced base. -/
+theorem isRightRegular_xy : IsRightRegular (D) :=
+  Function.LeftInverse.injective (divXY_mul_xy q)
+
+/-- Right multiplication by the boundary equation gives a free left-module
+resolution of the node, split as a sequence of base modules. -/
+theorem exact_mul_xy_toNode : Function.Exact (fun a : A ↦ a * (D)) (toNode (q : R)) := by
+  intro a
+  refine ⟨fun h ↦ ⟨divXY q a, ?_⟩, ?_⟩
+  · simpa only [h, map_zero, zero_add] using liftAxes_add_divXY q a
+  · rintro ⟨b, rfl⟩
+    rw [map_mul, toNode_xy, mul_zero]
+
+/-- The principal left ideal generated by `xy` is the kernel of restriction. -/
+theorem ker_toNode :
+    RingHom.ker (toNode (q : R) : A →+* NodeAlgebra R 0) = Ideal.span {(D)} := by
+  ext a
+  rw [RingHom.mem_ker, Ideal.mem_span_singleton']
+  exact exact_mul_xy_toNode q a
+
+instance span_xy_isTwoSided : (Ideal.span {(D)}).IsTwoSided := by
+  rw [← ker_toNode]
+  infer_instance
+
+/-- The quotient by the boundary equation identifies the two generators
+with the ordinary coordinates on the two branches. -/
+def quotientXYEquivNode : (A ⧸ Ideal.span {(D)}) ≃ₐ[R] NodeAlgebra R 0 :=
+  (Ideal.quotientEquivAlgOfEq R (ker_toNode q).symm).trans
+    (Ideal.quotientKerAlgEquivOfSurjective (toNode_surjective (q : R)))
+
+@[simp] theorem quotientXYEquivNode_mk (a : A) :
+    quotientXYEquivNode q (Ideal.Quotient.mk _ a) = toNode (q : R) a := by
+  rw [quotientXYEquivNode, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
+    Ideal.quotientKerAlgEquivOfSurjective_mk]
+
+@[simp] theorem quotientXYEquivNode_symm_apply (a : NodeAlgebra R 0) :
+    (quotientXYEquivNode q).symm a = Ideal.Quotient.mk _ (liftAxes (q : R) a) := by
+  rw [AlgEquiv.symm_apply_eq, quotientXYEquivNode_mk, toNode_liftAxes]
+
+end TauCeti.QuantumPlane
