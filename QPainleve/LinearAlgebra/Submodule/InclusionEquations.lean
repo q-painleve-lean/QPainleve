@@ -12,11 +12,11 @@ import TauCeti.LinearAlgebra.TensorProduct.Hom
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
-# Linear equations for carrying flag steps into one another
+# Submodule inclusion equations
 
-The equations restrict each evaluated map to a source step and project to
-the quotient by the target step. Different steps can live in different
-fibres, and no ordering of the steps is required.
+Each equation restricts an evaluated map to a source submodule and projects
+to the quotient by the target submodule. The ambient modules may vary with
+the index, and the family need not be ordered.
 -/
 
 public noncomputable section
@@ -44,7 +44,7 @@ def submoduleInclusionEquations : M →ₗ[R] ∀ i, (P i →ₗ[R] F i ⧸ Q i)
 theorem submoduleInclusionEquations_apply (x : M) (i : ι) :
     submoduleInclusionEquations ev P Q x i = (Q i).mkQ ∘ₗ (ev i x ∘ₗ (P i).subtype) := by rfl
 
-/-- The flag equations cut out precisely the parameters satisfying the inclusions. -/
+/-- The inclusion equations cut out precisely the parameters satisfying the inclusions. -/
 @[simp] theorem submoduleInclusionEquations_eq_zero_iff (x : M) :
     submoduleInclusionEquations ev P Q x = 0 ↔ ∀ i, (P i).map (ev i x) ≤ Q i := by
   rw [funext_iff]
@@ -93,18 +93,7 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
   rw [← range_le_ker_iff, range_comp, range_baseChange, Submodule.range_subtype,
     ker_baseChange_of_surjective S _ (Q i).mkQ_surjective, Submodule.ker_mkQ]
 
-/-- Extending the equations gives the same kernel as forming equations on the extended steps. -/
-theorem ker_baseChange_submoduleInclusionEquations
-    (hinj : ∀ i, Function.Injective ((baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S)) :
-    ker ((submoduleInclusionEquations ev P Q).baseChange S) =
-      ker (submoduleInclusionEquations
-        (fun i ↦ ((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S)
-        (fun i ↦ (P i).baseChange S) (fun i ↦ (Q i).baseChange S)) := by
-  ext x
-  rw [mem_ker, mem_ker, baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective ev P Q hinj,
-    submoduleInclusionEquations_eq_zero_iff]
-
-/-- For finite projective source steps the vanishing test works over every algebra. -/
+/-- For finite projective source submodules the vanishing test works over every algebra. -/
 @[simp] theorem baseChange_submoduleInclusionEquations_eq_zero_iff
     [∀ i, Module.Finite R (P i)] [∀ i, Module.Projective R (P i)] (x : S ⊗[R] M) :
     (submoduleInclusionEquations ev P Q).baseChange S x = 0 ↔
@@ -120,8 +109,8 @@ variable {K : Type*} [Field K] [Module K M] [∀ i, Module K (E i)] [∀ i, Modu
   {ev : ∀ i, M →ₗ[K] (E i →ₗ[K] F i)} {P : ∀ i, Submodule K (E i)}
   {Q : ∀ i, Submodule K (F i)} [∀ i, FiniteDimensional K (Q i)]
 
-/-- If the evaluations are injective on the source steps and the target steps
-have no larger dimension, the flag equations already express equality of steps. -/
+/-- If the evaluations are injective on the source submodules and the target submodules
+have no larger dimension, the inclusions are equalities. -/
 theorem submoduleInclusionEquations_eq_zero_iff_map_eq {x : M}
     (hinj : ∀ i, Function.Injective ((ev i x).domRestrict (P i)))
     (hdim : ∀ i, Module.finrank K (Q i) ≤ Module.finrank K (P i)) :

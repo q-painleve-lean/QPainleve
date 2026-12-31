@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.Flag.Equations
+public import QPainleve.LinearAlgebra.Submodule.InclusionEquations
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Evaluation
 public import QPainleve.RingTheory.LocalProperties.Fiber.Scalars
@@ -32,21 +32,25 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N]
 
 /-- If every nonzero geometric solution of the original equations evaluates
-to an automorphism, the invertible solutions respecting the flags after
+to an isomorphism, the invertible solutions respecting the flags after
 base change with injective Hom comparisons are the unique unit multiples of the distinguished
 solution, provided it respects those flags. The flag inclusions are tested
 over the new algebra, so the distinguished solution need not preserve them
 over the base ring. -/
 theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     (d : M →ₗ[R] N) [Module.Finite R M] [Module.Flat R N] {e : M} (he : d e = 0)
-    {V : ∀ (I : Ideal R) [I.IsMaximal], Type*}
-    [∀ (I : Ideal R) [I.IsMaximal], AddCommGroup (V I)]
-    [∀ (I : Ideal R) [I.IsMaximal], Module (AlgebraicClosure I.ResidueField) (V I)]
-    [∀ (I : Ideal R) [I.IsMaximal], FiniteDimensional (AlgebraicClosure I.ResidueField) (V I)]
-    [∀ (I : Ideal R) [I.IsMaximal], Nontrivial (V I)]
+    {Egeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
+    {Fgeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
+    [∀ (I : Ideal R) [I.IsMaximal], AddCommGroup (Egeo I)]
+    [∀ (I : Ideal R) [I.IsMaximal], Module (AlgebraicClosure I.ResidueField) (Egeo I)]
+    [∀ (I : Ideal R) [I.IsMaximal], FiniteDimensional (AlgebraicClosure I.ResidueField) (Egeo I)]
+    [∀ (I : Ideal R) [I.IsMaximal], Nontrivial (Egeo I)]
+    [∀ (I : Ideal R) [I.IsMaximal], AddCommGroup (Fgeo I)]
+    [∀ (I : Ideal R) [I.IsMaximal], Module (AlgebraicClosure I.ResidueField) (Fgeo I)]
     (h : ∀ (I : Ideal R) [I.IsMaximal],
       let L := AlgebraicClosure I.ResidueField
-      ∃ g : ker (d.baseChange L) →ₗ[L] Module.End L (V I), ∀ z, z ≠ 0 → Function.Bijective (g z))
+      ∃ g : ker (d.baseChange L) →ₗ[L] (Egeo I →ₗ[L] Fgeo I),
+        ∀ z, z ≠ 0 → Function.Bijective (g z))
     {A : Type*} [Ring A] [Algebra R A] {ev : M →ₗ[R] A} (hev : ev e = 1)
     (hp : (Algebra.linearMap R A).IsPure)
     {ι : Type*} [Finite ι] {E F : ι → Type*} [∀ i, AddCommGroup (E i)] [∀ i, AddCommGroup (F i)]

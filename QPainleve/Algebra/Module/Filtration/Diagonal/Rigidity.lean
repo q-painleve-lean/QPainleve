@@ -8,8 +8,8 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import TauCeti.LinearAlgebra.End.Basic
+public import QPainleve.LinearAlgebra.Eigenspace.Evaluation
+import TauCeti.LinearAlgebra.End.Preserving
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -72,24 +72,33 @@ theorem exists_eq_smul_id
   have hpos := finrank_ker_pos_of_index_pos hi
   have := Module.finite_of_finrank_pos hpos
   have hn := Module.finrank_pos_iff.mp hpos
-  have hk : ∀ x ∈ ker (filtrationDiagonal P 0), f x ∈ ker (filtrationDiagonal P 0) := by
-    simp only [ker_filtrationDiagonal, intersectionStep_def, mem_iInf]
-    exact fun _ hx i ↦ hm i (mem_map_of_mem (hx i))
-  obtain ⟨c, h⟩ := Module.End.exists_eigenvalue (f.restrict hk)
-  obtain ⟨x, hx⟩ := h.exists_hasEigenvector
-  refine ⟨c, sub_eq_zero.mp ?_⟩
-  let g := f - c • LinearMap.id
-  have hg (l : Λ) : g ∘ₗ A l = A l ∘ₗ g := by
-    simp only [g, sub_comp, comp_sub, smul_comp, comp_smul, hc l]
-    rfl
-  have hu (i : ι) : (P i 0).map g ≤ P i 0 :=
-    map_le_iff_le_comap.mpr (Submodule.le_comap_sub_algebraMap
-      (map_le_iff_le_comap.mp (hm i)) c)
-  have hz : g x = 0 := sub_eq_zero.mpr (congrArg Subtype.val hx.apply_eq_smul)
-  by_contra hne
-  have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)
-    (fun i n ↦ (ht i n).imp fun _ h' ↦ ⟨h', h'⟩) hne hg hu
-  exact hx.2 (Subtype.ext (H.1.1 (hz.trans (map_zero g).symm)))
+  let D := Subalgebra.centralizer K (Set.range A) ⊓ ⨅ i, (P i 0).endPreserving K
+  have hfD : f ∈ D := by
+    refine ⟨(Subalgebra.mem_centralizer_iff K).mpr ?_, Algebra.mem_iInf.mpr fun i ↦
+      (mem_endPreserving K).mpr fun _ hx ↦
+        hm i (mem_map_of_mem hx)⟩
+    rintro _ ⟨l, rfl⟩
+    exact (hc l).symm
+  have hD : D ≤ (ker (filtrationDiagonal P 0)).endPreserving K := by
+    rw [ker_filtrationDiagonal, intersectionStep_def]
+    exact inf_le_right.trans (iInf_endPreserving_le K (fun i ↦ P i 0))
+  let ev := D.val.restrictEnd (ker (filtrationDiagonal P 0)) (fun g ↦
+    (mem_endPreserving K).mp (hD g.property))
+  have hinj (g : D) (hg : g ≠ 0) : Injective (ev g) := by
+    have hg' : g.val ≠ 0 := fun h ↦ hg (Subtype.ext h)
+    have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)
+      (fun i n ↦ (ht i n).imp fun _ h' ↦ ⟨h', h'⟩) hg'
+      (fun l ↦ ((Subalgebra.mem_centralizer_iff K).mp g.property.1 _ ⟨l, rfl⟩).symm)
+      (fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ (mem_endPreserving K).mp
+        (Algebra.mem_iInf.mp g.property.2 i) _ hx)
+    intro x y h
+    apply Subtype.ext
+    apply H.1.1
+    simpa only [ev, AlgHom.coe_restrictEnd_apply, Subalgebra.val_apply] using congrArg Subtype.val h
+  have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
+  obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
+    hinj (x := 1) hone ⟨f, hfD⟩
+  exact ⟨c, congrArg Subtype.val h⟩
 
 /-- A nonzero intertwiner generates the whole space of intertwiners
 respecting the zero steps. Adding more homogeneous linear constraints,

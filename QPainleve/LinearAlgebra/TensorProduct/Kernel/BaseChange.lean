@@ -7,8 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-import Mathlib.RingTheory.Flat.Equalizer
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.Flat.Equalizer
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Prod
 
@@ -31,18 +30,35 @@ theorem ker_baseChange_prod {R M N P : Type*} [CommSemiring R]
     ← (TensorProduct.prodRight R S S N P).injective.eq_iff, map_zero]
   simp [baseChange_eq_lTensor]
 
+/-- A base-changed pair vanishes exactly when both base-changed maps vanish. -/
+@[simp] theorem baseChange_prod_eq_zero_iff {R M N P : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
+    (d : M →ₗ[R] N) (b : M →ₗ[R] P) {S : Type*} [Semiring S] [Algebra R S] (x : S ⊗[R] M) :
+    (d.prod b).baseChange S x = 0 ↔ d.baseChange S x = 0 ∧ b.baseChange S x = 0 := by
+  rw [← mem_ker, ker_baseChange_prod, Submodule.mem_inf, mem_ker, mem_ker]
+
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 
-/-- Over an intermediate field, extending the kernel to the top of a tower
+/-- For a flat extension of the intermediate ring, extending the kernel to the top of a tower
 gives the kernel of the directly extended map. -/
 noncomputable def tensorKerEquivOfIsScalarTower (d : M →ₗ[R] N)
-    (K L : Type*) [Field K] [CommRing L]
-    [Algebra R K] [Algebra R L] [Algebra K L] [IsScalarTower R K L] :
+    (K L : Type*) [CommRing K] [CommRing L]
+    [Algebra R K] [Algebra R L] [Algebra K L] [IsScalarTower R K L] [Module.Flat K L] :
     L ⊗[K] ker (d.baseChange K) ≃ₗ[L] ker (d.baseChange L) := by
   refine (tensorKerEquiv L L (d.baseChange K)).trans (kerEquivOfComp
     (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M)
     (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L N) ?_)
   change _ ∘ₗ ((d.baseChange K).baseChange L) = _
   rw [baseChange_baseChange, LinearEquiv.comp_symm_cancel_left]
+
+/-- On pure tensors the kernel comparison acts by cancellation of base change. -/
+@[simp] theorem coe_tensorKerEquivOfIsScalarTower_tmul (d : M →ₗ[R] N)
+    {K L : Type*} [CommRing K] [CommRing L]
+    [Algebra R K] [Algebra R L] [Algebra K L] [IsScalarTower R K L] [Module.Flat K L]
+    (a : L) (z : ker (d.baseChange K)) :
+    (d.tensorKerEquivOfIsScalarTower K L (a ⊗ₜ[K] z) : L ⊗[R] M) =
+      TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M (a ⊗ₜ[K] z.val) := by
+  rw [tensorKerEquivOfIsScalarTower, LinearEquiv.trans_apply, coe_kerEquivOfComp_apply,
+    tensorKerEquiv_apply, tensorKer_tmul]
 
 end LinearMap

@@ -7,8 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Eigenspace.Evaluation
 public import QPainleve.LinearAlgebra.TensorProduct.Kernel.BaseChange
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-! # Kernel rank bounds from geometric evaluation -/
 
