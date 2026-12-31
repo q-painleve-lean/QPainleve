@@ -30,6 +30,17 @@ noncomputable def diagonalIndex (S : Submodule K M) : ℤ :=
 theorem diagonalIndex_def (S : Submodule K M) :
     diagonalIndex P S = (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ).index := by rfl
 
+/-- Pulling a family back along a surjection preserves and reflects
+surjectivity of the simultaneous quotient map. -/
+theorem surjective_pi_mkQ_comap_iff_of_surjective {f : N →ₗ[K] M}
+    (hf : Function.Surjective f) :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) ↔
+      Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P f
+    (fun _ ↦ by rw [LinearMap.range_eq_top.mpr hf, top_sup_eq])
+  rw [← Function.Surjective.of_comp_iff' b.bijective, ← Function.Surjective.of_comp_iff _ hf]
+  exact iff_of_eq (congrArg Function.Surjective (congrArg DFunLike.coe hb.symm))
+
 /-- Transport the diagonal across a change of ambient module. -/
 theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
     (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ).index =
