@@ -12,8 +12,9 @@ public import QPainleve.Algebra.QuantumTorus.Gluing.Operators
 public noncomputable section
 
 open Multiplicative Module QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus
 
-namespace QPainleve.IntegralTorus
+namespace Units
 
 variable {R H K : Type*} [CommRing R] [AddCommGroup H] [Module R H]
     [AddCommGroup K] [Module R K] (q : Rˣ) (l r : K →ₗ[R] H)
@@ -67,4 +68,4 @@ theorem existsUnique_semiconj_gluingOperators (f : H →ₗ[R] M)
     rw [hg]
     exact e
 
-end QPainleve.IntegralTorus
+end Units

@@ -13,8 +13,9 @@ public import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Span
 public noncomputable section
 
 open Module QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus
 
-namespace QPainleve.IntegralTorus
+namespace Units
 
 variable {R H K : Type*} [CommRing R] [AddCommGroup H] [Module R H]
     [AddCommGroup K] [Module R K] (q : Rˣ) (l r : K →ₗ[R] H)
@@ -56,4 +57,4 @@ theorem map_gluingOperators_F_zpow_vertexSpan (a : ℤ) (S : Set ℤ) :
   rw [hF, ← map_zpow, translation_apply, toAdd_zpow,
     toAdd_ofAdd, zsmul_eq_mul, mul_one, Int.cast_id, map_translate_vertexSpan]
 
-end QPainleve.IntegralTorus
+end Units

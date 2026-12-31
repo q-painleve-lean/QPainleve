@@ -13,10 +13,9 @@ public import QPainleve.Algebra.QuantumTorus.Intertwiner
 public noncomputable section
 
 open Module QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus
 
-namespace QPainleve.IntegralTorus
-
-section
+namespace LinearMap
 
 variable {R H K M : Type*} [CommSemiring R] [AddCommMonoid H] [Module R H]
     [AddCommMonoid K] [Module R K] [AddCommMonoid M] [Module R M]
@@ -39,7 +38,11 @@ theorem mem_compatibleVertexMaps_iff (l r : K →ₗ[R] H) (U : End R H) (X F : 
   simp only [compatibleVertexMaps_def, Submodule.mem_inf, LinearMap.mem_eqLocus, LinearMap.ext_iff]
   rfl
 
-end
+end LinearMap
+
+namespace Units
+
+open LinearMap (compatibleVertexMaps mem_compatibleVertexMaps_iff)
 
 variable {R H K : Type*} [CommRing R] [AddCommGroup H] [Module R H]
     [AddCommGroup K] [Module R K] (q : Rˣ) (l r : K →ₗ[R] H)
@@ -105,4 +108,4 @@ local notation "E" => gluingIntertwinerEquiv q l r U hu hv T
   rw [LinearEquiv.apply_symm_apply] at e
   exact e
 
-end QPainleve.IntegralTorus
+end Units

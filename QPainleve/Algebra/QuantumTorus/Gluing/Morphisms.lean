@@ -21,8 +21,11 @@ at zero. Only the target needs injective legs.
 public section
 
 open Module QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus
 
-namespace QPainleve.IntegralTorus
+namespace Units
+
+open LinearMap (compatibleVertexMaps mem_compatibleVertexMaps_iff)
 
 variable {R H K H' K' : Type*} [CommRing R] [AddCommGroup H] [Module R H]
     [AddCommGroup K] [Module R K] [AddCommGroup H'] [Module R H']
@@ -69,7 +72,7 @@ theorem existsUnique_gluingIntertwiner (f : H →ₗ[R] H') (k : K →ₗ[R] K')
     dsimp only [g, e]
     rw [gluingIntertwinerEquiv_symm_vertex, LinearMap.comp_apply,
       gluingOperators_F_zpow_vertex, zero_add]
-  refine ⟨g, ⟨he, fun S ↦ map_vertexSpan_le g.val S fun i _ x ↦ ⟨f x, (he i x).symm⟩⟩, ?_⟩
+  refine ⟨g, ⟨he, fun S ↦ g.val.map_vertexSpan_le S fun i _ x ↦ ⟨f x, (he i x).symm⟩⟩, ?_⟩
   rintro b ⟨hb, -⟩
   exact Subtype.ext (DirectSum.Gluing.hom_ext V id (· + 1) L D
     (fun i x ↦ (hb i x).trans (he i x).symm))
@@ -86,7 +89,7 @@ theorem existsUnique_vertexMaps_of_map_Iic_le_of_map_Ici_le (hl : Function.Injec
       l' ∘ₗ z.2 = z.1 ∘ₗ l ∧ r' ∘ₗ z.2 = z.1 ∘ₗ r := by
   have hi (i : ℤ) : Function.Injective (ι' i) :=
     vertex_injective_int V' L' D' i (fun _ _ ↦ hl) (fun _ _ ↦ hr)
-  have he := map_range_vertex_le_of_map_Iic_le_of_map_Ici_le g.val
+  have he := g.val.map_range_vertex_le_of_map_Iic_le_of_map_Ici_le
     (fun i ↦ Order.wcovBy_succ i) 0 hL hR
   have hm (x : H) : (g.val.comp (ι 0)) x ∈ Set.range (ι' 0) :=
     he (Submodule.mem_map_of_mem (LinearMap.mem_range_self _ x))
@@ -124,4 +127,4 @@ theorem existsUnique_vertexMaps_of_map_Iic_le_of_map_Ici_le (hl : Function.Injec
   subst f'
   exact Prod.ext rfl (hk _ ⟨h₁', h₂'⟩)
 
-end QPainleve.IntegralTorus
+end Units

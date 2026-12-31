@@ -22,8 +22,9 @@ public section
 open scoped Pointwise
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 open QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus Units
 
-namespace QPainleve.IntegralTorus
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {v : N} {m : Dual ℤ N} (hm : m v = 1)
@@ -70,4 +71,4 @@ theorem isRayEquivariant_gluing_Iic :
   rw [of_smul_gluing_vertexSpan, map_neg, neg_add_rev, neg_neg]
   exact congrArg P ((OrderIso.addLeft (n w)).image_Iic (-i))
 
-end QPainleve.IntegralTorus
+end Orientation

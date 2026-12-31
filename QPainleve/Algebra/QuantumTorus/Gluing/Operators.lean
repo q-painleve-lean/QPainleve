@@ -20,8 +20,9 @@ times its action at zero.
 public noncomputable section
 
 open Multiplicative Module QPainleve.DirectSum QPainleve.DirectSum.Gluing
+open QPainleve QPainleve.IntegralTorus
 
-namespace QPainleve.IntegralTorus
+namespace Units
 
 variable {R H K : Type*} [CommRing R] [AddCommGroup H] [Module R H]
     [AddCommGroup K] [Module R K] (q : Rˣ) (l r : K →ₗ[R] H)
@@ -61,7 +62,7 @@ theorem translate_mul_gluingCoordinate :
     LinearMap.smul_apply, mul_apply_eq_comp, translate_vertex, gluingCoordinate_vertex,
     smul_smul, ← Units.val_mul, ← zpow_one_add, show 1 + -(1 + i) = -i by omega]
 
-section Units
+section
 
 variable (U : (End R H)ˣ) {B : (End R K)ˣ}
     (hu : ∀ x, U.val (l x) = l (B.val x))
@@ -146,6 +147,6 @@ theorem gluingOperators_X_val : (p).X.val = gluingCoordinate q l r U.val hu hv :
   change (translation (1 : ℤ) l r (ofAdd 1) ^ j).val (ι i x) = _
   rw [translation_zpow_vertex, zsmul_eq_mul, mul_one, Int.cast_id, add_comm]
 
-end Units
+end
 
-end QPainleve.IntegralTorus
+end Units

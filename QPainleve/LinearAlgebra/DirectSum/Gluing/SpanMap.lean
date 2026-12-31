@@ -11,9 +11,9 @@ public import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 
 public section
 
-open Set
+open Set QPainleve.DirectSum QPainleve.DirectSum.Gluing
 
-namespace QPainleve.DirectSum.Gluing
+namespace LinearMap
 
 variable {R R' : Type*} [Ring R] [Ring R'] {σ : R →+* R'} [RingHomSurjective σ]
     {V E E' : Type*} [DecidableEq E] [DecidableEq E']
@@ -55,4 +55,4 @@ theorem map_range_vertex_le_of_map_Iic_le_of_map_Ici_le
   exact le_inf ((Submodule.map_mono (range_vertex_le_vertexSpan H s t l r self_mem_Iic)).trans hl)
     ((Submodule.map_mono (range_vertex_le_vertexSpan H s t l r self_mem_Ici)).trans hr)
 
-end QPainleve.DirectSum.Gluing
+end LinearMap
