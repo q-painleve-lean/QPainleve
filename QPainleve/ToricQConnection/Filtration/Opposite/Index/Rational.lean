@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
-import QPainleve.RingTheory.Noetherian.Semilinear
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Sum
@@ -100,13 +99,6 @@ private theorem inf_opposite_comap_bot_eq_bot
       (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] (⊥ : Submodule L W)))) = ⊥ :=
   eq_bot_iff.mpr fun y hy ↦ hi hy.1 (H).zero_mem
     ((show f y = 0 from hy.2).trans (map_zero f).symm)
-
-omit [Finite ι] in
-include hp in
-private theorem nonvertical_transverse {w : N} (hw : x w = 1) (i : ι)
-    (hi : v i ≠ o.transverse h x) (hi' : v i ≠ -o.transverse h x) : x (v i) ≠ 0 :=
-  fun h0 ↦ (o.eq_transverse_or_neg_of_apply_eq_zero h hw
-    (isPrimitive_def.mpr (hp i)) h0).elim hi hi'
 
 include ha he hex hx hp hf hv hk
 
@@ -265,7 +257,8 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
     IsIndexStable (fun l ↦ a l) A ↔
       ∀ V : Submodule L W, V.comap G = V → V ≠ ⊤ →
         diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
-  have hn' := nonvertical_transverse (o := o) (h := h) hp hw
+  have hn' (i : ι) := o.apply_ne_zero_of_ne_transverse_of_ne_neg_transverse h hw
+      (v := v i) (fun _ ↦ isPrimitive_def.mpr (hp i))
   have hm' : o.intersectionForm w z = 1 := by simp [hw]
   let d : Submodule L W → Submodule K M := fun V ↦ R V
   have hd' {V : Submodule L W} (hV : V.comap G = V) :
@@ -307,7 +300,8 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
         ∀ V : Submodule L W, V.comap G = V → V ≠ ⊥ → V ≠ ⊤ →
           diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   have heq (hc : E z 1 ⊔ E (-z) 0 = ⊤) : diagonalIndex A ⊤ = diagonalIndex Q (C) := by
-    have hn' := nonvertical_transverse (o := o) (h := h) hp hw
+    have hn' (i : ι) := o.apply_ne_zero_of_ne_transverse_of_ne_neg_transverse h hw
+        (v := v i) (fun _ ↦ isPrimitive_def.mpr (hp i))
     have hne : z ≠ -z := by
       intro heq
       have hh := congrArg (o.intersectionForm w) heq
@@ -344,12 +338,6 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
       rw [inf_opposite_comap_bot_eq_bot f (L := L) hinj, diagonalIndex_bot]
     exact hproper V hV hz htop
 
-omit ha he hex hp hf hv hk hw in
-private theorem mapsTo_iff_comap_eq_self [IsNoetherian L W]
-    (V : Submodule L W) : Set.MapsTo G V V ↔ V.comap G = V :=
-  ⟨comap_eq_self_of_mapsTo (bijective_and_surjective_of_semiconj_character hx f hg).1.2,
-    fun h ↦ show V ≤ V.comap G from h.ge⟩
-
 /-- At ambient index at most one, with adjacent covering, test the
 nonvertical index on the inverse images of proper forward invariant
 rational subspaces. This includes the zero subspace, even when the
@@ -360,7 +348,7 @@ theorem isIndexStable_iff_forall_mapsTo_diagonalIndex_nonpos [IsNoetherian L W]
       ∀ V : Submodule L W, Set.MapsTo G V V → V ≠ ⊤ →
         diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   rw [isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos ha he hex hx f hp hf hv hk hw hg hc hi]
-  simp only [mapsTo_iff_comap_eq_self hx f hg]
+  simp only [mapsTo_iff_comap_eq_self_of_semiconj_character hx f hg]
 
 /-- On a Noetherian rational module the index-one criterion may be
 tested on forward invariant intermediate subspaces. -/
@@ -372,6 +360,6 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff [IsNoetherian L W]
           diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   rw [isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq ha he hex hx f hp hf
     hv hk hw hg hr]
-  simp only [mapsTo_iff_comap_eq_self hx f hg]
+  simp only [mapsTo_iff_comap_eq_self_of_semiconj_character hx f hg]
 
 end QPainleve.IntegralTorus

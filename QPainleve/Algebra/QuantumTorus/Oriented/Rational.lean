@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import QPainleve.Algebra.Module.LocalizedModule.Invariant
 import QPainleve.Algebra.Module.LocalizedModule.Semilinear
 import QPainleve.Algebra.QuantumTorus.Laurent.Basic
+import QPainleve.RingTheory.Noetherian.Semilinear
 import Mathlib.Algebra.Module.Torsion.Field
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.LinearAlgebra.Span.Basic
@@ -128,7 +129,7 @@ variable {K M : Type*} [CommRing K] [IsDomain K] {q : Kˣ} [AddCommMonoid M] [Mo
 /-- A semilinear extension of any character to the rational fibre is
 automatically bijective. On a nonzero fibre the scalar map must also
 be surjective, even when compatibility with rescaling is not assumed. -/
-theorem bijective_and_surjective_of_semiconj_character
+theorem bijective_and_surjective_of_nontrivial_of_semiconj_character
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
     (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
     [IsLocalization K[T;T⁻¹]⁰ L]
@@ -150,6 +151,18 @@ theorem bijective_and_surjective_of_semiconj_character
       rw [Operators.laurentShift_apply, show p.F.val = _ from characterOperators_F a x m]
       exact he y)
   exact ⟨hG, fun _ ↦ hσ⟩
+
+/-- On a Noetherian rational fibre, forward invariance under a character
+is equivalent to equality with the preimage. -/
+theorem mapsTo_iff_comap_eq_self_of_semiconj_character
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    [IsLocalization K[T;T⁻¹]⁰ L]
+    (he : Function.Semiconj f (a (of (ofAdd m))) G) [IsNoetherian L W]
+    (V : Submodule L W) : Set.MapsTo G V V ↔ V.comap G = V :=
+  ⟨comap_eq_self_of_mapsTo
+      (bijective_and_surjective_of_nontrivial_of_semiconj_character hx f he).1.2,
+    fun h ↦ show V ≤ V.comap G from h.ge⟩
 
 end
 
