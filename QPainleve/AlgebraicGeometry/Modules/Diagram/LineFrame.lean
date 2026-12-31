@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.UnitLine
 public import QPainleve.CategoryTheory.Limits.Shapes.Pullback.Categorical.CostructuredArrow
-public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct.Point
+public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct
 
 /-! # Relative trivializations of a line on a family -/
 
@@ -47,59 +47,32 @@ def fiberEquivalence (i : LocallyDiscrete Kᵒᵖ) {G : F.obj i ⥤ 𝓛 i}
 
 variable {i j : LocallyDiscrete Kᵒᵖ}
 
-/-- The chosen trivialization, with target the tensor unit in the test fibre. -/
-def trivialization (M : (E).obj i) :
-    (L.app i).toFunctor.obj M.fst ≅ 𝟙_ (𝓛 i) :=
-  twoFiberProduct.overPoint.structureIso M
-
-open twoFiberProduct.overPoint
-
-theorem trivialization_hom (M : (E).obj i) :
-    (trivialization L M).hom = M.iso.hom :=
-  (structureIso_hom M).trans (Category.comp_id _)
-
-theorem trivialization_inv (M : (E).obj i) :
-    (trivialization L M).inv = M.iso.inv :=
-  (structureIso_inv M).trans (Category.id_comp _)
-
-/-- Arrows preserve the chosen frame. -/
-@[reassoc, simp]
-theorem map_trivialization_hom {M N : (E).obj i} (f : M ⟶ N) :
-    (L.app i).toFunctor.map f.fst ≫ (trivialization L N).hom = (trivialization L M).hom :=
-  map_fst_comp_structureIso_hom f
-
-/-- The inverse frame is natural in morphisms of framed objects. -/
-@[reassoc, simp]
-theorem trivialization_inv_map {M N : (E).obj i} (f : M ⟶ N) :
-    (trivialization L M).inv ≫ (L.app i).toFunctor.map f.fst = (trivialization L N).inv := by
-  erw [Iso.inv_comp_eq, Iso.eq_comp_inv, map_trivialization_hom]
-
 local notation "D" => Y.op.toPseudofunctor.comp
   (Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X)))
 
 /-- The pullback frame is obtained by pulling back the trivialization between the
 naturality comparison for the line and the inverse unit comparison. -/
-@[simp↓] theorem trivialization_map_hom (a : i ⟶ j) (M : (E).obj i) :
-    (trivialization L (((E).map a).toFunctor.obj M)).hom =
+@[simp↓] theorem map_obj_iso_hom (a : i ⟶ j) (M : (E).obj i) :
+    (((E).map a).toFunctor.obj M).iso.hom =
       (L.naturality a).hom.toNatTrans.app M.fst ≫
-        ((D).map a).toFunctor.map (trivialization L M).hom ≫
+        ((D).map a).toFunctor.map M.iso.hom ≫
           (Core.isoMk (Functor.Monoidal.εIso (InvertibleSheaf.pullback
             (X.map (Y.map a.as.unop))))).inv := by
-  unfold trivialization
-  rw [structureIso_map_obj_hom, unitLine_naturality_inv_app]
-  erw [Category.comp_id]
+  erw [twoFiberProduct.map_obj_iso', twoFiberProduct.mapIso_hom]
+  erw [unitLine_naturality_inv_app]
   rfl
 
 /-- The inverse trivialization pulls back using the forward unit comparison. -/
-@[simp↓] theorem trivialization_map_inv (a : i ⟶ j) (M : (E).obj i) :
-    (trivialization L (((E).map a).toFunctor.obj M)).inv =
+@[simp↓] theorem map_obj_iso_inv (a : i ⟶ j) (M : (E).obj i) :
+    (((E).map a).toFunctor.obj M).iso.inv =
       (Core.isoMk (Functor.Monoidal.εIso (InvertibleSheaf.pullback
         (X.map (Y.map a.as.unop))))).hom ≫
-        ((D).map a).toFunctor.map (trivialization L M).inv ≫
+        ((D).map a).toFunctor.map M.iso.inv ≫
           (L.naturality a).inv.toNatTrans.app M.fst := by
-  unfold trivialization
-  rw [structureIso_map_obj_inv, unitLine_naturality_hom_app]
-  erw [Category.id_comp]
+  rw [twoFiberProduct.map_obj_iso']
+  unfold twoFiberProduct.mapIso
+  erw [Iso.trans_inv, Iso.trans_inv, Iso.symm_inv, Iso.app_hom,
+    Cat.Hom.toNatIso_hom, unitLine_naturality_hom_app, Category.assoc]
 
 section
 
@@ -122,11 +95,11 @@ precomposed with the comparison to the actual line. -/
 @[simp] theorem fiberEquivalence_functor_obj_hom (M : (E).obj i) :
     ((φ).functor.obj M).hom =
       eqToHom (congrArg G.obj (fiberEquivalence_functor_obj_left L i e M)) ≫
-        e.hom.app M.fst ≫ (trivialization L M).hom := by
+        e.hom.app M.fst ≫ M.iso.hom := by
   unfold fiberEquivalence
-  rw [trivialization_hom]
   erw [equivCostructuredArrow_functor_obj_hom, eqToIso.hom, eqToHom_app, eqToHom_refl,
     Category.comp_id]
+  rfl
 
 @[simp] theorem fiberEquivalence_functor_map_left {M N : (E).obj i} (f : M ⟶ N) :
     ((φ).functor.map f).left =
@@ -140,27 +113,26 @@ precomposed with the comparison to the actual line. -/
 
 /-- Returning from a model of the line transports its frame along the
 inverse comparison. -/
-@[simp] theorem trivialization_fiberEquivalence_inverse_obj_hom
+@[simp] theorem fiberEquivalence_inverse_obj_iso_hom
     (M : CostructuredArrow G (𝟙_ (𝓛 i))) :
-    (trivialization L ((φ).inverse.obj M)).hom =
+    ((φ).inverse.obj M).iso.hom =
       eqToHom (congrArg (L.app i).toFunctor.obj (fiberEquivalence_inverse_obj_fst L i e M)) ≫
         e.inv.app M.left ≫ M.hom := by
-  rw [trivialization_hom]
   unfold fiberEquivalence
   erw [equivCostructuredArrow_inverse_obj_iso_hom e (t), eqToIso.inv, eqToHom_app]
   erw [eqToHom_trans, eqToHom_refl, Category.comp_id]
   rfl
 
-@[simp] theorem trivialization_fiberEquivalence_inverse_obj_inv
+@[simp] theorem fiberEquivalence_inverse_obj_iso_inv
     (M : CostructuredArrow G (𝟙_ (𝓛 i))) :
-    (trivialization L ((φ).inverse.obj M)).inv =
+    ((φ).inverse.obj M).iso.inv =
       inv M.hom ≫ e.hom.app M.left ≫
         eqToHom (congrArg (L.app i).toFunctor.obj
           (fiberEquivalence_inverse_obj_fst L i e M)).symm := by
   let m := asIso M.hom
   let a := eqToIso (congrArg (L.app i).toFunctor.obj (fiberEquivalence_inverse_obj_fst L i e M)) ≪≫
     (e.app M.left).symm ≪≫ m
-  exact ((Iso.inv_eq_inv _ a).mpr (trivialization_fiberEquivalence_inverse_obj_hom L i e M)).trans
+  exact ((Iso.inv_eq_inv _ a).mpr (fiberEquivalence_inverse_obj_iso_hom L i e M)).trans
     (Category.assoc _ _ _)
 
 @[simp] theorem fiberEquivalence_inverse_map_fst {M N : CostructuredArrow G (𝟙_ (𝓛 i))}

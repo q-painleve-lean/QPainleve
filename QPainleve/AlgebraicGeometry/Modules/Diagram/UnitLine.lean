@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.Pullback.Unit
 public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
@@ -45,7 +44,12 @@ theorem linesOn_ε_mapId' {i : LocallyDiscrete Jᵒᵖ} (f : i ⟶ i) (h : f = �
       (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))).iso.hom = 𝟙 _
   erw [Pseudofunctor.core_mapId_hom_app_iso_hom,
     linesOn_mapId_hom_app]
-  exact InvertibleSheaf.ε_pullback_comp_pullbackId_hom_app (X.map_id i.as.unop)
+  generalize_proofs
+  have h := X.map_id i.as.unop
+  generalize X.map (𝟙 i.as.unop) = g at *
+  subst g
+  erw [eqToHom_refl, Category.id_comp, NatTrans.IsMonoidal.unit]
+  rfl
 
 /-- Compatibility of the unit line with any representative of a composite. -/
 theorem linesOn_ε_mapComp' {i j k : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) (b : j ⟶ k)
@@ -65,8 +69,9 @@ theorem linesOn_ε_mapComp' {i j k : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) (b :
     ε (P (X.map b.as.unop)) ≫ (P (X.map b.as.unop)).map (ε (P (X.map a.as.unop)))
   erw [Pseudofunctor.core_mapComp_hom_app_iso_hom,
     linesOn_mapComp_hom_app]
-  exact InvertibleSheaf.ε_pullback_comp_pullbackCompIsoOfEq_inv_app
-    (X.map_comp b.as.unop a.as.unop).symm
+  erw [NatTrans.IsMonoidal.unit (τ := (InvertibleSheaf.pullbackCompIsoOfEq
+    (X.map_comp b.as.unop a.as.unop).symm).inv), comp_ε]
+
 -- Expose the point so its value is definitionally the tensor unit on every test scheme.
 /-- The unit line defines a point of the line groupoids along any test diagram. -/
 @[expose] def unitLine : terminal ⟶ Y.op.toPseudofunctor.comp (D) := by
