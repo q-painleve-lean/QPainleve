@@ -6,6 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Finiteness.Ideal
+import TauCeti.RingTheory.Flat.Pi
+import TauCeti.RingTheory.Finiteness.Descent
 import TauCeti.RingTheory.Flat.Ideal
 import TauCeti.RingTheory.Ideal.TensorProduct
 import Mathlib.LinearAlgebra.TensorProduct.Pi
@@ -62,6 +65,23 @@ theorem injective_pi_tmul_one
 end Module.FaithfullyFlat
 
 namespace Ideal
+
+/-- Finite generation can be tested after extension to every member
+of a finite family with faithfully flat product. -/
+theorem fg_iff_forall_map_of_faithfullyFlat_pi
+    (A : ι → Type*) [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)]
+    [Module.FaithfullyFlat R (∀ i, A i)] (I : Ideal R) :
+    I.FG ↔ ∀ i, (I.map (algebraMap R (A i))).FG := by
+  refine ⟨fun h i ↦ Ideal.FG.map h _, fun h ↦ ?_⟩
+  have (i : ι) : Module.Flat R (A i) := Module.Flat.of_pi (M := A) i
+  change Submodule.FG I
+  rw [← Module.Finite.iff_fg]
+  apply Module.Finite.of_finite_tensorProduct_of_faithfullyFlat_pi (B := A)
+  intro i
+  rw [Module.Finite.equiv_iff
+    (LinearEquiv.ofBijective _ (Ideal.liftBaseChange_idealMap_bijective (A i) I)),
+    Module.Finite.iff_fg]
+  exact h i
 
 /-- Testing the equations of an ideal in a test algebra can be done after
 base change to the members of a finite faithfully flat family. -/

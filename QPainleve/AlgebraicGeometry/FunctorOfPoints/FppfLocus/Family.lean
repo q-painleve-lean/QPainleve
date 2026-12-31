@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Equations
+import Mathlib.RingTheory.FiniteStability
 import TauCeti.RingTheory.Spectrum.Prime.TensorProduct
 import TauCeti.RingTheory.RingHom.FaithfullyFlat
 
@@ -25,12 +26,12 @@ variable {R : Type u} [CommRing R]
     {ι : Type*} {A : ι → Type u} [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)]
     [∀ i, Module.Flat R (A i)] [∀ i, Algebra.FinitePresentation R (A i)]
 
-/-- Compose a covering family with a single fppf witness on each member
-after base change. The original family need not be finite. -/
-theorem fppfLocally_of_forall_hasFppfWitness
+/-- Local solutions after base change to the members of any fppf covering
+family suffice for local solvability over the original test algebra. -/
+theorem fppfLocally_of_forall_tensorProduct
     (hc : ∀ x : PrimeSpectrum R, ∃ i, x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A i))))
     (T : Type u) [CommRing T] [Algebra R T]
-    (h : ∀ i, HasFppfWitness Q (T ⊗[R] A i)) : FppfLocally Q T := by
+    (h : ∀ i, FppfLocally Q (T ⊗[R] A i)) : FppfLocally Q T := by
   rw [fppfLocally_iff]
   intro x
   obtain ⟨i, hi⟩ := hc (PrimeSpectrum.comap (algebraMap R T) x)
@@ -38,14 +39,12 @@ theorem fppfLocally_of_forall_hasFppfWitness
   obtain ⟨y, hy⟩ : x ∈ Set.range (PrimeSpectrum.comap (algebraMap T C)) := by
     rw [PrimeSpectrum.range_comap_algebraMap_tensorProduct]
     exact hi
-  obtain ⟨B, _, _, _, _, hf, hfp, hB⟩ := (hasFppfWitness_iff Q _).mp (h i)
+  obtain ⟨B, _, _, _, _, hf, hfp, ⟨z, hz⟩, hB⟩ := (fppfLocally_iff Q C).mp (h i) y
   let : Algebra T B := ((algebraMap C B).comp (algebraMap T C)).toAlgebra
   have : IsScalarTower T C B := .of_algebraMap_eq' rfl
   have : IsScalarTower R T B := .to₁₂₄ R T C B
   refine ⟨B, inferInstance, inferInstance, inferInstance, inferInstance,
     Module.Flat.trans T C B, Algebra.FinitePresentation.trans T C B, ?_, hB⟩
-  obtain ⟨z, hz⟩ := (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mp
-    (RingHom.faithfullyFlat_algebraMap_iff.mpr hf)).2 y
   exact ⟨z, (PrimeSpectrum.comap_comp_apply (algebraMap T C) (algebraMap C B) z).trans
     ((congrArg (PrimeSpectrum.comap (algebraMap T C)) hz).trans hy)⟩
 
@@ -78,7 +77,8 @@ theorem exists_ideal_fppfLocally_iff_le_ker [Finite ι]
   have he (T : Type u) [CommRing T] [Algebra R T] :
       FppfLocally Q T ↔ I ≤ RingHom.ker (algebraMap R T) :=
     ⟨le_ker_of_fppfLocally Q h T,
-      fun ht ↦ fppfLocally_of_forall_hasFppfWitness Q hc T ((hi T).mp ht)⟩
+      fun ht ↦ fppfLocally_of_forall_tensorProduct Q hc T fun i ↦
+        ((hi T).mp ht i).fppfLocally Q⟩
   exact ⟨I, hm, hfi, he⟩
 
 end TauCeti.FunctorOfPoints

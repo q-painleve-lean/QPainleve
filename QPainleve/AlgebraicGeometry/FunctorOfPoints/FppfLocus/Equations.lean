@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
-public import QPainleve.RingTheory.Finiteness.Ideal.Pi
-import TauCeti.RingTheory.RingHom.FaithfullyFlat
+import TauCeti.RingTheory.Flat.Pi
 
 /-! # Local equations on test algebras
 
@@ -99,10 +98,7 @@ theorem exists_ideal_forall_tensorProduct
     ∃ L : Ideal R, (∀ i, L.map (algebraMap R (C i)) = K i) ∧
       (L.FG ↔ ∀ i, (K i).FG) ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],
         L ≤ RingHom.ker (algebraMap R T) ↔ ∀ i, P (T ⊗[R] C i) := by
-  have hf : (RingHom.pi fun i ↦ algebraMap R (C i)).FaithfullyFlat :=
-    RingHom.faithfullyFlat_algebraMap_iff.mpr (inferInstance : Module.FaithfullyFlat R (∀ i, C i))
-  have (i : ι) : Module.Flat R (C i) :=
-    RingHom.flat_algebraMap_iff.mp (((TauCeti.faithfullyFlat_pi_iff _).mp hf).1 i)
+  have (i : ι) : Module.Flat R (C i) := Module.Flat.of_pi (M := C) i
   let L := ⨅ j, (K j).comap (algebraMap R (C j))
   have hl (i : ι) : L.map (algebraMap R (C i)) = K i := map_iInf_comap_eq h i
   refine ⟨L, hl, ?_, ?_⟩
