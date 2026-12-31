@@ -52,7 +52,7 @@ local notation "ι'" => vertex V' id (· + d') L' D'
 
 /-- For a map intertwining translation by `a`, preservation of enlarged spans
 is equivalent before and after the shift. Both sets, vertices and steps may differ. -/
-theorem map_translate_vertexSpan_sup_map_le_iff
+theorem map_vertexSpan_sup_map_le_iff_of_semiconj_translate
     (g : Gluing V id (· + d) L D →ₗ[R] Gluing V' id (· + d') L' D') (a : G)
     (hg : Function.Semiconj g (translate d l r a) (translate d' l' r' a))
     (i i' : G) (S S' : Set G) (C : Submodule R H) (C' : Submodule R H') :

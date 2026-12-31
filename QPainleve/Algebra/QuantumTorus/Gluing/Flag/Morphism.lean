@@ -7,6 +7,9 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Morphisms
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
+import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Span
+import Mathlib.Algebra.Order.Group.Pointwise.Interval
+import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.LinearAlgebra.Submodule.MapSup
 import Mathlib.Order.SuccPred.Int
 
@@ -66,6 +69,28 @@ local notation "maps" => {g : A //
     (fun i ↦ Q (Ici 1) ⊔ Submodule.map (ι' 0) (F' i)) ∧
   (fun j ↦ Submodule.map (Subtype.val g) (P (Iic (-1)) ⊔ Submodule.map (ι 0) (G j))) ≤
     (fun j ↦ Q (Iic (-1)) ⊔ Submodule.map (ι' 0) (G' j))}
+
+/-- An intertwiner preserves both families of refined cuts at an arbitrary
+vertex exactly when it preserves them at zero. No condition on the edge
+maps or on the families is needed. -/
+theorem map_gluing_refinements_le_iff_zero (g : A) (a : ℤ) :
+    ((∀ i, (P (Ici (a + 1)) ⊔ (F i).map (ι a)).map g.val ≤
+        Q (Ici (a + 1)) ⊔ (F' i).map (ι' a)) ∧
+      ∀ j, (P (Iic (a - 1)) ⊔ (G j).map (ι a)).map g.val ≤
+        Q (Iic (a - 1)) ⊔ (G' j).map (ι' a)) ↔
+    ((∀ i, (P (Ici 1) ⊔ (F i).map (ι 0)).map g.val ≤ Q (Ici 1) ⊔ (F' i).map (ι' 0)) ∧
+      ∀ j, (P (Iic (-1)) ⊔ (G j).map (ι 0)).map g.val ≤ Q (Iic (-1)) ⊔ (G' j).map (ι' 0)) := by
+  have hf := (((p).mem_intertwiners_iff (p') g.val).mp g.property).1
+  have ht : Function.Semiconj g.val (translate 1 l r a) (translate 1 l' r' a) := by
+    rw [← gluingOperators_F_zpow_val q l r U hu hv, ← gluingOperators_F_zpow_val q l' r' U' hu' hv']
+    exact TauCeti.apply_zpow_smul (a := (p).F) (b := (p').F) (f := g.val) hf a
+  refine and_congr (forall_congr' fun i ↦ ?_) (forall_congr' fun j ↦ ?_)
+  · simpa only [add_zero, image_const_add_Ici] using
+      map_vertexSpan_sup_map_le_iff_of_semiconj_translate 1 l r 1 l' r' g.val a ht
+        0 0 (Ici 1) (Ici 1) (F i) (F' i)
+  · simpa only [add_zero, image_const_add_Iic, sub_eq_add_neg] using
+      map_vertexSpan_sup_map_le_iff_of_semiconj_translate 1 l r 1 l' r' g.val a ht
+        0 0 (Iic (-1)) (Iic (-1)) (G j) (G' j)
 
 include hl hr hf' hg'
 
@@ -162,7 +187,7 @@ include hf hg in
   (forward z).exists.choose_spec a x
 
 include hf hg in
-@[simp] theorem gluingRefinementHomEquiv_symm_apply_vertex (g : maps) (a : ℤ) (x : H) :
+@[simp] theorem vertex_gluingRefinementHomEquiv_symm_apply (g : maps) (a : ℤ) (x : H) :
     ι' a (((e).symm g).val.1 x) = g.val.val (ι a x) :=
   ((backward g).exists.choose_spec a x).symm
 
@@ -174,9 +199,7 @@ theorem gluingRefinementHomEquiv_map_le (z : pairs) (a : ℤ) :
         Q (Ici (a + 1)) ⊔ (F' i).map (ι' a)) ∧
     ∀ j, (P (Iic (a - 1)) ⊔ (G j).map (ι a)).map (e z).val.val ≤
         Q (Iic (a - 1)) ⊔ (G' j).map (ι' a) := by
-  exact (map_gluing_refinements_le_iff q l r l' r' U U' hu hv hu' hv'
-    F G F' G' hl hr hf' hg' (e z).val z.val.1
-    (gluingRefinementHomEquiv_apply_vertex q l r l' r' U U' hu hv hu' hv'
-      F G F' G' hl hr hf hg hf' hg' z) a).mpr z.property.2.2.2.2
+  exact (map_gluing_refinements_le_iff_zero q l r l' r' U U' hu hv hu' hv'
+    F G F' G' (e z).val a).mpr (e z).property
 
 end Units

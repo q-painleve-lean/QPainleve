@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 
 /-!
 # Scalar flags on an interval and its inverse image
@@ -23,6 +24,12 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGrou
 
 namespace Submodule
 
+private noncomputable def comapGradeEquiv (h : Q ≤ P) (hp : P ≤ Q ⊔ f.range) :
+    (P.comap f).Subquotient (Q.comap f) ≃ₗ[R] P.Subquotient Q := by
+  let e := Subquotient.mapEquivOfKerLe (P.comap f) f (LinearMap.ker_le_comap (p := Q) f)
+  rw [map_comap_eq, map_comap_eq, inf_comm f.range P, inf_comm f.range Q] at e
+  exact e.trans (infSubquotientEquivOfLeSup h hp)
+
 /-- Pull a flag back along a map that fills the upper endpoint modulo
 the lower. The map can have a kernel. -/
 theorem IsScalarFlag.comap {L : Fin (n + 1) → Submodule R N}
@@ -31,13 +38,9 @@ theorem IsScalarFlag.comap {L : Fin (n + 1) → Submodule R N}
     IsScalarFlag T c d (Q.comap f) (P.comap f) (fun j ↦ (L j).comap f) := by
   refine H.of_gradeEquiv (by rw [H.first]) (by rw [H.last])
     (fun _ _ h ↦ comap_mono (H.monotone h)) (fun i ↦ ?_) ?_
-  · refine (LinearEquiv.ofBijective (Subquotient.map f le_rfl le_rfl)
-      ⟨(Subquotient.map_injective_iff ..).mpr inf_le_right,
-        (Subquotient.map_surjective_iff ..).mpr ?_⟩).symm
-    rw [map_comap_eq, sup_comm, ← sup_inf_assoc_of_le _
-      (H.monotone (Fin.castSucc_le_succ i))]
-    exact le_inf ((H.mem_Icc i.succ).2.trans
-      (hp.trans (sup_le_sup_right (H.mem_Icc i.castSucc).1 _))) le_rfl
+  · exact (comapGradeEquiv f (H.monotone (Fin.castSucc_le_succ i))
+      ((H.mem_Icc i.succ).2.trans
+        (hp.trans (sup_le_sup_right (H.mem_Icc i.castSucc).1 _)))).symm
   · intro i x hx
     rw [mem_comap, map_sub, map_smul]
     have h := (H.mem_Icc i.castSucc).1 (he x ((H.mem_Icc i.succ).2 hx))
@@ -53,10 +56,11 @@ theorem IsScalarFlag.sup_map {L : Fin (n + 1) → Submodule R M}
     rw [sup_comm, comap_map_sup_of_comap_le (ha.le.trans (H.mem_Icc j).1)]
   refine H.of_gradeEquiv (by rw [H.first, ← ha, sup_eq_left.mpr (map_comap_le ..)])
     (by rw [H.last]) (fun _ _ h ↦ sup_le_sup_left (map_mono (H.monotone h)) _) (fun i ↦ ?_) ?_
-  · refine LinearEquiv.ofBijective (Subquotient.map f (hm i.succ).ge (hm i.castSucc).ge)
-      ⟨(Subquotient.map_injective_iff ..).mpr (inf_le_right.trans (hm _).le),
-        (Subquotient.map_surjective_iff ..).mpr ?_⟩
-    exact sup_le (le_sup_of_le_right le_sup_left) le_sup_left
+  · have e := comapGradeEquiv f
+      (sup_le_sup_left (map_mono (H.monotone (Fin.castSucc_le_succ i))) Q)
+      (sup_le (le_sup_of_le_left le_sup_left) (le_sup_of_le_right LinearMap.map_le_range))
+    rw [hm, hm] at e
+    exact e
   · intro i _ hz
     obtain ⟨y, hy, _, ⟨x, hx, rfl⟩, rfl⟩ := mem_sup.mp hz
     rw [map_add, smul_add, add_sub_add_comm]
