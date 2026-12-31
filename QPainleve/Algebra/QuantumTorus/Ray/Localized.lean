@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Invariant
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
+import TauCeti.LinearAlgebra.Span.Basic
+import QPainleve.Algebra.Module.LocalizedModule.Invariant
 
 /-! # Invariant submodules above a localized horizontal action -/
 
@@ -48,15 +50,21 @@ theorem forall_mem_invtSubmodule_comap_iff (V : Submodule L W) :
     change (Algebra.lsmul K K M (r : R)) • D.restrictScalars K = _
     rw [Submodule.smul_restrictScalars_of_forall (Algebra.lsmul K K M (r : R)) (r : R)
       (fun _ ↦ rfl) D, Submodule.smul_eq_self_of_isUnit r.isUnit]
-  have hc : (((V.comap G).restrictScalars R).comap f).restrictScalars K =
-      (D.restrictScalars K).comap b := by
-    ext z
-    change G (f z) ∈ V ↔ f (b z) ∈ V
-    rw [show f (b z) = G (f z) from hg z]
   rw [forall_mem_invtSubmodule_iff_map_eq hw he,
     ← (comap_injective_of_surjective hb.surjective).eq_iff,
-    comap_map_eq_of_injective hb.injective, ← hc,
-    ← (localized'gi L p f).u_injective.eq_iff,
-    ← (restrictScalars_injective K R M).eq_iff, eq_comm]
+    comap_map_eq_of_injective hb.injective, eq_comm, Submodule.ext_iff,
+    comap_eq_iff_forall_mem_of_isLocalizedModule p hg V]
+  rfl
+
+include hw hx hg p in
+/-- The full preimage is the greatest torus-invariant submodule whose
+image spans the prescribed invariant subspace. -/
+theorem isGreatest_comap_with_span_image_eq {V : Submodule L W} (hv : V.comap G = V) :
+    IsGreatest {S : Submodule K M | (∀ l, S ∈ (a l).invtSubmodule) ∧ span L (f '' S) = V}
+      (((V.restrictScalars R).comap f).restrictScalars K) := by
+  refine ⟨⟨(forall_mem_invtSubmodule_comap_iff hw hx p f hg V).mpr hv, ?_⟩, ?_⟩
+  · simpa only [localized'_eq_span, coe_restrictScalars] using (localized'gi L p f).l_u_eq V
+  · rintro S ⟨-, hs⟩
+    exact (span_image_le_iff (p := V) (f := f)).mp hs.le
 
 end QPainleve.IntegralTorus
