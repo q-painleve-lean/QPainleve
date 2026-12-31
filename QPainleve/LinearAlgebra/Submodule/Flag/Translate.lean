@@ -49,22 +49,14 @@ theorem finite_projective_subquotient_pow_smul (i j : Fin (r + 1)) (k : ℕ) :
     have hj := h (Fin.last r) j
     rw [h₁] at hj
     obtain ⟨_, _⟩ := hj
-    have hek : Set.InjOn (e ^ k • · : M → M) ↑L := by
-      simpa only [smul_iterate] using
-        he.iterate (fun x hx ↦ step (smul_mem_pointwise_smul x e L hx)) k
     have := finite_subquotient_map L (C j) (DistribSMul.toLinearMap R M (e ^ k))
-    have := projective_subquotient_map L (Q := C j) (DistribSMul.toLinearMap R M (e ^ k))
-      (by
-        rw [sup_eq_left.mpr (upper j), inf_comm]
-        exact (LinearMap.disjoint_ker_iff_injOn.mpr hek).eq_bot.le.trans bot_le)
+    have := projective_subquotient_pow_smul_pow_smul step he (upper j) k
     have hlow := smul_mono_right (e ^ k) (upper j)
     have := finite_subquotient_trans (R := R) hle hlow
     have := projective_subquotient_trans (R := R) hle hlow
     have := finite_subquotient_map L (e ^ k • C j) (DistribSMul.toLinearMap R M e)
-    have := projective_subquotient_map L (Q := e ^ k • C j) (DistribSMul.toLinearMap R M e)
-      (by
-        rw [sup_eq_left.mpr (hlow.trans hle), inf_comm]
-        exact (LinearMap.disjoint_ker_iff_injOn.mpr he).eq_bot.le.trans bot_le)
+    have hproj := projective_subquotient_pow_smul_pow_smul step he (hlow.trans hle) 1
+    rw [pow_one] at hproj
     have hi := h i 0
     rw [h₀] at hi
     obtain ⟨_, _⟩ := hi

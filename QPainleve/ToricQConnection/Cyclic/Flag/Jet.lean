@@ -103,16 +103,54 @@ theorem jetIdeal_le_ker_iff {S : Type*} [CommRing S] [Algebra R S]
   rw [minorsIdeal_one_range_le_ker_iff, baseChange_clearedJetMap_eq_zero_iff _ _ _ _ hi
     (by rw [inf_eq_right.mpr hle, inf_eq_right.mpr (baseChange_mono S hle)])]
 
-/-- For a pure target lattice the ideal itself is independent of the
-choice of pole bound. -/
-theorem jetIdeal_eq_of_isPure (hp : P.subtype.IsPure) {k : ℕ}
-    (hk : L ≤ P.comap ((w ^ k).toLinearMap ∘ₗ f)) :
+private theorem jetIdeal_eq_add (k : ℕ)
+    (hk : L ≤ P.comap ((w ^ (k + b)).toLinearMap ∘ₗ f)) :
     h.jetIdeal g hn hf hb = h.jetIdeal g hn hf hk := by
-  have he (J : Ideal R) : h.jetIdeal g hn hf hb ≤ J ↔ h.jetIdeal g hn hf hk ≤ J := by
-    have hi := hp.lTensor_injective (R ⧸ J)
-    simpa only [Ideal.Quotient.algebraMap_eq, Ideal.mk_ker] using
-      (h.jetIdeal_le_ker_iff g hn hf hb hi).trans (h.jetIdeal_le_ker_iff g hn hf hk hi).symm
-  exact le_antisymm ((he _).mpr le_rfl) ((he _).mp le_rfl)
+  rw [jetIdeal_def, jetIdeal_def]
+  refine iSup_congr fun i ↦ ?_
+  have step := (g.variable_smul_le hn i).trans (g.flag.mem_Icc i).2
+  have lower : w ^ (k + b) • D i ≤ w ^ k • P := by
+    rw [pow_add, mul_smul]
+    exact smul_mono_right _ ((smul_mono_right _ (g.flag.mem_Icc i).2).trans (pow_smul_le step b))
+  have proj := (g.finite_projective_subquotient_variable (Fin.last r) (Fin.last r) k).2
+  rw [g.flag.last] at proj
+  -- Translation identifies the smaller target with a direct summand of the larger one.
+  let e : P.Subquotient (w ^ b • D i) ≃ₗ[R] (w ^ k • P).Subquotient (w ^ (k + b) • D i) :=
+    Subquotient.congr (w ^ k) rfl (by rw [pow_add, mul_smul]; rfl)
+  let j := Subquotient.map (p := w ^ k • P) (p' := P) (q := w ^ (k + b) • D i)
+    (q' := w ^ (k + b) • D i) LinearMap.id (pow_smul_le step k) le_rfl
+  obtain ⟨hex, hi, hs⟩ := Subquotient.shortExact_restrictScalars R (pow_smul_le step k) lower
+  obtain ⟨E, hE, -⟩ := hex.exists_linearEquiv_prod_of_projective hi hs
+  have hj : Function.LeftInverse (fst R _ _ ∘ₗ E.toLinearMap) j := by
+    change j = _ at hE
+    rw [hE]
+    intro x
+    simp
+  let A := clearedJetMap hf hb (h.flag.mem_Icc i).2 (g.variable_smul_le hn i)
+  let B := clearedJetMap hf hk (h.flag.mem_Icc i).2 (g.variable_smul_le hn i)
+  -- Both source quotient projections are surjective, so compare on the common stage.
+  have he : B ∘ₗ ((z ^ (k + b + 1) • L).comap (C i).subtype).mkQ =
+      (j ∘ₗ e.toLinearMap ∘ₗ A) ∘ₗ ((z ^ (b + 1) • L).comap (C i).subtype).mkQ := by
+    ext x
+    simp only [A, B, j, e, comp_apply, mkQ_apply, clearedJetMap_mk, LinearEquiv.coe_toLinearMap]
+    erw [Subquotient.congr_mk, Subquotient.map_mk]
+    apply congrArg Submodule.Quotient.mk
+    apply Subtype.ext
+    exact congrArg (fun u : N ≃ₗ[R] N ↦ u (f x)) (pow_add w k b)
+  have hr := congrArg LinearMap.range he
+  rw [range_comp_of_range_eq_top _ (range_mkQ _), range_comp_of_range_eq_top _ (range_mkQ _),
+    range_comp, range_comp] at hr
+  change A.range.minorsIdeal 1 = B.range.minorsIdeal 1
+  rw [hr, minorsIdeal_map_of_leftInverse hj, minorsIdeal_map_equiv]
+
+/-- The jet ideal is independent of the choice of pole bound. -/
+theorem jetIdeal_eq {k : ℕ} (hk : L ≤ P.comap ((w ^ k).toLinearMap ∘ₗ f)) :
+    h.jetIdeal g hn hf hb = h.jetIdeal g hn hf hk := by
+  rcases le_total b k with hbk | hkb
+  · obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hbk
+    exact h.jetIdeal_eq_add g hn hf hb l hk
+  · obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hkb
+    exact (h.jetIdeal_eq_add g hn hf hk l hb).symm
 
 end
 

@@ -57,6 +57,15 @@ noncomputable def Subquotient.mapₛₗ : P.Subquotient Q →ₛₗ[σ] P'.Subqu
     Subquotient.mapₛₗ f hp hq (Quotient.mk x) = Quotient.mk (⟨f x, hp x.property⟩ : P') := by
   rfl
 
+/-- A semilinear map of subquotients vanishes exactly when the numerator
+maps into the target denominator. -/
+@[simp] theorem Subquotient.mapₛₗ_eq_zero_iff :
+    Subquotient.mapₛₗ f hp hq = 0 ↔ P ≤ Q'.comap f := by
+  rw [LinearMap.ext_iff, (Q.comap P.subtype).mkQ_surjective.forall]
+  simp only [mkQ_apply, Subquotient.mapₛₗ_mk, LinearMap.zero_apply,
+    Subquotient.mk_eq_zero_iff, Subtype.forall]
+  rfl
+
 end
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
@@ -68,6 +77,14 @@ variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     Subquotient.mapₛₗ f hp hq = Subquotient.map f hp hq := by
   ext x
   simp
+
+/-- A subquotient map vanishes precisely when the original map takes
+the source numerator into the target denominator. -/
+@[simp] theorem Subquotient.map_eq_zero_iff {N : Type*} [AddCommGroup N] [Module R N]
+    {P Q : Submodule R M} {P' Q' : Submodule R N}
+    (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f) :
+    Subquotient.map f hp hq = 0 ↔ P.map f ≤ Q' := by
+  rw [← Subquotient.mapₛₗ_eq_map, Subquotient.mapₛₗ_eq_zero_iff, map_le_iff_le_comap]
 
 /-- Mapping an interval along a linear map whose kernel on the sum of the endpoints
 lies in the denominator preserves the subquotient. -/

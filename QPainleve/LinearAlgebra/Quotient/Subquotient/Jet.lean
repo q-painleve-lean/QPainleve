@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
 public import QPainleve.Algebra.Module.Submodule.Pointwise
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-!
 # Testing lattice inclusions on a finite jet
