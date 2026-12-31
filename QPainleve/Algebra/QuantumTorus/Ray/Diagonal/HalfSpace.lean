@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Filtration.Jet.Simultaneous
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-import TauCeti.Algebra.Module.Submodule.Map
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
@@ -60,9 +59,7 @@ theorem exists_sub_mem_inf_of_halfSpace [Finite ι] (c : ι → ℤ) (z : ι →
   have ht (i j) : (P i j).map (a (of (ofAdd x))) ≤ P i (j + 1) :=
     ((isRayEquivariant_def _ _ _).mp (he i) x j).le.trans
       (ha i (add_le_add_right (hx i) _))
-  have hs := hh.iInf_sup_eq_top (P := fun i j ↦ (P i j).comap D.subtype) haD heD
-    (fun i j ↦ map_comap_le_comap_of_intertwine (map_le_iff_le_comap.mp (ht i j))
-      (fun _ ↦ rfl)) c
+  have hs := hh.iInf_sup_eq_top_comap (g := D.subtype) ha hex ht c rfl
   obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup.mp (hs.ge (show y ∈ ⊤ from mem_top))
   refine ⟨w.val, ⟨hw, w.property⟩, fun i ↦ ?_⟩
   have h := (P i (c i)).add_mem (show (z i).val - (u + w).val ∈ P i (c i)
