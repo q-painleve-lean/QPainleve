@@ -22,10 +22,13 @@ namespace LinearMap
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [Module.Finite R M] [Projective R M]
     (d : M →ₗ[R] N) (B : Submodule R (Dual R M))
-    (S T : Type*) [CommRing S] [Algebra R S]
-    [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
 
 local notation "C" => (Dual R M ⧸ range d.dualMap)
+
+section
+
+variable (S T : Type*) [CommSemiring S] [Algebra R S]
+    [CommSemiring T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
 
 /-- A single surjective solution satisfying extra equations forces the
 augmented Fitting ideal to vanish, without a bound on fibre dimensions. -/
@@ -51,6 +54,11 @@ theorem fittingIdeal_coker_dualMap_le_ker_of_surjective_apply {V W : Type*}
   rw [← fittingIdeal_congr (Submodule.quotEquivOfEq _ _ (sup_bot_eq (range d.dualMap)))]
   apply d.fittingIdeal_range_dualMap_sup_le_ker_of_surjective_apply ⊥ S T b hx h
   simp
+
+end
+
+variable (S T : Type*) [CommRing S] [Algebra R S]
+    [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
 
 /-- Joint surjectivity of the solutions computed on a faithfully flat
 cover forces the Fitting condition downstairs. -/

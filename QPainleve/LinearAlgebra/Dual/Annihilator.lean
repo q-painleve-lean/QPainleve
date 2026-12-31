@@ -23,7 +23,7 @@ open Function Module TensorProduct
 
 namespace Submodule
 
-variable {R T M : Type*} [CommRing R] [CommRing T] [Algebra R T]
+variable {R T M : Type*} [CommRing R] [CommSemiring T] [Algebra R T]
     [AddCommGroup M] [Module R M] [Projective R M]
     {B : Submodule R (Dual R M)} {x : T ⊗[R] M}
 
@@ -40,9 +40,9 @@ theorem smul_eq_zero_of_mem_annihilator_quotient_dual
   simpa only [LinearMap.map_smul_of_tower, map_smul, LinearMap.smul_apply, Ideal.mem_bot] using h
 
 /-- A solution inducing a surjection on a target faithful over an
-intermediate ring forces the annihilator to vanish there. -/
+intermediate semiring forces the annihilator to vanish there. -/
 theorem annihilator_quotient_dual_le_ker_of_surjective
-    (S : Type*) [CommRing S] [Algebra R S] [Algebra S T] [IsScalarTower R S T]
+    (S : Type*) [CommSemiring S] [Algebra R S] [Algebra S T] [IsScalarTower R S T]
     {V W : Type*} [AddCommMonoid V] [Module T V] [AddCommMonoid W] [Module T W]
     [Module S W] [IsScalarTower S T W] [FaithfulSMul S W]
     (hx : ∀ φ ∈ B, Module.Dual.baseChange T φ x = 0)
