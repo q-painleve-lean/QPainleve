@@ -11,7 +11,7 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Rank
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
-import QPainleve.Algebra.QuantumTorus.Ray.Grade
+import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.Algebra.Module.Filtration.Diagonal.FiberIndex
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
@@ -75,8 +75,10 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
               ∀ z : J → ℤ, (∀ i : J, z i ≤ a i) →
                 Bijective (Subquotient.simultaneous (R := S) (M := ↥(U S))
                   (fun i : J ↦ G i (z i)) (fun i ↦ G i (a i))) := by
-  obtain ⟨Hf, Hp, Hd, hflat⟩ :=
-    finite_projective_rankAtStalk_and_flat_of_rayEquivariant ha he hx hu hf hp hd
+  have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
+  have hg i := finite_projective_rankAtStalk_of_lattice_shifts (F := P i) (hshift i) (hu i)
+  have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
+    flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i)
   suffices hh : ∀ m : Ideal R, m.IsMaximal → ∃ (K : Type u) (_ : Ring K) (_ : Algebra R K),
       m • (⊤ : Submodule R K) ≠ ⊤ ∧
         Surjective (LinearMap.pi fun i : I ↦ ((P i (l i)).baseChange K).mkQ) by
@@ -84,7 +86,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
       (d := fun i _ ↦ d i) (fun i j _ _ ↦ ha i (by omega))
       (fun i _ ↦ top_unique <| (hx i).ge.trans <|
         iSup_le fun j ↦ le_iSup₂_of_le (min j (c i)) (min_le_right _ _) (ha i (min_le_left _ _)))
-      (fun i j _ _ ↦ Hf i j) (fun i j _ _ ↦ Hp i j) (fun i j _ _ ↦ Hd i j) hh
+      (fun i j _ _ ↦ (hg i j).1) (fun i j _ _ ↦ (hg i j).2.1)
+      (fun i j _ _ ↦ by rw [(hg i j).2.2]; exact hd i) hh
     refine ⟨n, fun a h₀ h₁ ↦ ?_⟩
     obtain ⟨w, hw, hw'⟩ := hn a h₀ h₁
     have hf' i := hflat i (a i)
@@ -106,7 +109,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
   obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0 (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
+    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1) (fun i j _ ↦ (hg i j).2.1)
+    (fun i j _ ↦ by rw [(hg i j).2.2]; exact hd i) K
   rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
@@ -154,14 +158,17 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
     exact (sup_inf_opposite_eq_top he
       (fun j _ ↦ ⟨ha j, hx j, hu j, hf j⟩) (he i) (ha i) (hx i)
       hxu (hm i i.property) r s (l i)).ge
-  obtain ⟨Hf, Hp, Hd, hflat⟩ :=
-    finite_projective_rankAtStalk_and_flat_of_rayEquivariant ha he hx hu hf hp hd
+  have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
+  have hg i := finite_projective_rankAtStalk_of_lattice_shifts (F := P i) (hshift i) (hu i)
+  have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
+    flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i)
   have hfi (i : I) := hflat i (l i)
   obtain ⟨hfin, hidx⟩ := finite_iff_and_index_pi_mkQ_baseChange_comap_subtype
     (fun i ↦ P i (l i)) (fun i ↦ b i = 0) K hs' ht
   obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
+    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1) (fun i j _ ↦ (hg i j).2.1)
+    (fun i j _ ↦ by rw [(hg i j).2.2]; exact hd i) K
   rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
   rw [← ker_filtrationDiagonal] at hk
   rw [filtrationDiagonal_def] at hk hq hd'
