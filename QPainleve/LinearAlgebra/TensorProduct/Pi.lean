@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
+import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 
 /-! # Extension of scalars across a finite product -/
 
@@ -14,6 +16,18 @@ public noncomputable section
 open scoped TensorProduct
 
 namespace TensorProduct
+
+/-- Under distribution of tensor products over a finite product, extending
+a linear map to the product ring acts by the extensions to the factors. -/
+theorem piLeft_baseChange_apply {R M N : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    {ι : Type*} (S : ι → Type*) [∀ i, Semiring (S i)] [∀ i, Algebra R (S i)]
+    [Fintype ι] [DecidableEq ι] (d : M →ₗ[R] N)
+    (x : (∀ i, S i) ⊗[R] M) (i : ι) :
+    piLeft R N S (d.baseChange (∀ i, S i) x) i = d.baseChange (S i) (piLeft R M S x i) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul s m => simp only [LinearMap.baseChange_tmul, piLeft_tmul]
+  | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
 variable (R S : Type*) [CommSemiring R] [Semiring S] [Algebra R S] {ι : Type*} [Finite ι]
   (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
