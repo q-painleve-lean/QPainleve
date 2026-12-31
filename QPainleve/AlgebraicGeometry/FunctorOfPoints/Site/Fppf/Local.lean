@@ -45,9 +45,7 @@ theorem app_eq_iff_exists_fppf [Presheaf.IsLocallyInjective J p]
     p.app _ x = p.app _ y ↔
       ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
         f.hom.toRingHom.FinitePresentation ∧ F.map f.op.op x = F.map f.op.op y := by
-  have e : G ≅ G ⋙ forget (Type v) :=
-    NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ by ext; rfl
-  exact (Presheaf.app_eq_iff_equalizerSieve_mem J p (Presieve.isSeparated_iso J e hG) x y).trans
+  exact (Presheaf.app_eq_iff_equalizerSieve_mem J p (by exact hG) x y).trans
     (equalizerSieve_mem_fppfTopologyAlgebraic_iff x y)
 
 variable [PreservesFiniteProducts G]

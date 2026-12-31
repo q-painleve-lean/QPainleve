@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
+import QPainleve.CategoryTheory.Sites.ImageSieve
 import QPainleve.CategoryTheory.Sites.Sieves.Infimum
 import TauCeti.CategoryTheory.Limits.Types.Products
 import TauCeti.CategoryTheory.Sites.Grothendieck
@@ -90,23 +91,6 @@ theorem equalizerSieve_mem_fppfTopologyAlgebraic_iff (x y : F.obj (op (op A))) :
 
 variable [PreservesFiniteProducts G]
 
-private theorem imageSieve_of_pi (y : G.obj (op (op A)))
-    {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
-    (g : A ⟶ C) (π : ∀ i, C ⟶ B i) (hπ : Function.Bijective (fun (x : C) i ↦ (π i).hom x))
-    (hx : ∀ i, Presheaf.imageSieve p y (g ≫ π i).op) : Presheaf.imageSieve p y g.op := by
-  have hu := (opOp _ ⋙ F).bijective_pi_map_of_bijective
-    (F := forget (CommAlgCat.{u} R)) (f := π) hπ
-  have hv := (opOp _ ⋙ G).bijective_pi_map_of_bijective
-    (F := forget (CommAlgCat.{u} R)) (f := π) hπ
-  simp only [Presheaf.imageSieve_apply] at hx
-  choose z hz using hx
-  obtain ⟨x, he⟩ := hu.surjective z
-  refine ⟨x, hv.injective ?_⟩
-  funext i
-  change G.map (π i).op.op (p.app _ x) = G.map (π i).op.op (G.map g.op.op y)
-  rw [← NatTrans.naturality_apply, ← G.map_comp_apply]
-  exact (congrArg (p.app (op (op (B i)))) (congrFun he i)).trans (hz i)
-
 /-- A section lifts fppf locally precisely when it lifts over one faithfully
 flat algebra of finite presentation. -/
 theorem imageSieve_mem_fppfTopologyAlgebraic_iff (y : G.obj (op (op A))) :
@@ -115,7 +99,12 @@ theorem imageSieve_mem_fppfTopologyAlgebraic_iff (y : G.obj (op (op A))) :
         f.hom.toRingHom.FinitePresentation ∧
         ∃ x, p.app (op (op B)) x = G.map f.op.op y := by
   exact mem_fppfTopologyAlgebraic_iff_exists_of_pi (S := Presheaf.imageSieve p y)
-    (imageSieve_of_pi p y)
+    (fun g π hπ ↦
+      Presheaf.imageSieve_of_comp p y g.op (fun i ↦ (π i).op)
+        ((opOp _ ⋙ F).bijective_pi_map_of_bijective
+          (F := forget (CommAlgCat.{u} R)) (f := π) hπ).surjective
+        ((opOp _ ⋙ G).bijective_pi_map_of_bijective
+          (F := forget (CommAlgCat.{u} R)) (f := π) hπ).injective)
 
 /-- A finite family of sections of a locally surjective map admits lifts
 over one common faithfully flat algebra of finite presentation. -/
@@ -127,7 +116,13 @@ theorem exists_lifts_of_isLocallySurjective_fppfTopologyAlgebraic
       ∃ x : ι → F.obj (op (op B)), ∀ i, p.app _ (x i) = G.map f.op.op (y i) := by
   obtain ⟨B, f, hf, hp, hx⟩ := exists_forall_of_mem_fppfTopologyAlgebraic_of_pi
     (S := fun i ↦ Presheaf.imageSieve p (y i))
-    (fun i ↦ Presheaf.imageSieve_mem _ p (y i)) (fun i ↦ imageSieve_of_pi p (y i))
+    (fun i ↦ Presheaf.imageSieve_mem _ p (y i))
+    (fun i _ _ _ g π hπ ↦
+      Presheaf.imageSieve_of_comp p (y i) g.op (fun i ↦ (π i).op)
+        ((opOp _ ⋙ F).bijective_pi_map_of_bijective
+          (F := forget (CommAlgCat.{u} R)) (f := π) hπ).surjective
+        ((opOp _ ⋙ G).bijective_pi_map_of_bijective
+          (F := forget (CommAlgCat.{u} R)) (f := π) hπ).injective)
   simp only [Presheaf.imageSieve_apply] at hx
   exact ⟨B, f, hf, hp, Classical.axiomOfChoice hx⟩
 
