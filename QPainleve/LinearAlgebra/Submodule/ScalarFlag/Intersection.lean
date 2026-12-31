@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intersection
 
 /-! # Restriction and recovery of flags by the second isomorphism theorem -/
 
@@ -42,8 +42,8 @@ theorem IsScalarFlag.sup (H : IsScalarFlag T c d Q P F)
     (fun _ _ h ↦ sup_le_sup_left (H.monotone h) _) (fun i ↦ ?_) ?_
   · have hb : S ⊔ F i.succ ≤ S ⊔ F i.castSucc ⊔ P :=
       sup_le (le_sup_of_le_left le_sup_left) (le_sup_of_le_right (H.mem_Icc i.succ).2)
-    exact (subquotientEquivOfEq _ _ _ _ (he i.castSucc).symm (he i.succ).symm).trans
-      (infSubquotientEquivOfLeSup (sup_le_sup_left (H.monotone (Fin.castSucc_le_succ i)) S) hb)
+    exact subquotientEquivOfInf (sup_le_sup_left (H.monotone (Fin.castSucc_le_succ i)) S) hb
+      (he i.succ).symm (he i.castSucc).symm
   · intro i x hx
     obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup.mp hx
     rw [map_add, smul_add, add_sub_add_comm]

@@ -9,7 +9,6 @@ public import TauCeti.LinearAlgebra.Pi.Map
 public import TauCeti.Algebra.Exact.Pi
 public import TauCeti.LinearAlgebra.Quotient.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
-import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi
 
 /-!
@@ -38,17 +37,16 @@ variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
   [∀ i, Module R (M i)]
 
 open LinearMap in
-/-- Changing the ambient module by an equivalence induces an equivalence
-on products of quotients commuting with the two diagonal maps. -/
+/-- A linear map surjecting onto each quotient induces an equivalence on products
+of quotients commuting with the two diagonal maps. -/
 theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module R B] (P : ι → Submodule R A)
-    (e : B ≃ₗ[R] A) :
-    ∃ b : (∀ i, B ⧸ (P i).comap e.toLinearMap) ≃ₗ[R] ∀ i, A ⧸ P i,
-      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ e.toLinearMap =
-        b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ) := by
+    (f : B →ₗ[R] A) (hf : ∀ i, range f ⊔ P i = ⊤) :
+    ∃ b : (∀ i, B ⧸ (P i).comap f) ≃ₗ[R] ∀ i, A ⧸ P i,
+      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ f =
+        b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) := by
   let b := LinearEquiv.piCongrRight fun i ↦
-    LinearMap.quotientComapEquivOfSupEqTop e.toLinearMap (P i)
-      (by rw [range_eq_top.mpr e.surjective, top_sup_eq])
+    LinearMap.quotientComapEquivOfSupEqTop f (P i) (hf i)
   refine ⟨b, Eq.symm ?_⟩
   apply LinearMap.ext
   intro x
@@ -165,13 +163,8 @@ noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
 @[simp] theorem toQuotient_kerPiFactorEquiv (h : Q ≤ P)
     (x : ↥(ker (LinearMap.piMap fun i ↦ factor (h i)))) (i : ι) :
     toQuotient (P i) (Q i) (kerPiFactorEquiv P Q h x i) = x.val i := by
-  let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
-  have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
-    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
-    rw [toQuotient_mk]
-    exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
-  rw [he]
-  simp [kerPiFactorEquiv, e]
+  rw [toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ]
+  simp [kerPiFactorEquiv]
 
 end
 

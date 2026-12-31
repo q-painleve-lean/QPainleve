@@ -72,12 +72,4 @@ theorem graphLineImageEquivalence_inv_obj (M : (QQ).Obj i) :
     (((E).inv.app i).toFunctor.obj M).obj = M.obj := by
   erw [graphLineImageEquivalence_inv, ιOfLE_app_obj]
 
-/-- Points with a coefficient line satisfy fpqc descent by comparison
-with quasi-coherent graph sheaves. -/
-instance pointsWithLine_isStack :
-    (pointsWithLine f).IsStack (Scheme.fpqcTopology.over S) := by
-  let e := (pointsWithLinePushforward f).essImageEquivalence.trans (E)
-  exact (Pseudofunctor.isStack_iff_of_isEquivalence e.hom
-    (fun _ ↦ e.isEquivalence_hom_app _)).mpr (f.graphLineGroupoids_isStack)
-
 end AlgebraicGeometry.Scheme.Modules

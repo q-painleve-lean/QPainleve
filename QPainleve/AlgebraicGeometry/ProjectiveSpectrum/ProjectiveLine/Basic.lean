@@ -38,6 +38,10 @@ section PolynomialChart
 
 variable (R)
 
+/-- The two coordinate opens, indexed in the universe of the scheme. -/
+noncomputable abbrev coordinateOpens (i : ULift.{u} (Fin 2)) : (projectiveLine R).Opens :=
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R i.down)
+
 local notation "P" => projectiveLine R
 local notation "U[" i "]" => Proj.basicOpen 𝒜 (coord R i)
 local notation "j[" i "]" => polynomialChartι R i
