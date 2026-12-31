@@ -89,11 +89,16 @@ private theorem inf_opposite_comap_bot_eq_bot
     ((show f y = 0 from hy.2).trans (map_zero f).symm)
 
 omit [Finite ι] in
-include he hx in
-private theorem map_lsmul_T_one_step (i : ι) (j : ℤ) :
-    (P i j).map (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])) = P i (j + x (v i)) := by
+include ha he hex hx hs hV in
+private theorem le_and_map_mkQ_eq_of_invariant_span (n : ℤ) :
+    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i n).mkQ = (D).map (P i n).mkQ := by
+  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
+    (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simpa using hV)
+  replace hle := restrictScalars_mono K hle
+  simp only [restrictScalars_invariantLaurent] at hle heq
+  refine ⟨hle, fun i hi ↦ heq (ha i) (hex i) ?_ hi n⟩
   rw [hx]
-  exact (isRayEquivariant_def _ _ _).mp (he i) x j
+  exact (isRayEquivariant_def _ _ _).mp (he i) x
 
 include ha he hex hx hp hf hv hk
 
@@ -116,20 +121,16 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
       finrank K (S ⧸ (B)) ∧
     (diagonalIndex A S = diagonalIndex Q T ↔
       T ≤ S ∧ S ⊓ E u 0 ⊔ S ⊓ E (-u) 0 = S) := by
-  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-    (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simpa using hV)
-  replace hle := restrictScalars_mono K hle
-  simp only [restrictScalars_invariantLaurent] at hle heq
+  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_invariant_span ha he hex hx f hs hV 0
   rw [nonvertical_eq hu hn]
   refine finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hn
-    ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦
-      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn i hi hi') 0)
+    ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
   intro i _ _
   have hxD : (D).map (a (of (ofAdd x))) = (D) := by
     rw [← hx, Submodule.map_lsmul_T_restrictScalars]
   split
   · exact (End.mem_invtSubmodule_iff_map_le _).mpr hxD.le
-  have hm := map_character_map_inv_character a (ofAdd x) (D)
+  have hm := map_of_map_of_inv a (ofAdd x) (D)
   rw [hxD] at hm
   rw [ofAdd_neg]
   exact (End.mem_invtSubmodule_iff_map_le _).mpr hm.le
@@ -199,12 +200,8 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
     isGreatest_diagonalIndex_and_isLeast_matchingIntersections ha he hex hp hf hu hn hd hm hv hk
   have hsub {S} (hS : S ∈ U) : S ≤ (D) ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       ∀ i, v i ≠ u → v i ≠ -u → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
-    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-      (f := f) (V := V) (S := invariantLaurent hx ⟨S, hS.1⟩) (by simpa using hS.2)
-    replace hle := restrictScalars_mono K hle
-    simp only [restrictScalars_invariantLaurent] at hle heq
-    exact ⟨hle, hS.1, fun i hi hi' ↦
-      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn i hi hi') 0⟩
+    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_invariant_span ha he hex hx f hS.1 hS.2 0
+    exact ⟨hle, hS.1, fun i hi hi' ↦ heq i (hn i hi hi')⟩
   have hj : (J) ∈ U := by
     refine ⟨hmin.1.1.2.1, (isLeast_matchingIntersections_with_span_image_eq ha he hx f hu
       (fun i _ ↦ hex i) ?_ V hd hm).1.2.1⟩
@@ -273,12 +270,8 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
     let V := span L (f '' S)
     have hV : V.comap G = V :=
       comap_span_image_eq_of_forall_mem_invtSubmodule hx f hg hs
-    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-      (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simp [V])
-    replace hle := restrictScalars_mono K hle
-    simp only [restrictScalars_invariantLaurent] at hle heq
-    exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦
-      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn' i h₁ h₂) 0⟩
+    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_invariant_span ha he hex hx f hs (V := V) rfl 0
+    exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦ heq i (hn' i h₁ h₂)⟩
   rw [nonvertical_eq (show x z = 0 by simp) hn']
   constructor
   · intro h V hV htop

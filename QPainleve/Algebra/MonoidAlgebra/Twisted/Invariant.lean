@@ -34,7 +34,7 @@ theorem forall_mem_invtSubmodule_iff_of :
 open scoped Pointwise in
 /-- In a twisted group algebra representation, the inverse group element
 undoes the action on submodules since the twisting scalar is a unit. -/
-@[simp] theorem map_character_map_inv_character
+@[simp] theorem map_of_map_of_inv
     {K H V : Type*} [CommSemiring K] [Group H] {β : H → H → Kˣ} [IsFactorSet β]
     [AddCommMonoid V] [Module K V] (a : twistedMonoidAlgebra K H β →ₐ[K] Module.End K V)
     (m : H) (S : Submodule K V) :

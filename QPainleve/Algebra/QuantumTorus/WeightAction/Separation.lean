@@ -21,7 +21,7 @@ the hypotheses for separation.
 public section
 
 open Module TauCeti Multiplicative Submodule
-open TwistedMonoidAlgebra (of map_character_map_inv_character)
+open TwistedMonoidAlgebra (of map_of_map_of_inv)
 
 namespace QPainleve.IntegralTorus
 
@@ -48,7 +48,7 @@ theorem iInf_iInf_eq_bot
     refine le_antisymm (hF m i j) ?_
     have hneg := hF (-m) i (j + m (v i))
     rw [LinearMap.neg_apply, add_neg_cancel_right, ofAdd_neg] at hneg
-    have hinv := map_character_map_inv_character ρ (ofAdd m)⁻¹ (F i (j + m (v i)))
+    have hinv := map_of_map_of_inv ρ (ofAdd m)⁻¹ (F i (j + m (v i)))
     rw [inv_inv] at hinv
     exact hinv.ge.trans (Submodule.map_mono hneg)
   exact iInf_iInf_eq_bot_of_twisted_shifts (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
