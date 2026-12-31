@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Span.Basic
+public import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
 # Descending flags along a quotient map
@@ -23,33 +23,42 @@ open Submodule
 
 section Flags
 
-variable {R P C : Type*} [Semiring R] [AddCommGroup P] [Module R P]
-  [AddCommGroup C] [Module R C] {π : P →ₗ[R] C} (hπ : Function.Surjective π)
+variable {R S P C : Type*} [Semiring R] [Semiring S] [AddCommGroup P] [Module R P]
+  [AddCommGroup C] [Module S C] {σ : R →+* S} [RingHomSurjective σ]
+  {π : P →ₛₗ[σ] C} (hπ : Function.Surjective π)
   (ι : Type*) [Preorder ι] [BoundedOrder ι]
 
-/-- Pullback identifies descending flags from the whole quotient to zero
-with descending flags from the whole source to the kernel. -/
+/-- Pullback along a surjective semilinear map over a surjective scalar map
+identifies descending flags from the whole target to zero with descending
+flags from the whole source to the kernel. -/
 def flagOrderIsoOfSurjective :
-    {F : ι → Submodule R C // Antitone F ∧ F ⊥ = ⊤ ∧ F ⊤ = ⊥} ≃o
-      {G : ι → Submodule R P // Antitone G ∧ G ⊥ = ⊤ ∧ G ⊤ = ker π} where
-  toFun F := ⟨fun i ↦ (F.val i).comap π, fun _ _ h ↦ comap_mono (F.property.1 h),
-    by simp only [F.property.2.1, comap_top], by simp only [F.property.2.2, comap_bot]⟩
-  invFun G := ⟨fun i ↦ (G.val i).map π, fun _ _ h ↦ map_mono (G.property.1 h),
-    by simp only [G.property.2.1, Submodule.map_top, range_eq_top.mpr hπ],
-    by simp only [G.property.2.2, ← comap_bot, map_comap_eq_of_surjective hπ]⟩
-  left_inv F := Subtype.ext (funext fun i ↦ map_comap_eq_of_surjective hπ (F.val i))
-  right_inv G := Subtype.ext (funext fun i ↦ comap_map_eq_self
-    (G.property.2.2.ge.trans (G.property.1 (le_top : i ≤ ⊤))))
-  map_rel_iff' := ⟨fun h i ↦ (comap_le_comap_iff_of_surjective hπ).mp (h i),
-    fun h i ↦ comap_mono (h i)⟩
+    {F : ι → Submodule S C // Antitone F ∧ F ⊥ = ⊤ ∧ F ⊤ = ⊥} ≃o
+      {G : ι → Submodule R P // Antitone G ∧ G ⊥ = ⊤ ∧ G ⊤ = ker π} :=
+  let e := π.submoduleComapOrderIsoOfSurjective hπ
+  { toFun := fun F ↦ ⟨fun i ↦ (e (F.val i)).val, fun _ _ h ↦ e.monotone (F.property.1 h),
+      by simp only [F.property.2.1, e.map_top]; rfl,
+      by simp only [F.property.2.2, e.map_bot]; rfl⟩
+    invFun := fun G ↦
+      ⟨fun i ↦ e.symm ⟨G.val i, G.property.2.2.ge.trans (G.property.1 le_top)⟩,
+        fun _ _ h ↦ e.symm.monotone (G.property.1 h),
+        by rw [e.symm_apply_eq, e.map_top]; exact Subtype.ext G.property.2.1,
+        by rw [e.symm_apply_eq, e.map_bot]; exact Subtype.ext G.property.2.2⟩
+    left_inv := fun F ↦ Subtype.ext (funext fun i ↦ e.symm_apply_apply (F.val i))
+    right_inv := fun G ↦ Subtype.ext (funext fun i ↦ congrArg Subtype.val
+      (e.apply_symm_apply ⟨G.val i, G.property.2.2.ge.trans (G.property.1 le_top)⟩))
+    map_rel_iff' := fun {F G} ↦ forall_congr' fun i ↦
+      e.le_iff_le (x := F.val i) (y := G.val i) }
 
 @[simp] theorem flagOrderIsoOfSurjective_apply
-    (F : {F : ι → Submodule R C // Antitone F ∧ F ⊥ = ⊤ ∧ F ⊤ = ⊥}) (i : ι) :
-    (flagOrderIsoOfSurjective hπ ι F).val i = (F.val i).comap π := by rfl
+    (F : {F : ι → Submodule S C // Antitone F ∧ F ⊥ = ⊤ ∧ F ⊤ = ⊥}) (i : ι) :
+    (flagOrderIsoOfSurjective hπ ι F).val i = (F.val i).comap π :=
+  π.coe_submoduleComapOrderIsoOfSurjective hπ (F.val i)
 
 @[simp] theorem flagOrderIsoOfSurjective_symm_apply
     (G : {G : ι → Submodule R P // Antitone G ∧ G ⊥ = ⊤ ∧ G ⊤ = ker π}) (i : ι) :
-    ((flagOrderIsoOfSurjective hπ ι).symm G).val i = (G.val i).map π := by rfl
+    ((flagOrderIsoOfSurjective hπ ι).symm G).val i = (G.val i).map π :=
+  π.submoduleComapOrderIsoOfSurjective_symm_apply hπ
+    ⟨G.val i, G.property.2.2.ge.trans (G.property.1 le_top)⟩
 
 end Flags
 
