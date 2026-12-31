@@ -7,10 +7,8 @@ module
 
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Band
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Raise
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Partial
-import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-!
 # Weighted bands over prescribed vertical cuts
@@ -30,35 +28,6 @@ open Module Subquotient LinearMap
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {F : ι → ℤ → Submodule R M} {c : ι → ℤ} {r : ℕ}
-
-/-- On changing only the rows in a set, a surjective diagonal at the
-tighter cut splits off the product of those intervals from the looser
-intersection. The splitting exists on the recomputed intersections after
-every coefficient change, including nonflat ones. -/
-theorem exists_linearEquiv_prod_filtrationInterval_baseChange {a : ι → ℤ}
-    (ha : ∀ i j, a i ≤ j → j < c i → F i (j + 1) ≤ F i j) (h : a ≤ c)
-    {s : Set ι} [Finite s] (hs : ∀ i ∉ s, c i ≤ a i)
-    (hp : ∀ i ∈ s, ∀ j ∈ Set.Ico (a i) (c i),
-      Projective R ((F i j).Subquotient (F i (j + 1))))
-    (S : Type*) [Ring S] [Algebra R S]
-    (hd : Function.Surjective (LinearMap.pi fun i ↦ ((F i (c i)).baseChange S).mkQ))
-    (hi : ∀ i ∈ s, Function.Injective ((F i (a i)).subtype.lTensor S)) :
-    let P i := (F i (a i)).baseChange S
-    let Q i := (F i (c i)).baseChange S
-    ∃ e : ↥(⨅ i, P i) ≃ₗ[S] ↥(⨅ i, Q i) × (∀ i : s, (P i).Subquotient (Q i)),
-      (∀ x, (e.symm (x, 0)).val = x.val) ∧
-      ∀ x (i : s), (e x).2 i = restriction P Q x i := by
-  intro P Q
-  have hc (i) := filtrationInterval_le_of_steps (ha i) (h i)
-  have ht (i : s) : Projective S ((P i).Subquotient (Q i)) := by
-    have := projective_filtrationInterval (F := F i) (R := R)
-      (ha i) (h i) fun j hj hk ↦ hp i i.property j ⟨hj, hk⟩
-    exact Projective.of_equiv
-      (baseChangeSubquotientEquiv (hi i i.property) (Or.inl (hc i)))
-  have hl : Q ≤ P := fun i ↦ baseChange_mono S (hc i)
-  refine exists_linearEquiv_prod_restriction hl (fun i hi ↦ ?_)
-    (surjective_restriction_of_surjective_pi_mkQ P Q hl hd)
-  exact baseChange_mono S (by rw [(h i).antisymm (hs i hi)])
 
 namespace HasDiagonalRank
 

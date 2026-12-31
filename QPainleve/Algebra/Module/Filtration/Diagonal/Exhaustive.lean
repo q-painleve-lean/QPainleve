@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Increasing
-import QPainleve.Order.Int
+import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
 
 /-!
 # Killing a finitely generated diagonal cokernel
@@ -65,17 +64,12 @@ theorem exists_surjective_pi_mkQ (c : ι → ℤ)
       LinearMap.range (filtrationDiagonal F c))] :
     ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c ∧
       Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
-  have hf := hq
-  rw [filtrationDiagonal_def] at hf
-  simp only [filtrationDiagonal_def]
-  obtain ⟨b, hb⟩ := Int.exists_uniform_lower c
-  let P (k : ℕ) (i : ι) := F i (-(k : ℤ))
-  have hm : Monotone P := fun _ _ h i ↦ ha i (by omega)
-  have hl : (fun i ↦ F i (c i)) ≤ P b := fun i ↦ ha i (hb i)
-  have hs : Function.Surjective (LinearMap.pi fun i ↦ (⨆ k, P k i).mkQ) := by
-    rw [surjective_pi_mkQ_iff_range_const_sup, ← iSup_pi_of_monotone
-      (fun i k ↦ P k i) (fun i _ _ h ↦ hm h i), iSup_pi_neg_nat_eq_top ha hex, sup_top_eq]
-  obtain ⟨k, hb', hk⟩ := (exists_surjective_pi_mkQ_iff_iSup (hfin := hf) hm hl).mpr hs
-  exact ⟨k, fun i ↦ le_trans (by dsimp; omega) (hb i), hk⟩
+  have h := exists_surjective_filtrationDiagonal_weighted_iff (c := c)
+    (l := fun _ ↦ 0) (b := fun _ ↦ 1) ha (by simp) (fun i _ ↦ hex i)
+  have hs : Function.Surjective (LinearMap.pi fun _ : ι ↦ (⊤ : Submodule R M).mkQ) :=
+    Function.surjective_to_subsingleton _
+  obtain ⟨k, hk, hs⟩ := h.mpr hs
+  rw [Nat.cast_one, mul_one, zero_sub] at hk hs
+  exact ⟨k, hk, hs⟩
 
 end Submodule

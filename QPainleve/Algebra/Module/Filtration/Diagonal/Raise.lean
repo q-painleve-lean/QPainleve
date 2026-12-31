@@ -48,13 +48,14 @@ theorem of_ge (H : HasDiagonalRank (fun i ↦ F i (l i)) r)
   rw [filtrationDiagonal_def] at hs'
   have hr := surjective_restriction_of_surjective_pi_mkQ P Q hl hs'
   have he := exact_inclusion_restriction P Q hl
-  obtain ⟨s, hspl⟩ := Module.projective_lifting_property (restriction P Q) LinearMap.id hr
-  have hsplit := (he.split_tfae (inclusion_injective _) hr).out 1 2
-  obtain ⟨t, ht'⟩ := hsplit.mp ⟨s, hspl⟩
+  obtain ⟨e, -, -⟩ := he.exists_linearEquiv_prod_of_projective (inclusion_injective _) hr
+  let t := LinearMap.fst R _ _ ∘ₗ e.toLinearMap
+  let s := e.symm.toLinearMap ∘ₗ LinearMap.inl R _ _
+  have ht' : t ∘ₗ s = LinearMap.id := by ext x; simp [s, t]
   have := H.finite
   have := H.projective
   have htq := Module.Finite.of_surjective t (surjective_of_comp_eq_id _ _ ht')
-  have hpq := Projective.of_split _ t ht'
+  have hpq := Projective.of_split s t ht'
   refine ⟨hs', htq, hpq, fun p ↦ ?_⟩
   have hc : Module.Finite R (intersectionStep F c) := by rw [intersectionStep_def]; exact htq
   have ht : Module.Flat R (intersectionStep F c) := by

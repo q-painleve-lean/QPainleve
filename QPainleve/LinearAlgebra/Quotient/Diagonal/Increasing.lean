@@ -40,7 +40,8 @@ theorem surjective_pi_mkQ_iff_range_const_sup (P : ι → Submodule R M) :
 bound implies that the diagonal is onto at the union exactly when it is
 onto at some stage past the given bound. No finite generation of the
 individual quotients is needed. -/
-theorem exists_surjective_pi_mkQ_iff_iSup [Finite ι] {J : Type*} [LinearOrder J]
+theorem exists_surjective_pi_mkQ_iff_iSup [Finite ι] {J : Type*} [Preorder J]
+    [IsDirectedOrder J]
     {P : J → ι → Submodule R M} (hm : Monotone P) {C : ι → Submodule R M} {j : J}
     (hj : C ≤ P j)
     [hfin : Module.Finite R ((∀ i, M ⧸ C i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (C i).mkQ))] :
@@ -71,8 +72,9 @@ theorem exists_surjective_pi_mkQ_iff_iSup [Finite ι] {J : Type*} [LinearOrder J
     (show Monotone (fun k ↦ (A k).map f) from fun _ _ h ↦ map_mono (ha h)).directed_le htop.ge
   have ht := (LinearMap.map_eq_top_iff (range_eq_top.mpr hf)).mp (top_unique hk)
   rw [he, sup_comm, sup_right_comm] at ht
-  refine ⟨max k j, le_max_right k j, top_unique (ht.ge.trans ?_)⟩
-  exact sup_le (sup_le_sup_left (ha (le_max_left k j)) _)
-    (le_sup_of_le_right (pi_mono fun i _ ↦ (hj i).trans (hm (le_max_right k j) i)))
+  obtain ⟨m, hkm, hjm⟩ := exists_ge_ge k j
+  refine ⟨m, hjm, top_unique (ht.ge.trans ?_)⟩
+  exact sup_le (sup_le_sup_left (ha hkm) _)
+    (le_sup_of_le_right (pi_mono fun i _ ↦ (hj i).trans (hm hjm i)))
 
 end Submodule

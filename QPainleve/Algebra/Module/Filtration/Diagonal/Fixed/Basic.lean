@@ -40,18 +40,18 @@ theorem exists_surjective_filtrationDiagonal_weighted_iff :
       Surjective (filtrationDiagonal F (fun i ↦ l i - (k : ℤ) * b i))) ↔
       Surjective (LinearMap.pi fun i ↦ (if b i = 0 then F i (l i) else ⊤).mkQ) := by
   let P (k : ℕ) (i : ι) := F i (l i - (k : ℤ) * b i)
-  have hm : Monotone P := fun _ _ hk i ↦ ha i (sub_le_sub_left
-    (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (by positivity)) _)
+  have hm : Monotone P := by
+    simpa only [P, nsmul_eq_mul, mul_neg, sub_eq_add_neg] using
+      monotone_steps_add_nsmul ha (b := fun i ↦ -(b i : ℤ)) (by intro i; simp) l
   obtain ⟨n, hn⟩ := Int.exists_forall_sub_mul_le h
   have hl : (fun i ↦ F i (c i)) ≤ P n := fun i ↦ ha i (hn n le_rfl i)
   have he (i) : (⨆ k, P k i) = if b i = 0 then F i (l i) else ⊤ := by
     split
     · simp [P, ‹b i = 0›]
-    · refine top_unique ((hex i ‹_›).ge.trans (iSup_mono' fun j ↦ ?_))
-      have ht := Nat.le_mul_of_pos_right (l i - j).toNat (Nat.pos_of_ne_zero ‹b i ≠ 0›)
-      refine ⟨(l i - j).toNat, ha i ?_⟩
-      rw [← Nat.cast_mul]
-      omega
+    · have hb : -(b i : ℤ) < 0 := by omega
+      simpa [P, intersectionStep_def, nsmul_eq_mul, mul_neg, sub_eq_add_neg, hex i ‹b i ≠ 0›]
+        using iSup_intersectionStep_add_nsmul (F := fun _ : Unit ↦ F i)
+          (b := fun _ ↦ -(b i : ℤ)) (fun _ ↦ ha i) (fun _ ↦ hb) (fun _ ↦ l i)
   have hf := hq
   rw [filtrationDiagonal_def] at hf
   simp only [filtrationDiagonal_def]
