@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.Overlap.Index
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Index
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Sections
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
 

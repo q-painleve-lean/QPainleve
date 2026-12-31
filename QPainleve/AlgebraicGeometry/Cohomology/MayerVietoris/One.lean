@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.SectionsQuotient.Linear
-import QPainleve.LinearAlgebra.Quotient.Prod.Surjective
+import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-! # First cohomology from two principal parts maps on the overlap -/
 
@@ -57,26 +57,28 @@ def cokernelProdEquivCohomologyOne :
   letI : Algebra R Γ(X, ⊤) := ((X.baseRingToStructurePresheaf R).app (Opposite.op ⊤)).hom.toAlgebra
   haveI := isScalarTower_sections R M (U ⊓ V)
   haveI := isScalarTower_cohomology R X M 1
-  let d := ((mayerVietorisBoundaryLinear M U V hUV).restrictScalars R).comp e.toLinearMap
+  let D := range (mayerVietorisSectionsDifferenceLinear M U V)
   f.cokernelProdEquivOfSurjective g sf sg ≪≫ₗ
-    Submodule.quotEquivOfEq _ (ker d) (by
-      ext w
-      exact (mayerVietorisBoundaryLinear_eq_zero_iff_mem_sup hUV e hf hg w).symm) ≪≫ₗ
-    d.quotKerEquivOfSurjective
-      ((mayerVietorisBoundaryLinear_surjective M U V hUV hU hV).comp e.surjective)
+    Submodule.Quotient.equiv _ (D.restrictScalars R) e (by
+      ext s
+      rw [Submodule.mem_map_equiv, ← mayerVietorisBoundaryLinear_eq_zero_iff_mem_sup hUV e hf hg,
+        LinearEquiv.apply_symm_apply, ← mem_ker, ker_mayerVietorisBoundaryLinear]
+      rfl) ≪≫ₗ
+    Submodule.Quotient.restrictScalarsEquiv R D ≪≫ₗ
+    (sectionsQuotientLinearEquivCohomologyOne M U V hUV hU hV).restrictScalars R
 
 @[simp] theorem cokernelProdEquivCohomologyOne_mk (w z : W) :
     cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg (Submodule.Quotient.mk (f w, g z)) =
       mayerVietorisBoundaryLinear M U V hUV (e (z - w)) := by
   rw [cokernelProdEquivCohomologyOne, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    cokernelProdEquivOfSurjective_mk, Submodule.quotEquivOfEq_mk]
-  rfl
+    LinearEquiv.trans_apply, cokernelProdEquivOfSurjective_mk]
+  exact sectionsQuotientLinearEquivCohomologyOne_mk M U V hUV hU hV _
 
 @[simp] theorem cokernelProdEquivCohomologyOne_symm_boundary (s : Γ(M, U ⊓ V)) :
     (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).symm
         (mayerVietorisBoundaryLinear M U V hUV s) = Submodule.Quotient.mk (0, g (e.symm s)) := by
-  apply (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).symm_apply_eq.mpr
-  simpa only [map_zero, sub_zero, LinearEquiv.apply_symm_apply] using
-    (cokernelProdEquivCohomologyOne_mk hUV e hf hg hU hV sf sg 0 (e.symm s)).symm
+  simp only [cokernelProdEquivCohomologyOne, LinearEquiv.symm_trans_apply]
+  erw [sectionsQuotientLinearEquivCohomologyOne_symm_boundary M U V hUV hU hV s]
+  exact cokernelProdEquivOfSurjective_symm_mk sf sg (e.symm s)
 
 end TauCeti.AlgebraicGeometry

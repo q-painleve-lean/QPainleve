@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.Overlap.One
-public import QPainleve.AlgebraicGeometry.Cohomology.Overlap.Zero
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.One
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
 public import Mathlib.Algebra.Module.LinearMap.Index
 
 /-! # Index of the two principal parts maps -/
