@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Presentation
-public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
+public import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Basic
 import TauCeti.LinearAlgebra.Matrix.Nonsingular.Basic
 
 /-!
