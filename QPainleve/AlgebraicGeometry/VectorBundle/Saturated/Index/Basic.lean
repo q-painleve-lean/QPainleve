@@ -54,8 +54,9 @@ theorem finite_iff_and_index_prod_of_saturatedSubbundle :
     (fun w ↦ (hf w).trans (sectionsSaturatedSubbundleEquiv_symm_mem_range_iff hX L e hS _ w).symm)
     (fun w ↦ (hg w).trans (sectionsSaturatedSubbundleEquiv_symm_mem_range_iff hX L e hS _ w).symm)
     (B.presheaf_map_injective _)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen B.obj hU 0)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen B.obj hV 0)
+    (mayerVietorisBoundaryLinear_surjective B.obj U V hUV
+      (subsingleton_cohomologyOn_succ_of_isAffineOpen B.obj hU 0)
+      (subsingleton_cohomologyOn_succ_of_isAffineOpen B.obj hV 0))
     sf sg
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

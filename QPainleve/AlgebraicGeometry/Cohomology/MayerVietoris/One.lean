@@ -112,33 +112,30 @@ theorem surjective_cohomologyOneToCokernelProd_iff :
   · rintro ⟨_, _⟩
     exact Subsingleton.elim _ _
 
-variable (hU : Subsingleton (cohomologyOn M 1 U)) (hV : Subsingleton (cohomologyOn M 1 V))
-    (sf : Surjective f) (sg : Surjective g)
+variable (sf : Surjective f) (sg : Surjective g)
 
 /-- Compute first cohomology by taking both principal parts of a
 single section on the overlap. Neither restriction needs to be injective. -/
 def cokernelProdEquivCohomologyOne :
     ((P × Q) ⧸ range (f.prod g)) ≃ₗ[R] Cohomology M 1 :=
-  let h := mayerVietorisBoundaryLinear_surjective M U V hUV hU hV
-  (LinearEquiv.ofBijective (cohomologyOneToCokernelProd hUV e hf hg h)
-    ⟨injective_cohomologyOneToCokernelProd hUV e hf hg h,
-      (surjective_cohomologyOneToCokernelProd_iff hUV e hf hg h).mpr ⟨sf, sg⟩⟩).symm
+  (LinearEquiv.ofBijective (j)
+    ⟨injective_cohomologyOneToCokernelProd hUV e hf hg hδ,
+      (surjective_cohomologyOneToCokernelProd_iff hUV e hf hg hδ).mpr ⟨sf, sg⟩⟩).symm
 
 theorem cokernelProdEquivCohomologyOne_symm_apply (x : Cohomology M 1) :
-    (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).symm x =
-      cohomologyOneToCokernelProd hUV e hf hg
-        (mayerVietorisBoundaryLinear_surjective M U V hUV hU hV) x := by
+    (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg).symm x =
+      (j) x := by
   rw [cokernelProdEquivCohomologyOne, LinearEquiv.symm_symm]
   rfl
 
 @[simp] theorem cokernelProdEquivCohomologyOne_mk (w z : W) :
-    cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg (Submodule.Quotient.mk (f w, g z)) =
+    cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg (Submodule.Quotient.mk (f w, g z)) =
       mayerVietorisBoundaryLinear M U V hUV (e (z - w)) := by
   rw [← LinearEquiv.eq_symm_apply, cokernelProdEquivCohomologyOne_symm_apply,
     cohomologyOneToCokernelProd_boundary, LinearEquiv.symm_apply_apply, toCokernelProd_sub_eq_mk]
 
 @[simp] theorem cokernelProdEquivCohomologyOne_symm_boundary (s : Γ(M, U ⊓ V)) :
-    (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).symm
+    (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg).symm
         (mayerVietorisBoundaryLinear M U V hUV s) = Submodule.Quotient.mk (0, g (e.symm s)) := by
   rw [cokernelProdEquivCohomologyOne_symm_apply, cohomologyOneToCokernelProd_boundary,
     toCokernelProd_apply]

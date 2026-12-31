@@ -26,7 +26,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
 section
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-    {M : X.Modules} {U V : X.Opens} {W P Q : Type*}
+    {M : X.Modules} {U V : X.Opens} {W : Type*} {P : Type v} {Q : Type w}
     [AddCommGroup W] [Module R W] [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
 
 variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
@@ -37,10 +37,10 @@ variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
       (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
 
 variable (hi : Function.Injective (M.presheaf.map (U ⊓ V).leTop.op))
-    (hU : Subsingleton (cohomologyOn M 1 U)) (hV : Subsingleton (cohomologyOn M 1 V))
+    (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
     (sf : Surjective f) (sg : Surjective g)
 
-include hUV hf hg hi hU hV sf sg in
+include hUV hf hg hi hδ sf sg in
 /-- The diagonal index is the alternating rank of cohomology in degrees
 zero and one. Overlap cohomology in positive degrees is unrestricted. -/
 theorem finite_iff_and_index_prod_eq_finrank_cohomology_sub :
@@ -49,27 +49,9 @@ theorem finite_iff_and_index_prod_eq_finrank_cohomology_sub :
     (f.prod g).index =
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) := by
   refine ⟨and_congr (Module.Finite.equiv_iff (cohomologyZeroEquivKerProd hUV e hf hg hi)).symm
-    (Module.Finite.equiv_iff (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg)), ?_⟩
+    (Module.Finite.equiv_iff (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg)), ?_⟩
   rw [index_eq_finrank_sub, ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq,
-    (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).finrank_eq]
-
-end
-
-section
-
-variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-    {M : X.Modules} {U V : X.Opens} {W : Type*} [AddCommGroup W] [Module R W]
-    {P Q : Type w} [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
-
-variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
-    {f : W →ₗ[R] P} {g : W →ₗ[R] Q}
-    (hf : ∀ w, f w = 0 ↔ e w ∈ range
-      (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))))
-    (hg : ∀ w, g w = 0 ↔ e w ∈ range
-      (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
-
-variable (hi : Injective (M.presheaf.map (U ⊓ V).leTop.op))
-    (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
+    (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg).finrank_eq]
 
 include hUV hf hg hδ in
 /-- If first cohomology is finite, the simultaneous cokernel is finite
@@ -93,7 +75,7 @@ include hUV hf hg hi hδ in
 /-- Each failure of approximation contributes its own negative term to
 the index. No freeness of the obstruction modules is needed. -/
 theorem index_prod_eq_finrank_cohomology_sub_of_cokernels
-    [StrongRankCondition R] [HasRankNullity.{w, u} R]
+    [StrongRankCondition R] [HasRankNullity.{max v w, u} R]
     [Module.Finite R ((P × Q) ⧸ range (f.prod g))] :
     (f.prod g).index =
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
