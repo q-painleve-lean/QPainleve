@@ -73,8 +73,8 @@ def equivProdCoker : G ≃ₗ[R] M × (M ⧸ f.range) :=
       (z false + z true, Submodule.Quotient.mk (z false)) := by
   have hz : z = _root_.DirectSum.lof R Bool H false (z false) +
       _root_.DirectSum.lof R Bool H true (z true) := by
-    ext i
-    cases i <;> simp [_root_.DirectSum.lof_eq_of, _root_.DirectSum.of_apply]
+    simpa only [_root_.DirectSum.lof_eq_of, Fintype.sum_bool, add_comm] using
+      (_root_.DirectSum.sum_univ_of z).symm
   change equivProdCoker f ((gluingBoundary H s t l l).range.mkQ z) = _
   conv_lhs => rw [hz, map_add, mkQ_lof, mkQ_lof]
   simp
