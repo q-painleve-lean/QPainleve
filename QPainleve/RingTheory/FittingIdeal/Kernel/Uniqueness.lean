@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Evaluation
 import QPainleve.RingTheory.Flat.FaithfullyFlat.Finite
-import QPainleve.RingTheory.Flat.Invertible.Tensor
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Tensor
 import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 
 /-! # Uniqueness of a solution line inducing an isomorphism -/
@@ -60,10 +60,13 @@ theorem eq_ker_baseChange_of_surjective_lift
   have h := (d.surjective_lift_ker_baseChange_iff_fittingIdeal_le_ker b S hd hb).mp he'.of_comp
   have hF := d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb h
   have := d.invertible_ker_baseChange_of_geometric S hd h
+  have : Module.FaithfullyFlat S ↥Sol :=
+    Module.FaithfullyFlat.of_finite_of_faithfulSMul
   have : Module.FaithfullyFlat S (S ⊗[R] W) :=
     Module.FaithfullyFlat.of_finite_of_faithfulSMul
   have : Module.FaithfullyFlat S (S ⊗[R] V) :=
-    Module.FaithfullyFlat.of_invertible_tensorProduct (L := ↥Sol) (W := S ⊗[R] W)
+    Module.FaithfullyFlat.of_tensorProduct_of_faithfullyFlat_left
+      (L := ↥Sol) (W := S ⊗[R] W)
       (LinearEquiv.ofBijective (F) hF)
   have hj : Surjective j := by
     apply (Module.FaithfullyFlat.lTensor_surjective_iff_surjective S (S ⊗[R] V)
