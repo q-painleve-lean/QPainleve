@@ -24,7 +24,10 @@ standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow
    each of its `4` sides (`r = 8`, `n = 4`), with Picard rank `10`, signature `(1, 0, 9)`,
    `D² = 0`, `rank D^⊥ = 6`, even negative-definite `R` of rank `5` (`-Q(D₅)`), and cluster
    modular group realization on `Fin 8`.
-3. **`hirzebruchTwoEightPoints` (`A₃⁽¹⁾`)**: `𝔽_2` blown up at `(2, 4, 2, 0)` smooth points on
+3. **`hirzebruchOneEightPoints` (`A₃⁽¹⁾`)**: `𝔽_1` blown up at `(2, 3, 2, 1)` smooth points on
+   its `4` sides (`r = 8`, `n = 4`), verified to be nef square-zero with signature `(1, 0, 9)`,
+   `rank D^⊥ = 6`, and even negative-definite `R` of rank `5`.
+4. **`hirzebruchTwoEightPoints` (`A₃⁽¹⁾`)**: `𝔽_2` blown up at `(2, 4, 2, 0)` smooth points on
    its `4` sides (`r = 8`, `n = 4`, no blow-up centers on the `(-2)`-section), verified to be nef
    square-zero with the same lattice invariants.
 
@@ -35,6 +38,8 @@ standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow
   `QPainleve.CyclePair.signature_picardLattice_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.saturationIndex_projectivePlaneNinePoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_projectivePlaneNinePoints`.
 * `QPainleve.CyclePair.hirzebruchZeroEightPoints`,
@@ -43,6 +48,10 @@ standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchZeroEightPoints`.
+* `QPainleve.CyclePair.hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.isNefSquareZero_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.signature_picardLattice_hirzebruchOneEightPoints`, and
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`.
 * `QPainleve.CyclePair.hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.isNefSquareZero_hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.signature_picardLattice_hirzebruchTwoEightPoints`, and
@@ -108,6 +117,30 @@ theorem finrank_picard_hirzebruchZeroEightPoints
   finrank_picard_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) _ _
+
+/-- The eight-ray assignment blowing up `(2, 3, 2, 1)` smooth points on the four sides of `𝔽_1`
+(type `A₃⁽¹⁾`). -/
+def hirzebruchOneEightRays (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    Fin 8 → (Fan.hirzebruch b 1 hi).Ray :=
+  fun t ↦ Fan.hirzebruchCyclicRays b 1 hi
+    (if t.val < 2 then 0 else if t.val < 5 then 1 else if t.val < 7 then 2 else 3)
+
+/-- Blowing up `(2, 3, 2, 1)` smooth points on the four sides of `𝔽_1` (eight points total) yields
+a nef square-zero log Calabi–Yau `CyclePair` of type `A₃⁽¹⁾`. -/
+abbrev hirzebruchOneEightPoints (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 8 → Fˣ) : CyclePair F 4 :=
+  ofInternalBlowup F (Fan.isRegular_hirzebruch b 1 hi)
+    (Fan.isComplete_hirzebruch b 1 hi) b (Fan.hirzebruchCyclicRays b 1 hi)
+    (Fan.hirzebruchCyclicRays_spec b 1 hi) (hirzebruchOneEightRays b hi) c
+
+/-- `𝔽_1` blown up at `(2, 3, 2, 1)` smooth boundary points has Picard rank `10`. -/
+theorem finrank_picard_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Module.finrank ℤ
+      (Additive (LineBundleClass (hirzebruchOneEightPoints F b hi c).surface)) = 10 :=
+  finrank_picard_ofInternalBlowup F (Fan.isRegular_hirzebruch b 1 hi)
+    (Fan.isComplete_hirzebruch b 1 hi) b (Fan.hirzebruchCyclicRays b 1 hi)
+    (Fan.hirzebruchCyclicRays_spec b 1 hi) _ _
 
 /-- The eight-ray assignment blowing up `(2, 4, 2, 0)` smooth points on the four sides of `𝔽_2`
 (none on the `(-2)`-section, type `A₃⁽¹⁾`). -/
@@ -194,6 +227,28 @@ theorem finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints
       ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
         (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 6 :=
   (projectivePlaneNinePoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
+/-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+negative definite. -/
+theorem isNegDef_reducedBoundaryOrthogonal_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
+    let P := projectivePlaneNinePoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+  (projectivePlaneNinePoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
+/-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+even. -/
+theorem isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
+    let P := projectivePlaneNinePoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
+  (projectivePlaneNinePoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
     (isNefSquareZero_projectivePlaneNinePoints F b hi c)
 
 /-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the saturation index of the boundary cycle is `1`
@@ -297,6 +352,90 @@ theorem exists_picardGroupEquivs_hirzebruchZeroEightPoints [Uncountable F] [NeZe
           (hirzebruchZeroEightPoints F b hi c).isEffectiveCartier_boundaryIdeal) :=
   (hirzebruchZeroEightPoints F b hi c).exists_picardGroupEquivs b hi
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
+
+/-! ### `𝔽_1` blown up at `(2, 3, 2, 1)` boundary points (`A₃⁽¹⁾`) -/
+
+/-- **Concrete nef square-zero cycle pair (`A₃⁽¹⁾` on `𝔽_1`).** Blowing up `(2, 3, 2, 1)` smooth
+points on the four sides of `𝔽_1` produces a nef square-zero `CyclePair`. -/
+theorem isNefSquareZero_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    (hirzebruchOneEightPoints F b hi c).IsNefSquareZero := by
+  classical
+  rw [isNefSquareZero_ofInternalBlowup_iff]
+  obtain ⟨h0, h1, h2, h3⟩ := Fan.hirzebruch_rayBoundarySelfIntersection F b 1 hi
+  intro j
+  have hfilt : (Finset.univ.filter fun t : Fin 8 ↦
+      hirzebruchOneEightRays b hi t = Fan.hirzebruchCyclicRays b 1 hi j) =
+      Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = j := by
+    ext t
+    simp [hirzebruchOneEightRays]
+  rw [hfilt]
+  fin_cases j
+  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 0).card = 2 := by
+      decide
+    change ((Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 0).card : ℤ) =
+      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
+        (Fan.hirzebruchCyclicRays b 1 hi 0) + 2
+    rw [hc, h0]
+    norm_num
+  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 1).card = 3 := by
+      decide
+    change ((Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 1).card : ℤ) =
+      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
+        (Fan.hirzebruchCyclicRays b 1 hi 1) + 2
+    rw [hc, h1]
+    norm_num
+  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 2).card = 2 := by
+      decide
+    change ((Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 2).card : ℤ) =
+      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
+        (Fan.hirzebruchCyclicRays b 1 hi 2) + 2
+    rw [hc, h2]
+    norm_num
+  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 3).card = 1 := by
+      decide
+    change ((Finset.univ.filter fun t : Fin 8 ↦
+        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
+          else if t.val < 7 then 2 else 3) = 3).card : ℤ) =
+      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
+        (Fan.hirzebruchCyclicRays b 1 hi 3) + 2
+    rw [hc, h3]
+    norm_num
+
+/-- The Picard integral lattice of `hirzebruchOneEightPoints` has signature `(1, 0, 9)`. -/
+theorem signature_picardLattice_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    (hirzebruchOneEightPoints F b hi c).picardLattice.signature = (1, 0, 9) :=
+  (hirzebruchOneEightPoints F b hi c).signature_picardLattice_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+rank `5` (and is even and negative definite). -/
+theorem finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
+    let P := hirzebruchOneEightPoints F b hi c
+    Module.finrank ℤ
+      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
+  (hirzebruchOneEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-! ### `𝔽_2` blown up at `(2, 4, 2, 0)` boundary points (`A₃⁽¹⁾`) -/
 
