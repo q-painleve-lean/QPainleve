@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Sites.Descent.TwoFiberProduct.Detection
 public import TauCeti.CategoryTheory.Sites.Descent.Over
+import TauCeti.CategoryTheory.Sites.Over.Basic
 
 /-! # Testing the stack condition with parameters on slices -/
 
@@ -36,11 +37,9 @@ theorem isStack_of_pointwise_lifts_over [G.IsStack J] [∀ U : C, IsGroupoid (G.
   let Y : R.arrows.category → Over U := fun i ↦ Over.mk i.obj.hom
   let f : ∀ i, Y i ⟶ V := fun i ↦ Over.homMk i.obj.hom
   have hf : Sieve.ofArrows Y f ∈ (J.over U) V := by
-    rw [GrothendieckTopology.mem_over_iff]
-    change Sieve.functorPushforward (Over.forget U) (Sieve.ofArrows Y f) ∈ J U
-    rw [Sieve.functorPushforward_ofArrows]
-    exact J.superset_covering (fun W g hg ↦
-      Sieve.ofArrows_mk _ _ (R.arrows.categoryMk g hg)) hR
+    apply (J.ofArrows_mem_over_iff Y f).2
+    change Sieve.ofArrows _ (fun i : R.arrows.category ↦ i.obj.hom) ∈ J U
+    rwa [Sieve.ofArrows_category]
   let β := (Over.forget U).op.toPseudofunctor.whiskerLeft η
   have : IsGroupoid ((G.over U).obj (.mk (op V))) :=
     inferInstanceAs (IsGroupoid (G.obj (.mk (op U))))

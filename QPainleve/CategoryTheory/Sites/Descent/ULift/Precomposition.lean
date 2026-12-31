@@ -35,7 +35,8 @@ variable {C D : Type*} [Category* C] [Category* D] (H : LocallyDiscrete D ⥤ᵖ
     (P : LocallyDiscrete C ⥤ᵖ LocallyDiscrete D)
 
 /-- Universe lift commutes with reindexing. All components are identities. -/
-def uliftComp :
+-- Expose the identity functors so the transition components have equal endpoints.
+@[expose] def uliftComp :
     (P.comp H).ulift.{w, z} ⟶ P.comp H.ulift.{w, z} :=
   .ofComponents (fun _ ↦ 𝟭 _) (fun _ ↦ Iso.refl _)
     (fun X x ↦ by
@@ -56,6 +57,14 @@ def uliftComp :
 
 @[simp] theorem uliftComp_app (X : LocallyDiscrete C) :
     ((uliftComp.{w, z} H P).app X).toFunctor = 𝟭 _ := by rfl
+
+@[simp] theorem uliftComp_naturality_hom_app {X Y : LocallyDiscrete C} (f : X ⟶ Y)
+    (x : (P.comp H).ulift.{w, z}.obj X) :
+    ((uliftComp.{w, z} H P).naturality f).hom.toNatTrans.app x = 𝟙 _ := by rfl
+
+@[simp] theorem uliftComp_naturality_inv_app {X Y : LocallyDiscrete C} (f : X ⟶ Y)
+    (x : (P.comp H).ulift.{w, z}.obj X) :
+    ((uliftComp.{w, z} H P).naturality f).inv.toNatTrans.app x = 𝟙 _ := by rfl
 
 variable (K : LocallyDiscrete Dᵒᵖ ⥤ᵖ Cat) (T : C ⥤ D)
 

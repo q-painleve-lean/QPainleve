@@ -7,7 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.FiberedCategory.CoGrothendieck.Map
 public import TauCeti.CategoryTheory.Sites.Descent.ULift
-import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Cleavage
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Cleavage
 import QPainleve.CategoryTheory.Sites.Descent.ULift.Precomposition
 
 /-! # The Grothendieck construction with smaller fibres
@@ -47,6 +47,10 @@ must compute for the formula on base morphisms. -/
 
 @[simp] theorem uliftDown_map_base {X Y : ∫ᶜ G.ulift.{b, a}} (f : X ⟶ Y) :
     ((uliftDown.{b, a} G).map f).base = f.base := by rfl
+
+@[simp] theorem uliftDown_map_fiber {X Y : ∫ᶜ G.ulift.{b, a}} (f : X ⟶ Y) :
+    ((uliftDown.{b, a} G).map f).fiber =
+      (ulift.equivalence.{b, a} G _).inverse.map f.fiber := by rfl
 
 instance : (uliftDown.{b, a} G).IsCartesian where
   isCartesian_map {R U a b} f φ hφ := by
@@ -90,7 +94,8 @@ instance (U : S) : ((uliftDown.{b, a} G).fiberFunctor U).IsEquivalence := by
 
 /-- After lifting to the size of the base, the original pseudofunctor
 compares with any cleavage of its Grothendieck construction. -/
-def uliftToPseudofunctor (L : (forget G).Cleavage) :
+-- Expose the components to identify the endpoints of the transition maps.
+@[expose] def uliftToPseudofunctor (L : (forget G).Cleavage) :
     G.ulift.{v, u} ⟶ L.pseudofunctor :=
   toPseudofunctorStrongTrans.{v, w, u, z} (cleavage G.ulift.{v, u}) ≫
     (uliftDown.{v, u} G).pseudofunctorStrongTrans (cleavage G.ulift.{v, u}) L
@@ -102,6 +107,25 @@ def uliftToPseudofunctor (L : (forget G).Cleavage) :
   erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, toPseudofunctorStrongTrans_app,
     (uliftDown.{v, u} G).pseudofunctorStrongTrans_app (cleavage G.ulift.{v, u}) L X]
   exact inducedFunctor_comp_uliftDown.{v, u} G X.as.unop
+
+/-- The transition factors the canonical cartesian lift through the chosen lift. -/
+@[reassoc (attr := simp)]
+theorem uliftToPseudofunctor_naturality_hom_app_fac (L : (forget G).Cleavage)
+    {X Y : LocallyDiscrete Sᵒᵖ} (f : X ⟶ Y) (x : G.ulift.{v, u}.obj X) :
+    fiberInclusion.map (((uliftToPseudofunctor G L).naturality f).hom.toNatTrans.app x) ≫
+      L.hom f.as.unop (((uliftToPseudofunctor G L).app X).toFunctor.obj x) =
+        cartesianLift ((ulift.equivalence.{v, u} G X).inverse.obj x) f.as.unop := by
+  unfold uliftToPseudofunctor
+  let M := cleavage G.ulift.{v, u}
+  let D := uliftDown.{v, u} G
+  erw [comp_naturality_hom_app]
+  change fiberInclusion.map (((D.fiberFunctor _).map
+      ((toFiberPullbackIso M f.as.unop).hom.app x)) ≫
+      (D.fiberFunctorPullbackIso M L f.as.unop).inv.app ((toFiber _ _).obj x)) ≫ _ = _
+  erw [fiberInclusion.map_comp, Category.assoc,
+    D.fiberFunctorPullbackIso_inv_app_fac M L, BasedFunctor.mapCleavageHom_eq,
+    Fiber.fiberInclusion_map_mapSquare_map, ← Functor.map_comp, toFiberPullbackIso_hom_app_fac]
+  rfl
 
 instance (L : (forget G).Cleavage) (X : LocallyDiscrete Sᵒᵖ) :
     ((uliftToPseudofunctor G L).app X).toFunctor.IsEquivalence := by

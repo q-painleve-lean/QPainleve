@@ -97,8 +97,15 @@ private theorem towerPointIso_hom_fac (x : Fiber p (T.obj X.as.unop)) :
     (L.hom (T.map f.as.unop) x) ((M).hom ((B).map f.as.unop) ((j X).obj x).snd)
     (L.isCartesian_lift T hT f x) ((M).isCartesian _ _)
 
-private theorem structure_hom (x : Fiber p (T.obj X.as.unop)) :
-    fiberInclusion.map ((j X).obj x).iso.hom = eqToHom x.property.symm := by
+/-- The parameter identification is induced by the defining equality of the top fibre. -/
+@[simp] theorem fiberInclusion_map_towerPointFunctor_obj_iso_hom (x : Fiber p (T.obj X.as.unop)) :
+    fiberInclusion.map ((j X).obj x).iso.hom = eqToHom (by
+      refine x.property.symm.trans ?_
+      refine (congrArg p.obj
+        (L.fiberInclusion_obj_towerPointFunctor_obj_snd K T hT x).symm).trans ?_
+      generalize ((j X).obj x).snd = y
+      rw [Pseudofunctor.whiskerLeft_app, towerStrongTrans_app]
+      rfl) := by
   change fiberInclusion.map (eqToHom
     ((projectionIso p q (A X)).inverse.obj x).property.symm) = _
   rw [eqToHom_map]
@@ -123,8 +130,9 @@ private theorem towerPointIso_comm (x : Fiber p (T.obj X.as.unop)) :
           ((P).naturality f).hom.toNatTrans.app ((j X).obj x).snd := by
   apply K.hom_ext
   erw [fiberInclusion.map_comp, Category.assoc, K.pullback_map_fac,
-    ← Category.assoc, pointIso_hom_fac, structure_hom, fiberInclusion.map_comp,
-    Category.assoc, fiberInclusion.map_comp, Category.assoc, projection_fac, structure_hom]
+    ← Category.assoc, pointIso_hom_fac, fiberInclusion_map_towerPointFunctor_obj_iso_hom,
+    fiberInclusion.map_comp, Category.assoc, fiberInclusion.map_comp, Category.assoc,
+    projection_fac, fiberInclusion_map_towerPointFunctor_obj_iso_hom]
   have hx := IsHomLift.fac' p (T.map f.as.unop) (L.hom (T.map f.as.unop) x)
   erw [← p.map_comp, towerPointIso_hom_fac, hx]
   erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
@@ -189,6 +197,21 @@ def towerPointComparison : F ⟶ W :=
 
 @[simp] theorem towerPointComparison_app (U : LocallyDiscrete Cᵒᵖ) :
     ((L.towerPointComparison K T hT).app U).toFunctor = j U := by rfl
+
+/-- The transition of the comparison factors the top lift through the tower lift. -/
+@[simp]
+theorem towerPointComparison_naturality_hom_app_snd_fac (x : Fiber p (T.obj X.as.unop)) :
+    fiberInclusion.map (((L.towerPointComparison K T hT).naturality f).hom.toNatTrans.app x).snd ≫
+      (M).hom (q.map (T.map f.as.unop))
+        (((L.towerPointComparison K T hT).app X).toFunctor.obj x).snd =
+        eqToHom (by
+          rw [Cat.Hom.comp_toFunctor, towerPointComparison_app]
+          exact L.fiberInclusion_obj_towerPointFunctor_obj_snd K T hT _) ≫
+        L.hom (T.map f.as.unop) x ≫ eqToHom (by
+          rw [towerPointComparison_app]
+          exact (L.fiberInclusion_obj_towerPointFunctor_obj_snd K T hT x).symm) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  exact L.towerPointIso_hom_fac K T hT f x
 
 instance (U : LocallyDiscrete Cᵒᵖ) :
     ((L.towerPointComparison K T hT).app U).toFunctor.IsEquivalence := by
