@@ -71,6 +71,29 @@ theorem inclusionRelations_le_iff (U : Submodule R (Dual R M)) :
   simp only [inclusionRelations, map₂_le, mem_top, forall_true_left]
   rfl
 
+/-- The zero source stage imposes no relations. -/
+@[simp] theorem inclusionRelations_bot_left : b.inclusionRelations ⊥ Q = ⊥ :=
+  map₂_bot_left _ _
+
+/-- The full target stage imposes no relations. -/
+@[simp] theorem inclusionRelations_top_right : b.inclusionRelations P ⊤ = ⊥ := by
+  rw [eq_bot_iff, inclusionRelations_le_iff]
+  intro x _ φ
+  rw [mem_bot]
+  ext m
+  rw [comp_apply, comp_apply, mkQ_apply, (Quotient.mk_eq_zero ⊤).mpr mem_top,
+    map_zero]
+  rfl
+
+/-- The zero bilinear map satisfies every inclusion. -/
+@[simp] theorem zero_inclusionRelations :
+    (0 : M →ₗ[R] V →ₗ[R] W).inclusionRelations P Q = ⊥ := by
+  rw [eq_bot_iff, inclusionRelations_le_iff]
+  intro x _ φ
+  rw [mem_bot]
+  ext m
+  simp
+
 variable {N ι : Type*} [AddCommMonoid N] [Module R N]
     {A B κ : ι → Type*} [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
     [∀ i, AddCommGroup (B i)] [∀ i, Module R (B i)]
