@@ -17,6 +17,7 @@ public import TauCeti.Algebra.Module.Submodule.Saturation
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
+import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
 # Numbered surface pairs and log Calabi–Yau cycle pairs
@@ -208,6 +209,18 @@ theorem boundaryPrime_injective : Function.Injective P.boundaryPrime :=
 theorem mem_range_boundaryPrime_iff (x : CodimensionOnePoint P.surface) :
     x ∈ Set.range P.boundaryPrime ↔ (x : P.surface) ∈ P.boundaryIdeal.support :=
   (P.cycle.mem_support_iff_mem_range_numberedPrime P.isEffectiveCartier_boundaryIdeal x).symm
+
+/-- The total boundary line bundle class is the sum of its numbered boundary prime divisor
+classes in `Pic(Y)`. -/
+theorem ofMul_boundaryLineBundleClass_eq_sum :
+    Additive.ofMul P.boundaryLineBundleClass =
+      ∑ j : ZMod n, Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j)) := by
+  let : IsReduced P.boundary :=
+    (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := P.boundary ↘ S)).isReduced
+  simpa only [Function.Embedding.coeFn_mk] using
+    P.isEffectiveCartier_boundaryIdeal.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass
+      ⟨P.boundaryPrime, P.boundaryPrime_injective⟩
+      (fun x ↦ (P.mem_range_boundaryPrime_iff x).symm)
 
 /-- The two numbered prime divisors meet exactly at the nodes joining their labels. -/
 theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :

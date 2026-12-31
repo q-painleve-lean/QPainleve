@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
@@ -12,6 +13,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.BoundaryOrt
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Complexity
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
@@ -247,6 +249,20 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
     P.rays i₀ hs (e₂ x') (e₂ y')]
   exact congrArg Neg.neg (e₂.map_app y' x')
 
+include P in
+/-- The boundary complexity of a torically presented pair equals its number of internal blow-up
+centers `r`. -/
+theorem hasBoundaryComplexity :
+    letI : IsIntegral X := P.isIntegral
+    D.HasBoundaryComplexity r := by
+  let : IsIntegral X := P.isIntegral
+  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+  exact Fan.hasBoundaryComplexity_length_of_toricPresentation k P.regular b P.rays P.parameters
+    P.complete P.isNodal P.iso.symm (by
+      simpa only [Iso.symm_inv, Scheme.IdealSheafData.support_comap,
+        Scheme.IdealSheafData.support_radical] using
+        congrArg Scheme.IdealSheafData.support P.iso_boundary)
+
 end AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation
 
 namespace QPainleve.CyclePair
@@ -258,6 +274,15 @@ variable {k : Type} [Field k] [IsAlgClosed k]
   {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
   {n : ℕ} [NeZero n] (P : CyclePair k n) {r : ℕ}
+
+/-- Every toric presentation of a nef square-zero `CyclePair` has `12 - n` internal centers,
+where `n` is the number of boundary components. -/
+theorem toricPresentation_length_eq_twelve_sub
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
+    (h : P.IsNefSquareZero) : r = 12 - n :=
+  Fan.centerCount_eq_of_square_zero k T.regular T.complete T.rays T.parameters T.isNodal T.iso
+    T.iso_boundary P.cycle P.isEffectiveCartier_boundaryIdeal P.anticanonical
+    h.self_intersection_eq_zero
 
 /-- If a `CyclePair` admits a toric presentation whose center rays span `ℚ ⊗[ℤ] N`, then its
 boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` has rank `r - 2`. -/

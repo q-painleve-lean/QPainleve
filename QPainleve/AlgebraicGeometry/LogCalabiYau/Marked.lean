@@ -12,7 +12,6 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry
 import QPainleve.LinearAlgebra.BilinearForm.Isometry
-import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
 # Picard markings of numbered surface pairs
@@ -253,13 +252,8 @@ class of the reduced Cartier boundary. -/
 theorem picardMarking_sum_boundaryClass :
     M.picardMarking (∑ j, M.boundaryClass j) =
       Additive.ofMul M.boundaryLineBundleClass := by
-  let : IsReduced M.boundary :=
-    (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := M.boundary ↘ S)).isReduced
   rw [map_sum]
-  simpa only [M.picardMarking_boundaryClass, Function.Embedding.coeFn_mk] using
-    (M.isEffectiveCartier_boundaryIdeal.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass
-      ⟨M.boundaryPrime, M.boundaryPrime_injective⟩
-      (fun x ↦ (M.mem_range_boundaryPrime_iff x).symm)).symm
+  simpa only [M.picardMarking_boundaryClass] using M.ofMul_boundaryLineBundleClass_eq_sum.symm
 
 /-- The Picard marking identifies the orthogonal to the numbered boundary classes with
 the geometric boundary orthogonal. -/
