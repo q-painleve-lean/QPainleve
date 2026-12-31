@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Defects
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import TauCeti.RingTheory.Finiteness.Nakayama.Basic
