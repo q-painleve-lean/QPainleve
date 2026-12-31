@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersecti
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 

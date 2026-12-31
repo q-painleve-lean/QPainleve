@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Generators

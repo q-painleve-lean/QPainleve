@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.Contraction
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contraction
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField

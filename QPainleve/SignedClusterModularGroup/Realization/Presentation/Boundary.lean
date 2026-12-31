@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber

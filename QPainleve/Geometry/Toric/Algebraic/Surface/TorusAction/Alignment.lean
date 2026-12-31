@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Descent
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contraction
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Basic
 

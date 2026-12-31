@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Surface properties of internal blowups of complete regular fans

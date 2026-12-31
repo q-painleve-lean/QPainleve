@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
-import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!
 # Primitive rays of the projective-space fan
@@ -208,25 +207,6 @@ theorem card_toricRay_projectiveSpaceMaximalCone
   obtain ⟨c, hc, -, -⟩ := projectivePlane_vertex_rays d hi k
   rw [hc]
   exact hi.card_toricRay_hull_basis c
-
-/-- A two-ray cone of the plane fan is one of its three maximal cones. -/
-theorem exists_eq_projectiveSpaceMaximalCone_of_card_toricRay_eq_two
-    (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (σ : (projectiveSpace d hi).cones)
-    (hσ : Nat.card (ToricRay σ.val) = 2) :
-    ∃ k : Option (Fin 2), σ = projectiveSpaceMaximalCone d hi k := by
-  have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis d).trans (Fintype.card_fin 2)
-  obtain ⟨k, hk⟩ := exists_le_projectiveSpaceCone_compl d hi σ.property
-  exact ⟨k, (projectiveSpace d hi).eq_of_le_fullCone (isRegular_projectiveSpace d hi) hdim hσ hk⟩
-
-/-- A complete regular rank-two fan with the plane ray generators is the
-projective-space fan in that lattice frame. -/
-theorem eq_projectiveSpace_of_plane_ray_generators
-    (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (hrays : Set.range (Fan.Ray.primitiveGenerator (Phi := Φ)) = {b 0, b 1, -b 0 - b 1}) :
-    Φ = projectiveSpace b Φ.lattice :=
-  eq_of_range_primitiveGenerator_eq b hΦ (isRegular_projectiveSpace b Φ.lattice) hc
-    (isComplete_projectiveSpace b Φ.lattice)
-    (hrays.trans (range_primitiveGenerator_projectivePlane b Φ.lattice).symm)
 
 end Plane
 

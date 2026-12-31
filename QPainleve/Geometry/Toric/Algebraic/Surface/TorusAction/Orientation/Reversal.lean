@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Comparison
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Comparison
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField

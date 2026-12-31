@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Automorphism
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Automorphism
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Automorphism
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 

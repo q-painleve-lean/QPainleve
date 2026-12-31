@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Reference fibers of complete toric presentations

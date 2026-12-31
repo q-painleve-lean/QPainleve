@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Reconstruction
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 
 /-!
 # Comparing toric blowup models in a common presentation

@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Branches
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Comparison
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Branches
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Comparison
 
 /-!
 # Ordered boundary actions detected by fixed-center X evaluation

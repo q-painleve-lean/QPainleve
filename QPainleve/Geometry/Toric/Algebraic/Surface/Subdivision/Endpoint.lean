@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Endpoint
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.MatchingModels
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.MatchingModels
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement

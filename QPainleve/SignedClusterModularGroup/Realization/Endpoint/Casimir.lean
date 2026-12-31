@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfReali
 
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary

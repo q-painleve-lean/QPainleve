@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.InternalBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contraction
 
 
 /-!

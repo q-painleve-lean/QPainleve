@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.InternalBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component

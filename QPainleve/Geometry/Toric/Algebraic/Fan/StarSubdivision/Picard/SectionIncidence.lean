@@ -14,7 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.StrictTransform
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.StrictTransform
 
 /-!
 # Section incidence after inserting a toric corner blowup

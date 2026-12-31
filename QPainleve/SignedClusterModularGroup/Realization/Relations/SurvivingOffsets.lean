@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Polarization
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Computing the offsets of surviving boundary rays

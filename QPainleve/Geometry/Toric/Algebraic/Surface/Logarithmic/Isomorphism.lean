@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Equiv
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.InternalBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport

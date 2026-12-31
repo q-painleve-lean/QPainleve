@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Boundary
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import Mathlib.AlgebraicGeometry.FunctionField

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotient
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Center
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Center
 
 import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Translation

@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 /-!
 # Refining marked toric presentations

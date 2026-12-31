@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Marking
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Marking a nodal contraction after moving the centers

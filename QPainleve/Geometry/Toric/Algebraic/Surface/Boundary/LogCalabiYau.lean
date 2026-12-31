@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable

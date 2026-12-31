@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.PlaneEdge
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!

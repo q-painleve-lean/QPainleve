@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.InternalBlowup
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlowup
 
 import QPainleve.RingTheory.IntegralClosure.Units
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant

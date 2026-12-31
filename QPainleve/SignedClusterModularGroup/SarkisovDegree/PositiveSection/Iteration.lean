@@ -10,14 +10,14 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.PlanePivot
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Selection
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Marking
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Corner
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ResolvedSection
 

@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 

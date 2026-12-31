@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Alignment
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Orientation.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Alignment
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Orientation.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Orientation
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contracted.Evaluation
+import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contracted.Evaluation
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ZeroComplexity
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Recognition
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Recognition
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Transport.Basic
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra

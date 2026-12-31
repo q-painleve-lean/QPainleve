@@ -7,8 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Automorphism
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Comparison
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.NodalDescent
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Comparison
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.NodalDescent
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic

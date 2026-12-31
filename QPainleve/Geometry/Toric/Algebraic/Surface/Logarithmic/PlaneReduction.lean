@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.CommonResolution
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth

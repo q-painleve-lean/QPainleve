@@ -14,7 +14,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 

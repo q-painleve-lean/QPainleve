@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 /-!
 # Ordered endpoint models on a nodal refinement

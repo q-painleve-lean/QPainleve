@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Surjectivity
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Alignment
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Alignment
 
 import TauCeti.FieldTheory.IsAlgClosed.Units
 

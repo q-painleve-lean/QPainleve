@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Alignment
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Orientation.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Orientation.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

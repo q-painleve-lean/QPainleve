@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
 
+import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
+
 /-!
 # Boundary intersections and the self-intersection recurrence of a toric surface
 

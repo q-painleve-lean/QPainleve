@@ -18,7 +18,7 @@ import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
-import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.ZeroComplexityTower
+import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.ZeroComplexityTower
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 

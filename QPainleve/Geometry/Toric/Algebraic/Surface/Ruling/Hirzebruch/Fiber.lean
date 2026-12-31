@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 

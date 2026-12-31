@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Evaluation
 public import TauCeti.AlgebraicGeometry.Birational.Irreducible
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre

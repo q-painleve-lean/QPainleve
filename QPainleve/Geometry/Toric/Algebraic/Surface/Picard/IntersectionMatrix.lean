@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Boundary intersection matrices of internal toric blowups

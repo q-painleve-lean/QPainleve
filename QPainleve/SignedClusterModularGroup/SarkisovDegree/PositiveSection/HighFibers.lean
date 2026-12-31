@@ -14,7 +14,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.PlanePivot
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount
 

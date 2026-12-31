@@ -18,7 +18,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.FullCones
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # The four-corner subdivision of the quadric fan

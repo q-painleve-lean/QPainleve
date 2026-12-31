@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.WeightedBoundary

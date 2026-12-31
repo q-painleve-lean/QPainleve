@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Ample
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Dimension
 import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 
 /-!

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 public import TauCeti.AlgebraicGeometry.Noetherian
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 

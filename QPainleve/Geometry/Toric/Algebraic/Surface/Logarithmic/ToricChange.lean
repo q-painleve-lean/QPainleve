@@ -13,7 +13,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 /-!
 # Nodal resolution of toric changes of target

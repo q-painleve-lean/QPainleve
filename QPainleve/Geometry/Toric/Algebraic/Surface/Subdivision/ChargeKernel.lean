@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Endpoint
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 

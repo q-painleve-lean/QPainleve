@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.ProjectiveSpace
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic

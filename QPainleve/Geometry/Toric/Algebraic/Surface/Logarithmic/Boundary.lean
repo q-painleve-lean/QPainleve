@@ -12,8 +12,8 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Positive
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
-import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Branches
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Branches
 
 /-!
 # Boundary orientation in ordered toric models

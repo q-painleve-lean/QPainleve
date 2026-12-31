@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basi
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Reconstruction
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 
 /-!
 # Toric reconstruction with prescribed boundary numberings

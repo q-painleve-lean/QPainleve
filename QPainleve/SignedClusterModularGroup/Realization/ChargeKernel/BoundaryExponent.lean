@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Algebra.Cluster.Word.Monomial
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal

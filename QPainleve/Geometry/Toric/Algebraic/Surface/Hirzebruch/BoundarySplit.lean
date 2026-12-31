@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Anticanonica
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Fiber
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Split.Bundle
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Split presentations of complexity-zero Hirzebruch boundaries

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Comparison
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.MarkedEvaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.MarkedEvaluation
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Presentation
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Surjectivity

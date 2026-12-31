@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Numb
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.ToricReconstruction
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.Algebra.Group.FreeAbelianCharacter
 
 /-!

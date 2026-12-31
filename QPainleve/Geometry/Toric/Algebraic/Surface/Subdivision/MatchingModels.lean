@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.Contraction
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision

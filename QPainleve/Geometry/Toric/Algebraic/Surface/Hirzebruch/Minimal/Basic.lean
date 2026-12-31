@@ -20,7 +20,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Exceptional curves on Hirzebruch surfaces

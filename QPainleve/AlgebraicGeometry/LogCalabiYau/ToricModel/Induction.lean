@@ -27,8 +27,8 @@ import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Blowup
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Reduction
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.PointTower
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
-import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Reduction
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Reduction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Induction for toric presentations of rational anticanonical pairs

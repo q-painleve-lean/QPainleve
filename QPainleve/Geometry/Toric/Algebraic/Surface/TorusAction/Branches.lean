@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Branches.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Automorphism
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Automorphism
 
 /-!
 # Torus translations on the branches of the boundary

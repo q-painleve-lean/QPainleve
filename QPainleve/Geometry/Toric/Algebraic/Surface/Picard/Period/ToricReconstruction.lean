@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.CycleAction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 
 /-!
 # Reconstruction from signed periods in different toric presentations

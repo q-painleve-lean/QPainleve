@@ -10,6 +10,8 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ProjectiveSpace
 public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
 
+import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
+
 /-!
 # The toric projective plane
 
@@ -105,5 +107,30 @@ theorem projectivePlaneIso_distinguishedSection_mem_basicOpen_iff (ha : IsIntegr
   rw [← Scheme.Hom.mem_preimage, projectivePlaneIso_hom_preimage_basicOpen R]
   simpa only [Scheme.Hom.mem_opensRange, Set.mem_range] using
     ((projectiveSpace b ha).distinguishedSection_mem_range_affineChartι_iff (R := R) σ τ x).trans h
+
+end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.Fan
+
+/-- A two-ray cone of the plane fan is one of its three maximal cones. -/
+theorem exists_eq_projectiveSpaceMaximalCone_of_card_toricRay_eq_two {N V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+    (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (σ : (projectiveSpace d hi).cones)
+    (hσ : Nat.card (ToricRay σ.val) = 2) :
+    ∃ k : Option (Fin 2), σ = projectiveSpaceMaximalCone d hi k := by
+  have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis d).trans (Fintype.card_fin 2)
+  obtain ⟨k, hk⟩ := exists_le_projectiveSpaceCone_compl d hi σ.property
+  exact ⟨k, (projectiveSpace d hi).eq_of_le_fullCone (isRegular_projectiveSpace d hi) hdim hσ hk⟩
+
+/-- A complete regular rank-two fan with the plane ray generators is the
+projective-space fan in that lattice frame. -/
+theorem eq_projectiveSpace_of_plane_ray_generators {N V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} {Φ : Fan i}
+    (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hrays : Set.range (Fan.Ray.primitiveGenerator (Phi := Φ)) = {b 0, b 1, -b 0 - b 1}) :
+    Φ = projectiveSpace b Φ.lattice :=
+  eq_of_range_primitiveGenerator_eq b hΦ (isRegular_projectiveSpace b Φ.lattice) hc
+    (isComplete_projectiveSpace b Φ.lattice)
+    (hrays.trans (range_primitiveGenerator_projectivePlane b Φ.lattice).symm)
 
 end TauCeti.Toric.Fan

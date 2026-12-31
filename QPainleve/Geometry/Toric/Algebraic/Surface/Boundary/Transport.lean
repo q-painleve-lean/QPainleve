@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Center
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Center
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 

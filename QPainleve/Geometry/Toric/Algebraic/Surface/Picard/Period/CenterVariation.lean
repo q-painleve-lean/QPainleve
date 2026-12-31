@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Period
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Restriction
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contracted.Alignment
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contracted.Alignment
 import TauCeti.FieldTheory.IsAlgClosed.Units
 
 /-!

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Classification
-public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Contracted.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Classification
+public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Contracted.Evaluation
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import TauCeti.AlgebraicGeometry.Noetherian

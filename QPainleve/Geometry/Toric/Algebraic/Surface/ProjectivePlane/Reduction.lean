@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.HorizontalNodes
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Recognition
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Recognition
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.ClosedPoint
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Complexity
@@ -17,7 +17,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!

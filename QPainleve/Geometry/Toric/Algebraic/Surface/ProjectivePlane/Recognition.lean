@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Boundary
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.Ample
