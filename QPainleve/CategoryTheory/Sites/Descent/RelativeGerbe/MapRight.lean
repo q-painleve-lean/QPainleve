@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.Sites.Descent.RelativeGerbe
-public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct.RightEquiv
-import all TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct.RightEquiv
+public import TauCeti.CategoryTheory.Sites.Descent.RelativeGerbe.Composition
+public import QPainleve.CategoryTheory.Bicategory.Functor.TwoFiberProduct.MapRight
 
 /-! # Relative gerbes after changing the parameter space
 
@@ -34,82 +33,25 @@ variable {C : Type u} [Category.{v} C]
 /-- Changing the right factor by a locally essentially surjective map gives
 a locally essentially surjective comparison of 2-fibre products. -/
 theorem isLocallyEssSurj_mapRight [κ.IsLocallyEssSurj J] :
-    (mapRight α κ e).IsLocallyEssSurj J where
-  exists_covering_lift {U} x := by
-    change Fiber α β (op U) at x
-    obtain ⟨R, hR, h⟩ := IsLocallyEssSurj.exists_covering_lift (η := κ) (J := J) x.snd
-    refine ⟨R, hR, fun V f hf ↦ ?_⟩
-    obtain ⟨y, ⟨i⟩⟩ := h f hf
-    let a := LocallyDiscrete.mk (op V)
-    let E : (β'.app a).toFunctor ≅ (κ.app a).toFunctor ⋙ (β.app a).toFunctor :=
-      Cat.Hom.toNatIso (isoApp e a)
-    let X := (map α β f.op).obj x
-    change (κ.app a).toFunctor.obj y ≅ X.snd at i
-    let Y : Fiber α β' (op V) :=
-      ⟨X.fst, y, X.iso ≪≫ (β.app a).toFunctor.mapIso i.symm ≪≫ (E.app y).symm⟩
-    refine ⟨Y, ⟨CategoricalPullback.mkIso (Iso.refl _) i ?_⟩⟩
-    change (α.app a).toFunctor.map (𝟙 X.fst) ≫ X.iso.hom =
-      ((mapRightSquareIso α κ e).hom.as.app a).toNatTrans.app Y ≫
-        (β.app a).toFunctor.map i.hom
-    erw [mapRightSquareIso_hom_app α κ e a Y, ← isoApp_hom e a]
-    change _ = (Y.iso.hom ≫ (E.app y).hom) ≫ (β.app a).toFunctor.map i.hom
-    simp only [Y, CategoryTheory.Functor.map_id, Category.id_comp, Iso.trans_hom,
-      Iso.symm_hom, Functor.mapIso_hom, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id_map]
-    erw [Category.comp_id]
-
-local notation "K" => mapRight α κ e
-
--- The compatibility of the lifted pair follows by cancelling the triangle
--- isomorphism in the compatibility equation for its image.
-private theorem liftRightIso {a : LocallyDiscrete Cᵒᵖ} {X Y : Fiber α β' a.as}
-    (b : ((K).app a).toFunctor.obj X ≅ ((K).app a).toFunctor.obj Y)
-    (i : X.snd ≅ Y.snd) (hi : (κ.app a).toFunctor.map i.hom = b.hom.snd) :
-    ∃ p : X ≅ Y, ((K).app a).toFunctor.map p.hom = b.hom := by
-  let E : (β'.app a).toFunctor ≅ (κ.app a).toFunctor ⋙ (β.app a).toFunctor :=
-    Cat.Hom.toNatIso (isoApp e a)
-  let c := ((fst α β).app a).toFunctor.mapIso b
-  refine ⟨CategoricalPullback.mkIso c i ?_, CategoricalPullback.hom_ext rfl hi⟩
-  have hn : (β'.app a).toFunctor.map i.hom ≫ E.hom.app Y.snd =
-      E.hom.app X.snd ≫ (β.app a).toFunctor.map ((κ.app a).toFunctor.map i.hom) :=
-    E.hom.naturality i.hom
-  have hw := b.hom.w
-  change (α.app a).toFunctor.map c.hom ≫
-      ((mapRightSquareIso α κ e).hom.as.app a).toNatTrans.app Y =
-    ((mapRightSquareIso α κ e).hom.as.app a).toNatTrans.app X ≫
-      (β.app a).toFunctor.map b.hom.snd at hw
-  erw [mapRightSquareIso_hom_app α κ e a Y, mapRightSquareIso_hom_app α κ e a X,
-    ← isoApp_hom e a] at hw
-  erw [← cancel_mono (E.hom.app Y.snd), Category.assoc, Category.assoc, hn, hi]
-  exact hw.trans (Category.assoc _ _ _)
+    (mapRight α κ e).IsLocallyEssSurj J := by
+  have := isLocallyEssSurj_of_essSurj (J := J) (mapRightToPullback α κ e)
+    fun _ ↦ by infer_instance
+  have := isLocallyEssSurj_of_iso (J := J) (mapRightToPullbackCompSnd α κ e)
+  let E := equivalenceOfIsEquivalence (swap α β)
+  have : E.inv.IsLocallyEssSurj J :=
+    isLocallyEssSurj_of_essSurj _ fun _ ↦ (E.isEquivalence_inv_app _).essSurj
+  exact isLocallyEssSurj_of_iso (J := J)
+    (α_ (mapRight α κ e) (swap α β) E.inv ≪≫
+      whiskerLeftIso _ E.unit.symm ≪≫ ρ_ _)
 
 /-- A relative gerbe over a parameter space remains a relative gerbe
 after any change of parameters by a 2-fibre product. -/
 theorem isRelativeGerbe_mapRight [κ.IsRelativeGerbe J] :
-    (K).IsRelativeGerbe J where
-  toIsLocallyEssSurj := isLocallyEssSurj_mapRight α κ e
-  exists_covering_liftIso {U} X Y b := by
-    let j := ((snd α β).app (.mk (op U))).toFunctor.mapIso b
-    obtain ⟨R, hR, h⟩ := IsRelativeGerbe.exists_covering_liftIso (η := κ) (J := J)
-      (x := X.snd) (x' := Y.snd) j
-    refine ⟨R, hR, fun V f hf ↦ ?_⟩
-    obtain ⟨i, hi⟩ := h f hf
-    let c := (Cat.Hom.toNatIso ((K).naturality f.op.toLoc)).app X ≪≫
-      ((twoFiberProduct α β).map f.op.toLoc).toFunctor.mapIso b ≪≫
-      ((Cat.Hom.toNatIso ((K).naturality f.op.toLoc)).app Y).symm
-    refine liftRightIso α κ e (a := .mk (op V)) c i ?_
-    refine hi.trans ?_
-    -- The second projection has identity naturality components.
-    change _ = ((snd α β' ≫ κ).naturality f.op.toLoc).hom.toNatTrans.app X ≫
-      (G.map f.op.toLoc).toFunctor.map j.hom ≫
-      ((snd α β' ≫ κ).naturality f.op.toLoc).inv.toNatTrans.app Y
-    simp only [comp_naturality_hom_app, comp_naturality_inv_app]
-    change _ = ((κ.app _).toFunctor.map (𝟙 _) ≫
-      (κ.naturality f.op.toLoc).hom.toNatTrans.app X.snd) ≫
-      (G.map f.op.toLoc).toFunctor.map j.hom ≫
-      (κ.naturality f.op.toLoc).inv.toNatTrans.app Y.snd ≫ (κ.app _).toFunctor.map (𝟙 _)
-    simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, CategoryTheory.Functor.map_id,
-      Category.id_comp]
-    erw [Category.comp_id]
-    rfl
+    (mapRight α κ e).IsRelativeGerbe J := by
+  have := isRelativeGerbe_twoFiberProduct_snd (J := J) κ (fst β α)
+  have := (isRelativeGerbe_comp_iff_left (mapRightToPullback α κ e) (snd κ (fst β α))
+    (J := J) fun _ ↦ inferInstance).2 this
+  exact (isRelativeGerbe_comp_iff_right (mapRight α κ e) (swap α β)
+    fun _ ↦ inferInstance).1 (isRelativeGerbe_of_iso (mapRightToPullbackCompSnd α κ e))
 
 end TauCeti.Stack.twoFiberProduct

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Normalization
 public import QPainleve.ToricQConnection.Moduli.Ordered.Normalization
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Tower
@@ -65,6 +66,12 @@ local notation "W" => stableFamily k o v d roots s r
 /-- The projection of the stable problem to the configuration stack. -/
 abbrev stableProjection : W ⟶ Ω :=
   totalProjection.{1, 0, 2, 1, 1, 0} Ω P
+
+/-- Stable ordered modules with the given parameters and an identification
+of the underlying configuration. -/
+abbrev stableFamilyOver {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}}
+    (α : T ⟶ Ω) : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2} :=
+  TauCeti.Stack.twoFiberProduct.{2, 1, 0, 1} α (stableProjection k o v d roots s r)
 
 variable {U V : Over (Spec (CommRingCat.of k))}
     (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)

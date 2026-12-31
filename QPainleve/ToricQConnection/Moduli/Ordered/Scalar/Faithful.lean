@@ -9,7 +9,7 @@ public import QPainleve.ToricQConnection.Moduli.Ordered.Rigidification
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Thin
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Thin
 public import QPainleve.CategoryTheory.Sites.Descent.Stackification.Faithful
-public import QPainleve.CategoryTheory.Sites.Descent.Moduli
+public import QPainleve.CategoryTheory.Sites.Descent.Moduli.Basic
 
 /-! # The sheaf of rigidified stable objects over a configuration
 
@@ -87,8 +87,8 @@ theorem isSheaf_moduliFunctor_twoFiberProduct_stableRigidificationProjection
     (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
       Function.Surjective (labelledScalars _ V))
     {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}} [T.IsStack J] [∀ a, Quiver.IsThin (T.obj a)]
-    (α : T ⟶ Ω) : Presieve.IsSheaf J (twoFiberProduct.{2, 1, 0, 1} α
-      (stableRigidificationProjection k o v d roots s r)).moduliFunctor := by
+    (α : T ⟶ Ω) :
+    Presieve.IsSheaf J (stableRigidificationOver k o v d roots s r α).moduliFunctor := by
   have := faithful_stableRigidificationProjection k o v d roots s r h
   exact Pseudofunctor.isSheaf_moduliFunctor_of_isThin _ J
 

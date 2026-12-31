@@ -84,6 +84,12 @@ local notation "q" => toStableRigidification k o v d roots s r
 abbrev stableRigidificationProjection : M ⟶ Ω :=
   stackificationOfPseudofunctorLift.{1, 1, 2} J (stableScalarFamilyProjection k o v d roots s r)
 
+/-- The pullback of the scalar rigidification over the same parameters. -/
+abbrev stableRigidificationOver {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}}
+    (α : T ⟶ Ω) : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2} :=
+  TauCeti.Stack.twoFiberProduct.{2, 1, 0, 1} α
+    (stableRigidificationProjection k o v d roots s r)
+
 /-- The map to the rigidification is over the configuration stack. -/
 def toStableRigidificationCompProjectionIso :
     q ≫ stableRigidificationProjection k o v d roots s r ≅ stableProjection k o v d roots s r :=

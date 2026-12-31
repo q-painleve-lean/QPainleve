@@ -18,6 +18,21 @@ open CategoryTheory Opposite Bicategory
 
 universe u v w z
 
+/-- A finite family of sections lifts along a locally surjective presheaf map
+on a single covering sieve. -/
+theorem CategoryTheory.Presheaf.exists_covering_lifts {C : Type u} [Category.{v} C]
+    (J : GrothendieckTopology C) {P Q : Cᵒᵖ ⥤ Type z}
+    (p : P ⟶ Q) [Presheaf.IsLocallySurjective J p]
+    {U : C} {ι : Type*} [Finite ι] (y : ι → Q.obj (op U)) :
+    ∃ R ∈ J U, ∀ ⦃V : C⦄ (f : V ⟶ U), R f → ∃ x : ι → P.obj (op V),
+      ∀ i, p.app _ (x i) = Q.map f.op (y i) := by
+  let S (i : ι) := Presheaf.imageSieve p (y i)
+  refine ⟨⨅ i, S i, J.iInf_mem (fun i ↦ Presheaf.imageSieve_mem J p (y i)), ?_⟩
+  intro V f hf
+  have h (i : ι) : S i f := iInf_le S i _ hf
+  choose c hc using fun i ↦ (Presheaf.imageSieve_apply p (y i) V f).mp (h i)
+  exact ⟨c, hc⟩
+
 namespace CategoryTheory.Pseudofunctor
 
 variable {C : Type u} [Category.{v} C] (F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{w, z})
@@ -50,11 +65,9 @@ theorem exists_covering_moduliClass_lifts (J : GrothendieckTopology C)
     {U : C} {ι : Type*} [Finite ι] (y : ι → P.obj (op U)) :
     ∃ R ∈ J U, ∀ ⦃V : C⦄ (f : V ⟶ U), R f → ∃ x : ι → F.obj (.mk (op V)),
       ∀ i, p.app _ (F.moduliClass (x i)) = P.map f.op (y i) := by
-  let S (i : ι) := Presheaf.imageSieve p (y i)
-  refine ⟨⨅ i, S i, J.iInf_mem (fun i ↦ Presheaf.imageSieve_mem J p (y i)), ?_⟩
-  intro V f hf
-  have h (i : ι) : S i f := iInf_le S i _ hf
-  choose c hc using fun i ↦ (Presheaf.imageSieve_apply p (y i) V f).mp (h i)
+  obtain ⟨R, hR, h⟩ := Presheaf.exists_covering_lifts J p y
+  refine ⟨R, hR, fun V f hf ↦ ?_⟩
+  obtain ⟨c, hc⟩ := h f hf
   choose x hx using fun i ↦ F.moduliClass_surjective (op V) (c i)
   exact ⟨x, fun i ↦ (congrArg (p.app _) (hx i)).trans (hc i)⟩
 
