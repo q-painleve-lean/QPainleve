@@ -52,21 +52,11 @@ theorem Hom.isIso_iff_forall_isIso_pullback_of_specializes (φ : E.obj ⟶ F.obj
   exact (DFunLike.congr_fun (FiniteLocallyFreeSheaf.rank_eq_of_iso
     (E := ⟨_, he⟩) (F := ⟨_, hf⟩) (asIso ((pullback (p i)).map φ))) y).le
 
-/-- Isomorphisms of vector bundles can be tested after any jointly surjective
-family of pullbacks. The component ranks need not be prescribed. -/
-theorem Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective (φ : E.obj ⟶ F.obj)
-    {ι : Type*} {Y : ι → Scheme.{u}} (p : ∀ i, Y i ⟶ X)
-    (hp : ∀ x : X, ∃ i, ∃ y : Y i, p i y = x) :
-    IsIso φ ↔ ∀ i, IsIso ((pullback (p i)).map φ) := by
-  refine Hom.isIso_iff_forall_isIso_pullback_of_specializes φ p fun x ↦ ?_
-  obtain ⟨i, y, rfl⟩ := hp x
-  exact ⟨i, y, specializes_refl _⟩
-
 /-- Fiberwise invertibility detects isomorphisms of finite locally free sheaves.
 Scheme-theoretic fibers suffice, even for a nonreduced base. -/
 theorem Hom.isIso_iff_forall_isIso_pullback_fiberι (φ : E.obj ⟶ F.obj) (f : X ⟶ S) :
     IsIso φ ↔ ∀ s : S, IsIso ((pullback (f.fiberι s)).map φ) :=
-  Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective φ f.fiberι
-    fun x ↦ ⟨f x, f.asFiber x, f.fiberι_asFiber x⟩
+  Hom.isIso_iff_forall_isIso_pullback_of_specializes φ f.fiberι
+    fun x ↦ ⟨f x, f.asFiber x, by rw [f.fiberι_asFiber]⟩
 
 end AlgebraicGeometry.Scheme.Modules
