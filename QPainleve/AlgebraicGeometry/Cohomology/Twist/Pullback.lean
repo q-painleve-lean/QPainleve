@@ -99,12 +99,4 @@ theorem surjective_pullbackTwistedCohomologyMap_iff
   rw [pullbackTwistedCohomologyMap_apply, surjective_pullbackCohomologyMap_iff H i hN hM,
     surjective_cohomologyMap_tensor_iff (S := S)]
 
-/-- Characterize the action by the comparison on the tensor product itself. -/
-theorem pullbackTwistedCohomologyMap_apply_eq_iff (a : (G).obj M ⟶ (G).obj N)
-    (x : S ⊗[R] Cohomology (M ⊗ L) i) (y : S ⊗[R] Cohomology (N ⊗ L) i) :
-    pullbackTwistedCohomologyMap H L i hN a x = y ↔
-      cohomologyMapBaseLinear S Y (δ G M L ≫ (a ▷ (G).obj L) ≫ μ G N L) i
-        (cohomologyBaseChange H (M ⊗ L) i x) = cohomologyBaseChange H (N ⊗ L) i y := by
-  rw [pullbackTwistedCohomologyMap_apply, pullbackCohomologyMap_apply_eq_iff]
-
 end CategoryTheory.CommSq
