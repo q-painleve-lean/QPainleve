@@ -64,13 +64,8 @@ local notation "P" => framedOrdered k o v d s
 /-- Stability is fppf local on the full framed parameter scheme, including
 the root walls. This does not require the ambient problem to be a stack. -/
 theorem isLocal_essImageObjectProperty_framedStableToOrdered (hv : ∀ i, IsPrimitive (v i)) :
-    (η).essImageObjectProperty.IsLocal J := by
-  rw [fppfTopology, over_toGrothendieck_eq_toGrothendieck_comap_forget,
-    over_toGrothendieck_eq_toGrothendieck_comap_forget]
-  refine rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
-    k o v d ∅ s (r) (fun _ ↦ s.first) hv F _ ?_
-  rw [← Precoverage.comap_comp]
-  exact le_of_eq (by rfl)
+    (η).essImageObjectProperty.IsLocal J :=
+  rayDiagram_isLocal_stableToOrdered_of_section k o v d ∅ s (r) (fun _ ↦ s.first) hv F rfl
 
 /-- Descent for the framed stable groupoids reduces to descent before
 the two index conditions are imposed. -/

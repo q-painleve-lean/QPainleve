@@ -75,6 +75,12 @@ abbrev reindex (f : X ⟶ Y) : Mod (F.obj X) (A.obj X).X ⥤ Mod (F.obj Y) (A.ob
     (A.map f).isMonHom_hom
   Mod.baseChange (F.map f).toFunctor (A.map f).hom
 
+/-- The unit law for a specified representative of the identity. -/
+@[reassoc] theorem map_id' (f : X ⟶ X) (h : f = 𝟙 X) :
+    (A.map f).hom ≫ (F.mapId' f h).hom.toNatTrans.app (A.obj X).X = 𝟙 _ := by
+  subst f
+  rw [mapId'_eq_mapId, A.map_id]
+
 /-- Composition with any specified representative of the composite. -/
 @[reassoc] theorem map_comp' (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) :
     (A.map k).hom ≫ (F.mapComp' f g k w).hom.toNatTrans.app (A.obj X).X =
@@ -283,6 +289,28 @@ variable {C : Type*} [Category* C] {P : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v, u
     (ofOp A t hid hc).map f = t f.as.unop := rfl
 
 end Opposite
+
+section Precomposition
+
+variable {C D : Type*} [Category* C] [Category* D]
+variable {F : LocallyDiscrete B ⥤ᵖ Cat}
+    [∀ X, MonoidalCategory (F.obj X)]
+    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.Monoidal]
+
+variable {S : C ⥤ B} (A : MonoidFamily (S.toPseudofunctor.comp F)) (P : D ⥤ C)
+
+/-- Restrict scalars by evaluating the original family on the image diagram. -/
+@[expose, simps obj map] def precomp : MonoidFamily ((P ⋙ S).toPseudofunctor.comp F) where
+  obj X := A.obj (P.toPseudofunctor.obj X)
+  map f := A.map (P.toPseudofunctor.map f)
+  map_id X := by
+    rw [toPseudofunctor_comp_comp_mapId, comp_mapId_eq_mapId']
+    exact A.map_id' _ _
+  map_comp f g := by
+    rw [toPseudofunctor_comp_comp_mapComp, comp_mapComp_eq_mapComp']
+    exact A.map_comp' _ _ _ _
+
+end Precomposition
 
 end MonoidFamily
 

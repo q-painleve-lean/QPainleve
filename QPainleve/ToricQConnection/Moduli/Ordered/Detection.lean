@@ -42,7 +42,8 @@ local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ 
 local notation "A" => integralAlgebra k o v d roots
 local notation "S" => baseScheme k o v d roots
 
-private theorem unit_on_ray (X : ∫ᶜ Ω) (ρ : Set.range v) :
+/-- Each marked ray has at least one occurrence, with invertible eigenvalue in any normalization. -/
+theorem rayDiagram_exists_isUnit_eigenvalue (X : ∫ᶜ Ω) (ρ : Set.range v) :
     ∃ l, IsUnit ((D a).eigenvalue X ρ l) :=
   ⟨⟨0, (Function.occCount_pos v ρ.val).mpr ρ.property⟩,
     rayDiagram_eigenvalue_isUnit k o v d roots s a X ρ _⟩
@@ -68,7 +69,7 @@ theorem rayDiagram_stableProperty_iff_of_cover (hv : ∀ i, IsPrimitive (v i))
         (((A).labelledMap _ Unit (f l).op.toLoc).obj M) := by
   have (l : J) : Flat ((S).map (f l)) := hflat l
   exact (D a).stableProperty_iff_of_cover (wt) (rk) f hf
-    (fun l ↦ unit_on_ray k o v d roots s a (T l)) M
+    (fun l ↦ rayDiagram_exists_isUnit_eigenvalue k o v d roots s a (T l)) M
     (fun h ↦ grade_on_ray k o v d roots s r a hv Y ⟨M, h⟩)
 
 /-- The stable essential image is local on every site of configurations
@@ -82,7 +83,21 @@ theorem rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
     (F.op.toPseudofunctor.whiskerLeft ((D a).stableToOrdered (wt)
       (rk))).essImageObjectProperty.IsLocal K.toGrothendieck :=
   (D a).isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered (wt) (rk) F K hk
-    (fun X ↦ unit_on_ray k o v d roots s a (F.obj X))
+    (fun X ↦ rayDiagram_exists_isUnit_eigenvalue k o v d roots s a (F.obj X))
     (fun Y ↦ grade_on_ray k o v d roots s r a hv (F.obj Y))
+
+/-- On the slice of any family of configurations, stability is local for
+the induced fppf topology. -/
+theorem rayDiagram_isLocal_stableToOrdered_of_section (hv : ∀ i, IsPrimitive (v i))
+    {B : Over (Spec (CommRingCat.of k))} (F : Over B ⥤ ∫ᶜ Ω)
+    (hF : F ⋙ S = Over.forget B ⋙ Over.forget _) :
+    (F.op.toPseudofunctor.whiskerLeft ((D a).stableToOrdered (wt)
+      (rk))).essImageObjectProperty.IsLocal
+        ((fppfTopology.over (Spec (CommRingCat.of k))).over B) := by
+  rw [fppfTopology, over_toGrothendieck_eq_toGrothendieck_comap_forget,
+    over_toGrothendieck_eq_toGrothendieck_comap_forget]
+  refine rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
+    k o v d roots s r a hv F _ ?_
+  rw [← Precoverage.comap_comp, hF]
 
 end QPainleve.ToricQConnection.configurationStack
