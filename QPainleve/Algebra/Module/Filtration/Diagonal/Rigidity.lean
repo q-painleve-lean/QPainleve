@@ -104,17 +104,14 @@ theorem exists_eq_smul_id
     rw [ker_filtrationDiagonal, intersectionStep_def]
     rw [show D = _ from Module.End.filteredCentralizer_def A (fun i ↦ P i 0)]
     exact inf_le_right.trans (iInf_endPreserving_le K (fun i ↦ P i 0))
-  let ev := ((ker (filtrationDiagonal P 0)).endPreservingRestrictHom K).comp
-    (Subalgebra.inclusion hD)
+  let ev := D.val.restrictEnd (ker (filtrationDiagonal P 0))
+    (fun g ↦ (mem_endPreserving K).mp (hD g.property))
   have hinj (g : D) (hg : g ≠ 0) : Injective (ev g) := by
     have hg' : g.val ≠ 0 := fun h ↦ hg (Subtype.ext h)
     obtain ⟨hcomm, hmap⟩ := Module.End.mem_filteredCentralizer_iff.mp g.property
     have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)
       (fun i n ↦ (ht i n).imp fun _ h' ↦ ⟨h', h'⟩) hg' hcomm hmap
-    have hev : ev g = g.val.restrict ((mem_endPreserving K).mp (hD g.property)) := by
-      ext x
-      simp [ev]
-    rw [hev]
+    rw [AlgHom.restrictEnd_apply]
     exact LinearMap.injective_restrict H.1.1 _
   have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
   obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
