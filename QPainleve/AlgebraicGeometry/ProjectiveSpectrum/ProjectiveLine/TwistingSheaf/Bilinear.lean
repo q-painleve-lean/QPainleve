@@ -68,8 +68,8 @@ theorem eventually_exists_baseChange₂_eq_pullbackTwistedCohomologyMap
     with n hn'
   obtain ⟨h₀, h₁, h₂, h₃, ha⟩ := hn'
   choose hF hd using fun (S : Type u) [CommRing S] [Algebra R S] ↦ (ha S).2
-  obtain ⟨b, hb⟩ := exists_baseChange₂_eq_pullbackTwistedCohomologyMap
-    (M := E.obj) (N := F.obj) d (Y := fun S ↦ projectiveLine S)
+  obtain ⟨b, hb⟩ := d.exists_baseChange₂_eq_pullbackTwistedCohomologyMap
+    (M := E.obj) (N := F.obj) (Y := fun S ↦ projectiveLine S)
     (g := fun S ↦ baseChangeProjection R S) (fun S ↦ H(S)) 𝒪(n) 0
     (fun S ↦ hF S) (fun S ↦ e S) (by
       intro S T φ

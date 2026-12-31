@@ -18,31 +18,12 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 
 universe u
 
-namespace CategoryTheory.CommSq
+namespace LinearMap
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M N : X.Modules} {P : Type u} {Q : Type*}
     [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
-
-/-- With bijective comparison maps for both twisted modules, an isomorphism
-acts bijectively on the extended cohomology groups. -/
-theorem bijective_pullbackTwistedCohomologyMap_of_isIso
-    {S : Type u} [CommRing S] [Algebra R S] {Y : Scheme.{u}} [Y.Over (Spec (.of S))]
-    {g : Y ⟶ X}
-    (H : CommSq g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R)) (Spec.algebraMap R S))
-    (L : X.Modules) (i : ℕ)
-    (hM : Function.Bijective (cohomologyBaseChange H (M ⊗ L) i))
-    (hN : Function.Bijective (cohomologyBaseChange H (N ⊗ L) i))
-    (a : (Scheme.Modules.pullback g).obj M ⟶ (Scheme.Modules.pullback g).obj N) [IsIso a] :
-    Function.Bijective (pullbackTwistedCohomologyMap H L i hN a) := by
-  refine Function.bijective_iff_has_inverse.mpr
-    ⟨pullbackTwistedCohomologyMap H L i hM (inv a), fun x ↦ ?_, fun x ↦ ?_⟩
-  · rw [← LinearMap.comp_apply, ← pullbackTwistedCohomologyMap_comp, IsIso.hom_inv_id,
-      pullbackTwistedCohomologyMap_id, LinearMap.id_apply]
-  · rw [← LinearMap.comp_apply, ← pullbackTwistedCohomologyMap_comp, IsIso.inv_hom_id,
-      pullbackTwistedCohomologyMap_id, LinearMap.id_apply]
-
-variable [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
+    [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
 
 /-- A homogeneous family of morphisms on the solution functor acts on twisted
 cohomology by a bilinear map on the original variables. It suffices to have
@@ -77,4 +58,4 @@ theorem exists_baseChange₂_eq_pullbackTwistedCohomologyMap
   · intro S s x
     rw [hs, LinearMap.map_smul]
 
-end CategoryTheory.CommSq
+end LinearMap

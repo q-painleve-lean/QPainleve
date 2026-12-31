@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Equations
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Solutions
-public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 import QPainleve.LinearAlgebra.Dual.FinitePresentation
 import TauCeti.RingTheory.FittingIdeal.Matrix
 

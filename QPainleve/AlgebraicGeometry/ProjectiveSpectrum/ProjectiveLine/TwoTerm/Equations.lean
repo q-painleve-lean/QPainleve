@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Bilinear
 public import QPainleve.AlgebraicGeometry.VectorBundle.InternalHom.Presentation
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
-import QPainleve.Algebra.Category.CommAlgCat.Kernel.Map
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
 
 /-! # Uniform equations for vanishing on a system of bundle maps -/
