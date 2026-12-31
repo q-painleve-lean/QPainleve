@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
-import QPainleve.AlgebraicGeometry.Modules.Sections
+import QPainleve.AlgebraicGeometry.Modules.Sections.Basic
 
 /-! # Matrices of linear forms on the projective line -/
 

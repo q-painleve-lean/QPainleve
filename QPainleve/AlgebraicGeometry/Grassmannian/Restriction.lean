@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Grassmannian.AffineQuotient
 public import QPainleve.AlgebraicGeometry.Modules.Sections.Pullback
-import TauCeti.LinearAlgebra.LinearMap.Range
+import QPainleve.RingTheory.Grassmannian.Comap
 
 /-!
 # Grassmannian points on a restriction carrying the quotient
@@ -78,11 +78,10 @@ theorem rangeGrassmannian_eq_comap
     (h' : isVectorBundleOfRank (Spec (.of R)) k
       ((pushforward (Y ↘ Spec (.of R))).obj (cokernel ((pullback j).map f)))) :
     f.rangeGrassmannian R h =
-      (((pullback j).map f).rangeGrassmannian R h').comap (j.pullbackGlobalSections R N) hs := by
-  apply Module.Grassmannian.eq_of_le
-  rw [Module.Grassmannian.toSubmodule_comap, Modules.Hom.rangeGrassmannian_toSubmodule,
-    Modules.Hom.rangeGrassmannian_toSubmodule]
-  exact LinearMap.range_le_comap_range_of_comp_eq (j.pullbackGlobalSections_naturality R f).symm
+      (((pullback j).map f).rangeGrassmannian R h').comap (j.pullbackGlobalSections R N) hs :=
+  Module.Grassmannian.eq_comap_of_comp_eq (f.rangeGrassmannian_toSubmodule R h)
+    (((pullback j).map f).rangeGrassmannian_toSubmodule R h')
+    (j.pullbackGlobalSections_naturality R f).symm hs
 
 /-- For a closed subscheme carrying the quotient, the point on the larger
 affine scheme is recovered from the point on the closed subscheme. -/
@@ -104,22 +103,20 @@ variable {Z : Scheme.{u}} [Z.Over (Spec (.of R))] {i : Z ⟶ X}
     [((pullback i).obj M).IsQuasicoherent] [((pullback i).obj N).IsQuasicoherent]
 
 /-- If two nested affine restrictions carry the same quotient, their Grassmannian
-points are related by inverse image along the restriction of sections.
+points are related by inverse image whenever ambient sections lift.
 For instance one can increase the order of a jet without changing the quotient. -/
 theorem restrictionGrassmannian_eq_comap (l : Z ⟶ Y)
-    [l.IsOver (Spec (.of R))] [IsClosedImmersion l] (w : l ≫ j = i)
+    [l.IsOver (Spec (.of R))] (w : l ≫ j = i)
+    (hs : Function.Surjective (l.pullbackGlobalSectionsOfEq R w N))
     [IsIso ((η).app (cokernel f))]
     [IsIso ((pullbackPushforwardAdjunction i).unit.app (cokernel f))]
     (h : isVectorBundleOfRank (Spec (.of R)) k
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel f))) :
     j.restrictionGrassmannian f R h =
-      (i.restrictionGrassmannian f R h).comap (l.pullbackGlobalSectionsOfEq R w N)
-        (l.pullbackGlobalSectionsOfEq_surjective R w N) := by
-  apply Module.Grassmannian.eq_of_le
-  rw [Module.Grassmannian.toSubmodule_comap, restrictionGrassmannian_toSubmodule,
-    restrictionGrassmannian_toSubmodule]
-  exact LinearMap.range_le_comap_range_of_comp_eq
-    (l.pullbackGlobalSectionsOfEq_naturality R w f).symm
+      (i.restrictionGrassmannian f R h).comap (l.pullbackGlobalSectionsOfEq R w N) hs :=
+  Module.Grassmannian.eq_comap_of_comp_eq (j.restrictionGrassmannian_toSubmodule f R h)
+    (i.restrictionGrassmannian_toSubmodule f R h)
+    (l.pullbackGlobalSectionsOfEq_naturality R w f).symm hs
 
 end Transition
 
