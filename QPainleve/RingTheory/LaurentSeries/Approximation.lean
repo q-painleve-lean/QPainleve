@@ -52,20 +52,13 @@ include h
 in the original Laurent polynomial submodule. -/
 theorem exists_sub_mem_of_mem_laurentSeries_span {x : M}
     (hx : x ∈ span R⸨X⸩ (Q : Set M)) : ∃ y ∈ Q, x - y ∈ L := by
-  suffices ∀ c : R⸨X⸩, ∃ y ∈ Q, c • x - y ∈ L by simpa using this 1
-  induction hx using span_induction with
-  | zero => exact fun _ ↦ ⟨0, Q.zero_mem, by simp⟩
+  induction hx using Submodule.closure_induction with
+  | zero => exact ⟨0, Q.zero_mem, by simp⟩
   | add x y _ _ hx hy =>
-    intro c
-    obtain ⟨a, ha, ha'⟩ := hx c
-    obtain ⟨b, hb, hb'⟩ := hy c
-    exact ⟨a + b, Q.add_mem ha hb, by rw [smul_add, add_sub_add_comm]; exact L.add_mem ha' hb'⟩
-  | smul a x _ hx =>
-    intro c
-    rw [smul_smul]
-    exact hx _
-  | mem x hx =>
-    intro c
+    obtain ⟨a, ha, ha'⟩ := hx
+    obtain ⟨b, hb, hb'⟩ := hy
+    exact ⟨a + b, Q.add_mem ha hb, by rw [add_sub_add_comm]; exact L.add_mem ha' hb'⟩
+  | smul_mem c x hx =>
     have hz : (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X :=
       congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
     obtain ⟨i, hi⟩ := (fg_span_singleton (R := R⟦X⟧) x).exists_le_zpow_smul (Q := L) hz
@@ -89,7 +82,7 @@ theorem exists_sub_mem_unitX_zpow_smul_of_mem_laurentSeries_span {x : M}
   obtain ⟨y, hy, he⟩ := exists_sub_mem_of_mem_laurentSeries_span h
     ((span R⸨X⸩ (Q : Set M)).smul_mem (z⁻¹ : R⸨X⸩ˣ).val hx)
   refine ⟨z • y, unitX_zpow_smul_mem hy n, ?_⟩
-  refine (mem_smul_pointwise_iff_exists _ z L).mpr ⟨z⁻¹ • x - y, he, ?_⟩
-  rw [smul_sub, smul_inv_smul]
+  apply (mem_pointwise_smul_iff_inv_smul_mem (g := z) (N := L)).mpr
+  rwa [smul_sub, inv_smul_smul]
 
 end Submodule

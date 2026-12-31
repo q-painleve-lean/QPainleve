@@ -60,13 +60,17 @@ theorem piEquivOfLeSup_map {W' : Type*} [AddCommGroup W'] [Module R W']
     (hs' : Submodule.pi Set.univ S' ≤ P'.map g ⊔ Submodule.pi Set.univ L')
     (a : W →ₗ[R] W') (b : ∀ i, M i →ₗ[R] N i) (ha : P ≤ P'.comap a)
     (hb : ∀ i, S i ≤ (S' i).comap (b i)) (hl : ∀ i, L i ≤ (L' i).comap (b i))
-    (hd : (Submodule.pi Set.univ L).comap f ≤ ((Submodule.pi Set.univ L').comap g).comap a)
     (he : ∀ x ∈ P, ∀ i, g (a x) i - b i (f x i) ∈ L' i)
     (x : P.Subquotient ((Submodule.pi Set.univ L).comap f)) (i : ι) :
-    piEquivOfLeSup g hp' hs' (map a ha hd x) i =
+    piEquivOfLeSup g hp' hs' (mapQ _ _ (a.restrict fun _ hx ↦ ha hx) (by
+      intro y hy
+      change g (a y) ∈ Submodule.pi Set.univ L'
+      change f y ∈ Submodule.pi Set.univ L at hy
+      refine mem_pi.mpr fun j hj ↦ ?_
+      simpa using (L' j).add_mem (he y y.property j) (hl j (mem_pi.mp hy j hj))) x) i =
       map (b i) (hb i) (hl i) (piEquivOfLeSup f hp hs x i) := by
   obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
-  rw [map_mk, piEquivOfLeSup_mk, piEquivOfLeSup_mk, map_mk]
+  rw [mapQ_apply, piEquivOfLeSup_mk, piEquivOfLeSup_mk, map_mk]
   exact (mk_eq_mk_iff ..).mpr (he y y.property i)
 
 end Submodule.Subquotient
