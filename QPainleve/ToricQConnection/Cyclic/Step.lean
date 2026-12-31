@@ -188,6 +188,20 @@ variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [AddCommMonoid M] [
 local notation "T" => z ^ u * F ^ v
 local notation "T'" => z' ^ u' * F' ^ v'
 
+/-- An equivariant map carries the parameter translates of any turn-invariant
+submodule to the translates of its image, independently of the Bézout choices. -/
+theorem image_parameter_zpow_smul {P : Submodule R M} {Y H : Type*} [Group H] [MulAction H Y]
+    {z' F' : H} {f : M → Y} (h : F * z = smulOfUnit p * z * F)
+    (hb : (m : ℤ) * u + a * v = 1) (ht : (z ^ (-a) * F ^ (m : ℤ)) • P = P)
+    (hb' : (m : ℤ) * u' + a * v' = 1)
+    (ez : ∀ x, f (z x) = z' • f x) (eF : ∀ x, f (F x) = F' • f x) (k : ℤ) :
+    f '' ((T) ^ k • P : Submodule R M) = (z' ^ u' * F' ^ v') ^ k • f '' P := by
+  rw [← parameter_zpow_smul_eq (smulOfUnit_commute p z) (smulOfUnit_commute p F)
+    h (smulOfUnit_smul p P) hb ht hb' k, coe_pointwise_smul]
+  have e : ∀ x, f ((z ^ u' * F ^ v') • x) = (z' ^ u' * F' ^ v') • f x :=
+    MulAction.apply_ordered_smul (f := f) (z := z) (z' := z') (F := F) (F' := F') ez eF u' v'
+  exact Set.image_comm (TauCeti.apply_zpow_smul e k)
+
 /-- A pole bound of order `b` automatically supplies the lower cutoff
 for any target submodule containing the first translate of the lattice. -/
 theorem HasCyclicStep.zpow_smul_le_comap_of_pole (c : HasCyclicStep z F m a u v L)
@@ -197,15 +211,16 @@ theorem HasCyclicStep.zpow_smul_le_comap_of_pole (c : HasCyclicStep z F m a u v 
     (ez : ∀ x, f (z x) = z' (f x)) (eF : ∀ x, f (F x) = F' (f x))
     {b : ℤ} (hb : L ≤ ((T') ^ (-b) • L' : Submodule S N).comap f) :
     (T) ^ (b + 1) • L ≤ D.comap f := by
-  rw [← parameter_zpow_smul_eq (smulOfUnit_commute p z) (smulOfUnit_commute p F)
-    h (smulOfUnit_smul p L) c.bezout c.turn hbez]
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx
-  have e := MulAction.apply_ordered_smul (f := f) (z := z) (z' := z') (F := F) (F' := F')
-    ez eF u' v'
-  rw [mem_comap, TauCeti.apply_zpow_smul e]
-  have hl := smul_mem_pointwise_smul (f y) ((T') ^ (b + 1)) ((T') ^ (-b) • L') (hb hy)
-  rw [← mul_smul, ← zpow_add, show b + 1 + -b = 1 by omega, zpow_one] at hl
-  exact hD hl
+  have hl : f '' (L : Set M) ⊆ ((T') ^ (-b) • L' : Submodule S N) :=
+    Set.image_subset_iff.mpr hb
+  have hd : f '' ((T) ^ (b + 1) • L : Submodule R M) ⊆
+      ((T') ^ (b + 1) • ((T') ^ (-b) • L') : Submodule S N) := by
+    rw [image_parameter_zpow_smul (z' := z') (F' := F') (f := f) h c.bezout c.turn hbez ez eF,
+      coe_pointwise_smul]
+    exact Set.smul_set_mono hl
+  have he : (T') ^ (b + 1) • ((T') ^ (-b) • L') = (T') • L' := by
+    rw [← mul_smul, ← zpow_add, show b + 1 + -b = 1 by omega, zpow_one]
+  rw [he] at hd
+  exact Set.image_subset_iff.mp (hd.trans hD)
 
 end QPainleve.ToricQConnection

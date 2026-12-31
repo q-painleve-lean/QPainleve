@@ -51,7 +51,8 @@ theorem mapₛₗ_eq_zero_iff_forall_zpow_smul_le_comap
       ∀ k : ℤ, (T) ^ k • C i ≤ ((T') ^ k • D : Submodule S N).comap f := by
   rw [Subquotient.mapₛₗ_eq_zero_iff]
   refine ⟨fun hi k ↦ ?_, fun he ↦ by simpa using he 0⟩
-  have he := h.image_zpow_smul (z' := z') (F' := F') (f := f) ez eF hbez k i
+  have he := image_parameter_zpow_smul (z' := z') (F' := F') (f := f)
+    h.relation h.cyclic.bezout (h.turn i) hbez ez eF k
   have hl : f '' (C i : Set M) ⊆ D := Set.image_subset_iff.mpr hi
   have hd : f '' ((T) ^ k • C i : Submodule R M) ⊆ ((T') ^ k • D : Submodule S N) := by
     rw [he, coe_pointwise_smul]
@@ -84,7 +85,8 @@ theorem forall_mapₛₗ_eq_zero_iff_span_image_zpow_smul_eq
     hv hs hr]
   constructor
   · intro he k i
-    rw [h.image_zpow_smul (z' := z') (F' := F') (f := f) ez eF h'.cyclic.bezout, span_smul, he]
+    rw [image_parameter_zpow_smul (z' := z') (F' := F') (f := f)
+      h.relation h.cyclic.bezout (h.turn i) h'.cyclic.bezout ez eF, span_smul, he]
   · intro he i
     simpa using he 0 i
 
