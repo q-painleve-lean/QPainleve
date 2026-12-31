@@ -54,10 +54,9 @@ theorem framedStableEpiAtZeroOpen_map {U V : Over B} (f : V ⟶ U) (M : (P).obj 
   rfl
 
 /-- The inclusion of the open as a test over the framed parameter scheme. -/
-def framedStableEpiAtZeroOpenι {U : Over B} (M : (P).obj (O U)) :
-    Over.mk ((Over.homMk (W M).ι (U := Over.mk ((W M).ι ≫ U.left.hom))
-      (V := U.left) rfl) ≫ U.hom) ⟶ U :=
-  Over.homMk (Over.homMk (W M).ι rfl) rfl
+abbrev framedStableEpiAtZeroOpenι {U : Over B} (M : (P).obj (O U)) :
+    Over.mk (Scheme.overOpensι U.left (W M) ≫ U.hom) ⟶ U :=
+  Over.homMk (Scheme.overOpensι U.left (W M)) rfl
 
 local notation "ι" => framedStableEpiAtZeroOpenι k o v d s hv
 
@@ -77,24 +76,22 @@ theorem framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique {U V : Over
 theorem framedStableEpiAtZeroOpenι_left_left {U : Over B} (M : (P).obj (O U)) :
     (ι M).left.left = (W M).ι := by rfl
 
-instance {U : Over B} (M : (P).obj (O U)) : Mono (ι M) := by
-  have : Mono (ι M).left.left := by
-    rw [framedStableEpiAtZeroOpenι_left_left]
-    infer_instance
-  have := Over.mono_of_mono_left (ι M).left
-  exact Over.mono_of_mono_left (ι M)
-
 /-- The representing open inclusions form a cartesian square in the category
 of framed test schemes itself. -/
 theorem exists_isPullback_framedStableEpiAtZeroOpenι {U V : Over B}
     (f : V ⟶ U) (M : (P).obj (O U)) :
     ∃ g, IsPullback (ι (((P).map f.op.toLoc).toFunctor.obj M)) g f (ι M) := by
-  apply (η).exists_isPullback_of_localImageSieve M
-  · intro T a
-    rw [(η).mem_localImageSieve_iff]
-    exact framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique k o v d s hv M a
-  · intro T a
-    rw [(η).mem_localImageSieve_iff]
-    exact framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique k o v d s hv _ a
+  have mem {T : Over B} (N : (P).obj (O T)) : (η).localImageSieve N (ι N) := by
+    rw [test N, framedStableEpiAtZeroOpenι_left_left, Scheme.Opens.range_ι]
+  apply ((η).localImageSieve M).exists_isPullback f _ _ (mem M)
+  · rw [← (η).localImageSieve_map]
+    exact mem _
+  · intro T a ha
+    rw [(η).mem_localImageSieve_iff] at ha
+    exact (framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique k o v d s hv M a).mp ha
+  · rw [← (η).localImageSieve_map]
+    intro T a ha
+    rw [(η).mem_localImageSieve_iff] at ha
+    exact (framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique k o v d s hv _ a).mp ha
 
 end QPainleve.ToricQConnection.configurationStack

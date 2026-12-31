@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+public import TauCeti.AlgebraicGeometry.Over.Opens
+import TauCeti.CategoryTheory.Comma.Over
 
 /-! # Open immersions on test schemes in an iterated slice -/
 
@@ -29,13 +31,11 @@ theorem IsOpenImmersion.existsUnique_lift_over_over_iff (i : A ⟶ D)
   · rintro ⟨l, rfl, -⟩
     exact ⟨l.left.left, rfl, fun _ h ↦ (cancel_mono i.left.left).mp h⟩
   · rintro ⟨g, hg, hu⟩
-    have hw : g ≫ A.hom.left = E.hom.left := by
-      rw [← Over.w i, ← Over.w f]
-      change g ≫ i.left.left ≫ D.hom.left = f.left.left ≫ D.hom.left
-      rw [← Category.assoc, hg]
-    have hs : g ≫ A.left.hom = E.left.hom := by
-      rw [← Over.w A.hom, ← Over.w E.hom, ← Category.assoc, hw]
-    refine ⟨Over.homMk (Over.homMk g hs) (Over.OverMorphism.ext hw),
+    have hs := (i.left.comp_hom_eq_of_comp_left_eq hg).trans (Over.w f.left)
+    let l : E.left ⟶ A.left := Over.homMk g hs
+    have hw := (i.comp_hom_eq_of_comp_left_eq (x := l) (y := f.left)
+      (Over.OverMorphism.ext hg)).trans (Over.w f)
+    refine ⟨Over.homMk l hw,
       Over.OverMorphism.ext (Over.OverMorphism.ext hg), ?_⟩
     intro l hl
     exact Over.OverMorphism.ext (Over.OverMorphism.ext
@@ -47,7 +47,7 @@ theorem Scheme.Opens.ext_over_over {W Z : D.left.left.Opens}
     (h : ∀ ⦃V : Over B⦄ (f : V ⟶ D),
       Set.range f.left.left ⊆ W ↔ Set.range f.left.left ⊆ Z) : W = Z := by
   have self (U : D.left.left.Opens) : (U ≤ W ↔ U ≤ Z) := by
-    let i : Over.mk (U.ι ≫ D.left.hom) ⟶ D.left := Over.homMk U.ι
+    let i := Scheme.overOpensι D.left U
     have e := h (Over.homMk i (V := D) (U := Over.mk (i ≫ D.hom)) rfl)
     change Set.range U.ι ⊆ W ↔ Set.range U.ι ⊆ Z at e
     rw [U.range_ι] at e
