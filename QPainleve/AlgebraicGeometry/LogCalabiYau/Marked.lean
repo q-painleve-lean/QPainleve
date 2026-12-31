@@ -72,12 +72,42 @@ theorem reindex_reindex (g h : DihedralGroup n) :
     (M.reindex g).reindex h = M.reindex (g * h) :=
   congrArg (fun c ↦ { M with cycle := c }) (M.cycle.reindex_reindex g h)
 
+instance [h : Scheme.IsRationalOver (M.surface ↘ S)] :
+    Scheme.IsRationalOver (M.reverse.surface ↘ S) := h
+
+instance [h : Scheme.IsRationalOver (M.surface ↘ S)] (a : ZMod n) :
+    Scheme.IsRationalOver ((M.rotate a).surface ↘ S) := h
+
+instance [h : Scheme.IsRationalOver (M.surface ↘ S)] (g : DihedralGroup n) :
+    Scheme.IsRationalOver ((M.reindex g).surface ↘ S) := h
+
 /-- Package a marked rational surface pair with anticanonical boundary as a `CyclePair`. -/
 abbrev toCyclePair [Scheme.IsRationalOver (M.surface ↘ S)]
     (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) : CyclePair k n where
   toNumberedSurfacePair := M.toNumberedSurfacePair
   anticanonical := hcan
+
+@[simp]
+theorem toCyclePair_reverse [Scheme.IsRationalOver (M.surface ↘ S)]
+    (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) :
+    M.reverse.toCyclePair hcan = (M.toCyclePair hcan).reverse :=
+  (rfl)
+
+@[simp]
+theorem toCyclePair_rotate [Scheme.IsRationalOver (M.surface ↘ S)]
+    (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) (a : ZMod n) :
+    (M.rotate a).toCyclePair hcan = (M.toCyclePair hcan).rotate a :=
+  (rfl)
+
+@[simp]
+theorem toCyclePair_reindex [Scheme.IsRationalOver (M.surface ↘ S)]
+    (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) (g : DihedralGroup n) :
+    (M.reindex g).toCyclePair hcan = (M.toCyclePair hcan).reindex g :=
+  (rfl)
 
 /-- The underlying Picard marking, with tensor product written additively. -/
 def picardMarking : L ≃ₗ[ℤ] Additive (LineBundleClass M.surface) :=

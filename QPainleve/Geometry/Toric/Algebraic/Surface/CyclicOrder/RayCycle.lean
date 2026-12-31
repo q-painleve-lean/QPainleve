@@ -144,6 +144,21 @@ theorem rayCycleClassGroupEquivPicard_rayDivisorClass (hΦ : Φ.IsRegular)
     simp [Pi.single_apply, Equiv.symm_apply_eq]
   rw [hcomp, Φ.rayChartDivisorToPicard_single R hΦ (u j) 1, one_zsmul]
 
+/-- The combinatorial anticanonical class `RayCycle.anticanonicalClass` maps to the sum of the
+prime boundary divisor classes on the toric scheme. -/
+theorem rayCycleClassGroupEquivPicard_anticanonicalClass (hΦ : Φ.IsRegular)
+    (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1) :
+    letI := hΦ.uniqueFactorizationMonoid_stalk R
+    Φ.rayCycleClassGroupEquivPicard R hΦ b u hu
+        (Φ.rayCycleOfCyclicRays b u hu).anticanonicalClass =
+      ∑ j : ZMod n,
+        Additive.ofMul (LineBundleClass.primeDivisorClass (Φ.rayGenericPoint R (u j))) := by
+  let := hΦ.uniqueFactorizationMonoid_stalk R
+  rw [RayCycle.anticanonicalClass_eq_sum_rayDivisorClass, map_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  exact Φ.rayCycleClassGroupEquivPicard_rayDivisorClass R hΦ b u hu j
+
 /-- **Picard intersection isometry.** For a complete regular toric surface over a field,
 `rayCycleClassGroupEquivPicard` identifies Tau Ceti's combinatorial intersection form
 `RayCycle.classIntersectionForm` with the geometric Picard intersection form

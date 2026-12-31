@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
@@ -124,6 +125,14 @@ theorem isLogCalabiYau_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b :
     (ofToricFan F hΦ hc b).IsLogCalabiYau :=
   hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b
 
+/-- Every complete regular toric surface pair trivially admits a toric presentation (with empty
+blowup towers). -/
+theorem hasToricPresentation_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))] :
+    (ofToricFan F hΦ hc b).HasToricPresentation b i :=
+  hasToricPresentation_of_toric_boundary b hΦ hc (Iso.refl _)
+    (by simp [Fan.finiteFanScheme_over]) (by simp)
+
 end QPainleve.SurfacePair
 
 namespace QPainleve.CyclePair
@@ -241,5 +250,98 @@ theorem ofToricFan_boundaryClass (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : 
   rw [CyclePair.ofToricFan_boundaryPrime, Fan.rayCyclePicardIsometry_apply,
     Fan.rayCycleClassGroupEquivPicard_rayDivisorClass]
   rfl
+
+/-- On a complete regular toric surface, the boundary orthogonal complement `D^⊥ ⊆ Pic(X_Φ)` is
+trivial, because divisor classes are uniquely determined by their intersection degrees with the
+toric boundary components. -/
+@[simp]
+theorem _root_.QPainleve.CyclePair.boundaryOrthogonal_ofToricFan_eq_bot
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    (CyclePair.ofToricFan F hΦ hc b u hu).boundaryOrthogonal = ⊥ := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  let c := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
+  let e := Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
+  rw [eq_bot_iff]
+  intro x hx
+  rw [Submodule.mem_bot]
+  obtain ⟨H, rfl⟩ := e.surjective x
+  have hdeg : c.classDegree hN H = 0 := by
+    ext j
+    rw [Pi.zero_apply, Φ.classDegree_eq_intersectionBilinForm F hΦ hc b u hu H j]
+    have hxj := ((CyclePair.ofToricFan F hΦ hc b u hu).mem_boundaryOrthogonal_iff (e H)).mp hx j
+    rw [CyclePair.ofToricFan_boundaryPrime] at hxj
+    rw [(Chow.isSymm_intersectionBilinForm F (Φ.finiteFanScheme F)).eq]
+    exact hxj
+  have hH : H = 0 := c.classDegree_injective hN (hdeg.trans (map_zero _).symm)
+  exact (congrArg e hH).trans (map_zero e)
+
+/-- On a complete regular toric surface over a separably closed perfect field, Tau Ceti's
+combinatorial anticanonical class `RayCycle.anticanonicalClass` maps to `-K_X = [𝒪_X(D)]`. -/
+theorem _root_.TauCeti.Toric.Fan.rayCycleClassGroupEquivPicard_anticanonicalClass_eq_canonical_inv
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
+        (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).anticanonicalClass =
+      Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2))⁻¹ := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+  let M := ofToricFan F hΦ hc b u hu
+  have hsum : ∑ j : ZMod n, M.boundaryClass j =
+      (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).anticanonicalClass := by
+    rw [RayCycle.anticanonicalClass_eq_sum_rayDivisorClass]
+    exact Finset.sum_congr rfl fun j _ ↦ ofToricFan_boundaryClass F hΦ hc b u hu j
+  have hM := M.picardMarking_sum_boundaryClass
+  rw [hsum, MarkedPair.picardMarking_apply] at hM
+  have hcan := (CyclePair.ofToricFan F hΦ hc b u hu).boundaryLineBundleClass_eq_canonical_inv
+  exact (Fan.rayCyclePicardIsometry_apply ..).symm.trans
+    (hM.trans (congrArg Additive.ofMul hcan))
+
+/-- **Anticanonical self-intersection formula for toric surfaces**:
+`K_X² = ∑_j (2 - c_j) = ∑_j (2 + D_j²)`. -/
+theorem _root_.TauCeti.Toric.Fan.classIntersectionNumber_canonical_self
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+    Chow.classIntersectionNumber F (Φ.finiteFanScheme F)
+        (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2))
+        (LineBundleClass.mk (Scheme.canonicalBundle F (Φ.finiteFanScheme F) 2)) =
+      ∑ j : ZMod n, (2 + Φ.rayBoundarySelfIntersection F hΦ (u j)) := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+  let := hΦ.uniqueFactorizationMonoid_stalk F
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  have hdim : topologicalKrullDim (Φ.finiteFanScheme F) ≤ 2 :=
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension
+      (Φ.finiteFanScheme F ↘ Spec (.of F)) (n := 2)).le
+  rw [← Chow.classIntersectionNumber_inv_inv F hdim]
+  have hK := Φ.rayCycleClassGroupEquivPicard_anticanonicalClass_eq_canonical_inv F hΦ hc b u hu
+  have hpair := Φ.intersectionBilinForm_rayCycleClassGroupEquivPicard F hΦ hc b u hu
+    (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).anticanonicalClass
+    (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).anticanonicalClass
+  dsimp only at hpair
+  rw [hK, Chow.intersectionBilinForm_apply, toMul_ofMul,
+    RayCycle.classIntersectionForm_anticanonicalClass_self] at hpair
+  rw [hpair]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Φ.rayBoundarySelfIntersection_eq_neg_wallCoeff F hΦ hc b u hu j, sub_eq_add_neg]
 
 end QPainleve.MarkedPair
