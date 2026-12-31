@@ -43,22 +43,14 @@ def IsLocalEvaluation (x : S ⊗[R] P) (s : Γ((pullback g).obj M, ⊤)) : Prop 
 
 variable {U M a S g} {x : S ⊗[R] P} {s : Γ((pullback g).obj M, ⊤)}
 
-/-- Local evaluation is characterized by the formulas on the opens `U i`. -/
+/-- Local evaluation is characterized by the formulas on the opens `U i`.
+Use `isLocalEvaluation_iff.mp hs i` to obtain the linear map and both equations on `U i`. -/
 theorem isLocalEvaluation_iff :
     IsLocalEvaluation U M a S g x s ↔
     ∀ i, ∃ b : S ⊗[R] P →ₗ[S]
         ((sectionsBasePresheafFunctor S).obj ((pullback g).obj M)).obj (op (g ⁻¹ᵁ U i)),
       (∀ p, b (1 ⊗ₜ[R] p) = g.pullbackSections M (U i) (a i p)) ∧
       b x = ((pullback g).obj M).presheaf.map (homOfLE le_top).op s := Iff.rfl
-
-/-- On the chosen open, recover the linear extension of the pulled back
-evaluation and its value at the given tensor. -/
-theorem IsLocalEvaluation.exists_linearMap (hs : IsLocalEvaluation U M a S g x s) (i : ι) :
-    ∃ b : S ⊗[R] P →ₗ[S]
-        ((sectionsBasePresheafFunctor S).obj ((pullback g).obj M)).obj (op (g ⁻¹ᵁ U i)),
-      (∀ p, b (1 ⊗ₜ[R] p) = g.pullbackSections M (U i) (a i p)) ∧
-      b x = ((pullback g).obj M).presheaf.map (homOfLE le_top).op s :=
-  isLocalEvaluation_iff.mp hs i
 
 /-- Local evaluations on a cover determine at most one global section. -/
 theorem IsLocalEvaluation.unique (hs : IsLocalEvaluation U M a S g x s)
@@ -67,8 +59,8 @@ theorem IsLocalEvaluation.unique (hs : IsLocalEvaluation U M a S g x s)
   let N := (pullback g).obj M
   refine TopCat.Sheaf.eq_of_locally_eq' (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat Y)
     (fun i ↦ g ⁻¹ᵁ U i) ⊤ (fun _ ↦ homOfLE le_top) hc.ge s t fun i ↦ ?_
-  obtain ⟨b, hb, h⟩ := hs.exists_linearMap i
-  obtain ⟨c, hc, h'⟩ := ht.exists_linearMap i
+  obtain ⟨b, hb, h⟩ := isLocalEvaluation_iff.mp hs i
+  obtain ⟨c, hc, h'⟩ := isLocalEvaluation_iff.mp ht i
   have he : b = c := LinearMap.ext_one_tmul fun p ↦ (hb p).trans (hc p).symm
   exact h.symm.trans ((DFunLike.congr_fun he x).trans h')
 
@@ -89,8 +81,8 @@ theorem IsLocalEvaluation.bigSectionsRestrictLE_eq
   refine IsLocalEvaluation.unique ?_ hc ht
   rw [isLocalEvaluation_iff]
   intro i
-  obtain ⟨b, hb, hx⟩ := hs.exists_linearMap i
-  obtain ⟨c, hc, -⟩ := ht.exists_linearMap i
+  obtain ⟨b, hb, hx⟩ := isLocalEvaluation_iff.mp hs i
+  obtain ⟨c, hc, -⟩ := isLocalEvaluation_iff.mp ht i
   refine ⟨c, hc, ?_⟩
   symm
   have h : g' ⁻¹ᵁ U i ≤ f ⁻¹ᵁ (g ⁻¹ᵁ U i) := by rw [← w]; exact le_rfl

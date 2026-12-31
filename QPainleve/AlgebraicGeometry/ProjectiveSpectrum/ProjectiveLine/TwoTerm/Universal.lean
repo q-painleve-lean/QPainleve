@@ -44,7 +44,8 @@ def IsUniversalHom (E F : (projectiveLine R).Modules) (B : Type u)
       modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
         (baseChangeProjection R S) w w)
 
-/-- Universality is equivalent to bijectivity of pullback over every test algebra. -/
+/-- Universality is equivalent to bijectivity of pullback over every test algebra.
+Use `(isUniversalHom_iff.mp h S).existsUnique m` for the unique classifying map of `m`. -/
 theorem isUniversalHom_iff {E F : (projectiveLine R).Modules} {B : Type u}
     [CommRing B] [Algebra R B] {u : (PB(R,B)).obj E ⟶ (PB(R,B)).obj F} :
     IsUniversalHom E F B u ↔
@@ -55,19 +56,6 @@ theorem isUniversalHom_iff {E F : (projectiveLine R).Modules} {B : Type u}
         let w := baseChangeProjection_comp_baseChangeProjection R B S
         modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
           (baseChangeProjection R S) w w) := Iff.rfl
-
-/-- A morphism over a test algebra determines its unique classifying map. -/
-theorem IsUniversalHom.existsUnique {E F : (projectiveLine R).Modules} {B : Type u}
-    [CommRing B] [Algebra R B] {u : (PB(R,B)).obj E ⟶ (PB(R,B)).obj F}
-    (h : IsUniversalHom E F B u) {S : Type u} [CommRing S] [Algebra R S]
-    (m : (PB(R,S)).obj E ⟶ (PB(R,S)).obj F) :
-    ∃! φ : B →ₐ[R] S,
-      let : Algebra B S := φ.toRingHom.toAlgebra
-      let : IsScalarTower R B S := IsScalarTower.of_algebraMap_eq fun r ↦ (φ.commutes r).symm
-      let w := baseChangeProjection_comp_baseChangeProjection R B S
-      modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
-        (baseChangeProjection R S) w w = m :=
-  (Function.bijective_iff_existsUnique _).mp (isUniversalHom_iff.mp h S) m
 
 /-- A projective presentation on a cover gives a universal morphism over the
 symmetric algebra on the dual cokernel. -/
