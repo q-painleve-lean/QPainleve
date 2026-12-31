@@ -39,6 +39,13 @@ theorem hasPolynomialDenominators_iff {H : Submodule R M} : H.HasPolynomialDenom
     (⊤ : Submodule R M).HasPolynomialDenominators T :=
   fun _ ↦ ⟨1, by simp, mem_top⟩
 
+/-- A denominator for a submodule also clears denominators for any larger submodule. -/
+theorem HasPolynomialDenominators.mono (h : P.HasPolynomialDenominators T) (hle : P ≤ Q) :
+    Q.HasPolynomialDenominators T := by
+  intro x
+  obtain ⟨p, hp, hx⟩ := h x
+  exact ⟨p, hp, hle hx⟩
+
 /-- Two denominators can be multiplied to clear an intersection.
 Only the first submodule needs to be invariant. -/
 theorem HasPolynomialDenominators.inf (hp : P.HasPolynomialDenominators T)
@@ -98,5 +105,22 @@ theorem exists_aeval_mem_baseChange
       exact hm q hy
     · rw [mul_comm q, map_mul, LinearMap.baseChange_mul, mul_apply_eq_comp]
       exact hm p hz
+
+/-- Polynomial denominators for an invariant submodule persist under commutative
+scalar extension. -/
+theorem HasPolynomialDenominators.baseChange
+    {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    {H : Submodule R M} {T : End R M} (h : H.HasPolynomialDenominators T)
+    (ht : H ≤ H.comap T) (A : Type*) [CommSemiring A] [Algebra R A] :
+    (H.baseChange A).HasPolynomialDenominators (T.baseChange A) := by
+  intro x
+  obtain ⟨p, hp, hx⟩ := exists_aeval_mem_baseChange (P := ⊤) ht (fun y _ ↦ h y)
+    (show x ∈ (⊤ : Submodule R M).baseChange A by rw [baseChange_top]; exact mem_top)
+  refine ⟨p.map (algebraMap R A), ?_, ?_⟩
+  · rw [eval_zero_map]
+    exact hp.map (algebraMap R A)
+  · rw [← aeval_eq_aeval_map (IsScalarTower.algebraMap_eq R A _).symm,
+      ← Module.End.baseChange_aeval]
+    exact hx
 
 end Submodule

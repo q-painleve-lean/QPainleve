@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.ScalarJets
+public import QPainleve.Algebra.Module.Filtration.Jet.Scalar
 public import QPainleve.Algebra.Module.Submodule.PolynomialDenominators
 import TauCeti.LinearAlgebra.End.Aeval
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
@@ -34,21 +34,6 @@ theorem Submodule.hasPolynomialDenominators_of_finite_grades
     he.2, ?_⟩
   exact finite_filtrationInterval (fun _ _ _ ↦ ha (by omega)) (min_le_right j r)
     (fun k _ hk ↦ hf k hk)
-
-/-- A polynomial invertible at zero preserves and reflects every step
-of an exhaustive filtration strictly raised by the endomorphism. -/
-theorem Module.End.aeval_mem_iff_of_isUnit_eval_zero
-    {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {F : ℤ → Submodule R M} {T : End R M} (ha : Antitone F) (hex : ⨆ j, F j = ⊤)
-    (ht : ∀ j, (F j).map T ≤ F (j + 1)) {p : R[X]} (hp : IsUnit (p.eval 0)) (x : M) (n : ℤ) :
-    aeval T p x ∈ F n ↔ x ∈ F n := by
-  obtain ⟨l, hx⟩ := (Submodule.mem_iSup_of_directed F ha.directed_le (x := x)).mp
-    (by rw [hex]; exact Submodule.mem_top)
-  exact Module.End.aeval_mem_iff_of_isUnit_eval (c := fun _ ↦ 0) ha hx
-    (fun _ hy ↦ ha (by omega : n ≤ n + 1) (ht n (Submodule.mem_map_of_mem hy)))
-    (fun j _ _ _ hy ↦ by
-      simpa only [zero_smul, sub_zero] using ht j (Submodule.mem_map_of_mem hy))
-    (fun _ _ _ ↦ hp)
 
 namespace Submodule.HasPolynomialDenominators
 

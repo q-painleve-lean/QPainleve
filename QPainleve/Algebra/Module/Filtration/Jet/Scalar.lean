@@ -46,6 +46,19 @@ theorem aeval_mem_iff_of_isUnit_eval (ha : Antitone F) (hx : x ∈ F l)
       (aeval_sub_eval_smul_mem (ha (by omega)) (ht j hj hj') p hy)
   · exact fun hz ↦ aeval_apply_smul_mem_of_le_comap hz p T hn
 
+/-- A polynomial invertible at zero preserves and reflects every step
+of an exhaustive filtration strictly raised by the endomorphism. -/
+theorem aeval_mem_iff_of_isUnit_eval_zero (ha : Antitone F) (hex : ⨆ j, F j = ⊤)
+    (ht : ∀ j, (F j).map T ≤ F (j + 1)) {p : R[X]} (hp : IsUnit (p.eval 0)) (x : M) (n : ℤ) :
+    aeval T p x ∈ F n ↔ x ∈ F n := by
+  obtain ⟨l, hx⟩ := (Submodule.mem_iSup_of_directed F ha.directed_le (x := x)).mp
+    (by rw [hex]; exact Submodule.mem_top)
+  exact aeval_mem_iff_of_isUnit_eval (c := fun _ ↦ 0) ha hx
+    (fun _ hy ↦ ha (by omega : n ≤ n + 1) (ht n (Submodule.mem_map_of_mem hy)))
+    (fun j _ _ _ hy ↦ by
+      simpa only [zero_smul, sub_zero] using ht j (Submodule.mem_map_of_mem hy))
+    (fun _ _ _ ↦ hp)
+
 end Module.End
 
 namespace Submodule
