@@ -6,14 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Basic
+import Mathlib.Order.Preorder.Finite
 import TauCeti.Algebra.DirectSum.LinearMap
 
 /-!
 # Injectivity in an ordered gluing
 
-The least source in a finite relation detects a nonzero boundary component.
+A minimal source in a finite relation detects a nonzero boundary component.
 This argument needs uniqueness of sources only up to the edge under study.
-Reversing the edges gives the corresponding result at the greatest target.
+Reversing the edges gives the corresponding result at a maximal target.
 A vertex therefore embeds if the endpoint maps pointing away from it are
 injective, with uniqueness required only on the two corresponding sides.
 -/
@@ -66,7 +67,7 @@ theorem gluingBoundary_apply_source (z : ⨁ e, K e) {e : E}
 
 section Ordered
 
-variable [LinearOrder V]
+variable [Preorder V]
 
 /-- Injectivity up to the source of a supported edge forces a nonzero boundary
 component weakly to its left. -/
@@ -76,16 +77,18 @@ theorem exists_gluingBoundary_ne_zero_le (z : ⨁ e, K e) {e : E} (he : z e ≠ 
     ∃ i ≤ s e, (δ) z i ≠ 0 := by
   classical
   have he' : e ∈ DFinsupp.support z := DFinsupp.mem_support_iff.mpr he
-  obtain ⟨j, hj, hjmin⟩ := Finset.exists_min_image _ s ⟨e, he'⟩
+  obtain ⟨a, hje, hamem, hjmin⟩ := (DFinsupp.support z |>.image s).exists_le_minimal
+    (Finset.mem_image_of_mem s he')
+  obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hamem
   have hz := DFinsupp.mem_support_iff.mp hj
-  have hje := hjmin e he'
   refine ⟨s j, hje, ?_⟩
   rw [gluingBoundary_apply_source H s t l r z (e := j)
     (fun k _ hkj h ↦ hkj (hs (h.ge.trans hje) hje h.symm))
     (fun k hk h ↦ ?_)]
   · exact (map_ne_zero_iff _ (hl j hje)).mpr hz
   · have hkt := h.symm.le.trans hje
-    exact ((hjmin k (DFinsupp.mem_support_iff.mpr hk)).trans_lt (hst k hkt)).ne h
+    have hkj := (hst k hkt).trans_eq h.symm
+    exact hkj.not_ge (hjmin (Finset.mem_image_of_mem s (DFinsupp.mem_support_iff.mpr hk)) hkj.le)
 
 /-- Injectivity of just the source maps suffices for the boundary. -/
 theorem gluingBoundary_injective (hst : ∀ e, s e < t e) (hs : Function.Injective s)
@@ -142,12 +145,22 @@ theorem ker_vertex_le_range_right (e : E)
     (hr : ∀ j, t e < t j → Function.Injective (r j)) :
     (ι (t e)).ker ≤ (r e).range := by
   have h : (vertex H t s r l (t e)).ker ≤ (r e).range := by
-    let : LinearOrder V := inferInstanceAs (LinearOrder Vᵒᵈ)
+    let : Preorder V := inferInstanceAs (Preorder Vᵒᵈ)
     exact ker_vertex_le_range_left H t s r l e hst ht hr
   intro x hx
   apply h
   rw [mem_ker, vertex_eq_zero_iff, gluingBoundary_flip, range_neg]
   exact (vertex_eq_zero_iff H s t l r _ _).mp hx
+
+end Gluing
+
+end Ordered
+
+namespace Gluing
+
+variable [LinearOrder V]
+
+local notation "ι" => vertex H s t l r
 
 /-- A vertex embeds if sources are unique below it, targets are unique above it,
 and the maps pointing away from it are injective. -/
@@ -168,7 +181,7 @@ theorem vertex_injective_of_outward (hst : ∀ e, s e < t e) (i : V)
       rw [gluingBoundary_flip, LinearMap.neg_apply, hz, DFinsupp.neg_apply, lof_eq_of,
         of_eq_of_ne _ _ _ ha.ne', neg_zero]
     have he' := (not_lt.mp he).trans_lt (hst e)
-    let : LinearOrder V := inferInstanceAs (LinearOrder Vᵒᵈ)
+    let : Preorder V := inferInstanceAs (Preorder Vᵒᵈ)
     exact apply_eq_zero_of_gluingBoundary_eq_zero_of_source_lt H t s r l
       (fun j _ ↦ hst j) ht hr hz' he'
   rw [hz₀, map_zero] at hz
@@ -181,7 +194,5 @@ theorem vertex_injective (hst : ∀ e, s e < t e) (hs : Function.Injective s)
   vertex_injective_of_outward H s t l r hst i hs.injOn ht.injOn (fun e _ ↦ hl e) (fun e _ ↦ hr e)
 
 end Gluing
-
-end Ordered
 
 end QPainleve.DirectSum

@@ -74,6 +74,9 @@ def edge (e : E) : K e →ₗ[R] W := (ι (s e)).comp (l e)
 
 @[simp] theorem edge_apply (e : E) (x : K e) : edge H s t l r e x = ι (s e) (l e x) := by rfl
 
+/-- The edge map factors through its source vertex. -/
+theorem edge_eq_vertex_comp_left (e : E) : edge H s t l r e = (ι (s e)).comp (l e) := (rfl)
+
 theorem edge_eq_vertex_comp_right (e : E) : edge H s t l r e = (ι (t e)).comp (r e) :=
   LinearMap.ext (vertex_left_eq_vertex_right H s t l r e)
 
@@ -107,6 +110,10 @@ def lift : W →ₗ[R] M :=
     intro x
     rw [comp_apply, comp_apply, gluingBoundary_lof, map_sub, toModule_lof, toModule_lof,
       hf, sub_self, comp_apply, LinearMap.zero_apply])
+
+/-- Evaluate the lift on a direct-sum representative. -/
+@[simp] theorem lift_mk (z : ⨁ i, H i) :
+    lift H s t l r f hf (Submodule.Quotient.mk z) = toModule R V M f z := (rfl)
 
 @[simp] theorem lift_vertex (i : V) (x : H i) :
     lift H s t l r f hf (ι i x) = f i x := by

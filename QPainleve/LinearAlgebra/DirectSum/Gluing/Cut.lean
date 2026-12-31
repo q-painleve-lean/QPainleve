@@ -150,6 +150,13 @@ theorem vertexSpan_inf_vertexSpan_compl : P S ⊓ P Sᶜ = B S := by
     exact cutProjection_eq_zero H s t l r S hx.2
   · simpa only [cutSpan_compl] using cutSpan_le_vertexSpan H s t l r Sᶜ
 
+/-- Spans on opposite sides of a cut intersect exactly in the cut span
+when both contain all crossing edge images. -/
+theorem vertexSpan_inf_vertexSpan_eq_cutSpan {A D : Set V} (ha : A ⊆ S) (hd : D ⊆ Sᶜ)
+    (h : B S ≤ P A ⊓ P D) : P A ⊓ P D = B S :=
+  le_antisymm ((inf_le_inf (vertexSpan_mono H s t l r ha)
+    (vertexSpan_mono H s t l r hd)).trans_eq (vertexSpan_inf_vertexSpan_compl H s t l r S)) h
+
 /-- No additional intersection occurs when every crossing edge already factors
 through a shared vertex. -/
 theorem vertexSpan_inf_vertexSpan_of_cutSpan_le (T : Set V) (h : B S ≤ P (S ∩ T)) :
