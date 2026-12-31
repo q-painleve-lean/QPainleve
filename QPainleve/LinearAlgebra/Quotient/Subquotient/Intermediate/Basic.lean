@@ -78,6 +78,12 @@ theorem intermediate_le (A : Submodule R (P.Subquotient Q)) : intermediate P Q A
   rw [intermediate_def]
   exact map_subtype_le P _
 
+/-- Every intermediate submodule of a nested pair contains its denominator. -/
+theorem le_intermediate (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
+    Q ≤ intermediate P Q A := by
+  have := intermediate_le_intermediate_iff.mpr (bot_le : ⊥ ≤ A)
+  rwa [intermediate_bot, inf_eq_right.mpr h] at this
+
 /-- Pulling a quotient stage back along a map of pairs restricts its ambient
 preimage to the source numerator. -/
 theorem intermediate_comap_map (f : M →ₗ[R] N)

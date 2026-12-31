@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intersection
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-! # Truncating a module exhausted by increasing submodules
@@ -104,16 +103,12 @@ def truncationEquiv (hu : Monotone U) (ht : ∀ n, (U n).map T ≤ U (n + 1))
   have he : H ≤ (H).map (T ^ k) ⊔ U (n + k) := by
     rw [sup_comm]
     exact (iSup_le_sup_map_pow hu ht hg k).trans (sup_le_sup (hu (Nat.le_add_left k n)) le_rfl)
-  exact (subquotientEquivOfEq _ _ _ _
+  exact subquotientEquivOfInf (map_iSup_pow_le ht k) he (inf_eq_right.mpr (le_iSup U _)).symm
     ((inf_comm _ _).trans (inf_map_pow_eq_map ht hp n k)).symm
-    (inf_eq_right.mpr (le_iSup U _)).symm).trans
-      (infSubquotientEquivOfLeSup (map_iSup_pow_le ht k) he)
 
 @[simp] theorem truncationEquiv_mk (n k : ℕ) (x : U (n + k)) :
     truncationEquiv hu ht hg hp n k (Quotient.mk x) =
       Quotient.mk (inclusion (le_iSup U (n + k)) x) := by
-  rw [truncationEquiv, LinearEquiv.trans_apply, subquotientEquivOfEq_mk,
-    infSubquotientEquivOfLeSup_apply_mk]
-  rfl
+  rw [truncationEquiv, subquotientEquivOfInf_mk]
 
 end Submodule

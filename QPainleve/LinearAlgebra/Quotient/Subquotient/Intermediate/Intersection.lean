@@ -44,12 +44,27 @@ local notation "E" => subquotientEquivOfInf h hs hH hK
   have hb := intermediate_comap_subquotientEquivOfInf h hs hH hK A
   unfold A at hb
   rw [comap_map_eq_of_injective (E).injective] at hb
-  have ha : Q ≤ intermediate P Q A := by
-    have := intermediate_le_intermediate_iff.mpr (bot_le : ⊥ ≤ A)
-    rwa [intermediate_bot, inf_eq_right.mpr h] at this
   have he := (infIccOrderIsoIccSup S Q).apply_symm_apply
-    ⟨intermediate P Q A, ha, (intermediate_le A).trans (hs.trans_eq (sup_comm Q S))⟩
+    ⟨intermediate P Q A, le_intermediate h A,
+      (intermediate_le A).trans (hs.trans_eq (sup_comm Q S))⟩
   rw [hb, sup_comm, inf_comm (intermediate _ _ _) S]
   exact (congrArg Subtype.val he).symm
+
+-- The canonical comparison is already in simp normal form. It does not match
+-- the rules for presentations with explicit endpoint equalities.
+@[simp] theorem Subquotient.intermediate_comap_infSubquotientEquivOfLeSup
+    (A : Submodule R (P.Subquotient Q)) :
+    intermediate (P ⊓ S) (Q ⊓ S) (A.comap (infSubquotientEquivOfLeSup h hs).toLinearMap) =
+      intermediate P Q A ⊓ S := by
+  simpa only [subquotientEquivOfInf_rfl] using
+    intermediate_comap_subquotientEquivOfInf h hs rfl rfl A
+
+-- Match the map before simp rewrites the underlying linear map.
+@[simp↓] theorem Subquotient.intermediate_map_infSubquotientEquivOfLeSup
+    (B : Submodule R ((P ⊓ S).Subquotient (Q ⊓ S))) :
+    intermediate P Q (B.map (infSubquotientEquivOfLeSup h hs).toLinearMap) =
+      Q ⊔ intermediate (P ⊓ S) (Q ⊓ S) B := by
+  simpa only [subquotientEquivOfInf_rfl] using
+    intermediate_map_subquotientEquivOfInf h hs rfl rfl B
 
 end Submodule

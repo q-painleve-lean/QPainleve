@@ -46,10 +46,8 @@ theorem positiveShoulderFlagEquiv_trans_scalarFlagEquiv
   apply Subtype.ext
   funext j
   rw [Equiv.trans_apply, Equiv.trans_apply, Subquotient.scalarFlagEquiv_apply,
-    positiveShoulderFlagEquiv_apply,
+    positiveShoulderFlagEquiv_apply, Subquotient.intermediate_comap_infSubquotientEquivOfLeSup,
     scalarFlagInfEquiv_apply, Subquotient.scalarFlagEquiv_apply]
-  simpa only [subquotientEquivOfInf_rfl] using
-    Subquotient.intermediate_comap_subquotientEquivOfInf hP hs rfl rfl (A.val j)
 
 end Positive
 

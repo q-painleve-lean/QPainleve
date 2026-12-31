@@ -98,7 +98,7 @@ variable {X : Module.End R M} (h₀ : Q₀ ≤ Q₀.comap X) (h₁ : Q₁ ≤ Q�
 include rel in
 /-- Returning a class by the inverse translator multiplies the action
 on the shoulder by `q`. -/
-theorem negativeGradeToShoulder_symm_map (y : (H).Subquotient K) :
+theorem map_negativeGradeToShoulder_symm_eq_smul (y : (H).Subquotient K) :
     Subquotient.map X h₀ h₁ ((g).symm y) =
       q • (g).symm (Subquotient.map X hH hK y) := by
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
@@ -118,11 +118,11 @@ theorem negativeGradeToShoulder_map_eq_smul (x : Q₀.Subquotient Q₁) :
     g (Subquotient.map X h₀ h₁ x) = q • Subquotient.map X hH hK (g x) := by
   have h : Function.Semiconj (g).symm (fun y ↦ q • Subquotient.map X hH hK y)
       (Subquotient.map X h₀ h₁) := fun y ↦ by
-    rw [map_smul, negativeGradeToShoulder_symm_map hQ hs hf hf' h₀ h₁ hH hK rel]
+    rw [map_smul, map_negativeGradeToShoulder_symm_eq_smul hQ hs hf hf' h₀ h₁ hH hK rel]
   exact h.inverse_left (g).symm.left_inv (g).symm.right_inv x
 
 /-- The forward translator scales the action by the inverse unit. -/
-theorem negativeGradeToShoulder_map {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
+theorem map_negativeGradeToShoulder_eq_inv_smul {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
     (x : Q₀.Subquotient Q₁) :
     Subquotient.map X hH hK (g x) = (↑u⁻¹ : R) • g (Subquotient.map X h₀ h₁ x) :=
   (smul_eq_iff_eq_inv_smul u).mp
