@@ -67,7 +67,7 @@ variable {X Y : Scheme} (g : X ⟶ projectiveLine K) (f : Y ⟶ projectiveLine K
 
 private def torusToRulingChart (k : Fin 2) : pullback g iT ⟶ pullback g j[k] :=
   pullback.lift (pullback.fst g iT) (pullback.snd g iT ≫ a[k]) (by
-    rw [Category.assoc, projectiveLineTorusToAffineFan_algebraicMap_comp_ι, pullback.condition])
+    rw [Category.assoc, projectiveLineTorusToAffineFan_schemeMap_comp_ι, pullback.condition])
 
 @[reassoc (attr := simp)]
 private theorem torusToRulingChart_fst (k : Fin 2) :

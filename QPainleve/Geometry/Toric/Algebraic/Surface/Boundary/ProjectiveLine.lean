@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scalin
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 
 /-!

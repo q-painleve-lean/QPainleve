@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 public import TauCeti.AlgebraicGeometry.Curves.DualGraph.Cycle
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # The oriented dual graph of a toric boundary

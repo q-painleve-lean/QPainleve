@@ -12,7 +12,8 @@ public import TauCeti.RingTheory.Node.Branches
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Ideal
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
+import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import QPainleve.RingTheory.Node.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -39,6 +40,20 @@ open TauCeti.AlgebraicGeometry
 namespace TauCeti.Toric
 
 universe u
+
+/-- The two-ray charts cover a complete regular fan of lattice rank two. -/
+theorem Fan.exists_twoRayChart_apply_eq (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} (Φ : Fan i)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2) (x : Φ.finiteFanScheme R) :
+    ∃ (υ : Φ.cones) (_ : Nat.card (ToricRay υ.val) = 2)
+      (y : affineChart R Φ.lattice υ.val), Φ.affineChartι R υ y = x := by
+  let C := {υ : Φ.cones // Nat.card (ToricRay υ.val) = 2}
+  have hC (σ : Φ.cones) : ∃ υ : C, σ ≤ υ.val := by
+    obtain ⟨υ, hσυ, hυ⟩ := exists_le_cone_of_card_toricRay_eq_two hΦ hc hdim σ
+    exact ⟨⟨υ, hυ⟩, hσυ⟩
+  obtain ⟨υ, hy⟩ := Φ.exists_mem_range_affineChartι_of_forall_le R Subtype.val hC x
+  exact ⟨υ.val, υ.property, hy⟩
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -264,3 +279,81 @@ theorem isNodeOfReducedBoundary_iff_existsUnique_twoRayCone (hΦ : Φ.IsRegular)
 end Fan
 
 end TauCeti.Toric
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} (R : Type u) [CommRing R]
+  (Ω : Fan i) (hreg : Ω.IsRegular) (hN : Module.finrank ℤ N = 2) {α β : Ω.Ray}
+
+include hreg hN in
+private theorem eq_cone_of_two_rays (hne : α ≠ β) {σ σ' : Ω.cones}
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ)
+    (hα' : α.toCone ≤ σ') (hβ' : β.toCone ≤ σ') : σ = σ' := by
+  exact Subtype.ext ((cone_eq_sup_of_ray_ne_of_le hreg hN hne hα hβ).trans
+    (cone_eq_sup_of_ray_ne_of_le hreg hN hne hα' hβ').symm)
+
+include hreg hN in
+private theorem comap_sup_rayIdealSheaf_eq_ker (hne : α ≠ β) (σ : Ω.cones)
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
+    (Ω.rayIdealSheaf R α ⊔ Ω.rayIdealSheaf R β).comap (Ω.affineChartι R σ) =
+      (Spec.map (CommRingCat.ofHom
+        (facePointAlgebraHom Ω.lattice (⊤ : σ.val.Face) R).toRingHom)).ker := by
+  classical
+  let r := α.toToricRay Ω σ hα
+  let t := β.toToricRay Ω σ hβ
+  have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
+    Ω.toricRays_eq_pair ((isRegular_iff.1 hreg) _ σ.property) hN hne hα hβ
+  have hcard : Nat.card (ToricRay σ.val) = Module.finrank ℤ N :=
+    (Ω.card_toricRay_eq_two_of_ray_ne_of_le hreg hN hne hα hβ).trans hN.symm
+  let I := fun r ↦ rayChartIdeal Ω.lattice (Ω.isToricCone σ.property) R r
+  have hsup : (⨆ u, I u) = I r ⊔ I t := by
+    rw [← iSup_pair, hpair]
+    simp
+  rw [comap_sup, Ω.comap_affineChartι_rayIdealSheaf_of_le R α σ hα,
+    Ω.comap_affineChartι_rayIdealSheaf_of_le R β σ hβ, Scheme.Hom.ker_Spec_map]
+  let f := (Scheme.ΓSpecIso (.of (affineChartRing R Ω.lattice σ.val))).inv.hom
+  let e := (equivOfIsAffine (X := affineChart R Ω.lattice σ.val)).symm.toOrderIso
+  -- On the affine chart, ideals of global sections compute ideal sheaves and their sup.
+  change e ((I r).map f) ⊔ e ((I t).map f) =
+    e ((RingHom.ker (facePointAlgebraHom Ω.lattice (⊤ : σ.val.Face) R).toRingHom).map f)
+  rw [← e.map_sup, ← Ideal.map_sup, ← hsup,
+    iSup_rayChartIdeal_eq_ker_facePointAlgebraHom R Ω.lattice _
+      (isRegular_iff.1 hreg _ σ.property) hcard]
+
+include hreg hN in
+/-- The scheme-theoretic intersection of distinct ray divisors in a common cone is the
+distinguished section of that cone. -/
+theorem sup_rayIdealSheaf_eq_ker_distinguishedSection (hne : α ≠ β) (σ : Ω.cones)
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
+    Ω.rayIdealSheaf R α ⊔ Ω.rayIdealSheaf R β =
+      (Ω.distinguishedSection (R := R) σ).ker := by
+  rw [Ω.distinguishedSection_def (R := R)]
+  let J := Ω.rayIdealSheaf R α ⊔ Ω.rayIdealSheaf R β
+  let j := Ω.affineChartι R σ
+  have hsupport : (J.support : Set (Ω.finiteFanScheme R)) ⊆ Set.range j := by
+    intro x hx
+    obtain ⟨σ', y, rfl⟩ := Ω.exists_affineChartι_apply_eq R x
+    suffices σ' = σ by subst σ'; exact ⟨y, rfl⟩
+    have hy : y ∈ (J.comap (Ω.affineChartι R σ')).support := by
+      rwa [support_comap]
+    by_contra hne'
+    have hmiss : ¬ (α.toCone ≤ σ' ∧ β.toCone ≤ σ') :=
+      fun hh ↦ hne' (eq_cone_of_two_rays Ω hreg hN hne hh.1 hh.2 hα hβ)
+    rcases not_and_or.mp hmiss with h | h
+    · simp only [J, comap_sup, Ω.comap_affineChartι_rayIdealSheaf_of_not_le R α σ' h, top_sup_eq,
+        support_top] at hy
+      exact hy
+    · simp only [J, comap_sup, Ω.comap_affineChartι_rayIdealSheaf_of_not_le R β σ' h, sup_top_eq,
+        support_top] at hy
+      exact hy
+  let f := IsOpenImmersion.lift j J.subschemeι (by rwa [range_subschemeι])
+  have hf : f ≫ j = J.subschemeι := IsOpenImmersion.lift_fac _ _ _
+  have hj : J = (J.comap j).map j := by
+    rw [← J.ker_subschemeι, ← hf, Scheme.Hom.ker_comp, comap_map_of_flat_of_mono]
+  refine hj.trans ?_
+  rw [comap_sup_rayIdealSheaf_eq_ker R Ω hreg hN hne σ hα hβ, map_ker]
+
+end TauCeti.Toric.Fan

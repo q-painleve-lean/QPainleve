@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.SmoothCenter
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 
 /-!

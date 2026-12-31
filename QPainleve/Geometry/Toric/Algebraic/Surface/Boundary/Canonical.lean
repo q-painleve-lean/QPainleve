@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical

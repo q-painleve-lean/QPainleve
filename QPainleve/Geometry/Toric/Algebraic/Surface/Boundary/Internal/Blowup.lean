@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Node.Relative
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # The strict boundary of ordered internal blowups

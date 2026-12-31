@@ -215,7 +215,7 @@ private theorem additiveDenseTorus_comp_baseChangeProjection (h₀ : Nonempty Φ
   let σ : U.cones := ⟨⊥, Φ.bot_mem_characterRulingTorusSubfan m h h₀⟩
   have hχ : (if (0 : Fin 2) = 0 then (b.coord 0).toAddMonoidHom else
       -(b.coord 0).toAddMonoidHom) ∈ dualSemigroup U.lattice σ.val := by simp [σ]
-  rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hpos hneg σ 0 hχ]
+  rw [Φ.affineChartι_comp_characterRulingTorusIso_fst K m h b hm hpos hneg σ 0 hχ]
   simpa [σ] using
     additiveDenseTorus_comp_polynomialPoint K (Φ := U) (b.coord 0).toAddMonoidHom
 

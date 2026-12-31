@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Map
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Ideal
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 
 /-!
 # Torus translation on the relative toric boundary

@@ -39,7 +39,7 @@ theorem binomialCenter_comp_characterRuling (ρ : Φ.Ray)
   have hm' : (if (0 : Fin 2) = 0 then m else -m) ∈
       dualSemigroup Φ.lattice ρ.toCone.val := by
     simpa only [ite_true, ρ.coe_chartCharacter] using (ρ.chartCharacter hm).property
-  rw [ρ.binomialCenter_def, Category.assoc, Φ.affineToricChartι_comp_characterRuling K m h ρ.toCone
+  rw [ρ.binomialCenter_def, Category.assoc, Φ.affineChartι_comp_characterRuling K m h ρ.toCone
     0 hm', projectiveLine.polynomialPoint_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   let e := ρ.binomialCenterEval K hdim hm hprim c
   have hχ : (⟨_, hm'⟩ : dualSemigroup Φ.lattice ρ.toCone.val) = ρ.chartCharacter hm :=

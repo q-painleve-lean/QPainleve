@@ -78,7 +78,7 @@ private theorem comap_coordinateSection_on_rulingChart (σ : (U).cones) (j : Fin
       ((U).affineChartι K σ ≫ (p).isoPullback.hom ≫ (e).hom ≫ pullback.fst _ _) =
       ofIdealTop ((Ideal.span {single ⟨_, ha⟩ (1 : K)}).map
         (Scheme.ΓSpecIso (.of (affineChartRing K (U).lattice σ.val))).inv.hom) := by
-  rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j ha]
+  rw [Φ.affineChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j ha]
   exact projectiveLine.comap_coordinateSectionCenter_zero_polynomialPoint j _ _
 
 private theorem comap_rayBoundaryIdeal_rulingChart_self (ρ : Φ.Ray)
@@ -136,7 +136,7 @@ private theorem comap_rayBoundaryIdeal_rulingChart
       exact (comap_rayBoundaryIdeal_rulingChart_self K h b hm hp hn ρ j hr σ hk).symm
     · have hkrev : k = j.rev := by fin_cases k <;> fin_cases j <;> simp_all
       subst k
-      rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j.rev
+      rw [Φ.affineChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j.rev
         (rulingSectionCharacter_mem h b j.rev σ hk),
         projectiveLine.comap_coordinateSectionCenter_zero_polynomialPoint_rev,
         Φ.comap_affineChartι_rayIdealSheaf_of_not_le K ρ _]
@@ -166,7 +166,7 @@ theorem Ray.comap_coordinateSection_characterRulingTorusIso (ρ : Φ.Ray)
     rw [← comap_comp, ← comap_comp, ← comap_comp, ← comap_comp]
     rw [Category.assoc ((U).affineChartι K σ) (p).isoPullback.hom ι,
       (p).isoPullback_hom_fst,
-      Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion K]
+      Φ.affineChartι_comp_characterRulingTorusSubfanInclusion K]
     exact comap_rayBoundaryIdeal_rulingChart K h b hm hp hn ρ j hr σ
   have he := ext_of_comap_openCover ((U).affineChartOpenCover K) (I := I) (J := J) (fun σ ↦ by
     let cone : (U).cones := σ
@@ -236,7 +236,7 @@ private theorem ray_eq_of_rayBoundaryPoint_mem_rulingTorus
   obtain ⟨σ, y, hy⟩ := (U).exists_affineChartι_apply_eq K ((p).isoPullback.inv x)
   let α : Φ.cones := ⟨σ.val, ((Φ.mem_characterRulingTorusSubfan_cones_iff m h).mp σ.property).1⟩
   have he : (U).affineChartι K σ ≫ (p).isoPullback.hom ≫ ι = Φ.affineChartι K α := by
-    rw [(p).isoPullback_hom_fst, Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion K]
+    rw [(p).isoPullback_hom_fst, Φ.affineChartι_comp_characterRulingTorusSubfanInclusion K]
   have hy' := congrArg (fun f : affineChart K (U).lattice σ ⟶ (Φ.finiteFanScheme K) ↦ f y) he
   have hinv : (p).isoPullback.hom ((p).isoPullback.inv x) = x := by
     rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]

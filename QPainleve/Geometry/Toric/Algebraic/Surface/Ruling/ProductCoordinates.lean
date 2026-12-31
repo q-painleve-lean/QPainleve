@@ -62,11 +62,11 @@ local notation "l[" k "]" =>
 /-- The toric inclusion into either chart is restriction to the corresponding
 Laurent coordinate, expressed through the affine base chart comparisons. -/
 @[reassoc]
-theorem projectiveLineTorusToAffine_algebraicMap_comp_affineFanIso (k : Fin 2) :
+theorem projectiveLineTorusToAffine_schemeMap_comp_affineFanIso (k : Fin 2) :
     a[k] ≫ (U[k]).hom = (projectiveLineTorusIsoSpecLaurent K).hom ≫ l[k] := by
   apply (cancel_mono (projectiveLine.polynomialChartι K k)).mp
   rw [Category.assoc, projectiveLineAffineFanIso_hom_comp_polynomialChartι,
-    projectiveLineTorusToAffineFan_algebraicMap_comp_ι, Category.assoc]
+    projectiveLineTorusToAffineFan_schemeMap_comp_ι, Category.assoc]
   have hzero : projectiveLine.polynomialPoint K (algebraMap K L) 0 (T 1) =
       Spec.map (CommRingCat.ofHom (algebraMap A L)) ≫ projectiveLine.polynomialChartι K 0 := by
     rw [← projectiveLine.torusChart_eq_polynomialPoint]
@@ -154,7 +154,7 @@ theorem projectiveLineTorusProductToAffine_comp_polynomialIso (k : Fin 2) :
   · simp
   · rw [Category.assoc, projectiveLineAffineProductIsoPolynomial_hom_toBase,
       projectiveLineTorusProductToAffine_snd_assoc, Category.assoc,
-      projectiveLineTorusToAffine_algebraicMap_comp_affineFanIso,
+      projectiveLineTorusToAffine_schemeMap_comp_affineFanIso,
       (projectiveLine.isPullback_baseChangeProjection A L).w,
       projectiveLineTorusPullbackIsoLaurent_hom_toBase_assoc, hcoeff]
 

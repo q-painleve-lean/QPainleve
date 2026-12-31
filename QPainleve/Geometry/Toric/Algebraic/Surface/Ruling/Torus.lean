@@ -191,7 +191,7 @@ theorem projectiveLineTorusToAffineFan_latticeMap (k : Fin 2) :
 
 /-- Either inclusion of the overlap recovers the base torus immersion. -/
 @[reassoc (attr := simp)]
-theorem projectiveLineTorusToAffineFan_algebraicMap_comp_ι (k : Fin 2) :
+theorem projectiveLineTorusToAffineFan_schemeMap_comp_ι (k : Fin 2) :
     (projectiveLineTorusToAffineFan k).schemeMap K ≫ projectiveLineAffineFanι K k =
       (projectiveLineTorusι K) := by
   rw [projectiveLineAffineFanι_def, ← Category.assoc, ← FanHom.schemeMap_comp (R := K),
@@ -325,7 +325,7 @@ theorem mem_characterRulingTorusSubfan_cones_iff {σ : PointedCone ℝ V} :
 
 /-- The inclusion of the torus subfan identifies its cone charts with the ambient cone charts. -/
 @[reassoc]
-theorem affineToricChartι_comp_characterRulingTorusSubfanInclusion (σ : (U).cones) :
+theorem affineChartι_comp_characterRulingTorusSubfanInclusion (σ : (U).cones) :
     (U).affineChartι K σ ≫ (Φ.characterRulingTorusSubfanInclusion m h).schemeMap K =
       Φ.affineChartι K
         ⟨σ.val, ((Φ.mem_characterRulingTorusSubfan_cones_iff m h).mp σ.property).1⟩ :=
@@ -357,7 +357,7 @@ theorem denseTorusιRulingTorus_fst (h₀ : Nonempty Φ.cones) :
     Φ.denseTorusιRulingTorus K m h h₀ ≫ pullback.fst _ _ =
       Φ.affineChartι K ⟨⊥, Φ.bot_mem h₀.some.property⟩ := by
   rw [denseTorusιRulingTorus, Category.assoc, IsPullback.isoPullback_hom_fst,
-    affineToricChartι_comp_characterRulingTorusSubfanInclusion]
+    affineChartι_comp_characterRulingTorusSubfanInclusion]
 
 private def splitCoordinates (R : Type) [Semiring R] :
     (Fin 2 → R) ≃ₗ[R] (Fin 1 → R) × (Fin 1 → R) :=
@@ -579,7 +579,7 @@ private theorem rulingTorus_firstCoordinate_eq :
 /-- In an affine chart of the ruling subfan, the first product coordinate is the
 monomial of the first dual basis vector, with sign chosen for the projective-line chart. -/
 @[reassoc]
-theorem affineToricChartι_comp_characterRulingTorusIso_fst (σ : (U).cones) (j : Fin 2)
+theorem affineChartι_comp_characterRulingTorusIso_fst (σ : (U).cones) (j : Fin 2)
     (ha : (if j = 0 then (b.coord 0).toAddMonoidHom else -(b.coord 0).toAddMonoidHom) ∈
       dualSemigroup (U).lattice σ.val) :
     (U).affineChartι K σ ≫ (Φ.isPullback_characterRulingTorusSubfan K m h).isoPullback.hom ≫
@@ -588,7 +588,7 @@ theorem affineToricChartι_comp_characterRulingTorusIso_fst (σ : (U).cones) (j 
         (AddMonoidAlgebra.single ⟨_, ha⟩ 1) := by
   rw [Φ.isoPullback_hom_comp_characterRulingTorusIso_hom_fst K,
     rulingTorus_firstCoordinate_eq K Φ m h b hm hpos hneg,
-    (U).affineToricChartι_comp_characterRuling K _ _ σ j ha, projectiveLine.polynomialPoint_def]
+    (U).affineChartι_comp_characterRuling K _ _ σ j ha, projectiveLine.polynomialPoint_def]
   rfl
 
 /-- The product comparison intertwines the projections to the base torus. -/

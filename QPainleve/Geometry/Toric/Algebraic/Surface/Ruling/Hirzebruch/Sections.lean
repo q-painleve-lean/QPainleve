@@ -119,7 +119,7 @@ private theorem comap_coordinateIdeal_le_horizontalRay :
   let π := pullback.fst g c
   have hv : (v) ≫ π = Φ.affineChartι K (Rₛ).toCone := by
     rw [Category.assoc, (H).isoPullback_hom_fst,
-      affineToricChartι_comp_hirzebruchRulingAffineFanInclusion]
+      affineChartι_comp_hirzebruchRulingAffineFanInclusion]
   obtain ⟨x, hx⟩ :=
     (Fan.rayGenericPoint_mem_range_affineChartι_iff K Rₛ (Rₛ).toCone).2 le_rfl
   have hxη : π ((v) x) = (Φ.rayGenericPoint K Rₛ).val := by

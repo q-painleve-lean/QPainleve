@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
 
 /-!

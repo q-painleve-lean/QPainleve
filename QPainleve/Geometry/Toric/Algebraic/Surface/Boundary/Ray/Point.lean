@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # Closed points of a toric ray divisor

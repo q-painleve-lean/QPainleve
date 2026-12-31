@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism

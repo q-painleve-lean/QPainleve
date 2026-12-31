@@ -53,7 +53,7 @@ theorem distinguishedPointHom_comp_characterRuling
     apply Polynomial.algHom_ext
     simpa only [AlgHom.comp_apply, Polynomial.aeval_X] using hd
   rw [distinguishedSection_def, Category.assoc,
-    Φ.affineToricChartι_comp_characterRuling K m h σ k hm, ← Spec.map_comp_assoc,
+    Φ.affineChartι_comp_characterRuling K m h σ k hm, ← Spec.map_comp_assoc,
     ← CommRingCat.ofHom_comp, projectiveLine.polynomialPoint_def]
   exact congrArg (fun f : Polynomial K →+* K ↦
     Spec.map (CommRingCat.ofHom f) ≫ projectiveLine.polynomialChartι K k)

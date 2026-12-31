@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # Marked fibers without boundary contractions

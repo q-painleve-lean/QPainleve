@@ -46,8 +46,8 @@ theorem characterRuling_neg
   have hk : (if k.rev = 0 then -m else - -m) = (if k = 0 then m else -m) := by
     fin_cases k <;> simp
   have hm' : (if k.rev = 0 then -m else - -m) ∈ dualSemigroup Φ.lattice σ.val := hk.symm ▸ hm
-  rw [Φ.affineToricChartι_comp_characterRuling K (-m) hneg σ k.rev hm', ← Category.assoc,
-    Φ.affineToricChartι_comp_characterRuling K m h σ k hm, Category.assoc,
+  rw [Φ.affineChartι_comp_characterRuling K (-m) hneg σ k.rev hm', ← Category.assoc,
+    Φ.affineChartι_comp_characterRuling K m h σ k hm, Category.assoc,
     projectiveLine.polynomialChartι_comp_coordinateSwap]
   have hchars : (⟨_, hm'⟩ : dualSemigroup Φ.lattice σ.val) = ⟨_, hm⟩ := Subtype.ext hk
   rw [hchars]

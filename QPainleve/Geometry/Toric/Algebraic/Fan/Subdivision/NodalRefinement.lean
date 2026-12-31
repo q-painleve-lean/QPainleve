@@ -18,7 +18,7 @@ import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 

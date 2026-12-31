@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Centres
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # Projected centers of logarithmic toric resolutions

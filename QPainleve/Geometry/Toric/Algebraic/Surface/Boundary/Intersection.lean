@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 
 import Mathlib.Data.Set.Card
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop

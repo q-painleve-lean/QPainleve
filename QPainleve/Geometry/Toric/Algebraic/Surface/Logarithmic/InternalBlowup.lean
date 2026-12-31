@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactori
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

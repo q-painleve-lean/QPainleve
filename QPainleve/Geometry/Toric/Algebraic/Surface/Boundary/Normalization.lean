@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Genus
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic

@@ -131,7 +131,7 @@ theorem affineChartι_preimage_mutationComplement
   let j := sideIndex side
   rw [mutationComplement, mutationRulingComplement,
     ← Scheme.Hom.comp_preimage (Φ.affineChartι K σ),
-    Φ.affineToricChartι_comp_characterRuling K m h σ j (hm.symm ▸ hs),
+    Φ.affineChartι_comp_characterRuling K m h σ j (hm.symm ▸ hs),
     Scheme.Hom.comp_preimage,
     projectiveLine.polynomialChartι_preimage_basicOpen_of_mem
       (pivotForm_mem c), SpecMap_preimage_basicOpen]

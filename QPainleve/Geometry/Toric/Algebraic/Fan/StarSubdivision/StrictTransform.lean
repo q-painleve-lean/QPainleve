@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Blowup.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Blowup
 import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 
 /-!

@@ -65,7 +65,7 @@ private theorem binomialCenter_firstCoordinate {ρ : Φ.Ray}
       mem_dualSemigroup_hull_image, Set.forall_mem_singleton, ha]
     omega
   let ev := ρ.binomialCenterEval K hdim hmρ hsurj c
-  rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hpos hneg
+  rw [Φ.affineChartι_comp_characterRulingTorusIso_fst K m h b hm hpos hneg
     ⟨ρ.toCone.val, hσ⟩ j haσ, projectiveLine.SpecMap_polynomialPoint]
   refine congrArg₂ (fun k a ↦ projectiveLine.polynomialPoint K k j a) ?_ ?_
   · apply RingHom.ext
@@ -126,7 +126,7 @@ theorem Ray.binomialCenterInRulingTorus_comp_characterRulingTorusIso_fst (ρ : �
     apply (cancel_mono (pullback.fst (Φ.characterRuling K m h) (projectiveLineTorusι K))).mp
     rw [Category.assoc, (p).isoPullback_hom_fst, Ray.binomialCenterInRulingTorus_fst,
       Ray.binomialCenter_def]
-    simp only [t, Category.assoc, Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion K]
+    simp only [t, Category.assoc, Φ.affineChartι_comp_characterRulingTorusSubfanInclusion K]
     rfl
   rw [← ht, Category.assoc]
   simpa only [t, Category.assoc] using

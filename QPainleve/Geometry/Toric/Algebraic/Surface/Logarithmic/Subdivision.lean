@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType

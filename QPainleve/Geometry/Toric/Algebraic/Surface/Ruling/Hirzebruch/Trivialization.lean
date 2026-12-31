@@ -105,7 +105,7 @@ include hr in
 /-- An affine cone chart of the ruling subfan maps to the same cone chart
 of the ambient Hirzebruch fan. -/
 @[reassoc]
-theorem affineToricChartι_comp_hirzebruchRulingAffineFanInclusion (k : Fin 2)
+theorem affineChartι_comp_hirzebruchRulingAffineFanInclusion (k : Fin 2)
     (σ : (hirzebruchRulingAffineFan b e r hr k).cones) :
     (hirzebruchRulingAffineFan b e r hr k).affineChartι K σ ≫
       ((hirzebruchRulingAffineFanInclusion b e r hr k).schemeMap K) =

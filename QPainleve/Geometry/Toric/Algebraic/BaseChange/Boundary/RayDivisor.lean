@@ -14,7 +14,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 import QPainleve.Algebra.MvPolynomial.LocalOrder
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Ideal
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 
 /-!
 # Ray divisors of regular fans

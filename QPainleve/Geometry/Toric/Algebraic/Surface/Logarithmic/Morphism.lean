@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Morphism
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic

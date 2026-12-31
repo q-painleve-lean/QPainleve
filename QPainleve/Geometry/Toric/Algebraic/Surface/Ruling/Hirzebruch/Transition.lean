@@ -237,7 +237,7 @@ theorem hirzebruchRulingTorusChartIso_hom_snd (k : Fin 2) :
 private theorem torusSubfanToAffine_comp_pullback (k : Fin 2) :
     (I).hom ≫ pullback.lift (pullback.fst g (projectiveLineTorusι K))
         (pullback.snd g (projectiveLineTorusι K) ≫ ι[k])
-        (by rw [Category.assoc, projectiveLineTorusToAffineFan_algebraicMap_comp_ι,
+        (by rw [Category.assoc, projectiveLineTorusToAffineFan_schemeMap_comp_ι,
           pullback.condition]) =
       (torusSubfanToAffine b e r hr k).schemeMap K ≫
         (isPullback_hirzebruchRulingAffineFan K b e r hr k).isoPullback.hom := by
@@ -257,7 +257,7 @@ theorem hirzebruchRulingTorusChartIso_comp_pullback (k : Fin 2) :
           ← Fan.finiteFanScheme_over K, pullback.condition]) =
       pullback.lift (pullback.fst g (projectiveLineTorusι K))
           (pullback.snd g (projectiveLineTorusι K) ≫ ι[k])
-          (by rw [Category.assoc, projectiveLineTorusToAffineFan_algebraicMap_comp_ι,
+          (by rw [Category.assoc, projectiveLineTorusToAffineFan_schemeMap_comp_ι,
             pullback.condition]) ≫
         (hirzebruchRulingAffineIso K b e r hr hΦ hc k).hom := by
   apply pullback.hom_ext

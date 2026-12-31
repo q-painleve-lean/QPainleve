@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.CycleAction
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Period
 import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback

@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Cente
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # Base orders above the open orbit of a toric boundary component

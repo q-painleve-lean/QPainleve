@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Valuation.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange

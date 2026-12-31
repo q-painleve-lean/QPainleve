@@ -250,7 +250,7 @@ private theorem torusProductToAffine_comp_splitChart (hVU : (V).toOpens ≤ U.to
       RingHom.algebraMap_toAlgebra, CommRingCat.ofHom_hom]
     apply congrArg (pullback.snd p t ≫ ·)
     apply (cancel_mono ι[U]).mp
-    simp only [Category.assoc, ha, projectiveLineTorusToAffineFan_algebraicMap_comp_ι,
+    simp only [Category.assoc, ha, projectiveLineTorusToAffineFan_schemeMap_comp_ι,
       restrictionMap, U.property.map_fromSpec (V).property]
     rw [laurentSiteMap_comp_fromSpec, Iso.hom_inv_id_assoc]
 

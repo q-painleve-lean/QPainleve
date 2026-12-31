@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Ray.Ideal
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import QPainleve.Algebra.Polynomial.Laurent.Basic

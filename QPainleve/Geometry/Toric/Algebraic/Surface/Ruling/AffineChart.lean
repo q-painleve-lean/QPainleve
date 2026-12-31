@@ -113,7 +113,7 @@ def projectiveLineAffineFanIso (k : Fin 2) :
     rw [projectiveLineAffineFanι_def, ← Category.assoc, hj]
     exact (congrArg (fun σ : (P₁).cones ↦
       Set.range ((P₁).affineChartι K σ ≫ (projectiveLineToricIso K).hom)) hτ).trans
-      (range_affineToricChartι_comp_projectiveLineToricIso K k)
+      (range_affineChartι_comp_projectiveLineToricIso K k)
   exact (asIso j).symm ≪≫ IsOpenImmersion.isoOfRangeEq f (projectiveLine.polynomialChartι K k) hf
 
 /-- The polynomial chart comparison commutes with the two open immersions. -/

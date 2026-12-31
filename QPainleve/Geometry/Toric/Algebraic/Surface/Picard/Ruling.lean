@@ -140,7 +140,7 @@ private theorem coeff_toWeilDivisor_coordinateFiber_ray (ρ : Φ.Ray) :
     have ht : f (Φ.rayGenericPoint K ρ).val ∈
         Set.range (projectiveLine.polynomialChartι K k.rev) := by
       obtain ⟨y, hy⟩ := hx
-      rw [← hy, ← Scheme.Hom.comp_apply, Φ.affineToricChartι_comp_characterRuling K m h
+      rw [← hy, ← Scheme.Hom.comp_apply, Φ.affineChartι_comp_characterRuling K m h
         ρ.toCone k.rev hmem, Scheme.Hom.comp_apply]
       exact Set.mem_range_self _
     rw [(D[k].coeff_toWeilDivisor_eq_zero_iff _).mpr
