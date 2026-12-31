@@ -140,11 +140,11 @@ theorem eq_liftEquivariant_of_semiconj (step : ℤ) (l r : K →ₗ[R] H)
     (hg : Function.Semiconj g (translate step l r 1) F.val)
     (h₀ : ∀ x, g (vertex (fun _ : ℤ ↦ H) id (· + step) (fun _ ↦ l) (fun _ ↦ r) 0 x) = f x) :
     g = liftEquivariant step l r ((Units.coeHom (Module.End R M)).comp (zpowersHom _ F)) f hf := by
-  apply hom_ext
-  intro i x
-  have e := apply_vertex_of_semiconj_translate step l r 1 F (g := g) hg i 0 x
-  rw [zsmul_eq_mul, mul_one, Int.cast_id, add_zero, h₀] at e
-  exact e.trans (liftEquivariant_vertex step l r
-    ((Units.coeHom (Module.End R M)).comp (zpowersHom _ F)) f hf i x).symm
+  refine liftEquivariant_unique _ _ _ _ _ _ g ?_ h₀
+  intro i z
+  have e : g ((translation step l r (ofAdd 1) ^ i).val z) = (F ^ i).val (g z) :=
+    TauCeti.apply_zpow_smul (a := translation step l r (ofAdd 1)) (b := F) (f := g) hg i z
+  rwa [← map_zpow, translation_apply, toAdd_zpow, toAdd_ofAdd, zsmul_eq_mul, mul_one,
+    Int.cast_id] at e
 
 end QPainleve.DirectSum.Gluing
