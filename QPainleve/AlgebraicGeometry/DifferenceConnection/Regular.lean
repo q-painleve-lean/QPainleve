@@ -31,11 +31,7 @@ local notation "F" => forgetBundle σ ⋙ ObjectProperty.ι (Scheme.Modules.isFi
 /-- The regular bundle maps admitting a horizontal lift. They form a
 submodule over the base ring when the shift is defined over that ring. -/
 def horizontalMaps : Submodule R (A.bundle.obj ⟶ B.bundle.obj) where
-  carrier := Set.range ((F).map (X := A) (Y := B))
-  zero_mem' := ⟨0, (F).map_zero A B⟩
-  add_mem' := by
-    rintro _ _ ⟨f, rfl⟩ ⟨g, rfl⟩
-    exact ⟨f + g, (F).map_add⟩
+  toAddSubmonoid := ((F).mapAddHom (X := A) (Y := B)).range.toAddSubmonoid
   smul_mem' := by
     rintro r _ ⟨g, rfl⟩
     exact exists_hom_eq_smul g r
@@ -57,9 +53,7 @@ theorem mem_horizontalMaps_iff_semiconj (f : A.bundle.obj ⟶ B.bundle.obj) :
 
 /-- The submodule identifies additively with the morphisms of connections. -/
 def horizontalMapsEquiv : (A ⟶ B) ≃+ horizontalMaps R A B :=
-  AddEquiv.ofBijective ((F).mapAddHom (X := A) (Y := B)).rangeRestrict
-    ⟨fun _ _ h ↦ (F).map_injective (congrArg Subtype.val h),
-     AddMonoidHom.rangeRestrict_surjective _⟩
+  AddMonoidHom.ofInjective (f := (F).mapAddHom (X := A) (Y := B)) (F).map_injective
 
 @[simp]
 theorem horizontalMapsEquiv_apply (g : A ⟶ B) :

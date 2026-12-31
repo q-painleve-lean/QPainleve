@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-import TauCeti.LinearAlgebra.Span.AddMonoidHom
+import QPainleve.LinearAlgebra.Span.AddMonoidHom
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
@@ -69,12 +69,13 @@ theorem _root_.LinearMap.baseChange₂_apply_eq_zero_iff_of_span_eq_top
   simp_rw [he]
   refine ⟨fun hz _ _ ↦ by rw [hz, LinearMap.zero_apply], fun hz ↦ ?_⟩
   let g := (f.baseChange₂ S z).toAddMonoidHom.comp (TensorProduct.mk R S M 1).toAddMonoidHom
-  have hg : g = 0 := by
-    refine AddMonoidHom.ext_of_span_eq_top hs fun a m hm ↦ ?_
-    change f.baseChange₂ S z ((1 : S) ⊗ₜ[R] (a • m)) = 0
+  have hg (a : A) (m : M) : g (a • m) = ((1 : S) ⊗ₜ[R] σ a) • g m := by
+    change f.baseChange₂ S z ((1 : S) ⊗ₜ[R] (a • m)) = _
     rw [← one_mul (1 : S), ← tmul_smul_tmul, f.baseChange₂_apply_smul_of_semilinear S h,
-      hz m hm, smul_zero]
-  exact LinearMap.ext_one_tmul fun m ↦ DFunLike.congr_fun hg m
+      Algebra.TensorProduct.map_tmul, one_mul]
+    rfl
+  have hg0 := (g.eq_zero_iff_of_span_eq_top (σ := fun a ↦ (1 : S) ⊗ₜ[R] σ a) hg hs).mpr hz
+  exact LinearMap.ext_one_tmul fun m ↦ DFunLike.congr_fun hg0 m
 
 end TauCeti.CentralBaseChange
 
@@ -109,7 +110,7 @@ its second argument is finite over the acting algebra. No finiteness
 over the ground ring or projectivity of the target is required. -/
 theorem ker_baseChange₂_of_flat_of_semilinear
     {R A B M N P : Type*} [CommRing R] [Semiring A] [Algebra R A] [Semiring B] [Algebra R B]
-    [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M] [Module.Finite A M]
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M] [Module.Finite A M]
     [AddCommGroup N] [Module R N] [Module B N] [IsScalarTower R B N]
     [AddCommGroup P] [Module R P] (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S]
     {σ : A →ₐ[R] B} (f : P →ₗ[R] M →ₗ[R] N)
@@ -120,18 +121,9 @@ theorem ker_baseChange₂_of_flat_of_semilinear
   congr 1
   ext p
   rw [mem_ker, mem_ker]
-  constructor
-  · intro hp
-    have he : (f p).toAddMonoidHom = 0 := by
-      refine AddMonoidHom.ext_of_span_eq_top hm ?_
-      rintro a _ ⟨i, rfl⟩
-      have hi : f p (m i) = 0 := congrFun hp i
-      change f p (a • m i) = 0
-      rw [h, hi, smul_zero]
-    exact LinearMap.ext fun x ↦ DFunLike.congr_fun he x
-  · intro hp
-    funext i
-    change f p (m i) = 0
-    rw [hp, LinearMap.zero_apply]
+  have he := (f p).toAddMonoidHom.eq_zero_iff_of_span_eq_top (σ := σ) (h p) hm
+  rw [Set.forall_mem_range] at he
+  rw [← LinearMap.toAddMonoidHom_injective.eq_iff (a := f p)]
+  exact funext_iff.trans he.symm
 
 end LinearMap
