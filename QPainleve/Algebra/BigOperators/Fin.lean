@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.SuccPred.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
-import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Set.Monotone
 import TauCeti.Order.Fin.Induction
 
