@@ -144,13 +144,14 @@ theorem bijective_and_surjective_of_nontrivial_of_semiconj_character
   let p := characterOperators a x m
   have hx' : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = p.X.val := by
     rw [show p.X.val = _ from characterOperators_X a x m, hx]
+  let e := rescaleEquiv (q ^ dualSkew o h m x)
   obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_semiconj L L f f
-    (e := (rescaleEquiv (q ^ dualSkew o h m x)).toRingEquiv)
-    (MulEquivClass.map_nonZeroDivisors (rescaleEquiv (q ^ dualSkew o h m x)))
+    (σ := e.toRingEquiv.toRingHom)
+    (MulEquivClass.map_nonZeroDivisors e)
     (p.laurentShift_bijective hx') (G := G) (fun y ↦ by
       rw [Operators.laurentShift_apply, show p.F.val = _ from characterOperators_F a x m]
       exact he y)
-  exact ⟨hG, fun _ ↦ hσ⟩
+  exact ⟨hG, fun _ ↦ hσ e.surjective⟩
 
 /-- On a Noetherian rational fibre, forward invariance under a character
 is equivalent to equality with the preimage. -/
