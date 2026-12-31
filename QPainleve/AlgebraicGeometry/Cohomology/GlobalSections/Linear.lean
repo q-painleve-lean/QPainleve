@@ -39,6 +39,43 @@ instance sectionsBasePresheafFunctor_linear :
 instance pullbackTilde_linear : (pullbackTilde R X).Linear R :=
   (pullbackTildeAdjunction R X).left_adjoint_linear R
 
+namespace Hom
+
+open TauCeti.AlgebraicGeometry
+
+variable {R X} {M N : X.Modules} (f : M ⟶ N)
+
+/-- The map on global sections, linear over the ring of the base scheme. -/
+def globalSectionsMap (R : Type u) [CommRing R] [X.Over (Spec (.of R))] :
+    Γ(M, ⊤) →ₗ[R] Γ(N, ⊤) :=
+  letI := LinearMap.CompatibleSMul.of_compHom (M := Γ(M, ⊤)) (N := Γ(N, ⊤))
+    (σ := baseRingToGlobalSections R X)
+    (base_smul_globalSections R X M) (base_smul_globalSections R X N)
+  (f.appₗ ⊤).restrictScalars R
+
+@[simp] theorem globalSectionsMap_apply (s : Γ(M, ⊤)) :
+    f.globalSectionsMap R s = f.app ⊤ s :=
+  f.appₗ_apply ⊤ s
+
+@[simp] theorem globalSectionsMap_id :
+    globalSectionsMap (𝟙 M) R = LinearMap.id := by
+  ext
+  simp
+
+/-- Composition on global sections over the base ring. -/
+theorem globalSectionsMap_comp {P : X.Modules} (g : N ⟶ P) :
+    (f ≫ g).globalSectionsMap R = g.globalSectionsMap R ∘ₗ f.globalSectionsMap R := by
+  ext
+  simp [comp_app]
+
+/-- An isomorphism induces a bijection on global sections. -/
+theorem globalSectionsMap_bijective [IsIso f] : Function.Bijective (f.globalSectionsMap R) := by
+  have he : ⇑(f.globalSectionsMap R) = ⇑(f.app ⊤) := funext f.globalSectionsMap_apply
+  rw [he]
+  exact ConcreteCategory.bijective_of_isIso _
+
+end Hom
+
 section
 
 attribute [local instance] sectionsBaseModule
