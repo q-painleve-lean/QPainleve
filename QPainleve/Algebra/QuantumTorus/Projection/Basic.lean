@@ -55,7 +55,7 @@ local notation "X" => projectionX o h q x
 @[simp] theorem coe_projectionX : ((X) : A) = (q : R) • of (ofAdd x) := by
   simp [projectionX, Algebra.smul_def]
 
-theorem projectionX_mem : ((X) : A) ∈ G 0 := by
+theorem projectionX_mem_projectionGrade : ((X) : A) ∈ G 0 := by
   rw [coe_projectionX]
   exact (G 0).smul_mem _ (by simpa using of_mem_projectionGrade o h q x x)
 
@@ -69,6 +69,26 @@ theorem rayOperatorEquiv_X_eq_map_projectionX {B : Type*} [Semiring B] [Algebra 
     (rayOperatorEquiv o h q hw a).X = Units.map a (X) := by
   apply Units.ext
   rw [rayOperatorEquiv_X, Units.coe_map, MonoidHom.coe_ofClass, coe_projectionX, map_smul]
+
+variable {y : Dual ℤ N} (hy : y (o.transverse h x) = 1)
+
+include hy in
+/-- Shearing the complement by a multiple of the projection character
+multiplies the shift on the left by the corresponding power of `X`. -/
+theorem of_add_smul_projection (k : ℤ) :
+    (of (ofAdd (y + k • x)) : A) = (↑((X) ^ k) : A) * of (ofAdd y) := by
+  obtain ⟨w, hw, he⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
+  have hyw : y w = 0 := by rw [← he, o.intersectionForm_self]
+  let a := AlgHom.id R (A)
+  have hx : (rayOperatorEquiv o h q hw a).X = X :=
+    rayOperatorEquiv_X_eq_map_projectionX o h q hw a
+  have hk : weight (k, 1) = 0 := by simp [weight_of_isCoprime isCoprime_one_right]
+  have eq := apply_of_eq_ordered o h q hw a (y + k • x)
+  simp only [LinearMap.add_apply, hyw, LinearMap.smul_apply, hw, smul_eq_mul, mul_one, zero_add,
+    o.apply_transverse, mul_zero, add_zero, hx] at eq
+  rw [hy, hk, zpow_zero, Units.val_one, one_smul, zpow_one, Units.val_mul,
+    rayOperatorEquiv_F, he] at eq
+  exact eq
 
 /-- The characters of degree `n` are indexed by their values on any
 vector on which the projection character takes value one. -/
@@ -111,5 +131,10 @@ def projectionBasis (n : ℤ) : Basis ℤ R (G n) :=
   change ((q ^ (-weight (k, n)) : Rˣ) : R) • (of (ofAdd m) : A) = _
   rw [he, smul_smul, ← Units.val_mul, zpow_neg, inv_mul_cancel, Units.val_one, one_smul,
     Units.val_mul]
+
+/-- Every integer power of the chosen shift has its indicated degree. -/
+theorem zpow_F_mem_projectionGrade (n : ℤ) : (↑((op).F ^ n) : A) ∈ G n := by
+  simpa only [coe_projectionBasis, zpow_zero, Units.val_one, one_mul] using
+    (projectionBasis o h q hw n 0).property
 
 end QPainleve.IntegralTorus

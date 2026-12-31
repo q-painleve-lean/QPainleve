@@ -37,7 +37,7 @@ def projectionLeft (n : ℤ) :
     smul_mem' := fun p a ha ↦ by
       change (inc) p * a ∈ G n
       simpa only [zero_add] using
-        SetLike.mul_mem_graded (laurentEval_projectionX_mem o h q x p) ha }
+        SetLike.mul_mem_graded (laurentEval_projectionX_mem_projectionGrade o h q x p) ha }
 
 /-- The homogeneous piece with scalar action by multiplication on the right. -/
 def projectionRight (n : ℤ) :
@@ -50,7 +50,7 @@ def projectionRight (n : ℤ) :
     smul_mem' := fun p a ha ↦ by
       change a * (inc) p ∈ G n
       simpa only [add_zero] using
-        SetLike.mul_mem_graded ha (laurentEval_projectionX_mem o h q x p) }
+        SetLike.mul_mem_graded ha (laurentEval_projectionX_mem_projectionGrade o h q x p) }
 
 local notation "L" => projectionLeft o h q x
 local notation "D" => projectionRight o h q x

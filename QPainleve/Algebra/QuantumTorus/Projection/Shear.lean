@@ -31,33 +31,7 @@ open scoped TensorProduct
 
 variable {x y : Dual ℤ N} (hy : y (o.transverse h x) = 1)
 
-local notation "X" => projectionX o h q x
 local notation "D" => projectionRight o h q x
-
-include hy in
-private theorem exists_projection_complement :
-    ∃ w : N, x w = 1 ∧ o.intersectionForm w = y := by
-  let w := (o.intersectionFormEquiv h).symm y
-  have he : o.intersectionForm w = y := o.intersectionForm_intersectionFormEquiv_symm h y
-  exact ⟨w, by rw [← o.intersectionForm_transverse h x, he, hy], he⟩
-
-include hy in
-/-- Shearing the complement by a multiple of the projection character
-multiplies the shift on the left by the corresponding power of `X`. -/
-theorem of_add_smul_projection (k : ℤ) :
-    (of (ofAdd (y + k • x)) : A) = (↑((X) ^ k) : A) * of (ofAdd y) := by
-  obtain ⟨w, hw, he⟩ := exists_projection_complement o h hy
-  have hyw : y w = 0 := by rw [← he, o.intersectionForm_self]
-  let a := AlgHom.id R (A)
-  have hx : (rayOperatorEquiv o h q hw a).X = X :=
-    rayOperatorEquiv_X_eq_map_projectionX o h q hw a
-  have hk : weight (k, 1) = 0 := by simp [weight_of_isCoprime isCoprime_one_right]
-  have eq := apply_of_eq_ordered o h q hw a (y + k • x)
-  simp only [LinearMap.add_apply, hyw, LinearMap.smul_apply, hw, smul_eq_mul, mul_one, zero_add,
-    o.apply_transverse, mul_zero, add_zero, hx] at eq
-  rw [hy, hk, zpow_zero, Units.val_one, one_smul, zpow_one, Units.val_mul,
-    rayOperatorEquiv_F, he] at eq
-  exact eq
 
 /-- A degree-one character as a generator of the right Laurent module. -/
 def projectionShiftGenerator (hy : y (o.transverse h x) = 1) : D 1 :=
@@ -84,7 +58,7 @@ variable {H : Type*} [AddCommMonoid H] [Module R[T;T⁻¹] H]
 /-- Every degree-one monomial identifies a module with its first translate. -/
 theorem projectionShiftGenerator_tmul_bijective :
     Function.Bijective (fun b : H ↦ projectionShiftGenerator o h q hy ⊗ₜ[R[T;T⁻¹]] b) := by
-  obtain ⟨w, hw, he⟩ := exists_projection_complement o h hy
+  obtain ⟨w, hw, he⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
   have hgen : projectionShiftGenerator o h q hy = projectionRightEquiv o h q hw 1 1 := by
     apply Subtype.ext
     rw [coe_projectionShiftGenerator, coe_projectionRightEquiv, map_one, mul_one, zpow_one,

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Polynomial.Laurent.Rescale
 public import QPainleve.Algebra.QuantumTorus.Projection.Module
 
 /-!
@@ -87,32 +88,20 @@ include hx in
 /-- Multiplication identifies the balanced product with the sum-degree
 component. In coordinates it is conjugate to the tensor unitor. -/
 theorem projectionTensorMul_bijective (i j : ℤ) : Function.Bijective (μ i j) := by
-  have := Module.finite_of_finrank_eq_succ h
   obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
-  have := RingHomInvPair.of_ringEquiv (rescaleEquiv (q ^ i)).toRingEquiv
-  have := RingHomInvPair.of_ringEquiv_symm (rescaleEquiv (q ^ i)).toRingEquiv
   let e := TensorProduct.congr (projectionRightEquiv o h q hw i) (projectionLeftEquiv o h q hw j)
-  let f := (TensorProduct.lid R[T;T⁻¹] R[T;T⁻¹]).trans
-    ((rescaleEquiv (q ^ i)).toRingEquiv.toSemilinearEquiv.trans
-      (projectionLeftEquiv o h q hw (i + j)))
-  have he : (μ i j).comp e.toLinearMap = f.toLinearMap := by
+  let u := TensorProduct.lid R[T;T⁻¹] R[T;T⁻¹]
+  have he : (μ i j).comp e.toLinearMap =
+      (projectionLeftEquiv o h q hw (i + j)).toLinearMap.comp
+        ((σ i).toSemilinearMap.comp u.toLinearMap) := by
     apply TensorProduct.ext'
     intro p r
     exact projectionTensorMul_tmul_equiv o h q hw i j p r
   apply (Function.Bijective.of_comp_iff _ e.bijective).mp
   change Function.Bijective ((μ i j).comp e.toLinearMap)
   rw [he]
-  exact f.bijective
-
--- Use the algebra equivalences directly so that the scalar homomorphisms
--- in the computation lemmas are already in simp normal form.
-local instance (c : Rˣ) : RingHomInvPair (rescaleEquiv c : R[T;T⁻¹] →+* R[T;T⁻¹])
-    ((rescaleEquiv c).symm : R[T;T⁻¹] →+* R[T;T⁻¹]) :=
-  RingHomInvPair.of_ringEquiv (rescaleEquiv c).toRingEquiv
-
-local instance (c : Rˣ) : RingHomInvPair ((rescaleEquiv c).symm : R[T;T⁻¹] →+* R[T;T⁻¹])
-    (rescaleEquiv c : R[T;T⁻¹] →+* R[T;T⁻¹]) :=
-  RingHomInvPair.of_ringEquiv_symm (rescaleEquiv c).toRingEquiv
+  exact (projectionLeftEquiv o h q hw (i + j)).bijective.comp
+    ((rescaleEquiv (q ^ i)).bijective.comp u.bijective)
 
 /-- Canonical multiplication equivalence for a primitive projection. -/
 def projectionTensorMulEquiv (i j : ℤ) :
@@ -123,7 +112,7 @@ def projectionTensorMulEquiv (i j : ℤ) :
     projectionTensorMulEquiv o h q hx i j a = μ i j a := by rfl
 
 /-- Split off the first shift, moving the coefficient to the middle. -/
-theorem projectionTensorMulEquiv_symm_apply (i j : ℤ) (p : R[T;T⁻¹]) :
+@[simp] theorem projectionTensorMulEquiv_symm_projectionLeftEquiv (i j : ℤ) (p : R[T;T⁻¹]) :
     (projectionTensorMulEquiv o h q hx i j).symm (eL (i + j) p) =
       eD i 1 ⊗ₜ[R[T;T⁻¹]] eL j ((rescaleEquiv (q ^ i)).symm p) := by
   rw [LinearEquiv.symm_apply_eq, projectionTensorMulEquiv_apply,

@@ -115,11 +115,24 @@ variable {H}
 
 local notation "F" => projectionShiftTransport o h q
 
+theorem projectionShiftTransport_def (i j : ℤ) :
+    F H hw i j = (E H hw i).trans (E H hw j).symm := by rfl
+
+@[simp] theorem projectionShiftTransport_symm (i j : ℤ) :
+    (F H hw i j).symm = F H hw j i := by rfl
+
+@[simp] theorem projectionShiftEquiv_projectionShiftTransport (i j : ℤ) (a : S i) :
+    E H hw j (F H hw i j a) = E H hw i a :=
+  (E H hw j).apply_symm_apply _
+
+@[simp↓] theorem projectionShiftTransport_projectionShiftEquiv_symm (i j : ℤ) (b : H) :
+    F H hw i j ((E H hw i).symm b) = (E H hw j).symm b :=
+  congrArg (E H hw j).symm ((E H hw i).apply_symm_apply b)
+
 @[simp] theorem projectionShiftTransport_tmul (i j : ℤ) (p : R[T;T⁻¹]) (b : H) :
     F H hw i j (eD i p ⊗ₜ[R[T;T⁻¹]] b) = eD j p ⊗ₜ[R[T;T⁻¹]] b := by
   apply (E H hw j).injective
-  rw [projectionShiftTransport, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
-    projectionShiftEquiv_tmul, projectionShiftEquiv_tmul, LinearEquiv.symm_apply_apply,
+  simp only [projectionShiftEquiv_projectionShiftTransport, projectionShiftEquiv_tmul,
     LinearEquiv.symm_apply_apply]
 
 @[simp] theorem projectionShiftTransport_self (i : ℤ) :
@@ -129,7 +142,12 @@ local notation "F" => projectionShiftTransport o h q
 @[simp] theorem projectionShiftTransport_trans (i j k : ℤ) :
     (F H hw i j).trans (F H hw j k) = F H hw i k := by
   ext a
-  simp only [projectionShiftTransport, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
+  apply (E H hw k).injective
+  simp only [LinearEquiv.trans_apply, projectionShiftEquiv_projectionShiftTransport]
+
+@[simp] theorem projectionShiftTransport_projectionShiftTransport (i j k : ℤ) (a : S i) :
+    F H hw j k (F H hw i j a) = F H hw i k a := by
+  rw [← LinearEquiv.trans_apply, projectionShiftTransport_trans]
 
 /-- From degree `i` to degree `j`, the Laurent variable is rescaled by
 `q ^ (j - i)` for the residual actions. -/
@@ -145,8 +163,7 @@ theorem projectionShiftTransport_lTensor {K : Type*} [AddCommMonoid K] [Module R
     (f : H →ₗ[R[T;T⁻¹]] K) (i j : ℤ) (a : S i) :
     F K hw i j (f.lTensor (D i) a) = f.lTensor (D j) (F H hw i j a) := by
   apply (E K hw j).injective
-  rw [projectionShiftEquiv_lTensor, projectionShiftTransport, projectionShiftTransport,
-    LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
-    LinearEquiv.apply_symm_apply, projectionShiftEquiv_lTensor]
+  rw [projectionShiftEquiv_projectionShiftTransport, projectionShiftEquiv_lTensor,
+    projectionShiftEquiv_lTensor, projectionShiftEquiv_projectionShiftTransport]
 
 end QPainleve.IntegralTorus

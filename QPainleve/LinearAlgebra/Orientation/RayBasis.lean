@@ -46,6 +46,15 @@ def transverse (m : Dual ℤ N) : N := -(o.intersectionFormEquiv h).symm m
 @[simp] theorem apply_transverse (m : Dual ℤ N) : m (o.transverse h m) = 0 := by
   rw [← o.intersectionForm_transverse h m (o.transverse h m), o.intersectionForm_self]
 
+/-- A character taking value one on the transverse vector is the intersection
+form of a vector on which the original character takes value one. -/
+theorem exists_apply_eq_one_and_intersectionForm_eq {x y : Dual ℤ N}
+    (hy : y (o.transverse h x) = 1) :
+    ∃ w : N, x w = 1 ∧ o.intersectionForm w = y := by
+  let w := (o.intersectionFormEquiv h).symm y
+  have he : o.intersectionForm w = y := o.intersectionForm_intersectionFormEquiv_symm h y
+  exact ⟨w, by rw [← o.intersectionForm_transverse h x, he, hy], he⟩
+
 /-- Ray and transverse vector, dual to the degree-one and boundary characters. -/
 def rayBasis (hm : m v = 1) : Basis (Fin 2) ℤ N :=
   (o.exists_basis_of_intersectionForm_eq_one

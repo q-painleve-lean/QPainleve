@@ -32,9 +32,9 @@ local notation "Z₀" => SetLike.GradeZero.subalgebra (G)
 
 /-- The normalized variable as a unit in the degree-zero algebra. -/
 def projectionXZero : (G 0)ˣ where
-  val := ⟨X, projectionX_mem o h q x⟩
+  val := ⟨X, projectionX_mem_projectionGrade o h q x⟩
   inv := ⟨↑(X)⁻¹, by simpa only [neg_zero] using
-    (X).val_inv_mem_graded (projectionX_mem o h q x)⟩
+    (X).val_inv_mem_graded (projectionX_mem_projectionGrade o h q x)⟩
   val_inv := Subtype.ext (Units.mul_inv _)
   inv_val := Subtype.ext (Units.inv_mul _)
 
@@ -45,7 +45,7 @@ def projectionXZero : (G 0)ˣ where
     (((projectionXZero o h q x)⁻¹ : (G 0)ˣ) : G 0).val = (↑(X)⁻¹ : A) := by rfl
 
 /-- Laurent evaluation takes values in degree zero. -/
-theorem laurentEval_projectionX_mem (p : R[T;T⁻¹]) : (inc) p ∈ G 0 := by
+theorem laurentEval_projectionX_mem_projectionGrade (p : R[T;T⁻¹]) : (inc) p ∈ G 0 := by
   let f := laurentEval (R := R) (projectionXZero o h q x)
   have e : (inc) = (Z₀).val.comp f := by
     symm
@@ -59,7 +59,8 @@ variable {x}
 /-- For a primitive projection the Laurent algebra is the entire degree-zero
 algebra. The isomorphism sends the variable to the normalized character. -/
 def projectionGradeZeroEquiv (hx : IsPrimitive x) : R[T;T⁻¹] ≃ₐ[R] G 0 := by
-  refine AlgEquiv.ofBijective ((inc).codRestrict (Z₀) (laurentEval_projectionX_mem o h q x)) ?_
+  refine AlgEquiv.ofBijective ((inc).codRestrict (Z₀)
+    (laurentEval_projectionX_mem_projectionGrade o h q x)) ?_
   suffices ∀ b : G 0, ∃! p, (inc) p = (b : A) by
     rw [Function.bijective_iff_existsUnique]
     intro b
@@ -71,7 +72,7 @@ variable (hx : IsPrimitive x)
 @[simp] theorem coe_projectionGradeZeroEquiv (p : R[T;T⁻¹]) :
     (projectionGradeZeroEquiv o h q hx p : A) = (inc) p := by rfl
 
-@[simp] theorem laurentEval_projectionX_symm (a : G 0) :
+@[simp] theorem laurentEval_projectionGradeZeroEquiv_symm (a : G 0) :
     (inc) ((projectionGradeZeroEquiv o h q hx).symm a) = (a : A) := by
   rw [← coe_projectionGradeZeroEquiv o h q hx, AlgEquiv.apply_symm_apply]
 

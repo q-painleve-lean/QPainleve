@@ -88,12 +88,6 @@ theorem mul_laurentEval_of_mem_projectionGrade {n : ℤ} {a : A} (ha : a ∈ G n
   | add a b _ _ ha hb => rw [add_mul, mul_add, smul_add, ha, hb]
   | smul r a _ ha => rw [smul_mul_assoc, mul_smul_comm, ha, smul_comm]
 
-/-- Every integer power of the chosen shift has its indicated degree. -/
-theorem zpow_F_mem_projectionGrade (n : ℤ) : (↑((Y) ^ n) : A) ∈ G n := by
-  have he := (E n 1).property
-  rw [coe_projectionLaurentEquiv, map_one (inc), one_mul] at he
-  exact he
-
 /-- In any two degrees, multiplication uses exactly the shift of the
 second Laurent coefficient by the first degree. -/
 theorem projectionLaurentEquiv_mul (i j : ℤ) (p r : R[T;T⁻¹]) :
@@ -108,7 +102,6 @@ variable (hx : IsPrimitive x)
 include hx in
 /-- The submodule product realizes addition of degrees. -/
 theorem projectionGrade_mul (i j : ℤ) : G i * G j = G (i + j) := by
-  have := Module.finite_of_finrank_eq_succ h
   obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
   let e := projectionLaurentEquiv o h q hw
   refine le_antisymm (Submodule.mul_le.mpr fun _ ha _ hb ↦ SetLike.mul_mem_graded ha hb) ?_
@@ -124,7 +117,6 @@ include hx in
 in `X`, with no choice of shift appearing in the description. -/
 theorem mem_projectionGrade_zero_iff (a : A) :
     a ∈ G 0 ↔ ∃! p : R[T;T⁻¹], (inc) p = a := by
-  have := Module.finite_of_finrank_eq_succ h
   obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
   simpa only [zpow_zero, Units.val_one, mul_one] using
     mem_projectionGrade_iff_existsUnique o h q hw 0 a
