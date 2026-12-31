@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Flat
 import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Basic
 
 /-! # First cohomology and base change on the relative projective line -/
@@ -60,17 +60,11 @@ theorem flat_and_bijective_cohomologyBaseChange_zero
     Module.Flat R (Cohomology M 0) ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
       Function.Bijective (cohomologyBaseChange (isPullback_baseChangeProjection R S).toCommSq
         M 0) := by
-  have hf := (isFlatOver_over_iff R M).mp hM
   have hU := isAffineOpen_basicOpen_coord R 0
   have hV := isAffineOpen_basicOpen_coord R 1
   have hW := hU.inf hV
-  have flat {U : (P).Opens} (h : IsAffineOpen U) :
-      Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op U)) :=
-    flat_sections_of_flat_stalk R M h fun x ↦ hf x
-  have := flat hU
-  have := flat hV
-  have := flat hW
-  exact ⟨flat_cohomology_zero_of_subsingleton_cohomology_one M _ _ (basicOpen_coord_sup_eq_top R),
+  have := hM.flat_sectionsBase_of_isAffineOpen hW
+  exact ⟨hM.flat_cohomology_zero_of_two_affine_opens hU hV hW (basicOpen_coord_sup_eq_top R),
     fun S _ _ ↦ bijective_cohomologyBaseChange_zero_of_subsingleton_cohomology_one
       (isPullback_baseChangeProjection R S) M hU hV hW (basicOpen_coord_sup_eq_top R)⟩
 
