@@ -8,6 +8,7 @@ module
 public import TauCeti.QuantumGroups.QuantumPlane.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Algebra.Order.Monoid.Prod
+import TauCeti.LinearAlgebra.Basis.Basic
 import TauCeti.RingTheory.Ideal.Operations
 
 /-!
@@ -61,14 +62,14 @@ whose two exponents dominate those of the generator. -/
 theorem restrictScalars_span_basis (d : ℕ × ℕ) :
     (Ideal.span {B d}).restrictScalars R = span R ((B) '' Set.Ici d) := by
   have hr : (Ideal.span {B d}).restrictScalars R = range (mulRight R (B d)) := by
-    ext a
-    rw [restrictScalars_mem, Ideal.mem_span_singleton', mem_range]
-    rfl
+    have e := congrArg (Submodule.restrictScalars R)
+      (LinearMap.span_singleton_eq_range (A) (A) (B d))
+    rw [← range_restrictScalars] at e
+    exact e
   have hs : Set.Ici d = Set.range (· + d) := by
     ext i
     simp only [Set.mem_Ici, le_iff_exists_add', Set.mem_range, eq_comm]
-  rw [hr, ← Submodule.map_top, ← (B).span_eq, Submodule.map_span, hs, ← Set.range_comp,
-    ← Set.range_comp, span_range_eq_iSup, span_range_eq_iSup]
+  rw [hr, (B).range_eq_span_comp, hs, ← Set.range_comp, span_range_eq_iSup, span_range_eq_iSup]
   congr 1
   funext i
   change R ∙ (B i * B d) = R ∙ B (i + d)
@@ -88,11 +89,10 @@ theorem span_basis_inf_span_basis (d e : ℕ × ℕ) :
     ← Set.Ici_inter_Ici, Set.subset_inter_iff]
 
 /-- A left multiple of a monomial remains one after right multiplication. -/
-theorem span_basis_isTwoSided (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided := by
+theorem isTwoSided_span_basis (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided := by
   have h : range (mulLeft R (B d)) ≤ (Ideal.span {B d}).restrictScalars R := by
-    rw [← Submodule.map_top, ← (B).span_eq, Submodule.map_span,
-      restrictScalars_span_basis, span_le]
-    rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
+    rw [(B).range_eq_span_comp, restrictScalars_span_basis, span_le]
+    rintro _ ⟨i, rfl⟩
     change B d * B i ∈ span R ((B) '' Set.Ici d)
     rw [basis_mul_basis _ d.1 d.2 i.1 i.2]
     have hi : d ≤ d + i := le_iff_exists_add.mpr ⟨i, rfl⟩
@@ -103,18 +103,18 @@ theorem span_basis_isTwoSided (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided :
   rw [mul_assoc]
   exact Ideal.mul_mem_left _ _ (h ⟨b, rfl⟩)
 
-instance span_x_isTwoSided : (Ideal.span {x (q : R)}).IsTwoSided := by
+instance isTwoSided_span_x : (Ideal.span {x (q : R)}).IsTwoSided := by
   rw [x_eq_basis]
-  exact span_basis_isTwoSided q _
+  exact isTwoSided_span_basis q _
 
-instance span_y_isTwoSided : (Ideal.span {y (q : R)}).IsTwoSided := by
+instance isTwoSided_span_y : (Ideal.span {y (q : R)}).IsTwoSided := by
   rw [y_eq_basis]
-  exact span_basis_isTwoSided q _
+  exact isTwoSided_span_basis q _
 
 /-- Products add exponent vectors, since the exchange coefficient is a unit. -/
 theorem span_basis_mul_span_basis (d e : ℕ × ℕ) :
     Ideal.span {B d} * Ideal.span {B e} = Ideal.span {B (d + e)} := by
-  have := span_basis_isTwoSided q d
+  have := isTwoSided_span_basis q d
   rw [Ideal.span_singleton_mul_span_singleton, basis_mul_basis _ d.1 d.2 e.1 e.2,
     Algebra.smul_def, Ideal.span_singleton_mul_left_unit
       ((q.isUnit.pow _).map (algebraMap R (A)))]
@@ -122,7 +122,7 @@ theorem span_basis_mul_span_basis (d e : ℕ × ℕ) :
 
 /-- Exchanging the generators leaves the boundary ideal unchanged. -/
 theorem span_xy : Ideal.span {x (q : R) * y (q : R)} = Ideal.span {B (1, 1)} := by
-  have := span_basis_isTwoSided q (0, 1)
+  have := isTwoSided_span_basis q (0, 1)
   rw [x_eq_basis, y_eq_basis, ← Ideal.span_singleton_mul_span_singleton,
     span_basis_mul_span_basis]
   rfl
@@ -136,10 +136,11 @@ theorem span_xy_pow (l : ℕ) :
     rw [Submodule.pow_succ, ih, span_xy, span_basis_mul_span_basis]
     rfl
 
-/-- The Ore variable is right regular for every parameter. -/
-theorem isRightRegular_x (t : R) : IsRightRegular (x t) := by
-  rw [x_eq_basis, isRightRegular_basis_iff, pow_zero]
-  exact isRegular_one.right
+/-- The horizontal axis has exchange factor one for every parameter.
+The quantum plane exposes the generator through its ordered basis. -/
+@[simp] theorem isRightRegular_x_pow (t : R) (m : ℕ) : IsRightRegular (x t ^ m) := by
+  simpa only [basis_apply, pow_zero, one_mul] using
+    (isRightRegular_basis_iff t (0, m)).mpr (by rw [pow_zero]; exact isRegular_one.right)
 
 /-- Cancelling the polynomial variable on the right is equivalent to
 cancelling the twist in the coefficient ring. -/

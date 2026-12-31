@@ -29,7 +29,7 @@ variable {A : Type*} [Ring A] {a b c d : A}
 theorem range_coprod_mulRight {A : Type*} [Semiring A] (a b : A) :
     range ((mulRight A a).coprod (mulRight A b)) = span {a} ⊔ span {b} := by
   rw [range_coprod]
-  congr 1 <;> ext x <;> rw [mem_span_singleton', mem_range] <;> rfl
+  exact congrArg₂ (· ⊔ ·) (range_toSpanSingleton (R := A) a) (range_toSpanSingleton (R := A) b)
 
 /-- A common left multiple always gives a relation. -/
 theorem coprod_mulRight_comp_prod_eq_zero (h : c * a = d * b) :

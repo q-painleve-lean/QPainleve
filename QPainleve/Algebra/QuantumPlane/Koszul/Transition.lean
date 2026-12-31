@@ -22,7 +22,9 @@ open TauCeti LinearMap
 
 namespace TauCeti.QuantumPlane
 
-variable {R : Type*} [CommRing R] (q : R) (m n r s : ℕ)
+section Comparison
+
+variable {R : Type*} [CommSemiring R] (q : R) (m n r s : ℕ)
 
 local notation "A" => QuantumPlane q
 local notation "X" => x q
@@ -58,27 +60,6 @@ private theorem mapTwo_mul_x (a : A) :
     mul_assoc a _ (Y ^ s), mul_assoc (X ^ r) _ (Y ^ s),
     mul_assoc (X ^ r), x_pow_mul_y_pow _ m s, mul_smul_comm, mul_smul_comm]
 
-/-- Compatibility on relations. After the second coordinates agree, vanishing
-of the composites reduces the first coordinate to cancellation. -/
-theorem koszulTwo_comp_mapTwo :
-    koszulTwo q m n ∘ₗ koszulMapTwo q m r s =
-      koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s) := by
-  have hz : koszulOne q m n ∘ₗ (koszulTwo q m n ∘ₗ koszulMapTwo q m r s) =
-      koszulOne q m n ∘ₗ (koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s)) := by
-    rw [← comp_assoc, ← comp_assoc,
-      koszulOne_comp_mapOne, koszulOne_comp_koszulTwo, koszulOne_comp_koszulTwo, zero_comp]
-  apply LinearMap.ext
-  intro a
-  have hs : ((koszulTwo q m n ∘ₗ koszulMapTwo q m r s) a).2 =
-      ((koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s)) a).2 := by
-    simp only [comp_apply, koszulTwo_apply, koszulMapOne_apply, mapTwo_mul_x]
-    exact (neg_mul (a * X ^ (m + r)) (Y ^ s)).symm
-  refine Prod.ext ((isRightRegular_x q).pow m ?_) hs
-  have he := DFunLike.congr_fun hz a
-  rw [comp_apply, comp_apply (koszulOne q m n),
-    koszulOne_apply, koszulOne_apply, hs] at he
-  exact add_right_cancel he
-
 @[simp] theorem koszulMapOne_zero : koszulMapOne q 0 0 = LinearMap.id := by
   apply LinearMap.ext
   intro v
@@ -101,11 +82,42 @@ theorem koszulMapOne_comp (r' s' : ℕ) :
 theorem koszulMapTwo_comp (r' s' : ℕ) :
     koszulMapTwo q m r s ∘ₗ koszulMapTwo q (m + r) r' s' =
       koszulMapTwo q m (r + r') (s + s') := by
-  have h : koszulTwo q m 0 ∘ₗ (koszulMapTwo q m r s ∘ₗ koszulMapTwo q (m + r) r' s') =
-      koszulTwo q m 0 ∘ₗ koszulMapTwo q m (r + r') (s + s') := by
-    rw [← comp_assoc, koszulTwo_comp_mapTwo, comp_assoc, koszulTwo_comp_mapTwo,
-      ← comp_assoc, koszulMapOne_comp, koszulTwo_comp_mapTwo, Nat.add_assoc, Nat.add_assoc]
-  exact LinearMap.ext fun a ↦ koszulTwo_injective q m 0 (DFunLike.congr_fun h a)
+  apply LinearMap.ext
+  intro a
+  apply isRightRegular_x_pow q m
+  change koszulMapTwo q m r s (koszulMapTwo q (m + r) r' s' a) * X ^ m = _
+  rw [mapTwo_mul_x, mapTwo_mul_x]
+  change _ = koszulMapTwo q m (r + r') (s + s') a * X ^ m
+  rw [mapTwo_mul_x, Nat.add_assoc, mul_assoc, ← pow_add, Nat.add_comm s' s]
+
+end Comparison
+
+variable {R : Type*} [CommRing R] (q : R) (m n r s : ℕ)
+
+local notation "A" => QuantumPlane q
+local notation "X" => x q
+local notation "Y" => y q
+
+/-- Compatibility on relations. After the second coordinates agree, vanishing
+of the composites reduces the first coordinate to cancellation. -/
+theorem koszulTwo_comp_mapTwo :
+    koszulTwo q m n ∘ₗ koszulMapTwo q m r s =
+      koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s) := by
+  have hz : koszulOne q m n ∘ₗ (koszulTwo q m n ∘ₗ koszulMapTwo q m r s) =
+      koszulOne q m n ∘ₗ (koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s)) := by
+    rw [← comp_assoc, ← comp_assoc,
+      koszulOne_comp_mapOne, koszulOne_comp_koszulTwo, koszulOne_comp_koszulTwo, zero_comp]
+  apply LinearMap.ext
+  intro a
+  have hs : ((koszulTwo q m n ∘ₗ koszulMapTwo q m r s) a).2 =
+      ((koszulMapOne q r s ∘ₗ koszulTwo q (m + r) (n + s)) a).2 := by
+    simp only [comp_apply, koszulTwo_apply, koszulMapOne_apply, mapTwo_mul_x]
+    exact (neg_mul (a * X ^ (m + r)) (Y ^ s)).symm
+  refine Prod.ext (isRightRegular_x_pow q m ?_) hs
+  have he := DFunLike.congr_fun hz a
+  rw [comp_apply, comp_apply (koszulOne q m n),
+    koszulOne_apply, koszulOne_apply, hs] at he
+  exact add_right_cancel he
 
 /-- On the cokernel the comparison truncates the monomial basis to the smaller rectangle. -/
 theorem factor_rectangleBasis (q : Rˣ) {m n m' n' : ℕ} (hm : m ≤ m') (hn : n ≤ n')
