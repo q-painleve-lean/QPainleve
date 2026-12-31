@@ -56,6 +56,14 @@ theorem pullbackCohomologyMap_apply_eq_iff (f : (G).obj M ⟶ (G).obj N)
   rw [pullbackCohomologyMap_apply, LinearEquiv.symm_apply_eq]
   rfl
 
+/-- The base-change comparison intertwines the pullback action with the cohomology map. -/
+@[simp]
+theorem cohomologyBaseChange_pullbackCohomologyMap (f : (G).obj M ⟶ (G).obj N)
+    (x : S ⊗[R] Cohomology M i) :
+    cohomologyBaseChange H N i (pullbackCohomologyMap H i hN f x) =
+      cohomologyMapBaseLinear S Y f i (cohomologyBaseChange H M i x) :=
+  ((pullbackCohomologyMap_apply_eq_iff H i hN f x _).mp rfl).symm
+
 /-- A morphism pulled back from the original scheme acts by extension of scalars. -/
 @[simp]
 theorem pullbackCohomologyMap_map (f : M ⟶ N) :
@@ -75,8 +83,7 @@ theorem pullbackCohomologyMap_comp (hP : Function.Bijective (cohomologyBaseChang
       (pullbackCohomologyMap H i hP k).comp (pullbackCohomologyMap H i hN f) := by
   refine LinearMap.ext fun x ↦ ?_
   rw [LinearMap.comp_apply, pullbackCohomologyMap_apply_eq_iff,
-    ← (pullbackCohomologyMap_apply_eq_iff H i hP k _ _).mp rfl,
-    ← (pullbackCohomologyMap_apply_eq_iff H i hN f _ _).mp rfl,
+    cohomologyBaseChange_pullbackCohomologyMap, cohomologyBaseChange_pullbackCohomologyMap,
     cohomologyMapBaseLinear_comp, LinearMap.comp_apply]
 
 /-- Surjectivity on the extended modules implies surjectivity on the

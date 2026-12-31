@@ -66,6 +66,14 @@ theorem pullbackTwistedCohomologyMap_apply_eq_iff (a : (G).obj M ⟶ (G).obj N)
     ← cohomologyBaseLinearEquivOfIso_apply, ← cohomologyBaseLinearEquivOfIso_symm_apply,
     LinearEquiv.eq_symm_apply]
 
+/-- The twisted comparison intertwines the pullback action with the twisted cohomology map. -/
+@[simp]
+theorem twistedCohomologyBaseChange_pullbackTwistedCohomologyMap (a : (G).obj M ⟶ (G).obj N)
+    (x : S ⊗[R] Cohomology (M ⊗ L) i) :
+    twistedCohomologyBaseChange H L N i (pullbackTwistedCohomologyMap H L i hN a x) =
+      twistedCohomologyMap S ((G).obj L) _ _ i a (twistedCohomologyBaseChange H L M i x) :=
+  ((pullbackTwistedCohomologyMap_apply_eq_iff H L i hN a x _).mp rfl).symm
+
 /-- On maps pulled back from the original scheme this is the usual extension
 of the original cohomology map. -/
 @[simp]
