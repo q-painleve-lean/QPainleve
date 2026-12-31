@@ -49,7 +49,7 @@ local notation "L₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (L e))
 local notation "D₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (D e))
 
 /-- The vertex span comparison over the coefficient ring. -/
-theorem map_tensorEquiv_restrictScalars_vertexSpan (U : Set V) :
+@[simp] theorem map_tensorEquiv_restrictScalars_vertexSpan (U : Set V) :
     (((P U).restrictScalars R).baseChange S).map ((F) ≪≫ₗ (φ)).toLinearMap =
       vertexSpan T s t L₁ D₁ U := by
   change Submodule.map ((φ).toLinearMap.comp
@@ -61,7 +61,7 @@ local notation "B" => cutSpan H s t l r
 local notation "C" => (F) ≪≫ₗ (φ)
 
 /-- Crossing edges extend to the crossing edges of the new presentation. -/
-theorem map_tensorEquiv_restrictScalars_cutSpan (U : Set V) :
+@[simp] theorem map_tensorEquiv_restrictScalars_cutSpan (U : Set V) :
     (((B U).restrictScalars R).baseChange S).map (C).toLinearMap =
       cutSpan T s t L₁ D₁ U := by
   change Submodule.map ((φ).toLinearMap.comp

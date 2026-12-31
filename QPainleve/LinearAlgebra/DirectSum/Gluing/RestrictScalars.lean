@@ -83,7 +83,7 @@ local notation "φ" => restrictScalarsEquiv R H s t l r
   (φ).symm_apply_eq.mpr (restrictScalarsEquiv_vertex R H s t l r i x).symm
 
 /-- Forgetting the auxiliary scalars preserves every span of vertices. -/
-theorem map_restrictScalarsEquiv_vertexSpan (U : Set V) :
+@[simp] theorem map_restrictScalarsEquiv_vertexSpan (U : Set V) :
     ((vertexSpan H s t l r U).restrictScalars R).map (φ).toLinearMap =
       vertexSpan H s t L D U := by
   simp only [vertexSpan_def, Submodule.restrictScalars_iSup, Submodule.map_iSup,
@@ -92,7 +92,7 @@ theorem map_restrictScalarsEquiv_vertexSpan (U : Set V) :
   exact LinearMap.ext (restrictScalarsEquiv_vertex R H s t l r i)
 
 /-- The identification also preserves the submodule of crossing edges. -/
-theorem map_restrictScalarsEquiv_cutSpan (U : Set V) :
+@[simp] theorem map_restrictScalarsEquiv_cutSpan (U : Set V) :
     ((cutSpan H s t l r U).restrictScalars R).map (φ).toLinearMap =
       cutSpan H s t L D U := by
   rw [← vertexSpan_inf_vertexSpan_compl, Submodule.restrictScalars_inf,

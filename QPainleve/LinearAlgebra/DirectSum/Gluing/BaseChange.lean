@@ -7,9 +7,14 @@ module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Tensor
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Cut
+public import TauCeti.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
-/-! # Vertex spans and cuts after arbitrary base change -/
+/-! # Vertex spans and cuts after arbitrary base change
+
+The public lemma `TensorProduct.AlgebraTensorModule.lTensor_eq_baseChange`
+identifies each extended leg of `tensorEquiv` with its `LinearMap.baseChange`.
+-/
 
 public noncomputable section
 
@@ -39,7 +44,7 @@ local notation "φ" => tensorEquiv S S H s t l r
   tensorEquiv_symm_vertex S S H s t l r i x
 
 /-- A span indexed by any set of vertices goes to the same span after base change. -/
-theorem map_tensorEquiv_vertexSpan (U : Set V) :
+@[simp] theorem map_tensorEquiv_vertexSpan (U : Set V) :
     ((P U).baseChange S).map (φ).toLinearMap = vertexSpan T s t L D U := by
   simp only [vertexSpan_def, baseChange_iSup, Submodule.map_iSup, ← range_baseChange,
     ← LinearMap.range_comp]
@@ -47,7 +52,7 @@ theorem map_tensorEquiv_vertexSpan (U : Set V) :
     (tensorEquiv_comp_lTensor_vertex S S H s t l r i)
 
 /-- The submodule spanned by the crossing edges extends to the new cut span. -/
-theorem map_tensorEquiv_cutSpan (U : Set V) :
+@[simp] theorem map_tensorEquiv_cutSpan (U : Set V) :
     ((B U).baseChange S).map (φ).toLinearMap = cutSpan T s t L D U := by
   simp only [cutSpan_def, baseChange_iSup, Submodule.map_iSup, ← range_baseChange,
     ← LinearMap.range_comp]

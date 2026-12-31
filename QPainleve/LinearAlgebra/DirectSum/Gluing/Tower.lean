@@ -80,7 +80,7 @@ local notation "v" => vertex T₁ s t L₁ D₁
   map_mk_eq_mk_lmap (C).symm.toLinearMap _ (cancelBaseChange_symm_vertex A B M H s t l r) z
 
 /-- Passing to the top ring in one or two steps gives the same vertex spans. -/
-theorem map_cancelBaseChange_vertexSpan (U : Set V) :
+@[simp] theorem map_cancelBaseChange_vertexSpan (U : Set V) :
     (vertexSpan T₂ s t L₂ D₂ U).map (C).toLinearMap = vertexSpan T₁ s t L₁ D₁ U := by
   simp only [vertexSpan_def, Submodule.map_iSup, ← LinearMap.range_comp]
   refine iSup_congr fun i ↦ iSup_congr fun _ ↦ ?_
@@ -89,7 +89,7 @@ theorem map_cancelBaseChange_vertexSpan (U : Set V) :
   rw [h, range_comp_of_range_eq_top _ (LinearEquiv.range _)]
 
 /-- The submodules of common edge images are independent of the intermediate ring. -/
-theorem map_cancelBaseChange_cutSpan (U : Set V) :
+@[simp] theorem map_cancelBaseChange_cutSpan (U : Set V) :
     (cutSpan T₂ s t L₂ D₂ U).map (C).toLinearMap = cutSpan T₁ s t L₁ D₁ U := by
   rw [← vertexSpan_inf_vertexSpan_compl, Submodule.map_inf _ (C).injective,
     map_cancelBaseChange_vertexSpan, map_cancelBaseChange_vertexSpan,
