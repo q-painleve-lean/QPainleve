@@ -62,7 +62,7 @@ variable {S : Type*} [CommRing S] [Algebra R S]
 
 /-- After comparison with the product and Hom spaces, each extended equation restricts
 the extended evaluation to the source and projects to the extended quotient. -/
-theorem liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations
+@[simp] theorem liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations
     (x : S ⊗[R] M) (i : ι) :
     (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
       (TensorProduct.piRightHom R S S (fun j ↦ P j →ₗ[R] F j ⧸ Q j)
