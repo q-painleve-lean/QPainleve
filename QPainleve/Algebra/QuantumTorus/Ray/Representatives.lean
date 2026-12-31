@@ -155,7 +155,7 @@ def matchingIntersectionsOrderIso : Stable ≃o Reps :=
     (fun U V h ↦ by
       change matchingIntersections A B (D U) ≤ matchingIntersections A B (D V)
       exact matchingIntersections_mono (fun _ hz ↦ h hz))
-    (fun _ _ h ↦ invariantSpan_mono hx f hg h)
+    (fun _ _ h ↦ invariantSpan_monotone hx f hg h)
 
 @[simp] theorem coe_matchingIntersectionsOrderIso_apply (V : Stable) :
     (matchingIntersectionsOrderIso hp hq hm hx f ha hb hg hD hspan ht ht' V).val.val =

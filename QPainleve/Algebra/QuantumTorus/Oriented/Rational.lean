@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Laurent
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import QPainleve.Algebra.Module.LocalizedModule.Invariant
+import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # Rational spans of invariant submodules -/
@@ -58,14 +59,11 @@ theorem comap_span_image_eq_of_forall_mem_invtSubmodule {S : Submodule K M}
     (hs : ∀ l, S ∈ (a l).invtSubmodule) :
     (span L (f '' S)).comap G = span L (f '' S) := by
   rw [comap_eq_iff_forall_mem_of_isLocalizedModule K[T;T⁻¹]⁰ he]
-  intro z
   have hm := map_character_eq_of_forall_mem_invtSubmodule
     (invariantSaturation hx ⟨S, hs⟩).property m
-  have hb : Function.Bijective (a (of (ofAdd m))) := (isUnit_map_ofAdd a m).smul_bijective
-  have hc := comap_map_eq_of_injective (f := a (of (ofAdd m))) hb.injective
-    (invariantSaturation hx ⟨S, hs⟩).val
-  rw [hm, ← comap_span_image_eq_invariantSaturation hx f L] at hc
-  exact Submodule.ext_iff.mp hc z
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv K M (isUnit_map_ofAdd a m).unit
+  rw [← comap_span_image_eq_invariantSaturation hx f L] at hm
+  exact (Submodule.map_equiv_eq_iff (e := e)).mp hm
 
 /-- Rationalization of a torus-invariant submodule. -/
 def invariantSpan (S : InvariantSubmodule a) : {V : Submodule L W // V.comap G = V} :=
@@ -75,7 +73,7 @@ def invariantSpan (S : InvariantSubmodule a) : {V : Submodule L W // V.comap G =
     (invariantSpan hx f he S).val = span L (f '' S.val) := (rfl)
 
 /-- Rational span preserves inclusion for any character extension. -/
-theorem invariantSpan_mono : Monotone (invariantSpan hx f he) :=
+theorem invariantSpan_monotone : Monotone (invariantSpan hx f he) :=
   fun _ _ h ↦ span_mono (Set.image_mono h)
 
 /-- A point of the rational span admits a numerator in the original submodule. -/

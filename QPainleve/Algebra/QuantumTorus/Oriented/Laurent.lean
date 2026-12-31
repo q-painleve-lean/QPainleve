@@ -92,6 +92,12 @@ def invariantSaturation : ClosureOperator (InvariantSubmodule a) :=
     (invariantSaturation hx S).val =
       ((C) (invariantLaurent hx S)).restrictScalars K := (rfl)
 
+/-- Lifting the invariant closure to Laurent scalars gives ordinary saturation. -/
+@[simp] theorem invariantLaurent_invariantSaturation (S : InvariantSubmodule a) :
+    invariantLaurent hx (invariantSaturation hx S) = (C) (invariantLaurent hx S) := by
+  apply restrictScalars_injective K
+  rw [restrictScalars_invariantLaurent, coe_invariantSaturation]
+
 /-- Membership in the closure amounts to clearing a single denominator. -/
 theorem mem_invariantSaturation_iff (S : InvariantSubmodule a) {z : M} :
     z ∈ (invariantSaturation hx S).val ↔ ∃ r ∈ K[T;T⁻¹]⁰, r • z ∈ S.val := by

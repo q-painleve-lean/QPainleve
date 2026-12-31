@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Invariant
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import QPainleve.Algebra.Module.LocalizedModule.Invariant
+import TauCeti.Algebra.Module.Submodule.Map
 
 /-! # Invariant submodules above a localized horizontal action -/
 
@@ -40,18 +41,15 @@ theorem forall_mem_invtSubmodule_comap_iff (V : Submodule L W) :
     (∀ l, ((V.restrictScalars R).comap f).restrictScalars K ∈ (a l).invtSubmodule) ↔
       V.comap G = V := by
   let D := (V.restrictScalars R).comap f
-  let b := a (of (ofAdd (o.intersectionForm w)))
-  have hb : Function.Bijective b :=
-    (isUnit_map_ofAdd a (o.intersectionForm w)).smul_bijective
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv K M
+    (isUnit_map_ofAdd a (o.intersectionForm w)).unit
   have he : (D.restrictScalars K).map (a (of (ofAdd x))) = D.restrictScalars K := by
     rw [← hx]
     change (Algebra.lsmul K K M (r : R)) • D.restrictScalars K = _
     rw [Submodule.smul_restrictScalars_of_forall (Algebra.lsmul K K M (r : R)) (r : R)
       (fun _ ↦ rfl) D, Submodule.smul_eq_self_of_isUnit r.isUnit]
   rw [forall_mem_invtSubmodule_iff_map_eq hw he,
-    ← (comap_injective_of_surjective hb.surjective).eq_iff,
-    comap_map_eq_of_injective hb.injective, eq_comm, Submodule.ext_iff,
     comap_eq_iff_forall_mem_of_isLocalizedModule p hg V]
-  rfl
+  exact Submodule.map_equiv_eq_iff (e := e) (p := D.restrictScalars K) (q := D.restrictScalars K)
 
 end QPainleve.IntegralTorus
