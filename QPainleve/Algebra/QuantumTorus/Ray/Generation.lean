@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Submodule.Invariant.Basic
 import QPainleve.Order.OppositeChains
-import TauCeti.Algebra.Module.Submodule.Map
 import Mathlib.Order.SuccPred.Int
 
 /-!
@@ -51,10 +50,8 @@ theorem map₂_top_inf_opposite_eq_iSup (r s : ℤ) :
   rw [a.map₂_top_eq_iSup_monomial]
   refine iSup_congr fun m ↦ ?_
   have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)
-  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom hu.unit)
-  have hT : T.map (a (of (ofAdd m))) = T :=
-    (Submodule.map_equiv_eq_iff_mapsTo e T T).mpr ⟨ht _, ht _⟩
-  rw [map_inf _ ((hu.map a).isSMulRegular M), hT, ← smul_inf_opposite he he' m r s]
+  rw [map_inf _ ((hu.map a).isSMulRegular M), a.map_eq_self_of_isUnit ht hu,
+    ← smul_inf_opposite he he' m r s]
   rfl
 
 /-- A character of degree one allows every integer translate. -/
@@ -98,12 +95,12 @@ theorem inf_sup_inf_eq_map₂_top_of_le_inf_opposite (ha : Antitone P) (ha' : An
       (inf_le_of_right_le (ha' (by omega)))))
 
 omit ht in
-/-- If the opposite rows are exhaustive and cover at adjacent cuts,
+/-- If the opposite rows are exhaustive and cover at one pair of adjacent cuts,
 the torus span of a single matching intersection is the whole module. -/
 theorem map₂_top_inf_opposite_eq_top [IsModularLattice (Submodule R M)]
     (ha : Antitone P) (ha' : Antitone Q)
     {m : Dual ℤ N} (hm : m u = 1) (r s : ℤ)
-    (hcover : ∀ j, P (r + j + 1) ⊔ Q (s - j) = ⊤)
+    (hcover : P (r + 1) ⊔ Q s = ⊤)
     (hp : ⨆ j, P j = ⊤) (hn : ⨆ j, Q j = ⊤) :
     map₂ a.toLinearMap ⊤ (H r s) = ⊤ := by
   have ht' : ∀ c, (⊤ : Submodule R M) ∈ (a c).invtSubmodule :=
@@ -116,8 +113,13 @@ theorem map₂_top_inf_opposite_eq_top [IsModularLattice (Submodule R M)]
     (fun _ _ hle ↦ ha (by omega))
     (fun _ _ hle ↦ ha' (by omega)) ?_ ?_ ?_
   · intro j
-    rw [← show r + j + 1 = r + Order.succ j from add_assoc r j 1]
-    exact hcover j
+    have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (j • m))
+    have hshift : a (of (ofAdd (j • m))) • (P (r + 1) ⊔ Q s) = ⊤ := by
+      rw [hcover]
+      exact a.map_eq_self_of_isUnit ht' hu
+    rw [smul_sup', (isRayEquivariant_def _ _ _).mp he,
+      (isRayEquivariant_def _ _ _).mp he'] at hshift
+    simpa [hm, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hshift
   · exact ((Equiv.addLeft r).iSup_comp (g := P)).trans hp
   · exact ((Equiv.subLeft s).iSup_comp (g := Q)).trans hn
 

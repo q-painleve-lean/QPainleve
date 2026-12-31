@@ -54,7 +54,7 @@ theorem eq_top_iff_inf_opposite_le : S = ⊤ ↔ F u r ⊓ F (-u) s ≤ S := by
   have htop : map₂ a.toLinearMap ⊤ (F u r ⊓ F (-u) s) = ⊤ :=
     map₂_top_inf_opposite_eq_top (isRayEquivariant_extend he u) (isRayEquivariant_extend he (-u))
       (ha' u) (ha' (-u)) hm r s
-      (fun j ↦ sup_opposite_eq_top hv ha he hs hi u (by omega))
+      (sup_opposite_eq_top hv ha he hs hi u (by omega))
       (hex' u (.inl rfl)) (hex' (-u) (.inr rfl))
   refine ⟨fun h ↦ h.symm ▸ le_top, fun h ↦ top_unique ?_⟩
   exact htop.ge.trans ((a.isLeast_map₂_top _).2 ⟨hS, h⟩)
