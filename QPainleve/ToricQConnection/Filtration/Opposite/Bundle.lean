@@ -97,11 +97,10 @@ theorem projective_of_le_inf_opposite (j : ℤ) {L : Submodule R[T;T⁻¹] M}
   · intro K _ _ _
     let B (i : ι) (n : ℤ) := (P i n).baseChange K
     have hb (z n) : (F z n).baseChange K = Function.extend v B (fun _ ↦ ⊤) z n := by
-      classical
-      simp only [Function.extend_def]
-      split
-      · rfl
-      · exact baseChange_top _
+      simpa only [Function.comp_def, Pi.top_apply, baseChange_top] using!
+        congrFun (Function.apply_extend
+          (g := P) (fun row : ℤ → Submodule R M ↦ fun m ↦ (row m).baseChange K) v
+          (fun _ ↦ ⊤) z) n
     have hB (i) : Antitone (B i) := fun _ _ h ↦ baseChange_mono K (ha i h)
     have hE (i) (hi : x (v i) ≠ 0) : ⨆ n, B i n = ⊤ := by
       unfold B

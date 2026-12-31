@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 import QPainleve.RingTheory.Pure.Basic
 import TauCeti.RingTheory.Flat.Pi
 

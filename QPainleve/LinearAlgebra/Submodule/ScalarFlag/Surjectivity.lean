@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
 
@@ -15,18 +14,17 @@ public section
 
 namespace Submodule
 
-/-- Surjectivity at the top and invariance at the bottom imply
-surjectivity at every stage, even for nonunit scalar values. -/
+/-- Surjectivity at the top of a scalar flag implies surjectivity at every stage. -/
 theorem IsScalarFlag.map_eq_self_of_map_last {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {n : ℕ} {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ}
     {Q P : Submodule R M} {F : Fin (n + 1) → Submodule R M}
-    (H : IsScalarFlag T c d Q P F) (hQ : Q ≤ Q.comap T) (hP : P.map T = P)
+    (H : IsScalarFlag T c d Q P F) (hP : P.map T = P)
     (j : Fin (n + 1)) : (F j).map T = F j := by
   induction j using Fin.reverseInduction with
   | last => rwa [H.last]
   | cast i ih =>
     have := H.finite i
     exact map_eq_self_of_finite_subquotient (H.monotone (Fin.castSucc_le_succ i))
-      (H.invariant hQ _) ih
+      (H.invariant_of_last (map_le_iff_le_comap.mp hP.le) _) ih
 
 end Submodule

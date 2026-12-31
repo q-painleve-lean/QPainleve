@@ -12,7 +12,6 @@ import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
 import QPainleve.RingTheory.Flat.Polynomial.Modification
 import TauCeti.Algebra.Polynomial.Laurent.Polynomial
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
-import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-!
 # Scalar flags on a Laurent bundle
@@ -32,17 +31,6 @@ open LaurentPolynomial Module
 
 namespace Submodule.IsScalarFlag
 
-private theorem invariant_of_last {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
-    {F : Fin (n + 1) → Submodule R M} {D : End R M}
-    (H : IsScalarFlag D c d Q P F) (hP : P ≤ P.comap D) (j : Fin (n + 1)) :
-    F j ≤ (F j).comap D := by
-  induction j using Fin.lastCases with
-  | last => rwa [H.last]
-  | cast i =>
-    exact D.le_comap_of_scalar le_rfl (c i) fun x hx ↦
-      H.scalar i x (H.monotone (Fin.castSucc_le_succ i) hx)
-
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] {n : ℕ}
     {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
@@ -52,8 +40,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- Each step, including the bottom one, as a Laurent submodule. -/
 def laurent (j : Fin (n + 1)) : Submodule R[T;T⁻¹] M :=
-  laurentOfMapEq (H.map_eq_self_of_map_last
-    (by simpa only [H.first] using invariant_of_last H (map_le_iff_le_comap.mp hP.le) 0) hP j)
+  laurentOfMapEq (H.map_eq_self_of_map_last hP j)
 
 local notation "L" => laurent H hP
 
