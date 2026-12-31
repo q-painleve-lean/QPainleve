@@ -44,6 +44,14 @@ This is the reduction used in [Gross, Hacking and Keel, Proposition 1.3][GHK].
 The ruled induction uses the identification of split projective bundles with
 Hirzebruch surfaces and the toric recognition of their complexity-zero boundaries.
 
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.IdealSheafData.hasToricPresentation_of_anticanonical_cycle`:
+  existence of a toric presentation for a numbered anticanonical cycle on a rational surface.
+* `QPainleve.CyclePair.hasToricPresentation`: every `CyclePair` admits a toric presentation.
+* `QPainleve.NumberedSurfacePair.hasToricPresentation_iff`: equivalence between toric
+  presentability and being a rational surface with anticanonical boundary.
+
 [GHK]: https://arxiv.org/html/1106.4977v3#S1.Thmproposition3
 -/
 
@@ -258,10 +266,18 @@ theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.hasToricPresentation_of_a
     exact hpresentation.of_comap_iso (e := a.symm)
       (by rw [finiteFanScheme_over, ← ha, Iso.symm_hom, Iso.inv_hom_id_assoc])
 
+end TauCeti.Toric.Fan
+
+namespace QPainleve
+
+open AlgebraicGeometry Module TauCeti.Toric
+
+variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
+  {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+
 /-- Every log Calabi–Yau cycle pair admits a toric presentation in a prescribed rank-two lattice
 frame. -/
-theorem _root_.QPainleve.CyclePair.hasToricPresentation
-    {n : ℕ} [NeZero n] (P : CyclePair k₀ n)
+theorem CyclePair.hasToricPresentation {n : ℕ} [NeZero n] (P : CyclePair k₀ n)
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     P.HasToricPresentation b i :=
   P.boundaryIdeal.hasToricPresentation_of_anticanonical_cycle k₀ b hi P.cycle
@@ -270,16 +286,15 @@ theorem _root_.QPainleve.CyclePair.hasToricPresentation
 /-- **Characterization of toric presentability** (Gross–Hacking–Keel, Proposition 1.3):
 a numbered surface pair over an algebraically closed field of characteristic `≠ 2` admits a toric
 presentation if and only if its underlying surface is rational and its boundary is anticanonical. -/
-theorem _root_.QPainleve.NumberedSurfacePair.hasToricPresentation_iff
-    {n : ℕ} [NeZero n] (P : NumberedSurfacePair k₀ n)
-    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+theorem NumberedSurfacePair.hasToricPresentation_iff {n : ℕ} [NeZero n]
+    (P : NumberedSurfacePair k₀ n) (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     P.HasToricPresentation b i ↔
-      Scheme.IsRationalOver (P.surface ↘ S) ∧
+      Scheme.IsRationalOver (P.surface ↘ Spec (.of k₀)) ∧
         LineBundleClass.mk P.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
           LineBundleClass.mk (Scheme.canonicalBundle k₀ P.surface 2) := by
   refine ⟨fun h ↦ ⟨P.isRationalOver_of_hasToricPresentation h,
     P.canonicalClass_of_hasToricPresentation h⟩, fun ⟨hrat, hcan⟩ ↦ ?_⟩
-  let _ : Scheme.IsRationalOver (P.surface ↘ S) := hrat
-  exact (CyclePair.mk P hcan).hasToricPresentation k₀ b hi
+  let _ : Scheme.IsRationalOver (P.surface ↘ Spec (.of k₀)) := hrat
+  exact (CyclePair.mk P hcan).hasToricPresentation b hi
 
-end TauCeti.Toric.Fan
+end QPainleve

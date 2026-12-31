@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import TauCeti.Algebra.Module.Primitive.Basic
 
@@ -42,9 +43,11 @@ pairs, matching Layer 8 (§8.1) of Tau Ceti's `LogCalabiYauPairs` roadmap:
   `∀ j, D · D_j = 0` and negative cycle Laplacian Gram matrix.
 * `QPainleve.CyclePair.finrank_picard_add_boundary_self`,
   `QPainleve.CyclePair.one_le_finrank_picard`,
-  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_le_nine`, and
-  `QPainleve.CyclePair.finrank_picard_of_isNefSquareZero`: Noether's formula `rank Pic + D² = 10`
-  and `D² ≤ 9`.
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_le_nine`,
+  `QPainleve.CyclePair.hasBoundaryComplexity`,
+  `QPainleve.CyclePair.hasBoundaryComplexity_of_isNefSquareZero`, and
+  `QPainleve.CyclePair.finrank_picard_of_isNefSquareZero`: Noether's formula `rank Pic + D² = 10`,
+  `D² ≤ 9`, and boundary complexity `e(U) = 12 - D² - n`.
 * `QPainleve.CyclePair.free_picard`, `QPainleve.CyclePair.finite_picard`,
   `QPainleve.CyclePair.isPerfPair_intersectionBilinForm`,
   `QPainleve.CyclePair.isCharacteristic_boundaryLineBundleClass`, and
@@ -222,6 +225,20 @@ theorem primeDivisorClass_boundaryPrime_injective (P : CyclePair k n) (h : P.IsN
       ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
       ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)) hij)
 
+/-- The boundary of a numbered surface pair has finitely many prime components. -/
+theorem _root_.QPainleve.NumberedSurfacePair.finite_boundaryPrimes
+    (P : NumberedSurfacePair k n) : P.boundaryIdeal.boundaryPrimes.Finite :=
+  Set.finite_coe_iff.mp (Finite.of_equiv (ZMod n)
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal))
+
+/-- The boundary of an `n`-component numbered surface pair has `n` prime components. -/
+@[simp]
+theorem _root_.QPainleve.NumberedSurfacePair.ncard_boundaryPrimes
+    (P : NumberedSurfacePair k n) : P.boundaryIdeal.boundaryPrimes.ncard = n := by
+  rw [← Nat.card_coe_set_eq,
+    Nat.card_congr (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).symm,
+    Nat.card_eq_fintype_card, ZMod.card]
+
 /-- If the boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` is trivial, then no prime divisor on
 `P.surface` is disjoint from the boundary. -/
 theorem _root_.QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot
@@ -391,6 +408,33 @@ theorem classIntersectionNumber_boundary_self_le_nine (P : CyclePair k n) :
   have hrank : (1 : ℤ) ≤ (Module.finrank ℤ (Additive (LineBundleClass P.surface)) : ℤ) := by
     exact_mod_cast P.one_le_finrank_picard
   omega
+
+/-- **Boundary complexity of a cycle pair** (Euler characteristic formula `e(U) = 12 - D² - n`):
+over any algebraically closed field, `P` has boundary complexity `q` if and only if
+`q = 12 - D² - n`. -/
+theorem hasBoundaryComplexity_iff (P : CyclePair k n) (q : ℤ) :
+    P.boundaryIdeal.HasBoundaryComplexity q ↔
+      q = 12 - Chow.classIntersectionNumber k P.surface
+        P.boundaryLineBundleClass P.boundaryLineBundleClass - (n : ℤ) := by
+  let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  rw [P.boundaryIdeal.hasBoundaryComplexity_iff_of_finite P.finite_boundaryPrimes,
+    P.ncard_boundaryPrimes]
+  have hnoether := P.finrank_picard_add_boundary_self
+  omega
+
+/-- Every log Calabi–Yau cycle pair over an algebraically closed field has boundary complexity
+`12 - D² - n`. -/
+theorem hasBoundaryComplexity (P : CyclePair k n) :
+    P.boundaryIdeal.HasBoundaryComplexity
+      (12 - Chow.classIntersectionNumber k P.surface
+        P.boundaryLineBundleClass P.boundaryLineBundleClass - (n : ℤ)) :=
+  (P.hasBoundaryComplexity_iff _).mpr rfl
+
+/-- Every nef square-zero log Calabi–Yau cycle pair with `n` boundary components over an
+algebraically closed field has boundary complexity `12 - n`. -/
+theorem hasBoundaryComplexity_of_isNefSquareZero (P : CyclePair k n) (h : P.IsNefSquareZero) :
+    P.boundaryIdeal.HasBoundaryComplexity (12 - (n : ℤ)) := by
+  simpa only [h.self_intersection_eq_zero, sub_zero] using P.hasBoundaryComplexity
 
 /-- Every nef square-zero cycle pair over an algebraically closed field has Picard rank `10`. -/
 theorem finrank_picard_of_isNefSquareZero (P : CyclePair k n) (h : P.IsNefSquareZero) :
