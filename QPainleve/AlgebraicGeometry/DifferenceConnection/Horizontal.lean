@@ -58,12 +58,14 @@ theorem existsUnique_smul_eq_of_horizontal [σ.hom.IsOver (Spec (.of k))]
     Scheme.Modules.moduleFinite_hom_of_isProper k E.bundle.obj E.bundle.obj
   have hn : (U).map f ≠ 0 := mt (U).map_eq_zero_iff.mp hf
   have := isIso_map_of_ne_zero k hX hE hF hr hd hle f hn
-  refine Linear.existsUnique_smul_eq_of_isIso_sub (k := k) hn ((U).map g) ?_
+  refine Linear.existsUnique_smul_eq_of_mono_sub (k := k) hn ((U).map g) ?_
   intro c
   obtain ⟨f', he⟩ := exists_hom_eq_smul f c
   change (U).map f' = c • (U).map f at he
   rw [← he, ← (U).map_sub]
-  exact isIso_map_of_ne_zero k hX hE hF hr hd hle _
+  intro hne
+  have := isIso_map_of_ne_zero k hX hE hF hr hd hle _ hne
+  infer_instance
 
 /-- Over algebraically closed constants any linear system of regular
 horizontal maps between the two connections has rank at most one. Further
