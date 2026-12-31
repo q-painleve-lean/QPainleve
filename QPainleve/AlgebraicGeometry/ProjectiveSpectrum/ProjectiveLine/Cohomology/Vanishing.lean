@@ -83,8 +83,7 @@ theorem
   have hf := isFlatOver_of_isFiniteLocallyFree π(R) E.property
   refine ⟨isFiniteLocallyFree_pushforward_of_subsingleton_cohomology_one E.obj hu hv hi
     (basicOpen_coord_sup_eq_top R) hf, fun H ↦ ?_⟩
-  have : Module.Flat R (((sectionsBasePresheafFunctor R).obj E.obj).obj (Opposite.op _)) :=
-    flat_sections_of_flat_stalk R E.obj hi fun x ↦ (isFlatOver_over_iff R E.obj).mp hf x
+  have := E.obj.flat_sectionsBase_of_isAffineOpen R E.property hi
   exact isIso_pushforwardBaseChange_of_subsingleton_cohomology_one E.obj hu hv hi
     (basicOpen_coord_sup_eq_top R) H
 

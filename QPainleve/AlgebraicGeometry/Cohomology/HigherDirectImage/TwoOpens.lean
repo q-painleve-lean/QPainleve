@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.BaseChange.Zero
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Spec
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Flat
 import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.BaseChange.Affine
 
@@ -41,13 +41,7 @@ theorem isFiniteLocallyFree_pushforward_of_subsingleton_cohomology_one
     (hM : M.IsFlatOver (X ↘ Spec (.of R))) [Module.FinitePresentation R (Cohomology M 0)] :
     isFiniteLocallyFree (Spec (.of R)) ((pushforward (X ↘ Spec (.of R))).obj M) := by
   obtain ⟨_, _⟩ := qcqs_of_two_affine_opens hU hV hI hc
-  have hf {W : X.Opens} (hw : IsAffineOpen W) :
-      Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op W)) :=
-    flat_sections_of_flat_stalk R M hw fun x ↦ (isFlatOver_over_iff R M).mp hM x
-  have := hf hU
-  have := hf hV
-  have := hf hI
-  have := flat_cohomology_zero_of_subsingleton_cohomology_one (R := R) M U V hc
+  have := hM.flat_cohomology_zero_of_two_affine_opens hU hV hI hc
   rw [← (isFiniteLocallyFree _).prop_iff_of_iso
     ((X ↘ Spec (.of R)).higherDirectImageZeroIso.app M),
     isFiniteLocallyFree_higherDirectImage_Spec_iff]
