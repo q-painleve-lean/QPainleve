@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
-import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
