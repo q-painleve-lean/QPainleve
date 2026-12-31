@@ -47,3 +47,49 @@ theorem map_eq_self (hQ : Q.map T = Q) (hc : ∀ i, IsUnit (c i)) (j : Fin (n + 
     exact (sub_mem_iff_right _ (mem_map_of_mem hx)).mp (map_mono hl (ih (H.scalar i x hx)))
 
 end Submodule.IsScalarFlag
+
+namespace LinearEquiv
+
+open Submodule
+
+noncomputable section
+
+variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    {n : ℕ} {T : Module.End R M} {U : Module.End R N} (e : M ≃ₗ[R] N)
+    {q : Rˣ} (he : ∀ x, e (T x) = (q : R) • U (e x)) (c : Fin n → R) (d : Fin n → ℕ)
+    {Q P : Submodule R M} {Q' P' : Submodule R N}
+    (hQ : Q.map e.toLinearMap = Q') (hP : P.map e.toLinearMap = P')
+
+/-- For an intertwiner satisfying `e T = q U e`, the flags with eigenvalues
+`q cᵢ` on the source correspond to flags with eigenvalues `cᵢ` on the target.
+The actual intermediate submodules are transported in both directions. -/
+def scalarFlagMapEquiv :
+    {A // IsScalarFlag T (fun i ↦ (q : R) * c i) d Q P A} ≃
+      {B // IsScalarFlag U c d Q' P' B} := by
+  refine Equiv.subtypeEquiv (Equiv.piCongrRight fun _ ↦
+    (Submodule.orderIsoMapComap e).toEquiv) fun A ↦ ?_
+  change IsScalarFlag _ _ _ _ _ A ↔ IsScalarFlag U c d Q' P' (fun i ↦ (A i).map e.toLinearMap)
+  constructor
+  · intro h
+    have hu (x) : U (e x) = (↑q⁻¹ : R) • e (T x) :=
+      (smul_eq_iff_eq_inv_smul q).mp (he x).symm
+    simpa only [← mul_assoc, Units.inv_mul, one_mul, hQ, hP] using h.map e hu
+  · intro h
+    have hs : Function.Semiconj e T (fun y ↦ (q : R) • U y) := he
+    have ht (y) : T (e.symm y) = (q : R) • e.symm (U y) := by
+      rw [← map_smul]
+      exact (hs.inverse_left e.left_inv e.right_inv y).symm
+    simpa only [(map_symm_eq_iff e).mpr hQ, (map_symm_eq_iff e).mpr hP,
+      ← Submodule.map_comp, LinearEquiv.symm_comp, Submodule.map_id] using h.map e.symm ht
+
+@[simp] theorem scalarFlagMapEquiv_apply
+    (A : {A // IsScalarFlag T (fun i ↦ (q : R) * c i) d Q P A}) (j) :
+    (scalarFlagMapEquiv e he c d hQ hP A).val j = (A.val j).map e.toLinearMap := by rfl
+
+@[simp] theorem scalarFlagMapEquiv_symm_apply (B : {B // IsScalarFlag U c d Q' P' B}) (j) :
+    ((scalarFlagMapEquiv e he c d hQ hP).symm B).val j = (B.val j).map e.symm.toLinearMap :=
+  comap_equiv_eq_map_symm e _
+
+end
+
+end LinearEquiv

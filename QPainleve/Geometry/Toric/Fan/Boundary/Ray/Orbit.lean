@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
-import QPainleve.Algebra.Polynomial.Laurent
+import QPainleve.Algebra.Polynomial.Laurent.Basic
 import TauCeti.Algebra.MonoidAlgebra.MapDomain
 
 /-!

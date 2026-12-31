@@ -33,6 +33,14 @@ end
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
+/-- Over the identity ring homomorphism the induced semilinear map is the linear map. -/
+@[simp] theorem Subquotient.mapₛₗ_eq_map {N : Type*} [AddCommGroup N] [Module R N]
+    {P Q : Submodule R M} {P' Q' : Submodule R N}
+    (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f) :
+    Subquotient.mapₛₗ f hp hq = Subquotient.map f hp hq := by
+  ext x
+  simp
+
 /-- Mapping an interval along a linear map whose kernel lies in the
 denominator preserves the subquotient. -/
 noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Module R N]

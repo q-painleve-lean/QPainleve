@@ -27,6 +27,15 @@ theorem LinearMap.IsPure.injective_tmul {R M : Type*} [CommRing R] [AddCommGroup
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
+/-- A quotient flat over the base makes the inclusion pure over the base,
+without assuming that the ambient module is flat. -/
+theorem Submodule.isPure_subtype_restrictScalars_of_flat_quotient
+    {A : Type*} [Ring A] [SMul R A] [Module A M] [IsScalarTower R A M]
+    (P : Submodule A M) [Module.Flat R (M ⧸ P)] :
+    (P.subtype.restrictScalars R).IsPure :=
+  LinearMap.isPure_of_exact_of_flat (g := P.mkQ.restrictScalars R)
+    P.subtype_injective (LinearMap.exact_subtype_mkQ P) P.mkQ_surjective
+
 /-- The image of a pure map is a pure submodule. -/
 theorem LinearMap.IsPure.range_subtype {N : Type*} [AddCommGroup N] [Module R N]
     {f : M →ₗ[R] N} (h : f.IsPure) : f.range.subtype.IsPure := by

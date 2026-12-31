@@ -43,6 +43,18 @@ variable {ι : Type*} {N : Type*} [AddCommGroup N] [Module R N]
   {U V : ι → Submodule R M} {e : ι → R} {s : Finset ι}
   {H : Submodule R N} {T : N →ₗ[R] M}
 
+/-- A common multiple of polynomials that map each source into its invariant
+target maps the intersection of the sources into the intersection of the targets. -/
+theorem aeval_mem_iInf_of_dvd (hd : ∀ i, D ∈ (V i).endPreserving R)
+    {q : ι → R[X]} (hq : ∀ i, U i ≤ (V i).comap (aeval D (q i)))
+    {p : R[X]} (hp : ∀ i, q i ∣ p) {x : M} (hx : x ∈ ⨅ i, U i) :
+    aeval D p x ∈ ⨅ i, V i := by
+  refine (Submodule.mem_iInf _).mpr fun i ↦ ?_
+  obtain ⟨b, rfl⟩ := hp i
+  rw [mul_comm, map_mul, mul_apply_eq_comp]
+  exact (Submodule.mem_endPreserving R).mp (Submodule.aeval_mem_endPreserving R (hd i) b)
+    _ (hq i ((Submodule.mem_iInf _).mp hx i))
+
 /-- A polynomial that vanishes at the eigenvalues of the active quotients
 clears all the corresponding poles simultaneously. -/
 theorem mapsTo_aeval_of_eval_eq_zero (hle : ∀ i ∈ s, V i ≤ U i)

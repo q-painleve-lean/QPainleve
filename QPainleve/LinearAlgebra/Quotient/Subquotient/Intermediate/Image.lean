@@ -24,9 +24,8 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
 target denominator. -/
 theorem intermediate_ker_map :
     intermediate V U (ker (Subquotient.map f hv hu)) = V ⊓ U'.comap f := by
-  ext x
-  simp only [mem_intermediate_iff, mem_ker, map_mk, mk_eq_zero_iff, mem_inf, mem_comap]
-  exact ⟨fun ⟨hx, h⟩ ↦ ⟨hx, h⟩, fun ⟨hx, h⟩ ↦ ⟨hx, h⟩⟩
+  rw [← comap_bot, intermediate_comap_map, intermediate_bot, comap_inf, ← inf_assoc,
+    inf_eq_left.mpr hv]
 
 /-- The preimage of the range is the image of the source numerator
 enlarged by the target denominator. -/
