@@ -8,7 +8,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Pi
 import QPainleve.LinearAlgebra.Pi.Basic
-import TauCeti.Algebra.Module.Submodule.Finite
+import QPainleve.Algebra.Module.Submodule.Directed.Cover
 
 /-!
 # Surjectivity of an increasing family of quotient diagonals
@@ -63,17 +63,14 @@ theorem exists_surjective_pi_mkQ_iff_iSup [Finite ι] {J : Type*} [Preorder J]
   · rintro ⟨k, _, hk⟩
     exact top_unique (hk.ge.trans (sup_le_sup_left (le_iSup A k) _))
   intro hs
-  have htop : (⨆ k, (A k).map f) = ⊤ := by
-    rw [← Submodule.map_iSup, LinearMap.map_eq_top_iff (range_eq_top.mpr hf), he,
-      sup_comm, sup_right_comm, hs, top_sup_eq]
-  have hfg : (⊤ : Submodule R ((∀ i, M ⧸ C i) ⧸ LinearMap.range
-      (LinearMap.pi fun i ↦ (C i).mkQ))).FG := Module.Finite.fg_top
-  obtain ⟨k, hk⟩ := hfg.exists_le_of_le_iSup
-    (show Monotone (fun k ↦ (A k).map f) from fun _ _ h ↦ map_mono (ha h)).directed_le htop.ge
-  have ht := (LinearMap.map_eq_top_iff (range_eq_top.mpr hf)).mp (top_unique hk)
-  rw [he, sup_comm, sup_right_comm] at ht
+  change Module.Finite R ((∀ i, M ⧸ C i) ⧸ LinearMap.range (g ∘ₗ D)) at hfin
+  have := Module.Finite.equiv (f.quotKerEquivOfSurjective hf).symm
+  have := Module.Finite.equiv (subquotientEquivOfEqTop (ker f) rfl).symm
+  obtain ⟨k, hk⟩ := exists_le_sup_of_finite_subquotient ha.directed_le
+    (P := ⊤) (Q := ker f) (by rw [he, sup_comm, sup_right_comm, hs, top_sup_eq])
+  rw [he, sup_comm, sup_right_comm] at hk
   obtain ⟨m, hkm, hjm⟩ := exists_ge_ge k j
-  refine ⟨m, hjm, top_unique (ht.ge.trans ?_)⟩
+  refine ⟨m, hjm, top_unique (hk.trans ?_)⟩
   exact sup_le (sup_le_sup_left (ha hkm) _)
     (le_sup_of_le_right (pi_mono fun i _ ↦ (hj i).trans (hm hjm i)))
 

@@ -8,7 +8,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Increasing
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 import QPainleve.Order.Int
 
 /-!
@@ -65,17 +64,5 @@ theorem exists_surjective_filtrationDiagonal_weighted_iff :
   · intro hs
     obtain ⟨k, hk, hs'⟩ := hi.mpr hs
     exact ⟨k, hn k hk, hs'⟩
-
-/-- With exactly two fixed rows the sole test is their sum, independently
-of how high their two cuts are. -/
-theorem exists_surjective_filtrationDiagonal_weighted_iff_of_pair
-    {u v : ι} (huv : u ≠ v) (hu : b u = 0) (hv : b v = 0)
-    (hb : ∀ i, i ≠ u → i ≠ v → b i ≠ 0) :
-    (∃ k : ℕ, (fun i ↦ l i - (k : ℤ) * b i) ≤ c ∧
-      Surjective (filtrationDiagonal F (fun i ↦ l i - (k : ℤ) * b i))) ↔
-      F u (l u) ⊔ F v (l v) = ⊤ := by
-  rw [exists_surjective_filtrationDiagonal_weighted_iff ha h hex,
-    surjective_pi_mkQ_iff_of_pair _ huv (fun i hi hj ↦ ite_eq_right (hb i hi hj)),
-    ite_eq_left hu, ite_eq_left hv]
 
 end Submodule
