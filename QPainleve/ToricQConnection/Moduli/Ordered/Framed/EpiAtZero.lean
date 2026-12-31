@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Moduli.Ordered.Framed.CommonLine
+import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Equivalence
 
 /-!
 # Detecting the surjective subfamily on geometric points
@@ -60,6 +61,14 @@ def fullyFaithfulFramedStableEpiAtZeroInclusion (U : Over B) :
     ((η).app (O U)).toFunctor.FullyFaithful :=
   (D).fullyFaithfulStableEpiAtZeroToStable (wt) (rk) ((F).obj U)
 
+instance framedStableEpiAtZeroInclusion_app_full (i : LocallyDiscrete (Over B)ᵒᵖ) :
+    ((η).app i).toFunctor.Full :=
+  (fullyFaithfulFramedStableEpiAtZeroInclusion k o v d s i.as.unop).full
+
+instance framedStableEpiAtZeroInclusion_app_faithful (i : LocallyDiscrete (Over B)ᵒᵖ) :
+    ((η).app i).toFunctor.Faithful :=
+  (fullyFaithfulFramedStableEpiAtZeroInclusion k o v d s i.as.unop).faithful
+
 /-- A family is in the image precisely when its zero diagonal is epic. -/
 theorem framedStableEpiAtZeroInclusion_essImage_iff (U : Over B) (M : (P).obj (O U)) :
     ((η).app (O U)).toFunctor.essImage M ↔
@@ -91,20 +100,15 @@ theorem framedStableEpiAtZeroInclusion_equivalence_iff :
         (M : (P).obj (O (pt x))),
         Epi (Subobject.quotientDiagonal (fun i ↦
           filtration (A := (alg (pt x)).X) M.obj i 0)) := by
+  rw [(η).exists_equivalence_iff_forall_essSurj]
   constructor
-  · rintro ⟨e, he⟩ K _ _ x M
-    apply (framedStableEpiAtZeroInclusion_essImage_iff k o v d s _ M).mp
-    rw [← he]
-    have := e.isEquivalence_hom_app (O (pt x))
-    exact Functor.EssSurj.mem_essImage _ _
+  · intro h K _ _ x M
+    exact (framedStableEpiAtZeroInclusion_essImage_iff k o v d s _ M).mp
+      ((h (O (pt x))).mem_essImage M)
   · intro hg
-    have : ∀ U, ((η).app U).toFunctor.IsEquivalence := by
-      rintro ⟨⟨U⟩⟩
-      let F₀ := fullyFaithfulFramedStableEpiAtZeroInclusion k o v d s U
-      refine ⟨F₀.faithful, F₀.full, ⟨fun M ↦ ?_⟩⟩
-      apply (framedStableEpiAtZeroInclusion_essImage_iff k o v d s U M).mpr
-      exact (framedStable_epiAtZero_iff_forall_geometric k o v d s hv U M).mpr
-        fun x f ↦ hg x _
-    exact ⟨(η).equivalenceOfIsEquivalence, rfl⟩
+    rintro ⟨⟨U⟩⟩
+    refine ⟨fun M ↦ ?_⟩
+    apply (framedStableEpiAtZeroInclusion_essImage_iff_forall_geometric k o v d s hv U M).mpr
+    exact fun x _ ↦ (framedStableEpiAtZeroInclusion_essImage_iff k o v d s _ _).mpr (hg x _)
 
 end QPainleve.ToricQConnection.configurationStack
