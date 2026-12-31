@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.Cohomology.DimensionOne
 public import TauCeti.AlgebraicGeometry.Cohomology.Trivial
+import TauCeti.Algebra.Category.ModuleCat.Sheaf.Free.Tensor
 
 /-!
 # Cohomology of trivial bundles and their quotients
@@ -28,19 +29,25 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
+/-- The cohomology of a tensor product with a finite free sheaf is
+a product of copies of the original cohomology over the base ring. -/
+theorem nonempty_linearEquiv_cohomology_tensor_free (R : Type u) [CommRing R]
+    [X.Over (Spec (.of R))] (M : X.Modules) (J : Type u) [Finite J] (n : ℕ) :
+    Nonempty (Cohomology (M ⊗ SheafOfModules.free J) n ≃ₗ[R] (J → Cohomology M n)) := by
+  let : Fintype J := Fintype.ofFinite J
+  have : HasBiproduct (C := X.Modules) fun _ : J ↦ M := HasBiproduct.of_hasCoproduct _
+  exact ⟨(cohomologyBaseLinearEquivOfIso R (M.biproductConstIsoTensorFree (R := X.sheaf) J)
+    n).symm.trans (cohomologyBiproductLinearEquiv R _ n)⟩
+
 /-- Vanishing of a cohomology group of the structure sheaf passes to every
 finite direct sum of copies of the structure sheaf. -/
 theorem subsingleton_cohomology_free_of_unit (J : Type u) [Finite J] (n : ℕ)
     (h : Subsingleton (Cohomology (SheafOfModules.unit X.ringCatSheaf) n)) :
     Subsingleton (Cohomology (SheafOfModules.free J : X.Modules) n) := by
   let : X.Over (Spec Γ(X, ⊤)) := ⟨X.toSpecΓ⟩
-  let : Fintype J := Fintype.ofFinite J
-  let M := (SheafOfModules.unit X.ringCatSheaf)
-  have : HasBiproduct (C := X.Modules) fun _ : J ↦ M := HasBiproduct.of_hasCoproduct _
-  have : Subsingleton (Cohomology (⨁ fun _ : J ↦ M) n) :=
-    (cohomologyBiproductLinearEquiv Γ(X, ⊤) _ n).injective.subsingleton
-  exact (subsingleton_cohomology_congr
-    (TauCeti.SheafOfModules.biproductIsoFree (R := X.sheaf) J) n).mp this
+  let M : X.Modules := SheafOfModules.free J
+  obtain ⟨e⟩ := nonempty_linearEquiv_cohomology_tensor_free Γ(X, ⊤) (𝟙_ X.Modules) J n
+  exact (subsingleton_cohomology_congr (λ_ M) n).mp e.injective.subsingleton
 
 /-- The cohomology rank of a finite free sheaf is the rank of the sheaf
 times that of the corresponding structure-sheaf cohomology. -/

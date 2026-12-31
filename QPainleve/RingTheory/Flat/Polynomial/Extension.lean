@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Flat.Polynomial.Localization
 public import TauCeti.RingTheory.Pure.Basic
+import QPainleve.RingTheory.Pure.Polynomial
 import QPainleve.RingTheory.Pure.Localization
 import QPainleve.RingTheory.Pure.ScalarAction
 import Mathlib.RingTheory.LocalProperties.Projective
@@ -115,3 +116,35 @@ theorem projective_iff_away_of_exact (C : Type*) [CommRing C] [Algebra B C]
     exact LinearMap.isPure_of_exact_of_flat hi he hg
 
 end Module
+
+open Module
+
+namespace LinearMap
+
+variable {R : Type u} {M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {L : Type*} [AddCommGroup L] [Module R L] [Module R[X] L] [IsScalarTower R R[X] L]
+    (f : L →ₗ[R[X]] M) [FinitePresentation R[X] L]
+    [IsLocalizedModule (Submonoid.powers (X : R[X])) f]
+    (B : Type*) [CommRing B] [Algebra R[X] B] [IsLocalization.Away (X : R[X]) B]
+    [Module B M] [IsScalarTower R[X] B M]
+
+local notation "z" => (X : R[X])
+
+variable (hpur : (Algebra.lsmul R R L (X : R[X])).IsPure)
+
+include f hpur
+
+/-- A pure coordinate action lets projectivity descend from the punctured line. -/
+theorem projective_iff_projective_localization_X :
+    Projective R[X] L ↔ Projective B M := by
+  have : IsLocalization (⊥ : Submonoid R[X]) R[X] := IsLocalization.self bot_le
+  have ht (a : Submonoid.powers z) : (Algebra.lsmul R R R[X] (a : R[X])).IsPure := by
+    obtain ⟨p, n, rfl⟩ := a
+    apply (isPure_lsmul_iff_contentIdeal_eq_top _).mpr
+    apply (Ideal.eq_top_iff_one _).mpr
+    simpa only [coeff_X_pow_self] using (z ^ n).coeff_mem_contentIdeal n
+  rw [projective_iff_localized_and_isPure ⊥ B (Submonoid.powers z) f ht,
+    IsLocalizedModule.isPure_away_iff z f, and_iff_left hpur]
+
+end LinearMap

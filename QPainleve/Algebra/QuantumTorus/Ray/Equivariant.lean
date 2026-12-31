@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
+public import TauCeti.LinearAlgebra.End.Restrict
+import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
@@ -68,6 +70,24 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (heq : ∀ i, IsRayEquivariant a (v i) (F i))
     (hs : ∀ l, S ∈ (a l).invtSubmodule)
 
+/-- Restricting the action to an invariant submodule preserves equivariance
+of the induced ray filtration. -/
+theorem IsRayEquivariant.comap_subtype {w : N} {P : ℤ → Submodule R M}
+    (hp : IsRayEquivariant a w P) (hs : ∀ l, S ∈ (a l).invtSubmodule) :
+    IsRayEquivariant (a.restrictEnd S hs) w (fun j ↦ (P j).comap S.subtype) := by
+  rw [isRayEquivariant_def]
+  intro m j
+  let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R S
+    (Units.map (a.restrictEnd S hs).toMonoidHom u)
+  change ((P j).comap S.subtype).map e.toLinearMap = _
+  ext y
+  obtain ⟨z, rfl⟩ := e.surjective y
+  rw [mem_map_equiv, LinearEquiv.symm_apply_apply]
+  change z.val ∈ P j ↔ ((a.restrictEnd S hs u z).val ∈ P (j + m w))
+  erw [a.coe_restrictEnd_apply S hs]
+  exact (hp.smul_mem_iff m j z.val).symm
+
 include heq in
 /-- Each character acts by a simultaneous shift preserving every torus
 submodule. Invariance under the inverse uses the full torus action. -/
@@ -77,8 +97,7 @@ theorem exists_ray_shift (m : Dual ℤ N) :
   let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom u)
   refine ⟨e, fun i n ↦ (isRayEquivariant_def _ _ _).mp (heq i) m n, fun S hs ↦ ?_⟩
-  exact le_antisymm ((Module.End.mem_invtSubmodule_iff_map_le _).mp (hs u))
-    (Module.End.mem_invtSubmodule_symm_iff_le_map.mp (hs ↑u⁻¹))
+  exact map_character_eq_of_forall_mem_invtSubmodule hs m
 
 include heq hs in
 /-- Monomials restrict to simultaneous shifts on the induced filtrations of

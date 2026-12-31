@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Ray.Localized
+public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
@@ -59,14 +59,10 @@ private theorem le_and_map_mkQ_eq_of_span_image_eq :
     S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
   have hle := Set.image_subset_iff.mp (span_le.mp hV.le)
   refine ⟨hle, fun i hi ↦ ?_⟩
-  let U := span K[T;T⁻¹] (S : Set M)
-  have hU : U.restrictScalars K = S := by
-    rw [restrictScalars_span_laurent_eq_iff, hx]
-    exact (isRayEquivariant_def _ _ _).mp
-      ((forall_mem_invtSubmodule_iff_isRayEquivariant_const (v i)).mp hs) x 0
+  let U := invariantLaurent hx ⟨S, hs⟩
+  have hU : U.restrictScalars K = S := restrictScalars_invariantLaurent hx ⟨S, hs⟩
   have hl : U.localized' L K[T;T⁻¹]⁰ f = V := by
-    rw [localized'_eq_span, ← hV, ← hU]
-    rfl
+    rw [localized'_eq_span, show (U : Set M) = S from coe_invariantLaurent hx ⟨S, hs⟩, hV]
   rw [← hl, comap_localized', ← hU]
   refine (map_mkQ_saturation_eq_of_shift (ha i) (hex i) ?_ hi U 0).symm
   rw [hx]
@@ -195,7 +191,7 @@ theorem diagonalIndex_eq_neg_finrank_of_span_image_eq_bot (hne : u ≠ -u)
     finrank_zero_of_subsingleton, Nat.cast_zero, sub_zero, zero_sub] at hi
   exact hi
 
-local notation "J" => ⨆ j : ℤ, (E u j ⊓ E (-u) (-j)) ⊓ (D)
+local notation "J" => matchingIntersections (E u) (E (-u)) (D)
 
 variable {m : Dual ℤ N} (hm : m u = 1)
 
@@ -215,13 +211,13 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
   intro U
   rw [nonvertical_eq hu hn]
   obtain ⟨hmax, hmin, hstrict⟩ :=
-    isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite ha he hex hp hf hu hn hd hm hv hk
+    isGreatest_diagonalIndex_and_isLeast_matchingIntersections ha he hex hp hf hu hn hd hm hv hk
   have hsub {S} (hS : S ∈ U) : S ≤ (D) ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       ∀ i, v i ≠ u → v i ≠ -u → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
     obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq ha he hex hx f hS.1 hS.2
     exact ⟨hle, hS.1, fun i hi hi' ↦ heq i (hn i hi hi')⟩
   have hj : (J) ∈ U := by
-    refine ⟨hmin.1.1.2.1, (isLeast_iSup_inf_opposite_with_span_image_eq ha he hx f hu
+    refine ⟨hmin.1.1.2.1, (isLeast_matchingIntersections_with_span_image_eq ha he hx f hu
       (fun i _ ↦ hex i) ?_ V hd hm).1.2.1⟩
     intro i n _ _
     obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P i)
@@ -245,7 +241,7 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
     intro hle
     apply hne
     refine le_antisymm (hsub hS).1 (hJ.ge.trans ?_)
-    exact (isLeast_iSup_inf_opposite (isRayEquivariant_extend he u)
+    exact (isLeast_matchingIntersections (isRayEquivariant_extend he u)
       (isRayEquivariant_extend he (-u)) hd hm).2 ⟨hS.1, hle⟩
 
 end
@@ -274,7 +270,7 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
   let d : Submodule L W → Submodule K M := fun V ↦ R V
   have hd' {V : Submodule L W} (hV : V.comap G = V) :
       ∀ l, d V ∈ (a l).invtSubmodule :=
-    (forall_mem_invtSubmodule_comap_iff hw (r := genericUnit K) (by rwa [genericUnit_val])
+    (forall_mem_invtSubmodule_comap_iff hw (r := (isUnit_T 1).unit) hx
       K[T;T⁻¹]⁰ f hg V).mpr hV
   have ht (V : Submodule L W) : d V = ⊤ ↔ V = ⊤ := by
     have hj : Injective d := (restrictScalars_injective K K[T;T⁻¹] M).comp
@@ -285,20 +281,8 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
     (show x z = 0 by simp) hn' hm' hv hk U ?_ (fun _ ↦ ⟨hc, hi⟩)).trans ?_
   · intro S _ _ hs _
     let V := span L (f '' S)
-    have hV : V.comap G = V := by
-      rcases subsingleton_or_nontrivial W with hW | hW
-      · exact Subsingleton.elim _ _
-      obtain ⟨hb, hσ⟩ := bijective_and_surjective_of_semiconj_boundary hw hx f hg
-      have : RingHomSurjective σ := ⟨hσ hW⟩
-      have him : a (of (ofAdd (o.intersectionForm w))) '' (S : Set M) = S :=
-        congrArg SetLike.coe ((isRayEquivariant_def _ _ _).mp
-          ((forall_mem_invtSubmodule_iff_isRayEquivariant_const w).mp hs)
-          (o.intersectionForm w) 0)
-      have hmap : V.map G = V := by
-        dsimp only [V]
-        rw [map_span, Set.image_image, ← funext hg,
-          ← Set.image_image f (a (of (ofAdd (o.intersectionForm w)))), him]
-      exact (congrArg (Submodule.comap G) hmap.symm).trans (comap_map_eq_of_injective hb.1 V)
+    have hV : V.comap G = V :=
+      comap_span_image_eq_of_forall_mem_invtSubmodule hx f hg hs
     obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq ha he hex hx f hs
       (show span L (f '' S) = V from rfl)
     exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦ heq i (hn' i h₁ h₂)⟩
@@ -360,10 +344,10 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
       rw [inf_opposite_comap_bot_eq_bot f (L := L) hinj, diagonalIndex_bot]
     exact hproper V hV hz htop
 
-omit ha he hex hp hf hv hk in
+omit ha he hex hp hf hv hk hw in
 private theorem mapsTo_iff_comap_eq_self [IsNoetherian L W]
     (V : Submodule L W) : Set.MapsTo G V V ↔ V.comap G = V :=
-  ⟨comap_eq_self_of_mapsTo (bijective_and_surjective_of_semiconj_boundary hw hx f hg).1.2,
+  ⟨comap_eq_self_of_mapsTo (bijective_and_surjective_of_semiconj_character hx f hg).1.2,
     fun h ↦ show V ≤ V.comap G from h.ge⟩
 
 /-- At ambient index at most one, with adjacent covering, test the
@@ -376,7 +360,7 @@ theorem isIndexStable_iff_forall_mapsTo_diagonalIndex_nonpos [IsNoetherian L W]
       ∀ V : Submodule L W, Set.MapsTo G V V → V ≠ ⊤ →
         diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   rw [isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos ha he hex hx f hp hf hv hk hw hg hc hi]
-  simp only [mapsTo_iff_comap_eq_self hx f hw hg]
+  simp only [mapsTo_iff_comap_eq_self hx f hg]
 
 /-- On a Noetherian rational module the index-one criterion may be
 tested on forward invariant intermediate subspaces. -/
@@ -388,6 +372,6 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff [IsNoetherian L W]
           diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   rw [isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq ha he hex hx f hp hf
     hv hk hw hg hr]
-  simp only [mapsTo_iff_comap_eq_self hx f hw hg]
+  simp only [mapsTo_iff_comap_eq_self hx f hg]
 
 end QPainleve.IntegralTorus

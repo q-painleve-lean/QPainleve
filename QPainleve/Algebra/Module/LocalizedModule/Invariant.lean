@@ -19,6 +19,15 @@ variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     {F : M → M} {G : N →ₛₗ[τ] N} (p : Submonoid R)
     [IsLocalization p S] [IsLocalizedModule p f] (he : Function.Semiconj f F G)
 
+include p he in
+/-- A semilinear action on a localization preserves and reflects membership
+in a submodule exactly when its lift does so on the full preimage. -/
+theorem comap_eq_iff_forall_mem_of_isLocalizedModule (V : Submodule S N) :
+    V.comap G = V ↔ ∀ z, f (F z) ∈ V ↔ f z ∈ V := by
+  rw [← (localized'gi S p f).u_injective.eq_iff, Submodule.ext_iff]
+  change (∀ z, G (f z) ∈ V ↔ f z ∈ V) ↔ _
+  simp only [he.eq]
+
 variable (hs : ∀ P : Submodule R M, Set.MapsTo F P P → (saturation p).IsClosed P)
 
 /-- When every invariant submodule is saturated, localization and inverse image
