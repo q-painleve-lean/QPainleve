@@ -5,13 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.OperatorAction
-import QPainleve.Algebra.QuantumTorus.Intertwiner
+public import QPainleve.Algebra.QuantumTorus.Intertwiner
 import QPainleve.Algebra.Module.Filtration.Opposite
 import QPainleve.Order.OppositeChains
 import Mathlib.Order.SuccPred.Int
-import TauCeti.Algebra.Group.Action.Pow
-import TauCeti.LinearAlgebra.Submodule.EqOn
 
 /-! # Extending maps on a single intersection to quantum torus intertwiners -/
 
@@ -21,31 +18,6 @@ open scoped Pointwise
 open Module Submodule
 
 namespace QPainleve.IntegralTorus.Operators
-
-section
-
-variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    [AddCommMonoid N] [Module R N] {q : Rˣ}
-    (p : Operators q (End R M)) (r : Operators q (End R N))
-
-/-- For maps commuting with the shift it suffices to check coordinate compatibility
-on a submodule whose translates span. -/
-theorem semiconj_lift_iff_of_iSup_zpow_smul_eq_top {H : Submodule R M}
-    (ht : ⨆ i : ℤ, p.F ^ i • H = ⊤) (g : M →ₗ[R] N)
-    (hf : ∀ x, g (p.F • x) = r.F • g x) :
-    (∀ z, Function.Semiconj g (p.lift z) (r.lift z)) ↔
-      ∀ x ∈ H, g (p.X • x) = r.X • g x := by
-  rw [semiconj_lift_iff]
-  refine ⟨fun h x _ ↦ h.1 x, fun h ↦ ⟨?_, hf⟩⟩
-  have he (i : ℤ) (x : M) : g (p.F ^ i • x) = r.F ^ i • g x :=
-    TauCeti.apply_zpow_smul (a := p.F) (b := r.F) (f := g) hf i x
-  suffices g.comp p.X.val = r.X.val.comp g from fun x ↦ DFunLike.congr_fun this x
-  apply hom_ext_of_iSup_eq_top ht
-  rintro i _ ⟨x, hx, rfl⟩
-  change g (p.X • p.F ^ i • x) = r.X • g (p.F ^ i • x)
-  rw [p.X_F_zpow, map_smul, he, h x hx, he, r.X_F_zpow]
-
-end
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] {q : Rˣ}
