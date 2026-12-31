@@ -340,6 +340,19 @@ theorem basis_eq_signedPow (i : ℤ) :
   rw [Module.Basis.repr_self]
   exact (act_signedPow_empty σ f i).symm
 
+section
+
+variable {σ f} {R : Type*} [Semiring R] (g : L →+* R) (x y : R)
+  (hx : ∀ a, x * g a = g (σ.symm a) * x) (hy : ∀ a, y * g a = g (σ a) * y)
+  (hxy : x * y = g f) (hyx : y * x = g (σ f))
+
+/-- The extension reads a reduced path as the corresponding power of its arrow. -/
+@[simp] theorem lift_basis (i : ℤ) :
+    lift g x y hx hy hxy hyx (basis σ f i) = signedPow x y i := by
+  rw [basis_eq_signedPow, map_signedPow, lift_X, lift_Y]
+
+end
+
 /-- A reduced path is a power of one arrow, determined by signed length. -/
 theorem basis_apply (i : ℤ) :
     basis σ f i = X σ f ^ i.toNat * Y σ f ^ (-i).toNat := by
@@ -354,22 +367,22 @@ theorem basis_apply (i : ℤ) :
 @[simp] theorem basis_zero : basis σ f 0 = 1 := by simp [basis_eq_signedPow]
 
 @[simp] theorem basis_one : basis σ f 1 = X σ f := by
-  simpa only [pow_one, Nat.cast_one] using basis_natCast σ f 1
+  simp [basis_eq_signedPow]
 
 @[simp] theorem basis_neg_one : basis σ f (-1) = Y σ f := by
-  simpa only [pow_one, Nat.cast_one] using basis_neg_natCast σ f 1
+  simp [basis_eq_signedPow]
 
 @[simp] theorem basis_ofNat (n : ℕ) [n.AtLeastTwo] :
     basis σ f (ofNat(n) : ℤ) = X σ f ^ OfNat.ofNat n := by
-  rw [← Nat.cast_ofNat (R := ℤ) (n := n), basis_natCast]
+  simp [basis_eq_signedPow]
 
 @[simp] theorem basis_neg_ofNat (n : ℕ) [n.AtLeastTwo] :
     basis σ f (-ofNat(n) : ℤ) = Y σ f ^ OfNat.ofNat n := by
-  rw [← Nat.cast_ofNat (R := ℤ) (n := n), basis_neg_natCast]
+  simp [basis_eq_signedPow]
 
 @[simp] theorem basis_negSucc (n : ℕ) :
     basis σ f (Int.negSucc n) = Y σ f ^ (n + 1) := by
-  simpa only [Int.negSucc_eq, Nat.cast_add, Nat.cast_one] using basis_neg_natCast σ f (n + 1)
+  simp [basis_eq_signedPow]
 
 /-- Prepending the forward arrow cancels a return arrow precisely in
 negative degree, with coefficient at the target. -/
@@ -496,7 +509,7 @@ def map (h : ∀ a, g (σ a) = τ (g a)) (hf : g f = f') : TwistedLoop σ f →+
 @[simp] theorem map_Y : map g h hf (Y σ f) = Y τ f' := lift_Y _ _ _ _ _ _ _
 
 @[simp] theorem map_basis (i : ℤ) : map g h hf (basis σ f i) = basis τ f' i := by
-  simp only [basis_apply, map_mul, map_pow, map_X, map_Y]
+  rw [map, lift_basis, basis_eq_signedPow]
 
 /-- Specialization carries the left coefficient action along `g`. -/
 @[simp] protected theorem map_smul (a : L) (p : TwistedLoop σ f) :
