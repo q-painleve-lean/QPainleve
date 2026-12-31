@@ -53,18 +53,15 @@ theorem exists_forall_of_fixed_fibers :
             ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
             ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
   let z i := if b i = 0 then l i else c i
-  let G (i : ι) (j : ℤ) := F i (min j (z i))
-  have hg (i) (hi : b i ≠ 0) : Antitone (G i) := by
-    intro x y hxy
-    refine filtrationInterval_le_of_steps (F := F i) ?_ (min_le_min hxy (le_refl (z i)))
+  have hg (i) (hi : b i ≠ 0) : AntitoneOn (F i) (Set.Iic (z i)) := by
+    intro x _ y hy hxy
+    refine filtrationInterval_le_of_steps (F := F i) ?_ hxy
     intro j _ hj
     apply ha i j (fun h ↦ (hi h).elim)
-    simpa only [z, ite_eq_right hi] using (hj.trans_le (min_le_right y (z i)))
-  have hex (i) (hi : b i ≠ 0) : ⨆ j, G i j = ⊤ := by
-    refine top_unique ((hx i hi).ge.trans (iSup₂_le fun j hj ↦ ?_))
-    exact le_iSup_of_le j (by simp [G, z, hi, min_eq_left hj])
-  have ht (i) : Module.Finite R ((F i (c i)).Subquotient (G i (z i))) := by
-    rw [show G i (z i) = F i (z i) from congrArg (F i) (min_self _)]
+    simpa only [z, ite_eq_right hi] using (hj.trans_le (show y ≤ z i from hy))
+  have hex (i) (hi : b i ≠ 0) : (⨆ j ≤ z i, F i j) = ⊤ := by
+    simpa only [z, ite_eq_right hi] using hx i hi
+  have ht (i) : Module.Finite R ((F i (c i)).Subquotient (F i (z i))) := by
     rcases le_total (z i) (c i) with h | h
     · have hle : F i (c i) ≤ F i (z i) := by
         refine filtrationInterval_le_of_steps ?_ h
@@ -84,7 +81,7 @@ theorem exists_forall_of_fixed_fibers :
     exact finite_filtrationInterval (F := F i)
       (fun j hj hj' ↦ ha i j (fun _ ↦ (min_le_right _ _).trans hj) (hj'.trans_le hu)) h
       (fun j hj hj' ↦ hf i j (fun _ ↦ (min_le_right _ _).trans hj) (hj'.trans_le hu))
-  have hq : Module.Finite R ((∀ i, M ⧸ G i (z i)) ⧸ LinearMap.range (filtrationDiagonal G z)) := by
+  have hq : Module.Finite R ((∀ i, M ⧸ F i (z i)) ⧸ LinearMap.range (filtrationDiagonal F z)) := by
     rw [filtrationDiagonal_def]
     apply Subquotient.finite_cokernel_pi_mkQ_of_subquotient (fun i ↦ F i (c i))
     rw [range_eq_top.mpr H.surjective]
@@ -94,7 +91,7 @@ theorem exists_forall_of_fixed_fibers :
       intro m hm
       obtain ⟨K, _, _, hK, hh⟩ := hs m hm
       refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
-      have hz : (fun i : I ↦ min (z i) (z i)) = fun i : I ↦ l i := by
+      have hz : (fun i : I ↦ z i) = fun i : I ↦ l i := by
         funext i
         simp [z, i.property]
       exact (congrArg (fun a : I → ℤ ↦
@@ -123,9 +120,8 @@ theorem exists_forall_of_fixed_fibers :
   rw [filtrationDiagonal_def]
   refine Subquotient.surjective_pi_mkQ_of_le _ _ (fun i ↦ ?_) hn
   by_cases hi : b i = 0
-  · simp [G, z, hi, h₀ i hi]
-  · have hle : G i (a i) = F i (a i) := by
-      exact congrArg (F i) (min_eq_left ((hm i).trans (sub_le_self _ (by positivity))))
-    exact (hg i hi (hm i)).trans_eq hle
+  · simp [z, hi, h₀ i hi]
+  · have hle : z i - (n : ℤ) * b i ≤ z i := sub_le_self _ (by positivity)
+    exact hg i hi ((hm i).trans hle) hle (hm i)
 
 end Submodule.HasDiagonalRank

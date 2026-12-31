@@ -107,7 +107,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
   obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0 (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1) (fun i j _ ↦ (hg i j).2.1)
+    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1)
+    (fun i j _ ↦ by have := (hg i j).2.1; infer_instance)
     (fun i j _ ↦ by rw [(hg i j).2.2]; exact hd i) K
   rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
@@ -165,7 +166,8 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
     (fun i ↦ P i (l i)) (fun i ↦ b i = 0) K hs' ht
   obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1) (fun i j _ ↦ (hg i j).2.1)
+    (fun i ↦ hflat i _) (fun i j _ ↦ (hg i j).1)
+    (fun i j _ ↦ by have := (hg i j).2.1; infer_instance)
     (fun i j _ ↦ by rw [(hg i j).2.2]; exact hd i) K
   rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
   rw [← ker_filtrationDiagonal] at hk

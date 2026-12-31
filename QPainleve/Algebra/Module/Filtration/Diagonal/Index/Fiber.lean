@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Rank
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Flat.Pi
@@ -24,15 +25,15 @@ variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι
 attribute [local instance] Submodule.extendedGroup
 
 /-- The signed rank change at a field-valued point uses the ranks of the
-grades at that point. Only the common lower intersection and the lower
-steps on strictly tightened rows need to stay embedded after tensoring. -/
+finite flat grades at that point. Only the common lower intersection and
+the lower steps on strictly tightened rows need to stay embedded after tensoring. -/
 theorem finite_and_index_filtrationDiagonal_baseChange_of_injective
     (H : HasDiagonalRank (fun i ↦ F i (c i)) r) (a : ι → ℤ)
     (ha : ∀ i, AntitoneOn (F i) (Set.Icc (min (a i) (c i)) (max (a i) (c i))))
     (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
       Module.Finite R ((F i j).Subquotient (F i (j + 1))))
     (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
-      Projective R ((F i j).Subquotient (F i (j + 1))))
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))))
     (K : Type*) [Field K] [Algebra R K]
     (hi : Function.Injective ((⨅ i, F i (min (a i) (c i))).subtype.lTensor K))
     (ht : ∀ i, c i < a i → Function.Injective ((F i (c i)).subtype.lTensor K)) :
@@ -62,16 +63,17 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_injective
   have hc₀ : Module.Finite R (intersectionStep F c) := by
     rw [intersectionStep_def]
     exact H.finite
-  have hp₀ : Projective R (intersectionStep F c) := by
+  have hp₀ : Module.Flat R (intersectionStep F c) := by
     rw [intersectionStep_def]
-    exact H.projective
+    have := H.projective
+    infer_instance
   have hf₀ := finite_intersectionStep_of_surjective hm' hc hs hc₀
     (fun i j hj ↦ hf i j (hm i j hj))
-  have hp₁ := projective_intersectionStep_of_surjective hm' hc hs hp₀
+  have hp₁ := flat_intersectionStep_of_surjective hm' hc hs hp₀
     (fun i j hj ↦ hp i j (hm i j hj))
-  have hr₀ := rankAtStalk_intersectionStep_eq_sum hm' hc hs hc₀ inferInstance
+  have hr₀ := rankAtStalk_intersectionStep_eq_sum hm' hc hs hc₀ hp₀
     (fun i j hj ↦ hf i j (hm i j hj))
-    (fun i j hj ↦ by have := hp i j (hm i j hj); infer_instance) p
+    (fun i j hj ↦ hp i j (hm i j hj)) p
   rw [intersectionStep_def F l, intersectionStep_def F c, H.rank] at hr₀
   rw [intersectionStep_def] at hf₀ hp₁
   let L i := F i (l i)
@@ -94,10 +96,7 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_injective
         exact ht i h
       have := finite_filtrationInterval (R := R) (hstep' i) (hl i)
         (fun j hj hj' ↦ hf i j (hu i ⟨hj, hj'⟩))
-      have hflat (j) (hj : j ∈ Set.Ico (l i) (a i)) :
-          Module.Flat R ((F i j).Subquotient (F i (j + 1))) := by
-        have := hp i j (hu i hj)
-        infer_instance
+      have hflat (j) (hj : j ∈ Set.Ico (l i) (a i)) := hp i j (hu i hj)
       have := flat_filtrationInterval (R := R) (hstep' i) (hl i)
         (fun j hj hj' ↦ hflat j ⟨hj, hj'⟩)
       let E := baseChangeSubquotientEquiv hi' (Or.inl (hle i))
@@ -146,7 +145,7 @@ theorem finite_and_index_filtrationDiagonal_baseChange
     (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
       Module.Finite R ((F i j).Subquotient (F i (j + 1))))
     (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
-      Projective R ((F i j).Subquotient (F i (j + 1))))
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))))
     {d : ι → ℤ → ℕ} (hd : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
       ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j)
     (K : Type*) [Field K] [Algebra R K] :
