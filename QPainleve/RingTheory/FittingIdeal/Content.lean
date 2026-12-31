@@ -13,8 +13,8 @@ import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 /-!
 # Content of submodules and quotients of lines
 
-On a base where a finite module becomes invertible, the zeroth Fitting
-ideal of a further quotient consists of the entries of the new relations.
+On a base where a module becomes invertible, the zeroth Fitting
+ideal of a finite quotient consists of the entries of the new relations.
 The original module need not be invertible or flat.
 -/
 
@@ -66,8 +66,9 @@ theorem fittingIdeal_quotient_of_invertible [Module.Invertible R M] (P : Submodu
 
 /-- After any extension making the original module a line, compute
 the Fitting ideal of its quotient on the extended image of the relations. -/
-theorem map_fittingIdeal_quotient_of_invertible [Module.Finite R M]
-    (P : Submodule R M) (S : Type*) [CommRing S] [Algebra R S] [Module.Invertible S (S ⊗[R] M)] :
+theorem map_fittingIdeal_quotient_of_invertible (P : Submodule R M)
+    [Module.Finite R (M ⧸ P)] (S : Type*) [CommRing S] [Algebra R S]
+    [Module.Invertible S (S ⊗[R] M)] :
     Ideal.map (algebraMap R S) (fittingIdeal R (M ⧸ P) 0) = (P.baseChange S).minorsIdeal 1 := by
   rw [← fittingIdeal_baseChange, fittingIdeal_congr (quotientBaseChangeEquiv S P),
     fittingIdeal_quotient_of_invertible]
