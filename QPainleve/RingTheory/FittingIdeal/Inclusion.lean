@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.FittingIdeal.Content
 import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 import TauCeti.RingTheory.FittingIdeal.BaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 
@@ -71,12 +72,9 @@ theorem inclusionIdeal_le_ker_of_baseChange_le {S : Type*} [Semiring S] [Algebra
     P.inclusionIdeal Q ≤ RingHom.ker (algebraMap R S) := by
   rw [inclusionIdeal_le_iff_forall]
   intro φ hφ x hx
-  have ht : (P.baseChange S).map (φ.baseChange S) = ⊥ := by
-    refine eq_bot_iff.mpr ((map_mono h).trans ?_)
-    rw [← baseChange_map, show Q.map φ = ⊥ by
-      rwa [eq_bot_iff, map_le_iff_le_comap, comap_bot], baseChange_bot]
-  have hx' := mem_map_of_mem (f := φ.baseChange S) (tmul_mem_baseChange_of_mem (1 : S) hx)
-  rw [ht, mem_bot, LinearMap.baseChange_tmul] at hx'
+  have hx' := baseChange_apply_mem_baseChange (f := φ) (Q := ⊥) (fun _ hw ↦ hφ hw)
+    (h (tmul_mem_baseChange_of_mem (1 : S) hx))
+  rw [baseChange_bot, mem_bot, LinearMap.baseChange_tmul] at hx'
   simpa [Algebra.smul_def] using congrArg (TensorProduct.rid R S) hx'
 
 /-- To detect containment over the original ring it suffices that
