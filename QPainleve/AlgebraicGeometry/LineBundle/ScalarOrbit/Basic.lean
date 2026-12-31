@@ -42,7 +42,7 @@ theorem hasWeightOne_iff : L.HasWeightOne s ↔
       globalSectionsSmul (L.obj X).of.obj g := by rfl
 
 /-- A weight-one functor sends a scalar to multiplication by the same unit. -/
-theorem HasWeightOne.map_scalar (h : L.HasWeightOne s) (X : C) (g : Γ(Y, ⊤)ˣ) :
+@[simp] theorem HasWeightOne.map_scalar (h : L.HasWeightOne s) (X : C) (g : Γ(Y, ⊤)ˣ) :
     (L.map (a g X)).iso.hom.hom = globalSectionsSmul (L.obj X).of.obj g :=
   hasWeightOne_iff.mp h X g
 

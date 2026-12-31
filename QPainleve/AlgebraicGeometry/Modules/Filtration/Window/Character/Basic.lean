@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
@@ -31,11 +31,8 @@ local notation "s" => labelledScalars P V
 Euler characteristic condition. -/
 @[simp] theorem windowIso_hom_scalar (u : Γ(Y, ⊤)ˣ) :
     (Mod.Labelled.windowIso t (s u).asIso.hom.hom).hom =
-      (window V t : Y.Modules).globalSectionsSmul u := by
-  apply (cancel_mono (window V t).arrow).mp
-  exact (Mod.Labelled.windowIso_hom_arrow t (s u).asIso.hom.hom).trans
-    ((congrArg ((window V t).arrow ≫ ·) (labelledScalars_hom _ _ u)).trans
-      (globalSectionsSmul_naturality _ _).symm)
+      (window V t : Y.Modules).globalSectionsSmul u :=
+  Mod.Labelled.windowIso_hom_eq_globalSectionsSmul t _ (labelledScalars_hom P V u)
 
 variable (hV : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y (window V t))
 

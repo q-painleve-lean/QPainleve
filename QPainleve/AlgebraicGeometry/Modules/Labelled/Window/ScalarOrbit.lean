@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
 public import QPainleve.AlgebraicGeometry.LineBundle.ScalarOrbit.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
@@ -31,11 +32,10 @@ theorem hasWeightOne_windowLine {Y : Scheme.{u}} {A : Y.Modules} [MonObj A] {I G
   let V := (Mod.Labelled.select σ).obj M.obj
   let f := (P.ι ⋙ Mod.Labelled.select σ).map (labelledScalars P M g).asIso.hom
   have hf : (windowIso t f).hom = globalSectionsSmul (window V t : Y.Modules) g := by
-    apply (cancel_mono (window V t).arrow).mp
-    erw [windowIso_hom_arrow, globalSectionsSmul_naturality]
-    exact congrArg ((window V t).arrow ≫ ·) ((congrArg (·.hom.hom)
+    apply windowIso_hom_eq_globalSectionsSmul
+    exact (congrArg (·.hom.hom)
       (select_map_iso σ (labelledScalars P M g).asIso.hom.hom)).trans
-        (labelledScalars_hom P M g))
+        (labelledScalars_hom P M g)
   erw [labelledScalarAction_hom_app, windowLine_map, windowFunctor_map, hf,
     globalSectionsSmul_naturality, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
     globalSectionsSmul_naturality, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
