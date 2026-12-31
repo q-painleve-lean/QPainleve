@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Transport
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 

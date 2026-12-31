@@ -6,15 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Evaluation
+public import QPainleve.RingTheory.LocalProperties.Fiber.Bilinear
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
-import QPainleve.RingTheory.LocalProperties.Fiber.Geometric
-import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
-import QPainleve.LinearAlgebra.TensorProduct.Basic
 import QPainleve.RingTheory.Pure.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
 # Equality of flag stages on the solution locus
@@ -64,77 +60,17 @@ theorem map₂_ker_baseChange_eq_of_le
     (hle : map₂ (b.baseChange₂ S) L (P.baseChange S) ≤ Q.baseChange S) :
     map₂ (b.baseChange₂ S) L (P.baseChange S) = Q.baseChange S := by
   have := d.invertible_coker_dualMap_baseChange_of_geometric S hd h
-  refine eq_of_le_of_baseChange_eq_geometric hle hi ?_
-  intro K _ _ _
-  let : Algebra R K := ((algebraMap S K).comp (algebraMap R S)).toAlgebra
-  let : IsScalarTower R S K := .of_algebraMap_eq fun _ ↦ rfl
-  let e := AlgebraTensorModule.cancelBaseChange R S K K W
-  have hi := d.map_cancelBaseChange_baseChange_map₂_ker b P
-    ((d.baseChange S).ker_baseChange_of_projective_dual_coker K)
-  have he := map_cancelBaseChange_baseChange_baseChange (K := S) Q K
-  have hle' := Submodule.map_mono (f := e.toLinearMap) (baseChange_mono K hle)
-  apply map_injective_of_injective (f := e.toLinearMap) e.injective
-  rw [hi, he] at hle' ⊢
-  have : Module.Finite K ((Q.baseChange S).baseChange K) := Module.Finite.range _
-  have : Module.Finite K (Q.baseChange K) :=
-    Module.Finite.equiv (e.ofSubmodules _ _ he)
+  refine map₂_baseChange_eq_of_le_of_exists S b P Q hi L ?_ hle
+  intro m _ K _ _ _ _ _ _ _
+  rw [← (d.baseChange S).ker_baseChange_of_projective_dual_coker K, baseChange_baseChange,
+    LinearEquiv.ker_comp, ker_comp, Submodule.map_comap_eq_of_surjective (LinearEquiv.surjective _)]
   have hp : 0 < finrank K (ker (d.baseChange K)) := by
     rw [finrank_ker_baseChange_eq_finrank_coker_dualMap, ← fittingIdeal_map_eq_bot_iff_lt_finrank,
       IsScalarTower.algebraMap_eq R S K, ← Ideal.map_map, (Ideal.map_eq_bot_iff_le_ker _).mpr h,
       Ideal.map_bot]
   have := Module.nontrivial_of_finrank_pos hp
   obtain ⟨x, hx⟩ := exists_ne (0 : ker (d.baseChange K))
-  obtain ⟨hinj, hr⟩ := hb K x x.property (by simpa using hx)
-  have hm : (P.baseChange K).map (b.baseChange₂ K x) ≤
-      map₂ (b.baseChange₂ K) (ker (d.baseChange K)) (P.baseChange K) := by
-    rw [← map₂_span_singleton_eq_map]
-    exact map₂_le_map₂_left ((span_singleton_le_iff_mem _ _).mpr x.property)
-  refine le_antisymm hle' (le_trans ?_ hm)
-  refine (Submodule.eq_of_le_of_finrank_le (hm.trans hle') ?_).ge
-  rwa [← range_domRestrict, finrank_range_of_inj hinj]
-
-include hd in
-/-- A single solution acting surjectively at a faithful evaluation
-identifies the stages it carries into one another. The evaluation target
-need only have nonzero closed fibres in addition to faithfulness. For finite
-targets this follows from `Module.finrank_residueField_pos_of_faithfulSMul`. -/
-theorem map_baseChange₂_eq_of_surjective_eval_of_le
-    {X Y : Type*} [AddCommMonoid X] [Module S X] [AddCommGroup Y] [Module S Y]
-    (a : S ⊗[R] M →ₗ[S] X →ₗ[S] Y) [FaithfulSMul S Y]
-    (hY : ∀ (m : Ideal S) [m.IsMaximal], Nontrivial (m.ResidueField ⊗[S] Y))
-    [Module.Finite S (Q.baseChange S)]
-    (hi : ∀ (m : Ideal S) [m.IsMaximal],
-      Injective ((Q.baseChange S).subtype.lTensor m.ResidueField))
-    (hb : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
-      [IsScalarTower R S K], ∀ x ∈ ker (d.baseChange K), x ≠ 0 →
-        Injective ((b.baseChange₂ K x).domRestrict (P.baseChange K)) ∧
-        finrank K (Q.baseChange K) ≤ finrank K (P.baseChange K))
-    {x : S ⊗[R] M} (hx : x ∈ L) (hs : Surjective (a x))
-    (hle : (P.baseChange S).map (b.baseChange₂ S x) ≤ Q.baseChange S) :
-    (P.baseChange S).map (b.baseChange₂ S x) = Q.baseChange S := by
-  have h := d.fittingIdeal_coker_dualMap_le_ker_of_surjective_apply S S a hx hs
-  have := d.invertible_ker_baseChange_of_geometric S hd h
-  let y : L := ⟨x, hx⟩
-  have hg : span S {y} = ⊤ := by
-    rw [span_singleton_eq_range, range_eq_top]
-    refine surjective_of_lTensor_residueField_maximal (R := S) (M := S) (N := ↥L)
-      (toSpanSingleton S ↥L y) ?_
-    intro m _
-    have := hY m
-    have hn : (1 : m.ResidueField) ⊗ₜ[S] y ≠ 0 := by
-      intro hz
-      apply ne_zero_of_surjective (baseChange_surjective m.ResidueField hs)
-      have he := congrArg ((a.comp (L).subtype).baseChange₂ m.ResidueField) hz
-      rw [baseChange₂_tmul, one_smul, map_zero] at he
-      exact he
-    change Surjective ((toSpanSingleton S ↥L y).baseChange m.ResidueField)
-    rw [← range_eq_top, range_baseChange_toSpanSingleton]
-    exact (finrank_eq_one_iff_of_ne_zero _ hn).mp (Module.Invertible.finrank_eq_one _ _)
-  have he : span S {x} = L := by
-    rw [← map_subtype_top L, ← hg, map_span_singleton]
-    rfl
-  rw [← map₂_span_singleton_eq_map, he] at hle ⊢
-  exact d.map₂_ker_baseChange_eq_of_le S hd b P Q hi h hb hle
+  exact ⟨x, x.property, hb K x x.property (by simpa using hx)⟩
 
 end Stage
 
@@ -153,6 +89,17 @@ local notation "D" => (Dual R M ⧸ (range d.dualMap ⊔ ⨆ i, inclusionRelatio
 
 include hd hb
 
+private theorem forall_map₂_ker_baseChange_eq_iff_le
+    (h : fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S)) :
+    (∀ i, map₂ ((b i).baseChange₂ S) L ((P i).baseChange S) = (Q i).baseChange S) ↔
+      ∀ i, map₂ ((b i).baseChange₂ S) L ((P i).baseChange S) ≤ (Q i).baseChange S := by
+  refine ⟨fun he i ↦ (he i).le, fun hle i ↦ ?_⟩
+  have := Projective.of_equiv (quotientBaseChangeEquiv S (Q i))
+  exact d.map₂_ker_baseChange_eq_of_le S hd (b i) (P i) (Q i)
+    (fun m _ ↦ (isPure_subtype_restrictScalars_of_flat_quotient
+      ((Q i).baseChange S) (R := S)).lTensor_injective m.ResidueField) h
+    (fun K _ _ _ _ _ x hx hn ↦ hb K x hx hn i) (hle i)
+
 /-- Adding the inclusion relations cuts out exactly the locus on which
 the solution line exists and identifies all the stages. Evaluations on
 the different stages can take place in different ambient modules. -/
@@ -161,12 +108,7 @@ theorem fittingIdeal_sup_inclusionRelations_le_ker_iff_map₂_eq :
       fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) ∧
         ∀ i, map₂ ((b i).baseChange₂ S) L ((P i).baseChange S) = (Q i).baseChange S := by
   rw [fittingIdeal_sup_inclusionRelations_le_ker_iff d b P Q S hd]
-  refine and_congr_right fun h ↦ ⟨fun hle i ↦ ?_, fun he i ↦ (he i).le⟩
-  have := Projective.of_equiv (quotientBaseChangeEquiv S (Q i))
-  exact d.map₂_ker_baseChange_eq_of_le S hd (b i) (P i) (Q i)
-    (fun m _ ↦ (isPure_subtype_restrictScalars_of_flat_quotient
-      ((Q i).baseChange S) (R := S)).lTensor_injective m.ResidueField) h
-    (fun K _ _ _ _ _ x hx hn ↦ hb K x hx hn i) (hle i)
+  exact and_congr_right fun h ↦ (d.forall_map₂_ker_baseChange_eq_iff_le S hd b P Q hb h).symm
 
 /-- The equalities persist over every further algebra, with the solution
 module recomputed there. No geometric hypothesis in the larger universe
@@ -202,9 +144,7 @@ theorem existsUnique_invertible_bijective_lift_map₂_eq_iff
     and_congr_right fun he ↦ ?_
   obtain rfl := d.eq_ker_baseChange_of_surjective_lift a S hd ha hu he.2
   have h := (d.bijective_lift_ker_baseChange_iff_fittingIdeal_le_ker a S hd ha).mp he
-  refine ⟨fun he i ↦ (he i).le, fun hle ↦ ?_⟩
-  have hf := (d.fittingIdeal_sup_inclusionRelations_le_ker_iff b P Q S hd).mpr ⟨h, hle⟩
-  exact ((d.fittingIdeal_sup_inclusionRelations_le_ker_iff_map₂_eq S hd b P Q hb).mp hf).2
+  exact d.forall_map₂_ker_baseChange_eq_iff_le S hd b P Q hb h
 
 end Family
 

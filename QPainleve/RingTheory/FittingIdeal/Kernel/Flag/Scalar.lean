@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Equality
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.BaseChange
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.RingTheory.Pure.Basic
 
 /-! # The ideal matching two scalar flags by a line of solutions -/
 

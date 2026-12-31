@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Transport
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
@@ -44,14 +44,7 @@ theorem map_comap_map₂_subquotient₂_baseChange :
       ((Q'.comap P'.subtype).mkQ.baseChange S)).map (P'.subtype.baseChange S) =
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S := by
-  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [range_subtype]; exact hp x y.property)
-  have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) := by
-    simp only [a, codRestrict₂_apply, domRestrict₂_apply, subtype_apply]
-  have he (x : M) (y : P) : (Q'.comap P'.subtype).mkQ (a x y) =
-      b.subquotient₂ hp hq x ((Q.comap P.subtype).mkQ y) := by
-    rw [mkQ_apply, mkQ_apply, subquotient₂_apply]
-    exact congrArg Submodule.Quotient.mk (Subtype.ext (ha x y))
+  obtain ⟨a, ha, he⟩ := b.exists_lift_subquotient₂ hp hq
   have hm := map_map₂_baseChange₂_of_comm _ a _ _ he L (A.comap (Q.comap P.subtype).mkQ)
   rw [map_comap_eq_of_surjective (Submodule.mkQ_surjective _)] at hm
   rw [← hm, comap_map_eq, Submodule.map_sup, map_map₂_baseChange₂_of_comm _ a _ _ ha,
