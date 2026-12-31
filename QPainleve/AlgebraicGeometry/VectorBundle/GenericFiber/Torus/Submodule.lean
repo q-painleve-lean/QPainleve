@@ -25,7 +25,7 @@ universe u
 
 variable {K : Type u} [Field K] {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec (.of K))]
     (E : FiniteLocallyFreeSheaf X) (j : Spec (.of K[T;T⁻¹]) ⟶ X)
-    [IsOpenImmersion j] [Nonempty (j ''ᵁ ⊤)]
+    [IsOpenImmersion j]
     (hj : j ≫ (X ↘ Spec (.of K)) = Spec.map (CommRingCat.ofHom (algebraMap K K[T;T⁻¹])))
     {q : Kˣ} (p : Operators q (Module.End K Γ(E.obj, j ''ᵁ ⊤)))
     (hx : ∀ x, j.chartRingEquiv (T 1) • x = p.X.val x)
@@ -63,6 +63,28 @@ theorem genericFiberOrderIso_apply :
       Submodule.span X.functionField (E.sectionsToGenericFiber (j ''ᵁ ⊤) '' S.val) := by
   unfold genericFiberOrderIso
   erw [rationalOrderIso_apply, coe_chartSectionsToGenericFiber]
+
+@[simp↓]
+theorem genericFiberOrderIso_eq_bot_iff :
+    (p.genericFiberOrderIso E j hj hx hq he S).val = ⊥ ↔ S.val = ⊥ := by
+  unfold genericFiberOrderIso
+  erw [rationalOrderIso_eq_bot_iff]
+
+@[simp↓]
+theorem genericFiberOrderIso_eq_top_iff :
+    (p.genericFiberOrderIso E j hj hx hq he S).val = ⊤ ↔ S.val = ⊤ := by
+  unfold genericFiberOrderIso
+  erw [rationalOrderIso_eq_top_iff]
+
+@[simp↓]
+theorem genericFiberOrderIso_ne_bot_iff :
+    (p.genericFiberOrderIso E j hj hx hq he S).val ≠ ⊥ ↔ S.val ≠ ⊥ :=
+  not_congr (p.genericFiberOrderIso_eq_bot_iff E j hj hx hq he S)
+
+@[simp↓]
+theorem genericFiberOrderIso_ne_top_iff :
+    (p.genericFiberOrderIso E j hj hx hq he S).val ≠ ⊤ ↔ S.val ≠ ⊤ :=
+  not_congr (p.genericFiberOrderIso_eq_top_iff E j hj hx hq he S)
 
 @[simp]
 theorem mem_genericFiberOrderIso_symm_apply (x : Γ(E.obj, j ''ᵁ ⊤)) :

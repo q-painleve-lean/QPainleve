@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Image
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.LaurentPolynomial
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 
@@ -31,7 +33,8 @@ theorem torusChart_eq_polynomialPoint :
   rw [torusChart]
 
 theorem torusChart_eq_comp :
-    torusChart R i = Spec.map (CommRingCat.ofHom Polynomial.toLaurent) ≫ polynomialChartι R i := by
+    torusChart R i =
+      Spec.map (CommRingCat.ofHom (algebraMap (Polynomial R) R[T;T⁻¹])) ≫ polynomialChartι R i := by
   rw [torusChart_eq_polynomialPoint, polynomialPoint_def]
   congr 2
   ext <;> simp [← LaurentPolynomial.C_eq_algebraMap]
@@ -42,10 +45,6 @@ theorem torusChart_over :
       Spec.map (CommRingCat.ofHom (algebraMap R R[T;T⁻¹])) := by
   rw [torusChart_eq_polynomialPoint, polynomialPoint_over]
 
-local instance :
-    IsOpenImmersion (Spec.map (CommRingCat.ofHom (Polynomial.toLaurent (R := R)))) :=
-  IsOpenImmersion.of_isLocalization Polynomial.X
-
 instance : IsOpenImmersion (torusChart R i) := by
   rw [torusChart_eq_comp]
   infer_instance
@@ -54,17 +53,13 @@ instance : IsOpenImmersion (torusChart R i) := by
 theorem opensRange_torusChart :
     (torusChart R i).opensRange =
       (polynomialChartι R i).opensRange ⊓ (polynomialChartι R i.rev).opensRange := by
-  have h : (Spec.map (CommRingCat.ofHom (Polynomial.toLaurent (R := R)))).opensRange =
+  have h : (Spec.map (CommRingCat.ofHom (algebraMap (Polynomial R) R[T;T⁻¹]))).opensRange =
       PrimeSpectrum.basicOpen (Polynomial.X : Polynomial R) := by
     exact TopologicalSpace.Opens.ext
       (PrimeSpectrum.localization_away_comap_range R[T;T⁻¹] Polynomial.X)
   simp only [torusChart_eq_comp, Scheme.Hom.opensRange_comp, h,
     ← polynomialChartι_preimage_basicOpen_rev R i, Scheme.Hom.image_preimage_eq_opensRange_inf,
     opensRange_polynomialChartι R i.rev]
-
-instance [Nontrivial R] : Nonempty ((torusChart R i) ''ᵁ ⊤) := by
-  obtain ⟨p⟩ : Nonempty (Spec (.of R[T;T⁻¹])) := inferInstance
-  exact ⟨⟨torusChart R i p, p, trivial, rfl⟩⟩
 
 @[reassoc]
 theorem torusChart_zero_comp_qShift (q : Rˣ) :

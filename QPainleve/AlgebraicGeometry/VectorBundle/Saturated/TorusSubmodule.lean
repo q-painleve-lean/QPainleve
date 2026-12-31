@@ -23,7 +23,7 @@ universe u
 
 variable {K : Type u} [Field K] {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec (.of K))]
     (E : FiniteLocallyFreeSheaf X) (j : Spec (.of K[T;T⁻¹]) ⟶ X)
-    [IsOpenImmersion j] [Nonempty (j ''ᵁ ⊤)]
+    [IsOpenImmersion j]
     (hj : j ≫ (X ↘ Spec (.of K)) = Spec.map (CommRingCat.ofHom (algebraMap K K[T;T⁻¹])))
     {q : Kˣ} (p : Operators q (Module.End K Γ(E.obj, j ''ᵁ ⊤)))
     (hx : ∀ x, j.chartRingEquiv (T 1) • x = p.X.val x)

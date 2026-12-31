@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.LaurentPolynomial
 public import QPainleve.Geometry.Toric.Fan.Ruling.Torus
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 
@@ -35,12 +36,8 @@ local notation "S" => Spec (CommRingCat.of L)
 local notation "chart" => projectiveLine.polynomialChartι K 0
 local notation "loc" => Spec.map (CommRingCat.ofHom (algebraMap (Polynomial K) L))
 
-private instance : IsOpenImmersion (loc) :=
-  IsOpenImmersion.of_isLocalization (Polynomial.X : Polynomial K)
-
 private theorem range_laurentSpecMap_comp_polynomialChartι :
     Set.range ((loc) ≫ chart) = Set.range (projectiveLineTorusι K) := by
-  change Set.range (Spec.map (CommRingCat.ofHom Polynomial.toLaurent) ≫ chart) = _
   rw [← projectiveLine.torusChart_eq_comp, ← Scheme.Hom.coe_opensRange,
     projectiveLine.opensRange_torusChart, range_projectiveLineTorusι]
   rfl
