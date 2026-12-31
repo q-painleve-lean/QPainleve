@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Moduli.Ordered.Rigidification
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Thin
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Thin
 public import QPainleve.CategoryTheory.Sites.Descent.Stackification.Faithful
-public import TauCeti.CategoryTheory.Sites.Descent.TwoFiberProduct
 public import QPainleve.CategoryTheory.Sites.Descent.Moduli
 
 /-! # The sheaf of rigidified stable objects over a configuration
