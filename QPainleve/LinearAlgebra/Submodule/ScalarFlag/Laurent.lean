@@ -20,7 +20,9 @@ import TauCeti.LinearAlgebra.Submodule.Filtration
 Surjectivity of the variable at the top ensures that all stages carry
 Laurent module structures.
 The successive quotients give finite projective modifications on the torus.
-No invertibility or separation is required of the prescribed scalar values.
+Scalars may coincide. At each positive-rank step the scalar is necessarily
+a unit, since it acts invertibly on a nonzero vector space over every
+residue field. A rank-zero step is stationary and allows any scalar.
 -/
 
 public noncomputable section
