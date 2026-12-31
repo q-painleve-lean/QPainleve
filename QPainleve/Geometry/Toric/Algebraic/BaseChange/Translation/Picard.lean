@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 
 /-!
 # Torus translations on the toric Picard group

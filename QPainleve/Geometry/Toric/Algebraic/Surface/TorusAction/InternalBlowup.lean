@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotien
 public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Center
 
 import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Translation
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Picard
 
 /-!
 # Center alignment on marked toric blowups

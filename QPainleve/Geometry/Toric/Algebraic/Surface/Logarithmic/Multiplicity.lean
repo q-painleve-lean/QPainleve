@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Multiplicity
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 

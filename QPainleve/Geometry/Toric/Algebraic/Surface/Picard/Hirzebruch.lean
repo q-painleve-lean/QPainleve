@@ -9,7 +9,7 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 
 import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic

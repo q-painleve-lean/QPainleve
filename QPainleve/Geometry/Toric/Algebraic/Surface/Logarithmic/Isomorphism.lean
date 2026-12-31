@@ -13,7 +13,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlo
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Translation
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Picard
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Subdivision
 
 /-!

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support

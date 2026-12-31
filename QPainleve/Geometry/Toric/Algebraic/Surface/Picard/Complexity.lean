@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Complexity
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic

@@ -15,8 +15,8 @@ import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Automorphism
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Translation
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Automorphism
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Picard
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!

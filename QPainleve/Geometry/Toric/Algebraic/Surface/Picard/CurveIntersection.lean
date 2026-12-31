@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection

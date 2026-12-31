@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Cluster.Tropical.Basic
 public import QPainleve.Algebra.Cluster.XMutation.Evaluation
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Binomial
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Binomial
 
 /-!
 # Tropical mutation at toric boundary points

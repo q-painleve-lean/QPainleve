@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Automorphism
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Automorphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import Mathlib.LinearAlgebra.Dual.Defs
 

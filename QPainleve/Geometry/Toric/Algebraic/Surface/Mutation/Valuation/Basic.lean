@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.Tropical.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Pullback
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Binomial
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Binomial
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Charge
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 
