@@ -76,7 +76,8 @@ theorem surjective_baseChange₂_apply_iff (x : Sol) :
       I ≤ RingHom.ker (algebraMap R S) ∧ Submodule.span S {x} = ⊤ := by
   refine ⟨fun hx ↦ ⟨?_, d.span_singleton_eq_top_of_surjective_baseChange₂_apply b S hd hb x hx⟩,
     fun ⟨h, hx⟩ ↦ (d.bijective_baseChange₂_apply_of_span_singleton_eq_top b S hd hb h x hx).2⟩
-  exact d.fittingIdeal_le_ker_of_surjective_apply S S (b.baseChange₂ S) x.property hx
+  exact d.fittingIdeal_coker_dualMap_le_ker_of_surjective_apply S S
+    (b.baseChange₂ S) x.property hx
 
 /-- A single surjective solution is already an isomorphism, including
 over a nonreduced base. -/

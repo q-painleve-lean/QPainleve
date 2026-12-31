@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import TauCeti.RingTheory.RingHom.FaithfullyFlat
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 
@@ -24,15 +25,6 @@ variable {R M N V W : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 section
 variable [Fintype ι] [DecidableEq ι]
-
-/-- Under distribution of tensor products over a finite product, extending
-a linear map to the product ring acts by the extensions to the factors. -/
-theorem TensorProduct.piLeft_baseChange_apply (d : M →ₗ[R] N)
-    (x : (∀ i, S i) ⊗[R] M) (i : ι) :
-    piLeft R N S (d.baseChange (∀ i, S i) x) i = d.baseChange (S i) (piLeft R M S x i) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul s m => simp only [LinearMap.baseChange_tmul, piLeft_tmul]
-  | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
 /-- Evaluation after extending scalars to a product is componentwise.
 The two inputs of the bilinear map may be different modules. -/

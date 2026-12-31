@@ -42,7 +42,8 @@ theorem exists_bijective_apply_of_bijective_lift [Module.Invertible R L] [Module
 
 /-- A bijective linearization with invertible parameter module can be
 evaluated at a single parameter on each member of a finite principal cover. -/
-theorem exists_finset_bijective_baseChange₂_apply [Module.Invertible R L]
+theorem exists_finset_bijective_baseChange₂_apply_of_bijective_lift
+    [Module.Invertible R L]
     (h : Bijective (TensorProduct.lift b)) :
     ∃ s : Finset R, Ideal.span (s : Set R) = ⊤ ∧
       ∀ r ∈ s, ∃ x, Bijective (b.baseChange₂ (Localization.Away r) x) := by
@@ -50,9 +51,7 @@ theorem exists_finset_bijective_baseChange₂_apply [Module.Invertible R L]
   refine ⟨s, hs, fun r hr ↦ ?_⟩
   let S := Localization.Away r
   have := hL r hr
-  have hφ := IsLocalizedModule.isBaseChange (.powers r) S
-    (LocalizedModule.mkLinearMap (.powers r) L)
-  have := Module.Free.of_equiv hφ.equiv.symm
+  have := Module.Free.of_equiv (LocalizedModule.equivTensorProduct (.powers r) L)
   apply exists_bijective_apply_of_bijective_lift
   rw [bijective_lift_baseChange₂_iff]
   exact (LinearEquiv.baseChange R S _ _ (LinearEquiv.ofBijective _ h)).bijective

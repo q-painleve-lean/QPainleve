@@ -56,7 +56,7 @@ theorem exists_finset_bijective_baseChange₂_apply_of_fittingIdeal_le_ker
       ∃ x ∈ ker (d.baseChange (Localization.Away r)),
         Bijective (b.baseChange₂ (Localization.Away r) x) := by
   have := d.invertible_ker_baseChange_of_geometric S hd h
-  obtain ⟨s, hs, hb'⟩ := (Eval).exists_finset_bijective_baseChange₂_apply
+  obtain ⟨s, hs, hb'⟩ := (Eval).exists_finset_bijective_baseChange₂_apply_of_bijective_lift
     (d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb h)
   refine ⟨s, hs, fun r hr ↦ ?_⟩
   exact (d.exists_bijective_baseChange₂_apply_ker_iff b S (Localization.Away r)
@@ -71,7 +71,9 @@ theorem exists_fppf_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker :
       I ≤ RingHom.ker (algebraMap R S) := by
   constructor
   · rintro ⟨T, _, _, _, _, _, _, x, hx, hb'⟩
-    exact d.fittingIdeal_le_ker_of_surjective_baseChange₂_apply_of_faithfullyFlat S T b hx hb'.2
+    apply d.fittingIdeal_coker_dualMap_le_ker_of_surjective_lift_baseChange₂_of_faithfullyFlat
+      S T b
+    exact surjective_lift_of_surjective_apply _ (x := ⟨x, hx⟩) hb'.2
   · intro h
     exact d.exists_fppf_bijective_baseChange₂_apply_of_exists_finset b S
       (d.exists_finset_bijective_baseChange₂_apply_of_fittingIdeal_le_ker b S hd hb h)
