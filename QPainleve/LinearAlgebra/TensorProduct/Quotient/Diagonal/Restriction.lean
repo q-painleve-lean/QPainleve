@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Intersection
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-! # Restricting further conditions to a tensor product of intersections -/

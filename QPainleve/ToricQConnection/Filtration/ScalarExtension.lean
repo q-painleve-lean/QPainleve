@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
-public import QPainleve.LinearAlgebra.TensorProduct.Intersection
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 

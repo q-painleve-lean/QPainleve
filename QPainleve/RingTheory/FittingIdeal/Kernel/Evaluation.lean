@@ -71,13 +71,13 @@ variable [FaithfulSMul S (S ⊗[R] W)]
 target is faithful. In particular it detects the equations on nilpotents. -/
 theorem surjective_lift_ker_baseChange_iff_fittingIdeal_le_ker :
     Surjective (F) ↔ I ≤ RingHom.ker (algebraMap R S) :=
-  ⟨d.fittingIdeal_coker_dualMap_le_ker_of_surjective S (F),
+  ⟨d.fittingIdeal_coker_dualMap_le_ker_of_surjective S S (F),
     fun h ↦ (d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb h).2⟩
 
 /-- On a faithful target, the same condition represents invertible evaluation. -/
 theorem bijective_lift_ker_baseChange_iff_fittingIdeal_le_ker :
     Bijective (F) ↔ I ≤ RingHom.ker (algebraMap R S) :=
-  ⟨fun h ↦ d.fittingIdeal_coker_dualMap_le_ker_of_surjective S (F) h.2,
+  ⟨fun h ↦ d.fittingIdeal_coker_dualMap_le_ker_of_surjective S S (F) h.2,
     d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb⟩
 
 end LinearMap
