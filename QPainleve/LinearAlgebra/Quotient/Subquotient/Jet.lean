@@ -7,7 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
-import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+import QPainleve.Algebra.Module.Submodule.Pointwise
+import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-!
@@ -37,8 +38,10 @@ include hf hb hd in
 private theorem le_comap_pow_smul :
     z ^ (b + 1) • L ≤ (w ^ b • D).comap ((w ^ b).toLinearMap ∘ₗ f) := by
   have he : (z ^ (b + 1) • L).map f = w ^ (b + 1) • L.map f := by
+    refine (smul_map_restrictScalars_of_forall f (w ^ (b + 1)) (z ^ (b + 1)) ?_ L).symm
+    intro x
     simpa only [zpow_natCast] using
-      map_zpow_smul_of_semiconj (g := z) (h := w) (f := f) hf (↑(b + 1 : ℕ)) L
+      (TauCeti.apply_zpow_smul (a := z) (b := w) (f := f) hf (↑(b + 1 : ℕ)) x).symm
   rw [← map_le_iff_le_comap, Submodule.map_comp, he, pow_succ' w, mul_smul]
   rw [← map_le_iff_le_comap, Submodule.map_comp] at hb
   change w ^ b • L.map f ≤ P at hb

@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import TauCeti.LinearAlgebra.Submodule.Filtration
+import QPainleve.LinearAlgebra.Submodule.Flag.Interval
 
 /-!
 # Increasing flags with scalar action on the successive quotients
@@ -60,25 +61,8 @@ theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=
 the zero quotient when the steps are taken in reverse order. -/
 theorem finite_projective_subquotient (i j : Fin (n + 1)) :
     Module.Finite R ((F i).Subquotient (F j)) ∧
-      Module.Projective R ((F i).Subquotient (F j)) := by
-  by_cases hij : i ≤ j
-  · have := Subquotient.subsingleton_iff.mpr (H.monotone hij)
-    exact ⟨inferInstance, inferInstance⟩
-  let L (k : ℕ) := F ⟨i.val - k, by omega⟩
-  have hl (k : ℕ) (_ : k < i.val - j.val) : L (k + 1) ≤ L k :=
-    H.monotone (Fin.mk_le_mk.mpr (by omega))
-  have hs (k : ℕ) (hk : k < i.val - j.val) :
-      L k = F (Fin.succ ⟨i.val - (k + 1), by omega⟩) :=
-    congrArg F (Fin.ext (by simp; omega))
-  have hf := (finite_subquotient_flag (R := R) L _ hl fun k hk ↦ by
-    rw [hs k hk]
-    exact H.finite ⟨i.val - (k + 1), by omega⟩).2
-  have hp := (projective_subquotient_flag (R := R) L _ hl fun k hk ↦ by
-    rw [hs k hk]
-    exact H.projective ⟨i.val - (k + 1), by omega⟩).2
-  have hj : L (i.val - j.val) = F j := congrArg F (Fin.ext (by simp; omega))
-  rw [hj] at hf hp
-  exact ⟨hf, hp⟩
+      Module.Projective R ((F i).Subquotient (F j)) :=
+  Submodule.finite_projective_subquotient H.monotone H.finite H.projective i j
 
 /-- Every stage is invariant if the bottom endpoint is invariant. -/
 theorem invariant (hQ : Q ≤ Q.comap T) (j : Fin (n + 1)) : F j ≤ (F j).comap T := by

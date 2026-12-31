@@ -20,6 +20,15 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
     {V U : Submodule R M} {V' U' : Submodule R N}
     (f : M →ₗ[R] N) (hv : V ≤ V'.comap f) (hu : U ≤ U'.comap f)
 
+/-- A semilinear map of subquotients vanishes exactly when the numerator
+maps into the target denominator. -/
+@[simp] theorem mapₛₗ_eq_zero_iff {S N : Type*} [Ring S] [AddCommGroup N] [Module S N]
+    {σ : R →+* S} {V' U' : Submodule S N} (f : M →ₛₗ[σ] N)
+    (hv : V ≤ V'.comap f) (hu : U ≤ U'.comap f) :
+    mapₛₗ f hv hu = 0 ↔ V ≤ U'.comap f := by
+  rw [← LinearMap.ker_eq_top, ← intermediate_inj, ← comap_bot, intermediate_comap_mapₛₗ,
+    intermediate_bot, comap_inf, ← inf_assoc, inf_eq_left.mpr hv, intermediate_top, inf_eq_left]
+
 /-- The preimage of the kernel is cut out by membership in the
 target denominator. -/
 theorem intermediate_ker_map :
@@ -31,8 +40,7 @@ theorem intermediate_ker_map :
 the source numerator into the target denominator. -/
 @[simp] theorem map_eq_zero_iff :
     map f hv hu = 0 ↔ V.map f ≤ U' := by
-  rw [← LinearMap.ker_eq_top, ← intermediate_inj, intermediate_ker_map, intermediate_top,
-    inf_eq_left, map_le_iff_le_comap]
+  rw [← mapₛₗ_eq_map, mapₛₗ_eq_zero_iff, map_le_iff_le_comap]
 
 /-- The preimage of the range is the image of the source numerator
 enlarged by the target denominator. -/

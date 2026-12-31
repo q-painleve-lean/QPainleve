@@ -67,7 +67,9 @@ theorem isPure_subtype (hex : ⨆ j : ℤ, z ^ j • L = ⊤) : L.subtype.IsPure
   rw [h.flag.first, h.flag.last] at hs
   have hi := isPure_subtype_of_flat_grades h.cyclic.antitone htop (c := 0) fun j _ ↦ by
     rw [zpow_add, zpow_one, mul_smul]
-    have := projective_subquotient_smul ((T) ^ j) L ((T) • L)
+    have : Module.Projective R (((T) ^ j • L).Subquotient ((T) ^ j • (T) • L)) :=
+      projective_subquotient_map L (Q := (T) • L) ((T) ^ j).toLinearMap
+        ((LinearMap.ker_eq_bot.mpr ((T) ^ j).injective).le.trans bot_le)
     infer_instance
   rwa [zpow_zero, one_smul] at hi
 

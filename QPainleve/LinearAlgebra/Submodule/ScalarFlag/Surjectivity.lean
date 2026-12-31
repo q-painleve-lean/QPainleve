@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.LinearAlgebra.Submodule.Flag.Surjectivity
 import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Basic
-import Mathlib.RingTheory.Flat.LocallyFree
+import QPainleve.RingTheory.Flat.LocallyFree
 
 /-! # Surjectivity down a flag with finite successive quotients -/
 
@@ -17,17 +17,6 @@ public section
 open scoped TensorProduct
 
 namespace Submodule
-
-private theorem injective_of_surjective_comp {R X Y Z : Type*} [CommRing R]
-    [AddCommGroup X] [Module R X] [Module.Finite R X] [Module.Flat R X]
-    [AddCommGroup Y] [Module R Y] [AddCommGroup Z] [Module R Z]
-    [Module.Finite R Z] [Module.Flat R Z] {π : X →ₗ[R] Y} {φ : Y →ₗ[R] Z}
-    (hπ : Function.Surjective π) (hs : Function.Surjective φ)
-    (hr : ∀ m : PrimeSpectrum R, Module.rankAtStalk X m = Module.rankAtStalk Z m) :
-    Function.Injective φ :=
-  Function.Injective.of_comp_right (g := π)
-    (Module.bijective_of_surjective_of_rankAtStalk_eq (φ := φ ∘ₗ π)
-      (hs.comp hπ) fun _ _ ↦ hr _).1 hπ
 
 /-- For flags of the same successive ranks, a map respecting each stage
 and surjective at the top is surjective at every stage. -/
@@ -44,8 +33,9 @@ theorem IsScalarFlag.map_eq_of_map_last {R M N : Type*} [CommRing R] [AddCommGro
   have := g.finite i
   have := h.projective i
   have := g.projective i
-  exact injective_of_surjective_comp (π := LinearMap.id) Function.surjective_id hs
-    fun _ ↦ (h.rank i _).trans (g.rank i _).symm
+  exact Module.injective_of_surjective_of_rankAtStalk_eq
+    (π := LinearMap.id) Function.surjective_id hs
+    fun _ _ ↦ (h.rank i _).trans (g.rank i _).symm
 
 /-- After base change the source grades need only be quotients of the extended grades.
 Surjectivity at the last stage still descends, without a flatness assumption. -/
@@ -64,8 +54,8 @@ theorem IsScalarFlag.map_baseChange_eq_of_map_last {R M S N : Type*} [CommRing R
   have := h.projective i
   have := g.finite i
   have := g.projective i
-  refine injective_of_surjective_comp
-    (Subquotient.baseChangeMap_surjective S (C i.succ) (C i.castSucc)) hs fun m ↦ ?_
+  refine Module.injective_of_surjective_of_rankAtStalk_eq
+    (Subquotient.baseChangeMap_surjective S (C i.succ) (C i.castSucc)) hs fun m _ ↦ ?_
   rw [Module.rankAtStalk_baseChange]
   exact (h.rank i _).trans (g.rank i _).symm
 
