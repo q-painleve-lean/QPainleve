@@ -36,6 +36,18 @@ variable {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {p : Y ⟶ X}
 
 local notation "P" => pullback p
 
+/-- The two paths around the horizontal square agree after pullback. The twist
+is an arbitrary module, and no affine base is needed for this condition. -/
+def IsClearedHorizontal (g : (P).obj M ⟶ (P).obj N) : Prop :=
+  (P).map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p sq.w sq.w =
+    (δ (P) M L ≫ (g ▷ (P).obj L) ≫ μ (P) N L) ≫ (P).map b
+
+/-- Expand the cleared horizontal equation in terms of the two composites. -/
+theorem isClearedHorizontal_iff (g : (P).obj M ⟶ (P).obj N) :
+    IsClearedHorizontal sq a b g ↔
+      (P).map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p sq.w sq.w =
+        (δ (P) M L ≫ (g ▷ (P).obj L) ≫ μ (P) N L) ≫ (P).map b := Iff.rfl
+
 /-- Difference of the two composites in the horizontal square, evaluated on
 an arbitrary morphism of the pulled-back modules. -/
 def horizontalOperator :
@@ -68,9 +80,8 @@ def horizontalOperator :
 /-- A map lies in the kernel precisely when the two composites agree. -/
 theorem mem_ker_horizontalOperator_iff (g : (P).obj M ⟶ (P).obj N) :
     g ∈ LinearMap.ker (horizontalOperator R sq a b) ↔
-      (P).map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p sq.w sq.w =
-        (δ (P) M L ≫ (g ▷ (P).obj L) ≫ μ (P) N L) ≫ (P).map b := by
-  rw [LinearMap.mem_ker, horizontalOperator_apply, sub_eq_zero]
+      IsClearedHorizontal sq a b g := by
+  rw [LinearMap.mem_ker, horizontalOperator_apply, sub_eq_zero, isClearedHorizontal_iff]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules

@@ -51,8 +51,8 @@ private theorem pullback_map_cleared_eq_iff :
           (c).inv.app E ≫ (T).map φ ≫ (c).hom.app E' ≫ (K).map g' =
         (K).map ((P).map (I.tensorSheafι E)) ≫
           (K).map g ≫ (c).inv.app F ≫ (T).map ψ ≫ (c).hom.app F' := by
-  rw [Functor.map_comp, Functor.map_comp, pullback_map_of_comp_eq sq _ _ _ ha,
-    pullback_map_of_comp_eq sq _ _ _ hb, ← Functor.map_comp_assoc,
+  rw [Functor.map_comp, Functor.map_comp, pullback_map_pullback_map_eq_comp_of_eq_comp sq _ _ _ ha,
+    pullback_map_pullback_map_eq_comp_of_eq_comp sq _ _ _ hb, ← Functor.map_comp_assoc,
     I.twist_comp_pullback_map_tensorSheafι, Functor.map_comp]
   simp only [Category.assoc]
 

@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Pullback
-public import QPainleve.AlgebraicGeometry.Modules.Descent.PullHom
+public import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Basic
 import QPainleve.AlgebraicGeometry.Modules.PoleBound
-import TauCeti.AlgebraicGeometry.VectorBundle.DenseOpen
 
 /-!
 # A global equation for horizontal maps after change of base
@@ -34,30 +33,10 @@ variable {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {I : X.IdealSheafData}
 
 open TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf (toModuleHom pullback_obj_obj)
 
-open Functor.OplaxMonoidal Functor.LaxMonoidal
-open TauCeti.AlgebraicGeometry.Descent Pseudofunctor
 
 variable {D : X.IdealSheafData} (F : RelativeDifferenceConnection σ I)
     (a : E.sheaf.obj ⊗ D.sheaf ⟶ (Scheme.Modules.pullback σ).obj E.sheaf.obj)
     (b : F.sheaf.obj ⊗ D.sheaf ⟶ (Scheme.Modules.pullback σ).obj F.sheaf.obj)
-
-/-- The equation on the full scheme for a map of pulled-back modules. -/
-def IsClearedHorizontal
-    (g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
-      (Scheme.Modules.pullback p).obj F.sheaf.obj) : Prop :=
-  let P := Scheme.Modules.pullback p
-  P.map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p e.symm e.symm =
-    (δ P E.sheaf.obj D.sheaf ≫ (g ▷ P.obj D.sheaf) ≫ μ P F.sheaf.obj D.sheaf) ≫ P.map b
-
-/-- The cleared horizontal square compares the two composites on the test scheme. -/
-theorem isClearedHorizontal_iff
-    (g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
-      (Scheme.Modules.pullback p).obj F.sheaf.obj) :
-    IsClearedHorizontal p e E F (D := D) a b g ↔
-      let P := Scheme.Modules.pullback p
-      P.map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p e.symm e.symm =
-        (δ P E.sheaf.obj D.sheaf ≫ (g ▷ P.obj D.sheaf) ≫ μ P F.sheaf.obj D.sheaf) ≫ P.map b :=
-  Iff.rfl
 
 /-- The underlying map of pulled-back modules, including for a horizontal
 map which exists only after the change of base. -/
@@ -69,6 +48,17 @@ def underlyingMap
 theorem underlyingMap_def (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
     underlyingMap p e E F h =
       toModuleHom (j := p) (E := E.sheaf) (F := F.sheaf) h.hom.hom := (rfl)
+
+@[simp] theorem underlyingMap_id :
+    underlyingMap p e E E (𝟙 _) = 𝟙 _ :=
+  FiniteLocallyFreeSheaf.toModuleHom_id (j := p) E.sheaf
+
+@[simp, reassoc] theorem underlyingMap_comp (G : RelativeDifferenceConnection σ I)
+    (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F)
+    (k : (pullback p e I).obj F ⟶ (pullback p e I).obj G) :
+    underlyingMap p e E G (h ≫ k) = underlyingMap p e E F h ≫ underlyingMap p e F G k :=
+  FiniteLocallyFreeSheaf.toModuleHom_comp (j := p) (E := E.sheaf) (F := F.sheaf)
+    (G := G.sheaf) h.hom.hom k.hom.hom
 
 /-- The underlying module map determines a morphism of connections. -/
 theorem underlyingMap_injective : Function.Injective (underlyingMap p e E F) :=
@@ -96,7 +86,7 @@ connections, even if the pole complement is no longer dense on the new base. -/
 theorem existsUnique_of_isClearedHorizontal
     {g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
       (Scheme.Modules.pullback p).obj F.sheaf.obj}
-    (hg : IsClearedHorizontal p e E F (D := D) a b g) :
+    (hg : IsClearedHorizontal (⟨e.symm⟩ : CommSq τ p p σ) a b g) :
     ∃! h, underlyingMap p e E F h = g := by
   obtain ⟨f, rfl⟩ := FiniteLocallyFreeSheaf.toModuleHom_surjective
     (j := p) (E := E.sheaf) (F := F.sheaf) g
@@ -118,7 +108,8 @@ variable [QuasiCompact (Scheme.Opens.ι (I.comap p).support.compl)]
 global equation. This direction works for any common ideal twist. -/
 theorem isClearedHorizontal_underlyingMap
     (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
-    IsClearedHorizontal p e E F (D := D) a b (underlyingMap p e E F h) := by
+    IsClearedHorizontal (⟨e.symm⟩ : CommSq τ p p σ) a b
+      (underlyingMap p e E F h) := by
   have hh := comm h
   simp only [pullback_obj_iso] at hh
   rw [isClearedHorizontal_iff, underlyingMap_def]
@@ -137,7 +128,8 @@ include hD
 theorem isClearedHorizontal_iff_existsUnique
     (g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
       (Scheme.Modules.pullback p).obj F.sheaf.obj) :
-    IsClearedHorizontal p e E F (D := D) a b g ↔ ∃! h, underlyingMap p e E F h = g := by
+    IsClearedHorizontal (⟨e.symm⟩ : CommSq τ p p σ) a b g ↔
+      ∃! h, underlyingMap p e E F h = g := by
   refine ⟨existsUnique_of_isClearedHorizontal p e E F a b hD ha hb, ?_⟩
   rintro ⟨h, rfl, _⟩
   exact isClearedHorizontal_underlyingMap p e E F a b ha hb h
@@ -145,7 +137,7 @@ theorem isClearedHorizontal_iff_existsUnique
 /-- Existence of an isomorphism is equivalent to an invertible solution. -/
 theorem nonempty_iso_iff_exists_isClearedHorizontal :
     Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔
-      ∃ g, IsClearedHorizontal p e E F (D := D) a b g ∧ IsIso g := by
+      ∃ g, IsClearedHorizontal (⟨e.symm⟩ : CommSq τ p p σ) a b g ∧ IsIso g := by
   constructor
   · rintro ⟨i⟩
     exact ⟨_, isClearedHorizontal_underlyingMap p e E F a b ha hb i.hom,

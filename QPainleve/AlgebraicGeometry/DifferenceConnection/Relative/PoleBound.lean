@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Basic
 public import TauCeti.AlgebraicGeometry.Modules.PoleBound
-import TauCeti.AlgebraicGeometry.VectorBundle.DenseOpen
+import TauCeti.AlgebraicGeometry.VectorBundle.PoleBound
 
 /-!
 # Clearing the poles of a relative difference connection
@@ -73,10 +73,12 @@ pole ideal gives a unique global representative. -/
 theorem eventually_existsUnique_clearsPoles_pow [CompactSpace X]
     (hI : ∀ W : X.affineOpens, (I.ideal W).FG) :
     ∀ᶠ n : ℕ in atTop, ∃! a, E.ClearsPoles (D := I ^ n) a := by
-  have := (j).mono_pullbackPushforwardAdjunction_unit
-    (isFiniteLocallyFree_pullback σ E.sheaf.property)
-  filter_upwards [Hom.eventually_hasPolesBoundedBy_pow hI le_rfl E.openMap] with n hn
-  obtain ⟨a, ha⟩ := (Hom.hasPolesBoundedBy_iff ..).mp hn
+  filter_upwards [FiniteLocallyFreeSheaf.eventually_hasPolesBoundedBy_pow hI le_rfl
+    E.iso.hom] with n hn
+  have hb : E.openMap.HasPolesBoundedBy (I ^ n) := by
+    rw [openMap_def]
+    exact hn.comp_map (eqToHom (FiniteLocallyFreeSheaf.pullback_obj_obj σ E.sheaf))
+  obtain ⟨a, ha⟩ := (Hom.hasPolesBoundedBy_iff ..).mp hb
   exact ⟨a, ha, fun _ hb ↦ ClearsPoles.unique E hb ha⟩
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

@@ -18,7 +18,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 universe u
 
 /-- A factorization after pullback transports along a commutative square. -/
-theorem pullback_map_of_comp_eq {X Y U V : Scheme.{u}} {p : Y ⟶ X} {j : U ⟶ X}
+theorem pullback_map_pullback_map_eq_comp_of_eq_comp {X Y U V : Scheme.{u}} {p : Y ⟶ X} {j : U ⟶ X}
     {k : V ⟶ Y} {t : V ⟶ U} {D M N : X.Modules} (sq : CommSq t k j p)
     (w : D ⟶ M) (a : D ⟶ N) (φ : (pullback j).obj M ⟶ (pullback j).obj N)
     (h : (pullback j).map a = (pullback j).map w ≫ φ) :

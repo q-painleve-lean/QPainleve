@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Horizontal
-public import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Basic
 
 /-!
 # Morphisms of pulled-back connections as a linear kernel
@@ -48,11 +47,11 @@ def homEquivKer :
     ((pullback p e I).obj E ⟶ (pullback p e I).obj F) ≃ LinearMap.ker (L) :=
   Equiv.ofBijective
     (fun h ↦ ⟨underlyingMap p e E F h, (mem_ker_horizontalOperator_iff ..).mpr
-      ((isClearedHorizontal_iff ..).mp (isClearedHorizontal_underlyingMap p e E F a b ha hb h))⟩)
+      (isClearedHorizontal_underlyingMap p e E F a b ha hb h)⟩)
     ⟨fun _ _ h ↦ underlyingMap_injective p e E F (congrArg Subtype.val h), by
       intro g
       obtain ⟨h, hg, _⟩ := existsUnique_of_isClearedHorizontal p e E F a b hD ha hb
-        ((isClearedHorizontal_iff ..).mpr ((mem_ker_horizontalOperator_iff ..).mp g.property))
+        ((mem_ker_horizontalOperator_iff ..).mp g.property)
       exact ⟨h, Subtype.ext hg⟩⟩
 
 @[simp] theorem homEquivKer_apply (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
