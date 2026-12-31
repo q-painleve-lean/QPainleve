@@ -31,10 +31,8 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 local notation "G" => Scheme.Modules.pullback g
 
-variable (hM : Function.Surjective (cohomologyBaseChange H (M ⊗ L) 0))
-    (hN : Function.Bijective (cohomologyBaseChange H (N ⊗ L) 0))
+variable (hN : Function.Bijective (cohomologyBaseChange H (N ⊗ L) 0))
 
-include hM in
 /-- Global generation before base change suffices for the action on
 the extended modules to distinguish arbitrary maps after base change. -/
 theorem injective_pullbackTwistedCohomologyMap_zero
@@ -42,7 +40,7 @@ theorem injective_pullbackTwistedCohomologyMap_zero
     Function.Injective (pullbackTwistedCohomologyMap (M := M) H L 0 hN) := by
   intro f k he
   rw [pullbackTwistedCohomologyMap_apply, pullbackTwistedCohomologyMap_apply] at he
-  have ht := injective_pullbackCohomologyMap_zero H hM hN σ he
+  have ht := injective_pullbackCohomologyMap_zero H hN σ he
   rw [cancel_epi, cancel_mono] at ht
   exact (tensorRight ((G).obj L)).map_injective ht
 

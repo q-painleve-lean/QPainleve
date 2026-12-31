@@ -71,7 +71,7 @@ theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
     inferInstanceAs (tensorRight L.obj).IsEquivalence
   have hE := (he.2.2.2 S).1
   have hF := (hf.2.2.2 S).1
-  exact ⟨hE, hF, injective_pullbackTwistedCohomologyMap_zero H 𝒪(n) hE.surjective hF σ,
+  exact ⟨hE, hF, injective_pullbackTwistedCohomologyMap_zero H 𝒪(n) hF σ,
     isIso_iff_surjective_pullbackTwistedCohomologyMap_zero H 𝒪(n) E F hE.surjective hF τ⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine
