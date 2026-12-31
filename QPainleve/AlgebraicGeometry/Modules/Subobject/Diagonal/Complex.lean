@@ -60,6 +60,18 @@ theorem doubleToMapHomologicalComplex_pulledDiagonalComplexIso_hom [Finite I]
 variable [HasProductsOfShape I Y.Modules] {U V : I → Subobject M} (h : U ≤ V)
     [Epi (quotientDiagonal V)]
 
+/-- The interval comparison survives pullback whenever the intersection
+at the auxiliary cut still embeds into the ambient module. -/
+theorem quasiIso_map_intervalToDiagonal_of_mono (g : T ⟶ Y)
+    (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow)) :
+    QuasiIso (((pullback g).mapHomologicalComplex (.up ℤ)).map (intervalToDiagonal h)) := by
+  rw [intervalToDiagonal_def]
+  apply quasiIso_map_doubleMap_of_bicartesianSq
+  apply (TauCeti.ExactStructure.abelian _).bicartesianSq_of_isPushout_of_isInflation
+  · exact (TauCeti.ExactStructure.abelian_isInflation_iff _).mpr hm
+  · have : Epi (quotientProductProjection h) := epi_of_epi_fac (quotientDiagonal_projection h)
+    exact (pullback g).map_isPushout ((isPushout_quotientDiagonal_iff h).mpr inferInstance)
+
 /-- After any pullback, the inclusion of the interval complex into the
 diagonal complex remains a quasi-isomorphism if the principal parts at
 the auxiliary cut are flat at the image points. -/
@@ -67,13 +79,9 @@ theorem quasiIso_map_intervalToDiagonal (g : T ⟶ Y)
     (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
       ((∏ᶜ fun i ↦ cokernel (V i).arrow).presheaf.stalk (g x))) :
     QuasiIso (((pullback g).mapHomologicalComplex (.up ℤ)).map (intervalToDiagonal h)) := by
-  rw [intervalToDiagonal_def]
-  apply quasiIso_map_doubleMap_of_bicartesianSq
-  apply (TauCeti.ExactStructure.abelian _).bicartesianSq_of_isPushout_of_isInflation
-  · rw [TauCeti.ExactStructure.abelian_isInflation_iff, ← kernelSubobject_quotientDiagonal]
-    exact mono_pullback_kernelSubobject_of_flat _ g hf
-  · have : Epi (quotientProductProjection h) := epi_of_epi_fac (quotientDiagonal_projection h)
-    exact (pullback g).map_isPushout ((isPushout_quotientDiagonal_iff h).mpr inferInstance)
+  apply quasiIso_map_intervalToDiagonal_of_mono
+  rw [← kernelSubobject_quotientDiagonal]
+  exact mono_pullback_kernelSubobject_of_flat _ g hf
 
 end
 

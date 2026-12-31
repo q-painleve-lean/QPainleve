@@ -24,7 +24,6 @@ variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
 
 /-- A bicartesian square induces a quasi-isomorphism of two-term complexes. -/
 theorem quasiIso_doubleMap_of_bicartesianSq
-    [HasKernel f] [HasKernel g] [HasCokernel f] [HasCokernel g]
     [∀ k, (double f h).HasHomology k] [∀ k, (double g h).HasHomology k]
     (sq : BicartesianSq a f g b) :
     QuasiIso (doubleMap h hne a b sq.w) := by
@@ -32,6 +31,8 @@ theorem quasiIso_doubleMap_of_bicartesianSq
   rw [quasiIsoAt_iff_isIso_homologyMap]
   by_cases hi : k = i
   · subst k
+    have : HasKernel f := HasLimit.mk ⟨_, doubleCyclesIsKernel f h hne⟩
+    have : HasKernel g := HasLimit.mk ⟨_, doubleCyclesIsKernel g h hne⟩
     have := isIso_kernel_map_of_isPullback sq.toIsPullback.flip
     have eq : homologyMap (doubleMap h hne a b sq.w) i ≫
         (doubleHomologyIso₀ (hi₀₁ := h) hne (kernelIsKernel g)).hom =
@@ -46,6 +47,8 @@ theorem quasiIso_doubleMap_of_bicartesianSq
     infer_instance
   by_cases hj : k = j
   · subst k
+    have : HasCokernel f := HasColimit.mk ⟨_, doubleOpcyclesIsCokernel f h hne⟩
+    have : HasCokernel g := HasColimit.mk ⟨_, doubleOpcyclesIsCokernel g h hne⟩
     have := isIso_cokernel_map_of_isPushout sq.toIsPushout.flip
     have eq : homologyMap (doubleMap h hne a b sq.w) j ≫
         (doubleHomologyIso₁ (hi₀₁ := h) hne (cokernelIsCokernel g)).hom =
@@ -87,8 +90,6 @@ theorem doubleToMapHomologicalComplex_naturality (w : a ≫ g = f ≫ b) :
 /-- A functor need only make this one square bicartesian for its termwise
 image of the comparison of two-term complexes to be a quasi-isomorphism. -/
 theorem quasiIso_map_doubleMap_of_bicartesianSq (w : a ≫ g = f ≫ b)
-    [HasKernel (F.map f)] [HasKernel (F.map g)]
-    [HasCokernel (F.map f)] [HasCokernel (F.map g)]
     [∀ k, (double (F.map f) h).HasHomology k] [∀ k, (double (F.map g) h).HasHomology k]
     [∀ k, ((F.mapHomologicalComplex c).obj (double f h)).HasHomology k]
     [∀ k, ((F.mapHomologicalComplex c).obj (double g h)).HasHomology k]
