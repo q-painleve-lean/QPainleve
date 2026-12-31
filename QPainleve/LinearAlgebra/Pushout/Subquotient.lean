@@ -38,7 +38,8 @@ def cokerEquivInlSubquotient : (M ⧸ range f) ≃ₗ[R] (range (L)).Subquotient
 def cokerEquivInrSubquotient : (N ⧸ range g) ≃ₗ[R] (range (D)).Subquotient (U) :=
   (exact_map_mkQ_range g).rangeSubquotientEquiv (range g).mkQ_surjective
     (i := D) (j := (D).comp g) (by rw [ker_inr]; exact LinearMap.map_le_range) rfl |>.trans
-      (Submodule.quotEquivOfEq _ _ (by rw [range_inl_inf_range_inr_eq_range_inr_comp]))
+      (Submodule.quotEquivOfEq _ _ (by
+        rw [range_inl_inf_range_inr_eq_range_inl_comp, inl_comp_eq_inr_comp]))
 
 @[simp] theorem cokerEquivInlSubquotient_mk (x : M) :
     cokerEquivInlSubquotient f g (Submodule.Quotient.mk x) =

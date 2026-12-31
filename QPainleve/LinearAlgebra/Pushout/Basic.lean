@@ -86,10 +86,6 @@ theorem range_inl_inf_range_inr_eq_range_inl_comp :
   · rintro _ ⟨a, rfl⟩
     exact ⟨g a, (inl_apply_eq_inr f g a).symm⟩
 
-theorem range_inl_inf_range_inr_eq_range_inr_comp :
-    range (inl f g) ⊓ range (inr f g) = range ((inr f g).comp g) := by
-  rw [range_inl_inf_range_inr_eq_range_inl_comp, inl_comp_eq_inr_comp]
-
 theorem range_inl_sup_range_inr : range (inl f g) ⊔ range (inr f g) = ⊤ := by
   rw [← range_coprod, inl, inr, LinearMap.coprod_comp_inl_inr]
   exact range_eq_top.mpr (D).mkQ_surjective
