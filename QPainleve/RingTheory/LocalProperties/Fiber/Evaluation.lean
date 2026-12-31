@@ -9,7 +9,6 @@ public import QPainleve.LinearAlgebra.Submodule.InclusionEquations
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Evaluation
 public import QPainleve.RingTheory.LocalProperties.Fiber.Scalars
-import TauCeti.LinearAlgebra.TensorProduct.Hom
 
 /-!
 # Geometric evaluation and additional linear equations
