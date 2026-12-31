@@ -30,6 +30,36 @@ namespace Submodule
 
 variable {R S M N : Type*}
 
+section Matching
+
+variable [Semiring R] [AddCommMonoid M] [Module R M]
+    {P Q : ℤ → Submodule R M} {T : Submodule R M}
+
+/-- The submodule generated inside `T` by intersections at matching opposite cuts. -/
+noncomputable def matchingIntersections (P Q : ℤ → Submodule R M) (T : Submodule R M) :
+    Submodule R M :=
+  ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T
+
+theorem matchingIntersections_def (P Q : ℤ → Submodule R M) (T : Submodule R M) :
+    matchingIntersections P Q T = ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T := (rfl)
+
+local notation "J" => matchingIntersections P Q T
+
+/-- Each matching cut contributes to the generated submodule. -/
+theorem inf_le_matchingIntersections (j : ℤ) : (P j ⊓ Q (-j)) ⊓ T ≤ (J) :=
+  le_iSup (fun i ↦ (P i ⊓ Q (-i)) ⊓ T) j
+
+/-- The generated submodule lies inside the ambient submodule. -/
+theorem matchingIntersections_le : (J) ≤ T :=
+  iSup_le fun _ ↦ inf_le_right
+
+/-- Enlarging the ambient submodule enlarges the generated submodule. -/
+theorem matchingIntersections_mono {T' : Submodule R M} (h : T ≤ T') :
+    (J) ≤ matchingIntersections P Q T' :=
+  iSup_mono fun _ ↦ inf_le_inf_left _ h
+
+end Matching
+
 section Shift
 
 variable [Semiring R] [AddCommMonoid M] [Module R M] {F : M ≃ₗ[R] M}

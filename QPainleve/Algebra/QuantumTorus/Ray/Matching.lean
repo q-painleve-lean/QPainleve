@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Opposite
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Order.MatchingIntersections
@@ -26,28 +27,7 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     (hq : IsRayEquivariant a (-u) Q)
     {T : Submodule R M} (ht : ∀ l, T ∈ (a l).invtSubmodule)
 
-/-- The submodule generated inside `T` by intersections at matching opposite cuts. -/
-noncomputable def matchingIntersections (P Q : ℤ → Submodule R M) (T : Submodule R M) :
-    Submodule R M :=
-  ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T
-
-theorem matchingIntersections_def (P Q : ℤ → Submodule R M) (T : Submodule R M) :
-    matchingIntersections P Q T = ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T := (rfl)
-
 local notation "J" => matchingIntersections P Q T
-
-/-- Each matching cut contributes to the generated submodule. -/
-theorem inf_le_matchingIntersections (j : ℤ) : (P j ⊓ Q (-j)) ⊓ T ≤ (J) :=
-  le_iSup (fun i ↦ (P i ⊓ Q (-i)) ⊓ T) j
-
-/-- The generated submodule lies inside the ambient submodule. -/
-theorem matchingIntersections_le : (J) ≤ T :=
-  iSup_le fun _ ↦ inf_le_right
-
-/-- Enlarging the ambient submodule enlarges the generated submodule. -/
-theorem matchingIntersections_mono {T' : Submodule R M} (h : T ≤ T') :
-    (J) ≤ matchingIntersections P Q T' :=
-  iSup_mono fun _ ↦ inf_le_inf_left _ h
 
 include hp hq ht
 
@@ -95,6 +75,7 @@ theorem isLeast_matchingIntersections :
   refine ⟨⟨matchingIntersections_mem_invtSubmodule hp hq ht, ?_⟩, ?_⟩
   · simpa only [neg_zero] using inf_le_matchingIntersections (P := P) (Q := Q) (T := T) 0
   rintro S ⟨hs, hle⟩
+  rw [matchingIntersections_def]
   refine iSup_le fun j ↦ ?_
   obtain ⟨e, hP, hQ, hE⟩ := exists_opposite_shift hp hq hm j
   have h := map_mono (f := e.toLinearMap) hle
@@ -127,6 +108,7 @@ theorem isLeast_iSup_inf_opposite_with_sup_eq :
   have hq' : Monotone fun j ↦ Q (-j) := fun _ _ h ↦ hb (neg_le_neg h)
   have hc := ha.inf_sup_inf_iSup_eq hq' T 0
   rw [neg_zero] at hc
+  rw [matchingIntersections_def]
   exact le_antisymm (sup_le inf_le_right inf_le_right)
     (hc.ge.trans (sup_le_sup (inf_le_inf_right _ (ha (Order.le_succ 0))) le_rfl))
 
@@ -144,6 +126,7 @@ theorem isGreatest_matchingIntersections :
     exact hex'.trans (iSup_le fun i ↦ le_iSup_of_le (-i) (by rw [neg_neg]))
   have H := ha.isGreatest_iSup_inf_inf hq' hex he
   simp only [Order.succ_eq_add_one] at H
+  rw [← matchingIntersections_def] at H
   have hi := matchingIntersections_mem_invtSubmodule hp hq ht
   refine ⟨⟨H.1.1, hi, (forall_inf_sup_inf_opposite_eq_iff hp hq hi hm).mp H.1.2⟩, ?_⟩
   rintro S ⟨hle, hs, hc⟩
