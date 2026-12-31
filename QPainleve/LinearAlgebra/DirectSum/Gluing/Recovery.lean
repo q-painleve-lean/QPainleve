@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Assemble
-import QPainleve.LinearAlgebra.DirectSum.Gluing.Presentation
+public import QPainleve.LinearAlgebra.DirectSum.Gluing.Presentation
 import QPainleve.Order.OppositeChains
 
 /-!
@@ -170,9 +170,15 @@ def oppositeEquivOfCopies : Gluing H _root_.id succ l r ≃ₗ[R] M :=
 
 local notation "ψ" => oppositeEquivOfCopies hp hq hs he he' H l r f hf hc
 
+/-- The comparison first identifies the vertex copies with the matching intersections,
+then assembles them in the ambient module. -/
+theorem oppositeEquivOfCopies_def :
+    ψ = (equivOfSubmodules H _root_.id succ l r A f hf
+      (fun i y hy ↦ hc i y ⟨hy.2.1, hy.1.2⟩)).trans e := (rfl)
+
 @[simp] theorem oppositeEquivOfCopies_vertex (i : ι) (x : H i) :
     ψ (vertex H _root_.id succ l r i x) = (f i x).val := by
-  rw [oppositeEquivOfCopies, LinearEquiv.trans_apply, equivOfSubmodules_vertex,
+  rw [oppositeEquivOfCopies_def, LinearEquiv.trans_apply, equivOfSubmodules_vertex,
     oppositeEquiv_vertex]
 
 @[simp] theorem oppositeEquivOfCopies_symm_apply_coe (i : ι) (x : A i) :
@@ -182,14 +188,14 @@ local notation "ψ" => oppositeEquivOfCopies hp hq hs he he' H l r f hf hc
 /-- Every sum of vertex copies recovers the corresponding sum in the ambient module. -/
 theorem map_oppositeEquivOfCopies_vertexSpan (S : Set ι) :
     (vertexSpan H _root_.id succ l r S).map (ψ).toLinearMap = ⨆ i ∈ S, P i ⊓ Q i := by
-  rw [oppositeEquivOfCopies, LinearEquiv.coe_trans]
+  rw [oppositeEquivOfCopies_def, LinearEquiv.coe_trans]
   rw [Submodule.map_comp, map_equivOfSubmodules_vertexSpan, oppositeEquiv_toLinearMap,
     map_assemble_vertexSpan]
 
 /-- The images of the abstract edges are precisely the valleys. -/
 theorem map_oppositeEquivOfCopies_range_edge (i : ι) :
     (edge H _root_.id succ l r i).range.map (ψ).toLinearMap = P (succ i) ⊓ Q i := by
-  rw [oppositeEquivOfCopies, LinearEquiv.coe_trans]
+  rw [oppositeEquivOfCopies_def, LinearEquiv.coe_trans]
   rw [Submodule.map_comp, map_equivOfSubmodules_range_edge, oppositeEquiv_toLinearMap]
   exact map_assemble_range_edge_of_opposite _root_.id succ hp hq i (le_succ i)
 

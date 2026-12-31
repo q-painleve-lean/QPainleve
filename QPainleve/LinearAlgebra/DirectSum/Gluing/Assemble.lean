@@ -114,8 +114,8 @@ theorem comap_assemble_eq_vertexSpan_iff (h : Function.Injective (assemble A s t
 /-- Assembly is injective exactly when every relation in the direct sum is a boundary. -/
 theorem injective_assemble_iff_ker_eq_range :
     Function.Injective (assemble A s t) ↔ ker (_root_.DirectSum.coeLinearMap A) = (δ).range := by
-  rw [← ker_eq_bot, ← (comap_injective_of_surjective (δ).range.mkQ_surjective).eq_iff,
-    ← ker_comp, assemble_comp_mkQ, comap_bot, ker_mkQ]
+  rw [_root_.DirectSum.coeLinearMap]
+  exact injective_lift_iff_ker_eq_range V[A] s t L[A] D[A] (fun i ↦ (A i).subtype) (fun _ _ ↦ rfl)
 
 variable {B : ι → Submodule R N} (f : M →ₗ[R] N) (hf : ∀ i, A i ≤ (B i).comap f)
 
