@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Diagonal
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 import TauCeti.RingTheory.Flat.Extensions
 
@@ -77,17 +77,14 @@ theorem existsUnique_cohomologyOneEquivCokernelBaseChange [DecidablePred p] :
     obtain ⟨w, rfl⟩ := e.surjective s
     exact (h₁ _ w).trans (h₂ _ w).symm
 
-/-- If the principal parts and first cohomology are flat, the original
-restriction of sections gives the kernel after arbitrary base change. -/
-theorem existsUnique_cohomologyZeroEquivKerBaseChange
+omit hδ su sv in
+/-- Flat principal parts and a flat full diagonal cokernel suffice for the
+degree-zero comparison, even if some local principal parts do not lift. -/
+theorem existsUnique_cohomologyZeroEquivKerBaseChange_of_flat_cokernel
     (hi : Injective (M.presheaf.map (U ⊓ V).leTop.op))
-    [Flat R (∀ i, W ⧸ A i)] [Flat R (Cohomology M 1)] :
+    [Flat R (∀ i, W ⧸ A i)] [Flat R ((∀ i, W ⧸ A i) ⧸ range D)] :
     ∃! c : S ⊗[R] Cohomology M 0 ≃ₗ[S] ker Dₛ,
       ∀ s x, (c (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] cohomologyZeroRestriction e x := by
-  classical
-  have hc := cokernelPiEquivCohomologyOne hUV e (fun i ↦ (A i).mkQ) p
-    (by simpa using hu) (by simpa using hv) hδ su sv
-  have : Flat R ((∀ i, W ⧸ A i) ⧸ range D) := Flat.of_linearEquiv hc
   have := (range D).flat_of_flat_quotient
   have he := exact_cohomologyZeroRestriction_pi hUV e (fun i ↦ (A i).mkQ) p
     (by simpa using hu) (by simpa using hv)
@@ -102,5 +99,18 @@ theorem existsUnique_cohomologyZeroEquivKerBaseChange
     apply LinearEquiv.toLinearMap_injective
     ext x
     exact (h₁ _ x).trans (h₂ _ x).symm
+
+/-- If the principal parts and first cohomology are flat, the original
+restriction of sections gives the kernel after arbitrary base change. -/
+theorem existsUnique_cohomologyZeroEquivKerBaseChange
+    (hi : Injective (M.presheaf.map (U ⊓ V).leTop.op))
+    [Flat R (∀ i, W ⧸ A i)] [Flat R (Cohomology M 1)] :
+    ∃! c : S ⊗[R] Cohomology M 0 ≃ₗ[S] ker Dₛ,
+      ∀ s x, (c (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] cohomologyZeroRestriction e x := by
+  classical
+  have hc := cokernelPiEquivCohomologyOne hUV e (fun i ↦ (A i).mkQ) p
+    (by simpa using hu) (by simpa using hv) hδ su sv
+  have : Flat R ((∀ i, W ⧸ A i) ⧸ range D) := Flat.of_linearEquiv hc
+  exact existsUnique_cohomologyZeroEquivKerBaseChange_of_flat_cokernel hUV e A p hu hv S hi
 
 end TauCeti.AlgebraicGeometry

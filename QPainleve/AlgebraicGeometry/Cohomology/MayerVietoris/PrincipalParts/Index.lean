@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Diagonal
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Diagonal.Basic
 public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Submodule.Prod.Basic
 

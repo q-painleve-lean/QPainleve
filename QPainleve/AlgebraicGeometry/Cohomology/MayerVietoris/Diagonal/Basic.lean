@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
 import TauCeti.LinearAlgebra.Pi
 

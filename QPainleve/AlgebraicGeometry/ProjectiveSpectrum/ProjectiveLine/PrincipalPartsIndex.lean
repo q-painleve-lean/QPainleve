@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 public import Mathlib.Algebra.Module.LinearMap.Index
-import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalPartsIndex
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Index
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
 
 /-! # The diagonal index of a twist on the projective line -/
