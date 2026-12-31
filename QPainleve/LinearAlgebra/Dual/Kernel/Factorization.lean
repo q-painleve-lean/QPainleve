@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.BaseChange
-import TauCeti.LinearAlgebra.SymmetricAlgebra.Basic
+import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import TauCeti.LinearAlgebra.Contraction
 
@@ -16,8 +16,10 @@ import TauCeti.LinearAlgebra.Contraction
 Let the variables form a finite projective module and the equations
 take values in a projective module. A map to an arbitrary module
 vanishes on all solutions over all test algebras precisely when it
-factors through the equations. The tautological solution over the
-symmetric algebra detects each row of the map, even if the kernel over the ground ring is zero.
+factors through the equations. It suffices to test the tautological
+solution over the square-zero extension of the base by the cokernel
+of the dual map. The projection to this cokernel recovers the tensor
+obstruction even when the target has too few linear forms to separate points.
 -/
 
 public section
@@ -35,39 +37,15 @@ variable {R : Type u} [CommRing R] {M : Type v} {N P : Type*}
 
 local notation "C" => (Dual R M ⧸ range d.dualMap)
 
-/-- Every row of a map vanishing on all solutions is a combination of the
-equations. The target of the map can be arbitrary. -/
-theorem range_dualMap_le_of_forall_ker_baseChange_le
-    (h : ∀ (S : Type (max u v)) [CommRing S] [Algebra R S],
-      ker (d.baseChange S) ≤ ker (a.baseChange S)) :
-    range a.dualMap ≤ range d.dualMap := by
-  let S := SymmetricAlgebra R C
-  let i := SymmetricAlgebra.ι R C
-  let x := (d.kerBaseChangeEquivLinearPoints S).symm i
-  rintro _ ⟨φ, rfl⟩
-  apply (Submodule.Quotient.mk_eq_zero _).mp
-  apply SymmetricAlgebra.ι_injective R C
-  change i (Submodule.Quotient.mk (φ.comp a)) = i 0
-  rw [map_zero, ← one_mul (i _), ← baseChangeEvaluation_kerBaseChangeEquivLinearPoints_symm,
-    ← Module.Dual.baseChangeEvaluation_one_tmul_baseChange, mem_ker.mp (h S x.property), map_zero]
-
 private theorem rTensor_mkQ_eq_zero_of_forall_ker_baseChange_le
     (t : Dual R M ⊗[R] P)
     (h : ∀ (S : Type (max u v)) [CommRing S] [Algebra R S],
       ker (d.baseChange S) ≤ ker ((dualTensorHom R M P t).baseChange S)) :
     (range d.dualMap).mkQ.rTensor P t = 0 := by
-  -- Project to degree one via the square-zero extension, as in SymmetricAlgebra.ι_injective.
-  have split (Q : Type (max u v)) [AddCommGroup Q] [Module R Q] :
-      ∃ r : SymmetricAlgebra R Q →ₗ[R] Q, r ∘ₗ SymmetricAlgebra.ι R Q = id := by
-    let : Module Rᵐᵒᵖ Q := Module.compHom _ ((RingHom.id R).fromOpposite mul_comm)
-    have : IsCentralScalar R Q := ⟨fun _ _ ↦ rfl⟩
-    refine ⟨(TrivSqZeroExt.sndHom R Q).comp
-      (SymmetricAlgebra.lift (TrivSqZeroExt.inrHom R Q)).toLinearMap, ?_⟩
-    ext
-    simp
-  obtain ⟨r, hr⟩ := split C
-  let S := SymmetricAlgebra R C
-  let i := SymmetricAlgebra.ι R C
+  let S := TrivSqZeroExt R C
+  let i := TrivSqZeroExt.inrHom R C
+  let r := TrivSqZeroExt.sndHom R C
+  have hr : r ∘ₗ i = id := rfl
   let x := (d.kerBaseChangeEquivLinearPoints S).symm i
   have he (u : Dual R M ⊗[R] P) :
       (dualTensorHom R M P u).baseChange S x.val =
