@@ -43,7 +43,7 @@ section
 
 attribute [local instance] sectionsBaseModule
 
-variable {X} {M N P : X.Modules} (U : X.Opens)
+variable {X} {M N : X.Modules} (U : X.Opens)
 
 /-- Taking sections over an open as a linear map on morphisms over the base ring. -/
 def appBaseLinearMap : (M ⟶ N) →ₗ[R] Γ(M, U) →ₗ[R] Γ(N, U) :=
@@ -56,21 +56,6 @@ def appBaseLinearMap : (M ⟶ N) →ₗ[R] Γ(M, U) →ₗ[R] Γ(N, U) :=
 theorem appBaseLinearMap_apply (f : M ⟶ N) (s : Γ(M, U)) :
     appBaseLinearMap R U f s = f.app U s :=
   sectionsBasePresheafFunctor_map_app_hom_apply R f (.op U) s
-
-@[simp]
-theorem appBaseLinearMap_id :
-    appBaseLinearMap R U (𝟙 M) = LinearMap.id := by
-  ext s
-  rw [appBaseLinearMap_apply]
-  rfl
-
-@[simp]
-theorem appBaseLinearMap_comp (f : M ⟶ N) (g : N ⟶ P) :
-    appBaseLinearMap R U (f ≫ g) =
-      (appBaseLinearMap R U g).comp (appBaseLinearMap R U f) := by
-  ext s
-  rw [LinearMap.comp_apply, appBaseLinearMap_apply, appBaseLinearMap_apply, appBaseLinearMap_apply]
-  rfl
 
 end
 

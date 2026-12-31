@@ -81,34 +81,4 @@ theorem existsUnique_fiberMap_sectionsToGenericFiber (hU : IsAffineOpen U)
   intro s
   exact (congrArg (fun u ↦ u.hom (A.bundle.sectionsToGenericFiber U s)) hm).trans (hψ s)
 
-variable {V : X.Opens} [Nonempty V]
-    (h : V ≤ σ.hom ⁻¹ᵁ U)
-    (hA : ∀ x ∈ V, Set.MapsTo A.toFrobeniusModule.obj.frobenius
-      (A.bundle.localLattice (σ.hom x)) (A.bundle.localLattice x))
-    (hB : ∀ x ∈ V, Set.MapsTo B.toFrobeniusModule.obj.frobenius
-      (B.bundle.localLattice (σ.hom x)) (B.bundle.localLattice x))
-
-/-- The horizontal equation for a regular bundle map can be checked on
-a square of section maps. The source open need not be invariant, and the
-target can be shrunk to avoid all poles of the two forward shifts. -/
-theorem semiconj_iff_app_frobeniusSections
-    (hs : Submodule.span X.functionField (Set.range (A.bundle.sectionsToGenericFiber U)) = ⊤)
-    (f : A.bundle ⟶ B.bundle) :
-    Function.Semiconj ((genericFiber X).map f).hom
-        A.toFrobeniusModule.obj.frobenius B.toFrobeniusModule.obj.frobenius ↔
-      ∀ s, f.hom.app V (A.frobeniusSections h hA s) =
-        B.frobeniusSections h hB (f.hom.app U s) := by
-  have he (s : Γ(A.bundle.obj, U)) :
-      f.hom.app V (A.frobeniusSections h hA s) =
-        B.frobeniusSections h hB (f.hom.app U s) ↔
-      ((genericFiber X).map f).hom
-          (A.toFrobeniusModule.obj.frobenius (A.bundle.sectionsToGenericFiber U s)) =
-        B.toFrobeniusModule.obj.frobenius
-          (((genericFiber X).map f).hom (A.bundle.sectionsToGenericFiber U s)) := by
-    rw [← (B.bundle.sectionsToGenericFiber_injective V).eq_iff,
-      sectionsToGenericFiber_naturality f V _, sectionsToGenericFiber_frobeniusSections A h hA s,
-      sectionsToGenericFiber_frobeniusSections B h hB _, sectionsToGenericFiber_naturality f U s]
-  rw [semiconj_frobenius_iff_forall_sections hs]
-  exact forall_congr' fun s ↦ (he s).symm
-
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection

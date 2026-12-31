@@ -54,10 +54,8 @@ theorem existsUnique_forgetBundle_map_eq_iff_semiconj (f : A.bundle ⟶ B.bundle
   · rintro ⟨g, rfl⟩
     exact semiconj_frobenius g
   · intro hs
-    let ψ := WithRationalHom.homMk (E := (toWithRationalHom σ).obj A)
-      (F := (toWithRationalHom σ).obj B) ((genericFiber X).map f)
-      ((A.comm_iff_semiconj_frobenius B _).mpr hs)
-    have hψ := comm_of_genericFiber_map_eq ψ (ψ := f) (WithRationalHom.fiberMap_homMk _ _).symm
-    exact ⟨homMk f hψ, homMk_hom_hom f hψ⟩
+    have hc := ((A.comm_iff_semiconj_frobenius B ((genericFiber X).map f)).mpr hs).symm
+    rw [pullbackGenericMap_map] at hc
+    exact ⟨homMk f (ObjectProperty.hom_ext _ hc), homMk_hom_hom f _⟩
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection
