@@ -203,6 +203,7 @@ variable {k n} (P : CyclePair k n)
 
 /-- Construct a `CyclePair` from a rational two-dimensional `IsLogCalabiYauPair` equipped with
 a prestable boundary cycle numbering. -/
+@[expose, simps toNumberedSurfacePair]
 def ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
     [Scheme.IsRationalOver (X ↘ S)] {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
     [PrestableFamily (D.subscheme ↘ S)]
@@ -211,6 +212,26 @@ def ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S] [SmoothOfRelativeDimension 
   toSurfacePair := SurfacePair.ofIsLogCalabiYauPair hD
   cycle := A
   anticanonical := hD.mk_canonicalBundle.symm
+
+@[simp]
+theorem ofIsLogCalabiYauPair_surface {X : Scheme.{u}} [X.Over S]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] [Scheme.IsRationalOver (X ↘ S)]
+    {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) :
+    (ofIsLogCalabiYauPair hD A).surface = X :=
+  (rfl)
+
+@[simp]
+theorem ofIsLogCalabiYauPair_cycle {X : Scheme.{u}} [X.Over S]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] [Scheme.IsRationalOver (X ↘ S)]
+    {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) :
+    (ofIsLogCalabiYauPair hD A).cycle = A :=
+  (rfl)
 
 /-- Reverse the orientation of a cycle pair, keeping component zero fixed. -/
 @[expose, simps toNumberedSurfacePair]

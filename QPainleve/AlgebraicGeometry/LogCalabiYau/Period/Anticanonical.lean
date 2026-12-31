@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Genus
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
@@ -184,5 +185,19 @@ theorem period_pullback {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair) (x : Q.bo
     P.cycle Q.isEffectiveCartier_boundaryIdeal Q.genus_blowupComponent_eq_zero Q.cycle
     (SurfacePair.surfaceIso e).hom (SurfacePair.boundaryIso e)
     (SurfacePair.boundaryIso_hom_comp e).symm x
+
+/-- A morphism of cycle pairs inducing an oriented subdivision of their boundary cycles pulls back
+boundary-orthogonal Picard classes and preserves their periods. -/
+theorem period_pullback_of_subdivision {m : ℕ} [NeZero m] {Q : CyclePair k₀ m}
+    (f : P.surface ⟶ Q.surface) {g : P.boundary ⟶ Q.boundary} [g.IsOver (Spec (.of k₀))]
+    (hcomm : P.boundaryι ≫ f = g ≫ Q.boundaryι)
+    (h : g.IsOrientedCycleSubdivision P.cycle Q.cycle)
+    (a : Multiplicative Q.boundaryOrthogonal) :
+    let b := Additive.ofMul (pullback f a.toAdd.val.toMul)
+    ∃ hb : b ∈ P.boundaryOrthogonal,
+      P.period (Multiplicative.ofAdd ⟨b, hb⟩) = Q.period a :=
+  P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_pullback_of_subdivision
+    Q.isEffectiveCartier_boundaryIdeal P.genus_blowupComponent_eq_zero
+    Q.genus_blowupComponent_eq_zero f hcomm h a
 
 end QPainleve.CyclePair

@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveLineCharts.Over
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Gluing
+public import TauCeti.AlgebraicGeometry.Surfaces.Hirzebruch.Basic
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Hirzebruch
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
@@ -308,5 +310,76 @@ theorem exists_hirzebruch_model_of_split_twisting
   refine ⟨Ψ, hΨ, hΨc, s, hs, f, hf.trans ?_, hD⟩
   congr 1
   exact congrArg LinearMap.toAddMonoidHom hcoord
+
+private theorem splitZeroNatBundle_eq (n : ℕ) :
+    FiniteLocallyFreeSheaf.FixedRank.biprod line[0] line[(n : ℤ)] =
+      hirzebruchSurface.bundle K n := by
+  rw [hirzebruchSurface.bundle_def, projectiveLine.split_def]
+  rfl
+
+private def splitZeroNatIsoHirzebruchSurface (n : ℕ) :
+    B[0,(n : ℤ)].relativeProj ≅ hirzebruchSurface K n :=
+  eqToIso (congrArg (fun E : FiniteLocallyFreeSheaf.FixedRank (projectiveLine K) 2 ↦
+    ProjectiveBundles.projectiveBundle (projectiveLine K) E.obj.obj) (splitZeroNatBundle_eq K n))
+
+private theorem projectiveBundle_eqToIso_hom_projection
+    {E₁ E₂ : FiniteLocallyFreeSheaf.FixedRank (projectiveLine K) 2} (h : E₁ = E₂) :
+    (eqToIso (congrArg (fun E : FiniteLocallyFreeSheaf.FixedRank (projectiveLine K) 2 ↦
+      ProjectiveBundles.projectiveBundle (projectiveLine K) E.obj.obj) h)).hom ≫
+      ProjectiveBundles.projectiveBundle.projection (projectiveLine K) E₂.obj.obj =
+      ProjectiveBundles.projectiveBundle.projection (projectiveLine K) E₁.obj.obj := by
+  cases h
+  simp
+
+private theorem splitZeroNatIsoHirzebruchSurface_hom_projection (n : ℕ) :
+    (splitZeroNatIsoHirzebruchSurface K n).hom ≫ hirzebruchSurface.projection K n =
+      B[0,(n : ℤ)].relativeProjToBase := by
+  rw [hirzebruchSurface.projection_def]
+  exact projectiveBundle_eqToIso_hom_projection K (splitZeroNatBundle_eq K n)
+
+/-- The toric scheme of Tau Ceti's Hirzebruch fan `Fan.hirzebruch` in the swapped basis
+`b.reindex (Equiv.swap 0 1)` with parameter `-n` is isomorphic over `ℙ¹_K` to Tau Ceti's
+Hirzebruch surface `hirzebruchSurface K n = ℙ(𝒪 ⊕ 𝒪(n))`. -/
+theorem exists_iso_hirzebruchSurface
+    (hi : IsIntegralLattice i) (n : ℕ) :
+    let c := b.reindex (Equiv.swap 0 1)
+    let Ψ := Fan.hirzebruch c (-(n : ℤ)) hi
+    ∃ (f : Ψ.finiteFanScheme K ≅ hirzebruchSurface K n)
+      (hsign : ∀ σ : Ψ.cones,
+        (∀ x ∈ σ.val, 0 ≤ Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x) ∨
+        (∀ x ∈ σ.val, Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0)),
+      f.hom ≫ hirzebruchSurface.projection K n =
+        Ψ.characterRuling K (b.coord 1).toAddMonoidHom hsign := by
+  intro c Ψ
+  obtain ⟨Ω, hΩ, hΩc, s, hs, f, hf, -⟩ := exists_hirzebruch_model_of_split_twisting K b hi 0 (n : ℤ)
+  have hrange : Set.range (Ray.primitiveGenerator (Phi := Ω)) =
+      {b 0, b 1, -b 0, (n : ℤ) • b 0 - b 1} := by
+    rw [← s.surjective.range_comp Ray.primitiveGenerator]
+    change Set.range (fun j ↦ (s j).primitiveGenerator) = _
+    rw [hs]
+    ext v
+    simp only [Set.mem_range, sub_zero, Int.natAbs_natCast, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨j, rfl⟩
+      fin_cases j <;> simp
+    · rintro (rfl | rfl | rfl | rfl)
+      · exact ⟨0, by simp⟩
+      · exact ⟨1, by simp⟩
+      · exact ⟨2, by simp⟩
+      · exact ⟨3, by simp⟩
+  obtain ⟨_, -, huniq⟩ := existsUnique_hirzebruch_fan b hi n
+  have hEq : Ω = Ψ := (huniq Ω ⟨hΩ, hΩc, hrange⟩).trans
+    (huniq Ψ ⟨isRegular_hirzebruch c (-(n : ℤ)) hi,
+      isComplete_hirzebruch c (-(n : ℤ)) hi,
+      hirzebruch_range_primitiveGenerator b hi (n : ℤ)⟩).symm
+  subst hEq
+  have hsign : ∀ σ : Ψ.cones,
+      (∀ x ∈ σ.val, 0 ≤ Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x) ∨
+      (∀ x ∈ σ.val, Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0) :=
+    nonneg_or_nonpos_hirzebruch_ruling_character b ((n : ℤ) - 0).natAbs s hs
+  refine ⟨f ≪≫ splitZeroNatIsoHirzebruchSurface K n, hsign, ?_⟩
+  rw [Iso.trans_hom, Category.assoc, splitZeroNatIsoHirzebruchSurface_hom_projection]
+  exact hf
 
 end TauCeti.Toric.Fan
