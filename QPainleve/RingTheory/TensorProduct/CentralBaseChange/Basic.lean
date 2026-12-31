@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import TauCeti.Algebra.Module.Equiv.Basic
+public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
 # Scalar multiplication and the regular module under central base change
@@ -22,16 +23,16 @@ variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
 
 attribute [local instance low] TauCeti.CentralBaseChange.module
 
-/-- Multiplication of a linear map by a scalar extends along the
-right coefficient map into the tensor product. -/
-@[simp] theorem map_smul_eq_tmul_smul {L M N : Type*} [CommSemiring L] [Algebra R L]
+/-- A pure tensor annihilates the extended module whenever its second
+factor annihilates the original module. -/
+theorem tmul_mem_annihilator {L M : Type*} [Semiring L] [Algebra R L]
     [AddCommMonoid M] [Module R M] [Module L M] [IsScalarTower R L M]
-    [AddCommMonoid N] [Module R N] [Module L N] [IsScalarTower R L N]
-    (l : L) (φ : M →ₗ[L] N) :
-    map (A := R) S (l • φ) = ((1 : S) ⊗ₜ[R] l) • map (A := R) S φ := by
-  apply hom_ext
-  intro m
-  simp
+    (s : S) {f : L} (hf : f ∈ Module.annihilator L M) :
+    s ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) (S ⊗[R] M) := by
+  refine Module.mem_annihilator.mpr fun x ↦ ?_
+  induction x using TensorProduct.inductionOn with
+  | tmul t m => simp [Module.mem_annihilator.mp hf m]
+  | add x y hx hy => rw [smul_add, hx, hy, zero_add]
 
 /-- The central action on the extended regular module is multiplication. -/
 @[simp] theorem lsmul_eq_mul {A : Type*} [Semiring A] [Algebra R A]

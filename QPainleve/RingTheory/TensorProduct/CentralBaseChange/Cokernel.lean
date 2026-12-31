@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import TauCeti.LinearAlgebra.Isomorphisms
 import Mathlib.RingTheory.Flat.Equalizer
+import TauCeti.RingTheory.Ideal.Colon
 
 /-!
 # Cokernels under central base change
@@ -60,11 +61,8 @@ noncomputable def cokernelMapEquiv (X : N →ₗ[L] P) :
 /-- The scalar extension of any annihilator of the cokernel kills the new cokernel. -/
 theorem mem_annihilator_cokernel_map {f : L} (hf : f ∈ Module.annihilator L (P ⧸ range X)) :
     (1 : S) ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) ((S ⊗[R] P) ⧸ range (map S X)) := by
-  rw [(cokernelMapEquiv (R := R) S X).annihilator_eq, Module.mem_annihilator]
-  intro x
-  induction x using TensorProduct.inductionOn with
-  | tmul s p => simp [Module.mem_annihilator.mp hf p]
-  | add x y hx hy => rw [smul_add, hx, hy, zero_add]
+  rw [(cokernelMapEquiv (R := R) S X).annihilator_eq]
+  exact tmul_mem_annihilator (R := R) 1 hf
 
 section
 
@@ -72,6 +70,23 @@ variable {A M N : Type*} [CommRing A] [Algebra R A]
   [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
   [AddCommGroup N] [Module R N] [Module A N] [IsScalarTower R A N]
   {g : M →ₗ[A] N} {f : A}
+
+/-- Scaled inversion commutes with extension of coefficients if the
+kernel multiplier still kills the kernel after extension. -/
+theorem scaledInverse_map_of_mem_annihilator {c : A}
+    (hc : c ∈ Module.annihilator A (ker g))
+    (hS : (1 : S) ⊗ₜ[R] c ∈ Module.annihilator (S ⊗[R] A) (ker (map (A := R) S g)))
+    (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
+    (map (A := R) S g).scaledInverse hS (mem_annihilator_cokernel_map S hf) =
+      map (A := R) S (g.scaledInverse hc hf) := by
+  apply hom_ext
+  intro n
+  obtain ⟨m, hm⟩ := Submodule.mem_annihilator_quotient_iff.mp hf n
+  rw [map_tmul, g.scaledInverse_eq hc hf hm]
+  have he : map (A := R) S g ((1 : S) ⊗ₜ[R] m) =
+      ((1 : S) ⊗ₜ[R] f) • ((1 : S) ⊗ₜ[R] n) := by
+    rw [map_tmul, hm, tmul_smul_tmul, one_mul]
+  rw [scaledInverse_eq _ _ _ he, tmul_smul_tmul, one_mul]
 
 /-- The scaled inverse commutes with any extension of coefficients
 that preserves the injectivity of the given map. -/
@@ -83,11 +98,12 @@ theorem scaledInverse_map_of_injective (hg : Function.Injective g)
       (mem_annihilator_cokernel_map S hf) =
       map (A := R) S (g.scaledInverse (c := 1)
         (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) := by
-  apply (cancel_left hS).mp
-  rw [comp_scaledInverse, ← map_comp, comp_scaledInverse, mul_one, mul_one]
-  change _ = map (A := R) S (f • (LinearMap.id : N →ₗ[A] N))
-  rw [map_smul_eq_tmul_smul, map_id]
-  rfl
+  have hk : (1 : A) ∈ Module.annihilator A (ker g) := by
+    simp [ker_eq_bot.mpr hg, Module.mem_annihilator]
+  have hk' : (1 : S) ⊗ₜ[R] (1 : A) ∈ Module.annihilator (S ⊗[R] A)
+      (ker (map (A := R) S g)) := by
+    simp [ker_eq_bot.mpr hS, Module.mem_annihilator]
+  exact scaledInverse_map_of_mem_annihilator S hk hk' hf
 
 /-- The scaled inverse of an injection with flat cokernel commutes with
 arbitrary extension of coefficients. Neither module needs to be flat. -/
