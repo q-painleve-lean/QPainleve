@@ -37,6 +37,10 @@ local notation "B" => cutSpan H s t l r
 def baseChangeEquiv : S ⊗[R] W ≃ₗ[S] Gluing T s t L D :=
   tensorEquiv S S H s t l r
 
+/-- Base change is the tensor comparison with the coefficient algebra as tensor factor. -/
+theorem baseChangeEquiv_def :
+    baseChangeEquiv S H s t l r = tensorEquiv S S H s t l r := (rfl)
+
 local notation "φ" => baseChangeEquiv S H s t l r
 
 @[simp] theorem baseChangeEquiv_tmul_mk (a : S) (z : ⨁ i, H i) :

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.DirectSum.Gluing.Map
+public import QPainleve.LinearAlgebra.DirectSum.Gluing.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-! # Tensoring a gluing of modules

@@ -47,6 +47,13 @@ def cancelBaseChange : Gluing T₂ s t L₂ D₂ ≃ₗ[B] Gluing T₁ s t L₁ 
   (θ).symm ≪≫ₗ (AlgebraTensorModule.congr (LinearEquiv.refl B M) (φ)).symm ≪≫ₗ
     c (W) ≪≫ₗ ψ
 
+/-- The comparison is obtained by undoing both gluing identifications,
+cancelling the intermediate algebra, and gluing over the original ring. -/
+theorem cancelBaseChange_def :
+    cancelBaseChange A B M H s t l r =
+      (θ).symm ≪≫ₗ (AlgebraTensorModule.congr (LinearEquiv.refl B M) (φ)).symm ≪≫ₗ
+        c (W) ≪≫ₗ ψ := (rfl)
+
 local notation "C" => cancelBaseChange A B M H s t l r
 local notation "u" => vertex T₂ s t L₂ D₂
 local notation "v" => vertex T₁ s t L₁ D₁
@@ -71,14 +78,6 @@ local notation "v" => vertex T₁ s t L₁ D₁
     (C).symm (Submodule.Quotient.mk z) = Submodule.Quotient.mk
       (_root_.DirectSum.lmap (fun i ↦ (c (H i)).symm.toLinearMap) z) :=
   map_mk_eq_mk_lmap (C).symm.toLinearMap _ (cancelBaseChange_symm_vertex A B M H s t l r) z
-
-/-- Passing through the intermediate ring gives the direct identification
-on the entire gluing, before restricting to a span or a cut. -/
-theorem tensorEquiv_trans_cancelBaseChange :
-    AlgebraTensorModule.congr (LinearEquiv.refl B M) (φ) ≪≫ₗ θ ≪≫ₗ C =
-      c (W) ≪≫ₗ ψ := by
-  ext x
-  simp [cancelBaseChange]
 
 /-- Passing to the top ring in one or two steps gives the same vertex spans. -/
 theorem map_cancelBaseChange_vertexSpan (U : Set V) :
