@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
 import QPainleve.LinearAlgebra.Submodule.Filtration
 import TauCeti.RingTheory.LocalProperties.Fiber
 

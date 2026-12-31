@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.FittingIdeal.Inclusion
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
 import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-!
