@@ -43,3 +43,20 @@ theorem ShortExact.finite_sections_of_shortExact
       ((ModuleCat.isFG_iff _).mpr ‹Module.Finite Γ(X, U) Γ(S.X₃, U)›)
 
 end CategoryTheory.ShortComplex
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+open CategoryTheory
+
+variable {X : Scheme.{u}} {U : X.Opens} {M N : X.Modules} [M.IsQuasicoherent]
+
+open CategoryTheory.Limits in
+/-- Sections on an affine open vanish on the cokernel exactly when the
+map on that open is surjective. -/
+theorem Hom.subsingleton_cokernel_iff_surjective_app [N.IsQuasicoherent]
+    (f : M ⟶ N) (hU : IsAffineOpen U) :
+    Subsingleton Γ(cokernel f, U) ↔ Function.Surjective (f.app U) :=
+  (sectionsCokernelEquiv f hU).toEquiv.subsingleton_congr.trans
+    (Submodule.Quotient.subsingleton_iff.trans LinearMap.range_eq_top)
+
+end AlgebraicGeometry.Scheme.Modules
