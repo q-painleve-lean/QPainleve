@@ -40,11 +40,6 @@ into the corresponding target submodule. -/
 def submoduleInclusionEquations : M →ₗ[R] ∀ i, (P i →ₗ[R] F i ⧸ Q i) :=
   pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ
 
-/-- The bundled inclusion map is the product of the restriction and quotient equations. -/
-theorem submoduleInclusionEquations_def :
-    submoduleInclusionEquations ev P Q =
-      pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ := (rfl)
-
 @[simp]
 theorem submoduleInclusionEquations_apply (x : M) (i : ι) :
     submoduleInclusionEquations ev P Q x i = (Q i).mkQ ∘ₗ (ev i x ∘ₗ (P i).subtype) := by rfl
@@ -58,7 +53,10 @@ theorem submoduleInclusionEquations_apply (x : M) (i : ι) :
   rw [Pi.zero_apply, submoduleInclusionEquations_apply, ← range_le_ker_iff, range_comp,
     Submodule.range_subtype, Submodule.ker_mkQ]
 
-variable {S : Type*} [CommRing S] [Algebra R S]
+variable {S : Type*}
+
+section
+variable [CommSemiring S] [Algebra R S]
 
 /-- After comparison with the product and Hom spaces, each extended equation restricts
 the extended evaluation to the source and projects to the extended quotient. -/
@@ -70,21 +68,45 @@ the extended evaluation to the source and projects to the extended quotient. -/
       (Q i).mkQ.baseChange S ∘ₗ
         (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x ∘ₗ
           (P i).subtype.baseChange S) := by
-  let f := fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ
+  let f := LinearMap.proj i ∘ₗ submoduleInclusionEquations ev P Q
   let g := (baseChangeHom R S (E i) (F i)) ∘ₗ ev i
   let b := baseChangeHom R S (P i) (F i ⧸ Q i)
-  let t := ((LinearMap.id (M := S ⊗[R] E i →ₗ[S] S ⊗[R] F i) (R := S)).compl₂
-    ((P i).subtype.baseChange S)).compr₂ ((Q i).mkQ.baseChange S)
-  have comm : b.comp (f i) = (t.restrictScalars R).comp g := by
+  let t := LinearMap.compRight S ((Q i).mkQ.baseChange S) ∘ₗ
+    LinearMap.lcomp S (S ⊗[R] F i) ((P i).subtype.baseChange S)
+  have comm : b.comp f = (t.restrictScalars R).comp g := by
     apply LinearMap.ext
     intro y
-    change ((Q i).mkQ ∘ₗ (ev i y ∘ₗ (P i).subtype)).baseChange S = _
-    rw [baseChange_comp, baseChange_comp]
+    change (submoduleInclusionEquations ev P Q y i).baseChange S = _
+    rw [submoduleInclusionEquations_apply, baseChange_comp, baseChange_comp]
     rfl
-  rw [submoduleInclusionEquations_def, baseChange_eq_lTensor, TensorProduct.piRightHom_lTensor_pi]
-  change b.liftBaseChange S ((f i).baseChange S x) = _
+  rw [TensorProduct.piRightHom_apply_eq_lTensor_proj]
+  change b.liftBaseChange S ((LinearMap.proj i).baseChange S
+    ((submoduleInclusionEquations ev P Q).baseChange S x)) = _
+  rw [← comp_apply _ _ x, ← baseChange_comp]
+  change b.liftBaseChange S (f.baseChange S x) = _
   rw [← comp_apply, liftBaseChange_comp_baseChange S comm, comp_apply]
   rfl
+
+end
+
+variable [CommRing S] [Algebra R S]
+
+private theorem inclusion_iff (x : S ⊗[R] M) (i : ι) :
+    ((P i).baseChange S).map
+        (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S ↔
+      (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
+        (TensorProduct.piRightHom R S S (fun j ↦ P j →ₗ[R] F j ⧸ Q j)
+          ((submoduleInclusionEquations ev P Q).baseChange S x) i) = 0 := by
+  rw [liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations,
+    ← range_le_ker_iff, range_comp, range_baseChange, Submodule.range_subtype,
+    ker_baseChange_of_surjective S _ (Q i).mkQ_surjective, Submodule.ker_mkQ]
+
+/-- Vanishing of the extended equations implies each inclusion over the new algebra. -/
+theorem map_le_of_baseChange_submoduleInclusionEquations_eq_zero {x : S ⊗[R] M}
+    (h : (submoduleInclusionEquations ev P Q).baseChange S x = 0) (i : ι) :
+    ((P i).baseChange S).map
+      (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S := by
+  rw [inclusion_iff, h, map_zero, Pi.zero_apply, map_zero]
 
 /-- Extended equations detect inclusions whenever the product and Hom comparisons are injective. -/
 theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
@@ -94,13 +116,12 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
     (submoduleInclusionEquations ev P Q).baseChange S x = 0 ↔
       ∀ i, ((P i).baseChange S).map
         (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S := by
-  rw [← hpi.eq_iff, map_zero, funext_iff]
-  apply forall_congr'
-  intro i
-  rw [Pi.zero_apply, ← (hinj i).eq_iff, map_zero,
-    liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations]
-  rw [← range_le_ker_iff, range_comp, range_baseChange, Submodule.range_subtype,
-    ker_baseChange_of_surjective S _ (Q i).mkQ_surjective, Submodule.ker_mkQ]
+  refine ⟨map_le_of_baseChange_submoduleInclusionEquations_eq_zero ev P Q, fun h ↦ ?_⟩
+  apply hpi
+  rw [map_zero]
+  funext i
+  rw [Pi.zero_apply, ← (hinj i).eq_iff, map_zero, ← inclusion_iff]
+  exact h i
 
 /-- For a finite family of finite projective sources the vanishing test works over every algebra. -/
 @[simp] theorem baseChange_submoduleInclusionEquations_eq_zero_iff

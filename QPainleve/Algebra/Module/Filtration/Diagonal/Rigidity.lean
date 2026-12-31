@@ -98,31 +98,25 @@ theorem exists_eq_smul_id
   have hpos := finrank_ker_pos_of_index_pos hi
   have := Module.finite_of_finrank_pos hpos
   have hn := Module.finrank_pos_iff.mp hpos
-  let D := Subalgebra.centralizer K (Set.range A) ⊓ ⨅ i, (P i 0).endPreserving K
-  have hfD : f ∈ D := by
-    refine ⟨(Subalgebra.mem_centralizer_iff K).mpr ?_, Algebra.mem_iInf.mpr fun i ↦
-      (mem_endPreserving K).mpr fun _ hx ↦
-        hm i (mem_map_of_mem hx)⟩
-    rintro _ ⟨l, rfl⟩
-    exact (hc l).symm
+  let D := Module.End.filteredCentralizer A (fun i ↦ P i 0)
+  have hfD : f ∈ D := Module.End.mem_filteredCentralizer_iff.mpr ⟨hc, hm⟩
   have hD : D ≤ (ker (filtrationDiagonal P 0)).endPreserving K := by
     rw [ker_filtrationDiagonal, intersectionStep_def]
+    rw [show D = _ from Module.End.filteredCentralizer_def A (fun i ↦ P i 0)]
     exact inf_le_right.trans (iInf_endPreserving_le K (fun i ↦ P i 0))
   let ev := ((ker (filtrationDiagonal P 0)).endPreservingRestrictHom K).comp
     (Subalgebra.inclusion hD)
   have hinj (g : D) (hg : g ≠ 0) : Injective (ev g) := by
     have hg' : g.val ≠ 0 := fun h ↦ hg (Subtype.ext h)
+    obtain ⟨hcomm, hmap⟩ := Module.End.mem_filteredCentralizer_iff.mp g.property
     have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)
-      (fun i n ↦ (ht i n).imp fun _ h' ↦ ⟨h', h'⟩) hg'
-      (fun l ↦ ((Subalgebra.mem_centralizer_iff K).mp g.property.1 _ ⟨l, rfl⟩).symm)
-      (fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ (mem_endPreserving K).mp
-        (Algebra.mem_iInf.mp g.property.2 i) _ hx)
-    intro x y hxy
-    apply Subtype.ext
-    apply H.1.1
-    simpa only [ev, AlgHom.comp_apply, coe_endPreservingRestrictHom_apply,
-      Subalgebra.coe_inclusion] using
-      congrArg Subtype.val hxy
+      (fun i n ↦ (ht i n).imp fun _ h' ↦ ⟨h', h'⟩) hg' hcomm hmap
+    have hev : ev g = g.val.restrict ((mem_endPreserving K).mp (hD g.property)) := by
+      ext x
+      simp [ev]
+    rw [hev]
+    rw [injective_restrict_iff, ker_eq_bot.mpr H.1.1]
+    simp
   have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
   obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
     hinj (x := 1) hone ⟨f, hfD⟩

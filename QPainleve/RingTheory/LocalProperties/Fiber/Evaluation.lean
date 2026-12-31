@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Submodule.InclusionEquations
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Evaluation
 public import QPainleve.RingTheory.LocalProperties.Fiber.Scalars
+import TauCeti.LinearAlgebra.TensorProduct.Hom
 
 /-!
 # Geometric evaluation and additional linear equations
@@ -54,9 +55,13 @@ variable
 
 include he h hev hp
 
-private theorem baseChange_prod_iff_of_geometric_evaluation (x : S ⊗[R] M) :
-    (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
-      (submoduleInclusionEquations v U W).baseChange S ((1 : S) ⊗ₜ[R] e) = 0 ∧
+/-- When nonzero geometric solutions evaluate to isomorphisms, invertible solutions
+of the system with auxiliary equations are unique unit multiples of the distinguished
+solution, subject only to those equations on its extension. -/
+theorem baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation
+    {P : Type*} [AddCommMonoid P] [Module R P] (b : M →ₗ[R] P) (x : S ⊗[R] M) :
+    (d.prod b).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
+      b.baseChange S ((1 : S) ⊗ₜ[R] e) = 0 ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
   have hd (I : Ideal R) [I.IsMaximal] :
       finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1 := by
@@ -78,7 +83,8 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_in
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_iff_of_geometric_evaluation d he h hev hp v U W,
+  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation d he h hev hp
+      (submoduleInclusionEquations v U W),
     baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
   simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
 
@@ -92,8 +98,12 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_iff_of_geometric_evaluation d he h hev hp v U W,
-    baseChange_submoduleInclusionEquations_eq_zero_iff v U W]
-  simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
+  apply baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_injective
+    d he h hev hp v U W
+  · classical
+    let := Fintype.ofFinite ι
+    exact (TensorProduct.piRight R S S (fun i ↦ U i →ₗ[R] F i ⧸ W i)).injective
+  intro i
+  exact (isBaseChange_baseChangeHom R S (U i) (F i ⧸ W i)).equiv.injective
 
 end LinearMap

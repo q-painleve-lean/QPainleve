@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import TauCeti.LinearAlgebra.TensorProduct.Prod
 
 /-!
-# Scalar extension of a cyclic submodule
+# Scalar extension of linear maps
 -/
 
 public section
@@ -33,5 +34,13 @@ theorem baseChange_eval_smul {R M A S : Type*} [CommSemiring R] [AddCommMonoid M
     ev.baseChange S (t • ((1 : S) ⊗ₜ[R] e)) = algebraMap S (S ⊗[R] A) t := by
   rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
     Algebra.algebraMap_eq_smul_one]
+
+/-- A base-changed pair vanishes exactly when both base-changed maps vanish. -/
+@[simp] theorem baseChange_prod_eq_zero_iff {R M N P : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
+    (d : M →ₗ[R] N) (b : M →ₗ[R] P) {S : Type*} [Semiring S] [Algebra R S] (x : S ⊗[R] M) :
+    (d.prod b).baseChange S x = 0 ↔ d.baseChange S x = 0 ∧ b.baseChange S x = 0 := by
+  rw [← (TensorProduct.prodRight R S S N P).injective.eq_iff, map_zero]
+  simp only [baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero]
 
 end LinearMap

@@ -7,9 +7,8 @@ module
 
 public import Mathlib.RingTheory.Flat.Equalizer
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Prod
 
-/-! # Kernels of pairs of maps and scalar extension in towers -/
+/-! # Kernels under scalar extension in towers -/
 
 public section
 
@@ -17,15 +16,8 @@ open scoped TensorProduct
 
 namespace LinearMap
 
-/-- A base-changed pair vanishes exactly when both base-changed maps vanish. -/
-@[simp] theorem baseChange_prod_eq_zero_iff {R M N P : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
-    (d : M →ₗ[R] N) (b : M →ₗ[R] P) {S : Type*} [Semiring S] [Algebra R S] (x : S ⊗[R] M) :
-    (d.prod b).baseChange S x = 0 ↔ d.baseChange S x = 0 ∧ b.baseChange S x = 0 := by
-  rw [← (TensorProduct.prodRight R S S N P).injective.eq_iff, map_zero]
-  simp only [baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero]
-
-variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N]
 
 /-- For a flat extension of the intermediate ring, extending the kernel to the top of a tower
 gives the kernel of the directly extended map. -/

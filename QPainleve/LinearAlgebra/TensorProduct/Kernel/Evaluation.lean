@@ -14,7 +14,8 @@ public section
 
 namespace LinearMap
 
-variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N]
 
 /-- If nonzero solutions over an algebraically closed extension evaluate
 to isomorphisms, the original fibre kernel has dimension at most one. -/
