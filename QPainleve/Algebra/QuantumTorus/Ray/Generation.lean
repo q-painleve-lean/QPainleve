@@ -9,6 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Submodule.Invariant.Basic
 import QPainleve.Order.OppositeChains
+import TauCeti.Algebra.Module.Submodule.Map
 import Mathlib.Order.SuccPred.Int
 
 /-!
@@ -51,7 +52,8 @@ theorem map₂_top_inf_opposite_eq_iSup (r s : ℤ) :
   refine iSup_congr fun m ↦ ?_
   have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom hu.unit)
-  have hT : T.map (a (of (ofAdd m))) = T := e.map_eq_of_mem_invtSubmodule (ht _) (ht _)
+  have hT : T.map (a (of (ofAdd m))) = T :=
+    (Submodule.map_equiv_eq_iff_mapsTo e T T).mpr ⟨ht _, ht _⟩
   rw [map_inf _ ((hu.map a).isSMulRegular M), hT, ← smul_inf_opposite he he' m r s]
   rfl
 

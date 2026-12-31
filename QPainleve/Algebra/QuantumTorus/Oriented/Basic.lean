@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 public import QPainleve.LinearAlgebra.Orientation.IntersectionForm
-public import QPainleve.Algebra.Module.Submodule.Bilinear
+public import Mathlib.Algebra.Module.Submodule.Bilinear
 import TauCeti.LinearAlgebra.Dual.Basis
 
 /-!
@@ -178,8 +178,8 @@ theorem _root_.AlgHom.map₂_top_eq_iSup_monomial {M : Type*} [AddCommMonoid M] 
     (a : OrientedTorus o hN q →ₐ[R] Module.End R M) (U : Submodule R M) :
     Submodule.map₂ a.toLinearMap ⊤ U = ⨆ m : Dual ℤ N, U.map (a (of (ofAdd m))) := by
   let b := (TwistedMonoidAlgebra.basis R _ (orientedFactor o hN q)).reindex Multiplicative.toAdd
-  rw [← b.span_eq, a.toLinearMap.map₂_span_range_eq_iSup]
-  simp [b, TwistedMonoidAlgebra.basis_apply]
+  rw [← b.span_eq, Submodule.span_range_eq_iSup, Submodule.map₂_iSup_left]
+  simp [Submodule.map₂_span_singleton_eq_map, b, TwistedMonoidAlgebra.basis_apply]
 
 /-- Some pair of monomials commutes up to exactly the given unit, in
 every algebra receiving the quantum torus. -/

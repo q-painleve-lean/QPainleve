@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Module.Submodule.Invariant
 public import Mathlib.Algebra.Algebra.Hom
 import TauCeti.Algebra.Algebra.Tower
 
-/-! # Generation and transport of invariant submodules -/
+/-! # Generation of invariant submodules -/
 
 public section
 
@@ -38,11 +38,3 @@ theorem isLeast_map₂_top (U : Submodule R M) :
   exact (show span A (↑U : Set M) ≤ W from span_le.mpr hV.2)
 
 end AlgHom
-
-/-- A linear equivalence fixes a submodule preserved by it and its inverse. -/
-theorem LinearEquiv.map_eq_of_mem_invtSubmodule {R M : Type*} [Semiring R]
-    [AddCommMonoid M] [Module R M] (e : M ≃ₗ[R] M) {V : Submodule R M}
-    (hc : V ∈ Module.End.invtSubmodule e) (hi : V ∈ Module.End.invtSubmodule e.symm) :
-    V.map e.toLinearMap = V :=
-  le_antisymm ((Module.End.mem_invtSubmodule_iff_map_le _).mp hc)
-    ((Module.End.mem_invtSubmodule_symm_iff_le_map (f := e)).mp hi)

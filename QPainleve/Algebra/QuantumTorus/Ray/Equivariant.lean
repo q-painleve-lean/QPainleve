@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
-import QPainleve.Algebra.Module.Submodule.Invariant.Basic
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
@@ -78,7 +77,7 @@ theorem exists_ray_shift (m : Dual ℤ N) :
   let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom u)
   refine ⟨e, fun i n ↦ (isRayEquivariant_def _ _ _).mp (heq i) m n, fun S hs ↦ ?_⟩
-  exact e.map_eq_of_mem_invtSubmodule (hs _) (hs _)
+  exact (Submodule.map_equiv_eq_iff_mapsTo e S S).mpr ⟨hs _, hs _⟩
 
 include heq hs in
 /-- Monomials restrict to simultaneous shifts on the induced filtrations of
