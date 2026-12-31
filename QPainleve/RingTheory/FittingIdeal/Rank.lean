@@ -16,6 +16,24 @@ public section
 
 open Module Function LinearMap
 
+namespace Module
+
+open scoped TensorProduct
+open TauCeti
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module.Finite R M]
+
+/-- The Fitting ideal in degree k is the unit ideal exactly when at most
+k generators are needed on each closed fibre. -/
+theorem fittingIdeal_eq_top_iff_forall_finrank_fiber_le (k : ℕ) :
+    fittingIdeal R M k = ⊤ ↔ ∀ (I : Ideal R) [I.IsMaximal],
+      finrank I.ResidueField (I.ResidueField ⊗[R] M) ≤ k := by
+  simp_rw [← not_lt, ← fittingIdeal_le_iff_lt_finrank]
+  rw [← not_iff_not, ← ne_eq, Ideal.ne_top_iff_exists_maximal]
+  simp only [not_forall, not_not, exists_prop]
+
+end Module
+
 namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Projective R M]
