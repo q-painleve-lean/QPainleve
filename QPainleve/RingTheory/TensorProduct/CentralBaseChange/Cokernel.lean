@@ -58,11 +58,13 @@ noncomputable def cokernelMapEquiv (X : N →ₗ[L] P) :
       Submodule.Quotient.mk (s ⊗ₜ[R] p) := by
   rw [LinearEquiv.symm_apply_eq, cokernelMapEquiv_mk, map_tmul, Submodule.mkQ_apply]
 
-/-- The scalar extension of any annihilator of the cokernel kills the new cokernel. -/
-theorem mem_annihilator_cokernel_map {f : L} (hf : f ∈ Module.annihilator L (P ⧸ range X)) :
-    (1 : S) ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) ((S ⊗[R] P) ⧸ range (map S X)) := by
+/-- A pure tensor annihilates the extended cokernel whenever its second
+factor annihilates the original cokernel. -/
+theorem mem_annihilator_cokernel_map (s : S) {f : L}
+    (hf : f ∈ Module.annihilator L (P ⧸ range X)) :
+    s ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) ((S ⊗[R] P) ⧸ range (map S X)) := by
   rw [(cokernelMapEquiv (R := R) S X).annihilator_eq]
-  exact tmul_mem_annihilator (R := R) 1 hf
+  exact tmul_mem_annihilator (R := R) s hf
 
 section
 
@@ -77,7 +79,7 @@ theorem scaledInverse_map_of_mem_annihilator {c : A}
     (hc : c ∈ Module.annihilator A (ker g))
     (hS : (1 : S) ⊗ₜ[R] c ∈ Module.annihilator (S ⊗[R] A) (ker (map (A := R) S g)))
     (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
-    (map (A := R) S g).scaledInverse hS (mem_annihilator_cokernel_map S hf) =
+    (map (A := R) S g).scaledInverse hS (mem_annihilator_cokernel_map S 1 hf) =
       map (A := R) S (g.scaledInverse hc hf) := by
   apply hom_ext
   intro n
@@ -95,7 +97,7 @@ theorem scaledInverse_map_of_injective (hg : Function.Injective g)
     (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
     (map (A := R) S g).scaledInverse (c := 1)
       (by simp [ker_eq_bot.mpr hS, Module.mem_annihilator])
-      (mem_annihilator_cokernel_map S hf) =
+      (mem_annihilator_cokernel_map S 1 hf) =
       map (A := R) S (g.scaledInverse (c := 1)
         (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) := by
   have hk : (1 : A) ∈ Module.annihilator A (ker g) := by
@@ -111,7 +113,7 @@ theorem scaledInverse_map [Module.Flat R (N ⧸ range g)] (hg : Function.Injecti
     (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
     (map (A := R) S g).scaledInverse (c := 1)
       (by simp [ker_eq_bot.mpr (map_injective_of_flat_cokernel (R := R) S hg),
-        Module.mem_annihilator]) (mem_annihilator_cokernel_map S hf) =
+        Module.mem_annihilator]) (mem_annihilator_cokernel_map S 1 hf) =
       map (A := R) S (g.scaledInverse (c := 1)
         (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) :=
   scaledInverse_map_of_injective S hg (map_injective_of_flat_cokernel (R := R) S hg) hf
