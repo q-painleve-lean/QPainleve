@@ -221,6 +221,22 @@ theorem classIntersectionNumber_boundary_self_projectivePlaneNinePoints
       (projectivePlaneNinePoints F b hi c).boundaryLineBundleClass = 0 :=
   (isNefSquareZero_projectivePlaneNinePoints F b hi c).self_intersection_eq_zero
 
+/-- `projectivePlaneNinePoints` (`A₂⁽¹⁾`) has boundary complexity `9`. -/
+theorem hasBoundaryComplexity_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    (projectivePlaneNinePoints F b hi c).boundaryIdeal.HasBoundaryComplexity 9 :=
+  hasBoundaryComplexity_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) _ _
+
+/-- The anticanonical boundary class of `projectivePlaneNinePoints` is primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (projectivePlaneNinePoints F b hi c).boundaryLineBundleClass) :=
+  (projectivePlaneNinePoints F b hi c).isPrimitive_boundaryLineBundleClass_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
 /-- `projectivePlaneNinePoints` (`A₂⁽¹⁾`) is strictly non-toric (in any characteristic). -/
 theorem not_exists_toric_pairIso_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
@@ -345,6 +361,22 @@ theorem classIntersectionNumber_boundary_self_hirzebruchZeroEightPoints
       (hirzebruchZeroEightPoints F b hi c).boundaryLineBundleClass
       (hirzebruchZeroEightPoints F b hi c).boundaryLineBundleClass = 0 :=
   (isNefSquareZero_hirzebruchZeroEightPoints F b hi c).self_intersection_eq_zero
+
+/-- `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`) has boundary complexity `8`. -/
+theorem hasBoundaryComplexity_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    (hirzebruchZeroEightPoints F b hi c).boundaryIdeal.HasBoundaryComplexity 8 :=
+  hasBoundaryComplexity_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) _ _
+
+/-- The anticanonical boundary class of `hirzebruchZeroEightPoints` is primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (hirzebruchZeroEightPoints F b hi c).boundaryLineBundleClass) :=
+  (hirzebruchZeroEightPoints F b hi c).isPrimitive_boundaryLineBundleClass_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
 /-- `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
 theorem not_exists_toric_pairIso_hirzebruchZeroEightPoints
@@ -486,6 +518,22 @@ theorem classIntersectionNumber_boundary_self_hirzebruchOneEightPoints
       (hirzebruchOneEightPoints F b hi c).boundaryLineBundleClass = 0 :=
   (isNefSquareZero_hirzebruchOneEightPoints F b hi c).self_intersection_eq_zero
 
+/-- `hirzebruchOneEightPoints` (`A₃⁽¹⁾`) has boundary complexity `8`. -/
+theorem hasBoundaryComplexity_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    (hirzebruchOneEightPoints F b hi c).boundaryIdeal.HasBoundaryComplexity 8 :=
+  hasBoundaryComplexity_ofInternalBlowup F (Fan.isRegular_hirzebruch b 1 hi)
+    (Fan.isComplete_hirzebruch b 1 hi) b (Fan.hirzebruchCyclicRays b 1 hi)
+    (Fan.hirzebruchCyclicRays_spec b 1 hi) _ _
+
+/-- The anticanonical boundary class of `hirzebruchOneEightPoints` is primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (hirzebruchOneEightPoints F b hi c).boundaryLineBundleClass) :=
+  (hirzebruchOneEightPoints F b hi c).isPrimitive_boundaryLineBundleClass_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
 /-- `hirzebruchOneEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
 theorem not_exists_toric_pairIso_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
@@ -617,6 +665,22 @@ theorem classIntersectionNumber_boundary_self_hirzebruchTwoEightPoints
       (hirzebruchTwoEightPoints F b hi c).boundaryLineBundleClass
       (hirzebruchTwoEightPoints F b hi c).boundaryLineBundleClass = 0 :=
   (isNefSquareZero_hirzebruchTwoEightPoints F b hi c).self_intersection_eq_zero
+
+/-- `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`) has boundary complexity `8`. -/
+theorem hasBoundaryComplexity_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    (hirzebruchTwoEightPoints F b hi c).boundaryIdeal.HasBoundaryComplexity 8 :=
+  hasBoundaryComplexity_ofInternalBlowup F (Fan.isRegular_hirzebruch b 2 hi)
+    (Fan.isComplete_hirzebruch b 2 hi) b (Fan.hirzebruchCyclicRays b 2 hi)
+    (Fan.hirzebruchCyclicRays_spec b 2 hi) _ _
+
+/-- The anticanonical boundary class of `hirzebruchTwoEightPoints` is primitive. -/
+theorem isPrimitive_boundaryLineBundleClass_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    TauCeti.IsPrimitive
+      (Additive.ofMul (hirzebruchTwoEightPoints F b hi c).boundaryLineBundleClass) :=
+  (hirzebruchTwoEightPoints F b hi c).isPrimitive_boundaryLineBundleClass_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
 theorem not_exists_toric_pairIso_hirzebruchTwoEightPoints
