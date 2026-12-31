@@ -7,12 +7,13 @@ module
 
 public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 public import TauCeti.CategoryTheory.Linear.Endomorphism
+import QPainleve.LinearAlgebra.Eigenspace.Evaluation
 
 /-! # Linear spaces of isomorphisms
 
-The spectral argument in Schur's lemma also works for a subspace of
-morphisms which need not contain all morphisms or be closed under
-composition.
+The pencil criterion tests the differences of two morphisms. For a subspace
+of morphisms, postcomposition acts on the source endomorphisms and reduces
+the rank bound to the linear evaluation criterion.
 -/
 
 public section
@@ -50,10 +51,11 @@ theorem _root_.Submodule.rank_le_one_of_isIso_of_ne_zero (S : Submodule k (X ⟶
   · simp
   obtain ⟨f, hf⟩ := exists_ne (0 : S)
   have hf' : f.val ≠ 0 := fun e ↦ hf (Subtype.ext e)
-  have := h f f.property hf'
-  refine rank_le_one f fun g ↦ ?_
-  obtain ⟨c, he, -⟩ := existsUnique_smul_eq_of_isIso_sub (k := k) hf' g.val fun c ↦
-    h _ (S.sub_mem (S.smul_mem c f.property) g.property)
-  exact ⟨c, Subtype.ext he⟩
+  have : Nontrivial (X ⟶ X) := nontrivial_of_ne (𝟙 X) 0 fun he ↦ hf' <| by
+    simpa using congrArg (fun u : X ⟶ X ↦ u ≫ f.val) he
+  apply LinearMap.rank_le_one_of_bijective_apply ((Linear.comp X X Y).flip ∘ₗ S.subtype)
+  intro g hg
+  have := h g.val g.property fun he ↦ hg (Subtype.ext he)
+  exact ((asIso g.val).homToEquiv (Z := X)).bijective
 
 end CategoryTheory.Linear

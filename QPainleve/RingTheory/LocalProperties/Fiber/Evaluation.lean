@@ -66,9 +66,7 @@ theorem baseChange_prod_eq_zero_and_isUnit_iff_of_geometric_evaluation
   have hd (I : Ideal R) [I.IsMaximal] :
       finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1 := by
     obtain ⟨g, hg⟩ := h I
-    apply finrank_le_of_rank_le
-    rw [Nat.cast_one]
-    exact d.rank_ker_baseChange_le_one_of_bijective_apply I.ResidueField (ev := g) hg
+    exact d.finrank_ker_baseChange_le_one_of_bijective_apply I.ResidueField (ev := g) hg
   rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp, baseChange_tmul]
 
 /-- If every nonzero geometric solution of the original equations evaluates
