@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
+import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 
@@ -70,6 +71,19 @@ theorem parameter_eq {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1)
     (z ^ u' * F ^ v') ^ k • C l = (T) ^ k • C l :=
   parameter_zpow_smul_eq (smulOfUnit_commute p z) (smulOfUnit_commute p F)
     h.relation (smulOfUnit_smul p _) h.cyclic.bezout (h.turn l) hb k
+
+/-- An intertwiner carries the translate of a stage to the translate
+of its image, even if a different Bézout parameter is used in the target.
+This only uses the two group actions and equivariance. -/
+theorem image_zpow_smul {u' v' : ℤ} {Y H : Type*} [Group H] [MulAction H Y]
+    {z' F' : H} {f : M → Y} (ez : ∀ x, f (z x) = z' • f x)
+    (eF : ∀ x, f (F x) = F' • f x) (hb : (m : ℤ) * u' + a * v' = 1)
+    (k : ℤ) (i : Fin (r + 1)) :
+    f '' ((T) ^ k • C i : Submodule R M) = (z' ^ u' * F' ^ v') ^ k • f '' C i := by
+  rw [← h.parameter_eq hb, coe_pointwise_smul]
+  have e : ∀ x, f ((z ^ u' * F ^ v') • x) = (z' ^ u' * F' ^ v') • f x :=
+    MulAction.apply_ordered_smul (f := f) (z := z) (z' := z') (F := F) (F' := F') ez eF u' v'
+  exact Set.image_comm (TauCeti.apply_zpow_smul e k)
 
 /-- Translating the lattice by an arbitrary integer translates the
 whole flag and multiplies each boundary value by the same power of p. -/

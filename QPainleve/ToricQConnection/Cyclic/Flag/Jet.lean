@@ -31,6 +31,18 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {r : ℕ}
 
 local notation "T" => z ^ u * F ^ v
 
+private theorem finite_projective_rankAtStalk_subquotient_trans
+    {U V : Submodule R M} (hu : L ≤ U) (hl : V ≤ L)
+    [Module.Finite R (L.Subquotient V)] [Module.Projective R (L.Subquotient V)]
+    [Module.Finite R (U.Subquotient L)] [Module.Projective R (U.Subquotient L)] :
+    Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
+        rankAtStalk (L.Subquotient V) x + rankAtStalk (U.Subquotient L) x := by
+  have hfin := finite_subquotient_trans (R := R) hu hl
+  have hproj := projective_subquotient_trans (R := R) hu hl
+  obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R hu hl
+  exact ⟨hfin, hproj, he.rankAtStalk_eq_add_of_flat hi hs⟩
+
 include h
 
 /-- The quotient of the degree-`k` lattice by stage `j` at degree `k+n`
@@ -57,11 +69,9 @@ theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (j
     rw [H.first, H.last, ← mul_smul, ← zpow_one_add, add_comm 1 k] at e
     obtain ⟨hf', ht', hr'⟩ := e
     have hu := h.cyclic.antitone (show k ≤ k + 1 by omega)
-    have hfin := finite_subquotient_trans (R := R) hu hl
-    have hproj := projective_subquotient_trans (R := R) hu hl
+    obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans hu hl
     refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
-    obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R hu hl
-    rw [he.rankAtStalk_eq_add_of_flat hi hs, hr, hr', Nat.succ_mul]
+    rw [hadd, hr, hr', Nat.succ_mul]
     simp [Fin.le_last]
     ac_rfl
 
@@ -83,11 +93,9 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
   rw [H.first] at e
   rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at e hu
   obtain ⟨hf', ht', hr'⟩ := e
-  have hfin := finite_subquotient_trans (R := R) hu hl
-  have hproj := projective_subquotient_trans (R := R) hu hl
+  obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans hu hl
   refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
-  obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R hu hl
-  rw [he.rankAtStalk_eq_add_of_flat hi hs, hr, hr']
+  rw [hadd, hr, hr']
   simp
   ac_rfl
 
