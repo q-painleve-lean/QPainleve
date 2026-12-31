@@ -117,6 +117,24 @@ theorem component_nodalCycleNumberingOfCyclicRays [IsSepClosed F]
   exact (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
     (Φ.exists_toric_boundary_dualGraph_cycle F hΦ hc Empty.elim b u hu)))).2.1 j
 
+omit [PerfectField F] in
+/-- The `j`-th numbered boundary node of `nodalCycleNumberingOfCyclicRays` is the distinguished
+point of the two-ray cone spanned by `u j` and `u (j + 1)`. -/
+theorem node_nodalCycleNumberingOfCyclicRays [IsSepClosed F]
+    [PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F))]
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
+    ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
+      (Φ.boundaryIdealSheaf F).subschemeι
+        ((Φ.boundaryIdealSheaf F).subscheme.dualGraphEdgeEquiv Empty.elim
+          ((Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu).edge j)).val =
+        Φ.distinguishedSection (R := F) σ (IsLocalRing.closedPoint F) := by
+  obtain ⟨σ, h1, h2, h3⟩ := (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (Φ.exists_toric_boundary_dualGraph_cycle F hΦ hc Empty.elim b u hu)))).2.2 j
+  exact ⟨σ.val, h1, h2, h3⟩
+
 end TauCeti.Toric.Fan
 
 namespace QPainleve.SurfacePair

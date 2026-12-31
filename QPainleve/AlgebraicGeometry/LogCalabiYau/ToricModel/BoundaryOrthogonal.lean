@@ -112,6 +112,40 @@ def boundaryOrthogonalEquivChargeKernel :
   Fan.markedBoundaryChargeEquiv k P.regular b P.rays P.isNodal a
     P.alongBoundary_data.1 P.alongBoundary_data.2
 
+/-- Characteristic identification of `boundaryOrthogonalEquivChargeKernel` with
+`Fan.markedBoundaryChargeEquiv`. -/
+theorem boundaryOrthogonalEquivChargeKernel_eq
+    (he :
+      (P.iso.symm ≪≫ eqToIso
+          (congrArg Sigma.fst
+            (Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters))).inv ≫
+        P.tower.toBase ≫ (X ↘ S) =
+      (TauCeti.AlgebraicGeometry.BlowupTower.alongBoundary
+        (P.fan.boundaryIdealSheaf k).subschemeι
+        (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))).2.toTower.toBase ≫
+        ((P.fan.finiteFanScheme k) ↘ S))
+    (hD :
+      ((D.comap P.tower.toBase).comap
+        (P.iso.symm ≪≫ eqToIso
+          (congrArg Sigma.fst
+            (Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters))).inv).support =
+      (TauCeti.AlgebraicGeometry.BlowupTower.alongBoundary
+        (P.fan.boundaryIdealSheaf k).subschemeι
+        (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))).2.boundaryι.ker.support) :
+    letI : IsIntegral X := P.isIntegral
+    letI : Scheme.IsRationalOver (X ↘ S) := P.isRationalOver
+    letI : LinearMap.IsPerfPair (Chow.intersectionBilinForm k X) :=
+      Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k X
+    letI : Nonempty P.fan.cones := P.complete.nonempty_cones
+    letI : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
+      P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
+    P.boundaryOrthogonalEquivChargeKernel =
+      Fan.markedBoundaryChargeEquiv k P.regular b P.rays P.isNodal
+        (P.iso.symm ≪≫ eqToIso
+          (congrArg Sigma.fst (Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters)))
+        he hD :=
+  (rfl)
+
 /-- The toric-coordinates equivalence identifying `D^⊥ ⊆ Pic(X)` with the relation kernel
 `ker (Fintype.linearCombination ℤ (Ray.primitiveGenerator ∘ P.rays))`. -/
 def boundaryOrthogonalEquivRelation :
@@ -119,6 +153,14 @@ def boundaryOrthogonalEquivRelation :
     D.boundaryOrthogonal k ≃ₗ[ℤ]
       LinearMap.ker (Fintype.linearCombination ℤ (Fan.Ray.primitiveGenerator ∘ P.rays)) :=
   P.boundaryOrthogonalEquivChargeKernel.trans (Fan.rayChargeKernelEquiv P.rays)
+
+/-- Evaluation of `boundaryOrthogonalEquivRelation` through `boundaryOrthogonalEquivChargeKernel`.
+-/
+theorem boundaryOrthogonalEquivRelation_apply
+    (x : letI : IsIntegral X := P.isIntegral; D.boundaryOrthogonal k) :
+    P.boundaryOrthogonalEquivRelation x =
+      Fan.rayChargeKernelEquiv P.rays (P.boundaryOrthogonalEquivChargeKernel x) :=
+  (rfl)
 
 /-- **Geometric–combinatorial boundary-orthogonal isometry.** For any positively oriented cyclic
 ray numbering `u` of `P.fan`, Tau Ceti's combinatorial `RayCycle.boundaryOrthogonal` is isometric

@@ -1,0 +1,447 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.BoundaryOrthogonal
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
+public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+
+/-!
+# Internal blow-ups of toric surfaces as log Calabi–Yau cycle pairs
+
+Blowing up an ordered sequence of `r` smooth boundary points (infinitely near centers allowed) on a
+complete regular toric surface `X_Φ` produces a log Calabi–Yau `CyclePair` equipped with a
+canonical `ToricPresentation` (`nodalLength = 0`).
+
+This file provides direct constructors and intersection-theoretic invariants for these non-toric
+log Calabi–Yau surfaces, matching Layers 6–7 (§6.2, §7.2) of Tau Ceti's `LogCalabiYauPairs`
+roadmap. Period variation and surjectivity are developed in
+`QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Period`.
+
+## Main declarations
+
+* `QPainleve.SurfacePair.ofInternalBlowup`,
+  `QPainleve.SurfacePair.toricPresentation_ofInternalBlowup`,
+  `QPainleve.SurfacePair.boundaryIso_ofInternalBlowup`, and
+  `QPainleve.SurfacePair.prestableFamily_ofInternalBlowup`.
+* `QPainleve.CyclePair.ofInternalBlowup`,
+  `QPainleve.CyclePair.boundaryIso_ofInternalBlowup`,
+  `QPainleve.CyclePair.toricPresentation_ofInternalBlowup`, and
+  `QPainleve.CyclePair.ofInternalBlowup_boundaryPrime`.
+* `QPainleve.CyclePair.finrank_picard_ofInternalBlowup_add_two`,
+  `QPainleve.CyclePair.finrank_picard_ofInternalBlowup`, and
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_ofInternalBlowup`:
+  `rank Pic(Y) + 2 = n + r` and `D² = 12 - n - r`.
+* `QPainleve.CyclePair.hasBoundaryComplexity_ofInternalBlowup`,
+  `QPainleve.CyclePair.finrank_boundaryOrthogonal_ofInternalBlowup`,
+  `QPainleve.CyclePair.boundaryOrthogonal_ofInternalBlowup_eq_bot`, and
+  `QPainleve.CyclePair.isRootFree_ofInternalBlowup_of_le_one`.
+-/
+
+public noncomputable section
+
+open AlgebraicGeometry CategoryTheory Module QPainleve
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.BlowupTower TauCeti.Toric
+open Scheme.IdealSheafData
+open scoped TensorProduct
+
+universe u
+
+namespace QPainleve.SurfacePair
+
+variable (F : Type u) [Field F] [PerfectField F] {N V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+/-- Package the ordered internal blow-up of a complete regular toric surface along smooth boundary
+centers `(s, c)` (infinitely near centers allowed) as a `SurfacePair`. -/
+@[expose]
+def ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) : SurfacePair F :=
+  let U := Φ.internalBlowupTower F b s c
+  letI : U.1.Over (Spec (.of F)) := ⟨U.2.toTower.toBase ≫ (Φ.finiteFanScheme F ↘ Spec (.of F))⟩
+  have hsurf :=
+    Fan.isProjectiveOver_and_isIntegral_and_smoothOfRelativeDimension_internalBlowupTower
+      F hΦ hc b s c
+  letI : U.1.IsProjectiveOver F := hsurf.1
+  letI : IsIntegral U.1 := hsurf.2.1
+  letI : SmoothOfRelativeDimension 2 (U.1 ↘ Spec (.of F)) := hsurf.2.2
+  SurfacePair.mk (k := F) U.1 U.2.boundaryι.ker
+
+@[simp]
+theorem ofInternalBlowup_surface (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b s c).surface = (Φ.internalBlowupTower F b s c).1 :=
+  (rfl)
+
+@[simp]
+theorem ofInternalBlowup_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b s c).boundaryIdeal =
+      (Φ.internalBlowupTower F b s c).2.boundaryι.ker :=
+  (rfl)
+
+/-- The canonical toric presentation (`nodalLength = 0`, `iso = Iso.refl _`) of an ordered
+internal blow-up of a complete regular toric surface. -/
+abbrev toricPresentation_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b s c).boundaryIdeal.ToricPresentation
+      ((ofInternalBlowup F hΦ hc b s c).surface ↘ Spec (.of F)) b i r where
+  fan := Φ
+  regular := hΦ
+  complete := hc
+  rays := s
+  parameters := c
+  nodalLength := 0
+  surface := (Φ.internalBlowupTower F b s c).1
+  tower := .nil
+  isNodal := .nil
+  iso := Iso.refl _
+  iso_over := by
+    change 𝟙 _ ≫ BlowupTower.nil.toBase ≫
+      ((Φ.internalBlowupTower F b s c).2.toTower.toBase ≫ (Φ.finiteFanScheme F ↘ Spec (.of F))) = _
+    simp [BlowupTower.toBase_nil, Fan.finiteFanScheme_over]
+  iso_boundary := by
+    let U := Φ.internalBlowupTower F b s c
+    let : Nonempty Φ.cones := hc.nonempty_cones
+    have hred : IsReduced U.2.boundaryι.ker.subscheme :=
+      isReduced_of_isOpenImmersion (asIso U.2.boundaryι.toImage).inv
+    have hrad : U.2.boundaryι.ker.radical = U.2.boundaryι.ker :=
+      (isReduced_subscheme_iff_radical_eq _).mp hred
+    change ((U.2.boundaryι.ker.comap BlowupTower.nil.toBase).radical).comap (𝟙 _) = _
+    rw [BlowupTower.toBase_nil, comap_id, comap_id]
+    exact hrad
+
+/-- Every ordered internal blow-up of a complete regular toric surface admits a toric presentation.
+-/
+theorem hasToricPresentation_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b s c).HasToricPresentation b i :=
+  (toricPresentation_ofInternalBlowup F hΦ hc b s c).hasToricPresentation
+
+/-- The canonical isomorphism identifying the original toric boundary of `X_Φ` with the strict
+boundary of `SurfacePair.ofInternalBlowup`. -/
+@[expose]
+def boundaryIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (Φ.boundaryIdealSheaf F).subscheme ≅ (ofInternalBlowup F hΦ hc b s c).boundary :=
+  letI : Nonempty Φ.cones := hc.nonempty_cones
+  let e : (Φ.boundaryIdealSheaf F).subscheme ≅
+      (Φ.internalBlowupTower F b s c).2.boundaryι.ker.subscheme :=
+    asIso (Φ.internalBlowupTower F b s c).2.boundaryι.toImage
+  e
+
+@[reassoc (attr := simp)]
+theorem boundaryIso_ofInternalBlowup_hom_comp (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (boundaryIso_ofInternalBlowup F hΦ hc b s c).hom ≫
+      (ofInternalBlowup F hΦ hc b s c).boundaryι =
+      (Φ.internalBlowupTower F b s c).2.boundaryι := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  exact Scheme.Hom.toImage_imageι (Φ.internalBlowupTower F b s c).2.boundaryι
+
+instance isOver_boundaryIso_ofInternalBlowup_hom (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (boundaryIso_ofInternalBlowup F hΦ hc b s c).hom.IsOver (Spec (.of F)) := ⟨by
+  rw [(ofInternalBlowup F hΦ hc b s c).boundaryIdeal.over_eq_subschemeι_comp,
+    (Φ.boundaryIdealSheaf F).over_eq_subschemeι_comp,
+    boundaryIso_ofInternalBlowup_hom_comp_assoc]
+  exact (Φ.internalBlowupTower F b s c).2.boundaryι_toBase_assoc
+    ((Φ.finiteFanScheme F) ↘ Spec (.of F))⟩
+
+/-- The strict boundary of an ordered internal blow-up of a complete regular toric surface is a
+prestable curve over `F`. -/
+theorem prestableFamily_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    PrestableFamily ((ofInternalBlowup F hΦ hc b s c).boundary ↘ Spec (.of F)) := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
+    rw [← Φ.finiteFanScheme_over F]
+    infer_instance
+  let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+  exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
+    (boundaryIso_ofInternalBlowup F hΦ hc b s c).hom _).mp (by rw [comp_over]; infer_instance)
+
+end QPainleve.SurfacePair
+
+namespace QPainleve.CyclePair
+
+variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+/-- Package the ordered internal blow-up of a complete regular toric surface along smooth boundary
+centers `(s, c)`, with a positively oriented cyclic ray numbering `u`, as a log Calabi–Yau
+`CyclePair`. -/
+@[expose]
+def ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) : CyclePair F n :=
+  let P := SurfacePair.ofInternalBlowup F hΦ hc b s c
+  letI : Nonempty Φ.cones := hc.nonempty_cones
+  letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
+    rw [← Φ.finiteFanScheme_over F]
+    infer_instance
+  letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+  let e := SurfacePair.boundaryIso_ofInternalBlowup F hΦ hc b s c
+  letI : PrestableFamily (P.boundary ↘ Spec (.of F)) :=
+    (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) e.hom _).mp
+      (by rw [comp_over]; infer_instance)
+  let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
+  let A := e.mapNodalCycleNumbering B (q := fun x : Empty ↦ x.elim)
+  let hpres := SurfacePair.hasToricPresentation_ofInternalBlowup F hΦ hc b s c
+  { toSurfacePair := P
+    cycle := A
+    rational := P.isRationalOver_of_hasToricPresentation hpres
+    anticanonical := P.canonicalClass_of_hasToricPresentation hpres }
+
+/-- The canonical isomorphism identifying the original toric boundary of `X_Φ` with the strict
+boundary of `CyclePair.ofInternalBlowup`. -/
+@[expose]
+def boundaryIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (Φ.boundaryIdealSheaf F).subscheme ≅ (ofInternalBlowup F hΦ hc b u hu s c).boundary :=
+  SurfacePair.boundaryIso_ofInternalBlowup F hΦ hc b s c
+
+@[reassoc (attr := simp)]
+theorem boundaryIso_ofInternalBlowup_hom_comp (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (boundaryIso_ofInternalBlowup F hΦ hc b u hu s c).hom ≫
+      (ofInternalBlowup F hΦ hc b u hu s c).boundaryι =
+      (Φ.internalBlowupTower F b s c).2.boundaryι :=
+  SurfacePair.boundaryIso_ofInternalBlowup_hom_comp F hΦ hc b s c
+
+instance isOver_boundaryIso_ofInternalBlowup_hom (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (boundaryIso_ofInternalBlowup F hΦ hc b u hu s c).hom.IsOver (Spec (.of F)) :=
+  SurfacePair.isOver_boundaryIso_ofInternalBlowup_hom F hΦ hc b s c
+
+/-- `boundaryIso_ofInternalBlowup` preserves the oriented cycle numbering
+(`boundaryCycleAction = 1`). -/
+@[simp]
+theorem boundaryCycleAction_boundaryIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+    letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
+      rw [← Φ.finiteFanScheme_over F]
+      infer_instance
+    letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+      Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    (boundaryIso_ofInternalBlowup F hΦ hc b u hu s c).boundaryCycleAction
+      (Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu)
+      (ofInternalBlowup F hΦ hc b u hu s c).cycle = 1 := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
+    rw [← Φ.finiteFanScheme_over F]
+    infer_instance
+  let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+  let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
+  exact (boundaryIso_ofInternalBlowup F hΦ hc b u hu s c).boundaryCycleAction_mapNodalCycleNumbering
+    B
+
+@[simp]
+theorem ofInternalBlowup_toSurfacePair (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b u hu s c).toSurfacePair =
+      SurfacePair.ofInternalBlowup F hΦ hc b s c :=
+  (rfl)
+
+/-- The canonical toric presentation (`nodalLength = 0`, `iso = Iso.refl _`) of
+`CyclePair.ofInternalBlowup`. -/
+abbrev toricPresentation_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.ToricPresentation
+      ((ofInternalBlowup F hΦ hc b u hu s c).surface ↘ Spec (.of F)) b i r :=
+  SurfacePair.toricPresentation_ofInternalBlowup F hΦ hc b s c
+
+/-- The `j`-th numbered boundary prime divisor of `CyclePair.ofInternalBlowup` is the strict
+transform of the toric boundary component of ray `u j`. -/
+@[simp]
+theorem ofInternalBlowup_boundaryPrime (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) (j : ZMod n) :
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    (ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j =
+      ((Φ.internalBlowupTower F b s c).2.boundaryι.ker).boundaryPrimeEmbedding
+        (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u j)) := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
+    rw [← Φ.finiteFanScheme_over F]
+    infer_instance
+  let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+  let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
+  let e := boundaryIso_ofInternalBlowup F hΦ hc b u hu s c
+  have hgen := e.apply_componentGenericPoint B (ofInternalBlowup F hΦ hc b u hu s c).cycle j
+  rw [boundaryCycleAction_boundaryIso_ofInternalBlowup, map_one, Equiv.Perm.one_apply] at hgen
+  apply Subtype.ext
+  rw [NumberedSurfacePair.coe_boundaryPrime, coe_boundaryPrimeEmbedding, ← hgen,
+    ← Scheme.Hom.comp_apply, boundaryIso_ofInternalBlowup_hom_comp,
+    Scheme.NodalCycleNumbering.componentGenericPoint_def,
+    Φ.component_nodalCycleNumberingOfCyclicRays F hΦ hc b u hu j,
+    Fan.internalBlowupBoundaryPrime_val F]
+  rfl
+
+/-- The Picard rank of an `r`-point internal blow-up of a complete regular toric surface with `n`
+boundary rays satisfies `rank Pic(Y) + 2 = n + r`. -/
+theorem finrank_picard_ofInternalBlowup_add_two (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    Module.finrank ℤ
+        (Additive (LineBundleClass (ofInternalBlowup F hΦ hc b u hu s c).surface)) + 2 =
+      n + r := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  let rc := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
+  let : Module.Free ℤ (ClassGroup rc.ray) := rc.free_classGroup hN
+  let : Module.Finite ℤ (ClassGroup rc.ray) := rc.finite_classGroup
+  let e₁ := Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
+  let e₂ := Fan.internalBlowupPicardMarking F b s c hΦ
+  let : Module.Free ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) :=
+    Module.Free.of_equiv e₁
+  let : Module.Finite ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) :=
+    Module.Finite.equiv e₁
+  have hpic : Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n :=
+    finrank_picard_ofToricFan_add_two F hΦ hc b u hu
+  change Module.finrank ℤ
+      (Additive (LineBundleClass (Φ.internalBlowupTower F b s c).1)) + 2 = n + r
+  rw [← e₂.finrank_eq, Module.finrank_prod, Module.finrank_pi, Fintype.card_fin,
+    add_right_comm, hpic]
+
+/-- The Picard rank of an `r`-point internal blow-up of a complete regular toric surface with `n`
+boundary rays is `n + r - 2`. -/
+theorem finrank_picard_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    Module.finrank ℤ
+        (Additive (LineBundleClass (ofInternalBlowup F hΦ hc b u hu s c).surface)) =
+      n + r - 2 := by
+  have h := finrank_picard_ofInternalBlowup_add_two F hΦ hc b u hu s c
+  omega
+
+end QPainleve.CyclePair
+
+namespace QPainleve.CyclePair
+
+section AlgClosed
+
+variable (F : Type) [Field F] [IsAlgClosed F] {N V : Type}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+/-- On an `r`-point ordered internal blow-up of a complete regular toric surface with `n` boundary
+rays, the boundary self-intersection is `D² = 12 - n - r` (equivalently `12 - D² - n = r`, the
+boundary complexity). -/
+theorem classIntersectionNumber_boundary_self_ofInternalBlowup (hΦ : Φ.IsRegular)
+    (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    Chow.classIntersectionNumber F (ofInternalBlowup F hΦ hc b u hu s c).surface
+        (ofInternalBlowup F hΦ hc b u hu s c).boundaryLineBundleClass
+        (ofInternalBlowup F hΦ hc b u hu s c).boundaryLineBundleClass =
+      12 - (n : ℤ) - (r : ℤ) := by
+  have hnoether := (ofInternalBlowup F hΦ hc b u hu s c).finrank_picard_add_boundary_self
+  have hpic : (Module.finrank ℤ
+      (Additive (LineBundleClass (ofInternalBlowup F hΦ hc b u hu s c).surface)) : ℤ) + 2 =
+      (n : ℤ) + (r : ℤ) := by
+    exact_mod_cast finrank_picard_ofInternalBlowup_add_two F hΦ hc b u hu s c
+  omega
+
+/-- An `r`-point ordered internal blow-up of a complete regular toric surface has boundary
+complexity `r`. -/
+theorem hasBoundaryComplexity_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.HasBoundaryComplexity r :=
+  (ofInternalBlowup F hΦ hc b u hu s c).hasBoundaryComplexity_of_toricPresentation
+    (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c)
+
+/-- If the center rays of an `r`-point internal blow-up span `ℚ ⊗[ℤ] N`, then its boundary
+orthogonal complement `D^⊥ ⊆ Pic(Y)` has rank `r - 2`. -/
+theorem finrank_boundaryOrthogonal_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ)
+    (hspan : Submodule.span ℚ
+      (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] (s j).primitiveGenerator) = ⊤) :
+    Module.finrank ℤ (ofInternalBlowup F hΦ hc b u hu s c).boundaryOrthogonal = r - 2 :=
+  (ofInternalBlowup F hΦ hc b u hu s c).finrank_boundaryOrthogonal_of_toricPresentation
+    (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c) hspan
+
+/-- An internal blow-up of a complete regular toric surface at at most one point (`r ≤ 1`) has
+trivial boundary orthogonal complement `D^⊥ = ⊥`. -/
+@[simp]
+theorem boundaryOrthogonal_ofInternalBlowup_eq_bot (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) (hr : r ≤ 1) :
+    (ofInternalBlowup F hΦ hc b u hu s c).boundaryOrthogonal = ⊥ :=
+  (ofInternalBlowup F hΦ hc b u hu s c).boundaryOrthogonal_eq_bot_of_toricPresentation_le_one
+    (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c) hr
+
+/-- An internal blow-up of a complete regular toric surface at at most one point (`r ≤ 1`) is
+root-free (contains no internal `(-2)`-curves). -/
+theorem isRootFree_ofInternalBlowup_of_le_one (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) (hr : r ≤ 1) :
+    (ofInternalBlowup F hΦ hc b u hu s c).IsRootFree :=
+  (ofInternalBlowup F hΦ hc b u hu s c).isRootFree_of_toricPresentation_le_one
+    (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c) hr
+
+end AlgClosed
+
+end QPainleve.CyclePair
