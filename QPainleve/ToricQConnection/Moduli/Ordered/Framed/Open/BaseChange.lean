@@ -62,12 +62,6 @@ abbrev framedStableEpiAtZeroOpenι {U : Over B} (M : (P).obj (O U)) :
 
 local notation "ι" => framedStableEpiAtZeroOpenι k o v d s hv
 
-instance framedStableEpiAtZeroOpenι_mono {U : Over B} (M : (P).obj (O U)) :
-    Mono (ι M) := by
-  have : Mono (ι M).left.left := inferInstanceAs (Mono (W M).ι)
-  have : Mono (ι M).left := Over.mono_of_mono_left _
-  exact Over.mono_of_mono_left _
-
 /-- A lift through the full subfamily exists precisely on maps factoring
 uniquely through the open inclusion in the test category. -/
 theorem framedStableEpiAtZeroInclusion_map_essImage_iff_existsUnique {U V : Over B}
