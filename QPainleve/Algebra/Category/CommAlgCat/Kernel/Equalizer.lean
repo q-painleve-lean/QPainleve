@@ -68,7 +68,7 @@ variable {R : Type u} [CommRing R] {M M' : Type v} {N N' : Type*}
 /-- For maps already given by squares, finite generation of the image
 of the difference on variables suffices. Only the target of that
 difference needs to be projective. -/
-theorem exists_prod_baseChange_eq_zero_iff_kerBaseChangeFunctorMap_app_eq
+theorem exists_prod_baseChange_apply_eq_zero_iff_kerBaseChangeFunctorMap_app_eq
     [Projective R M'] {a a' : M →ₗ[R] M'} {b b' : N →ₗ[R] N'}
     (h : b ∘ₗ d = d' ∘ₗ a) (h' : b' ∘ₗ d = d' ∘ₗ a')
     [Module.Finite R (a - a').range] :
@@ -100,32 +100,14 @@ include hτ hσ in
 /-- Append a fixed finite set of linear equations for agreement of two
 scalar-compatible transformations on solutions over all test algebras.
 The target equations may take values in an arbitrary module. -/
-theorem exists_prod_baseChange_eq_zero_iff_app_eq :
+theorem exists_prod_baseChange_apply_eq_zero_iff_app_eq :
     ∃ (n : ℕ) (δ : M →ₗ[R] Fin n → R), ∀ (S : CommAlgCat.{max u v} R)
       (x : ker (d.baseChange S)), (d.prod δ).baseChange S x.val = 0 ↔ τ.app S x = σ.app S x := by
-  -- Forget the target equations before lifting the transformations.
-  let z : M' →ₗ[R] M' := 0
-  have hz : (0 : N' →ₗ[R] M') ∘ₗ d' = z ∘ₗ id := by simp [z]
-  let i := kerBaseChangeFunctorMap.{max u v} hz
-  have hi (S : CommAlgCat.{max u v} R) : Function.Injective (i.app S) := by
-    intro x y he
-    have e := congrArg Subtype.val he
-    rw [coe_kerBaseChangeFunctorMap_app hz S x, coe_kerBaseChangeFunctorMap_app hz S y,
-      baseChange_id, id_apply, id_apply] at e
-    exact Subtype.ext e
-  obtain ⟨a, b, h, he⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul z (τ ≫ i)).mpr (by
-    intro S s x
-    exact (congrArg (i.app S) (hτ S s x)).trans
-      (kerBaseChangeFunctorMap_app_smul hz S s (τ.app S x)))
-  obtain ⟨a', b', h', he'⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul z (σ ≫ i)).mpr (by
-    intro S s x
-    exact (congrArg (i.app S) (hσ S s x)).trans
-      (kerBaseChangeFunctorMap_app_smul hz S s (σ.app S x)))
-  obtain ⟨n, δ, hδ⟩ :=
-    d.exists_prod_baseChange_eq_zero_iff_kerBaseChangeFunctorMap_app_eq z h h'
-  refine ⟨n, δ, fun S x ↦ ?_⟩
-  rw [hδ, he, he']
-  exact (hi S).eq_iff
+  let : AddCommGroup N' := Module.addCommMonoidToAddCommGroup R
+  obtain ⟨a, b, h, he⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' τ).mpr hτ
+  obtain ⟨a', b', h', he'⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' σ).mpr hσ
+  rw [← he, ← he']
+  exact d.exists_prod_baseChange_apply_eq_zero_iff_kerBaseChangeFunctorMap_app_eq d' h h'
 
 include hτ hσ in
 /-- The equalizer is itself a solution functor with the same variables.
@@ -134,7 +116,7 @@ theorem exists_isLimit_fork_kerBaseChangeFunctorProdι :
     ∃ (n : ℕ) (δ : M →ₗ[R] Fin n → R)
       (e : d.kerBaseChangeFunctorProdι δ ≫ τ = d.kerBaseChangeFunctorProdι δ ≫ σ),
       Nonempty (IsLimit (Fork.ofι _ e)) := by
-  obtain ⟨n, δ, h⟩ := d.exists_prod_baseChange_eq_zero_iff_app_eq d' τ σ hτ hσ
+  obtain ⟨n, δ, h⟩ := d.exists_prod_baseChange_apply_eq_zero_iff_app_eq d' τ σ hτ hσ
   exact ⟨n, δ, d.exists_isLimit_fork_kerBaseChangeFunctorProdι_of_iff d' τ σ δ h⟩
 
 end LinearMap
