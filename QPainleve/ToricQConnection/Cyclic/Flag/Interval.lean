@@ -63,12 +63,11 @@ theorem isPure_subtype (hex : ⨆ j : ℤ, z ^ j • L = ⊤) : L.subtype.IsPure
     rw [h.flag.last, zpow_zero, mul_one, mul_zero, add_zero] at he
     rw [he]
     exact le_iSup (fun k : ℤ ↦ (T) ^ k • L) _
-  have hs := h.flag.finite_projective_subquotient (Fin.last r) 0
+  have hs := (h.flag.finite_projective_subquotient (Fin.last r) 0).2
   rw [h.flag.first, h.flag.last] at hs
-  obtain ⟨_, _⟩ := hs
   have hi := isPure_subtype_of_flat_grades h.cyclic.antitone htop (c := 0) fun j _ ↦ by
     rw [zpow_add, zpow_one, mul_smul]
-    obtain ⟨_, _⟩ := finite_projective_subquotient_smul ((T) ^ j) L ((T) • L)
+    have := projective_subquotient_smul ((T) ^ j) L ((T) • L)
     infer_instance
   rwa [zpow_zero, one_smul] at hi
 

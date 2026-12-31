@@ -27,6 +27,13 @@ theorem intermediate_ker_map :
   rw [← comap_bot, intermediate_comap_map, intermediate_bot, comap_inf, ← inf_assoc,
     inf_eq_left.mpr hv]
 
+/-- A subquotient map vanishes precisely when the original map takes
+the source numerator into the target denominator. -/
+@[simp] theorem map_eq_zero_iff :
+    map f hv hu = 0 ↔ V.map f ≤ U' := by
+  rw [← LinearMap.ker_eq_top, ← intermediate_inj, intermediate_ker_map, intermediate_top,
+    inf_eq_left, map_le_iff_le_comap]
+
 /-- The preimage of the range is the image of the source numerator
 enlarged by the target denominator. -/
 theorem intermediate_range_map (h : U' ≤ V') :

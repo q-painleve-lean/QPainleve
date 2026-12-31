@@ -37,15 +37,19 @@ theorem finite_projective_subquotient_pow_smul (i j : Fin (r + 1)) (k : ℕ) :
     rw [H.first, H.last] at hstep
     obtain ⟨_, _⟩ := hstep
     have step := (H.mem_Icc 0).1.trans (H.mem_Icc 0).2
-    obtain ⟨hle, _, _⟩ := Submodule.finite_projective_subquotient_pow_smul step k
+    have hle := pow_smul_le step k
+    have := Submodule.finite_subquotient_pow_smul step k
+    have := Submodule.projective_subquotient_pow_smul step k
     have hj := H.finite_projective_subquotient (Fin.last r) j
     rw [H.last] at hj
     obtain ⟨_, _⟩ := hj
-    obtain ⟨_, _⟩ := finite_projective_subquotient_smul (e ^ k) L (C j)
+    have := finite_subquotient_smul (e ^ k) L (C j)
+    have := projective_subquotient_smul (e ^ k) L (C j)
     have hlow := smul_mono_right (e ^ k) (H.mem_Icc j).2
     have := finite_subquotient_trans (R := R) hle hlow
     have := projective_subquotient_trans (R := R) hle hlow
-    obtain ⟨_, _⟩ := finite_projective_subquotient_smul e L (e ^ k • C j)
+    have := finite_subquotient_smul e L (e ^ k • C j)
+    have := projective_subquotient_smul e L (e ^ k • C j)
     have hi := H.finite_projective_subquotient i 0
     rw [H.first] at hi
     obtain ⟨_, _⟩ := hi

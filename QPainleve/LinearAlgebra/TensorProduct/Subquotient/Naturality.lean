@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-! # Naturality of the comparison of recomputed interval quotients -/

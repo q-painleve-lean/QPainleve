@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
 
@@ -101,20 +100,5 @@ noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Modu
     (x : P) : (mapEquivOfKerLe P f h).symm
       (Quotient.mk (⟨f x, mem_map_of_mem x.property⟩ : P.map f)) = Quotient.mk x := by
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]
-
-namespace Subquotient
-
-variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-  {P Q : Submodule R M} {P' Q' : Submodule R N}
-  (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
-
-/-- A subquotient map vanishes precisely when the original map takes
-the source numerator into the target denominator. -/
-@[simp] theorem map_eq_zero_iff :
-    map f hp hq = 0 ↔ P.map f ≤ Q' := by
-  rw [← LinearMap.ker_eq_top, ← intermediate_inj, intermediate_ker_map, intermediate_top,
-    inf_eq_left, map_le_iff_le_comap]
-
-end Subquotient
 
 end Submodule

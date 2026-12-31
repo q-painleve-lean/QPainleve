@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
-/-! # Finite projective intervals under translation and iteration -/
+/-! # Finiteness and projectivity of translated intervals -/
 
 public section
 
@@ -17,34 +17,44 @@ namespace Submodule
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
-/-- Translating both ends of a finite projective interval preserves
-finiteness and projectivity. -/
-theorem finite_projective_subquotient_smul (e : M ≃ₗ[R] M) (P Q : Submodule R M)
-    [Module.Finite R (P.Subquotient Q)] [Module.Projective R (P.Subquotient Q)] :
-    Module.Finite R ((e • P).Subquotient (e • Q)) ∧
-      Module.Projective R ((e • P).Subquotient (e • Q)) := by
-  let g : P.Subquotient Q ≃ₗ[R] (e • P).Subquotient (e • Q) := Subquotient.congr e rfl rfl
-  exact ⟨Module.Finite.equiv g, Module.Projective.of_equiv g⟩
+/-- Translating both endpoints preserves finite generation. -/
+theorem finite_subquotient_smul (e : M ≃ₗ[R] M) (P Q : Submodule R M)
+    [Module.Finite R (P.Subquotient Q)] :
+    Module.Finite R ((e • P).Subquotient (e • Q)) :=
+  Module.Finite.equiv (Subquotient.congr (p := P) (q := Q) e rfl rfl)
 
-/-- A finite projective first quotient gives finite projective quotients
-by every positive power of the parameter. -/
-theorem finite_projective_subquotient_pow_smul {e : M ≃ₗ[R] M} {P : Submodule R M}
-    (h : e • P ≤ P) [Module.Finite R (P.Subquotient (e • P))]
-    [Module.Projective R (P.Subquotient (e • P))] (k : ℕ) :
-    e ^ k • P ≤ P ∧ Module.Finite R (P.Subquotient (e ^ k • P)) ∧
-      Module.Projective R (P.Subquotient (e ^ k • P)) := by
-  let L : ℕ → Submodule R M := fun i ↦ e ^ i • P
-  have hle (i : ℕ) (_ : i < k) : L (i + 1) ≤ L i := by
-    simpa only [L, pow_succ, mul_smul] using smul_mono_right (e ^ i) h
-  have hs (i : ℕ) : Module.Finite R ((L i).Subquotient (L (i + 1))) ∧
-      Module.Projective R ((L i).Subquotient (L (i + 1))) := by
-    have hsucc : L (i + 1) = e ^ i • e • P := by simp only [L, pow_succ, mul_smul]
-    rw [hsucc]
-    exact finite_projective_subquotient_smul (e ^ i) P (e • P)
-  obtain ⟨hl, hf⟩ := finite_subquotient_flag (R := R) L k hle fun i _ ↦ (hs i).1
-  have hp := (projective_subquotient_flag (R := R) L k hle fun i _ ↦ (hs i).2).2
-  have hz : L 0 = P := by simp only [L, pow_zero, one_smul]
-  rw [hz] at hl hf hp
-  exact ⟨hl, hf, hp⟩
+/-- Translating both endpoints preserves projectivity. -/
+theorem projective_subquotient_smul (e : M ≃ₗ[R] M) (P Q : Submodule R M)
+    [Module.Projective R (P.Subquotient Q)] :
+    Module.Projective R ((e • P).Subquotient (e • Q)) :=
+  Module.Projective.of_equiv (Subquotient.congr (p := P) (q := Q) e rfl rfl)
+
+variable {e : M ≃ₗ[R] M} {P : Submodule R M} (h : e • P ≤ P)
+
+include h
+
+private theorem pow_smul_step (i : ℕ) : e ^ (i + 1) • P ≤ e ^ i • P := by
+  rw [pow_succ, mul_smul]
+  exact smul_mono_right _ h
+
+/-- Finite generation of the first quotient suffices for every power. -/
+theorem finite_subquotient_pow_smul [Module.Finite R (P.Subquotient (e • P))] (k : ℕ) :
+    Module.Finite R (P.Subquotient (e ^ k • P)) := by
+  have hf := (finite_subquotient_flag (R := R) (fun i ↦ e ^ i • P) k
+    (fun i _ ↦ pow_smul_step h i) fun i _ ↦ by
+      rw [pow_succ, mul_smul]
+      exact finite_subquotient_smul (e ^ i) P (e • P)).2
+  rw [show e ^ (0 : ℕ) • P = P by rw [pow_zero, one_smul]] at hf
+  exact hf
+
+/-- Projectivity of the first quotient suffices for every power. -/
+theorem projective_subquotient_pow_smul [Module.Projective R (P.Subquotient (e • P))] (k : ℕ) :
+    Module.Projective R (P.Subquotient (e ^ k • P)) := by
+  have hp := (projective_subquotient_flag (R := R) (fun i ↦ e ^ i • P) k
+    (fun i _ ↦ pow_smul_step h i) fun i _ ↦ by
+      rw [pow_succ, mul_smul]
+      exact projective_subquotient_smul (e ^ i) P (e • P)).2
+  rw [show e ^ (0 : ℕ) • P = P by rw [pow_zero, one_smul]] at hp
+  exact hp
 
 end Submodule

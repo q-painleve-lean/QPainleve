@@ -10,8 +10,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Jet
 public import QPainleve.RingTheory.FittingIdeal.Vanishing
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Length
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Submodule.Flag.Surjectivity
-import Mathlib.RingTheory.Flat.LocallyFree
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
 
 /-!
 # The closed condition of carrying one cyclic flag into another
@@ -76,6 +75,17 @@ theorem jetIdeal_fg : (h.jetIdeal g hn hf hb).FG := by
   obtain ⟨_, _⟩ := hD
   exact (Submodule.fg_range _).minorsIdeal_one
 
+/-- Vanishing of the jet ideal tests inclusion at every stage over the ground ring. -/
+@[simp] theorem jetIdeal_eq_bot_iff :
+    h.jetIdeal g hn hf hb = ⊥ ↔ ∀ i, (C i).map f ≤ D i := by
+  rw [jetIdeal_def, iSup_eq_bot]
+  apply forall_congr'
+  intro i
+  have hD := g.finite_projective_subquotient_variable (Fin.last r) i b
+  rw [g.flag.last] at hD
+  obtain ⟨_, _⟩ := hD
+  rw [minorsIdeal_one_range_eq_bot_iff, clearedJetMap_eq_zero_iff]
+
 /-- The jet ideal represents simultaneous inclusion, including over
 nonflat test algebras whenever the target lattice stays embedded. -/
 theorem jetIdeal_le_ker_iff {S : Type*} [CommRing S] [Algebra R S]
@@ -128,19 +138,6 @@ theorem jetIdeal_le_ker_iff_map_eq
   rw [h.flag.last, g.flag.last] at htop
   have hp := eq_of_le_of_length_subquotient_le htop hu hfin hlen
   have H := g.flag.baseChange S (fun _ ↦ hj)
-  refine Submodule.map_eq_of_map_last H.monotone hle (by rwa [h.flag.last, g.flag.last]) ?_
-  intro i φ hs
-  have := h.flag.finite i
-  have := h.flag.projective i
-  have := H.finite i
-  have := H.projective i
-  let π := Subquotient.baseChangeMap S (C i.succ) (C i.castSucc)
-  have hπ := Subquotient.baseChangeMap_surjective S (C i.succ) (C i.castSucc)
-  refine Function.Injective.of_comp_right (g := π) ?_ hπ
-  refine (Module.bijective_of_surjective_of_rankAtStalk_eq (φ := φ ∘ₗ π)
-    (hs.comp hπ) ?_).1
-  intro m hm
-  rw [Module.rankAtStalk_baseChange]
-  exact (h.flag.rank i _).trans (H.rank i _).symm
+  exact h.flag.map_baseChange_eq_of_map_last H hle hp
 
 end QPainleve.ToricQConnection.HasCyclicFlag

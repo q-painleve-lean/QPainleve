@@ -16,12 +16,14 @@ open scoped Pointwise
 
 /-- A semiconjugacy transports every integral translate to the corresponding
 translate of the image. -/
-theorem Submodule.map_zpow_smul_of_semiconj {R M N : Type*} [Semiring R]
+theorem Submodule.map_zpow_smul_of_semiconj {R M N G H : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    {z : M ≃ₗ[R] M} {w : N ≃ₗ[R] N} {f : M →ₗ[R] N} (hf : Function.Semiconj f z w)
-    (k : ℤ) (L : Submodule R M) : (z ^ k • L).map f = w ^ k • L.map f :=
-  (smul_map_restrictScalars_of_forall f (w ^ k) (z ^ k)
-    (fun x ↦ (TauCeti.apply_zpow_smul (a := z) (b := w) (f := f) hf k x).symm) L).symm
+    [Group G] [Group H] [DistribMulAction G M] [SMulCommClass G R M]
+    [DistribMulAction H N] [SMulCommClass H R N]
+    {g : G} {h : H} {f : M →ₗ[R] N} (he : ∀ x, f (g • x) = h • f x)
+    (k : ℤ) (L : Submodule R M) : (g ^ k • L).map f = h ^ k • L.map f :=
+  (smul_map_restrictScalars_of_forall f (h ^ k) (g ^ k)
+    (fun x ↦ (TauCeti.apply_zpow_smul (a := g) (b := h) (f := f) he k x).symm) L).symm
 
 namespace LinearMap
 

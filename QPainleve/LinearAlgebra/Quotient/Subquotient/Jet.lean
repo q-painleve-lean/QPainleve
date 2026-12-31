@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
 import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-!
 # Testing lattice inclusions on a finite jet
@@ -36,7 +37,8 @@ include hf hb hd in
 private theorem le_comap_pow_smul :
     z ^ (b + 1) • L ≤ (w ^ b • D).comap ((w ^ b).toLinearMap ∘ₗ f) := by
   have he : (z ^ (b + 1) • L).map f = w ^ (b + 1) • L.map f := by
-    simpa only [zpow_natCast] using map_zpow_smul_of_semiconj hf (↑(b + 1 : ℕ)) L
+    simpa only [zpow_natCast] using
+      map_zpow_smul_of_semiconj (g := z) (h := w) (f := f) hf (↑(b + 1 : ℕ)) L
   rw [← map_le_iff_le_comap, Submodule.map_comp, he, pow_succ' w, mul_smul]
   rw [← map_le_iff_le_comap, Submodule.map_comp] at hb
   change w ^ b • L.map f ≤ P at hb
