@@ -23,7 +23,7 @@ by the ideal of a finite jet times its ambient module.
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry.Scheme.Modules
+open CategoryTheory MonoidalCategory AlgebraicGeometry.Scheme.Modules
 open CategoryTheory.Limits hiding pullback
 
 universe u
@@ -38,6 +38,18 @@ local notation "η" => Adjunction.unit (pullbackPushforwardAdjunction j)
 theorem kernelSubobject_unit_eq_imageSubobject_tensorSheafι (M : X.Modules) :
     kernelSubobject ((η).app M) = imageSubobject (j.ker.tensorSheafι M) :=
   ((ShortComplex.exact_iff_image_eq_kernel _).mp (j.exact_tensorSheafι_unit_app M)).symm
+
+/-- The kernel lies in the stage if and only if its quotient is already a module
+on the closed subscheme. No finiteness or quasi-coherence is needed here. -/
+theorem kernelSubobject_unit_le_iff_isIso_unit_cokernel (V : Subobject M) :
+    kernelSubobject ((η).app M) ≤ V ↔ IsIso ((η).app (cokernel V.arrow)) := by
+  have : Epi (cokernel.π V.arrow ▷ j.ker.sheaf) :=
+    inferInstanceAs (Epi ((tensorRight j.ker.sheaf).map (cokernel.π V.arrow)))
+  have he : kernelSubobject (cokernel.π V.arrow) = V := by
+    rw [kernelSubobject_cokernel_π_of_isNormalMonoCategory, Subobject.mk_arrow]
+  rw [j.kernelSubobject_unit_eq_imageSubobject_tensorSheafι, imageSubobject_le_iff_factors,
+    j.isIso_unit_app_iff_tensorSheafι_eq_zero, ← cancel_epi (cokernel.π V.arrow ▷ j.ker.sheaf),
+    IdealSheafData.tensorSheafι_naturality, comp_zero, ← kernelSubobject_factors_iff, he]
 
 /-- Restriction to a closed subscheme orders subobjects modulo the kernel of restriction. -/
 theorem pulled_le_pulled_iff (U V : Subobject M) :

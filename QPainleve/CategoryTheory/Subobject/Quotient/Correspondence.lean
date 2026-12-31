@@ -18,14 +18,15 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.NatTrans
 
-variable {C D : Type*} [Category* C] [Category* D] [Abelian C]
+variable {C D : Type*} [Category* C] [Category* D]
     [HasImages D] [∀ {A B : D} (f : A ⟶ B), Epi (factorThruImage f)]
     {F : C ⥤ D} {G : D ⥤ C} (η : 𝟭 C ⟶ F ⋙ G) [∀ M, Epi (η.app M)]
     [G.PreservesEpimorphisms] {M : C}
 
 /-- Computing the image after applying the second functor amounts to taking the
 direct image along the component of the quotient transformation. -/
-theorem mapSubobject_imageSubobject_map_arrow [G.PreservesMonomorphisms] (U : Subobject M) :
+theorem mapSubobject_imageSubobject_map_arrow [Balanced C] [HasImages C] [HasEqualizers C]
+    [G.PreservesMonomorphisms] (U : Subobject M) :
     G.mapSubobject _ (imageSubobject (F.map U.arrow)) =
       (Subobject.exists (η.app M)).obj U := by
   rw [G.mapSubobject_imageSubobject, ← imageSubobject_comp_eq_of_epi (η.app U),
@@ -33,7 +34,8 @@ theorem mapSubobject_imageSubobject_map_arrow [G.PreservesMonomorphisms] (U : Su
   congr 1
   exact (η.naturality U.arrow).symm
 
-variable [HasPullbacks D] [PreservesLimitsOfShape WalkingCospan G] [G.ReflectsIsomorphisms]
+variable [Abelian C] [HasPullbacks D] [PreservesLimitsOfShape WalkingCospan G]
+    [G.ReflectsIsomorphisms]
 
 /-- The order on images sees a subobject only up to adjoining the kernel. -/
 theorem imageSubobject_map_arrow_le_iff (U V : Subobject M) :

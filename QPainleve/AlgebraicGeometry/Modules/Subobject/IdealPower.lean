@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Stalk
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 
 /-!
 # Uniform bounds for subobjects with supported quotient
@@ -22,7 +22,7 @@ one common infinitesimal neighbourhood therefore suffices.
 
 public section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry.Scheme.Modules
+open CategoryTheory AlgebraicGeometry.Scheme.Modules
 open CategoryTheory.Limits hiding pullback
 
 universe u
@@ -42,17 +42,17 @@ theorem kernelSubobject_unit_le_iff_smul_le :
   simp only [le_iff_stalkSubmodule, stalkSubmodule_kernelSubobject,
     Scheme.Hom.ker_stalkₗ_unit_app_of_isClosedImmersion]
 
-/-- The kernel lies in the stage if and only if its quotient is already a module
-on the closed subscheme. No finiteness or quasi-coherence is needed here. -/
-theorem kernelSubobject_unit_le_iff_isIso_unit_cokernel :
-    kernelSubobject ((η).app M) ≤ V ↔ IsIso ((η).app (cokernel V.arrow)) := by
-  have : Epi (cokernel.π V.arrow ▷ j.ker.sheaf) :=
-    inferInstanceAs (Epi ((tensorRight j.ker.sheaf).map (cokernel.π V.arrow)))
-  have he : kernelSubobject (cokernel.π V.arrow) = V := by
-    rw [kernelSubobject_cokernel_π_of_isNormalMonoCategory, Subobject.mk_arrow]
-  rw [j.kernelSubobject_unit_eq_imageSubobject_tensorSheafι, imageSubobject_le_iff_factors,
-    j.isIso_unit_app_iff_tensorSheafι_eq_zero, ← cancel_epi (cokernel.π V.arrow ▷ j.ker.sheaf),
-    IdealSheafData.tensorSheafι_naturality, comp_zero, ← kernelSubobject_factors_iff, he]
+/-- The kernel bound can be tested on sections of any quotient over affine opens.
+The quotient need not be quasi-coherent or of finite type. -/
+theorem kernelSubobject_unit_le_iff_ker_ideal_le_annihilator :
+    kernelSubobject ((η).app M) ≤ V ↔ ∀ U : X.affineOpens,
+      j.ker.ideal U ≤ Module.annihilator Γ(X, U) Γ(cokernel V.arrow, U) := by
+  rw [j.kernelSubobject_unit_le_iff_isIso_unit_cokernel]
+  refine ⟨fun h U ↦ ?_, isIso_unit_app_of_ker_ideal_le_annihilator j _⟩
+  let e : cokernel V.arrow ≅ (pushforward j).obj ((pullback j).obj (cokernel V.arrow)) :=
+    asIso ((η).app (cokernel V.arrow))
+  rw [(sectionsLinearEquiv e U).annihilator_eq]
+  exact j.ker_ideal_le_annihilator_pushforward _ U
 
 /-- The scheme-theoretic support of the quotient determines exactly which
 closed subschemes can be used to recover the stage. -/
@@ -60,12 +60,8 @@ theorem kernelSubobject_unit_le_iff_ker_le_annihilator
     [(cokernel V.arrow).IsQuasicoherent]
     (hV : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(cokernel V.arrow, U)) :
     kernelSubobject ((η).app M) ≤ V ↔ j.ker ≤ (cokernel V.arrow).annihilator hV := by
-  rw [kernelSubobject_unit_le_iff_isIso_unit_cokernel]
-  refine ⟨fun h ↦
-    ker_le_annihilator_of_iso_pushforward hV j (asIso ((η).app (cokernel V.arrow))),
-    fun h ↦ ?_⟩
-  exact isIso_unit_app_of_ker_ideal_le_annihilator j _ fun U ↦
-    (IdealSheafData.le_def.mp h U).trans_eq (annihilator_ideal _ hV U)
+  rw [j.kernelSubobject_unit_le_iff_ker_ideal_le_annihilator, IdealSheafData.le_def]
+  simp only [annihilator_ideal]
 
 end AlgebraicGeometry.Scheme.Hom
 
