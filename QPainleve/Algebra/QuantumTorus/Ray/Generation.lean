@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Submodule.Invariant.Basic
 import QPainleve.Order.OppositeChains
 import Mathlib.Order.SuccPred.Int
@@ -27,7 +28,11 @@ open Module Multiplicative TauCeti TwistedMonoidAlgebra Submodule
 namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R M : Type*} [CommSemiring R] {q : Rˣ}
+    {h : finrank ℤ N = 2}
+
+section
+
+variable {R M : Type*} [CommSemiring R] {q : Rˣ}
     [AddCommMonoid M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {u : N} {P Q : ℤ → Submodule R M}
     (he : IsRayEquivariant a u P) (he' : IsRayEquivariant a (-u) Q)
@@ -42,10 +47,11 @@ is the sum of the corresponding parts of `T` over all character translates. -/
 theorem map₂_top_inf_opposite_eq_iSup (r s : ℤ) :
     map₂ a.toLinearMap ⊤ (H r s ⊓ T) =
       ⨆ m : Dual ℤ N, H (r + m u) (s - m u) ⊓ T := by
-  rw [map₂_top_eq_iSup_monomial]
+  rw [a.map₂_top_eq_iSup_monomial]
   refine iSup_congr fun m ↦ ?_
   have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)
-  have hT : T.map (a (of (ofAdd m))) = T := a.map_eq_of_mem_invtSubmodule hu.unit (ht _) (ht _)
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom hu.unit)
+  have hT : T.map (a (of (ofAdd m))) = T := e.map_eq_of_mem_invtSubmodule (ht _) (ht _)
   rw [map_inf _ ((hu.map a).isSMulRegular M), hT, ← smul_inf_opposite he he' m r s]
   rfl
 
@@ -77,7 +83,7 @@ theorem inf_sup_inf_eq_map₂_top_of_le_inf_opposite (ha : Antitone P) (ha' : An
     S ⊓ P p ⊔ S ⊓ Q n = S := by
   dsimp only
   refine le_antisymm (sup_le inf_le_left inf_le_left) ?_
-  rw [map₂_top_eq_iSup_monomial]
+  rw [a.map₂_top_eq_iSup_monomial]
   refine iSup_le fun m ↦ ?_
   have hi := le_iSup (fun k : Dual ℤ N ↦ U.map (a (of (ofAdd k)))) m
   have hm : U.map (a (of (ofAdd m))) ≤ H (r + m u) (s - m u) := by
@@ -112,5 +118,50 @@ theorem map₂_top_inf_opposite_eq_top [IsModularLattice (Submodule R M)]
     exact hcover j
   · exact ((Equiv.addLeft r).iSup_comp (g := P)).trans hp
   · exact ((Equiv.subLeft s).iSup_comp (g := Q)).trans hn
+
+end
+
+variable {R M : Type*} [CommRing R] {q : Rˣ} [AddCommGroup M] [Module R M]
+    {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P Q : ℤ → Submodule R M} (ha : Antitone P) (ha' : Antitone Q)
+    (he : IsRayEquivariant a u P) (he' : IsRayEquivariant a (-u) Q)
+
+include ha ha' he he' in
+/-- The least invariant submodule containing the representatives of `V` at
+opposite cuts realizes `V`, meets the cuts in exactly those representatives,
+and has zero vertical loss at every complementary pair of cuts.
+Only stability of the preimage under monomials and the spanning property
+at the given cuts are required of the rational model. -/
+theorem exists_isLeast_invariant_of_span_inf_opposite
+    {A L W : Type*} [Semiring A] [SMul R A] [Module A M] [IsScalarTower R A M]
+    [Semiring L] [SMul A L] [AddCommMonoid W] [Module A W] [Module L W] [IsScalarTower A L W]
+    (f : M →ₗ[A] W) (V : Submodule L W)
+    (hv : ∀ (m : Dual ℤ N) z, f z ∈ V → f (a (of (ofAdd m)) z) ∈ V)
+    (r s : ℤ)
+    (hspan : span L (f '' (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M)) = V) :
+    ∃ S : Submodule R M,
+      IsLeast {U | (∀ c, U ∈ (a c).invtSubmodule) ∧ (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M) ⊆ U} S ∧
+      span L (f '' S) = V ∧
+      ↑(P r ⊓ Q s ⊓ S) = (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M) ∧
+      ∀ p n : ℤ, p + n ≤ r + s + 1 → Subsingleton (S.Subquotient (S ⊓ P p ⊔ S ⊓ Q n)) := by
+  let T := ((V.restrictScalars A).comap f).restrictScalars R
+  let H := P r ⊓ Q s
+  let S := map₂ a.toLinearMap ⊤ (H ⊓ T)
+  have hleast := a.isLeast_map₂_top (H ⊓ T)
+  have hlo : H ⊓ T ≤ S := hleast.1.2
+  have hhi : S ≤ T := by
+    unfold S
+    rw [a.map₂_top_eq_iSup_monomial]
+    exact iSup_le fun m ↦ map_le_iff_le_comap.mpr fun z hz ↦ hv m z hz.2
+  refine ⟨S, hleast, ?_, ?_, ?_⟩
+  · refine le_antisymm (span_le.mpr (Set.image_subset_iff.mpr hhi)) ?_
+    exact hspan.ge.trans (span_mono (Set.image_mono hlo))
+  · have hEq : H ⊓ S = H ⊓ T :=
+      le_antisymm (inf_le_inf_left _ hhi) (le_inf inf_le_left hlo)
+    exact congrArg SetLike.coe hEq
+  · intro p n hpn
+    exact Subquotient.subsingleton_iff.mpr
+      (inf_sup_inf_eq_map₂_top_of_le_inf_opposite he he' ha ha'
+        (show H ⊓ T ≤ H from inf_le_left) hpn).ge
 
 end QPainleve.IntegralTorus

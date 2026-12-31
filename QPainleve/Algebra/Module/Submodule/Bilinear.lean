@@ -7,18 +7,16 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Bilinear
 
-/-! # Bilinear images of spanning families -/
+/-! # Bilinear images of spans -/
 
 public section
 
-namespace Submodule
+open Submodule
 
-/-- A spanning family in the left input computes the bilinear image as a sum of maps. -/
-theorem map₂_top_eq_iSup_of_span_range_eq_top {ι R M N P : Type*} [CommSemiring R]
+/-- The bilinear image of a span is the sum of the images under its generators. -/
+theorem LinearMap.map₂_span_range_eq_iSup {ι : Sort*} {R M N P : Type*} [CommSemiring R]
     [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module R N] [Module R P]
-    (f : M →ₗ[R] N →ₗ[R] P) {b : ι → M} (hb : span R (Set.range b) = ⊤) (U : Submodule R N) :
-    map₂ f ⊤ U = ⨆ i, U.map (f (b i)) := by
-  rw [← hb, span_range_eq_iSup, map₂_iSup_left]
+    (f : M →ₗ[R] N →ₗ[R] P) (b : ι → M) (U : Submodule R N) :
+    map₂ f (span R (Set.range b)) U = ⨆ i, U.map (f (b i)) := by
+  rw [span_range_eq_iSup, map₂_iSup_left]
   simp only [map₂_span_singleton_eq_map]
-
-end Submodule
