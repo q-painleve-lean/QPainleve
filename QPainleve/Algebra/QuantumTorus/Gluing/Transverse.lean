@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Recovery
-public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
+public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Opposite
 
 /-!

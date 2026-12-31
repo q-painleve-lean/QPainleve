@@ -205,27 +205,3 @@ theorem rayOrderIso_apply_of_unit (L : {L : Submodule R M // a (of (ofAdd β)) �
   simpa [P] using (zpow_smul_eq_add_zsmul he i 0).symm
 
 end QPainleve.IntegralTorus
-
-open QPainleve.IntegralTorus
-
-namespace Orientation
-
-variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {v : N} {m : Dual ℤ N} (hm : m v = 1)
-    {R A M : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M] {q : Rˣ}
-    {a : OrientedTorus o h q →ₐ[R] A} {P Q : ℤ → Submodule R M}
-
-/-- The coordinate preserves every mixed intersection on the transverse rows.
-The rows need not be exhaustive or decreasing. -/
-theorem X_smul_inf_transverse (hP : IsRayEquivariant a (o.transverse h m) P)
-    (hQ : IsRayEquivariant a (-(o.transverse h m)) Q) (i j : ℤ) :
-    (rayOperatorEquiv o h q hm a).X • (P i ⊓ Q j) = P i ⊓ Q j := by
-  let X := (rayOperatorEquiv o h q hm a).X
-  have he : X • (P i ⊓ Q j) = X • P i ⊓ X • Q j :=
-    Submodule.map_inf (DistribSMul.toLinearMap R M X) (MulAction.injective X)
-  exact he.trans (congrArg₂ (· ⊓ ·)
-    (by simpa [X] using hP.X_smul a hm i)
-    (by simpa [X] using hQ.X_smul a hm j))
-
-end Orientation
