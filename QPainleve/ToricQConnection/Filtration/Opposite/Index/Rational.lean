@@ -118,13 +118,10 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
     rw [← hx, Submodule.map_lsmul_T_restrictScalars]
   split
   · exact (End.mem_invtSubmodule_iff_map_le _).mpr hxD.le
-  rw [End.mem_invtSubmodule_iff_forall_mem_of_mem]
-  intro y hy
-  obtain ⟨y, hy', rfl⟩ := hxD.ge hy
-  rw [← mul_apply_eq_comp, ← map_mul, TwistedMonoidAlgebra.of_mul_of, ← ofAdd_add,
-    neg_add_cancel, ofAdd_zero, TwistedMonoidAlgebra.of_one, map_smul,
-    map_one, LinearMap.smul_apply, one_apply_eq_self]
-  exact (D).smul_mem _ hy'
+  have hm := map_character_map_inv_character a (ofAdd x) (D)
+  rw [hxD] at hm
+  rw [ofAdd_neg]
+  exact (End.mem_invtSubmodule_iff_map_le _).mpr hm.le
 
 /-- For a Laurent submodule over an algebraically closed field the
 finite-site correction is the composition length over the Laurent ring.

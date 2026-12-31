@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Flat.Basic
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Filtration.Orbit.Saturation
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import QPainleve.Algebra.QuantumTorus.Oriented.Laurent
+import QPainleve.Algebra.QuantumTorus.Oriented.Rational
 
 /-! # Flatness and rational spans for principal parts along rays -/
 
@@ -79,16 +79,17 @@ and has the same principal parts there along every ray on which the
 localizing character is nonzero. -/
 theorem le_and_map_mkQ_eq_of_span_image_eq :
     S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
-  have hle := Set.image_subset_iff.mp (span_le.mp hV.le)
-  refine ⟨hle, fun i hi ↦ ?_⟩
-  let U := invariantLaurent hx ⟨S, hs⟩
-  have hU : U.restrictScalars K = S := restrictScalars_invariantLaurent hx ⟨S, hs⟩
-  have hl : U.localized' L K[T;T⁻¹]⁰ f = V := by
-    rw [localized'_eq_span, show (U : Set M) = S from coe_invariantLaurent hx ⟨S, hs⟩, hV]
-  rw [← hl, comap_localized', ← hU]
-  refine (map_mkQ_saturation_eq_of_shift (ha i) (hex i) ?_ hi U 0).symm
-  rw [hx]
-  exact (isRayEquivariant_def _ _ _).mp (he i) x
+  let B : InvariantSubmodule a := ⟨S, hs⟩
+  have hd : (D) = (invariantSaturation hx B).val := by
+    rw [← hV]
+    exact comap_span_image_eq_invariantSaturation hx f L B
+  rw [hd]
+  refine ⟨(invariantSaturation hx).le_closure B, fun i hi ↦ ?_⟩
+  rw [coe_invariantSaturation]
+  have ht := map_mkQ_saturation_eq_of_shift (ha i) (hex i)
+    (by rw [hx]; exact (isRayEquivariant_def _ _ _).mp (he i) x) hi (invariantLaurent hx B) 0
+  rw [restrictScalars_invariantLaurent] at ht
+  exact ht.symm
 
 end
 
