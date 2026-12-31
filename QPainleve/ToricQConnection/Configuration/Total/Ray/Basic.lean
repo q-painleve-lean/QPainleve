@@ -42,7 +42,7 @@ local notation "𝓑" => integralAlgebraObject k o v d roots
 the lowering equation on the entire weight line. -/
 theorem boundarySection_factors_iff
     (W : CategoryTheory.Mod X.base.left.Modules (𝓑 X)) (U V : Subobject W.X) :
-    V.Factors (U.arrow ≫ (Action.operator W (𝒞 X i) -
+    V.Factors (U.arrow ≫ (Mod.operator W (𝒞 X i) -
       W.X.globalSectionsSmul ↑(relativeUnit (E X.fiber w i hi) (E X.fiber w a ha)))) ↔
     V.Factors (Action.evaluationDifference W (j X (o.intersectionForm w)) U
       (E X.fiber w a ha).hom) := by
@@ -55,9 +55,9 @@ theorem isScalarFlag_boundarySection_iff
     (W : CategoryTheory.Mod X.base.left.Modules (𝓑 X)) (U V : Subobject W.X)
     {n : ℕ} (b : Fin n → I)
     (hb : ∀ l, v (b l) = w) (r : Fin n → ℕ) (P : Fin (n + 1) → Subobject W.X) :
-    IsScalarFlag (Action.operator W (𝒞 X i))
+    IsScalarFlag (Mod.operator W (𝒞 X i))
       (fun l ↦ ↑(relativeUnit (E X.fiber w i hi) (E X.fiber w (b l) (hb l)))) r U V P ↔
-    IsScalarFlag (Action.operator W (𝒞 X a))
+    IsScalarFlag (Mod.operator W (𝒞 X a))
       (fun l ↦ ↑(relativeUnit (E X.fiber w a ha) (E X.fiber w (b l) (hb l)))) r U V P := by
   erw [← rayEvaluation_inv_inclusion k o v d roots X hi,
     ← rayEvaluation_inv_inclusion k o v d roots X ha]

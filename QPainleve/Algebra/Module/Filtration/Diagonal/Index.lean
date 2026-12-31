@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
 import QPainleve.Algebra.Module.Filtration.Diagonal.Exhaustive
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
 public import QPainleve.Algebra.Module.Filtration.Interval
+public import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!
 # Index of the diagonal of a family of filtrations
@@ -163,5 +164,28 @@ theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι �
     exact ⟨n, hle, hs, hn, (he n hle hs hn).mp ⟨hb, hc, hi⟩⟩
   · rintro ⟨n, hle, hs, hn, hi⟩
     exact (he n hle hs hn).mpr hi
+
+include ha in
+/-- For filtrations admitting shifts in primitive directions the initial
+grades determine the index change from any cut with finite defects. -/
+theorem index_filtrationDiagonal_of_lattice_shifts {N : Type*} [AddCommGroup N] {v : ι → N}
+    (ht : ∀ i (m : Dual ℤ N), ∃ T : M ≃ₗ[K] M, ∀ n,
+      (F i n).map T.toLinearMap = F i (n + m (v i)))
+    (hp : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
+    (hg : ∀ i, Module.Finite K ((F i 0).Subquotient (F i 1)))
+    {b : ι → ℤ} (hk : Module.Finite K (ker (filtrationDiagonal F b)))
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (b i)) ⧸ LinearMap.range (filtrationDiagonal F b)))
+    (c : ι → ℤ) :
+    (filtrationDiagonal F c).index = (filtrationDiagonal F b).index -
+      ∑ i, (c i - b i) * (finrank K ((F i 0).Subquotient (F i 1)) : ℤ) := by
+  rw [ker_filtrationDiagonal] at hk
+  have he i := nonempty_gradeEquiv_of_lattice_shifts (F := F i) (ht i) (hp i)
+  refine index_filtrationDiagonal_weighted ha ?_ ?_ hk hq c
+  · intro i n
+    obtain ⟨e⟩ := he i n
+    exact Module.Finite.equiv e
+  · intro i n
+    obtain ⟨e⟩ := he i n
+    exact e.finrank_eq.symm
 
 end Submodule

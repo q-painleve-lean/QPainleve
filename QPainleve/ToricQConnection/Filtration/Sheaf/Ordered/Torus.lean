@@ -19,6 +19,7 @@ the rank calculation does not use a trivialization of the character line.
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Multiplicative AlgebraicGeometry
+open CategoryTheory.Mod (operator)
 open AlgebraicGeometry.Scheme.Modules Module Opposite
 open AlgebraicGeometry.Scheme.Modules.Filtration
 open TauCeti TauCeti.AlgebraicGeometry

@@ -18,6 +18,7 @@ not individually have to be flat.
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.Mod (operator)
 open CategoryTheory.Limits hiding pullback
 open CategoryTheory.Functor.LaxMonoidal
 open scoped CategoryTheory.Obj

@@ -14,6 +14,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Weight
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Subobject
+open CategoryTheory.Mod (operator weightAction)
 open CategoryTheory.Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
 open CategoryTheory.Limits hiding pullback

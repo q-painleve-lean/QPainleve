@@ -21,6 +21,15 @@ namespace CategoryTheory.Functor
 variable {C R : Type*} [Category* C] [Ring R] (G : C ⥤ ModuleCat.{v} R)
     {X Y : C}
 
+/-- The images of subobjects in the module of sections are monotone even
+when the functor does not preserve monomorphisms. -/
+theorem monotone_range_map_arrow (X : C) :
+    Monotone fun P : Subobject X ↦ LinearMap.range (G.map P.arrow).hom := by
+  intro P Q h
+  dsimp only
+  rw [← Subobject.ofLE_arrow h, G.map_comp, ModuleCat.hom_comp]
+  exact range_comp_le_range _ _
+
 /-- The range of the mapped inclusion of a subobject is carried onto
 the corresponding range by the ambient isomorphism. The functor need
 not preserve monomorphisms. -/

@@ -14,6 +14,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Quotient
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Subobject
+open CategoryTheory.Mod (weightAction)
 open CategoryTheory.Limits hiding pullback
 open TauCeti SubquotientPresentation
 
@@ -117,7 +118,7 @@ theorem grade_operator_naturality
       e.hom ≫ (Z.property.flags i).intervalOperator (presentation Z i) := by
   exact (X.property.flags i).intervalOperator_comp (presentation X i) (Z.property.flags i)
     ((presentation X i).mapsTo_isoInduced (presentation Z i)
-      ((Mod.forget A).mapIso g) hp₀ hp₁) (Action.operator_hom g.hom (b i))
+      ((Mod.forget A).mapIso g) hp₀ hp₁) (Mod.operator_hom g.hom (b i))
 
 /-- The arrow on the degree-zero quotients induced by an ordered isomorphism. -/
 def gradeIso (f : X ⟶ Z) (i : I) : grade X i 0 ≅ grade Z i 0 :=
