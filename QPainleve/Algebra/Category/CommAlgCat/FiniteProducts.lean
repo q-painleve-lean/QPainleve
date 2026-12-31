@@ -6,6 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
+import Mathlib.CategoryTheory.Limits.Preserves.Finite
+import Mathlib.CategoryTheory.Adjunction.Limits
+import TauCeti.Algebra.Category.CommAlgCat.Basic
 import TauCeti.Algebra.Category.CommAlgCat.Limits
 import TauCeti.CategoryTheory.Limits.Types.Products
 
@@ -20,6 +23,20 @@ universe u v
 namespace TauCeti.CommAlgCat
 
 variable {R : Type u} [CommRing R] {F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v}
+
+/-- Finite product projections jointly detect equality of sections, including
+the empty family over the zero ring. -/
+@[expose] def InjectivePiMap (F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v) : Prop :=
+  ∀ {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+    (π : ∀ i, C ⟶ B i), Function.Bijective (fun (x : C) i ↦ (π i).hom x) →
+      Function.Injective fun (x : F.obj (op (op C))) i ↦ F.map (π i).op.op x
+
+/-- Preservation of finite products implies joint injectivity on projections. -/
+theorem injectivePiMap_of_preservesFiniteProducts (F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v)
+    [PreservesFiniteProducts F] : InjectivePiMap F := by
+  intro n B C π hπ
+  exact ((opOp _ ⋙ F).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ).injective
 
 /-- A presheaf on affine schemes preserves finite products if the maps
 induced by the projections of the standard finite product are bijective. -/

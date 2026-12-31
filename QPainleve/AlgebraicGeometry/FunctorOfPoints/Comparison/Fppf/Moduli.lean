@@ -49,17 +49,18 @@ theorem app_moduliClass_eq_iff_exists_fppf_iso [Presheaf.IsLocallyInjective J p]
         let r := (F.map ((Sp).map f.op).op.toLoc).toFunctor
         Nonempty (r.obj x ≅ r.obj y) := by
   have := preservesFiniteProducts_algSpec_moduliFunctor F
-  exact (app_eq_iff_exists_fppf_algSpec p hG (A := A) (F.moduliClass x) (F.moduliClass y)).trans
+  exact (app_eq_iff_exists_fppf_algSpec p (injectivePiMap_of_preservesFiniteProducts _)
+    hG (A := A) (F.moduliClass x) (F.moduliClass y)).trans
     (exists_congr fun B ↦ exists_congr fun f ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ by
       let g := ((Sp).map f.op).op
       exact (congrArg₂ Eq (F.moduliFunctor_map_moduliClass g x)
         (F.moduliFunctor_map_moduliClass g y)).to_iff.trans F.moduliClass_eq_iff)
 
 /-- For a locally surjective map from isomorphism classes to an fppf
-sheaf, every finite family of affine sections has simultaneous object
+separated presheaf, every finite family of affine sections has simultaneous object
 representatives after a single fppf extension. -/
 theorem exists_moduliClass_lifts_of_isLocallySurjective_fppf
-    [Presheaf.IsLocallySurjective J p] (hG : Presieve.IsSheaf J G)
+    [Presheaf.IsLocallySurjective J p] (hG : Presieve.IsSeparated J G)
     {ι : Type*} [_root_.Finite ι] (y : ι → G.obj (op ((Sp).obj (op A)))) :
     ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
       f.hom.toRingHom.FinitePresentation ∧
