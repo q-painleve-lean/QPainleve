@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Ring.Aut
 public import Mathlib.Algebra.Ring.Subring.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
+import TauCeti.Algebra.Group.Semiconj
 
 /-!
 # The twisted one-edge quiver ring
@@ -26,7 +28,7 @@ public noncomputable section
 
 open Finsupp
 
-namespace QPainleve.ToricQConnection
+namespace QPainleve
 
 variable {L : Type*} [CommRing L] (σ : L ≃+* L) (f : L)
 
@@ -291,6 +293,11 @@ def lift (hx : ∀ a, x * g a = g (σ.symm a) * x) (hy : ∀ a, y * g a = g (σ 
   change readPaths g x y (backward σ f (single 0 1)) = _
   rw [readPaths_backward g x y hy hyx, readPaths_empty, mul_one]
 
+/-- The extension is linear over the coefficient map acting by left multiplication. -/
+@[simp] theorem lift_smul (a : L) (p : TwistedLoop σ f) :
+    lift g x y hx hy hxy hyx (a • p) = g a * lift g x y hx hy hxy hyx p := by
+  rw [smul_eq_C_mul, map_mul, lift_C]
+
 end Lift
 
 variable (σ f)
@@ -420,23 +427,37 @@ theorem C_injective : Function.Injective (C σ f) := by
 
 instance [Nontrivial L] : Nontrivial (TwistedLoop σ f) := (C_injective σ f).nontrivial
 
+/-- A coefficient crossing a forward path undergoes one inverse twist per step. -/
+@[simp] theorem X_pow_mul_C (n : ℕ) (a : L) :
+    X σ f ^ n * C σ f a = C σ f (σ.symm^[n] a) * X σ f ^ n :=
+  (SemiconjBy.pow_left_iterate (f := C σ f) (φ := σ.symm) (X_mul_C σ f) n a).eq
+
+/-- A coefficient crossing a return path undergoes one twist per step. -/
+@[simp] theorem Y_pow_mul_C (n : ℕ) (a : L) :
+    Y σ f ^ n * C σ f a = C σ f (σ^[n] a) * Y σ f ^ n :=
+  (SemiconjBy.pow_left_iterate (f := C σ f) (φ := σ) (Y_mul_C σ f) n a).eq
+
+/-- The right coefficient action in signed degree `i` twists by `σ ^ (-i)`. -/
+@[simp] theorem basis_mul_C (i : ℤ) (a : L) :
+    basis σ f i * C σ f a = C σ f ((σ ^ (-i)) a) * basis σ f i := by
+  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg i
+  · rw [basis_natCast, X_pow_mul_C, zpow_neg, zpow_natCast, ← inv_pow, RingAut.coe_pow]
+    rfl
+  · rw [basis_neg_natCast, Y_pow_mul_C, neg_neg, zpow_natCast, RingAut.coe_pow]
+
 private theorem pow_mul_pow (x y : TwistedLoop σ f) (φ : L ≃+* L) (c : L)
     (hx : ∀ a, x * C σ f a = C σ f (φ a) * x) (hxy : x * y = C σ f c)
     (m n : ℕ) :
     x ^ m * y ^ n = (∏ k ∈ Finset.range (min m n), φ^[m - 1 - k] c) •
       (x ^ (m - n) * y ^ (n - m)) := by
-  have move (d : ℕ) : x ^ d * C σ f c = C σ f (φ^[d] c) * x ^ d := by
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      rw [pow_succ', mul_assoc, ih, ← mul_assoc, hx, mul_assoc, Function.iterate_succ_apply']
+  have move := SemiconjBy.pow_left_iterate (f := C σ f) (φ := φ) hx
   induction m generalizing n with
   | zero => simp
   | succ m ih =>
     cases n with
     | zero => simp
     | succ n =>
-      rw [pow_succ, pow_succ' y, mul_assoc, ← mul_assoc x y, hxy, ← mul_assoc, move,
+      rw [pow_succ, pow_succ' y, mul_assoc, ← mul_assoc x y, hxy, ← mul_assoc, (move m c).eq,
         mul_assoc, ih, smul_eq_C_mul, ← mul_assoc, ← map_mul,
         show min (m + 1) (n + 1) = min m n + 1 by omega, Finset.prod_range_succ',
         smul_eq_C_mul, Nat.succ_sub_succ_eq_sub, Nat.succ_sub_succ_eq_sub, mul_comm (φ^[m] c)]
@@ -466,34 +487,39 @@ theorem Y_pow_mul_X_pow (m n : ℕ) :
 section Specialization
 
 variable {L' : Type*} [CommRing L'] {σ f} {τ : L' ≃+* L'}
-  (g : L →+* L') (h : ∀ a, g (σ a) = τ (g a))
+  (g : L →+* L') (h : ∀ a, g (σ a) = τ (g a)) {f' : L'} (hf : g f = f')
 
 /-- An equivariant change of coefficients preserves both orientations.
 The backtrack specializes by the same coefficient map. -/
-def map (h : ∀ a, g (σ a) = τ (g a)) : TwistedLoop σ f →+* TwistedLoop τ (g f) :=
-  lift ((C τ (g f)).comp g) (X τ (g f)) (Y τ (g f))
+def map (h : ∀ a, g (σ a) = τ (g a)) (hf : g f = f') : TwistedLoop σ f →+* TwistedLoop τ f' :=
+  lift ((C τ f').comp g) (X τ f') (Y τ f')
     (fun a ↦ by
       have ha : τ.symm (g a) = g (σ.symm a) := by
         apply τ.injective
         rw [← h, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
       rw [RingHom.comp_apply, X_mul_C, ha, RingHom.comp_apply])
     (fun a ↦ by rw [RingHom.comp_apply, Y_mul_C, RingHom.comp_apply, h])
-    (X_mul_Y τ (g f)) (by rw [Y_mul_X, RingHom.comp_apply, h])
+    (by rw [X_mul_Y, RingHom.comp_apply, hf]) (by rw [Y_mul_X, RingHom.comp_apply, h, hf])
 
-@[simp] theorem map_C (a : L) : map g h (C σ f a) = C τ (g f) (g a) :=
+@[simp] theorem map_C (a : L) : map g h hf (C σ f a) = C τ f' (g a) :=
   lift_C _ _ _ _ _ _ _ _
 
-@[simp] theorem map_X : map g h (X σ f) = X τ (g f) := lift_X _ _ _ _ _ _ _
+@[simp] theorem map_X : map g h hf (X σ f) = X τ f' := lift_X _ _ _ _ _ _ _
 
-@[simp] theorem map_Y : map g h (Y σ f) = Y τ (g f) := lift_Y _ _ _ _ _ _ _
+@[simp] theorem map_Y : map g h hf (Y σ f) = Y τ f' := lift_Y _ _ _ _ _ _ _
 
-@[simp] theorem map_basis (i : ℤ) : map g h (basis σ f i) = basis τ (g f) i := by
+@[simp] theorem map_basis (i : ℤ) : map g h hf (basis σ f i) = basis τ f' i := by
   simp only [basis_apply, map_mul, map_pow, map_X, map_Y]
+
+/-- Specialization carries the left coefficient action along `g`. -/
+@[simp] protected theorem map_smul (a : L) (p : TwistedLoop σ f) :
+    map g h hf (a • p) = g a • map g h hf p := by
+  rw [smul_eq_C_mul, map_mul, map_C, smul_eq_C_mul]
 
 /-- Specialization applies the coefficient homomorphism entrywise in the
 reduced path basis, without any regularity or flatness condition. -/
 @[simp] theorem repr_map (p : TwistedLoop σ f) :
-    (basis τ (g f)).repr (map g h p) =
+    (basis τ f').repr (map g h hf p) =
       Finsupp.mapRange g (map_zero g) ((basis σ f).repr p) := by
   obtain ⟨v, rfl⟩ := (basis σ f).repr.symm.surjective p
   rw [LinearEquiv.apply_symm_apply]
@@ -501,43 +527,39 @@ reduced path basis, without any regularity or flatness condition. -/
   | zero => simp
   | add v w hv hw => rw [map_add, map_add, map_add, hv, hw, mapRange_add (map_add g)]
   | single i a =>
-    rw [Module.Basis.repr_symm_single, smul_eq_C_mul, map_mul, map_C, map_basis,
-      ← smul_eq_C_mul, map_smul, Module.Basis.repr_self, smul_single, smul_eq_mul, mul_one,
+    rw [Module.Basis.repr_symm_single, TwistedLoop.map_smul, map_basis,
+      map_smul, Module.Basis.repr_self, smul_single, smul_eq_mul, mul_one,
       mapRange_single]
 
 @[simp] theorem map_id :
-    map (σ := σ) (τ := σ) (f := f) (RingHom.id L) (fun _ ↦ rfl) = RingHom.id _ := by
-  apply ringHom_ext
-  · intro a
-    exact map_C (σ := σ) (τ := σ) (RingHom.id L) (fun _ ↦ rfl) a
-  · exact map_X (σ := σ) (τ := σ) (RingHom.id L) (fun _ ↦ rfl)
-  · exact map_Y (σ := σ) (τ := σ) (RingHom.id L) (fun _ ↦ rfl)
+    map (σ := σ) (τ := σ) (f := f) (RingHom.id L) (fun _ ↦ rfl) rfl = RingHom.id _ := by
+  apply ringHom_ext <;> simp
 
 /-- Successive specializations agree with specialization by the composite. -/
-@[simp] theorem map_comp_map {L'' : Type*} [CommRing L''] {υ : L'' ≃+* L''}
-    (g' : L' →+* L'') (h' : ∀ a, g' (τ a) = υ (g' a)) :
-    (map (f := g f) g' h').comp (map g h) =
-      map (f := f) (σ := σ) (τ := υ) (g'.comp g) (fun a ↦ by
-        rw [RingHom.comp_apply, h, h', RingHom.comp_apply]) := by
+@[simp] theorem map_comp_map {L'' : Type*} [CommRing L''] {υ : L'' ≃+* L''} {f'' : L''}
+    (g' : L' →+* L'') (h' : ∀ a, g' (τ a) = υ (g' a)) (hf' : g' f' = f'') :
+    (map g' h' hf').comp (map g h hf) =
+      map (σ := σ) (τ := υ) (g'.comp g) (fun a ↦ by
+        rw [RingHom.comp_apply, h, h', RingHom.comp_apply]) ((congrArg g' hf).trans hf') := by
   apply ringHom_ext <;> simp
 
 /-- Inclusion of the coefficient ring gives an inclusion on reduced paths. -/
-theorem map_injective (hg : Function.Injective g) : Function.Injective (map (f := f) g h) := by
+theorem map_injective (hg : Function.Injective g) : Function.Injective (map g h hf) := by
   intro p q hpq
   apply (basis σ f).repr.injective
   apply mapRange_injective g (map_zero g) hg
-  rw [← repr_map g h, ← repr_map g h, hpq]
+  rw [← repr_map g h hf, ← repr_map g h hf, hpq]
 
 /-- Every loop over a quotient of coefficients lifts, even when the
 specialized backtrack vanishes. -/
-theorem map_surjective (hg : Function.Surjective g) : Function.Surjective (map (f := f) g h) := by
+theorem map_surjective (hg : Function.Surjective g) : Function.Surjective (map g h hf) := by
   intro p
-  obtain ⟨v, hv⟩ := mapRange_surjective g (map_zero g) hg ((basis τ (g f)).repr p)
-  refine ⟨(basis σ f).repr.symm v, (basis τ (g f)).repr.injective ?_⟩
+  obtain ⟨v, hv⟩ := mapRange_surjective g (map_zero g) hg ((basis τ f').repr p)
+  refine ⟨(basis σ f).repr.symm v, (basis τ f').repr.injective ?_⟩
   rw [repr_map, LinearEquiv.apply_symm_apply, hv]
 
 end Specialization
 
 end TwistedLoop
 
-end QPainleve.ToricQConnection
+end QPainleve
