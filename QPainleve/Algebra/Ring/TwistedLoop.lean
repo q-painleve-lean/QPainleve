@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Ring.Aut
 public import Mathlib.Algebra.Ring.Subring.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
 import TauCeti.Algebra.Group.Semiconj
+import TauCeti.LinearAlgebra.Basis.Semilinear
 
 /-!
 # The twisted one-edge quiver ring
@@ -86,20 +87,17 @@ variable {σ f}
 private def act : TwistedLoop σ f →+* AddMonoid.End (ℤ →₀ L) :=
   (operators σ f).subtype
 
-private theorem act_injective : Function.Injective (act (σ := σ) (f := f)) :=
-  fun _ _ h ↦ Subtype.ext h
-
 variable (σ f)
 
 /-- Left scalar multiplication uses the target coefficient map. -/
 theorem smul_eq_C_mul (a : L) (p : TwistedLoop σ f) : a • p = C σ f a * p := rfl
 
-instance : IsScalarTower L (TwistedLoop σ f) (TwistedLoop σ f) where
-  smul_assoc a p q := mul_assoc (C σ f a) p q
+instance : IsScalarTower L (TwistedLoop σ f) (TwistedLoop σ f) :=
+  SMul.comp.isScalarTower (C σ f)
 
 /-- Moving a coefficient past the forward arrow undoes the twist. -/
 @[simp] theorem X_mul_C (a : L) : X σ f * C σ f a = C σ f (σ.symm a) * X σ f := by
-  apply act_injective
+  apply (operators σ f).subtype_injective
   apply Finsupp.addHom_ext
   intro i b
   change forward σ f (a • single i b) = σ.symm a • forward σ f (single i b)
@@ -107,7 +105,7 @@ instance : IsScalarTower L (TwistedLoop σ f) (TwistedLoop σ f) where
 
 /-- Moving a coefficient past the return arrow applies the twist. -/
 @[simp] theorem Y_mul_C (a : L) : Y σ f * C σ f a = C σ f (σ a) * Y σ f := by
-  apply act_injective
+  apply (operators σ f).subtype_injective
   apply Finsupp.addHom_ext
   intro i b
   change backward σ f (a • single i b) = σ a • backward σ f (single i b)
@@ -115,7 +113,7 @@ instance : IsScalarTower L (TwistedLoop σ f) (TwistedLoop σ f) where
 
 /-- The backtrack at the target acts by the given equation. -/
 @[simp] theorem X_mul_Y : X σ f * Y σ f = C σ f f := by
-  apply act_injective
+  apply (operators σ f).subtype_injective
   apply Finsupp.addHom_ext
   intro i b
   change forward σ f (backward σ f (single i b)) = f • single i b
@@ -126,7 +124,7 @@ instance : IsScalarTower L (TwistedLoop σ f) (TwistedLoop σ f) where
 
 /-- At the source the backtrack uses the pulled-back equation. -/
 @[simp] theorem Y_mul_X : Y σ f * X σ f = C σ f (σ f) := by
-  apply act_injective
+  apply (operators σ f).subtype_injective
   apply Finsupp.addHom_ext
   intro i b
   change backward σ f (forward σ f (single i b)) = σ f • single i b
@@ -222,32 +220,29 @@ private theorem readPaths_empty : readPaths g x y (single 0 1) = 1 := by
 include hx hxy in
 private theorem readPaths_forward (v : ℤ →₀ L) :
     readPaths g x y (forward σ f v) = x * readPaths g x y v := by
-  induction v using induction_linear with
-  | zero => simp
-  | add _ _ ha hb => simp only [map_add, ha, hb, mul_add]
-  | single i a =>
-    rw [forward_single, readPaths_single, readPaths_single, ← mul_assoc, hx, mul_assoc,
-      mul_word_forward, hxy, map_mul, mul_assoc]
-    split <;> simp
+  rw [← Finsupp.sum_single v]
+  simp only [map_finsuppSum, Finsupp.mul_sum]
+  apply Finsupp.sum_congr
+  intro i _
+  rw [forward_single, readPaths_single, readPaths_single, ← mul_assoc, hx, mul_assoc,
+    mul_word_forward, hxy, map_mul, mul_assoc]
+  split <;> simp
 
 include hy hyx in
 private theorem readPaths_backward (v : ℤ →₀ L) :
     readPaths g x y (backward σ f v) = y * readPaths g x y v := by
-  induction v using induction_linear with
-  | zero => simp
-  | add _ _ ha hb => simp only [map_add, ha, hb, mul_add]
-  | single i a =>
-    rw [backward_single, readPaths_single, readPaths_single, ← mul_assoc, hy, mul_assoc,
-      mul_word_backward, hyx, map_mul, mul_assoc]
-    split <;> simp
+  rw [← Finsupp.sum_single v]
+  simp only [map_finsuppSum, Finsupp.mul_sum]
+  apply Finsupp.sum_congr
+  intro i _
+  rw [backward_single, readPaths_single, readPaths_single, ← mul_assoc, hy, mul_assoc,
+    mul_word_backward, hyx, map_mul, mul_assoc]
+  split <;> simp
 
 private theorem readPaths_smul (a : L) (v : ℤ →₀ L) :
     readPaths g x y (a • v) = g a * readPaths g x y v := by
-  induction v using induction_linear with
-  | zero => simp
-  | add _ _ ha hb => simp only [smul_add, map_add, ha, hb, mul_add]
-  | single i b => rw [smul_single, smul_eq_mul, readPaths_single, readPaths_single, map_mul,
-      mul_assoc]
+  rw [readPaths, liftAddHom_apply, sum_smul_index_addMonoidHom, liftAddHom_apply, Finsupp.mul_sum]
+  simp [mul_assoc]
 
 include hx hy hxy hyx in
 private theorem readPaths_act (p : TwistedLoop σ f) (v : ℤ →₀ L) :
@@ -348,15 +343,15 @@ private def repr : TwistedLoop σ f ≃ₗ[L] ℤ →₀ L where
   map_smul' _ _ := rfl
   left_inv := readPaths_act_empty σ f
   right_inv v := by
-    induction v using induction_linear with
-    | zero => rw [map_zero]; rfl
-    | add a b ha hb =>
-      simp only [map_add]
-      exact congrArg₂ (· + ·) ha hb
-    | single i a =>
-      rw [readPaths_single]
-      change a • act (word (X σ f) (Y σ f) i) (single 0 1) = _
-      rw [act_word_empty, smul_single, smul_eq_mul, mul_one]
+    let ev := (act (σ := σ) (f := f)).toAddMonoidHom.flip (single 0 1)
+    change ev (readPaths (C σ f) (X σ f) (Y σ f) v) = v
+    rw [← Finsupp.sum_single v]
+    simp only [map_finsuppSum]
+    apply Finsupp.sum_congr
+    intro i _
+    rw [readPaths_single]
+    change v i • act (word (X σ f) (Y σ f) i) (single 0 1) = _
+    rw [act_word_empty, smul_single, smul_eq_mul, mul_one]
 
 /-- The free left coefficient module on reduced paths. Positive indices
 follow `X`, negative indices follow `Y`, and zero is the empty path. -/
@@ -442,7 +437,7 @@ theorem C_injective : Function.Injective (C σ f) := by
   intro a b hab
   have he := congrArg (basis σ f).repr hab
   rw [repr_C, repr_C] at he
-  simpa using DFunLike.congr_fun he 0
+  exact Finsupp.single_injective 0 he
 
 instance [Nontrivial L] : Nontrivial (TwistedLoop σ f) := (C_injective σ f).nontrivial
 
@@ -531,22 +526,21 @@ def map (h : ∀ a, g (σ a) = τ (g a)) (hf : g f = f') : TwistedLoop σ f →+
 /-- Specialization carries the left coefficient action along `g`. -/
 @[simp] protected theorem map_smul (a : L) (p : TwistedLoop σ f) :
     map g h hf (a • p) = g a • map g h hf p := by
-  rw [smul_eq_C_mul, map_mul, map_C, smul_eq_C_mul]
+  rw [map, lift_smul, RingHom.comp_apply, smul_eq_C_mul]
 
 /-- Specialization applies the coefficient homomorphism entrywise in the
 reduced path basis, without any regularity or flatness condition. -/
 @[simp] theorem repr_map (p : TwistedLoop σ f) :
     (basis τ f').repr (map g h hf p) =
       Finsupp.mapRange g (map_zero g) ((basis σ f).repr p) := by
-  obtain ⟨v, rfl⟩ := (basis σ f).repr.symm.surjective p
-  rw [LinearEquiv.apply_symm_apply]
-  induction v using induction_linear with
-  | zero => simp
-  | add v w hv hw => rw [map_add, map_add, map_add, hv, hw, mapRange_add (map_add g)]
-  | single i a =>
-    rw [Module.Basis.repr_symm_single, TwistedLoop.map_smul, map_basis,
-      map_smul, Module.Basis.repr_self, smul_single, smul_eq_mul, mul_one,
-      mapRange_single]
+  let Φ : TwistedLoop σ f →ₛₗ[g] TwistedLoop τ f' :=
+    { (map g h hf).toAddMonoidHom with map_smul' := TwistedLoop.map_smul g h hf }
+  apply Finsupp.ext
+  intro i
+  rw [mapRange_apply]
+  exact (LinearMap.repr_apply_of_forall_apply_eq_smul
+    (Φ := Φ) (b := basis σ f) (b' := basis τ f') (a := fun _ ↦ 1)
+    (fun j ↦ (map_basis g h hf j).trans (one_smul _ _).symm) p i).trans (mul_one _)
 
 @[simp] theorem map_id :
     map (σ := σ) (τ := σ) (f := f) (RingHom.id L) (fun _ ↦ rfl) rfl = RingHom.id _ := by
