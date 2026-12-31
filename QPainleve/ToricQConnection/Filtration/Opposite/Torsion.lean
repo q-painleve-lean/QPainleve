@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Polynomial.Laurent.Torsion
 public import QPainleve.ToricQConnection.Filtration.Opposite.Orbit
 public import QPainleve.LinearAlgebra.Orientation.Primitive
 public import QPainleve.Algebra.Module.Filtration.Orbit.LocallyFinite
@@ -60,5 +61,23 @@ theorem disjoint_inf_opposite_locallyFiniteSubmodule
         ((he i).smul_mem_iff x) hne ht)
   · obtain ⟨i, hi, hn⟩ := hp
     exact ⟨i, fun e ↦ hi (by simp [e, u]), fun e ↦ hi (by simp [e, u]), hn⟩
+
+open scoped nonZeroDivisors
+open LaurentPolynomial
+
+local notation "u" => o.transverse h x
+local notation "H" j => (F u (j) ⊓ F (-u) (-(j)) : Submodule K M)
+
+/-- Rationalization embeds every vertical shoulder, even when it fails
+to embed the ambient representation. -/
+theorem injOn_inf_opposite [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    (hw : x w = 1) (hprim : ∀ i, x (v i) = 0 → IsPrimitive (v i))
+    (hex : ∀ i, x (v i) ≠ 0 → ⨆ n, P i n = ⊤)
+    (hp : ∃ i, x (v i) ≠ 0 ∧ ∃ n, P i n ≠ ⊤) (j : ℤ) : Set.InjOn f (H j) := by
+  rw [IsLocalizedModule.injOn_iff_disjoint_locallyFiniteSubmodule f (H j), hx]
+  exact disjoint_inf_opposite_locallyFiniteSubmodule hv ha he hs hw hprim hex hp j
 
 end QPainleve.IntegralTorus

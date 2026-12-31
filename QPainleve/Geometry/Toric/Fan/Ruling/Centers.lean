@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Projective.Line
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ruling
 public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent
 
-import QPainleve.Algebra.Polynomial.Laurent
+import QPainleve.Algebra.Polynomial.Laurent.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
