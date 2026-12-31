@@ -60,17 +60,16 @@ theorem eventually_subsingleton_cohomology_one_of_surjective_app_inf
     (subsingleton_cohomology_one_pullback_baseChangeProjection R _ (hn₀ n hn) S)
   exact (cohomologyMapLinear_one_surjective_of_surjective_app_inf S f hf).subsingleton
 
-/-- Choose a single nonnegative pole allowance at both ends. Every
-extension of this twist by a bundle on a finite flat scheme of finite
-presentation over the base has finite projective sections and vanishing
-first cohomology. Formation of sections commutes with every change
-of coefficients. -/
-theorem exists_finite_projective_cohomology_zero_and_baseChange_of_finite_flat_quotient
+/-- For all sufficiently large integers `n`, every extension of `E(n)` by a bundle
+on a finite flat scheme of finite presentation over the base has finite
+projective sections and vanishing first cohomology. Formation of sections
+commutes with every change of coefficients. -/
+theorem eventually_finite_projective_cohomology_zero_and_baseChange_of_finite_flat_quotient
     (E : FiniteLocallyFreeSheaf P) :
-    ∃ N : ℕ, ∀ {Z : Scheme.{u}} (j : Z ⟶ P) [IsFinite (j ≫ π)] [Flat (j ≫ π)]
+    ∀ᶠ n : ℤ in atTop, ∀ {Z : Scheme.{u}} (j : Z ⟶ P) [IsFinite (j ≫ π)] [Flat (j ≫ π)]
       [LocallyOfFinitePresentation (j ≫ π)] (L : FiniteLocallyFreeSheaf Z)
       {M : (P).Modules}
-      (i : (E.obj ⊗ 𝒪(2 * N) : (P).Modules) ⟶ M) (p : M ⟶ (pushforward j).obj L.obj)
+      (i : (E.obj ⊗ 𝒪(n) : (P).Modules) ⟶ M) (p : M ⟶ (pushforward j).obj L.obj)
       (w : i ≫ p = 0), (ShortComplex.mk i p w).ShortExact →
       Module.Finite R (Cohomology M 0) ∧ Module.Projective R (Cohomology M 0) ∧
         Subsingleton (Cohomology M 1) ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
@@ -78,11 +77,9 @@ theorem exists_finite_projective_cohomology_zero_and_baseChange_of_finite_flat_q
             M 0) ∧
           Subsingleton (Cohomology
             ((Scheme.Modules.pullback (baseChangeProjection R S)).obj M) 1) := by
-  obtain ⟨d, hd⟩ := eventually_atTop.1
-    (eventually_finite_projective_cohomology_zero_and_baseChange R E)
-  refine ⟨d.toNat, ?_⟩
+  filter_upwards [eventually_finite_projective_cohomology_zero_and_baseChange R E] with n hn
   intro Z j _ _ _ L M i p w hs
-  obtain ⟨h₁, h₂, h₃, -⟩ := hd (2 * d.toNat) (by omega)
+  obtain ⟨h₁, h₂, h₃, -⟩ := hn
   have : IsAffineHom j := IsAffineHom.of_comp j π
   obtain ⟨hf, hp, hv⟩ := finite_projective_cohomology_zero_pushforward_of_finite_flat R j L
   obtain ⟨hfin, hproj⟩ := hs.finite_projective_cohomology_zero R h₃
