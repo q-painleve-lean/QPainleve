@@ -67,7 +67,8 @@ theorem existsUnique_rTensor_eq_of_smul
       rw [snd_add, snd_inl, snd_inr, zero_add]
     -- Projection to the ε-component cancels multiplication of a constant by ε.
     have hqe (z : S ⊗[R] W) : q.rTensor W (e • i.toLinearMap.rTensor W z) = z := by
-      have hqi : (q ∘ₗ Algebra.lsmul R R (TrivSqZeroExt S S) e) ∘ₗ i.toLinearMap = LinearMap.id := by
+      have hqi : (q ∘ₗ Algebra.lsmul R R (TrivSqZeroExt S S) e) ∘ₗ i.toLinearMap =
+          LinearMap.id := by
         ext s
         change (TrivSqZeroExt.inr (1 : S) * TrivSqZeroExt.inl s).snd = s
         rw [mul_comm, inl_mul_inr, smul_eq_mul, mul_one, snd_inr]

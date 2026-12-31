@@ -48,7 +48,8 @@ theorem exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
     unfold G
     rw [← hn]
     apply congrArg (F T)
-    rw [← kerBaseChangeFunctorIsoLinearPoints_inv_app, ← kerBaseChangeFunctorIsoLinearPoints_inv_app]
+    rw [← kerBaseChangeFunctorIsoLinearPoints_inv_app,
+      ← kerBaseChangeFunctorIsoLinearPoints_inv_app]
     exact d.kerBaseChangeFunctorIsoLinearPoints.inv.naturality_apply f x)
     (by intro S s x; unfold G; rw [map_smul, hs])
   obtain ⟨y, rfl⟩ := LinearMap.rTensor_surjective W (range d.dualMap).mkQ_surjective t
