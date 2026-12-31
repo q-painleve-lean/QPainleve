@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Defect
 import QPainleve.LinearAlgebra.Quotient.Pi
-import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Maximizing the diagonal index with two distinguished rows

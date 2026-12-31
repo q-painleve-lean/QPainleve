@@ -88,7 +88,8 @@ theorem diagonalIndex_eq_index_iff_of_pair
     [FiniteDimensional K (ker d)] [FiniteDimensional K (V ⧸ LinearMap.range d)] :
     diagonalIndex P S = d.index ↔ Surjective j ∧ S ⊓ P a ⊔ S ⊓ P b = S := by
   rw [(finite_and_diagonalIndex_eq_sub_sub_of_pair P S hab e h hj).2.2,
-    j.surjective_iff_finrank_coker_eq_zero, ← finrank_quotient_sup_comap_subtype_eq_zero_iff]
+    j.surjective_iff_finrank_coker_eq_zero, ← sup_comap_subtype_eq_top_iff,
+    ← Submodule.Quotient.subsingleton_iff, ← Module.finrank_zero_iff (R := K)]
   dsimp only
   omega
 

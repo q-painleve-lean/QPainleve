@@ -73,10 +73,9 @@ theorem surjective_quotientRangeProdFst :
 /-- The extra relations in the second coordinate are precisely those
 arising from the kernel of the first component. -/
 theorem exact_quotientRangeProdInr_quotientRangeProdFst :
-    Function.Exact (f.quotientRangeProdInr g) (f.quotientRangeProdFst g) := by
-  have he : Function.Exact (inr R P Q) (fst R P Q) := by
-    rw [LinearMap.exact_iff, ker_fst, range_inr]
-  exact he.mapQ_range (f₂ := LinearMap.id (M := M) (R := R)) Function.surjective_id
+    Function.Exact (f.quotientRangeProdInr g) (f.quotientRangeProdFst g) :=
+  Function.Exact.inr_fst.mapQ_range (f₂ := LinearMap.id (M := M) (R := R))
+    Function.surjective_id
     (inr_comp_restrict_ker f g)
     (show (fst R P Q).comp (F) = f.comp id from rfl)
 
