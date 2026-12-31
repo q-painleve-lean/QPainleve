@@ -35,13 +35,13 @@ theorem isStack_comp_comp_iff (F : E ⥤ D) (G : D ⥤ C) (J : GrothendieckTopol
   let e := pullbackCompEquiv F.op G.op H
   (isStack_iff_of_isEquivalence e.hom (fun U ↦ e.isEquivalence_hom_app ⟨op U⟩)).symm
 
-/-- On an iterated slice a stack restricts along any functor naturally
-isomorphic to the composite of the two forgetful functors. -/
-theorem isStack_comp_of_iso_forget_comp_forget {S : C} {B : Over S}
-    {F : Over B ⥤ C} (e : F ≅ Over.forget B ⋙ Over.forget S)
-    (J : GrothendieckTopology C) [H.IsStack J] :
-    (F.op.toPseudofunctor.comp H).IsStack ((J.over S).over B) := by
+/-- If reindexing along `G` gives a stack, any diagram naturally isomorphic
+to the restriction of `G` to a slice gives a stack on that slice. -/
+theorem isStack_comp_of_iso_forget_comp {B : D} {G : D ⥤ C} {F : Over B ⥤ C}
+    (e : F ≅ Over.forget B ⋙ G) (J : GrothendieckTopology D)
+    [(G.op.toPseudofunctor.comp H).IsStack J] :
+    (F.op.toPseudofunctor.comp H).IsStack (J.over B) := by
   rw [H.isStack_comp_iff_of_iso e, ← H.isStack_comp_comp_iff]
-  exact isStack_over (H.over S) B (J.over S)
+  exact isStack_over (G.op.toPseudofunctor.comp H) B J
 
 end CategoryTheory.Pseudofunctor

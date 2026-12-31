@@ -54,35 +54,55 @@ theorem comp_linesOn_fullsubcategory_isStack_iff (J : GrothendieckTopology K) :
 
 variable {S : Scheme.{u}} {B : Over S} {J : GrothendieckTopology Scheme.{u}}
 
-/-- The line coordinate over a base scheme is itself an fpqc stack. -/
-instance linesOn_forget_fullsubcategory_core_isStack (S : Scheme.{u}) :
-    (linesOn (Over.forget S)).fullsubcategory.core.IsStack (Scheme.fpqcTopology.over S) := by
-  have := (linesOn_fullsubcategory_isStack_iff (Over.forget S) _).mpr
+/-- Lines over a base scheme satisfy fpqc descent for arbitrary module maps. -/
+instance linesOn_forget_fullsubcategory_isStack (S : Scheme.{u}) :
+    (linesOn (Over.forget S)).fullsubcategory.IsStack (Scheme.fpqcTopology.over S) :=
+  (linesOn_fullsubcategory_isStack_iff (Over.forget S) _).mpr
     (invertiblePseudofunctor.isStack_over S Scheme.fpqcTopology)
-  infer_instance
 
-/-- On the iterated slice of a relative parameter object the groupoid of
-lines on the underlying test scheme is a stack for any topology coarser than fpqc. -/
+/-- In particular the groupoid of lines over a base scheme is an fpqc stack. -/
+instance linesOn_forget_fullsubcategory_core_isStack (S : Scheme.{u}) :
+    (linesOn (Over.forget S)).fullsubcategory.core.IsStack (Scheme.fpqcTopology.over S) :=
+  Pseudofunctor.core_isStack _
+
+/-- On the iterated slice, lines and arbitrary module maps satisfy descent
+for every topology coarser than fpqc. -/
+theorem linesOn_fullsubcategory_isStack_of_iteratedSlice
+    (Y : Over B ⥤ Scheme.{u}) (hY : Y ≅ Over.forget B ⋙ Over.forget S)
+    (hJ : J ≤ Scheme.fpqcTopology) :
+    (linesOn Y).fullsubcategory.IsStack ((J.over S).over B) := by
+  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
+  exact (linesOn_fullsubcategory_isStack_iff Y _).mpr
+    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp hY (J.over S))
+
+/-- The groupoid of lines on the underlying test scheme is a stack on
+the iterated slice for every topology coarser than fpqc. -/
 theorem linesOn_fullsubcategory_core_isStack_of_iteratedSlice
     (Y : Over B ⥤ Scheme.{u}) (hY : Y ≅ Over.forget B ⋙ Over.forget S)
     (hJ : J ≤ Scheme.fpqcTopology) :
     (linesOn Y).fullsubcategory.core.IsStack ((J.over S).over B) := by
-  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
-  have := (linesOn_fullsubcategory_isStack_iff Y _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp_forget hY J)
+  have := linesOn_fullsubcategory_isStack_of_iteratedSlice Y hY hJ
   infer_instance
 
-/-- The same descent statement holds when the family of test schemes
-is specified by a diagram and a choice of objects over those schemes. -/
+/-- A family of test objects inherits descent of lines and arbitrary module
+maps when its composite with the diagram gives the underlying test schemes. -/
+theorem comp_linesOn_fullsubcategory_isStack_of_iteratedSlice
+    (Y : Over B ⥤ I) (hY : Y ⋙ X ≅ Over.forget B ⋙ Over.forget S)
+    (hJ : J ≤ Scheme.fpqcTopology) :
+    (Y.op.toPseudofunctor.comp (linesOn X).fullsubcategory).IsStack
+      ((J.over S).over B) := by
+  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
+  exact (comp_linesOn_fullsubcategory_isStack_iff X Y _).mpr
+    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp hY (J.over S))
+
+/-- Restricting the same family to isomorphisms gives a stack of groupoids. -/
 theorem comp_linesOn_fullsubcategory_core_isStack_of_iteratedSlice
     (Y : Over B ⥤ I) (hY : Y ⋙ X ≅ Over.forget B ⋙ Over.forget S)
     (hJ : J ≤ Scheme.fpqcTopology) :
     (Y.op.toPseudofunctor.comp (linesOn X).fullsubcategory.core).IsStack
       ((J.over S).over B) := by
   rw [← Pseudofunctor.core_comp]
-  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
-  have := (comp_linesOn_fullsubcategory_isStack_iff X Y _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp_forget hY J)
+  have := comp_linesOn_fullsubcategory_isStack_of_iteratedSlice X Y hY hJ
   infer_instance
 
 end AlgebraicGeometry.Scheme.Modules
