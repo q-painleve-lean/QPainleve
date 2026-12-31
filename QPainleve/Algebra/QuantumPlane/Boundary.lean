@@ -8,6 +8,7 @@ module
 public import TauCeti.QuantumGroups.QuantumPlane.Basic
 public import TauCeti.RingTheory.Node.BranchSequence
 public import TauCeti.RingTheory.Node.NormalForm
+import TauCeti.RingTheory.Ideal.Quotient.KerEquiv
 
 /-!
 # The boundary of the quantum plane
@@ -42,6 +43,12 @@ def toNode : QuantumPlane q →ₐ[R] NodeAlgebra R 0 :=
 
 @[simp] theorem toNode_xy : toNode q (x q * y q) = 0 := by
   rw [map_mul, toNode_x, toNode_y, coord_zero_mul_coord_one, map_zero]
+
+@[simp] theorem toNode_basis_succ_succ (j k : ℕ) :
+    toNode q (basis q (j + 1, k + 1)) = 0 := by
+  rw [basis_apply, map_mul, map_pow, map_pow, toNode_y, toNode_x, pow_succ, pow_succ',
+    mul_assoc, ← mul_assoc (coord _ 1), mul_comm (coord _ 1) (coord _ 0),
+    coord_zero_mul_coord_one, map_zero, zero_mul, mul_zero]
 
 /-- Lift a function on the node by retaining just the two pure-power parts. -/
 def liftAxes : NodeAlgebra R 0 →ₗ[R] QuantumPlane q :=
@@ -110,13 +117,24 @@ def divXY : A →ₗ[R] A :=
     | (0, _) | (_, 0) => 0
     | (j + 1, k + 1) => ((q⁻¹ : Rˣ) : R) ^ (k + 1) • B (j, k)
 
+@[simp] theorem divXY_basis_zero_left (k : ℕ) : divXY q (B (0, k)) = 0 := by
+  rw [divXY, Module.Basis.constr_basis]
+
+@[simp] theorem divXY_basis_zero_right (j : ℕ) : divXY q (B (j, 0)) = 0 := by
+  rw [divXY, Module.Basis.constr_basis]
+  cases j <;> rfl
+
+@[simp] theorem divXY_basis_succ_succ (j k : ℕ) :
+    divXY q (B (j + 1, k + 1)) = ((q⁻¹ : Rˣ) : R) ^ (k + 1) • B (j, k) := by
+  rw [divXY, Module.Basis.constr_basis]
+
 @[simp] theorem divXY_mul_xy (a : A) : divXY q (a * (D)) = a := by
   suffices (divXY q).comp (LinearMap.mulRight R (D)) = LinearMap.id from
     DFunLike.congr_fun this a
   apply (B).ext
   rintro ⟨j, k⟩
   rw [LinearMap.comp_apply, LinearMap.mulRight_apply, basis_mul_xy, map_smul,
-    divXY, Module.Basis.constr_basis]
+    divXY_basis_succ_succ]
   simp only [smul_smul, ← mul_pow, Units.mul_inv, one_pow, one_smul, LinearMap.id_apply]
 
 /-- The pure and mixed monomials give complementary summands over the base. -/
@@ -130,17 +148,12 @@ theorem liftAxes_add_divXY (a : A) :
   simp only [LinearMap.add_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
     LinearMap.mulRight_apply, LinearMap.id_apply]
   match j, k with
-  | 0, k =>
-    rw [divXY, Module.Basis.constr_basis, basis_apply]
-    simp
-  | j + 1, 0 =>
-    rw [divXY, Module.Basis.constr_basis, basis_apply]
-    simp
+  | 0, k => rw [divXY_basis_zero_left, basis_apply]; simp
+  | j + 1, 0 => rw [divXY_basis_zero_right, basis_apply]; simp
   | j + 1, k + 1 =>
-    have h : B (j + 1, k + 1) = ((q⁻¹ : Rˣ) : R) ^ (k + 1) • (B (j, k) * (D)) := by
-      rw [basis_mul_xy, smul_smul, ← mul_pow, Units.inv_mul, one_pow, one_smul]
-    rw [h, map_smul, map_mul, toNode_xy, mul_zero, smul_zero, map_zero, zero_add,
-      map_smul, divXY_mul_xy, smul_mul_assoc]
+    rw [divXY_basis_succ_succ, smul_mul_assoc, basis_mul_xy, smul_smul, ← mul_pow,
+      Units.inv_mul, one_pow, one_smul, add_eq_right]
+    rw [toNode_basis_succ_succ, map_zero]
 
 @[simp] theorem divXY_liftAxes (a : NodeAlgebra R 0) :
     divXY q (liftAxes (q : R) a) = 0 := by
@@ -175,16 +188,16 @@ instance isTwoSided_span_xy : (Ideal.span {(D)}).IsTwoSided := by
 /-- The quotient by the boundary equation identifies the two generators
 with the ordinary coordinates on the two branches. -/
 def quotientXYEquivNode : (A ⧸ Ideal.span {(D)}) ≃ₐ[R] NodeAlgebra R 0 :=
-  (Ideal.quotientEquivAlgOfEq R (ker_toNode q).symm).trans
-    (Ideal.quotientKerAlgEquivOfSurjective (toNode_surjective (q : R)))
+  TauCeti.Ideal.quotientAlgEquivOfKerEq (toNode_surjective (q : R)) (ker_toNode q)
 
 @[simp] theorem quotientXYEquivNode_mk (a : A) :
-    quotientXYEquivNode q (Ideal.Quotient.mk _ a) = toNode (q : R) a := by
-  rw [quotientXYEquivNode, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
-    Ideal.quotientKerAlgEquivOfSurjective_mk]
+    quotientXYEquivNode q (Ideal.Quotient.mk _ a) = toNode (q : R) a :=
+  TauCeti.Ideal.quotientAlgEquivOfKerEq_mk _ _ a
 
 @[simp] theorem quotientXYEquivNode_symm_apply (a : NodeAlgebra R 0) :
     (quotientXYEquivNode q).symm a = Ideal.Quotient.mk _ (liftAxes (q : R) a) := by
-  rw [AlgEquiv.symm_apply_eq, quotientXYEquivNode_mk, toNode_liftAxes]
+  simpa only [quotientXYEquivNode, toNode_liftAxes] using
+    TauCeti.Ideal.quotientAlgEquivOfKerEq_symm_apply
+      (toNode_surjective (q : R)) (ker_toNode q) (liftAxes (q : R) a)
 
 end TauCeti.QuantumPlane
