@@ -82,8 +82,8 @@ noncomputable def cokernelCohomologyZeroProdEquiv
 @[simp] theorem cokernelCohomologyZeroProdEquiv_apply
     (hf : Function.Surjective (f.app (D(0) ⊓ D(1)))) (x : Cohomology (cokernel f) 0) :
     cokernelCohomologyZeroProdEquiv R f hf x =
-      ((cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroLinearEquiv (cokernel f) x),
-       (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroLinearEquiv (cokernel f) x)) := by
+      ((cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f) x),
+       (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f) x)) := by
   exact cohomologyZeroProdEquivOfSubsingletonInf_apply (cokernel f)
     (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
       ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) x

@@ -62,6 +62,12 @@ noncomputable def affineCoordinateAlgEquiv (i : Fin 2) : R[X] ≃ₐ[R] Γ(P, U[
   rw [chartSectionsEquiv_appLE]
   simp
 
+/-- The inverse reads a section as a polynomial after transport to the chart image. -/
+theorem affineCoordinateAlgEquiv_symm_apply (i : Fin 2) (s : Γ(P, U[i])) :
+    (affineCoordinateAlgEquiv R i).symm s =
+      chartSectionsEquiv R i ((P).presheaf.map (eqToHom (image_awayι_top R i)).op s) :=
+  (rfl)
+
 /-- Transport to the chart image recovers the inverse chart sections map. -/
 theorem map_affineCoordinateAlgEquiv (i : Fin 2) (p : R[X]) :
     (P).presheaf.map (eqToHom (image_awayι_top R i)).op (affineCoordinateAlgEquiv R i p) =
@@ -76,6 +82,11 @@ theorem map_affineCoordinateAlgEquiv (i : Fin 2) (p : R[X]) :
   apply ((P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op).commRingCatIsoToRingEquiv.injective
   exact (map_affineCoordinateAlgEquiv R i X).trans
     (chartSectionsEquiv_symm_X_eq_affineCoordinate R i)
+
+/-- The inverse sends the affine coordinate to the polynomial variable. -/
+@[simp] theorem affineCoordinateAlgEquiv_symm_affineCoordinate (i : Fin 2) :
+    (affineCoordinateAlgEquiv R i).symm (affineCoordinate R i) = X := by
+  rw [← affineCoordinateAlgEquiv_X, AlgEquiv.symm_apply_apply]
 
 /-- The affine coordinate is regular over any base ring. -/
 @[simp] theorem isRegular_affineCoordinate (i : Fin 2) : IsRegular (affineCoordinate R i) := by

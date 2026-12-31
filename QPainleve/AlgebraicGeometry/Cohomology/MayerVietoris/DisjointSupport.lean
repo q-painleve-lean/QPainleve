@@ -43,8 +43,9 @@ noncomputable def cohomologyZeroProdEquivOfSubsingletonInf (hUV : U ⊔ V = ⊤)
 @[simp] theorem cohomologyZeroProdEquivOfSubsingletonInf_apply
     (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V)) (x : Cohomology M 0) :
     cohomologyZeroProdEquivOfSubsingletonInf M hUV h x =
-      (M.presheaf.map U.leTop.op (M.cohomologyZeroLinearEquiv x),
-        M.presheaf.map V.leTop.op (M.cohomologyZeroLinearEquiv x)) := by
+      (M.presheaf.map U.leTop.op (cohomologyZeroEquiv M x),
+        M.presheaf.map V.leTop.op (cohomologyZeroEquiv M x)) := by
+  rw [← cohomologyZeroLinearEquiv_apply]
   exact mayerVietorisSectionsRestrictionLinear_apply M U V _
 
 /-- Restricting the glued section to `U` recovers the first component. -/
@@ -52,7 +53,7 @@ noncomputable def cohomologyZeroProdEquivOfSubsingletonInf (hUV : U ⊔ V = ⊤)
     (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V)) (p : Γ(M, U) × Γ(M, V)) :
     M.presheaf.map U.leTop.op (cohomologyZeroEquiv M
       ((cohomologyZeroProdEquivOfSubsingletonInf M hUV h).symm p)) = p.1 := by
-  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply, cohomologyZeroLinearEquiv_apply]
+  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply]
     using! congrArg Prod.fst ((cohomologyZeroProdEquivOfSubsingletonInf M hUV h).apply_symm_apply p)
 
 /-- Restricting the glued section to `V` recovers the second component. -/
@@ -60,7 +61,7 @@ noncomputable def cohomologyZeroProdEquivOfSubsingletonInf (hUV : U ⊔ V = ⊤)
     (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V)) (p : Γ(M, U) × Γ(M, V)) :
     M.presheaf.map V.leTop.op (cohomologyZeroEquiv M
       ((cohomologyZeroProdEquivOfSubsingletonInf M hUV h).symm p)) = p.2 := by
-  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply, cohomologyZeroLinearEquiv_apply]
+  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply]
     using! congrArg Prod.snd ((cohomologyZeroProdEquivOfSubsingletonInf M hUV h).apply_symm_apply p)
 
 end TauCeti.AlgebraicGeometry
