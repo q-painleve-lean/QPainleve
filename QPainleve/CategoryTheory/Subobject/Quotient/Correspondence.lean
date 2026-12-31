@@ -67,11 +67,11 @@ def quotientSubobjectOrderIso (M : C) :
     change imageSubobject (F.map U.val.arrow) ≤ imageSubobject (F.map V.val.arrow) ↔ U.val ≤ V.val
     rw [η.imageSubobject_map_arrow_le_iff, sup_eq_right.mpr V.property]
 
-@[simp] theorem quotientSubobjectOrderIso_apply
+theorem quotientSubobjectOrderIso_apply
     (U : Set.Ici (kernelSubobject (η.app M))) :
     η.quotientSubobjectOrderIso M U = imageSubobject (F.map U.val.arrow) := by rfl
 
-@[simp] theorem quotientSubobjectOrderIso_symm_apply_val (V : Subobject (F.obj M)) :
+theorem quotientSubobjectOrderIso_symm_apply_val (V : Subobject (F.obj M)) :
     ((η.quotientSubobjectOrderIso M).symm V).val =
       (Subobject.pullback (η.app M)).obj (G.mapSubobject _ V) := by rfl
 

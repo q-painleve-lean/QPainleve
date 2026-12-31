@@ -103,7 +103,7 @@ def pulledOrderIso (M : X.Modules) :
     Set.Ici (kernelSubobject ((η).app M)) ≃o Subobject ((pullback j).obj M) :=
   (η).quotientSubobjectOrderIso M
 
-@[simp] theorem pulledOrderIso_apply (U : Set.Ici (kernelSubobject ((η).app M))) :
+theorem pulledOrderIso_apply (U : Set.Ici (kernelSubobject ((η).app M))) :
     pulledOrderIso j M U = pulled j U.val := by
   rw [pulledOrderIso, NatTrans.quotientSubobjectOrderIso_apply, pulled_eq_imageSubobject]
 
@@ -113,17 +113,14 @@ theorem pulledOrderIso_symm_apply_val (V : Subobject ((pullback j).obj M)) :
   rw [pulledOrderIso, NatTrans.quotientSubobjectOrderIso_symm_apply_val]
 
 /-- Restricting the recovered subobject gives back the prescribed image. -/
-@[simp] theorem pulled_pulledOrderIso_symm_val (V : Subobject ((pullback j).obj M)) :
+@[simp↓] theorem pulled_pulledOrderIso_symm_val (V : Subobject ((pullback j).obj M)) :
     pulled j ((j.pulledOrderIso M).symm V).val = V := by
   rw [← pulledOrderIso_apply, OrderIso.apply_symm_apply]
 
 /-- Recovering an arbitrary restricted subobject adjoins exactly the kernel. -/
-@[simp] theorem pulledOrderIso_symm_pulled_val (U : Subobject M) :
+@[simp↓] theorem pulledOrderIso_symm_pulled_val (U : Subobject M) :
     ((pulledOrderIso j M).symm (pulled j U)).val = kernelSubobject ((η).app M) ⊔ U := by
-  let V : Set.Ici (kernelSubobject ((η).app M)) :=
-    ⟨kernelSubobject ((η).app M) ⊔ U, Set.mem_Ici.mpr le_sup_left⟩
-  apply congrArg Subtype.val (a₂ := V)
-  rw [OrderIso.symm_apply_eq, pulledOrderIso_apply, pulled_eq_pulled_iff]
-  exact (sup_eq_right.mpr V.property).symm
+  rw [pulledOrderIso_symm_apply_val, pulled_eq_imageSubobject,
+    (η).mapSubobject_imageSubobject_map_arrow, Subobject.pullback_exists_eq_kernelSubobject_sup]
 
 end AlgebraicGeometry.Scheme.Hom
