@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
@@ -282,3 +283,27 @@ theorem distinguishedSection_comp_schemeMap (σ : Φ.cones) :
   rw [e.coneEquiv_apply_coe, PointedCone.coe_map, toFanHom_realMap]
 
 end TauCeti.Toric.FanEquiv
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i}
+
+/-- A subdivision morphism takes the distinguished section of a full-dimensional cone
+to the distinguished section of any cone containing it. -/
+@[reassoc]
+theorem IsSubdivision.distinguishedSection_comp_schemeMap_of_span_eq_top
+    (h : Φ.IsSubdivision Ψ) {σ : Φ.cones} {τ : Ψ.cones}
+    (hspan : Submodule.span ℝ (σ.val : Set V) = ⊤) (hle : σ.val ≤ τ.val) :
+    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.schemeMap R =
+      Ψ.distinguishedSection (R := R) τ := by
+  apply h.toFanHom.distinguishedSection_comp_schemeMap_of_span_eq R σ τ
+  · rw [h.toFanHom_realMap, LinearMap.id_coe]
+    exact fun _ hx ↦ hle hx
+  · rw [h.toFanHom_realMap, LinearMap.id_coe, Set.image_id, hspan]
+    exact (top_unique (hspan ▸ Submodule.span_mono hle)).symm
+
+end TauCeti.Toric.Fan

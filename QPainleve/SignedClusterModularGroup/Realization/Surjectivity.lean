@@ -11,6 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.LoopR
 
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # Prescribed Picard actions from resolved changes of presentation

@@ -15,6 +15,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfRealization
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.Realization.Relations.Boundary
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # Boundary labels of signed loops in a marked toric presentation

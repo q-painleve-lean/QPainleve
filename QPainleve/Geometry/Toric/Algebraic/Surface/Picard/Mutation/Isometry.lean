@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
 
 import Mathlib.LinearAlgebra.Basis.Prod
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
 
 /-!
 # The intersection isometry of toric mutation

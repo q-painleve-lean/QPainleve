@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
 public import QPainleve.Algebra.Cluster.Word.Chart
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.ToricIso

@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ProjectiveSpace
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
-public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 

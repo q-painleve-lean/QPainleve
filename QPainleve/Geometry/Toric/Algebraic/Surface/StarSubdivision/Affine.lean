@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 public import TauCeti.AlgebraicGeometry.Blowup.AffineCharts
 

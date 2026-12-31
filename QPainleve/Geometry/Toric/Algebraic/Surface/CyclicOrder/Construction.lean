@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import Mathlib.Order.Fin.Basic
 import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle

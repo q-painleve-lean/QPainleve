@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
-public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
@@ -100,18 +99,6 @@ theorem one_add_mul_functionFieldCharacter_ne_zero (c : R) {m : N →+ ℤ} (hm 
   have hc := congrArg (fun f : affineChartRing R Φ.lattice ⊥ ↦ f.coeff 0) hz
   change (1 + AddMonoidAlgebra.single 0 c * AddMonoidAlgebra.single a 1).coeff 0 = 0 at hc
   simp [AddMonoidAlgebra.one_def, AddMonoidAlgebra.single_mul_single, ha] at hc
-
-/-- Swapping the basis vectors inverts the determinant character. -/
-theorem functionFieldCharacter_detDualEquiv_reindex_swap
-    (b : Module.Basis (Fin 2) ℤ N) (v : N) :
-    Φ.functionFieldCharacter R
-        (ofAdd ((b.reindex (Equiv.swap 0 1)).detDualEquiv v).toAddMonoidHom) =
-      (Φ.functionFieldCharacter R (ofAdd (b.detDualEquiv v).toAddMonoidHom))⁻¹ := by
-  have h : ((b.reindex (Equiv.swap 0 1)).detDualEquiv v).toAddMonoidHom =
-      -(b.detDualEquiv v).toAddMonoidHom := by
-    ext x
-    simp
-  rw [h, ofAdd_neg, map_inv]
 
 /-- An algebra homomorphism out of the toric function field is determined by its values
 on the lattice characters. -/

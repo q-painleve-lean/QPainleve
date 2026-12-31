@@ -9,6 +9,10 @@ public import QPainleve.Algebra.Cluster.ChargeKernel.Coordinates
 public import QPainleve.Algebra.Cluster.ChargeKernel.Word
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
 
+import Mathlib.GroupTheory.IndexNSmul
+import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
+import QPainleve.Algebra.Cluster.ChargeKernel.Basic
+
 /-!
 # Exchange matrices of labeled toric rays
 
@@ -71,5 +75,34 @@ theorem rayChargeSeed_charge (b : Basis (Fin 2) ℤ N) (s : ι → Φ.Ray) {E : 
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)) :
     (rayChargeSeed b s hE).charge = rayChargeMap s :=
   (rfl)
+
+/-- If the labeled ray charges span a finite-index sublattice of the rank-two lattice,
+the determinant exchange matrix has exactly the ray-charge kernel. -/
+theorem ker_chargeExchangeMatrix_rayChargeMap
+    (b : Module.Basis (Fin 2) ℤ N) (s : ι → Φ.Ray)
+    (hindex : (rayChargeMap s).range.toAddSubgroup.index ≠ 0) :
+    (chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)).mulVecLin.ker =
+      (rayChargeMap s).ker := by
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let : Module.Finite ℤ N := Module.Finite.of_basis b
+  let : (rayChargeMap s).range.toAddSubgroup.FiniteIndex :=
+    AddSubgroup.finiteIndex_iff.mpr hindex
+  refine ker_chargeExchangeMatrix _ _ (fun z hz ↦ ?_) ?_
+  · have hz' (t : N) : b.detDualEquiv t z = 0 := hz t
+    apply b.detDualEquiv.injective
+    rw [map_zero]
+    ext t
+    simp only [b.detDualEquiv_swap z t, hz' t, neg_zero, LinearMap.zero_apply]
+  · exact AddSubgroup.finrank_eq_of_finiteIndex (rayChargeMap s).range.toAddSubgroup
+
+/-- Orientation reversal negates the exchange matrix without changing the ray charges. -/
+@[simp]
+theorem chargeExchangeMatrix_reindex_swap {N V : Type} [AddCommGroup N] [AddCommGroup V]
+    [Module ℝ V] {l : N →+ V} {Φ : Fan l} (b : Module.Basis (Fin 2) ℤ N)
+    {ι : Type} [DecidableEq ι] (s : ι → Φ.Ray) [Fintype ι] :
+    chargeExchangeMatrix (b.reindex (Equiv.swap 0 1)).detDualEquiv.toLinearMap (rayChargeMap s) =
+      -chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s) := by
+  ext j k
+  simp [chargeExchangeMatrix_apply]
 
 end TauCeti.Toric.Fan

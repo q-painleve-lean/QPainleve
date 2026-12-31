@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Character
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order

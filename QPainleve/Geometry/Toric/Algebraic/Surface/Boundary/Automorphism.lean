@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Character
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic

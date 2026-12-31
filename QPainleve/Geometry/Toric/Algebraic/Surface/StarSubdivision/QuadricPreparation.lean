@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factori
 
 import Mathlib.LinearAlgebra.Basis.SMul
 import Mathlib.LinearAlgebra.Transvection.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Hirzebruch
 
 /-!

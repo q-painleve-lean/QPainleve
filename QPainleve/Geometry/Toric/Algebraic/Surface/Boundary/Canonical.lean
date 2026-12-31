@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Canonical
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal

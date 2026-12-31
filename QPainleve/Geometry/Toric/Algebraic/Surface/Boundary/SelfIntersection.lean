@@ -6,8 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
 
 /-!
 # Boundary intersections and the self-intersection recurrence of a toric surface

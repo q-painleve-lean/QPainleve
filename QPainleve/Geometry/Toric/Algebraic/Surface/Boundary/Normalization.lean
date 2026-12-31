@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
 public import QPainleve.AlgebraicGeometry.Curves.Node.NormalizationComponent
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import TauCeti.AlgebraicGeometry.Cohomology.Genus
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor

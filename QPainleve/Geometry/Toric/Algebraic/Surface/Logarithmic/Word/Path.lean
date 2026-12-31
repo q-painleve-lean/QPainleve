@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Star
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Evaluation
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Resolved
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # Cluster words along resolved Sarkisov paths

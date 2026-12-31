@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
+import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
@@ -31,6 +31,17 @@ universe u
 variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i}
+
+/-- The subdivision projection takes the distinguished point of a two-ray
+regular cone to the distinguished point of the cone containing it. -/
+@[reassoc]
+theorem IsSubdivision.distinguishedSection_comp_schemeMap_of_le_of_card_toricRay_eq_two
+    (h : Φ.IsSubdivision Ψ) (hΦ : Φ.IsRegular) (hN : finrank ℤ N = 2)
+    {σ : Φ.cones} {τ : Ψ.cones} (hσ : Nat.card (ToricRay σ.val) = 2) (hle : σ.val ≤ τ.val) :
+    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.schemeMap R =
+      Ψ.distinguishedSection (R := R) τ :=
+  h.distinguishedSection_comp_schemeMap_of_span_eq_top R
+    (((isRegular_iff.mp hΦ) _ σ.property).span_eq_top_of_card_toricRay_eq_two Φ.lattice hN hσ) hle
 
 /-- A two-ray star subdivision lifts every original corner to a corner in the
 subdividing fan, including the corner at the center of the subdivision. -/

@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
+import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
 
 /-!
 # Preparing the mutation at a plane boundary edge

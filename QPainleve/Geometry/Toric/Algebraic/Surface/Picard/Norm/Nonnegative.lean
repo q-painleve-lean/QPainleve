@@ -13,6 +13,7 @@ import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import Mathlib.Algebra.Field.ULift
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Nonnegativity of the toric relation norm

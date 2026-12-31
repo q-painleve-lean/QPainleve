@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 
 import QPainleve.AlgebraicGeometry.Blowup.Smooth

@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!

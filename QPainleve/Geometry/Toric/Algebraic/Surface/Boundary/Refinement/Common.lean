@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Pos
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Orientation
-import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 
 /-!
 # Oriented common refinements of toric boundaries

@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Character
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.Data.Fin.Find
 

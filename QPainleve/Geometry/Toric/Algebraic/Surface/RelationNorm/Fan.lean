@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 
 import TauCeti.Data.ZMod.Basic
 import TauCeti.LinearAlgebra.Determinant.Cons
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
 
 /-!
 # Comparing angular order with a fan marking
