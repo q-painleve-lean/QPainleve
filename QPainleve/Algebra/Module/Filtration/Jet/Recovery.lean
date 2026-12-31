@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Denominator.UnitConstant
+public import QPainleve.Algebra.Module.Submodule.PolynomialDenominators
 public import QPainleve.Algebra.Module.Filtration.Jet.Scalar
 import TauCeti.LinearAlgebra.End.Aeval
 

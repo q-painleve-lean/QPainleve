@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
 public import QPainleve.Algebra.Module.Filtration.Jet.BaseChange
+import QPainleve.Algebra.Module.Filtration.Denominator.UnitConstant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!
