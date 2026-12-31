@@ -35,13 +35,30 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 /-- The section `s` is obtained by evaluating `a` locally at the tensor `x`.
 The maps `b` are determined by their values on the tensors `1 ⊗ p`. -/
-@[expose] def IsLocalEvaluation (x : S ⊗[R] P) (s : Γ((pullback g).obj M, ⊤)) : Prop :=
+def IsLocalEvaluation (x : S ⊗[R] P) (s : Γ((pullback g).obj M, ⊤)) : Prop :=
   ∀ i, ∃ b : S ⊗[R] P →ₗ[S]
       ((sectionsBasePresheafFunctor S).obj ((pullback g).obj M)).obj (op (g ⁻¹ᵁ U i)),
     (∀ p, b (1 ⊗ₜ[R] p) = g.pullbackSections M (U i) (a i p)) ∧
     b x = ((pullback g).obj M).presheaf.map (homOfLE le_top).op s
 
 variable {U M a S g} {x : S ⊗[R] P} {s : Γ((pullback g).obj M, ⊤)}
+
+/-- Local evaluation is characterized by the formulas on the opens `U i`. -/
+theorem isLocalEvaluation_iff :
+    IsLocalEvaluation U M a S g x s ↔
+    ∀ i, ∃ b : S ⊗[R] P →ₗ[S]
+        ((sectionsBasePresheafFunctor S).obj ((pullback g).obj M)).obj (op (g ⁻¹ᵁ U i)),
+      (∀ p, b (1 ⊗ₜ[R] p) = g.pullbackSections M (U i) (a i p)) ∧
+      b x = ((pullback g).obj M).presheaf.map (homOfLE le_top).op s := Iff.rfl
+
+/-- On the chosen open, recover the linear extension of the pulled back
+evaluation and its value at the given tensor. -/
+theorem IsLocalEvaluation.exists_linearMap (hs : IsLocalEvaluation U M a S g x s) (i : ι) :
+    ∃ b : S ⊗[R] P →ₗ[S]
+        ((sectionsBasePresheafFunctor S).obj ((pullback g).obj M)).obj (op (g ⁻¹ᵁ U i)),
+      (∀ p, b (1 ⊗ₜ[R] p) = g.pullbackSections M (U i) (a i p)) ∧
+      b x = ((pullback g).obj M).presheaf.map (homOfLE le_top).op s :=
+  isLocalEvaluation_iff.mp hs i
 
 /-- Local evaluations on a cover determine at most one global section. -/
 theorem IsLocalEvaluation.unique (hs : IsLocalEvaluation U M a S g x s)
@@ -50,8 +67,8 @@ theorem IsLocalEvaluation.unique (hs : IsLocalEvaluation U M a S g x s)
   let N := (pullback g).obj M
   refine TopCat.Sheaf.eq_of_locally_eq' (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat Y)
     (fun i ↦ g ⁻¹ᵁ U i) ⊤ (fun _ ↦ homOfLE le_top) hc.ge s t fun i ↦ ?_
-  obtain ⟨b, hb, h⟩ := hs i
-  obtain ⟨c, hc, h'⟩ := ht i
+  obtain ⟨b, hb, h⟩ := hs.exists_linearMap i
+  obtain ⟨c, hc, h'⟩ := ht.exists_linearMap i
   have he : b = c := LinearMap.ext_one_tmul fun p ↦ (hb p).trans (hc p).symm
   exact h.symm.trans ((DFunLike.congr_fun he x).trans h')
 
@@ -70,22 +87,21 @@ theorem IsLocalEvaluation.bigSectionsRestrictLE_eq
     bigSectionsRestrictLE M f w ⊤ ⊤ f.preimage_top.ge s = t := by
   let : Algebra S T := φ.toRingHom.toAlgebra
   refine IsLocalEvaluation.unique ?_ hc ht
+  rw [isLocalEvaluation_iff]
   intro i
-  obtain ⟨b, hb, hx⟩ := hs i
-  obtain ⟨c, hc, -⟩ := ht i
+  obtain ⟨b, hb, hx⟩ := hs.exists_linearMap i
+  obtain ⟨c, hc, -⟩ := ht.exists_linearMap i
   refine ⟨c, hc, ?_⟩
   symm
   have h : g' ⁻¹ᵁ U i ≤ f ⁻¹ᵁ (g ⁻¹ᵁ U i) := by rw [← w]; exact le_rfl
   let l := bigSectionsRestrictLESemilinear M f w _ _ h H
   let k : S ⊗[R] P →ₛₗ[algebraMap S T] T ⊗[R] P :=
-    { toFun := φ.toLinearMap.rTensor P
-      map_add' := map_add _
-      map_smul' := fun r z ↦ φ.rTensor_toLinearMap_apply_smul r z }
+    (LinearMap.id : P →ₗ[R] P).baseChangeₛₗ (τ := φ.toRingHom) φ.commutes
   have eq : l.comp b = c.comp k := by
     refine LinearMap.ext_one_tmul fun p ↦ ?_
     have hk : k (1 ⊗ₜ[R] p) = 1 ⊗ₜ[R] p := by
-      change φ.toLinearMap.rTensor P _ = _
-      rw [LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply, map_one]
+      dsimp only [k]
+      rw [LinearMap.baseChangeₛₗ_tmul, map_one, LinearMap.id_apply]
     rw [LinearMap.comp_apply, LinearMap.comp_apply, hk, hc]
     refine (congrArg l (hb p)).trans ?_
     refine (bigSectionsRestrictLESemilinear_apply M f w _ _ h H _).trans ?_
@@ -97,6 +113,7 @@ theorem IsLocalEvaluation.bigSectionsRestrictLE_eq
   refine Eq.trans (bigSectionsRestrictLE_map M f w (homOfLE le_top) _ h s).symm ?_
   exact (congrArg (bigSectionsRestrictLE M f w _ _ h) hx.symm).trans <|
     (bigSectionsRestrictLESemilinear_apply M f w _ _ h H _).symm.trans <|
-      DFunLike.congr_fun eq x
+      (DFunLike.congr_fun eq x).trans <|
+        congrArg c (congrFun (LinearMap.coe_baseChangeₛₗ_id φ) x)
 
 end AlgebraicGeometry.Scheme.Modules

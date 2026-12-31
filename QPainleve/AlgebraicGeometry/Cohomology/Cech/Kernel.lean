@@ -160,7 +160,9 @@ theorem exists_linearEquiv_ker_baseChange_sections_of_orderedCechComplex [Linear
     infer_instance
   obtain ⟨e, he⟩ := exists_iso_ker_baseChange_cechAugmentation H U M hU hc f
     (by rw [hP, Functor.map_zero])
-  refine ⟨e.toLinearEquiv ≪≫ₗ (globalSectionsLinearEquivSectionsBaseTop S N).symm, fun x i ↦ ?_⟩
+  refine ⟨e.toLinearEquiv ≪≫ₗ (globalSectionsLinearEquivSectionsBaseTop S N).symm, fun x ↦ ?_⟩
+  rw [isLocalEvaluation_iff]
+  intro i
   obtain ⟨q, hq, hq'⟩ := hp i H
   let t := (ModuleCat.extendScalarsAlgebraMapIso (S := S) (P.X 0)).inv
   let A := sectionsPullbackExtend H.toCommSq M

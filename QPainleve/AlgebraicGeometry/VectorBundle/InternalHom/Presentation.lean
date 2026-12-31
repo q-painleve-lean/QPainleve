@@ -33,7 +33,7 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 /-- After any affine base change the kernel parametrizes morphisms, with
 restrictions on the given opens computed by fixed linear evaluations. -/
-@[expose] def PresentsPullbackHom (d : P →ₗ[R] Q) : Prop :=
+def PresentsPullbackHom (d : P →ₗ[R] Q) : Prop :=
   ∃ a : ∀ i, P →ₗ[R] ((sectionsBasePresheafFunctor R).obj ((ihom E.obj).obj F)).obj
       (op (U i)),
     ∀ {S : Type u} [CommRing S] [Algebra R S] {Y : Scheme.{u}} [Y.Over (Spec (.of S))]
@@ -43,6 +43,20 @@ restrictions on the given opens computed by fixed linear evaluations. -/
           ((pullback g).obj E.obj ⟶ (pullback g).obj F),
         ∀ x, IsLocalEvaluation U ((ihom E.obj).obj F) a S g x.val
           ((E.pullbackIhomSectionsEquiv g F).symm (e x))
+
+/-- Choose evaluations once over the base and a compatible equivalence for each pullback. -/
+theorem presentsPullbackHom_iff {U : ι → X.Opens} {E : FiniteLocallyFreeSheaf X} {F : X.Modules}
+    {d : P →ₗ[R] Q} :
+    PresentsPullbackHom U E F d ↔
+    ∃ a : ∀ i, P →ₗ[R] ((sectionsBasePresheafFunctor R).obj ((ihom E.obj).obj F)).obj
+        (op (U i)),
+      ∀ {S : Type u} [CommRing S] [Algebra R S] {Y : Scheme.{u}} [Y.Over (Spec (.of S))]
+        {g : Y ⟶ X}, IsPullback g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R))
+          (Spec.map (CommRingCat.ofHom (algebraMap R S))) →
+        ∃ e : LinearMap.ker (d.baseChange S) ≃ₗ[S]
+            ((pullback g).obj E.obj ⟶ (pullback g).obj F),
+          ∀ x, IsLocalEvaluation U ((ihom E.obj).obj F) a S g x.val
+            ((E.pullbackIhomSectionsEquiv g F).symm (e x)) := Iff.rfl
 
 /-- A model of the internal Hom that computes degree zero universally gives
 a presentation of morphisms. -/
@@ -57,6 +71,7 @@ theorem presentsPullbackHom_of_orderedCechComplex {ι : Type u}
     PresentsPullbackHom U E F (K.d 0 1).hom := by
   obtain ⟨a, ha⟩ :=
     exists_linearEquiv_ker_baseChange_sections_of_orderedCechComplex U _ hU hc ψ hK hψ
+  rw [presentsPullbackHom_iff]
   refine ⟨a, ?_⟩
   intro S _ _ Y _ g H
   obtain ⟨e, he⟩ := ha H
@@ -92,7 +107,7 @@ theorem PresentsPullbackHom.exists_linearEquiv_modulesPullHom
         ∀ (x : LinearMap.ker (d.baseChange S)) (y : LinearMap.ker (d.baseChange T)),
           y.val = φ.toLinearMap.rTensor P x.val →
           modulesPullHom (e S x) f (g T) (g T) w w = e T y := by
-  obtain ⟨a, ha⟩ := h
+  obtain ⟨a, ha⟩ := presentsPullbackHom_iff.mp h
   choose e he using fun (S : Type u) [CommRing S] [Algebra R S] ↦ ha (H S)
   refine ⟨a, e, he, ?_⟩
   intro S T _ _ _ _ φ f w W x y hy

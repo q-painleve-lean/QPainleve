@@ -34,7 +34,7 @@ local notation "PB(" A "," B ")" => pullback (baseChangeProjection A B)
 
 /-- A morphism over `B` is universal if every morphism over a test algebra
 is its pullback along a unique map from `B`. -/
-@[expose] def IsUniversalHom (E F : (projectiveLine R).Modules) (B : Type u)
+def IsUniversalHom (E F : (projectiveLine R).Modules) (B : Type u)
     [CommRing B] [Algebra R B] (u : (PB(R,B)).obj E ⟶ (PB(R,B)).obj F) : Prop :=
   ∀ (S : Type u) [CommRing S] [Algebra R S],
     Function.Bijective (fun φ : B →ₐ[R] S ↦
@@ -43,6 +43,31 @@ is its pullback along a unique map from `B`. -/
       let w := baseChangeProjection_comp_baseChangeProjection R B S
       modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
         (baseChangeProjection R S) w w)
+
+/-- Universality is equivalent to bijectivity of pullback over every test algebra. -/
+theorem isUniversalHom_iff {E F : (projectiveLine R).Modules} {B : Type u}
+    [CommRing B] [Algebra R B] {u : (PB(R,B)).obj E ⟶ (PB(R,B)).obj F} :
+    IsUniversalHom E F B u ↔
+    ∀ (S : Type u) [CommRing S] [Algebra R S],
+      Function.Bijective (fun φ : B →ₐ[R] S ↦
+        let : Algebra B S := φ.toRingHom.toAlgebra
+        let : IsScalarTower R B S := IsScalarTower.of_algebraMap_eq fun r ↦ (φ.commutes r).symm
+        let w := baseChangeProjection_comp_baseChangeProjection R B S
+        modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
+          (baseChangeProjection R S) w w) := Iff.rfl
+
+/-- A morphism over a test algebra determines its unique classifying map. -/
+theorem IsUniversalHom.existsUnique {E F : (projectiveLine R).Modules} {B : Type u}
+    [CommRing B] [Algebra R B] {u : (PB(R,B)).obj E ⟶ (PB(R,B)).obj F}
+    (h : IsUniversalHom E F B u) {S : Type u} [CommRing S] [Algebra R S]
+    (m : (PB(R,S)).obj E ⟶ (PB(R,S)).obj F) :
+    ∃! φ : B →ₐ[R] S,
+      let : Algebra B S := φ.toRingHom.toAlgebra
+      let : IsScalarTower R B S := IsScalarTower.of_algebraMap_eq fun r ↦ (φ.commutes r).symm
+      let w := baseChangeProjection_comp_baseChangeProjection R B S
+      modulesPullHom u (baseChangeProjection B S) (baseChangeProjection R S)
+        (baseChangeProjection R S) w w = m :=
+  (Function.bijective_iff_existsUnique _).mp (isUniversalHom_iff.mp h S) m
 
 /-- A projective presentation on a cover gives a universal morphism over the
 symmetric algebra on the dual cokernel. -/
@@ -59,7 +84,7 @@ theorem exists_isUniversalHom_of_presentsPullbackHom
     (fun S _ _ ↦ isPullback_baseChangeProjection R S)
   let c := d.kerBaseChangeCorepresentableBy
   let x : LinearMap.ker (d.baseChange B) := c.homEquiv (𝟙 (CommAlgCat.of R B))
-  refine ⟨e B x, fun S _ _ ↦ ?_⟩
+  refine ⟨e B x, isUniversalHom_iff.mpr fun S _ _ ↦ ?_⟩
   let q : (B →ₐ[R] S) ≃ LinearMap.ker (d.baseChange S) :=
     (ConcreteCategory.homEquiv (X := CommAlgCat.of R B) (Y := CommAlgCat.of R S)).symm.trans
       c.homEquiv
