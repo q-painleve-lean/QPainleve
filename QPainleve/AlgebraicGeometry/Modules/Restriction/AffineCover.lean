@@ -61,18 +61,12 @@ theorem fromSpecHomEquiv_apply
   rw [fromSpecHomEquiv_apply, Hom.fromSpecSectionsEquiv_naturality,
     LinearEquiv.symm_apply_apply, Hom.appₗ_apply]
 
-private theorem fromSpec_preimage_eq_top {U : X.Opens} (h : T ≤ U) :
-    hT.fromSpec ⁻¹ᵁ U = ⊤ := by
-  rw [Scheme.Hom.preimage_eq_top_iff_range_subset, hT.range_fromSpec]
-  exact h
-
 private theorem injective_unit_app {U : X.Opens} (h : T ≤ U)
     (hi : Function.Injective (N.presheaf.map (homOfLE h).op)) :
     Function.Injective (((restrictAdjunction hT.fromSpec).unit.app N).app U) := by
   rw [restrictAdjunction_unit_app_app]
   have hw : hT.fromSpec ''ᵁ (hT.fromSpec ⁻¹ᵁ U) = T := by
-    rw [fromSpec_preimage_eq_top hT h, Scheme.Hom.image_top_eq_opensRange,
-      hT.opensRange_fromSpec]
+    rw [Scheme.Hom.image_preimage_eq_opensRange_inf, hT.opensRange_fromSpec, inf_eq_left.mpr h]
   exact (show ∀ {V : X.Opens} (hV : V ≤ U), V = T →
       Function.Injective (N.presheaf.map (homOfLE hV).op) from by
     rintro V hV rfl
@@ -91,7 +85,7 @@ private theorem homEquiv_app_eq_unit_app {U : X.Opens} (h : T ≤ U)
   suffices ∀ (W : (Spec Γ(X, T)).Opens) (hw : hT.fromSpec ''ᵁ W ≤ U), W = ⊤ →
       g.app W (M.presheaf.map (homOfLE hw).op x) =
         N.presheaf.map (homOfLE hw).op y from
-    this _ _ (fromSpec_preimage_eq_top hT h)
+    this _ _ (hT.fromSpec.preimage_eq_top_of_opensRange_le (hT.opensRange_fromSpec.trans_le h))
   rintro _ hw rfl
   have he (P : X.Modules) (s : Γ(P, U)) :
       P.fromSpecSectionsEquiv hT (P.presheaf.map (homOfLE h).op s) =
@@ -127,7 +121,9 @@ theorem existsUnique_appₗ_eq_iff_mapsTo
   have : IsAffineHom hT.fromSpec := by
     refine isAffineHom_of_forall_exists_isAffineOpen _ fun x ↦ ?_
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (show x ∈ ⨆ i, U i by rw [hc]; trivial)
-    exact ⟨U i, hi, hu i, by rw [fromSpec_preimage_eq_top hT (ht i)]; exact isAffineOpen_top _⟩
+    refine ⟨U i, hi, hu i, ?_⟩
+    rw [hT.fromSpec.preimage_eq_top_of_opensRange_le (hT.opensRange_fromSpec.trans_le (ht i))]
+    exact isAffineOpen_top _
   have := isQuasicoherent_pushforward (F.obj N) hT.fromSpec
   have := isQuasicoherent_kernel (M := N) (N := (pushforward hT.fromSpec).obj (F.obj N))
     (a.unit.app N)
