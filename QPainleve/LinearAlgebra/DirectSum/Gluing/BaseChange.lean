@@ -12,8 +12,8 @@ import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Vertex spans and cuts after arbitrary base change
 
-The public lemma `TensorProduct.AlgebraTensorModule.lTensor_eq_baseChange`
-identifies each extended leg of `tensorEquiv` with its `LinearMap.baseChange`.
+With `QPainleve.DirectSum.Gluing` open, `simp` rewrites `LinearMap.baseChange` to
+`TensorProduct.AlgebraTensorModule.lTensor` so the general tensor rules apply.
 -/
 
 public noncomputable section
@@ -36,9 +36,17 @@ local notation "B" => cutSpan H s t l r
 
 local notation "φ" => tensorEquiv S S H s t l r
 
+-- The reverse of AlgebraTensorModule.lTensor_eq_baseChange needs a definitional
+-- proof so simp can rewrite legs on which the type of the gluing depends.
+@[scoped simp] private theorem baseChange_eq_lTensor {R : Type*} (A : Type*)
+    [CommSemiring R] [Semiring A] [Algebra R A] {M N : Type*}
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :
+    f.baseChange A = AlgebraTensorModule.lTensor A A f := rfl
+
 /-- The inverse tensor comparison on a vertex whose legs are written using
 `LinearMap.baseChange`. -/
-@[simp] theorem tensorEquiv_symm_vertex_baseChange (i : V) (x : S ⊗[R] H i) :
+@[simp↓]
+theorem tensorEquiv_symm_vertex_baseChange (i : V) (x : S ⊗[R] H i) :
     (φ).symm (vertex T s t (fun e ↦ (l e).baseChange S) (fun e ↦ (r e).baseChange S) i x) =
       (vertex H s t l r i).baseChange S x :=
   tensorEquiv_symm_vertex S S H s t l r i x

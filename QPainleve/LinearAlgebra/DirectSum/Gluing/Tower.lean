@@ -105,12 +105,14 @@ local notation "v₂" => vertex (fun i ↦ B ⊗[A] (A ⊗[R] H i)) s t
   (fun e ↦ LinearMap.baseChange B (LinearMap.baseChange A (l e)))
   (fun e ↦ LinearMap.baseChange B (LinearMap.baseChange A (r e)))
 
-@[simp] theorem cancelBaseChange_vertex_baseChange (i : V) (x : B ⊗[A] (A ⊗[R] H i)) :
+@[simp↓]
+theorem cancelBaseChange_vertex_baseChange (i : V) (x : B ⊗[A] (A ⊗[R] H i)) :
     cancelBaseChange A B B H s t l r (v₂ i x) =
       v₁ i (AlgebraTensorModule.cancelBaseChange R A B B (H i) x) :=
   cancelBaseChange_vertex A B B H s t l r i x
 
-@[simp] theorem cancelBaseChange_symm_vertex_baseChange (i : V) (x : B ⊗[R] H i) :
+@[simp↓]
+theorem cancelBaseChange_symm_vertex_baseChange (i : V) (x : B ⊗[R] H i) :
     (cancelBaseChange A B B H s t l r).symm (v₁ i x) =
       v₂ i ((AlgebraTensorModule.cancelBaseChange R A B B (H i)).symm x) :=
   cancelBaseChange_symm_vertex A B B H s t l r i x
