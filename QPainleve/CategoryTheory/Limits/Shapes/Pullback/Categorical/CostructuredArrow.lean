@@ -119,6 +119,30 @@ local notation "E" => equivCostructuredArrow e t P₀ w h
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
 
+@[simp] theorem equivCostructuredArrow_inverse_map_snd
+    {M N : CostructuredArrow G T} (f : M ⟶ N) :
+    ((E).inverse.map f).snd =
+      eqToHom ((equivCostructuredArrow_inverse_obj_snd e t P₀ w h M).trans
+        (equivCostructuredArrow_inverse_obj_snd e t P₀ w h N).symm) := by rfl
+
+/-- The second projection of the inverse is constant at the chosen point. -/
+@[simp] theorem equivCostructuredArrow_inverse_comp_π₂ :
+    (E).inverse ⋙ π₂ F p = (Functor.const _).obj P₀ := by rfl
+
+@[simp] theorem equivCostructuredArrow_unitIso_hom_app_snd (M : CategoricalPullback F p) :
+    ((E).unitIso.hom.app M).snd =
+      (w M.snd).hom ≫ eqToHom (equivCostructuredArrow_inverse_obj_snd e t P₀ w h
+        ((E).functor.obj M)).symm := by
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem equivCostructuredArrow_unitIso_inv_app_snd (M : CategoricalPullback F p) :
+    ((E).unitIso.inv.app M).snd =
+      eqToHom (equivCostructuredArrow_inverse_obj_snd e t P₀ w h
+        ((E).functor.obj M)) ≫ (w M.snd).inv := by
+  erw [eqToHom_refl, Category.id_comp]
+  rfl
+
 /-- Forgetting the arrow recovers the first projection of the pullback. -/
 @[simp] theorem equivCostructuredArrow_functor_comp_proj :
     (E).functor ⋙ CostructuredArrow.proj _ _ = π₁ F p := by rfl

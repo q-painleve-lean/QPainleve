@@ -129,11 +129,39 @@ inverse comparison. -/
       inv M.hom ≫ e.hom.app M.left ≫
         eqToHom (congrArg (L.app i).toFunctor.obj
           (fiberEquivalence_inverse_obj_fst L i e M)).symm := by
-  let m := asIso M.hom
-  let a := eqToIso (congrArg (L.app i).toFunctor.obj (fiberEquivalence_inverse_obj_fst L i e M)) ≪≫
-    (e.app M.left).symm ≪≫ m
-  exact ((Iso.inv_eq_inv _ a).mpr (fiberEquivalence_inverse_obj_iso_hom L i e M)).trans
-    (Category.assoc _ _ _)
+  unfold fiberEquivalence
+  erw [equivCostructuredArrow_inverse_obj_iso_inv e (t), eqToIso.hom, eqToHom_app]
+  erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+
+@[simp] theorem fiberEquivalence_inverse_obj_snd (M : CostructuredArrow G (𝟙_ (𝓛 i))) :
+    ((φ).inverse.obj M).snd = default :=
+  equivCostructuredArrow_inverse_obj_snd e (t) _ _ _ M
+
+@[simp] theorem fiberEquivalence_inverse_map_snd {M N : CostructuredArrow G (𝟙_ (𝓛 i))}
+    (f : M ⟶ N) :
+    ((φ).inverse.map f).snd =
+      eqToHom ((fiberEquivalence_inverse_obj_snd L i e M).trans
+        (fiberEquivalence_inverse_obj_snd L i e N).symm) :=
+  equivCostructuredArrow_inverse_map_snd e (t) _ _ _ f
+
+@[simp] theorem fiberEquivalence_unitIso_hom_app_snd (M : (E).obj i) :
+    ((φ).unitIso.hom.app M).snd =
+      eqToHom ((Unique.eq_default M.snd).trans
+        (fiberEquivalence_inverse_obj_snd L i e ((φ).functor.obj M)).symm) :=
+  (equivCostructuredArrow_unitIso_hom_app_snd e (t) _ _ _ M).trans
+    (eqToHom_trans (Unique.eq_default M.snd) _)
+
+@[simp] theorem fiberEquivalence_unitIso_inv_app_snd (M : (E).obj i) :
+    ((φ).unitIso.inv.app M).snd =
+      eqToHom ((fiberEquivalence_inverse_obj_snd L i e ((φ).functor.obj M)).trans
+        (Unique.eq_default M.snd).symm) :=
+  (equivCostructuredArrow_unitIso_inv_app_snd e (t) _ _ _ M).trans
+    (eqToHom_trans _ (Unique.eq_default M.snd).symm)
+
+@[simp↓] theorem fiberEquivalence_inverse_comp_snd :
+    (φ).inverse ⋙ ((twoFiberProduct.snd.{u+1,u} L (p)).app i).toFunctor =
+      (Functor.const _).obj default :=
+  equivCostructuredArrow_inverse_comp_π₂ e (t) _ _ _
 
 @[simp] theorem fiberEquivalence_inverse_map_fst {M N : CostructuredArrow G (𝟙_ (𝓛 i))}
     (f : M ⟶ N) :
