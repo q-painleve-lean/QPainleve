@@ -111,6 +111,11 @@ theorem isPure_inclusion (j : Fin (n + 1)) : (inclusion (H.mem_Icc j).2).IsPure 
   have := hf.2
   exact isPure_inclusion_of_flat_subquotient _
 
+/-- Every stage has projective quotient if the last one does. -/
+theorem projective_quotient [Module.Projective R (M ⧸ P)] (j : Fin (n + 1)) :
+    Module.Projective R (M ⧸ F j) :=
+  H.monotone.projective_quotient_of_flag (by rw [H.last]; infer_instance) H.projective j
+
 /-- Transport the bundle and rank tests along equivalences of the
 successive quotients. The scalar identities can be checked directly on
 representatives in the target. -/
