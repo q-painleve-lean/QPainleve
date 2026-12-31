@@ -7,10 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Morphisms
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
-import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Span
 import QPainleve.LinearAlgebra.Submodule.MapSup
-import TauCeti.Algebra.Group.Action.Pow
-import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Order.SuccPred.Int
 
 /-! # Morphisms preserving the refined cuts
@@ -86,7 +83,7 @@ private theorem map_gluing_refinements_le_iff (g : A) (f : H →ₗ[R] H')
   have side (S : Set ℤ) (C : Submodule R H) (C' : Submodule R H')
       (hc : (Q S).comap (ι' a) ≤ C') :
       (P S ⊔ C.map (ι a)).map g.val ≤ Q S ⊔ C'.map (ι' a) ↔ C.map f ≤ C' := by
-    exact map_sup_map_le_iff (ι a) (ι' a) f g.val
+    exact (P S).map_sup_map_le_iff (ι a) (ι' a) f g.val
       (g.val.map_vertexSpan_le S fun i _ x ↦ ⟨f x, (he i x).symm⟩) hc
       (fun x _ ↦ by rw [he, sub_self]; exact zero_mem _)
   refine and_congr (forall_congr' fun i ↦ side _ _ _ ?_)
@@ -177,18 +174,9 @@ theorem gluingRefinementHomEquiv_map_le (z : pairs) (a : ℤ) :
         Q (Ici (a + 1)) ⊔ (F' i).map (ι' a)) ∧
     ∀ j, (P (Iic (a - 1)) ⊔ (G j).map (ι a)).map (e z).val.val ≤
         Q (Iic (a - 1)) ⊔ (G' j).map (ι' a) := by
-  let g := (e z).val
-  have hf := (((p).mem_intertwiners_iff (p') g.val).mp g.property).1
-  have ha : Function.Semiconj g.val ((p).F ^ a).val ((p').F ^ a).val :=
-    TauCeti.apply_zpow_smul (a := (p).F) (b := (p').F) (f := g.val) hf a
-  rw [gluingOperators_F_zpow_val, gluingOperators_F_zpow_val] at ha
-  have h := map_translate_vertexSpan_sup_map_le_iff 1 l r 1 l' r' g.val a ha 0 0
-  constructor
-  · intro i
-    simpa only [add_zero, Set.image_const_add_Ici] using
-      (h (Ici 1) (Ici 1) (F i) (F' i)).mpr ((e z).property.1 i)
-  · intro j
-    simpa only [add_zero, Set.image_const_add_Iic, sub_eq_add_neg] using
-      (h (Iic (-1)) (Iic (-1)) (G j) (G' j)).mpr ((e z).property.2 j)
+  exact (map_gluing_refinements_le_iff q l r l' r' U U' hu hv hu' hv'
+    F G F' G' hl hr hf' hg' (e z).val z.val.1
+    (gluingRefinementHomEquiv_apply_vertex q l r l' r' U U' hu hv hu' hv'
+      F G F' G' hl hr hf hg hf' hg' z) a).mpr z.property.2.2.2.2
 
 end Units

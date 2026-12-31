@@ -21,7 +21,7 @@ variable {R S : Type*} [Semiring R] [Ring S] {σ : R →+* S} [RingHomSurjective
 respects the enlarged submodules exactly when the map on representatives
 respects `C` and `C'`. Only the target needs to contain the full inverse
 image of the lower bound. -/
-theorem map_sup_map_le_iff {P : Submodule R N} {Q : Submodule S N'}
+theorem map_sup_map_le_iff (P : Submodule R N) {Q : Submodule S N'}
     {C : Submodule R M} {C' : Submodule S M'}
     (i : M →ₗ[R] N) (i' : M' →ₗ[S] N') (f : M →ₛₗ[σ] M') (g : N →ₛₗ[σ] N')
     (hg : P.map g ≤ Q) (hc : Q.comap i' ≤ C') (he : ∀ x ∈ C, g (i x) - i' (f x) ∈ Q) :
