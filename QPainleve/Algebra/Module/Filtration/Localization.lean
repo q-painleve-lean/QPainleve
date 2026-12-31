@@ -149,12 +149,8 @@ theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
     (hex : ∀ i : Pos, ⨆ n, F i n = ⊤) (c : Pos → ℤ) :
     IsLocalizedModule (Submonoid.powers z) (⨅ i, positiveStep ha hs i (c i)).subtype := by
   apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
-  · intro i a d h x hx
-    exact (mem_positiveStep ha hs).mpr (ha i i.prop h ((mem_positiveStep ha hs).mp hx))
-  · intro i
-    apply Submodule.restrictScalars_injective R
-    rw [restrictScalars_iSup, restrictScalars_top]
-    simpa only [restrictScalars_positiveStep] using hex i
+  · exact antitone_positiveStep ha hs
+  · exact fun i ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr (hex i)
   · intro i n x hx
     apply (mem_positiveStep ha hs).mpr
     apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)

@@ -92,6 +92,13 @@ private theorem iSup_opposite_eq_top : (⨆ k, (V) k) = ⊤ := by
   rw [iSup_intersectionStep_add_nsmul (fun i : Nonpos ↦ ha i) hn]
   exact iInf_eq_top.mpr fun i ↦ hx i i.prop
 
+private def initialBandEquiv :
+    ↥(((V) 0).comap ((E).subtype.restrictScalars R)) ≃ₗ[R] ↥(intersectionStep F c) := by
+  have hv : (V) 0 = intersectionStep (fun i : Nonpos ↦ F i) (fun i ↦ c i) := by
+    simp only [zero_smul, add_zero]
+  rw [hv]
+  exact positiveStepBandEquiv haPos hsPos c
+
 include hz hd hl hb hx
 
 /-- If the simultaneous band is finitely presented over the base, the
@@ -103,7 +110,7 @@ theorem finitePresentation_iInf_positiveStep_iff [FinitePresentation R (intersec
   have : FinitePresentation R ↥(((V) 0).comap ((E).subtype.restrictScalars R)) :=
     FinitePresentation.of_equiv (M := ↥(intersectionStep F c)) (R := R)
       (N := ↥(((V) 0).comap ((E).subtype.restrictScalars R)))
-      (positiveStepBandEquiv haPos hsPos c).symm
+      (initialBandEquiv ha hs (c := c)).symm
   have he : (E).restrictScalars R ≤ ⨆ k, (V) k := by
     rw [iSup_opposite_eq_top ha hb hx]
     exact le_top
@@ -112,7 +119,8 @@ theorem finitePresentation_iInf_positiveStep_iff [FinitePresentation R (intersec
       (fun i : Nonpos ↦ le_of_not_gt i.prop) (fun i ↦ c i)) he
     (fun k x ↦ (mem_intersectionStep_add_succ_nsmul_iff (T := (z • ·))
       (fun i : Nonpos ↦ hs i) (fun i ↦ c i) k x.val).mp) hz.1 (.inr hz.2)
-    (exists_mem_opposite_sub_mem_X_smul haPos hsPos hd hl hz.2)]
+    (by simpa only [zero_smul, add_zero] using
+      exists_mem_opposite_sub_mem_X_smul haPos hsPos hd hl hz.2)]
   let e := firstJetEquiv haPos hsPos hz.2 (c := c)
   exact ⟨fun _ ↦ FinitePresentation.of_equiv e, fun _ ↦ FinitePresentation.of_equiv e.symm⟩
 
@@ -121,14 +129,15 @@ suffices for base flatness of the entire positive lattice. -/
 theorem flat_iInf_positiveStep [Flat R (intersectionStep F c)]
     [Flat R (∀ i : Pos, (F i (c i)).Subquotient (F i (c i + b i)))] :
     Flat R ↥E := by
-  have := Flat.of_linearEquiv (positiveStepBandEquiv haPos hsPos c)
+  have := Flat.of_linearEquiv (initialBandEquiv ha hs (c := c))
   have := Flat.of_linearEquiv (firstJetEquiv haPos hsPos hz.2 (c := c))
   apply flat_iInf_of_band (P := pRows)
     (monotone_intersectionStep_add_nsmul (fun i : Nonpos ↦ ha i)
       (fun i : Nonpos ↦ le_of_not_gt i.prop) (fun i ↦ c i))
     (fun k x ↦ mem_intersectionStep_add_succ_nsmul_iff (T := (z • ·))
       (fun i : Nonpos ↦ hs i) (fun i ↦ c i) k x.val) hz.1 (.inr hz.2)
-    (exists_mem_opposite_sub_mem_X_smul haPos hsPos hd hl hz.2)
+    (by simpa only [zero_smul, add_zero] using
+      exists_mem_opposite_sub_mem_X_smul haPos hsPos hd hl hz.2)
   rw [iSup_opposite_eq_top ha hb hx]
   exact le_top
 

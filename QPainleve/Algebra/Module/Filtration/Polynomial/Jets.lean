@@ -94,6 +94,24 @@ theorem positiveStepJetEquiv_mk (k : ℕ) (x : ↥E) (i : Pos) :
   rw [Subquotient.quotSMulTopEquivPi_mk]
   exact positiveStepQuotEquiv_mk ha hs hz.2 i (c i) k _
 
+include hz hl in
+/-- Simultaneous first-jet lifting determines a unique equivalence at every
+order that restricts representatives to each positive row. -/
+theorem existsUnique_positiveStepJetEquiv (k : ℕ) :
+    ∃! e : QuotSMulTop (z ^ k) ↥E ≃ₗ[R] ∀ i : Pos,
+        (F i (c i)).Subquotient (F i (c i + k • b i)),
+      ∀ x : ↥E, ∀ i : Pos, e (Submodule.Quotient.mk x) i =
+        Submodule.Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp ((mem_iInf _).mp x.prop i)⟩ :
+          F i (c i)) := by
+  refine ⟨positiveStepJetEquiv ha hs hz hl k,
+    positiveStepJetEquiv_mk ha hs hz hl k, ?_⟩
+  intro e h'
+  apply LinearEquiv.toLinearMap_injective
+  refine Submodule.quot_hom_ext (p := (z ^ k • (⊤ : Submodule R[X] ↥E)).restrictScalars R)
+    e.toLinearMap (positiveStepJetEquiv ha hs hz hl k).toLinearMap ?_
+  intro x
+  exact funext fun i ↦ (h' x i).trans (positiveStepJetEquiv_mk ha hs hz hl k x i).symm
+
 /-- Truncating a jet of the lattice truncates every weighted row interval. -/
 theorem positiveStepJetEquiv_factor {k l : ℕ} (hkl : k ≤ l)
     (x : QuotSMulTop (z ^ l) ↥E) (i : Pos) :

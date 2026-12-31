@@ -36,18 +36,6 @@ variable {c d : ι → ℤ}
     (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
 include hz hl hd
 
-include hs in
-/-- Translating both ends by the same multiple of the shift preserves
-the positive width bounds and simultaneous interpolation. -/
-theorem add_le_and_surjective_simultaneous_add_zsmul (k : ℤ) :
-    (∀ i : Pos, (c + k • b) i + b i ≤ (d + k • b) i) ∧
-      Function.Surjective (Subquotient.simultaneous (fun i ↦ F i ((c + k • b) i))
-        (fun i ↦ F i ((d + k • b) i))) := by
-  refine ⟨?_, surjective_simultaneous_add_zsmul (map_lsmul_X_eq_add hs hz) hl k⟩
-  intro i
-  rw [Pi.add_apply, Pi.add_apply, add_right_comm]
-  exact add_le_add_left (hd i) _
-
 /-- A single band suffices for any chosen positive cut reached by translating
 it. For the symmetric cut `c i = -k * |b i|`, take the target cut `a = 0`.
 Only the opposite rows need to be exhaustive. Multiplication by the
@@ -66,7 +54,10 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
   subst a
   let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
   have ht := map_lsmul_X_eq_add hs hz
-  obtain ⟨he, h⟩ := add_le_and_surjective_simultaneous_add_zsmul hs hz hd hl k
+  have h := surjective_simultaneous_add_zsmul ht hl k
+  have he (i : Pos) : (c + k • b) i + b i ≤ (d + k • b) i := by
+    rw [Pi.add_apply, Pi.add_apply, add_right_comm]
+    exact add_le_add_left (hd i) _
   let e := (T ^ k).ofSubmodules _ _ (zpow_smul_intersectionStep ht c k)
   have := FinitePresentation.of_equiv (R := R) (M := ↥(intersectionStep F c))
     (N := ↥(intersectionStep F (c + k • b))) e

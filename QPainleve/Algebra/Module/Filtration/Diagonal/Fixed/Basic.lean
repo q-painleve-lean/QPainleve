@@ -73,7 +73,7 @@ namespace QPainleve
 
 variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {F : ι → ℤ → Submodule R M} {b d : ι → ℤ}
-    (ha : ∀ i, Antitone (F i)) (hD : Function.Surjective (filtrationDiagonal F d))
+    (ha : ∀ i, 0 < b i → Antitone (F i)) (hD : Function.Surjective (filtrationDiagonal F d))
 
 local notation "Pos" => {i // 0 < b i}
 
@@ -102,7 +102,10 @@ theorem exists_surjective_simultaneous_of_filtrationDiagonal [Finite Pos] (a : P
     exact hj.2.not_ge (by simpa only [c, dite_eq_right hi] using hj.1)
   rw [filtrationDiagonal_def] at hD
   have hl := Subquotient.surjective_simultaneous_of_surjective_pi_mkQ
-    (fun i ↦ F i (c i)) (fun i ↦ F i (d i)) (fun i ↦ ha i (hcd i)) hD
+    (fun i ↦ F i (c i)) (fun i ↦ F i (d i)) (fun i ↦ by
+      by_cases h : 0 < b i
+      · exact ha i h (hcd i)
+      · simp [c, h]) hD
   refine ⟨c, n, hcd, hd, hpos, hl, ?_⟩
   intro i
   simp only [c, dite_eq_left i.prop, smul_eq_mul, Int.natCast_natAbs, abs_of_pos i.prop,

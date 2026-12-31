@@ -60,6 +60,16 @@ theorem mem_positiveStep {i : Pos} {n : ℤ} {x : M} :
 theorem restrictScalars_positiveStep (i : Pos) (n : ℤ) :
     (positiveStep ha hs i n).restrictScalars R = F i n := by rfl
 
+/-- The polynomial steps decrease as the cut increases. -/
+theorem antitone_positiveStep (i : Pos) : Antitone (positiveStep ha hs i) :=
+  fun _ _ h ↦ ha i i.prop h
+
+/-- Passing to polynomial steps preserves and reflects exhaustivity. -/
+theorem iSup_positiveStep_eq_top_iff (i : Pos) :
+    (⨆ n, positiveStep ha hs i n) = ⊤ ↔ (⨆ n, F i n) = ⊤ := by
+  rw [← restrictScalars_eq_top_iff R, restrictScalars_iSup]
+  rfl
+
 /-- Pulling a shifted positive step back along the coordinate recovers the original step. -/
 @[simp] theorem comap_lsmul_X_positiveStep (i : Pos) (n : ℤ) :
     (positiveStep ha hs i (n + b i)).comap (LinearMap.lsmul R[X] M z) =

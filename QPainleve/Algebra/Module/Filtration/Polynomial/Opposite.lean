@@ -34,19 +34,18 @@ variable (c : ι → ℤ)
 
 local notation "Nonpos" => {i // ¬0 < b i}
 local notation "E" => (⨅ i : Pos, positiveStep ha hs i (c i))
-local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Nonpos ↦ F i)
-  ((fun i : Nonpos ↦ c i) + k • (fun i : Nonpos ↦ b i))
+local notation "V" => intersectionStep (fun i : Nonpos ↦ F i) (fun i ↦ c i)
 
 /-- Imposing the opposite bounds inside the positive polynomial lattice
 recovers the original simultaneous band as a module over the base. -/
 def positiveStepBandEquiv :
-    ↥(((V) 0).comap ((E).subtype.restrictScalars R)) ≃ₗ[R] ↥(intersectionStep F c) := by
+    ↥((V).comap ((E).subtype.restrictScalars R)) ≃ₗ[R] ↥(intersectionStep F c) := by
   let L := (E).restrictScalars R
-  have he : L ⊓ (V) 0 = intersectionStep F c := by
+  have he : L ⊓ V = intersectionStep F c := by
     simp only [L, restrictScalars_iInf, restrictScalars_positiveStep,
-      zero_smul, add_zero, intersectionStep_def, iInf_subtype]
+      intersectionStep_def, iInf_subtype]
     exact (iInf_split (fun i ↦ F i (c i)) (fun i ↦ 0 < b i)).symm
-  exact (submoduleOfEquivInf ((V) 0) L).trans (LinearEquiv.ofEq _ _ he)
+  exact (submoduleOfEquivInf (V) L).trans (LinearEquiv.ofEq _ _ he)
 
 @[simp]
 theorem positiveStepBandEquiv_apply_val (x) :
@@ -73,8 +72,7 @@ variable {c : ι → ℤ}
 
 local notation "Nonpos" => {i // ¬0 < b i}
 local notation "P" => fun i : Pos ↦ positiveStep ha hs i (c i)
-local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Nonpos ↦ F i)
-  ((fun i : Nonpos ↦ c i) + k • (fun i : Nonpos ↦ b i))
+local notation "V" => intersectionStep (fun i : Nonpos ↦ F i) (fun i ↦ c i)
 
 variable {d : ι → ℤ}
     (hd : ∀ i : {i // 0 < b i}, c i + b i ≤ d i)
@@ -102,7 +100,7 @@ include hd hl
 To lift first jets on those rows, prescribe zero on the opposite rows. -/
 theorem exists_mem_opposite_sub_mem_X_smul (hz : Function.Surjective fun x : M ↦ z • x)
     (y : ∀ i, (P) i) :
-    ∃ x ∈ (V) 0, ∀ i, x - (y i).val ∈ z • (P) i := by
+    ∃ x ∈ V, ∀ i, x - (y i).val ∈ z • (P) i := by
   classical
   let u (i : ι) := if h : 0 < b i then (y ⟨i, h⟩).val else 0
   have hu (i : ι) : u i ∈ F i (c i) := by
@@ -112,7 +110,7 @@ theorem exists_mem_opposite_sub_mem_X_smul (hz : Function.Surjective fun x : M �
     · exact zero_mem _
   obtain ⟨x, hx, h⟩ := Subquotient.surjective_simultaneous_iff_exists.mp hl (fun i ↦ ⟨u i, hu i⟩)
   refine ⟨x, ?_, fun i ↦ ?_⟩
-  · simp only [zero_smul, add_zero, mem_intersectionStep]
+  · simp only [mem_intersectionStep]
     exact fun i ↦ (mem_iInf _).mp hx i
   · rw [X_smul_positiveStep ha hs hz, mem_positiveStep]
     apply ha i i.prop (hd i)
