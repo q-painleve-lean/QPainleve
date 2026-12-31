@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.ResidueIndex
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Residue.Index
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 
 /-!
@@ -104,11 +104,11 @@ theorem isIndexStable_iff_of_map_mkQ_eq
     refine ⟨(finite_and_diagonalIndex_eq_sub_sub_of_map_mkQ_eq P S (H t) hab
       (hs t S hS) (hr t S hS)).1, hfin, ?_⟩
     by_cases h : ⊤ ∈ U t
-    · obtain ⟨Y, hY, he⟩ := hgreat.1
-      have hfinY := hf Y hY
-      have hY' := (diagonalIndex_eq_iff_of_map_mkQ_eq P Y (H t) hab
-        (hs t Y hY) (hr t Y hY)).mp he
-      rw [htop t h Y hY hY'.1 hY'.2] at he
+    · obtain ⟨Y, hY, h₁, h₂⟩ := hmax t
+      obtain rfl := htop t h Y hY h₁ h₂
+      have := hf ⊤ h
+      have he := (diagonalIndex_eq_iff_of_map_mkQ_eq P ⊤ (H t) hab
+        (hs t ⊤ h) (hr t ⊤ h)).mpr ⟨h₁, h₂⟩
       have hne : diagonalIndex P S ≠ diagonalIndex Q (H t) := by
         intro e
         obtain ⟨h₁, h₂⟩ := (diagonalIndex_eq_iff_of_map_mkQ_eq P S (H t) hab

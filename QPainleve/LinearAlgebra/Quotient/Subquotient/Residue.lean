@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
-import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-! # Transport of subquotients with identical images in a common quotient -/
 
@@ -25,24 +24,22 @@ def equivOfMapMkQEq (h : S.map P.mkQ = H.map P.mkQ) : S.Subquotient P ≃ₗ[R] 
 
 @[simp] theorem toQuotient_equivOfMapMkQEq (x : S.Subquotient P) :
     toQuotient H P (equivOfMapMkQEq h x) = toQuotient S P x := by
-  obtain ⟨z, rfl⟩ := Quotient.mk_surjective _ x
-  obtain ⟨y, hy⟩ := Quotient.mk_surjective _ (equivOfMapMkQEq h (Quotient.mk z))
-  rw [← hy, toQuotient_mk, toQuotient_mk]
-  rw [equivOfMapMkQEq, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    eq_comm, LinearEquiv.symm_apply_eq] at hy
-  have he := congrArg Subtype.val hy
-  rw [LinearEquiv.coe_ofEq_apply, coe_quotientComapSubtypeEquivMapMkQ_mk,
-    coe_quotientComapSubtypeEquivMapMkQ_mk] at he
-  exact he.symm
+  simp only [toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ, equivOfMapMkQEq,
+    LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, LinearEquiv.coe_ofEq_apply]
+
+/-- Transport from a subquotient to itself is the identity. -/
+@[simp] theorem equivOfMapMkQEq_refl :
+    equivOfMapMkQEq (S := S) (H := S) (P := P) rfl = LinearEquiv.refl R _ := by
+  apply LinearEquiv.ext
+  intro x
+  apply toQuotient_injective S P
+  rw [toQuotient_equivOfMapMkQEq, LinearEquiv.refl_apply]
 
 @[simp] theorem equivOfMapMkQEq_symm :
     (equivOfMapMkQEq h).symm = equivOfMapMkQEq h.symm := by
   apply LinearEquiv.ext
   intro x
-  apply (equivOfMapMkQEq h).injective
-  apply toQuotient_injective H P
-  rw [LinearEquiv.apply_symm_apply, toQuotient_equivOfMapMkQEq,
-    toQuotient_equivOfMapMkQEq]
+  rfl
 
 /-- Two representatives correspond precisely when their ambient residues agree. -/
 theorem equivOfMapMkQEq_mk_eq_mk_iff (x : S) (y : H) :

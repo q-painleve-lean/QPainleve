@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Residue
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Residue.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Defect
 
 /-! # The maximum index at fixed residue images
