@@ -9,7 +9,6 @@ public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Semilinear
 public import QPainleve.LinearAlgebra.TensorProduct.Kernel.FiniteEquations
 public import QPainleve.Algebra.Module.LocalizedModule.Bilinear
 public import TauCeti.RingTheory.Pure.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 import TauCeti.LinearAlgebra.End.Basic
 
 /-! # Finite tests for vanishing of a family of semilinear maps -/
@@ -49,9 +48,7 @@ theorem exists_baseChange_apply_eq_zero_iff_of_semilinear
     infer_instance
   obtain ⟨n, d, hd⟩ := (LinearMap.pi e).exists_ker_baseChange_eq_of_projective
   refine ⟨n, d, fun S _ _ z ↦ ?_⟩
-  rw [← mem_ker, hd, mem_ker, f.baseChange₂_apply_eq_zero_iff_of_span_eq_top S h hm,
-    Set.forall_mem_range, baseChange_eq_lTensor]
-  simpa only [zero_tmul, baseChange_eq_lTensor] using lTensor_pi_eq_tmul_iff e z (0 : S) (fun _ ↦ 0)
+  rw [← mem_ker, hd, ← mem_ker, f.ker_baseChange₂_eq_ker_baseChange_pi_of_span_eq_top S h hm]
 
 end
 
