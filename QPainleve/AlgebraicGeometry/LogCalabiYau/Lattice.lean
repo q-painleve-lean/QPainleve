@@ -66,9 +66,10 @@ of Tau Ceti's `LogCalabiYauPairs` roadmap:
   `QPainleve.CyclePair.boundaryOrthogonal_eq_span_boundary_of_isNefSquareZero_of_eq_nine`,
   `QPainleve.CyclePair.saturationIndex_sq_dvd_of_isNefSquareZero`,
   `QPainleve.CyclePair.saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine`,
-  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_of_isNefSquareZero`,
-  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero`, and
-  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_of_isNefSquareZero`:
+  `QPainleve.CyclePair.reducedBoundaryOrthogonalLattice`,
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonalLattice`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonalLattice`, and
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonalLattice`:
   Layer 8.1 invariants of nef square-zero cycle pairs.
 -/
 
@@ -428,12 +429,16 @@ theorem saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine
       (by rw [P.finrank_picardLattice_of_isNefSquareZero h, hn])).trans hn
   nlinarith
 
+/-- The reduced boundary orthogonal lattice `R = D^⊥ / ℤδ` of a nef square-zero `CyclePair`,
+packaged as a `TauCeti.IntegralLattice`. -/
+abbrev reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :=
+  (P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+    (P.squareZeroCycle h).isotropicQuotientOrthogonal
+
 /-- **Rank of the reduced orthogonal lattice `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef
 square-zero `CyclePair`, `R` has rank `9 - n`. -/
-theorem finrank_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
-    Module.finrank ℤ
-      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 9 - n := by
+theorem finrank_reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :
+    Module.finrank ℤ (P.reducedBoundaryOrthogonalLattice h) = 9 - n := by
   let : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
   have hadd := (P.squareZeroCycle h).finrank_isotropicQuotientOrthogonal_add_add_one
   rw [P.finrank_picardLattice_of_isNefSquareZero h] at hadd
@@ -443,9 +448,8 @@ theorem finrank_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZ
 
 /-- **Negative definiteness of `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef square-zero
 `CyclePair`, the reduced orthogonal lattice `R = D^⊥ / ℤδ` is negative definite. -/
-theorem isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+theorem isNegDef_reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :
+    (P.reducedBoundaryOrthogonalLattice h).IsNegDef :=
   letI : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
   (P.squareZeroCycle h).isNegDef_restrict_isotropicQuotientOrthogonal P.sigPos_picardLattice
 
@@ -472,9 +476,8 @@ private theorem isEven_restrict_isotropicQuotientOrthogonal
 
 /-- **Evenness of `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef square-zero `CyclePair`, the
 reduced orthogonal lattice `R = D^⊥ / ℤδ` is even. -/
-theorem isEven_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven := by
+theorem isEven_reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :
+    (P.reducedBoundaryOrthogonalLattice h).IsEven := by
   refine isEven_restrict_isotropicQuotientOrthogonal (P.squareZeroCycle h) fun x hxK ↦ ?_
   obtain ⟨z, rfl⟩ := P.picardLatticeCarrierEquiv.surjective x
   rw [P.integralForm_picardLatticeCarrierEquiv]

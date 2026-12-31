@@ -251,34 +251,28 @@ theorem finrank_boundaryOrthogonal_projectivePlaneNinePoints
 rank `6` (and is even and negative definite, isometric to `-Q(E₆)`). -/
 theorem finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
-    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
-    let P := projectivePlaneNinePoints F b hi c
     Module.finrank ℤ
-      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 6 :=
-  (projectivePlaneNinePoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+      ((projectivePlaneNinePoints F b hi c).reducedBoundaryOrthogonalLattice
+        (isNefSquareZero_projectivePlaneNinePoints F b hi c)) = 6 :=
+  (projectivePlaneNinePoints F b hi c).finrank_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_projectivePlaneNinePoints F b hi c)
 
 /-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 negative definite. -/
 theorem isNegDef_reducedBoundaryOrthogonal_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
-    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
-    let P := projectivePlaneNinePoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
-  (projectivePlaneNinePoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((projectivePlaneNinePoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).IsNegDef :=
+  (projectivePlaneNinePoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_projectivePlaneNinePoints F b hi c)
 
 /-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
-    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
-    let P := projectivePlaneNinePoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
-  (projectivePlaneNinePoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((projectivePlaneNinePoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).IsEven :=
+  (projectivePlaneNinePoints F b hi c).isEven_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_projectivePlaneNinePoints F b hi c)
 
 /-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the saturation index of the boundary cycle is `1`
@@ -382,34 +376,28 @@ theorem finrank_boundaryOrthogonal_hirzebruchZeroEightPoints
 rank `5` (and is even and negative definite, isometric to `-Q(D₅)`). -/
 theorem finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchZeroEightPoints F b hi c
-    let P := hirzebruchZeroEightPoints F b hi c
     Module.finrank ℤ
-      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
-  (hirzebruchZeroEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+      ((hirzebruchZeroEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+        (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)) = 5 :=
+  (hirzebruchZeroEightPoints F b hi c).finrank_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
 /-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 negative definite. -/
 theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchZeroEightPoints F b hi c
-    let P := hirzebruchZeroEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
-  (hirzebruchZeroEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchZeroEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)).IsNegDef :=
+  (hirzebruchZeroEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
 /-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchZeroEightPoints F b hi c
-    let P := hirzebruchZeroEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
-  (hirzebruchZeroEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchZeroEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)).IsEven :=
+  (hirzebruchZeroEightPoints F b hi c).isEven_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
 /-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
@@ -528,34 +516,28 @@ theorem finrank_boundaryOrthogonal_hirzebruchOneEightPoints
 rank `5` (and is even and negative definite). -/
 theorem finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
-    let P := hirzebruchOneEightPoints F b hi c
     Module.finrank ℤ
-      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
-  (hirzebruchOneEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+      ((hirzebruchOneEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+        (isNefSquareZero_hirzebruchOneEightPoints F b hi c)) = 5 :=
+  (hirzebruchOneEightPoints F b hi c).finrank_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 negative definite. -/
 theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
-    let P := hirzebruchOneEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
-  (hirzebruchOneEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchOneEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchOneEightPoints F b hi c)).IsNegDef :=
+  (hirzebruchOneEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
-    let P := hirzebruchOneEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
-  (hirzebruchOneEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchOneEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchOneEightPoints F b hi c)).IsEven :=
+  (hirzebruchOneEightPoints F b hi c).isEven_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
@@ -666,34 +648,28 @@ theorem finrank_boundaryOrthogonal_hirzebruchTwoEightPoints
 rank `5` (and is even and negative definite). -/
 theorem finrank_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchTwoEightPoints F b hi c
-    let P := hirzebruchTwoEightPoints F b hi c
     Module.finrank ℤ
-      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
-  (hirzebruchTwoEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+      ((hirzebruchTwoEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+        (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)) = 5 :=
+  (hirzebruchTwoEightPoints F b hi c).finrank_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 negative definite. -/
 theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchTwoEightPoints F b hi c
-    let P := hirzebruchTwoEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
-  (hirzebruchTwoEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchTwoEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)).IsNegDef :=
+  (hirzebruchTwoEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    let h := isNefSquareZero_hirzebruchTwoEightPoints F b hi c
-    let P := hirzebruchTwoEightPoints F b hi c
-    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
-      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
-  (hirzebruchTwoEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    ((hirzebruchTwoEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)).IsEven :=
+  (hirzebruchTwoEightPoints F b hi c).isEven_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- Over any uncountable algebraically closed field of characteristic `≠ 2`,

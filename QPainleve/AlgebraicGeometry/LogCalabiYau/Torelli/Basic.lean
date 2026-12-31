@@ -37,9 +37,10 @@ for a torically presented source. This gives the root-free case of
 * `QPainleve.CyclePair.exists_pairIso_of_root_free_signed_period`: signed Torelli on `CyclePair`.
 * `QPainleve.CyclePair.exists_pairIso_of_root_free_signed_period_of_nef`: nef square-zero case
   on `CyclePair`.
-* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff` and
-  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_nef`: bidirectional signed Torelli
-  characterizations on root-free `CyclePair`s.
+* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff`,
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_nef`, and
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_boundaryOrthogonal_eq_bot`:
+  bidirectional signed Torelli characterizations on root-free `CyclePair`s.
 * `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff` and
   `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff_of_nef`: orientation-preserving
   (`act = 1`) Global Torelli characterizations.
