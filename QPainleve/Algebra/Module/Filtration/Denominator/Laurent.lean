@@ -20,9 +20,9 @@ assumed. The ambient module can have torsion.
 public section
 
 open scoped nonZeroDivisors
-open LaurentPolynomial Submodule Module
+open LaurentPolynomial Module
 
-namespace IsLocalizedModule
+namespace Submodule
 
 variable {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M] [Module K[T;T⁻¹] M]
     [IsScalarTower K K[T;T⁻¹] M]
@@ -43,4 +43,4 @@ theorem exists_smul_mem_intersectionStep (x : M) :
   exact ⟨⟨Polynomial.toLaurent p, IsLocalization.nonZeroDivisors_le_comap
     (Submonoid.powers (Polynomial.X : Polynomial K)) K[T;T⁻¹] hp.mem_nonZeroDivisors⟩, h⟩
 
-end IsLocalizedModule
+end Submodule

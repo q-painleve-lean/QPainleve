@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Localization.Laurent
+public import QPainleve.Algebra.Module.Filtration.Denominator.Laurent
 public import QPainleve.Algebra.Module.LocalizedModule.Denominator
 public import QPainleve.ToricQConnection.Filtration.Opposite.Torsion
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
@@ -26,8 +26,10 @@ open Module Multiplicative TauCeti TwistedMonoidAlgebra Function Submodule Laure
 
 namespace QPainleve.IntegralTorus
 
+section
+
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {K M : Type*} [Field K] {q : Kˣ}
+    {h : finrank ℤ N = 2} {K M : Type*} [CommRing K] {q : Kˣ}
     [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
     {v : ι → N} {P : ι → ℤ → Submodule K M}
     (hv : Injective v) (ha : ∀ i, Antitone (P i))
@@ -41,16 +43,14 @@ local notation "F" => Function.extend v P (fun _ ↦ ⊤)
 
 include hv ha he hx
 
-section
-
 variable {u : N} (hu : x u = 0) (r s : ℤ)
     (hex : ∀ i, v i = u ∨ v i = -u → ⨆ n, P i n = ⊤)
     (hf : ∀ i n, (v i = u ∧ n < r) ∨ (v i = -u ∧ n < s) →
-      FiniteDimensional K ((P i n).Subquotient (P i (n + 1))))
+      Module.Finite K ((P i n).Subquotient (P i (n + 1))))
 
 include hu hex hf
 
-/-- A nonzero Laurent denominator takes a vector into any chosen pair of
+/-- A regular Laurent denominator takes a vector into any chosen pair of
 vertical steps, including cuts with one or both rows absent. -/
 theorem exists_smul_mem_inf_opposite (z : M) :
     ∃ t : K[T;T⁻¹]⁰, t • z ∈ F u r ⊓ F (-u) s := by
@@ -59,7 +59,7 @@ theorem exists_smul_mem_inf_opposite (z : M) :
   let l : Bool → ℤ := fun b ↦ cond b r s
   have hw (b) : x (w b) = 0 := by cases b <;> simp [w, hu]
   have hA (b) : Antitone (A b) ∧ (⨆ n, A b n) = ⊤ ∧
-      ∀ n, n < l b → FiniteDimensional K ((A b n).Subquotient (A b (n + 1))) := by
+      ∀ n, n < l b → Module.Finite K ((A b n).Subquotient (A b (n + 1))) := by
     by_cases h' : ∃ i, v i = w b
     · obtain ⟨i, hi⟩ := h'
       have heq : A b = P i := by rw [show A b = F (w b) from rfl, ← hi, hv.extend_apply]
@@ -84,7 +84,7 @@ theorem exists_smul_mem_inf_opposite (z : M) :
     rw [intersectionStep_def, iInf_bool_eq]
     rfl
   rw [← hi]
-  exact IsLocalizedModule.exists_smul_mem_intersectionStep
+  exact Submodule.exists_smul_mem_intersectionStep
     (fun b ↦ (hA b).1) l (fun b n _ ↦ hd b n) (fun b ↦ (hA b).2.1) (fun b ↦ (hA b).2.2) z
 
 variable {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [Module L W]
@@ -97,9 +97,8 @@ theorem span_image_inf_opposite_inter
     (hinv : ∀ t : K[T;T⁻¹]⁰, IsUnit (algebraMap K[T;T⁻¹] L (t : K[T;T⁻¹])))
     (U : Submodule K[T;T⁻¹] M) :
     span L (f '' (↑(F u r ⊓ F (-u) s) ∩ ↑U : Set M)) = span L (f '' U) :=
-  IsLocalization.span_image_inter_eq K[T;T⁻¹]⁰ f L hinv fun z hz ↦ by
-    obtain ⟨t, ht⟩ := exists_smul_mem_inf_opposite hv ha he hx hu r s hex hf z
-    exact ⟨t, ht, U.smul_mem (t : K[T;T⁻¹]) hz⟩
+  Submodule.span_image_inter_eq K[T;T⁻¹]⁰ f L hinv U fun z _ ↦
+    exists_smul_mem_inf_opposite hv ha he hx hu r s hex hf z
 
 /-- At opposite bounds the representatives of a rational subspace span it.
 Missing rows impose no condition. -/
@@ -110,6 +109,21 @@ theorem span_image_inf_opposite_inter_preimage [IsLocalization K[T;T⁻¹]⁰ L]
     exists_smul_mem_inf_opposite hv ha he hx hu r s hex hf z
 
 end
+
+variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {K M : Type*} [Field K] {q : Kˣ}
+    [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
+    {v : ι → N} {P : ι → ℤ → Submodule K M}
+    (hv : Injective v) (ha : ∀ i, Antitone (P i))
+    (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+
+local notation "F" => Function.extend v P (fun _ ↦ ⊤)
+
+include hv ha he hx
 
 variable [Finite ι] {w : N} (hw : x w = 1)
     (hs : IsIndexStable (fun c ↦ a c) (fun i ↦ P i 0))

@@ -18,18 +18,36 @@ variable {R M N : Type*} [CommSemiring R]
     (p : Submonoid R) (f : M →ₗ[R] N)
     {H : Set M}
 
-/-- The localized span is unchanged if each vector of the original set
-can be moved into the intersection by a denominator. -/
-theorem IsLocalization.span_image_inter_eq (S : Type*) [CommSemiring S] [Algebra R S] [Module S N]
-    [IsScalarTower R S N] (hu : ∀ s : p, IsUnit (algebraMap R S (s : R))) {U : Set M}
-    (h : ∀ x ∈ U, ∃ s : p, s • x ∈ H ∩ U) :
-    span S (f '' (H ∩ U)) = span S (f '' U) := by
-  refine le_antisymm (span_mono (Set.image_mono Set.inter_subset_right)) (span_le.mpr ?_)
+section
+
+variable (S : Type*) [CommSemiring S] [Algebra R S] [Module S N] [IsScalarTower R S N]
+    (hu : ∀ s : p, IsUnit (algebraMap R S (s : R)))
+
+include hu
+
+/-- A subset gives the same span after extending scalars if each vector
+can be moved into the subset by a denominator that becomes a unit. -/
+theorem Submodule.span_image_eq_of_subset_of_exists_smul_mem {A U : Set M} (hAU : A ⊆ U)
+    (h : ∀ x ∈ U, ∃ s : p, s • x ∈ A) :
+    span S (f '' A) = span S (f '' U) := by
+  refine le_antisymm (span_mono (Set.image_mono hAU)) (span_le.mpr ?_)
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨s, hs⟩ := h x hx
   apply (Submodule.smul_mem_iff_of_isUnit _ (hu s)).mp
   rw [algebraMap_smul]
   exact subset_span ⟨s • x, hs, map_smul f (s : R) x⟩
+
+/-- Intersecting a submodule with a prescribed set preserves its span
+after extending scalars if denominators move each element into that set. -/
+theorem Submodule.span_image_inter_eq (U : Submodule R M)
+    (h : ∀ x ∈ U, ∃ s : p, s • x ∈ H) :
+    span S (f '' (H ∩ ↑U)) = span S (f '' U) := by
+  refine span_image_eq_of_subset_of_exists_smul_mem p f S hu Set.inter_subset_right ?_
+  intro x hx
+  obtain ⟨s, hs⟩ := h x hx
+  exact ⟨s, hs, U.smul_mem (s : R) hx⟩
+
+end
 
 variable {S : Type*} [CommSemiring S] [Algebra R S] [Module S N]
     [IsScalarTower R S N] [IsLocalization p S]
@@ -39,15 +57,10 @@ in the prescribed set, which need not be a submodule. -/
 theorem IsLocalizedModule.span_image_inter_preimage_eq [IsLocalizedModule p f] (V : Submodule S N)
     (h : ∀ x, f x ∈ V → ∃ s : p, s • x ∈ H) :
     span S (f '' (H ∩ f ⁻¹' V)) = V := by
-  refine (IsLocalization.span_image_inter_eq p f S (IsLocalization.map_units S) ?_).trans ?_
-  · intro x hx
-    obtain ⟨s, hs⟩ := h x hx
-    refine ⟨s, hs, ?_⟩
-    change f ((s : R) • x) ∈ V
-    rw [map_smul]
-    exact (V.restrictScalars R).smul_mem _ hx
-  · exact (localized'_eq_span S p f ((V.restrictScalars R).comap f)).symm.trans
-      ((localized'gi S p f).l_u_eq V)
+  exact (Submodule.span_image_inter_eq p f S (IsLocalization.map_units S)
+    ((V.restrictScalars R).comap f) h).trans
+    ((localized'_eq_span S p f ((V.restrictScalars R).comap f)).symm.trans
+      ((localized'gi S p f).l_u_eq V))
 
 /-- A submodule dies upon localization exactly when it misses a subspace
 on which localization is injective and which its elements can reach by
