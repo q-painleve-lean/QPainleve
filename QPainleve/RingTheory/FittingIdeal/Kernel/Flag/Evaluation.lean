@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag
+public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Basic
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
 
 /-!

@@ -29,7 +29,7 @@ namespace LinearMap
 
 variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [Module.Finite R M] [Projective R M] [Projective R N]
-    {P : ι → Type*} [∀ i, AddCommGroup (P i)] [∀ i, Module R (P i)]
+    {P : ι → Type*} [∀ i, AddCommMonoid (P i)] [∀ i, Module R (P i)]
     [∀ i, Projective R (P i)] (d : M →ₗ[R] N) (e : ∀ i, M →ₗ[R] P i)
     (S : Type u) [CommRing S] [Algebra R S]
 
