@@ -15,18 +15,25 @@ namespace LinearMap
 
 open Submodule
 
-variable {R M V W : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid V] [Module R V]
-    [AddCommMonoid W] [Module R W] {P : Submodule R V} {P' : Submodule R W}
-    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x))
+variable {R S R' S' M V W : Type*} [Semiring R] [Semiring S] [Semiring R'] [Semiring S']
+    {ρ : R →+* R'} {σ : S →+* S'} [AddCommMonoid M] [Module R M]
+    [AddCommMonoid V] [Module S V] [AddCommMonoid W] [Module R' W] [Module S' W]
+    [SMulCommClass S' R' W] [SMul R' S'] [IsScalarTower R' S' W]
+    {P : Submodule S V} {P' : Submodule S' W}
+    (b : M →ₛₗ[ρ] V →ₛₗ[σ] W) (hp : ∀ x, P ≤ P'.comap (b x))
 
-/-- Restrict the second argument and the codomain of a bilinear map. -/
-noncomputable def restrict₂ : M →ₗ[R] P →ₗ[R] P' :=
-  (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
+/-- Restrict the second argument and the codomain of a map semilinear in
+both variables. The scalar tower lets the first action restrict to the target. -/
+def restrict₂ : M →ₛₗ[ρ] P →ₛₗ[σ] P' where
+  toFun x := (b x).restrict fun _ hy ↦ hp x hy
+  map_add' x y := by
+    ext z
+    exact LinearMap.congr_fun (b.map_add x y) z.val
+  map_smul' c x := by
+    ext z
+    exact LinearMap.congr_fun (b.map_smulₛₗ c x) z.val
 
 @[simp] theorem coe_restrict₂_apply (x : M) (y : P) :
-    (b.restrict₂ hp x y : W) = b x y := by
-  rw [← Submodule.subtype_apply, restrict₂, codRestrict₂_apply, domRestrict₂_apply]
+    (b.restrict₂ hp x y : W) = b x y := (rfl)
 
 end LinearMap
