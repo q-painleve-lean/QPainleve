@@ -66,6 +66,21 @@ def kerBaseChangeEquivDualCokerDualMap :
   rw [kerBaseChangeEquivDualCokerDualMap, LinearEquiv.trans_apply, LinearEquiv.dualMap_apply,
     cokerDualMapBaseChangeEquiv_tmul_mk, kerEquivDualCokerDualMap_apply_mk]
 
+section
+
+variable {S} {T : Type*} [CommRing T] [Algebra R T]
+
+/-- Coordinates commute with every change of the test algebra. -/
+theorem kerBaseChangeEquivDualCokerDualMap_rTensor (f : S →ₐ[R] T)
+    {x : ker (d.baseChange S)} {y : ker (d.baseChange T)}
+    (h : y.val = f.toLinearMap.rTensor M x.val) (c : C) :
+    d.kerBaseChangeEquivDualCokerDualMap T y (1 ⊗ₜ[R] c) =
+      f (d.kerBaseChangeEquivDualCokerDualMap S x (1 ⊗ₜ[R] c)) := by
+  obtain ⟨φ, rfl⟩ := Submodule.Quotient.mk_surjective _ c
+  simpa [h] using f.baseChangeEvaluation_rTensor ((1 : S) ⊗ₜ[R] φ) x.val
+
+end
+
 /-- Recovering a solution from a functional is characterized by its
 values against the extended coordinate forms. -/
 @[simp] theorem baseChangeEvaluation_kerBaseChangeEquivDualCokerDualMap_symm

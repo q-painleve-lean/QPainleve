@@ -52,6 +52,20 @@ theorem invertible_ker_baseChange_iff_fittingIdeal_le_ker
   exact ⟨fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S),
     fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S).symm⟩
 
+/-- Test an ideal defining the line locus after an injective extension
+of the test algebra where the given presentation is available. -/
+theorem invertible_ker_baseChange_iff_le_ker_of_map_eq_fittingIdeal
+    {A : Type*} [CommRing A] [Algebra A R] {J : Ideal A}
+    (hJ : J.map (algebraMap A R) = fittingIdeal R C 0)
+    (hd : ∀ (I : Ideal R) [I.IsMaximal],
+      finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
+    {T U : Type*} [CommRing T] [CommRing U] [Algebra R U]
+    (f : A →+* T) (g : T →+* U) (hg : Function.Injective g)
+    (h : (algebraMap R U).comp (algebraMap A R) = g.comp f) :
+    Module.Invertible U (ker (d.baseChange U)) ↔ J ≤ RingHom.ker f := by
+  rw [d.invertible_ker_baseChange_iff_fittingIdeal_le_ker hd, ← hJ,
+    Ideal.map_le_iff_le_comap, RingHom.comap_ker, h, RingHom.ker_comp_of_injective f hg]
+
 variable (hd : ∀ (I : Ideal R) [I.IsMaximal],
     finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
     (S : Type*) [CommRing S] [Algebra R S]
