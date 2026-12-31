@@ -39,6 +39,7 @@ theorem intermediate_exchange_eq_inf (hrs : r ≤ s) :
 module, before taking the interval quotient. -/
 theorem intermediate_exchange_eq_sup (huv : U ≤ V) (hsr : s ≤ r) :
     intermediate V U (h.exchange hd P).val.toSubmodule = V.map (T - a • 1) ⊔ U := by
-  rw [h.exchange_eq_range hd P hsr, ← map_sub_smul_one, intermediate_range_map _ _ _ huv]
+  rw [h.exchange_eq_range hd P hsr, ← map_sub_smul_one, intermediate_range_map,
+    inf_eq_right.mpr huv]
 
 end Submodule.Subquotient
