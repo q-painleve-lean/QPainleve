@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Family
-import QPainleve.LinearAlgebra.Dual.Prod
+import QPainleve.LinearAlgebra.Prod.Range
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 
 /-!

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Dual.Prod
+public import QPainleve.LinearAlgebra.Prod.Range
 public import QPainleve.LinearAlgebra.End.Scalar
 
 /-! # Ranges of rows and dual columns with scalar blocks -/
