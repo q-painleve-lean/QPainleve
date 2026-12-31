@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible.Comparison
 public import TauCeti.CategoryTheory.Sites.Descent.Core
 import QPainleve.CategoryTheory.Sites.Descent.Precomposition
