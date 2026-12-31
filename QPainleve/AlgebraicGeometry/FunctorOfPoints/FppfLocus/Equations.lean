@@ -93,7 +93,7 @@ theorem map_iInf_comap_eq (h : ∀ i, (K i).CutsOutOn P) (i : ι) [Module.Flat R
 
 /-- The simultaneous test after base change to the family is defined by a
 single ideal. It is finitely generated exactly when all the local ones are. -/
-theorem exists_ideal_forall_tensorProduct
+theorem exists_ideal_le_ker_iff_forall_tensorProduct
     [Module.FaithfullyFlat R (∀ i, C i)] (h : ∀ i, (K i).CutsOutOn P) :
     ∃ L : Ideal R, (∀ i, L.map (algebraMap R (C i)) = K i) ∧
       (L.FG ↔ ∀ i, (K i).FG) ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],

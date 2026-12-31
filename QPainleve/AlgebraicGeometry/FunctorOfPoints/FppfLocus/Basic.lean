@@ -58,6 +58,11 @@ theorem fppfLocally_iff (T : Type u) [CommRing T] [Algebra R T] :
           (_ : IsScalarTower R T B), Module.Flat T B ∧ Algebra.FinitePresentation T B ∧
             x ∈ Set.range (PrimeSpectrum.comap (algebraMap T B)) ∧ Q B := Iff.rfl
 
+/-- A solution already over the test algebra gives a witness by the identity extension. -/
+theorem HasFppfWitness.of {T : Type u} [CommRing T] [Algebra R T] (h : Q T) :
+    HasFppfWitness Q T :=
+  ⟨T, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, h⟩
+
 /-- A single faithfully flat witness covers every point. -/
 theorem HasFppfWitness.fppfLocally {T : Type u} [CommRing T] [Algebra R T]
     (h : HasFppfWitness Q T) : FppfLocally Q T := by
@@ -69,10 +74,11 @@ theorem HasFppfWitness.fppfLocally {T : Type u} [CommRing T] [Algebra R T]
 
 /-- Any equations necessary for the condition itself are necessary for its
 fppf localization. The equations may be infinite in number. -/
-theorem le_ker_of_fppfLocally {I : Ideal R}
-    (h : ∀ (B : Type u) [CommRing B] [Algebra R B], Q B → I ≤ RingHom.ker (algebraMap R B))
-    (T : Type u) [CommRing T] [Algebra R T] (hl : FppfLocally Q T) :
-    I ≤ RingHom.ker (algebraMap R T) := by
+theorem le_ker_of_fppfLocally {A : Type u} [CommRing A] [Algebra R A] {I : Ideal A}
+    (h : ∀ ⦃B : Type u⦄ [CommRing B] [Algebra R B] (g : A →ₐ[R] B),
+      Q B → I ≤ RingHom.ker g.toRingHom)
+    {T : Type u} [CommRing T] [Algebra R T] (f : A →ₐ[R] T) (hl : FppfLocally Q T) :
+    I ≤ RingHom.ker f.toRingHom := by
   intro r hr
   rw [RingHom.mem_ker]
   apply TauCeti.eq_zero_of_forall_exists_flat_one_tmul_eq_zero.{u} (R := T)
@@ -80,8 +86,7 @@ theorem le_ker_of_fppfLocally {I : Ideal R}
   obtain ⟨B, _, _, _, _, hf, _, hx, hB⟩ := hl ⟨p, hp.isPrime⟩
   refine ⟨B, inferInstance, inferInstance, hf, hx, ?_⟩
   apply (TensorProduct.rid T B).injective
-  rw [map_zero, TensorProduct.rid_tmul, Algebra.smul_def, mul_one,
-    ← IsScalarTower.algebraMap_apply]
-  exact h B hB hr
+  rw [map_zero, TensorProduct.rid_tmul, Algebra.smul_def, mul_one]
+  exact h ((IsScalarTower.toAlgHom R T B).comp f) hB hr
 
 end TauCeti.FunctorOfPoints

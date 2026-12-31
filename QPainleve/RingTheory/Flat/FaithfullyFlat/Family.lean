@@ -50,7 +50,7 @@ namespace Module.FaithfullyFlat
 
 /-- A module element is determined by its images in all the extensions of scalars
 when the product algebra is faithfully flat. -/
-theorem injective_pi_tmul_one
+theorem pi_tmul_one_injective
     (A : ι → Type*) [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)]
     [FaithfullyFlat R (∀ i, A i)] (M : Type*) [AddCommGroup M] [Module R M] :
     Function.Injective (fun x : M ↦ fun i ↦ x ⊗ₜ[R] (1 : A i)) := by
@@ -94,7 +94,7 @@ theorem le_ker_algebraMap_iff_forall_tensorProduct (A : ι → Type*) [∀ i, Co
   · intro h i x hx
     rw [RingHom.mem_ker, IsScalarTower.algebraMap_apply R T, RingHom.mem_ker.mp (h hx), map_zero]
   · intro h x hx
-    apply (Module.FaithfullyFlat.injective_pi_tmul_one (R := R) A T)
+    apply (Module.FaithfullyFlat.pi_tmul_one_injective (R := R) A T)
     funext i
     simp only [TensorProduct.zero_tmul]
     exact h i hx

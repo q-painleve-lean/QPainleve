@@ -12,9 +12,9 @@ public import Mathlib.CategoryTheory.Sites.Closed
 /-! # Closed locus where an affine sieve is covering
 
 Suppose a sieve records the existence of solutions to a problem over
-test algebras. On an affine open assume there are equations for the
-existence of a solution after a single faithfully flat extension of
-finite presentation. If these charts cover the base, the locus where
+test algebras. On an affine open assume there are equations for fppf local
+solvability. By `Ideal.CutsOutOn.fppfLocally`, equations for a single fppf
+witness suffice. If these charts cover the base, the locus where
 the sieve is covering is defined by a unique ideal of finite type.
 The sieve itself need not admit solutions over products of test rings.
 -/
@@ -39,7 +39,7 @@ theorem existsUnique_fg_fppfTopologyAlgebraic_close_iff_le_ker
     (hj : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let B := Γ(Spec (.of R), U)
       let : Algebra R B := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      ∃ J : Ideal B, J.FG ∧ J.CutsOutOn (HasFppfWitness Q)) :
+      ∃ J : Ideal B, J.FG ∧ J.CutsOutOn (FppfLocally Q)) :
     ∃! I : Ideal R, I.FG ∧ ∀ ⦃A : CommAlgCat.{u} R⦄ (f : CommAlgCat.of R R ⟶ A),
       (fppfTopologyAlgebraic R).close S f.op ↔ I ≤ RingHom.ker (algebraMap R A) := by
   have ht (T : Type u) [CommRing T] [Algebra R T] (B : Type u) [CommRing B]

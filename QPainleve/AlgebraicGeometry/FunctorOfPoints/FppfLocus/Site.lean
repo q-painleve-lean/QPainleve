@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
-import Mathlib.RingTheory.Spectrum.Prime.Chevalley
+import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 import TauCeti.RingTheory.RingHom.FaithfullyFlat
 
 /-! # Pointwise recognition of a covering sieve in the algebraic fppf topology -/
@@ -41,20 +41,11 @@ theorem mem_fppfTopologyAlgebraic_iff_fppfLocally {S : Sieve (op A)}
       hp i, hi, (hS (f i)).mp (hs i)⟩
   · intro h
     choose B cr a b t hf hp hx hq using h
-    have ho (x : PrimeSpectrum A) :
-        IsOpen (Set.range (PrimeSpectrum.comap (algebraMap A (B x)))) :=
-      (PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation
-        (R := A) (S := B x)).isOpen_range
-    obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover _ ho
-      (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hx x⟩)
+    obtain ⟨s, hs⟩ := Module.FaithfullyFlat.exists_finset_pi (R := A) B fun x ↦ ⟨x, hx x⟩
     let C (i : s) := CommAlgCat.of R (B i)
     let f (i : s) : A ⟶ C i := CommAlgCat.ofHom (IsScalarTower.toAlgHom R A (B i))
-    have hc : (RingHom.pi fun i ↦ (f i).hom.toRingHom).FaithfullyFlat := by
-      refine (TauCeti.faithfullyFlat_pi_iff _).mpr ⟨fun i ↦ ?_, fun x ↦ ?_⟩
-      · change (algebraMap A (B i)).Flat
-        exact RingHom.flat_algebraMap_iff.mpr (hf i)
-      · obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
-        exact ⟨⟨i, hi⟩, hxi⟩
+    have hc : (RingHom.pi fun i ↦ (f i).hom.toRingHom).FaithfullyFlat :=
+      RingHom.faithfullyFlat_algebraMap_iff.mpr hs
     have hs' (i : s) : S (f i).op := (hS (f i)).mpr (hq i)
     apply (fppfTopologyAlgebraic R).superset_covering
       ((Sieve.generate_le_iff _ _).mpr (Presieve.ofArrows_le_iff.mpr hs'))

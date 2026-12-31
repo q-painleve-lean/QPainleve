@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Family
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 
 /-! # Equations for an fppf local condition from affine open charts -/
 
@@ -22,7 +23,7 @@ namespace TauCeti.FunctorOfPoints
 variable {R : Type u} [CommRing R]
     (Q : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop)
 
-/-- If existence of a single fppf witness admits finitely many equations
+/-- If fppf local solvability admits finitely many equations
 on an affine neighbourhood of every point, the fppf local condition is
 defined by a finitely generated ideal on the whole base. -/
 theorem exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
@@ -31,35 +32,31 @@ theorem exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
     (hj : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let B := Γ(Spec (.of R), U)
       let : Algebra R B := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      ∃ J : Ideal B, J.FG ∧ J.CutsOutOn (HasFppfWitness Q)) :
+      ∃ J : Ideal B, J.FG ∧ J.CutsOutOn (FppfLocally Q)) :
     ∃ I : Ideal R, I.FG ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],
       FppfLocally Q T ↔ I ≤ RingHom.ker (algebraMap R T) := by
   choose U hx hu hJ using hj
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun x ↦ (U x : Set (Spec (.of R)))) (fun x ↦ (U x).isOpen)
-    (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hx x⟩)
-  let A (i : s) : Type u := Γ(Spec (.of R), U i)
-  let f (i : s) := Spec.preimage (hu i).fromSpec
-  let (i : s) : Algebra R (A i) := (f i).hom.toAlgebra
-  have hf (i : s) : Spec.map (f i) = (hu i).fromSpec := Spec.map_preimage _
-  have (i : s) : Module.Flat R (A i) := by
+  let A (i : PrimeSpectrum R) : Type u := Γ(Spec (.of R), U i)
+  let f (i : PrimeSpectrum R) := Spec.preimage (hu i).fromSpec
+  let (i : PrimeSpectrum R) : Algebra R (A i) := (f i).hom.toAlgebra
+  have hf (i : PrimeSpectrum R) : Spec.map (f i) = (hu i).fromSpec := Spec.map_preimage _
+  have (i : PrimeSpectrum R) : Module.Flat R (A i) := by
     change (f i).hom.Flat
     rw [← Flat.SpecMap_iff, hf]
     infer_instance
-  have (i : s) : Algebra.FinitePresentation R (A i) := by
+  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) := by
     change (f i).hom.FinitePresentation
     rw [← LocallyOfFinitePresentation.SpecMap_iff, hf]
     infer_instance
-  choose J hfg hj' using fun i : s ↦ hJ i
-  suffices hc : ∀ x : PrimeSpectrum R,
-      ∃ i : s, x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A i))) by
-    obtain ⟨I, _, hfi, hi⟩ := exists_ideal_fppfLocally_iff_le_ker (A := A) Q hc hq hj'
-    exact ⟨I, hfi.mpr hfg, hi⟩
-  intro x
-  obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
-  refine ⟨⟨i, hi⟩, ?_⟩
-  change x ∈ Set.range (Spec.map (f ⟨i, hi⟩))
-  rw [hf, (hu i).range_fromSpec]
-  exact hxi
+  have hx' (x : PrimeSpectrum R) : x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A x))) := by
+    change x ∈ Set.range (Spec.map (f x))
+    rw [hf, (hu x).range_fromSpec]
+    exact hx x
+  obtain ⟨s, hc⟩ := PrimeSpectrum.exists_finset_forall_exists_mem_range_comap (R := R) A
+    fun x ↦ ⟨x, hx' x⟩
+  choose J hfg hj' using fun i : s ↦ hJ i.val
+  obtain ⟨I, _, hfi, hi⟩ := exists_ideal_fppfLocally_iff_le_ker
+    (A := fun i : s ↦ A i) Q hc hq hj'
+  exact ⟨I, hfi.mpr hfg, hi⟩
 
 end TauCeti.FunctorOfPoints

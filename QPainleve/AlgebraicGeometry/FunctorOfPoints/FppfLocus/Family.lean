@@ -19,6 +19,20 @@ open scoped TensorProduct
 
 universe u
 
+open TauCeti.FunctorOfPoints
+
+/-- Equations for existence of one fppf witness also characterize pointwise
+fppf solvability, since vanishing descends along a covering family. -/
+theorem Ideal.CutsOutOn.fppfLocally {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
+    {Q : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {J : Ideal A}
+    (h : J.CutsOutOn (HasFppfWitness Q)) : J.CutsOutOn (FppfLocally Q) := by
+  apply Ideal.CutsOutOn.of_isScalarTower
+  intro T _ _ _ _
+  let f := IsScalarTower.toAlgHom R A T
+  exact ⟨le_ker_of_fppfLocally Q (fun _ _ _ g hg ↦
+    (h.iff_le_ker g).mp (HasFppfWitness.of Q hg)) f,
+    fun ht ↦ ((h.iff_le_ker f).mpr ht).fppfLocally Q⟩
+
 namespace TauCeti.FunctorOfPoints
 
 variable {R : Type u} [CommRing R]
@@ -49,15 +63,15 @@ theorem fppfLocally_of_forall_tensorProduct
     ((congrArg (PrimeSpectrum.comap (algebraMap T C)) hz).trans hy)⟩
 
 /-- Suppose a condition is stable under scalar extension. On each member of
-a finite fppf covering family, assume that existence of a single fppf witness
-is cut out by an ideal. Then the fppf local condition is defined over the
+a finite fppf covering family, assume that fppf local solvability
+is cut out by an ideal. Then the same condition is defined over the
 base by an ideal with precisely those extensions. Finite generation descends
 alongside the equations. -/
 theorem exists_ideal_fppfLocally_iff_le_ker [Finite ι]
     (hc : ∀ x : PrimeSpectrum R, ∃ i, x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A i))))
     (hq : ∀ (T : Type u) [CommRing T] [Algebra R T]
       (B : Type u) [CommRing B] [Algebra T B] [Algebra R B] [IsScalarTower R T B], Q T → Q B)
-    {J : ∀ i, Ideal (A i)} (hJ : ∀ i, (J i).CutsOutOn (HasFppfWitness Q)) :
+    {J : ∀ i, Ideal (A i)} (hJ : ∀ i, (J i).CutsOutOn (FppfLocally Q)) :
     ∃ I : Ideal R, (∀ i, I.map (algebraMap R (A i)) = J i) ∧
       (I.FG ↔ ∀ i, (J i).FG) ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],
         FppfLocally Q T ↔ I ≤ RingHom.ker (algebraMap R T) := by
@@ -66,19 +80,13 @@ theorem exists_ideal_fppfLocally_iff_le_ker [Finite ι]
     change (RingHom.pi fun i ↦ algebraMap R (A i)).FaithfullyFlat
     exact (TauCeti.faithfullyFlat_pi_iff _).mpr
       ⟨fun i ↦ RingHom.flat_algebraMap_iff.mpr inferInstance, hc⟩
-  obtain ⟨I, hm, hfi, hi⟩ := Ideal.CutsOutOn.exists_ideal_forall_tensorProduct hJ
-  have h (T : Type u) [CommRing T] [Algebra R T] (ht : Q T) :
-      I ≤ RingHom.ker (algebraMap R T) := by
-    refine (hi T).mpr fun i ↦ ?_
-    let C := T ⊗[R] A i
-    rw [hasFppfWitness_iff]
-    exact ⟨C, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-      inferInstance, hq T C ht⟩
-  have he (T : Type u) [CommRing T] [Algebra R T] :
-      FppfLocally Q T ↔ I ≤ RingHom.ker (algebraMap R T) :=
-    ⟨le_ker_of_fppfLocally Q h T,
-      fun ht ↦ fppfLocally_of_forall_tensorProduct Q hc T fun i ↦
-        ((hi T).mp ht i).fppfLocally Q⟩
-  exact ⟨I, hm, hfi, he⟩
+  obtain ⟨I, hm, hfi, hi⟩ := Ideal.CutsOutOn.exists_ideal_le_ker_iff_forall_tensorProduct hJ
+  refine ⟨I, hm, hfi, fun T _ _ ↦ ⟨?_, fun ht ↦
+    fppfLocally_of_forall_tensorProduct Q hc T ((hi T).mp ht)⟩⟩
+  apply le_ker_of_fppfLocally Q (I := I) _ (Algebra.ofId R T)
+  intro B _ _ g hb
+  rw [show g.toRingHom = algebraMap R B from RingHom.ext fun r ↦ g.commutes r]
+  exact (hi B).mpr fun i ↦
+    (HasFppfWitness.of Q (hq B (B ⊗[R] A i) hb)).fppfLocally Q
 
 end TauCeti.FunctorOfPoints
