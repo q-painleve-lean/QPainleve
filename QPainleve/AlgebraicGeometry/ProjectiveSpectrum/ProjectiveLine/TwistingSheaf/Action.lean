@@ -39,7 +39,7 @@ finite projective modules. If the source rank is at most the target rank,
 a map is invertible exactly when its action is surjective. -/
 theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
     (E F : FiniteLocallyFreeSheaf P) :
-    ∀ᶠ n : ℕ in atTop,
+    ∀ᶠ n : ℤ in atTop,
       let M := (E.obj ⊗ 𝒪(n) : (P).Modules)
       let N := (F.obj ⊗ 𝒪(n) : (P).Modules)
       Module.Finite R (Cohomology M 0) ∧ Module.Projective R (Cohomology M 0) ∧
@@ -53,6 +53,7 @@ theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
             Function.Injective a ∧
               ((∀ y, E.rank (g y) ≤ F.rank (g y)) →
                 ∀ f, IsIso f ↔ Function.Surjective (a f)) := by
+  rw [← Nat.map_cast_int_atTop, eventually_map]
   filter_upwards [
     (eventually_finite_projective_cohomology_zero_and_baseChange R E).natCast_atTop,
     (eventually_finite_projective_cohomology_zero_and_baseChange R F).natCast_atTop,

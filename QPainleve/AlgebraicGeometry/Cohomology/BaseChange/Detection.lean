@@ -34,24 +34,25 @@ local notation "G" => Scheme.Modules.pullback g
 
 variable (hN : Function.Bijective (cohomologyBaseChange H N 0))
 
-/-- The action on extended sections distinguishes arbitrary maps out of a
-globally generated sheaf. It suffices to test the pullbacks of the original
-generators, even when the source comparison is not surjective. -/
+/-- Global generation of the source makes the action on extended sections
+faithful. The pullbacks of the original sections suffice to distinguish maps. -/
 theorem injective_pullbackCohomologyMap_zero (σ : M.GeneratingSections) :
     Function.Injective (pullbackCohomologyMap (M := M) H 0 hN) := by
   intro f k he
-  apply ((pullbackPushforwardAdjunction g).homEquiv M ((G).obj N)).injective
-  refine σ.hom_ext fun i ↦ ((pushforward g).obj ((G).obj N)).sectionsEquivTop.injective ?_
-  rw [sectionsEquivTop_sectionsMap, sectionsEquivTop_sectionsMap,
+  let adj := (pullbackPushforwardAdjunction g).homEquiv M ((G).obj N)
+  apply adj.injective
+  apply σ.injective_cohomologyFunctor_zero_map
+  refine ConcreteCategory.ext_apply fun (x : Cohomology M 0) ↦ ?_
+  apply (cohomologyZeroEquiv ((pushforward g).obj ((G).obj N))).injective
+  rw [cohomologyZeroEquiv_naturality (adj f) x, cohomologyZeroEquiv_naturality (adj k) x,
     pullbackPushforwardAdjunction_homEquiv_app_apply,
-    pullbackPushforwardAdjunction_homEquiv_app_apply]
-  obtain ⟨x, hx⟩ := (cohomologyZeroEquiv M).surjective (M.sectionsEquivTop (σ.s i))
+    pullbackPushforwardAdjunction_homEquiv_app_apply,
+    ← g.cohomologyZeroEquiv_cohomologyPullback M x]
   have he' := LinearMap.congr_fun he (1 ⊗ₜ[R] x)
   rw [pullbackCohomologyMap_apply, pullbackCohomologyMap_apply,
     (LinearEquiv.ofBijective _ hN).symm.injective.eq_iff,
-    cohomologyBaseChange_tmul, one_smul,
+    cohomologyBaseChange_tmul H M 0 1 x, one_smul,
     cohomologyMapBaseLinear_apply, cohomologyMapBaseLinear_apply] at he'
-  rw [← hx, ← g.cohomologyZeroEquiv_cohomologyPullback]
   exact (cohomologyZeroEquiv_naturality f _).symm.trans <|
     (congrArg (cohomologyZeroEquiv ((G).obj N)) he').trans (cohomologyZeroEquiv_naturality k _)
 
