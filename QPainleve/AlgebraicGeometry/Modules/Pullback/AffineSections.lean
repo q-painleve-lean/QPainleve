@@ -44,6 +44,7 @@ def fromSpecPullbackSectionsEquivBaseChange :
   (LinearEquiv.baseChange _ S _ _ (M.fromSpecPullbackSectionsEquiv hU)).trans
     (φ.moduleSpecΓPullbackIso ((pullback hU.fromSpec).obj M)).toLinearEquiv
 
+@[simp]
 theorem fromSpecPullbackSectionsEquivBaseChange_one_tmul (x : Γ(M, U)) :
     let := φ.hom.toAlgebra
     M.fromSpecPullbackSectionsEquivBaseChange hU φ ((1 : S) ⊗ₜ[Γ(X, U)] x) =
