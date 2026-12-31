@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement
 
 /-!
 # Marked comparison at the endpoints of a cluster word

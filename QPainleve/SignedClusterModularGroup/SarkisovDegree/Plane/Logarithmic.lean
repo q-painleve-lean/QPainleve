@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.VertexBlowup
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal

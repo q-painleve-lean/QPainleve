@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.NoHighMultiplicity.Basic
 
 /-!

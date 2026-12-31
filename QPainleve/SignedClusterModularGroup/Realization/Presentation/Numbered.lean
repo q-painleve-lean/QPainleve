@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Qsf
-public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbered
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Numbered
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 
 import QPainleve.Algebra.Cluster.Word.Reindex

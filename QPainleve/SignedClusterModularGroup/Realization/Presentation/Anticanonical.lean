@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Identification
 
-import QPainleve.Geometry.Toric.Fan.Picard.Complexity
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Complexity
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 
 /-!

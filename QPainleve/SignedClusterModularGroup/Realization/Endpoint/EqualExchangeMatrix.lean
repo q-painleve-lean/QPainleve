@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.CommonRefinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.CommonRefinement
 public import QPainleve.SignedClusterModularGroup.Realization.ContractionNumerics
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.Basic
 

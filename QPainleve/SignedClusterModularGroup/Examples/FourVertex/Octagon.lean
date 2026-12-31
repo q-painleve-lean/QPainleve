@@ -5,20 +5,20 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
+public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-import QPainleve.Geometry.Toric.Cone.Coordinates
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Construction
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Picard.Rank
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.FullCones
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Rank
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.FullCones
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # The four-corner subdivision of the quadric fan

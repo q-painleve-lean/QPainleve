@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 /-!

@@ -9,8 +9,8 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Mutation.Tropical
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tropical
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 
 /-!

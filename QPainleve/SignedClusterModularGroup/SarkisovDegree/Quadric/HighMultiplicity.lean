@@ -8,8 +8,8 @@ module
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.PlanePath
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.SelectedCenters
 
-import QPainleve.Geometry.Toric.Fan.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Decrease
 
 /-!

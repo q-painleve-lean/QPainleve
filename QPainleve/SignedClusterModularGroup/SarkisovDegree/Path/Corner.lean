@@ -7,16 +7,16 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Corner
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Incidence
-import QPainleve.Geometry.Toric.Fan.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Descent
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Incidence
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Descent
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 
 /-!

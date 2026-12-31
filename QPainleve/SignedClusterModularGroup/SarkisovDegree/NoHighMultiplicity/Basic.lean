@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.RulingExchange
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction

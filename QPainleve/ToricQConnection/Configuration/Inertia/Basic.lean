@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Sites.Torsor.Stabilizer
-public import QPainleve.Geometry.Toric.CharacterTorus.Center.Stabilizer
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Stabilizer
 public import QPainleve.ToricQConnection.Configuration.Evaluation
 import QPainleve.LinearAlgebra.Basis.Finrank
 import QPainleve.LinearAlgebra.Orientation.IntersectionForm

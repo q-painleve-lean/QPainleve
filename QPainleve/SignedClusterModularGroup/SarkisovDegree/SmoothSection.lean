@@ -8,12 +8,12 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
-public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
-public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Geometric
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Resolution
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Geometric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Mutation.SectionIncidence
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.SectionIncidence
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!

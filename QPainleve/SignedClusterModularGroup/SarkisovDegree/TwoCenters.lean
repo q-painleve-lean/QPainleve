@@ -9,10 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.OppositeSection
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.Basic
 
-import QPainleve.Geometry.Toric.Fan.Mutation.Center
-import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
-import QPainleve.Geometry.Toric.Fan.Mutation.PointTower
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Center
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Logarithmic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.PointTower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.SuccAbove
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal

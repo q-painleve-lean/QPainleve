@@ -14,7 +14,7 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.CurvePoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 

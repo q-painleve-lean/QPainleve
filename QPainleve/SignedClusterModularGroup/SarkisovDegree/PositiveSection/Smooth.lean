@@ -7,13 +7,13 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Iso
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ResolvedSection
 
 /-!

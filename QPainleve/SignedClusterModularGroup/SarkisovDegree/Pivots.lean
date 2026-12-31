@@ -6,17 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Centres
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Centres
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Multiplicity
-import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Multiplicity
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.CurveIntersection
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!

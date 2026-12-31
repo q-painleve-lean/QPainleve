@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Basic
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Modification
 
 /-!
 # Resolved Sarkisov path for a quadric corner and smooth center

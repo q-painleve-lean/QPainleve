@@ -10,9 +10,9 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.Mutation.Tower
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # The one-center Sarkisov block from a quadric

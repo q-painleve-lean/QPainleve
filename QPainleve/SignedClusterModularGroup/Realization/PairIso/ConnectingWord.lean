@@ -8,8 +8,8 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.PairIso
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Factorization
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Reframe
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Factorization
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Reframe
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.MarkedFactorization
 
 /-!

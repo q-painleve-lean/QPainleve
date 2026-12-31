@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Combinatorics.Quiver.Path.Vertices
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.TwoCenters
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Mutation.Projective
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 
 /-!
 # The resolved Sarkisov path for two smooth quadric centers

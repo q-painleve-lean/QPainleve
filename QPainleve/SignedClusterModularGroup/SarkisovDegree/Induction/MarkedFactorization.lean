@@ -7,8 +7,8 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
-import QPainleve.Geometry.Toric.Fan.Logarithmic.SarkisovReduction
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.SarkisovReduction
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Hirzebruch
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Descent

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.InvariantFiber
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.InvariantFiber
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.PreparedExit
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity

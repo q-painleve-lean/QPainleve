@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Intersection
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Intersection
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
@@ -14,9 +14,9 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
-import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # The plane blowup for the eleven-vertex seed

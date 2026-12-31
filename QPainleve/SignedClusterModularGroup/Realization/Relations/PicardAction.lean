@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Cluster.Word.Relations
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Casimir
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.SignedClusterModularGroup.Realization.Relations.Presentation

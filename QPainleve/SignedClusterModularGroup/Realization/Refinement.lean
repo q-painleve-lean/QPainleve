@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.PositiveRefinement
-public import QPainleve.Geometry.Toric.Fan.Picard.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.PositiveRefinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.Subdivision.NodalRefinement
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
 
 /-!
 # Refining marked toric presentations

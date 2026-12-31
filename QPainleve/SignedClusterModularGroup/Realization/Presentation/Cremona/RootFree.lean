@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Fan.Picard.Period.Noncollision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Noncollision
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Cremona.NodalModel
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 

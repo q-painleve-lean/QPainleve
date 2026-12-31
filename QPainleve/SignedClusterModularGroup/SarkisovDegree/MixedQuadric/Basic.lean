@@ -12,11 +12,11 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.OppositeSection
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.Mutation.Tower
-import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 

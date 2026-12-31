@@ -8,20 +8,20 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
-public import QPainleve.Geometry.Toric.Fan.Birational
-public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
-import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
-import QPainleve.Geometry.Toric.Fan.Ruling.FixedPoint
-import QPainleve.Geometry.Toric.Fan.Ruling.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.FixedPoint
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

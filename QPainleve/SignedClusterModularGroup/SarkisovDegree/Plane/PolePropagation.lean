@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.SmoothCenter
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.Mutation.Tower
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 
 /-!
 # Logarithmic Sarkisov decrease at a plane edge

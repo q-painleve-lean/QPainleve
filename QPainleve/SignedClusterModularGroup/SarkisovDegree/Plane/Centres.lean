@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Centres
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.PlaneEdge
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Centres
+public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.PlaneEdge
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!

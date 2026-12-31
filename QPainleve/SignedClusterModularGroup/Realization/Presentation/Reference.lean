@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -13,9 +13,9 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
-import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # Reference fibers of complete toric presentations

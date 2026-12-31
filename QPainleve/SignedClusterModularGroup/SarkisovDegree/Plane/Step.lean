@@ -12,7 +12,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Terminal.
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Fan.Mutation.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Centres
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Multiplicity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced

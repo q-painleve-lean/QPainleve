@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective

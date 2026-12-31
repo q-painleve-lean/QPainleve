@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Survivors
+public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Survivors
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Numbered
 
 import QPainleve.Algebra.Field.Reference
-import QPainleve.Geometry.Toric.Fan.Boundary.ContractedNumbering
-import QPainleve.Geometry.Toric.Fan.Boundary.OrderedContraction
-import QPainleve.Geometry.Toric.Fan.CyclicOrder.Construction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ContractedNumbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.OrderedContraction
+import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Construction
 
 /-!
 # Signed loop substitutions from cyclic toric ray coordinates

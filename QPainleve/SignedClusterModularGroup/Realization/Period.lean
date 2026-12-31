@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Surjectivity
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 

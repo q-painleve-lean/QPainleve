@@ -9,22 +9,22 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Octagon
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Words
 
-import QPainleve.Geometry.Toric.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.Geometry.Toric.Fan.Boundary.BlowupNumbering
-import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
-import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.BlowupNumbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!

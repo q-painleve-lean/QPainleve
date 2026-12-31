@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Link
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
-import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
 
 /-!
 # Sarkisov degree at a smooth point of a plane edge

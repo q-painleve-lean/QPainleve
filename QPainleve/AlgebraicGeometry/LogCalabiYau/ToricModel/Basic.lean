@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced

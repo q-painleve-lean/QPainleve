@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Contracted.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Contracted.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
-import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 
 /-!
 # Fixed-center realizations of a mutation

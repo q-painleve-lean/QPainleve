@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Sites.Torsor.Postcomp
 public import QPainleve.ToricQConnection.Configuration.Period.Basic
-public import QPainleve.Geometry.Toric.Period.Shift
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!

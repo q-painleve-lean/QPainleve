@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.LoopRealization
 

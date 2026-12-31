@@ -9,14 +9,14 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.BoundarySplit
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Classification
-import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.ZeroComplexityTower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
+import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.ZeroComplexityTower
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 

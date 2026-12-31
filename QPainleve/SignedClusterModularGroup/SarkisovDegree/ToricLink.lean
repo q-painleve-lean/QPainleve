@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Picard.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

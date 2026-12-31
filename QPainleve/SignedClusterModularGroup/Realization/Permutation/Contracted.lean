@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Models
 public import QPainleve.SignedClusterModularGroup.Realization.Permutation
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Picard.Reindex
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Reindex
 
 /-!
 # Relabeling contracted toric presentations

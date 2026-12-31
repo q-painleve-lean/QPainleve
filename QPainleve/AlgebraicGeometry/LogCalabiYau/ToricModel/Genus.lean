@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Normalization
 import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Iso
 
 /-!

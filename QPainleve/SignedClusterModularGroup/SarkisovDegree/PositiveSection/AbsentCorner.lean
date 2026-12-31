@@ -8,18 +8,18 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.Noetherian
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Resolution
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Picard.Resolution
+import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Set.PowersetCard
-public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 
 import Mathlib.Order.Hom.PowersetCard
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.ComponentOrder
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Surviving
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Surviving
 import TauCeti.Data.ZMod.FinEquiv
 
 /-!

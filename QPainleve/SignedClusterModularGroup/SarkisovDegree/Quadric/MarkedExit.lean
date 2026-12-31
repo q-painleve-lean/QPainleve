@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.PlanePath
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.SelectedCenters
 

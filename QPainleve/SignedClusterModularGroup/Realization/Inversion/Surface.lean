@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
-public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Scheme
 public import QPainleve.SignedClusterModularGroup.Realization.Surface
 
 /-!

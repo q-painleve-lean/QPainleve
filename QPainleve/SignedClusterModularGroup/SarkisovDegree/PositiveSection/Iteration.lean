@@ -7,17 +7,17 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.PlanePivot
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Selection
 
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
-import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Marking
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Iso
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Marking
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Corner
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ResolvedSection
 

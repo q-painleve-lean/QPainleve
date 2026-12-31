@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.LogarithmicSection
 
-import QPainleve.Geometry.Toric.Fan.Mutation.Center
-import QPainleve.Geometry.Toric.Fan.Mutation.Orientation
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Center
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Orientation
 
 /-!
 # Resolved Sarkisov path at a smooth section point

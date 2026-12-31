@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Period.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Evaluation
 public import QPainleve.SignedClusterModularGroup.Realization.CenterFibers
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
-import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
-import QPainleve.Geometry.Toric.Fan.Evaluation.CenterFiber
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NumberedPrime
+import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.CenterFiber
 import QPainleve.SignedClusterModularGroup.Realization.Evaluation
 
 /-!

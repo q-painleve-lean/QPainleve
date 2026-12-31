@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Comparison
-public import QPainleve.Geometry.Toric.Fan.TorusAction.Orientation.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Fan.TorusAction.Orientation.Basic
 
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RationalPoint
 

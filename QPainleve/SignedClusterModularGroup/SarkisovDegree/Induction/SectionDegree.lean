@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.PlaneDegree
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Boundary
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
-import QPainleve.Geometry.Toric.Fan.Boundary.Component
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # The positive section in a marked Hirzebruch-to-plane resolution

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Period.Reflection
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Reflection
 public import QPainleve.ToricQConnection.Configuration.Period.Action
 
 /-! # Reflections of the configuration groupoids

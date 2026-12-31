@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.FunctionField
-public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
-public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.FunctionField
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Multiplicity

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Period.Shift
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
 public import QPainleve.Algebra.Module.Filtration.Shift
 public import QPainleve.ToricQConnection.Filtration.Defs
 

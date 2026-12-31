@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
-public import QPainleve.Geometry.Toric.Fan.Subdivision.NodalRefinement
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.NodalRefinement
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced

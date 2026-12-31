@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Center
-public import QPainleve.Geometry.Toric.Fan.Mutation.Charge
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Charge
 public import QPainleve.SignedClusterModularGroup.CenterMutation
 
 /-!

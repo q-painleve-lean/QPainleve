@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Factorization
-public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Plane
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Isomorphism
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!

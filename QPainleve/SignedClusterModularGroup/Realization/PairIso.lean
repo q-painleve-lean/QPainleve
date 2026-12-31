@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Basic
 
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Iso
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Refinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Iso
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Refinement
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

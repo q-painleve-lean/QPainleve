@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Basic
 
 /-!
 # The return to the quadric in the two-center Sarkisov block

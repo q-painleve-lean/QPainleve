@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Ray.Evaluation
-public import QPainleve.Geometry.Toric.CharacterTorus.Center.SameRay
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.SameRay
 
 /-! # Same-ray exclusions in the normalized coordinates of the flags
 

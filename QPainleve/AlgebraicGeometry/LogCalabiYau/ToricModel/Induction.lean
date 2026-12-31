@@ -13,20 +13,20 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
-import QPainleve.Geometry.Toric.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.BoundarySplit
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Classification
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.PositiveComplexity
-import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.PositiveComplexity
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalBlowup
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.NodalReduction
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.PointTower
-import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Reduction
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Reduction
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # Induction for toric presentations of rational anticanonical pairs

@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 
 /-!
 # Transporting a toric presentation through mutation

@@ -9,10 +9,10 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Marking
+import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
 /-!
 # Marking a nodal contraction after moving the centers
