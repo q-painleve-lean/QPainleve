@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Identification
 
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Lattice
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Complexity
 
@@ -74,18 +75,18 @@ theorem exists_picardGroupEquivs_of_anticanonical_cycle
   exact ⟨R, hR.basis_parameters.imp And.left And.left, hQ⟩
 
 /-- `CyclePair` formulation of `exists_picardGroupEquivs_of_anticanonical_cycle`: a log Calabi–Yau
-cycle pair with primitive nef square-zero boundary admits a toric seed on `Fin (12 - n)` whose
-signed and unsigned opposite cluster modular groups identify with the signed boundary isometries
-and rotations of `Pic(Y)`. -/
+cycle pair with nef square-zero boundary admits a toric seed on `Fin (12 - n)` whose signed and
+unsigned opposite cluster modular groups identify with the signed boundary isometries and
+rotations of `Pic(Y)` (primitivity of `[D]` is automatic from `D² = 0`). -/
 theorem _root_.QPainleve.CyclePair.exists_picardGroupEquivs
     (P : CyclePair k₀ n) (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
-    (hprim : IsPrimitive (Additive.ofMul P.boundaryLineBundleClass))
     (hnsz : P.IsNefSquareZero) :
     ∃ R : FiniteMarkedReferenceFiber i (12 - n) P.cycle,
       (R.basis = b ∨ R.basis = b.reindex (Equiv.swap 0 1)) ∧
         Nonempty (PicardGroupIdentification R P.isEffectiveCartier_boundaryIdeal) :=
   exists_picardGroupEquivs_of_anticanonical_cycle (b := b) hi P.cycle
-    P.isEffectiveCartier_boundaryIdeal P.anticanonical hprim
+    P.isEffectiveCartier_boundaryIdeal P.anticanonical
+    (P.isPrimitive_boundaryLineBundleClass_of_isNefSquareZero hnsz)
     (P.isNefSquareZero_def.mp hnsz).1 (P.isNefSquareZero_def.mp hnsz).2
 
 end QPainleve.SignedClusterModularGroup

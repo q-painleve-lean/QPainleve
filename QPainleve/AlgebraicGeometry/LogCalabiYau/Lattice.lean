@@ -1,0 +1,496 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.PicardLattice
+public import TauCeti.LinearAlgebra.IntegralLattice.Even
+public import TauCeti.LinearAlgebra.IntegralLattice.Orthogonal.Isotropic.Quotient
+public import TauCeti.LinearAlgebra.IntegralLattice.Rationalization
+public import TauCeti.LinearAlgebra.IntegralLattice.SquareZeroCycle.Basic
+public import TauCeti.LinearAlgebra.IntegralLattice.SquareZeroCycle.Quotient
+public import TauCeti.LinearAlgebra.IntegralLattice.Unimodular
+
+import QPainleve.AlgebraicGeometry.Blowup.Tower.ResidueDegree
+import QPainleve.AlgebraicGeometry.Chow.Isomorphism
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Minimal.Picard
+import QPainleve.LinearAlgebra.BilinearForm.Isometry
+import TauCeti.LinearAlgebra.IntegralLattice.Gram
+import TauCeti.LinearAlgebra.IntegralLattice.SquareZeroCycle.Rank
+
+/-!
+# Integral-lattice theory of log Calabi–Yau cycle pairs
+
+Packages the Picard intersection lattice `Pic(Y)` (reusing Tau Ceti's
+`TauCeti.AlgebraicGeometry.Chow.picardLattice`) and the boundary orthogonal complement
+`D^⊥ ⊆ Pic(Y)` of a `CyclePair` as `TauCeti.IntegralLattice`s, establishing Layers 5.2 and 8.1
+of Tau Ceti's `LogCalabiYauPairs` roadmap:
+
+* `Pic(Y)` is a unimodular integral lattice of rank `10 - D²` and signature `(1, 0, 9 - D²)`
+  (rank `10` and signature `(1, 0, 9)` when `D² = 0`).
+* `D^⊥` is an even integral lattice.
+* Whenever `D² < 8` (in particular whenever `P` is nef square-zero), the total boundary class
+  `δ = [D]` is automatically primitive in `Pic(Y)`.
+* Every nef square-zero `CyclePair` defines a `TauCeti.IntegralLattice.SquareZeroCycle` inside
+  `P.picardLattice`, yielding linear independence of the boundary classes `[D_0], …, [D_{n-1}]`,
+  the bound `n ≤ 9`, the unconditional orthogonal rank formula `rank D^⊥ = 10 - n`, the equality
+  `D^⊥ = ℤ · [D]` for `n = 9`, the saturation index divisibility `s² ∣ n` (with `s = 3` for
+  `n = 9`), and the evenness, negative definiteness, and rank `9 - n` of the reduced orthogonal
+  lattice `R = D^⊥ / ℤδ`.
+
+## Main declarations
+
+* `QPainleve.CyclePair.picardLattice`, `QPainleve.CyclePair.picardLatticeCarrierEquiv`,
+  `QPainleve.CyclePair.isUnimodular_picardLattice`,
+  `QPainleve.CyclePair.sigPos_picardLattice`,
+  `QPainleve.CyclePair.signature_picardLattice`,
+  `QPainleve.CyclePair.signature_picardLattice_of_isNefSquareZero`,
+  `QPainleve.CyclePair.finrank_picardLattice_add_boundary_self`, and
+  `QPainleve.CyclePair.finrank_picardLattice_of_isNefSquareZero`: the unimodular Picard integral
+  lattice of a `CyclePair` and its signature.
+* `QPainleve.CyclePair.boundaryOrthogonalLattice`,
+  `QPainleve.CyclePair.boundaryOrthogonalLatticeCarrierEquiv`, and
+  `QPainleve.CyclePair.isEven_boundaryOrthogonalLattice`: the even integral lattice `D^⊥`.
+* `QPainleve.CyclePair.isPrimitive_boundaryLineBundleClass_of_square_lt_eight` and
+  `QPainleve.CyclePair.isPrimitive_boundaryLineBundleClass_of_isNefSquareZero`: automatic
+  primitivity of `[D]` when `D² < 8`.
+* `QPainleve.CyclePair.squareZeroCycle` and `QPainleve.CyclePair.squareZeroCycleOfPrimitive`:
+  package a nef square-zero boundary as a `TauCeti.IntegralLattice.SquareZeroCycle`.
+* `QPainleve.CyclePair.linearIndependent_boundaryPrime_of_isNefSquareZero`,
+  `QPainleve.CyclePair.le_nine_of_isNefSquareZero`,
+  `QPainleve.CyclePair.finrank_boundaryOrthogonal_of_isNefSquareZero`,
+  `QPainleve.CyclePair.boundaryOrthogonal_eq_span_boundary_of_isNefSquareZero_of_eq_nine`,
+  `QPainleve.CyclePair.saturationIndex_sq_dvd_of_isNefSquareZero`,
+  `QPainleve.CyclePair.saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine`,
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_of_isNefSquareZero`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero`, and
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_of_isNefSquareZero`:
+  Layer 8.1 invariants of nef square-zero cycle pairs.
+-/
+
+public noncomputable section
+
+open AlgebraicGeometry CategoryTheory TauCeti TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra
+open TauCeti.AlgebraicGeometry.BlowupTower
+open scoped TensorProduct
+
+namespace QPainleve.CyclePair
+
+universe u
+
+section General
+
+variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] (P : CyclePair k n)
+
+/-- The Picard group `Pic(Y)` of a `CyclePair` equipped with its intersection pairing, packaged as
+Tau Ceti's `TauCeti.AlgebraicGeometry.Chow.picardLattice`. -/
+def picardLattice :
+    TauCeti.IntegralLattice (ℚ ⊗[ℤ] Additive (LineBundleClass P.surface)) :=
+  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  Chow.picardLattice k
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension
+      (P.surface ↘ Spec (CommRingCat.of k)) (n := 2)).le
+
+/-- The canonical equivalence identifying `Pic(Y)` with the carrier of `P.picardLattice`. -/
+def picardLatticeCarrierEquiv :
+    Additive (LineBundleClass P.surface) ≃ₗ[ℤ] P.picardLattice :=
+  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  Chow.picardLatticeCarrierEquiv k
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension
+      (P.surface ↘ Spec (CommRingCat.of k)) (n := 2)).le
+
+/-- The integral form on `P.picardLattice` agrees with `Chow.intersectionBilinForm` under
+`picardLatticeCarrierEquiv`. -/
+@[simp]
+theorem integralForm_picardLatticeCarrierEquiv (x y : Additive (LineBundleClass P.surface)) :
+    P.picardLattice.integralForm (P.picardLatticeCarrierEquiv x) (P.picardLatticeCarrierEquiv y) =
+      Chow.intersectionBilinForm k P.surface x y := by
+  let : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  exact (Chow.integralForm_picardLatticeCarrierEquiv k
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension
+      (P.surface ↘ Spec (CommRingCat.of k)) (n := 2)).le x y).trans
+    (Chow.intersectionBilinForm_apply k P.surface x y).symm
+
+/-- The Picard integral lattice of a `CyclePair` is unimodular. -/
+theorem isUnimodular_picardLattice : P.picardLattice.IsUnimodular := by
+  let eIso : (Chow.intersectionBilinForm k P.surface).IsometryEquiv P.picardLattice.integralForm :=
+    { toLinearEquiv := P.picardLatticeCarrierEquiv
+      map_app' := fun x y ↦ P.integralForm_picardLatticeCarrierEquiv x y }
+  have hperf : P.picardLattice.integralForm.IsPerfPair :=
+    eIso.isPerfPair_iff.mp P.isPerfPair_intersectionBilinForm
+  have hbij : Function.Bijective P.picardLattice.integralForm :=
+    LinearMap.IsPerfPair.bijective_left P.picardLattice.integralForm
+  let : P.picardLattice.IsNondegenerate :=
+    ⟨P.picardLattice.nondegenerate_integralForm_iff.mp
+      (P.picardLattice.isSymm_integralForm.isRefl.nondegenerate_iff_separatingLeft.mpr
+        (LinearMap.separatingLeft_iff_injective.mpr hbij.injective))⟩
+  exact P.picardLattice.isUnimodular_iff_integralForm_bijective.mpr hbij
+
+/-- The Picard integral lattice of a `CyclePair` is nondegenerate. -/
+theorem isNondegenerate_picardLattice : P.picardLattice.IsNondegenerate :=
+  ⟨P.isUnimodular_picardLattice.nondegenerate⟩
+
+/-- Noether's formula for the Picard integral lattice: `rank P.picardLattice + D² = 10`. -/
+theorem finrank_picardLattice_add_boundary_self :
+    (Module.finrank ℤ P.picardLattice : ℤ) +
+      Chow.classIntersectionNumber k P.surface
+        P.boundaryLineBundleClass P.boundaryLineBundleClass = 10 := by
+  rw [P.picardLatticeCarrierEquiv.symm.finrank_eq]
+  exact P.finrank_picard_add_boundary_self
+
+/-- The Picard integral lattice of a nef square-zero `CyclePair` has rank `10`. -/
+theorem finrank_picardLattice_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    Module.finrank ℤ P.picardLattice = 10 := by
+  have hnoether := P.finrank_picardLattice_add_boundary_self
+  rw [h.self_intersection_eq_zero, add_zero] at hnoether
+  exact_mod_cast hnoether
+
+/-- **Hodge index theorem for `CyclePair.picardLattice` (Roadmap §5.2 & §8.1).** The Picard
+integral lattice of every `CyclePair` over an algebraically closed field has positive index `1`. -/
+theorem sigPos_picardLattice : P.picardLattice.sigPos = 1 := by
+  let S := Spec (CommRingCat.of k)
+  let : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  let : IsRegular P.surface := IsRegular.of_smooth (P.surface ↘ S)
+  let hdimP := (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)).le
+  obtain ⟨m, r, V, W, T, U, e, hT, hU, he⟩ :=
+    P.surface.exists_common_pointBlowup_resolution_projectivePlane k
+  let : V.Over S := ⟨T.toBase ≫ P.surface ↘ S⟩
+  let : W.Over S := ⟨U.toBase ≫ (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k)) ↘ S)⟩
+  let : T.toBase.IsOver S := ⟨rfl⟩
+  let : U.toBase.IsOver S := ⟨rfl⟩
+  let : SmoothOfRelativeDimension 2 (V ↘ S) := hT.smoothOfRelativeDimension (P.surface ↘ S)
+  let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension _
+  let : IsIntegral V := hT.isIntegral (P.surface ↘ S)
+  let : IsIntegral W := hU.isIntegral
+    (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k)) ↘ S)
+  let : e.hom.IsOver S := ⟨he⟩
+  let hVdim : topologicalKrullDim V ≤ 2 :=
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (V ↘ S) (n := 2)).le
+  let hWdim : topologicalKrullDim W ≤ 2 :=
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (W ↘ S) (n := 2)).le
+  let hP2 : Module.finrank k (Fin 3 → k) = 3 := by simp
+  let : IsRegular (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k))) :=
+    IsRegular.of_smooth
+      (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k)) ↘ S)
+  let : Module.Free ℤ (Additive (LineBundleClass
+      (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k))))) :=
+    moduleFree_picard_proj (k := k) (V := Fin 3 → k) (by omega)
+  let : Module.Finite ℤ (Additive (LineBundleClass
+      (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k))))) :=
+    moduleFinite_picard_proj (k := k) (V := Fin 3 → k) (by omega)
+  let hTreg := hT.isRegularPointTower (P.surface ↘ S)
+  let hUreg := hU.isRegularPointTower
+    (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k)) ↘ S)
+  have hsigT := Chow.signature_picardLatticeTower hTreg hdimP hVdim
+    (fun i ↦ hTreg.centreResidueDegree_eq_one_of_isAlgClosed k i)
+  have hsigU := Chow.signature_picardLatticeTower hUreg
+    (topologicalKrullDim_proj_le_of_finrank_eq_succ hP2) hWdim
+    (fun i ↦ hUreg.centreResidueDegree_eq_one_of_isAlgClosed k i)
+  have hsigP2 := Chow.signature_picardLattice_projectivePlane hP2
+  rw [Chow.picardLatticeProjectivePlane_eq hP2] at hsigP2
+  let isoVW : (Chow.picardLatticeTower k hTreg hVdim).Isometry
+      (Chow.picardLatticeTower k hUreg hWdim) :=
+    let cV := Chow.picardLatticeTowerCarrierEquiv k hTreg hVdim
+    let cW := Chow.picardLatticeTowerCarrierEquiv k hUreg hWdim
+    let f : Chow.picardLatticeTower k hTreg hVdim ≃ₗ[ℤ]
+        Chow.picardLatticeTower k hUreg hWdim :=
+      cV.symm.trans ((LineBundleClass.pullbackEquiv e).toAdditive.toIntLinearEquiv.trans cW)
+    TauCeti.IntegralLattice.Isometry.ofCarrierEquiv
+      (L := Chow.picardLatticeTower k hTreg hVdim) f fun x y ↦ by
+      obtain ⟨a, rfl⟩ := cV.surjective x
+      obtain ⟨b, rfl⟩ := cV.surjective y
+      simp only [f, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+        AddEquiv.coe_toIntLinearEquiv, MulEquiv.toAdditive_apply_apply,
+        LineBundleClass.pullbackEquiv_apply]
+      rw [Chow.integralForm_picardLatticeTowerCarrierEquiv,
+        Chow.integralForm_picardLatticeTowerCarrierEquiv]
+      exact Chow.classIntersectionNumber_pullback_of_isIso (k := k) e.hom a.toMul b.toMul
+  have hposEq : (Chow.picardLatticeTower k hTreg hVdim).sigPos =
+      (Chow.picardLatticeTower k hUreg hWdim).sigPos := isoVW.sigPos_eq
+  have hposT : (Chow.picardLatticeTower k hTreg hVdim).sigPos = P.picardLattice.sigPos :=
+    congrArg Prod.fst hsigT
+  have hposU : (Chow.picardLatticeTower k hUreg hWdim).sigPos = 1 :=
+    (congrArg Prod.fst hsigU).trans (congrArg Prod.fst hsigP2)
+  exact hposT.symm.trans (hposEq.trans hposU)
+
+/-- **Signature of the Picard integral lattice (Roadmap §5.2).** For every `CyclePair`,
+`P.picardLattice` has signature `(1, 0, rank Pic(Y) - 1)`. -/
+theorem signature_picardLattice :
+    P.picardLattice.signature = (1, 0, Module.finrank ℤ P.picardLattice - 1) := by
+  have hpos : P.picardLattice.sigPos = 1 := P.sigPos_picardLattice
+  have hnull : P.picardLattice.sigNull = 0 :=
+    P.picardLattice.sigNull_eq_zero_iff_nondegenerate.mpr
+      P.isUnimodular_picardLattice.nondegenerate
+  have hsum := P.picardLattice.signature_sum_eq_finrank
+  rw [← P.picardLattice.finrank_carrier, hpos, hnull, add_zero] at hsum
+  exact Prod.ext hpos (Prod.ext hnull (by dsimp only; omega))
+
+/-- **Signature of a nef square-zero cycle pair (Roadmap §8.1).** The Picard integral lattice of
+every nef square-zero `CyclePair` has signature `(1, 0, 9)`. -/
+theorem signature_picardLattice_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    P.picardLattice.signature = (1, 0, 9) := by
+  rw [P.signature_picardLattice, P.finrank_picardLattice_of_isNefSquareZero h]
+
+/-- The boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` of a `CyclePair` packaged as a
+`TauCeti.IntegralLattice`. -/
+def boundaryOrthogonalLattice :
+    TauCeti.IntegralLattice (ℚ ⊗[ℤ] P.boundaryOrthogonal) :=
+  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  TauCeti.IntegralLattice.ofIntegralForm
+    ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
+    ((Chow.isSymm_intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
+
+/-- The canonical equivalence identifying `P.boundaryOrthogonal` with the carrier of
+`P.boundaryOrthogonalLattice`. -/
+def boundaryOrthogonalLatticeCarrierEquiv :
+    P.boundaryOrthogonal ≃ₗ[ℤ] P.boundaryOrthogonalLattice :=
+  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv
+    ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
+    ((Chow.isSymm_intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
+
+/-- The integral form on `P.boundaryOrthogonalLattice` agrees with the restricted Picard
+intersection form under `boundaryOrthogonalLatticeCarrierEquiv`. -/
+@[simp]
+theorem integralForm_boundaryOrthogonalLatticeCarrierEquiv (x y : P.boundaryOrthogonal) :
+    P.boundaryOrthogonalLattice.integralForm
+        (P.boundaryOrthogonalLatticeCarrierEquiv x)
+        (P.boundaryOrthogonalLatticeCarrierEquiv y) =
+      Chow.intersectionBilinForm k P.surface x.val y.val :=
+  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  TauCeti.IntegralLattice.ofIntegralForm.integralForm_carrierEquiv
+    ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
+    ((Chow.isSymm_intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal) x y
+
+/-- The boundary orthogonal integral lattice `D^⊥` of every `CyclePair` is even. -/
+theorem isEven_boundaryOrthogonalLattice : P.boundaryOrthogonalLattice.IsEven := by
+  let B := (Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal
+  rw [TauCeti.IntegralLattice.isEven_iff_of_integralForm_equiv P.boundaryOrthogonalLattice B
+    P.boundaryOrthogonalLatticeCarrierEquiv
+    (fun x ↦ P.integralForm_boundaryOrthogonalLatticeCarrierEquiv x x)]
+  intro x
+  exact P.even_self_intersection_of_mem_boundaryOrthogonal x.property
+
+/-- Package a nef square-zero `CyclePair` with primitive boundary class as a
+`TauCeti.IntegralLattice.SquareZeroCycle` inside `P.picardLattice`. -/
+def squareZeroCycleOfPrimitive (h : P.IsNefSquareZero)
+    (hprim : TauCeti.IsPrimitive (Additive.ofMul P.boundaryLineBundleClass)) :
+    TauCeti.IntegralLattice.SquareZeroCycle P.picardLattice n where
+  comp j := P.picardLatticeCarrierEquiv
+    (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j)))
+  integralForm_comp i j := by
+    rw [P.integralForm_picardLatticeCarrierEquiv]
+    simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using
+      P.classIntersectionNumber_boundaryPrime h i j
+  isPrimitive_sum := by
+    rw [← map_sum, ← P.ofMul_boundaryLineBundleClass_eq_sum]
+    exact P.picardLatticeCarrierEquiv.isPrimitive_iff.mpr hprim
+
+/-- The canonical identification of `P.boundaryOrthogonal` with the cycle orthogonal submodule of
+`P.squareZeroCycleOfPrimitive h hprim`. -/
+def boundaryOrthogonalEquivSquareZeroCycle (h : P.IsNefSquareZero)
+    (hprim : TauCeti.IsPrimitive (Additive.ofMul P.boundaryLineBundleClass)) :
+    P.boundaryOrthogonal ≃ₗ[ℤ] (P.squareZeroCycleOfPrimitive h hprim).cycleOrthogonal :=
+  P.picardLatticeCarrierEquiv.ofSubmodules P.boundaryOrthogonal
+    (P.squareZeroCycleOfPrimitive h hprim).cycleOrthogonal
+    (Submodule.ext fun y ↦ by
+      obtain ⟨x, rfl⟩ := P.picardLatticeCarrierEquiv.surjective y
+      rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply,
+        P.mem_boundaryOrthogonal_iff,
+        TauCeti.IntegralLattice.SquareZeroCycle.cycleOrthogonal_def,
+        TauCeti.IntegralLattice.SquareZeroCycle.spanSubmodule_def,
+        LinearMap.BilinForm.orthogonal, Submodule.mem_orthogonalBilin_span,
+        Set.forall_mem_range]
+      refine forall_congr' fun j ↦ ?_
+      change _ = 0 ↔ P.picardLattice.integralForm (P.picardLatticeCarrierEquiv _)
+        (P.picardLatticeCarrierEquiv x) = 0
+      rw [P.integralForm_picardLatticeCarrierEquiv])
+
+end General
+
+section UniverseZero
+
+variable {k : Type} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] (P : CyclePair k n)
+
+/-- On any `CyclePair` with `D² < 8` (equivalently `rank Pic(Y) ≥ 3`), the total boundary class
+`δ = [D]` is primitive in `Pic(Y)`. -/
+theorem isPrimitive_boundaryLineBundleClass_of_square_lt_eight
+    (h : Chow.classIntersectionNumber k P.surface
+      P.boundaryLineBundleClass P.boundaryLineBundleClass < 8) :
+    TauCeti.IsPrimitive (Additive.ofMul P.boundaryLineBundleClass) := by
+  rw [P.boundaryLineBundleClass_eq_canonical_inv, ofMul_inv, TauCeti.isPrimitive_neg]
+  exact P.surface.isPrimitive_canonicalBundle_of_square_lt_eight k
+    (by rwa [P.classIntersectionNumber_canonical_self])
+
+/-- On any nef square-zero `CyclePair`, the total boundary class `δ = [D]` is automatically
+primitive in `Pic(Y)`. -/
+theorem isPrimitive_boundaryLineBundleClass_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    TauCeti.IsPrimitive (Additive.ofMul P.boundaryLineBundleClass) :=
+  P.isPrimitive_boundaryLineBundleClass_of_square_lt_eight
+    (by rw [h.self_intersection_eq_zero]; norm_num)
+
+/-- Package any nef square-zero `CyclePair` as a `TauCeti.IntegralLattice.SquareZeroCycle` inside
+its unimodular Picard lattice `P.picardLattice`. -/
+def squareZeroCycle (h : P.IsNefSquareZero) :
+    TauCeti.IntegralLattice.SquareZeroCycle P.picardLattice n :=
+  P.squareZeroCycleOfPrimitive h (P.isPrimitive_boundaryLineBundleClass_of_isNefSquareZero h)
+
+/-- **Linear independence of boundary components (Roadmap §8.1).** On any nef square-zero
+`CyclePair`, the classes `[D_0], …, [D_{n-1}]` are `ℤ`-linearly independent in `Pic(Y)`. -/
+theorem linearIndependent_boundaryPrime_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    LinearIndependent ℤ (fun j : ZMod n ↦
+      Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) := by
+  have hli : LinearIndependent ℤ (fun j : ZMod n ↦ P.picardLatticeCarrierEquiv
+      (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j)))) :=
+    (P.squareZeroCycle h).linearIndependent
+  have hmap := hli.map' P.picardLatticeCarrierEquiv.symm.toLinearMap
+    P.picardLatticeCarrierEquiv.symm.ker
+  simpa only [Function.comp_def, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
+    using hmap
+
+/-- **Length bound for nef square-zero cycle pairs (Roadmap §8.1).** A nef square-zero `CyclePair`
+has at most `9` boundary components (`1 ≤ n ≤ 9`). -/
+theorem le_nine_of_isNefSquareZero (h : P.IsNefSquareZero) : n ≤ 9 := by
+  let : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
+  have hle := (P.squareZeroCycle h).add_one_le_finrank
+  rw [P.finrank_picardLattice_of_isNefSquareZero h] at hle
+  omega
+
+/-- **Unconditional orthogonal rank formula (Roadmap §8.1).** For every nef square-zero `CyclePair`
+with `n` boundary components over an algebraically closed field (of any characteristic),
+`rank D^⊥ = 10 - n`. -/
+theorem finrank_boundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    Module.finrank ℤ P.boundaryOrthogonal = 10 - n := by
+  let : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
+  have hadd := (P.squareZeroCycle h).finrank_cycleOrthogonal_add
+  rw [P.finrank_picardLattice_of_isNefSquareZero h] at hadd
+  have heq : Module.finrank ℤ P.boundaryOrthogonal =
+      Module.finrank ℤ (P.squareZeroCycle h).cycleOrthogonal :=
+    (P.boundaryOrthogonalEquivSquareZeroCycle h
+      (P.isPrimitive_boundaryLineBundleClass_of_isNefSquareZero h)).finrank_eq
+  omega
+
+/-- For a nef square-zero `CyclePair` with `n = 9` components, `D^⊥ = ℤ · [D]` (Roadmap §8.1). -/
+theorem boundaryOrthogonal_eq_span_boundary_of_isNefSquareZero_of_eq_nine
+    (h : P.IsNefSquareZero) (hn : n = 9) :
+    P.boundaryOrthogonal = ℤ ∙ Additive.ofMul P.boundaryLineBundleClass := by
+  let : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
+  have hrank : n + 1 = Module.finrank ℤ P.picardLattice := by
+    rw [P.finrank_picardLattice_of_isNefSquareZero h, hn]
+  have hcyc := (P.squareZeroCycle h).cycleOrthogonal_eq_span_nullClass_of_finrank_eq hrank
+  have hnull : (P.squareZeroCycle h).nullClass =
+      P.picardLatticeCarrierEquiv (Additive.ofMul P.boundaryLineBundleClass) := by
+    rw [TauCeti.IntegralLattice.SquareZeroCycle.nullClass_def]
+    change ∑ j, P.picardLatticeCarrierEquiv
+      (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) = _
+    rw [← map_sum, ← P.ofMul_boundaryLineBundleClass_eq_sum]
+  ext x
+  have hmem : x ∈ P.boundaryOrthogonal ↔
+      P.picardLatticeCarrierEquiv x ∈ (P.squareZeroCycle h).cycleOrthogonal := by
+    rw [P.mem_boundaryOrthogonal_iff,
+      TauCeti.IntegralLattice.SquareZeroCycle.cycleOrthogonal_def,
+      TauCeti.IntegralLattice.SquareZeroCycle.spanSubmodule_def,
+      LinearMap.BilinForm.orthogonal, Submodule.mem_orthogonalBilin_span,
+      Set.forall_mem_range]
+    refine forall_congr' fun j ↦ ?_
+    change _ = 0 ↔ P.picardLattice.integralForm (P.picardLatticeCarrierEquiv _)
+      (P.picardLatticeCarrierEquiv x) = 0
+    rw [P.integralForm_picardLatticeCarrierEquiv]
+  rw [hmem, hcyc, hnull, Submodule.mem_span_singleton, Submodule.mem_span_singleton]
+  exact exists_congr fun a ↦ by
+    rw [← map_zsmul, P.picardLatticeCarrierEquiv.injective.eq_iff]
+
+/-- The square of the saturation index of the boundary cycle sublattice divides `n`
+(Looijenga's divisibility `s² ∣ n`, Roadmap §8.1). -/
+theorem saturationIndex_sq_dvd_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    (P.squareZeroCycle h).saturationIndex ^ 2 ∣ n :=
+  (P.squareZeroCycle h).saturationIndex_sq_dvd
+
+/-- For a nef square-zero `CyclePair` with `n = 9` components, the saturation index of the boundary
+cycle sublattice is `3` (`s² = 9`). -/
+theorem saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine
+    (h : P.IsNefSquareZero) (hn : n = 9) :
+    (P.squareZeroCycle h).saturationIndex = 3 := by
+  have hsq : (P.squareZeroCycle h).saturationIndex ^ 2 = 9 :=
+    ((P.squareZeroCycle h).saturationIndex_sq_eq_of_finrank_eq
+      P.isUnimodular_picardLattice
+      (by rw [P.finrank_picardLattice_of_isNefSquareZero h, hn])).trans hn
+  nlinarith
+
+/-- **Rank of the reduced orthogonal lattice `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef
+square-zero `CyclePair`, `R` has rank `9 - n`. -/
+theorem finrank_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    Module.finrank ℤ
+      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 9 - n := by
+  let : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
+  have hadd := (P.squareZeroCycle h).finrank_isotropicQuotientOrthogonal_add_add_one
+  rw [P.finrank_picardLattice_of_isNefSquareZero h] at hadd
+  rw [((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrictCarrierEquiv
+    (P.squareZeroCycle h).isotropicQuotientOrthogonal).symm.finrank_eq]
+  omega
+
+/-- **Negative definiteness of `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef square-zero
+`CyclePair`, the reduced orthogonal lattice `R = D^⊥ / ℤδ` is negative definite. -/
+theorem isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+  letI : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
+  (P.squareZeroCycle h).isNegDef_restrict_isotropicQuotientOrthogonal P.sigPos_picardLattice
+
+private theorem isEven_restrict_isotropicQuotientOrthogonal
+    {V : Type*} [AddCommGroup V] [Module ℚ V] {L : TauCeti.IntegralLattice V}
+    {m : ℕ} [NeZero m] (C : TauCeti.IntegralLattice.SquareZeroCycle L m)
+    (heven : ∀ x ∈ C.cycleOrthogonal, Even (L.integralForm x x)) :
+    ((L.isotropicQuotient C.nullClass).restrict C.isotropicQuotientOrthogonal).IsEven := by
+  let E := L.isotropicQuotient C.nullClass
+  let R := C.isotropicQuotientOrthogonal
+  refine (TauCeti.IntegralLattice.isEven_iff_of_integralForm_equiv (E.restrict R)
+    (E.integralForm.restrict R) (E.restrictCarrierEquiv R)
+    (fun x ↦ E.integralForm_restrictCarrierEquiv R x x)).mpr ?_
+  intro y
+  have hy : y.val ∈ Submodule.map (L.isotropicQuotientMap C.nullClass)
+      (C.cycleOrthogonal.submoduleOf (L.integralForm.orthogonal (ℤ ∙ C.nullClass))) :=
+    C.isotropicQuotientOrthogonal_eq_map ▸ y.property
+  rcases hy with ⟨⟨x, hxP⟩, hxK, hxy⟩
+  have hform : (E.integralForm.restrict R) y y = L.integralForm x x := by
+    change E.integralForm y.val y.val = L.integralForm x x
+    rw [← hxy, L.integralForm_restrictRadicalQuotientMap]
+  rw [hform]
+  exact heven x hxK
+
+/-- **Evenness of `R = D^⊥ / ℤδ` (Roadmap §8.1).** For every nef square-zero `CyclePair`, the
+reduced orthogonal lattice `R = D^⊥ / ℤδ` is even. -/
+theorem isEven_reducedBoundaryOrthogonal_of_isNefSquareZero (h : P.IsNefSquareZero) :
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven := by
+  refine isEven_restrict_isotropicQuotientOrthogonal (P.squareZeroCycle h) fun x hxK ↦ ?_
+  obtain ⟨z, rfl⟩ := P.picardLatticeCarrierEquiv.surjective x
+  rw [P.integralForm_picardLatticeCarrierEquiv]
+  have hz : z ∈ P.boundaryOrthogonal := by
+    rw [P.mem_boundaryOrthogonal_iff]
+    intro j
+    rw [TauCeti.IntegralLattice.SquareZeroCycle.cycleOrthogonal_def,
+      TauCeti.IntegralLattice.SquareZeroCycle.spanSubmodule_def,
+      LinearMap.BilinForm.orthogonal, Submodule.mem_orthogonalBilin_span,
+      Set.forall_mem_range] at hxK
+    have hxj := hxK j
+    change P.picardLattice.integralForm
+      (P.picardLatticeCarrierEquiv _) (P.picardLatticeCarrierEquiv z) = 0 at hxj
+    rwa [P.integralForm_picardLatticeCarrierEquiv] at hxj
+  exact P.even_self_intersection_of_mem_boundaryOrthogonal hz
+
+end UniverseZero
+
+end QPainleve.CyclePair

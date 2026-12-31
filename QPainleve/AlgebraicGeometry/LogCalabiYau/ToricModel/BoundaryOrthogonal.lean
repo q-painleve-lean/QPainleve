@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Lattice
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
@@ -48,13 +49,8 @@ span `ℚ ⊗[ℤ] N`), triviality for `r ≤ 1`, and the clockwise ordered-form
   clockwise ordered-form identity `orderedForm (Φ κ) (Φ λ) = -(κ · λ)` on `D^⊥`.
 * `ToricPresentation.negBoundaryOrthogonalIsometry_orderedForm`:
   isometry between `-D^⊥` and the restricted clockwise ordered form on `ker V`.
-* `QPainleve.CyclePair.boundaryOrthogonalLattice`,
-  `QPainleve.CyclePair.isEven_boundaryOrthogonalLattice`, and
-  `QPainleve.CyclePair.negBoundaryOrthogonalLatticeIsometry_orderedForm`:
-  Tau Ceti `IntegralLattice` model of `D^⊥`, evenness, and lattice isometry
-  `-D^⊥ ≅ orderedFormLattice`.
-* `QPainleve.CyclePair.finrank_boundaryOrthogonal_of_isNefSquareZero`:
-  rank formula `rank D^⊥ = 10 - n` for nef square-zero cycle pairs with spanning centers.
+* `QPainleve.CyclePair.negBoundaryOrthogonalLatticeIsometry_orderedForm`:
+  `TauCeti.IntegralLattice` isometry `-D^⊥ ≅ orderedFormLattice`.
 -/
 
 public noncomputable section
@@ -377,19 +373,6 @@ theorem finrank_boundaryOrthogonal_of_toricPresentation
     Module.finrank ℤ P.boundaryOrthogonal = r - 2 :=
   T.finrank_boundaryOrthogonal_of_span_baseChange hspan
 
-/-- **Rank formula for nef square-zero cycle pairs.** If a nef square-zero `CyclePair` with `n`
-boundary components admits a toric presentation whose center rays span `ℚ ⊗[ℤ] N`, then
-`rank D^⊥ = 10 - n`. -/
-theorem finrank_boundaryOrthogonal_of_isNefSquareZero
-    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
-    (h : P.IsNefSquareZero)
-    (hspan : Submodule.span ℚ
-      (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] (T.rays j).primitiveGenerator) = ⊤) :
-    Module.finrank ℤ P.boundaryOrthogonal = 10 - n := by
-  rw [P.finrank_boundaryOrthogonal_of_toricPresentation T hspan,
-    P.toricPresentation_length_eq_twelve_sub T h]
-  omega
-
 /-- A `CyclePair` admitting a toric presentation with at most one internal blow-up center (`r ≤ 1`)
 has trivial boundary orthogonal complement `D^⊥ = ⊥`. -/
 theorem boundaryOrthogonal_eq_bot_of_toricPresentation_le_one
@@ -404,28 +387,6 @@ theorem isRootFree_of_toricPresentation_le_one
     P.IsRootFree :=
   P.isRootFree_of_boundaryOrthogonal_eq_bot
     (P.boundaryOrthogonal_eq_bot_of_toricPresentation_le_one T hr)
-
-/-- The boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` of a `CyclePair` packaged as a
-`TauCeti.IntegralLattice`. -/
-def boundaryOrthogonalLattice :
-    TauCeti.IntegralLattice (ℚ ⊗[ℤ] P.boundaryOrthogonal) :=
-  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
-  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
-  TauCeti.IntegralLattice.ofIntegralForm
-    ((Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
-    ((Chow.isSymm_intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal)
-
-/-- The boundary orthogonal integral lattice `D^⊥` of every `CyclePair` is even. -/
-theorem isEven_boundaryOrthogonalLattice : P.boundaryOrthogonalLattice.IsEven := by
-  let : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
-  let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
-  let B := (Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal
-  have hB : B.IsSymm := (Chow.isSymm_intersectionBilinForm k P.surface).restrict _
-  rw [TauCeti.IntegralLattice.isEven_iff_of_integralForm_equiv P.boundaryOrthogonalLattice B
-    (TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB)
-    (fun x ↦ TauCeti.IntegralLattice.ofIntegralForm.integralForm_carrierEquiv B hB x x)]
-  intro x
-  exact P.even_self_intersection_of_mem_boundaryOrthogonal x.property
 
 /-- **Integral-lattice ordered-form isometry (Roadmap §7.2).** Given a toric presentation of a
 `CyclePair` whose center rays are ordered clockwise along a positively oriented cyclic ray
@@ -442,21 +403,17 @@ def negBoundaryOrthogonalLatticeIsometry_orderedForm
       (LinearMap.BilinForm.orderedFormLattice b.det.toMultilinearMap.toBilinMap
         (b.det.isAlt_toBilinMap : LinearMap.BilinForm.IsAlt _)
         (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)) :=
-  letI : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
-  letI : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
-  let B := (Chow.intersectionBilinForm k P.surface).restrict P.boundaryOrthogonal
-  let hB : B.IsSymm := (Chow.isSymm_intersectionBilinForm k P.surface).restrict _
   let hω : LinearMap.BilinForm.IsAlt b.det.toMultilinearMap.toBilinMap := b.det.isAlt_toBilinMap
-  let e := ((TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB).symm.trans
-    T.boundaryOrthogonalEquivRelation).trans
+  let c := P.boundaryOrthogonalLatticeCarrierEquiv
+  let e := (c.symm.trans T.boundaryOrthogonalEquivRelation).trans
     (LinearMap.BilinForm.orderedFormLatticeCarrierEquiv b.det.toMultilinearMap.toBilinMap hω
       (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays))
   TauCeti.IntegralLattice.Isometry.ofCarrierEquiv (L := -P.boundaryOrthogonalLattice) e
     fun x y ↦ by
-      obtain ⟨p, rfl⟩ := (TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB).surjective x
-      obtain ⟨q, rfl⟩ := (TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB).surjective y
+      obtain ⟨p, rfl⟩ := c.surjective x
+      obtain ⟨q, rfl⟩ := c.surjective y
       have he (z : P.boundaryOrthogonal) :
-          e (TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB z) =
+          e (c z) =
             LinearMap.BilinForm.orderedFormLatticeCarrierEquiv
               b.det.toMultilinearMap.toBilinMap hω
               (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
@@ -464,9 +421,7 @@ def negBoundaryOrthogonalLatticeIsometry_orderedForm
         change LinearMap.BilinForm.orderedFormLatticeCarrierEquiv
             b.det.toMultilinearMap.toBilinMap hω
             (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
-            (T.boundaryOrthogonalEquivRelation
-              ((TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB).symm
-                (TauCeti.IntegralLattice.ofIntegralForm.carrierEquiv B hB z))) = _
+            (T.boundaryOrthogonalEquivRelation (c.symm (c z))) = _
         rw [LinearEquiv.symm_apply_apply]
       let L := LinearMap.BilinForm.orderedFormLattice b.det.toMultilinearMap.toBilinMap hω
         (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
@@ -477,8 +432,7 @@ def negBoundaryOrthogonalLatticeIsometry_orderedForm
           (T.boundaryOrthogonalEquivRelation p) (T.boundaryOrthogonalEquivRelation q)).trans
           ((T.orderedForm_boundaryOrthogonalEquivRelation u hu i₀ hs p q).trans
             ((congrArg Neg.neg
-              (TauCeti.IntegralLattice.ofIntegralForm.integralForm_carrierEquiv
-                B hB p q).symm).trans
+              (P.integralForm_boundaryOrthogonalLatticeCarrierEquiv p q).symm).trans
               (TauCeti.IntegralLattice.integralForm_neg_apply
                 P.boundaryOrthogonalLattice _ _).symm)))
 

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.BoundaryOrthogonal
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
@@ -40,6 +41,7 @@ roadmap. Period variation and surjectivity are developed in
   `QPainleve.CyclePair.classIntersectionNumber_boundary_self_ofInternalBlowup`:
   `rank Pic(Y) + 2 = n + r` and `D² = 12 - n - r`.
 * `QPainleve.CyclePair.hasBoundaryComplexity_ofInternalBlowup`,
+  `QPainleve.CyclePair.exists_toric_pairIso_ofInternalBlowup_iff`,
   `QPainleve.CyclePair.not_exists_toric_pairIso_ofInternalBlowup`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_ofInternalBlowup`,
   `QPainleve.CyclePair.boundaryOrthogonal_ofInternalBlowup_eq_bot`, and
@@ -404,6 +406,28 @@ theorem hasBoundaryComplexity_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsC
     (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.HasBoundaryComplexity r :=
   (ofInternalBlowup F hΦ hc b u hu s c).hasBoundaryComplexity_of_toricPresentation
     (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c)
+
+/-- An ordered `r`-point internal blow-up of a complete regular toric surface is isomorphic as a
+surface pair to a complete regular toric surface if and only if `r = 0`. -/
+theorem exists_toric_pairIso_ofInternalBlowup_iff [NeZero (2 : F)] (hΦ : Φ.IsRegular)
+    (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ)
+    {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') (hi' : IsIntegralLattice i') :
+    (∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (ofInternalBlowup F hΦ hc b u hu s c).pair)) ↔ r = 0 := by
+  rw [(ofInternalBlowup F hΦ hc b u hu s c).exists_toric_pairIso_iff_hasBoundaryComplexity_zero
+    b' hi']
+  constructor
+  · intro h0
+    have heq : (0 : ℤ) = r :=
+      h0.unique (hasBoundaryComplexity_ofInternalBlowup F hΦ hc b u hu s c)
+    omega
+  · rintro rfl
+    exact hasBoundaryComplexity_ofInternalBlowup F hΦ hc b u hu s c
 
 /-- Every nontrivial ordered internal blow-up (`r ≠ 0`) of a complete regular toric surface is
 strictly non-toric: it is not isomorphic as a surface pair to any complete regular toric surface
