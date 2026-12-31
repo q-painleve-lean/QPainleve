@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 public import TauCeti.LinearAlgebra.Exact
+public import TauCeti.LinearAlgebra.Submodule.Quotient
 public import TauCeti.RingTheory.Flat.Extensions
 import QPainleve.Order.Sequence
 import TauCeti.LinearAlgebra.Quotient.Basic
@@ -63,6 +64,14 @@ noncomputable def toQuotient (P Q : Submodule A M) : P.Subquotient Q →ₗ[A] M
 
 @[simp] theorem toQuotient_mk (P Q : Submodule A M) (x : P) :
     toQuotient P Q (Quotient.mk x) = Quotient.mk x.val := by rfl
+
+/-- The ambient projection is the underlying value of the equivalence with the residue image. -/
+theorem toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ (P Q : Submodule A M)
+    (x : P.Subquotient Q) :
+    toQuotient P Q x = (P.quotientComapSubtypeEquivMapMkQ Q x).val := by
+  obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
+  rw [toQuotient_mk]
+  exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
 
 theorem toQuotient_injective (P Q : Submodule A M) : Function.Injective (toQuotient P Q) :=
   (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
