@@ -72,15 +72,6 @@ theorem kerBaseChangeCongr_trans
 
 variable {S} {T : Type*} [CommRing T] [Algebra R T]
 
-/-- Coordinates commute with every change of the test algebra. -/
-theorem kerBaseChangeEquivDualCokerDualMap_rTensor (f : S →ₐ[R] T)
-    {x : ker (d.baseChange S)} {y : ker (d.baseChange T)}
-    (h : y.val = f.toLinearMap.rTensor M x.val) (c : C) :
-    d.kerBaseChangeEquivDualCokerDualMap T y (1 ⊗ₜ[R] c) =
-      f (d.kerBaseChangeEquivDualCokerDualMap S x (1 ⊗ₜ[R] c)) := by
-  obtain ⟨φ, rfl⟩ := Submodule.Quotient.mk_surjective _ c
-  simpa [h] using f.baseChangeEvaluation_rTensor ((1 : S) ⊗ₜ[R] φ) x.val
-
 /-- The linear identifications of solution spaces commute with every change
 of the test algebra, even at points where the kernel jumps in rank. -/
 theorem kerBaseChangeCongr_naturality (f : S →ₐ[R] T)
