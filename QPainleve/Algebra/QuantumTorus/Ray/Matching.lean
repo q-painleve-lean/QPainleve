@@ -98,7 +98,7 @@ include ha hb in
 /-- The matching intersections give the least invariant submodule of T
 containing its entire central intersection and covered by the two zero
 steps. This works even for nonexhaustive filtrations. -/
-theorem isLeast_iSup_inf_opposite_with_sup_eq :
+theorem isLeast_matchingIntersections_with_sup_eq :
     IsLeast {S : Submodule R M | (∀ l, S ∈ (a l).invtSubmodule) ∧ S ≤ T ∧
       (P 0 ⊓ Q 0) ⊓ T ≤ S ∧ (P 0 ⊓ S) ⊔ (Q 0 ⊓ S) = S} (J) := by
   have H := isLeast_matchingIntersections hp hq ht hm

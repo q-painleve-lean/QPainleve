@@ -75,7 +75,7 @@ theorem isLeast_matchingIntersections_with_span_image_eq :
   have ha' (w : N) : Antitone (F w) :=
     Function.extend_mem v (u := P) (v := fun _ ↦ ⊤) (S := fun _ ↦ {p | Antitone p})
       ha (fun _ ↦ show Antitone (⊤ : ℤ → Submodule K M) from fun _ _ _ ↦ le_rfl) w
-  have hmin := isLeast_iSup_inf_opposite_with_sup_eq (isRayEquivariant_extend he u)
+  have hmin := isLeast_matchingIntersections_with_sup_eq (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) ht hm (ha' _) (ha' _)
   obtain ⟨hj, hle, hc, hsum⟩ := hmin.1
   refine ⟨⟨hj, span_image_eq_of_inf_opposite_le ha he hx f hu hex V 0 0 ?_ hc hle,

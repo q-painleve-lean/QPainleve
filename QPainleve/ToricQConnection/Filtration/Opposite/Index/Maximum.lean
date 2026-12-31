@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Opposite
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Basic
 import QPainleve.Algebra.QuantumTorus.Ray.Matching
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
@@ -41,7 +42,7 @@ local notation "A" => (fun i ↦ P i 0)
 local notation "I" => {i : ι // ¬ (v i = u ∨ v i = -u)}
 local notation "Q" => (fun i : I ↦ P (Subtype.val i) 0)
 
-local notation "J" => ⨆ j : ℤ, (F u j ⊓ F (-u) (-j)) ⊓ D
+local notation "J" => matchingIntersections (F u) (F (-u)) D
 variable {m : Dual ℤ N} (hm : m u = 1)
 
 include ha he hex hp hf hu hx hd hm
@@ -54,7 +55,7 @@ include hv hk
 /-- The remaining index is the maximum over invariant submodules with
 the given nonvertical principal parts. The generated submodule is the
 least maximizer. Under adjacent covering every proper member loses index. -/
-theorem isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite :
+theorem isGreatest_diagonalIndex_and_isLeast_matchingIntersections :
     let U := {S : Submodule K M | S ≤ D ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       ∀ i, v i ≠ u → v i ≠ -u → S.map (P i 0).mkQ = D.map (P i 0).mkQ}
     IsGreatest (diagonalIndex A '' U) (diagonalIndex Q (H)) ∧
@@ -74,9 +75,8 @@ theorem isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite :
     Function.extend_mem v (u := P) (v := fun _ ↦ ⊤)
       (S := fun _ ↦ {p | Antitone p ∧ (⨆ i, p i) = ⊤}) (fun i ↦ ⟨ha i, hex i⟩)
       (fun _ ↦ ⟨fun _ _ _ ↦ le_rfl, by simp⟩) w
-  have hmin := isLeast_iSup_inf_opposite_with_sup_eq (isRayEquivariant_extend he u)
+  have hmin := isLeast_matchingIntersections_with_sup_eq (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) hd hm (hrow _).1 (hrow _).1
-  rw [matchingIntersections_def] at hmin
   obtain ⟨hji, hle, hcent, hsum⟩ := hmin.1
   have hJ : (J) ∈ U := by
     refine ⟨hle, hji, fun i hi hi' ↦ ?_⟩
@@ -86,7 +86,6 @@ theorem isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite :
   have hgen := isGreatest_matchingIntersections (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) hd hm (hrow _).1 (hrow _).1
     (by rw [(hrow _).2]; exact le_top) (by rw [(hrow _).2]; exact le_top)
-  rw [matchingIntersections_def] at hgen
   have hj := (h _ hJ).2.mpr ⟨hcent, by rwa [inf_comm (J), inf_comm (J)]⟩
   have hm' : IsLeast {S ∈ U | diagonalIndex A S = diagonalIndex Q (H)} (J) := by
     refine ⟨⟨hJ, hj⟩, ?_⟩
