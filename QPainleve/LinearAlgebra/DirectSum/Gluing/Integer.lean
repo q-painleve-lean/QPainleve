@@ -81,8 +81,8 @@ theorem range_vertex_inf_vertexSpan_left {i : ℤ} {S : Set ℤ} (hs : S ⊆ Iic
 /-- A vertex embeds when the endpoint maps pointing away from it are injective. -/
 theorem vertex_injective_int (i : ℤ) (hl : ∀ j < i, Function.Injective (l j))
     (hr : ∀ j ≥ i, Function.Injective (r j)) : Function.Injective (ι i) :=
-  vertex_injective_of_outward H id (· + 1) l r (fun j ↦ lt_add_one j) Function.injective_id
-    (add_left_injective 1) i hl (fun j hj ↦ hr j (Int.lt_add_one_iff.mp hj))
+  vertex_injective_of_outward H id (· + 1) l r (fun j ↦ lt_add_one j) i Function.injective_id.injOn
+    (add_left_injective 1).injOn hl (fun j hj ↦ hr j (Int.lt_add_one_iff.mp hj))
 
 variable {i : ℤ} {S : Set ℤ}
 

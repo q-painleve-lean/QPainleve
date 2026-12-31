@@ -52,8 +52,8 @@ theorem flat_quotient_vertexSpan_Ici (a : ℤ) (hl : ∀ j < a, Function.Injecti
       simpa only [Order.pred_eq_sub_one, add_sub_cancel_right] using Order.Ici_pred (i + 1)
     rw [he]
     exact Module.Flat.of_linearEquiv ((quotientLeftEquivVertexSpanInsert H l r
-      (i := i) (ker_vertex_le_range_left H id (· + 1) l r (fun j ↦ lt_add_one j)
-        Function.injective_id i (fun j hj ↦ hl j (lt_trans hj hi)))
+      (i := i) (ker_vertex_le_range_left H id (· + 1) l r i (fun j _ ↦ lt_add_one j)
+        Function.injective_id.injOn (fun j hj ↦ hl j (lt_trans hj hi)))
       Subset.rfl self_mem_Ici).symm.restrictScalars R)
 
 /-- Injective right maps with flat cokernels above a cut give a flat quotient
@@ -78,8 +78,8 @@ theorem flat_quotient_vertexSpan_Iic (b : ℤ) (hr : ∀ j ≥ b, Function.Injec
       exact Order.Iic_succ j
     rw [he]
     exact Module.Flat.of_linearEquiv ((quotientRightEquivVertexSpanInsert H l r
-      (i := j) (ker_vertex_le_range_right H id (· + 1) l r (fun k ↦ lt_add_one k)
-        (add_left_injective 1) j (fun k hk ↦ hr k (hj.trans (lt_of_add_lt_add_right hk).le)))
+      (i := j) (ker_vertex_le_range_right H id (· + 1) l r j (fun k _ ↦ lt_add_one k)
+        (add_left_injective 1).injOn (fun k hk ↦ hr k (hj.trans (lt_of_add_lt_add_right hk).le)))
       Subset.rfl self_mem_Iic).symm.restrictScalars R)
 
 section Interval
