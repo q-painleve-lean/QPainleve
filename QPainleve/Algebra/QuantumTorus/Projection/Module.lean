@@ -13,7 +13,9 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -55,10 +57,11 @@ def projectionRight (n : ℤ) :
 local notation "L" => projectionLeft o h q x
 local notation "D" => projectionRight o h q x
 
-theorem coe_smul_projectionLeft {n : ℤ} (p : R[T;T⁻¹]) (a : L n) :
+-- Simplify before Submodule.coe_smul hides the side of the Laurent action.
+@[simp↓] theorem coe_smul_projectionLeft {n : ℤ} (p : R[T;T⁻¹]) (a : L n) :
     (↑(p • a) : A) = (inc) p * a := by rfl
 
-theorem coe_smul_projectionRight {n : ℤ} (p : R[T;T⁻¹]) (a : D n) :
+@[simp↓] theorem coe_smul_projectionRight {n : ℤ} (p : R[T;T⁻¹]) (a : D n) :
     (↑(p • a) : A) = a * (inc) p := by rfl
 
 @[simp] theorem mem_projectionLeft (n : ℤ) (a : A) : a ∈ L n ↔ a ∈ G n := by rfl
@@ -119,4 +122,4 @@ local notation "eD" => projectionRightEquiv o h q hw
   rw [LinearEquiv.symm_apply_apply, coe_projectionRightEquiv, zpow_neg,
     ← mul_assoc, Units.inv_mul, one_mul]
 
-end QPainleve.IntegralTorus
+end Orientation

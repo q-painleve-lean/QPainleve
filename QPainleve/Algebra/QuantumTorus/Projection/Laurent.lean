@@ -15,7 +15,9 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -121,4 +123,4 @@ theorem mem_projectionGrade_zero_iff (a : A) :
   simpa only [zpow_zero, Units.val_one, mul_one] using
     mem_projectionGrade_iff_existsUnique o h q hw 0 a
 
-end QPainleve.IntegralTorus
+end Orientation

@@ -19,7 +19,9 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -84,4 +86,4 @@ theorem projectionShiftGenerator_add_smul_tmul (k : ℤ) (b : H) :
       projectionShiftGenerator o h q hy ⊗ₜ[R[T;T⁻¹]] ((C ((q ^ (-k) : Rˣ) : R) * T k) • b) := by
   rw [projectionShiftGenerator_add_smul o h q hy, TensorProduct.smul_tmul]
 
-end QPainleve.IntegralTorus
+end Orientation
