@@ -74,6 +74,10 @@ def invariantSpan (S : InvariantSubmodule a) : {V : Submodule L W // V.comap G =
 @[simp] theorem coe_invariantSpan (S : InvariantSubmodule a) :
     (invariantSpan hx f he S).val = span L (f '' S.val) := (rfl)
 
+/-- Rational span preserves inclusion for any character extension. -/
+theorem invariantSpan_mono : Monotone (invariantSpan hx f he) :=
+  fun _ _ h ↦ span_mono (Set.image_mono h)
+
 /-- A point of the rational span admits a numerator in the original submodule. -/
 theorem mem_invariantSpan_iff (S : InvariantSubmodule a) {y : W} :
     y ∈ (invariantSpan hx f he S).val ↔

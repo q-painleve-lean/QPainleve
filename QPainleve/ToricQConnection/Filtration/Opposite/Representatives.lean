@@ -54,29 +54,6 @@ local notation "D" => invariantComap hx f hw hg
 variable (V : {V : Submodule L W // V.comap G = V})
 local notation "J" => matchingIntersections (F u) (F (-u)) (Subtype.val (D V))
 
-include ha he hu hex hf hm in
-private theorem eq_generated_iff_of_finite (S : InvariantSubmodule a) :
-    S.val = (J) ↔ invariantSpan hx f hg S = V ∧
-      (H) ⊓ S.val = (H) ⊓ (invariantSaturation hx S).val ∧
-      (F u 1 ⊓ S.val) ⊔ (F (-u) 0 ⊓ S.val) = S.val := by
-  have ht (z) (hz : z = u ∨ z = -u) :
-      Antitone (F z) ∧ (⨆ i, F z i) = ⊤ := by
-    refine Function.extend_mem v (u := P) (v := fun _ ↦ ⊤)
-      (S := fun t ↦ {p | t = u ∨ t = -u → Antitone p ∧ (⨆ i, p i) = ⊤})
-      (fun i h ↦ ⟨ha i, hex i h⟩) (fun _ _ ↦ ⟨fun _ _ _ ↦ le_rfl, ?_⟩) z hz
-    simp
-  obtain ⟨hp, ht₁⟩ := ht u (.inl rfl)
-  obtain ⟨hq, ht₂⟩ := ht (-u) (.inr rfl)
-  have hd := (D V).property
-  rw [coe_invariantComap] at hd
-  rw [coe_invariantComap, ← Subtype.val_inj, coe_invariantSpan]
-  refine eq_matchingIntersections_iff_of_isLocalizedModule (isRayEquivariant_extend he u)
-    (isRayEquivariant_extend he (-u)) hm hx f V.val hd ?_ hp hq (by simp [ht₁]) (by simp [ht₂]) S
-  refine span_image_inf_opposite_inter_preimage ha he hx f hu 0 0 hex ?_ V.val
-  rintro i n (⟨hi, hn⟩ | ⟨hi, hn⟩)
-  · exact hf i n (.inl hi) hn
-  · exact hf i n (.inr hi) hn
-
 local notation "Reps" => {S : InvariantSubmodule a //
   (H) ⊓ Subtype.val S = (H) ⊓ Subtype.val (invariantSaturation hx S) ∧
   (F u 1 ⊓ Subtype.val S) ⊔ (F (-u) 0 ⊓ Subtype.val S) = Subtype.val S}
@@ -84,28 +61,33 @@ local notation "Reps" => {S : InvariantSubmodule a //
 /-- Rational subspaces may equivalently be represented by submodules
 with saturated central intersection and adjacent covering. The inverse
 takes the rational span. -/
-def oppositeRepresentativeOrderIso : Stable ≃o Reps :=
-  Equiv.toOrderIso {
-    toFun V :=
-      let hj := matchingIntersections_mem_invtSubmodule (isRayEquivariant_extend he u)
-        (isRayEquivariant_extend he (-u)) (D V).property
-      ⟨⟨_, hj⟩, ((eq_generated_iff_of_finite ha he hx f hu hex hf hm hw hg V ⟨_, hj⟩).mp rfl).2⟩
-    invFun S := invariantSpan hx f hg S.val
-    left_inv V := ((eq_generated_iff_of_finite ha he hx f hu hex hf hm hw hg V _).mp rfl).1
-    right_inv S := by
-      apply Subtype.ext ∘ Subtype.ext
-      exact ((eq_generated_iff_of_finite ha he hx f hu hex hf hm hw hg _ S.val).mpr
-        ⟨rfl, S.property⟩).symm }
-    (fun U V h ↦ by
-      change matchingIntersections _ _ (D U).val ≤ matchingIntersections _ _ (D V).val
-      exact matchingIntersections_mono ((invariantSpanGI hx f hw hg).gc.monotone_u h))
-    (fun _ _ h ↦ (invariantSpanGI hx f hw hg).gc.monotone_l h)
+def oppositeRepresentativeOrderIso : Stable ≃o Reps := by
+  have ht (z) (hz : z = u ∨ z = -u) :
+      Antitone (F z) ∧ (⨆ i, F z i) = ⊤ := by
+    refine Function.extend_mem v (u := P) (v := fun _ ↦ ⊤)
+      (S := fun t ↦ {p | t = u ∨ t = -u → Antitone p ∧ (⨆ i, p i) = ⊤})
+      (fun i h ↦ ⟨ha i, hex i h⟩) (fun _ _ ↦ ⟨fun _ _ _ ↦ le_rfl, ?_⟩) z hz
+    simp
+  have ht₁ := ht u (.inl rfl)
+  have ht₂ := ht (-u) (.inr rfl)
+  refine matchingIntersectionsOrderIso (isRayEquivariant_extend he u)
+    (isRayEquivariant_extend he (-u)) hm hx f ht₁.1 ht₂.1 hg
+    (fun V ↦ by simpa only [coe_invariantComap] using (D V).property) ?_
+    (by simp [ht₁.2]) (by simp [ht₂.2])
+  intro V
+  refine span_image_inf_opposite_inter_preimage ha he hx f hu 0 0 hex ?_ V.val
+  rintro i n (⟨hi, hn⟩ | ⟨hi, hn⟩)
+  · exact hf i n (.inl hi) hn
+  · exact hf i n (.inr hi) hn
 
 @[simp] theorem coe_oppositeRepresentativeOrderIso_apply :
-    (oppositeRepresentativeOrderIso ha he hx f hu hex hf hm hw hg V).val.val = (J) := (rfl)
+    (oppositeRepresentativeOrderIso ha he hx f hu hex hf hm hw hg V).val.val = (J) := by
+  rw [coe_invariantComap]
+  apply coe_matchingIntersectionsOrderIso_apply
 
 @[simp] theorem oppositeRepresentativeOrderIso_symm_apply (S : Reps) :
     (oppositeRepresentativeOrderIso ha he hx f hu hex hf hm hw hg).symm S =
-      invariantSpan hx f hg S.val := (rfl)
+      invariantSpan hx f hg S.val := by
+  apply matchingIntersectionsOrderIso_symm_apply
 
 end QPainleve.IntegralTorus

@@ -11,7 +11,7 @@ import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # Interval and uniqueness criteria for matching intersections -/
 
-public section
+public noncomputable section
 
 open scoped nonZeroDivisors
 open Module Multiplicative TauCeti TwistedMonoidAlgebra Submodule LaurentPolynomial
@@ -84,7 +84,10 @@ variable {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
     (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
     {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsLocalization K[T;T⁻¹]⁰ L]
     [Module L W] [IsScalarTower K[T;T⁻¹] L W]
-    (V : Submodule L W)
+
+section
+
+variable (V : Submodule L W)
     (hD : ∀ l, ((V.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K ∈ (a l).invtSubmodule)
 
 local notation "D" => Submodule.restrictScalars K
@@ -104,5 +107,62 @@ theorem eq_matchingIntersections_iff_of_isLocalizedModule [IsModularLattice (Sub
   rw [eq_matchingIntersections_iff hp hq hm f V hD hspan ha hb ht ht' S]
   refine and_congr_right fun hs ↦ ?_
   rw [← comap_span_image_eq_invariantSaturation hx f L, hs]
+
+end
+
+variable [IsModularLattice (Submodule K M)] (ha : Antitone A) (hb : Antitone B)
+    {σ : L →+* L} {G : W →ₛₗ[σ] W} {y : Dual ℤ N}
+    (hg : Function.Semiconj f (a (of (ofAdd y))) G)
+
+local notation "Stable" => {V : Submodule L W // V.comap G = V}
+local notation "D" => (fun V : Stable ↦
+  Submodule.restrictScalars K (Submodule.comap f
+    (Submodule.restrictScalars K[T;T⁻¹] (Subtype.val V))))
+local notation "Reps" => {S : InvariantSubmodule a //
+  (H) ⊓ Subtype.val S = (H) ⊓ Subtype.val (invariantSaturation hx S) ∧
+  (A 1 ⊓ Subtype.val S) ⊔ (B 0 ⊓ Subtype.val S) = Subtype.val S}
+
+variable (hD : ∀ V : {V : Submodule L W // V.comap G = V}, ∀ l,
+      ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K ∈ (a l).invtSubmodule)
+    (hspan : ∀ V : {V : Submodule L W // V.comap G = V},
+      span L (f '' (↑((A 0 ⊓ B 0) ⊓
+        ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K) : Set M)) = V.val)
+    (ht : ∀ V : {V : Submodule L W // V.comap G = V},
+      ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K ≤ ⨆ j, A j)
+    (ht' : ∀ V : {V : Submodule L W // V.comap G = V},
+      ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K ≤ ⨆ j, B j)
+
+/-- Matching intersections identify stable rational subspaces with invariant
+representatives satisfying central saturation and adjacent covering. Only the
+stable preimages need to be exhausted by the two rows. -/
+def matchingIntersectionsOrderIso : Stable ≃o Reps :=
+  have criterion (V : Stable) (S : InvariantSubmodule a) :
+      S.val = matchingIntersections A B (D V) ↔ invariantSpan hx f hg S = V ∧
+        (H) ⊓ S.val = (H) ⊓ (invariantSaturation hx S).val ∧
+        (A 1 ⊓ S.val) ⊔ (B 0 ⊓ S.val) = S.val := by
+    rw [← Subtype.val_inj, coe_invariantSpan]
+    exact eq_matchingIntersections_iff_of_isLocalizedModule hp hq hm hx f V.val
+      (hD V) (hspan V) ha hb (ht V) (ht' V) S
+  Equiv.toOrderIso {
+    toFun V :=
+      let hj := matchingIntersections_mem_invtSubmodule hp hq (hD V)
+      ⟨⟨_, hj⟩, ((criterion V ⟨_, hj⟩).mp rfl).2⟩
+    invFun S := invariantSpan hx f hg S.val
+    left_inv V := ((criterion V _).mp rfl).1
+    right_inv S := by
+      apply Subtype.ext ∘ Subtype.ext
+      exact ((criterion _ S.val).mpr ⟨rfl, S.property⟩).symm }
+    (fun U V h ↦ by
+      change matchingIntersections A B (D U) ≤ matchingIntersections A B (D V)
+      exact matchingIntersections_mono (fun _ hz ↦ h hz))
+    (fun _ _ h ↦ invariantSpan_mono hx f hg h)
+
+@[simp] theorem coe_matchingIntersectionsOrderIso_apply (V : Stable) :
+    (matchingIntersectionsOrderIso hp hq hm hx f ha hb hg hD hspan ht ht' V).val.val =
+      matchingIntersections A B (D V) := (rfl)
+
+@[simp] theorem matchingIntersectionsOrderIso_symm_apply (S : Reps) :
+    (matchingIntersectionsOrderIso hp hq hm hx f ha hb hg hD hspan ht ht').symm S =
+      invariantSpan hx f hg S.val := (rfl)
 
 end QPainleve.IntegralTorus
