@@ -31,12 +31,7 @@ namespace LinearMap
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N]
 
-/-- If every nonzero geometric solution of the original equations evaluates
-to an isomorphism and the product and Hom comparisons are injective, the invertible
-solutions respecting the indexed submodules are precisely the unique unit multiples
-of the distinguished solution, provided it respects those submodules. The submodule
-inclusions are tested over the new algebra and need not hold over the base ring. -/
-theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
+variable
     (d : M →ₗ[R] N) [Module.Finite R M] [Module.Flat R N] {e : M} (he : d e = 0)
     {Egeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
     {Fgeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
@@ -56,11 +51,12 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     [∀ i, Module R (E i)] [∀ i, Module R (F i)]
     (v : ∀ i, M →ₗ[R] (E i →ₗ[R] F i)) (U : ∀ i, Submodule R (E i)) (W : ∀ i, Submodule R (F i))
     {S : Type*} [CommRing S] [Algebra R S]
-    (hpi : Function.Injective (TensorProduct.piRightHom R S S (fun i ↦ U i →ₗ[R] F i ⧸ W i)))
-    (hinj : ∀ i, Function.Injective ((baseChangeHom R S (U i) (F i ⧸ W i)).liftBaseChange S))
-    (x : S ⊗[R] M) :
+
+include he h hev hp
+
+private theorem baseChange_prod_iff_of_geometric_evaluation (x : S ⊗[R] M) :
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
-      (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
+      (submoduleInclusionEquations v U W).baseChange S ((1 : S) ⊗ₜ[R] e) = 0 ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
   have hd (I : Ideal R) [I.IsMaximal] :
       finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1 := by
@@ -68,11 +64,36 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     apply finrank_le_of_rank_le
     rw [Nat.cast_one]
     exact d.rank_ker_baseChange_le_one_of_bijective_apply I.ResidueField (ev := g) hg
-  rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp]
-  apply and_congr_left
-  intro _
-  rw [← baseChange_tmul,
+  rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp, baseChange_tmul]
+
+/-- If every nonzero geometric solution of the original equations evaluates
+to an isomorphism and the product and Hom comparisons are injective, the invertible
+solutions respecting the indexed submodules are precisely the unique unit multiples
+of the distinguished solution, provided it respects those submodules. The submodule
+inclusions are tested over the new algebra and need not hold over the base ring. -/
+theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_injective
+    (hpi : Function.Injective (TensorProduct.piRightHom R S S (fun i ↦ U i →ₗ[R] F i ⧸ W i)))
+    (hinj : ∀ i, Function.Injective ((baseChangeHom R S (U i) (F i ⧸ W i)).liftBaseChange S))
+    (x : S ⊗[R] M) :
+    (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
+      (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
+        ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
+  rw [baseChange_prod_iff_of_geometric_evaluation d he h hev hp v U W,
     baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
+  simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
+
+/-- For a finite family of finite projective source submodules, the geometric
+evaluation criterion identifies invertible solutions over any test algebra with
+unique unit multiples of the distinguished solution satisfying the submodule
+inclusions over that algebra. -/
+theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
+    [Finite ι] [∀ i, Module.Finite R (U i)] [∀ i, Module.Projective R (U i)]
+    (x : S ⊗[R] M) :
+    (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
+      (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
+        ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
+  rw [baseChange_prod_iff_of_geometric_evaluation d he h hev hp v U W,
+    baseChange_submoduleInclusionEquations_eq_zero_iff v U W]
   simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
 
 end LinearMap
