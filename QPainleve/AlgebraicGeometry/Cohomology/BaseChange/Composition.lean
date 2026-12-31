@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.BaseChange.Canonical
+public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Pullback
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Cohomology.Pullback.Comp
 
@@ -72,5 +72,18 @@ theorem cohomologyMapBaseLinear_modulesPullHom_of_eq {M N : X.Modules}
     cohomologyMapBaseLinear_comp, LinearMap.comp_apply, ← h,
     coe_cohomologyMapBaseLinear T Z ((pullback f).map a),
     coe_cohomologyMapBaseLinear S Y a, f.cohomologyPullback_cohomologyMap]
+
+include W in
+/-- Further pullback of a morphism acts on extended cohomology by changing
+coefficients along the algebra homomorphism. -/
+theorem pullbackCohomologyMap_modulesPullHom_rTensor {M N : X.Modules} (i : ℕ)
+    (hN : Function.Bijective (cohomologyBaseChange H N i))
+    (kN : Function.Bijective (cohomologyBaseChange K N i))
+    (a : (pullback g).obj M ⟶ (pullback g).obj N) (x : S ⊗[R] Cohomology M i) :
+    pullbackCohomologyMap K i kN (modulesPullHom a f k k w w) (φ.toLinearMap.rTensor _ x) =
+      φ.toLinearMap.rTensor _ (pullbackCohomologyMap H i hN a x) := by
+  rw [pullbackCohomologyMap_apply_eq_iff]
+  exact cohomologyMapBaseLinear_modulesPullHom_of_eq H φ f W w K _ i x _
+    ((pullbackCohomologyMap_apply_eq_iff H i hN a x _).mp rfl)
 
 end CategoryTheory.CommSq

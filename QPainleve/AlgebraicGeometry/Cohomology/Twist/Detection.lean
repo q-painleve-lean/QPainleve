@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Twist.Pullback
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Generators
+public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Detection
 
 /-! # Faithfulness and detection of epimorphisms on the base changes of twisted sections -/
 
@@ -31,31 +31,30 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 local notation "G" => Scheme.Modules.pullback g
 
-variable (hM : Function.Bijective (cohomologyBaseChange H (M ⊗ L) 0))
+variable (hM : Function.Surjective (cohomologyBaseChange H (M ⊗ L) 0))
     (hN : Function.Bijective (cohomologyBaseChange H (N ⊗ L) 0))
 
+include hM in
 /-- Global generation before base change suffices for the action on
 the extended modules to distinguish arbitrary maps after base change. -/
 theorem injective_pullbackTwistedCohomologyMap_zero
     [(tensorRight ((G).obj L)).Faithful] (σ : (M ⊗ L : X.Modules).GeneratingSections) :
-    Function.Injective (pullbackTwistedCohomologyMap H L 0 hM hN) := by
-  obtain ⟨τ⟩ := g.nonempty_generatingSections_pullback_tensor σ
+    Function.Injective (pullbackTwistedCohomologyMap (M := M) H L 0 hN) := by
   intro f k he
-  apply injective_twistedCohomologyMap_zero S ((G).obj L) τ
-  refine LinearMap.ext fun y ↦ ?_
-  obtain ⟨x, rfl⟩ := (twistedCohomologyBaseChangeEquiv H L 0 hM).surjective y
-  have hx := LinearMap.congr_fun he x
-  rw [pullbackTwistedCohomologyMap_apply, pullbackTwistedCohomologyMap_apply] at hx
-  exact (twistedCohomologyBaseChangeEquiv H L 0 hN).symm.injective hx
+  rw [pullbackTwistedCohomologyMap_apply, pullbackTwistedCohomologyMap_apply] at he
+  have ht := injective_pullbackCohomologyMap_zero H hM hN σ he
+  rw [cancel_epi, cancel_mono] at ht
+  exact (tensorRight ((G).obj L)).map_injective ht
 
 /-- If the twisted target is globally generated before base change,
 surjectivity on the extended modules implies surjectivity of sheaves. -/
 theorem epi_of_surjective_pullbackTwistedCohomologyMap_zero
     [(tensorRight ((G).obj L)).ReflectsEpimorphisms]
     (f : (G).obj M ⟶ (G).obj N) (σ : (N ⊗ L : X.Modules).GeneratingSections)
-    (h : Function.Surjective (pullbackTwistedCohomologyMap H L 0 hM hN f)) : Epi f := by
-  obtain ⟨τ⟩ := g.nonempty_generatingSections_pullback_tensor σ
-  exact epi_of_surjective_twistedCohomologyMap_zero S ((G).obj L) f τ
-    ((surjective_pullbackTwistedCohomologyMap_iff H L 0 hM hN f).mp h)
+    (h : Function.Surjective (pullbackTwistedCohomologyMap H L 0 hN f)) : Epi f := by
+  rw [pullbackTwistedCohomologyMap_apply] at h
+  have he := epi_of_surjective_pullbackCohomologyMap_zero H hN _ σ h
+  simp only [epi_comp_iff_of_epi, epi_comp_iff_of_isIso] at he
+  exact (tensorRight ((G).obj L)).epi_of_epi_map he
 
 end CategoryTheory.CommSq

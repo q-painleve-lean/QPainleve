@@ -47,12 +47,12 @@ theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         let g := baseChangeProjection R S
         let H := (isPullback_baseChangeProjection R S).toCommSq
-        ∃ (hE : Function.Bijective (cohomologyBaseChange H M 0))
-          (hF : Function.Bijective (cohomologyBaseChange H N 0)),
-          let a := pullbackTwistedCohomologyMap H 𝒪(n) 0 hE hF
-          Function.Injective a ∧
-            ((∀ y, E.rank (g y) ≤ F.rank (g y)) →
-              ∀ f, IsIso f ↔ Function.Surjective (a f)) := by
+        Function.Bijective (cohomologyBaseChange H M 0) ∧
+          ∃ (hF : Function.Bijective (cohomologyBaseChange H N 0)),
+            let a := pullbackTwistedCohomologyMap (M := E.obj) H 𝒪(n) 0 hF
+            Function.Injective a ∧
+              ((∀ y, E.rank (g y) ≤ F.rank (g y)) →
+                ∀ f, IsIso f ↔ Function.Surjective (a f)) := by
   filter_upwards [
     (eventually_finite_projective_cohomology_zero_and_baseChange R E).natCast_atTop,
     (eventually_finite_projective_cohomology_zero_and_baseChange R F).natCast_atTop,
@@ -71,7 +71,7 @@ theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
     inferInstanceAs (tensorRight L.obj).IsEquivalence
   have hE := (he.2.2.2 S).1
   have hF := (hf.2.2.2 S).1
-  exact ⟨hE, hF, injective_pullbackTwistedCohomologyMap_zero H 𝒪(n) hE hF σ,
-    isIso_iff_surjective_pullbackTwistedCohomologyMap_zero H 𝒪(n) E F hE hF τ⟩
+  exact ⟨hE, hF, injective_pullbackTwistedCohomologyMap_zero H 𝒪(n) hE.surjective hF σ,
+    isIso_iff_surjective_pullbackTwistedCohomologyMap_zero H 𝒪(n) E F hE.surjective hF τ⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine
