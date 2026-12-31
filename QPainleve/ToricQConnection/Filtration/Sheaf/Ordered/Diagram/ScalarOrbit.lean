@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.CommonLine
-public import QPainleve.AlgebraicGeometry.LineBundle.ScalarOrbit.Automorphisms
+public import QPainleve.AlgebraicGeometry.LineBundle.ScalarOrbit.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Basic
 public import QPainleve.CategoryTheory.Functor.Prod
 
@@ -28,7 +28,7 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
     (P : (A.labelled (RayIndex n) Unit).ObjectProperty) [P.IsClosedUnderMapObj]
     (h : ∀ X : C, ∀ M : (labelledPropertyAt P X).FullSubcategory,
       Window 1 (fun i ↦ filtration M.obj i 0))
-    {X Y : C}
+    {X : C}
 
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
 local notation "R" X:arg => ObjectProperty.FullSubcategory (labelledPropertyAt P X)
@@ -63,15 +63,5 @@ theorem mem_essImage_scalarProjectionWithCommonLine_iff (M : R X)
     obtain ⟨a, _⟩ := (scalarProjection (labelledPropertyAt P X)).mapIso_surjective
       (X := Z) (Y := M) e
     exact ⟨a⟩
-
-/-- All vertical automorphisms are scalar precisely when those acting
-trivially on the common line form the trivial subgroup. -/
-theorem surjective_labelledScalars_iff_ker_commonLine_eq_bot (M : R X) :
-    Function.Surjective (labelledScalars _ M) ↔
-      (show Aut M →* Γ(S.obj X, ⊤)ˣ from
-        ((commonLine.{u,v} P h).app (O X)).toFunctor.lineCharacter M).ker = ⊥ := by
-  rw [← MonoidHom.range_eq_top, ← evaluation_mapAut_comp_labelledScalarAction,
-    ← MonoidHom.scalarSubgroup_def]
-  exact (hasWeightOne_commonLine.{u,v} P h X).scalarSubgroup_eq_top_iff_ker_lineCharacter_eq_bot M
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram
