@@ -33,6 +33,8 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 variable
     (d : M →ₗ[R] N) [Module.Finite R M] [Module.Flat R N] {e : M} (he : d e = 0)
+    (hd : ∀ (I : Ideal R) [I.IsMaximal],
+      finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
     {Egeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
     {Fgeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
     [∀ (I : Ideal R) [I.IsMaximal], AddCommGroup (Egeo I)]
@@ -52,8 +54,9 @@ variable
     (v : ∀ i, M →ₗ[R] (E i →ₗ[R] F i)) (U : ∀ i, Submodule R (E i)) (W : ∀ i, Submodule R (F i))
     {S : Type*} [CommRing S] [Algebra R S]
 
-include he h hev hp
+include he hev hp
 
+include h in
 /-- When nonzero geometric solutions evaluate to isomorphisms, invertible solutions
 of the system with auxiliary equations are unique unit multiples of the distinguished
 solution, subject only to those equations on its extension. -/
@@ -68,8 +71,10 @@ theorem baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply
     exact d.finrank_ker_baseChange_le_one_of_bijective_apply I.ResidueField (ev := g) hg
   rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp, baseChange_tmul]
 
-/-- If every nonzero geometric solution of the original equations evaluates
-to an isomorphism and the product and Hom comparisons are injective, the invertible
+include hd
+
+/-- If the original kernel has dimension at most one on each closed fibre
+and the product and Hom comparisons are injective, the invertible
 solutions respecting the indexed submodules are precisely the unique unit multiples
 of the distinguished solution, provided it respects those submodules. The submodule
 inclusions are tested over the new algebra and need not hold over the base ring. -/
@@ -80,13 +85,12 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_in
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
-      (submoduleInclusionEquations v U W),
+  rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp, ← baseChange_tmul,
     baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
   simp only [baseChange₂_tmul, one_smul]
 
-/-- For a finite family of finite projective source submodules, the geometric
-evaluation criterion identifies invertible solutions over any test algebra with
+/-- For a finite family of finite projective source submodules, the closed-fibre
+dimension bound identifies invertible solutions over any test algebra with
 unique unit multiples of the distinguished solution satisfying the submodule
 inclusions over that algebra. -/
 theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
@@ -95,8 +99,7 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (∀ i, ((U i).baseChange S).map ((v i e).baseChange S) ≤ (W i).baseChange S) ∧
         ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
-      (submoduleInclusionEquations v U W),
+  rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp, ← baseChange_tmul,
     baseChange_submoduleInclusionEquations_eq_zero_iff v U W]
   simp only [baseChange₂_tmul, one_smul]
 
