@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Moduli.Ordered.ScalarQuotient
+public import QPainleve.ToricQConnection.Moduli.Ordered.Scalar.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Total
 public import TauCeti.CategoryTheory.Sites.Descent.Stackification.OfPseudofunctor.Universal
 
