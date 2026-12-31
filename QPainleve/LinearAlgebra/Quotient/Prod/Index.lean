@@ -47,19 +47,6 @@ theorem finite_quotient_range_prod_iff [IsNoetherianRing R] :
   · rintro ⟨_, _⟩
     exact f.finite_quotient_range_prod g
 
-/-- The obstruction left after both individual cokernels have been removed
-is the common domain modulo the sum of the two kernels. -/
-def quotientSupKerEquivKerCokernelProdToProd :
-    (M ⧸ (ker f ⊔ ker g)) ≃ₗ[R] ker (cokernelProdToProd f g) :=
-  (Submodule.quotEquivOfEq _ _ (ker_toCokernelProd f g).symm).trans
-    ((toCokernelProd f g).quotKerEquivRange.trans
-      (LinearEquiv.ofEq _ _ (exact_toCokernelProd_cokernelProdToProd f g).linearMap_ker_eq.symm))
-
-@[simp] theorem quotientSupKerEquivKerCokernelProdToProd_mk (x : M) :
-    (quotientSupKerEquivKerCokernelProdToProd f g (Submodule.Quotient.mk x)).val =
-      toCokernelProd f g x := by
-  rfl
-
 /-- If the gluing obstruction is finite, finiteness of the simultaneous
 cokernel reduces to finiteness of the two individual cokernels. -/
 theorem finite_quotient_range_prod_iff_of_finite_quotient_sup_ker

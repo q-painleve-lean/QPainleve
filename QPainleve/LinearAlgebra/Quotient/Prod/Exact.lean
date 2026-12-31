@@ -76,4 +76,17 @@ theorem exact_toCokernelProd_cokernelProdToProd :
       Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_eq_zero]
     exact ⟨zero_mem _, mem_range_self g w⟩
 
+/-- The obstruction left after both individual cokernels have been removed
+is the common domain modulo the sum of the two kernels. -/
+noncomputable def quotientSupKerEquivKerCokernelProdToProd :
+    (W ⧸ (ker f ⊔ ker g)) ≃ₗ[R] ker (cokernelProdToProd f g) :=
+  (Submodule.quotEquivOfEq _ _ (ker_toCokernelProd f g).symm).trans
+    ((toCokernelProd f g).quotKerEquivRange.trans
+      (LinearEquiv.ofEq _ _ (exact_toCokernelProd_cokernelProdToProd f g).linearMap_ker_eq.symm))
+
+@[simp] theorem quotientSupKerEquivKerCokernelProdToProd_mk (x : W) :
+    (quotientSupKerEquivKerCokernelProdToProd f g (Submodule.Quotient.mk x)).val =
+      toCokernelProd f g x := by
+  rfl
+
 end LinearMap

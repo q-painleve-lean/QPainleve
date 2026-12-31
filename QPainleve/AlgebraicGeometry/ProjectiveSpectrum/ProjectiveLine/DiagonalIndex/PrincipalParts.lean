@@ -7,9 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 public import Mathlib.Algebra.Module.LinearMap.Index
-import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Index
-import QPainleve.Algebra.Module.LinearMap.Index
-import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
+import QPainleve.AlgebraicGeometry.VectorBundle.Index.PrincipalParts
 
 /-! # The diagonal index of a twist on the projective line -/
 
@@ -57,27 +55,11 @@ theorem finite_and_index_prod_eq_degree_add_sub
       Module.finrank k (A ⧸ range f) - Module.finrank k (B ⧸ range g) := by
   let N : InvertibleSheaf L := ObjectProperty.FullSubcategory.mk
     (Proj.twistingSheaf 𝒜 t) inferInstance
-  have : Nonempty (U ⊓ V : (projectiveLine k).Opens) := by
-    by_contra hempty
-    have hd : Disjoint U V := TopologicalSpace.Opens.coe_disjoint.mp
-      (Set.disjoint_left.mpr fun x hx hy ↦ hempty ⟨⟨x, hx, hy⟩⟩)
-    have ha := hU.sup_of_disjoint hV hd
-    rw [hUV] at ha
-    have : IsAffine (⊤ : (projectiveLine k).Opens).toScheme := ha
-    exact Scheme.IsCurveOver.not_isAffine k L (IsAffine.of_isIso (projectiveLine k).topIso.inv)
-  have hi := (E.twist N).obj.presheaf_map_injective (U ⊓ V).leTop
-  rw [twist_obj_obj] at hi
-  let T := E.obj.obj ⊗ Proj.twistingSheaf 𝒜 t
-  have h₀ := subsingleton_cohomologyOn_succ_of_isAffineOpen T hU 0
-  have h₁ := subsingleton_cohomologyOn_succ_of_isAffineOpen T hV 0
-  have hδ := mayerVietorisBoundaryLinear_surjective T U V hUV h₀ h₁
-  have := finite_cohomology_of_isProper k T 0
-  have := finite_cohomology_of_isProper k T 1
-  have hc := (finite_cokernel_prod_iff_of_finite_cohomologyOne hUV e hf hg hδ).mpr
-    ⟨inferInstance, inferInstance⟩
-  refine ⟨Module.Finite.equiv (cohomologyZeroEquivKerProd hUV e hf hg hi), hc, ?_⟩
-  rw [index_prod_eq_finrank_cohomology_sub_of_cokernels hUV e hf hg hi hδ,
-    finrank_cohomology_tensor_sub]
+  have h := FiniteLocallyFreeSheaf.FixedRank.finite_and_index_prod_eq_degree_add_sub
+    (k := k) (W := W) (A := A) (B := B) (E.twist N) hUV hU hV
+  rw [vectorBundleDegree_def, sub_add_cancel, twist_obj_obj, eulerCharBelow_two] at h
+  rw [← finrank_cohomology_tensor_sub]
+  exact h e f g hf hg
 
 variable (a : ∀ i, W →ₗ[k] P i) (p : ι → Prop)
 
@@ -103,9 +85,12 @@ theorem finite_and_index_pi_eq_degree_add_sub
     (D).index = vectorBundleDegree k E + (n : ℤ) * (t + 1) -
       Module.finrank k ((∀ i : Subtype p, P i.val) ⧸ LinearMap.range F) -
       Module.finrank k ((∀ i : {i // ¬p i}, P i.val) ⧸ LinearMap.range G) := by
-  obtain ⟨hk, hc, h⟩ := finite_and_index_prod_eq_degree_add_sub E t hUV hU hV e F G
-    (fun w ↦ by rw [← hu]; simp [funext_iff]) (fun w ↦ by rw [← hv]; simp [funext_iff])
-  obtain ⟨hfin, hidx⟩ := LinearMap.finite_iff_and_index_pi_of_partition p a
-  exact ⟨(hfin.mpr ⟨hk, hc⟩).1, (hfin.mpr ⟨hk, hc⟩).2, hidx.trans h⟩
+  let N : InvertibleSheaf L := ObjectProperty.FullSubcategory.mk
+    (Proj.twistingSheaf 𝒜 t) inferInstance
+  have h := FiniteLocallyFreeSheaf.FixedRank.finite_and_index_pi_eq_degree_add_sub
+    (E.twist N) hUV hU hV a p
+  rw [vectorBundleDegree_def, sub_add_cancel, twist_obj_obj, eulerCharBelow_two] at h
+  rw [← finrank_cohomology_tensor_sub]
+  exact h e hu hv
 
 end TauCeti.AlgebraicGeometry.projectiveLine

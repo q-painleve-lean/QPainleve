@@ -69,7 +69,7 @@ include hUV hf hg hi hδ in
 /-- Each failure of approximation contributes its own negative term to
 the index. No freeness of the obstruction modules is needed. -/
 theorem index_prod_eq_finrank_cohomology_sub_of_cokernels
-    [StrongRankCondition R] [HasRankNullity.{max v w, u} R]
+    [HasRankNullity.{max v w, u} R]
     [Module.Finite R ((P × Q) ⧸ range (f.prod g))] :
     (f.prod g).index =
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
@@ -115,7 +115,7 @@ include hUV hu hv hi hδ in
 /-- Each failure of approximation contributes its own negative term to
 the index. No freeness of the obstruction modules is needed. -/
 theorem index_pi_eq_finrank_cohomology_sub_of_partition
-    [StrongRankCondition R] [HasRankNullity.{max v w, u} R]
+    [HasRankNullity.{max v w, u} R]
     [Module.Finite R ((∀ i, P i) ⧸ range D)] :
     (D).index =
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
