@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Order.SuccPred.Archimedean
-import QPainleve.Order.OppositeChains
 import QPainleve.LinearAlgebra.Submodule.IntervalGluing
 import Mathlib.LinearAlgebra.Finsupp.Span
 import Mathlib.Order.SuccPred.Int
@@ -85,6 +84,17 @@ theorem zpow_smul_inf_of_shift (i : ℤ) :
     rw [← hP, ← hQ]
     exact map_inf F.toLinearMap F.injective
   simpa using TauCeti.zpow_smul_eq_add_zsmul (c := fun j ↦ P j ⊓ Q j) h i 0
+
+include hP hQ in
+/-- Covering by two steps is preserved when the two indices move together.
+No monotonicity of either row is required. -/
+theorem sup_eq_top_of_shift {a b : ℤ} (hs : P a ⊔ Q b = ⊤) (i : ℤ) :
+    P (a + i) ⊔ Q (b + i) = ⊤ := by
+  have ht (j : ℤ) : F • (P (a + j) ⊔ Q (b + j)) = P (a + (j + 1)) ⊔ Q (b + (j + 1)) := by
+    rw [← add_assoc, ← add_assoc, ← hP (a + j), ← hQ (b + j)]
+    exact Submodule.smul_sup' F _ _
+  simpa [hs, _root_.smul_top] using
+    (TauCeti.zpow_smul_eq_add_zsmul (c := fun j ↦ P (a + j) ⊔ Q (b + j)) ht i 0).symm
 
 end Shift
 
