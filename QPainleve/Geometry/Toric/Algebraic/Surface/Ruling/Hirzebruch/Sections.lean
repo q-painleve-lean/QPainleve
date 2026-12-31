@@ -9,8 +9,8 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Trivialization
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!

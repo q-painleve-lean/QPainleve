@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Transport
 public import QPainleve.Algebra.Cluster.ChargeKernel.Family
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Transport
 
 /-!
 # The elementary mutation of marked parameters

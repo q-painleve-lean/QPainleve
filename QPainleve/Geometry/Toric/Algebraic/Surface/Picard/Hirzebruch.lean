@@ -7,16 +7,16 @@ module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 
 import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
 
 /-!

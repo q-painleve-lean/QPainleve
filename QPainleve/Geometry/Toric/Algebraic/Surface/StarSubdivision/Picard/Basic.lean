@@ -6,18 +6,18 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
-public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-import TauCeti.AlgebraicGeometry.RationalPoint.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Total transforms of ray classes under toric point blowups

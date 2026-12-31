@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Reflection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Intersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
-public import Mathlib.LinearAlgebra.Reflection
 import Mathlib.LinearAlgebra.RootSystem.OfBilinear
 
 /-!

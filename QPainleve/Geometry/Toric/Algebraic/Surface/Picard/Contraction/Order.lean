@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.BilinearForm.EliminationOrder
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
+public import QPainleve.LinearAlgebra.BilinearForm.EliminationOrder
 
 import Mathlib.Algebra.BigOperators.Pi
 

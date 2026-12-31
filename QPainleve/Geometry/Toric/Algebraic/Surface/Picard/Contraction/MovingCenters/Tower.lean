@@ -11,32 +11,31 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
-
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Blowdown
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.ExceptionalCurve
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
-import Mathlib.AlgebraicGeometry.FunctionField
-import Mathlib.AlgebraicGeometry.Noetherian
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.Geometrically.Connected
-import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
-import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Boundary
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!

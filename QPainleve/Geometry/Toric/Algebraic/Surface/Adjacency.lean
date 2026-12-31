@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.DeterminantCharacters
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
+public import QPainleve.Geometry.Toric.Algebraic.Surface.DeterminantCharacters
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
 public import TauCeti.Geometry.Toric.Algebraic.Regular
 

@@ -13,9 +13,9 @@ import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.Morphisms.IsIso
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 

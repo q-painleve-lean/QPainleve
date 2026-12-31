@@ -10,8 +10,8 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Divisor
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 
 /-!
 # Oriented boundaries of logarithmic factorizations

@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Equiv
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Picard
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Transport
 
 /-!
 # Ordered models for a resolved toric isomorphism

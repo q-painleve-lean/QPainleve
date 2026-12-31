@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Negation
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Negation
 
 /-!
 # Marking either invariant fiber of a Hirzebruch ruling

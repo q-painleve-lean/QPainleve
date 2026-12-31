@@ -10,13 +10,13 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.ChartProduct
+import Mathlib.LinearAlgebra.Transvection.Basic
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
-import Mathlib.LinearAlgebra.Transvection.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.ChartProduct
 import TauCeti.Data.Fin.Rev
 
 /-!

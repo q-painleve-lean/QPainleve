@@ -9,9 +9,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
 
 import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

@@ -12,8 +12,8 @@ public import TauCeti.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

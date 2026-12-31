@@ -7,9 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Isomorphism
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Normalization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic

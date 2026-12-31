@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Intersection
-public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Fan
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Norm.Formula
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Fan
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Intersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 

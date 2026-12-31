@@ -18,12 +18,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ClosedPoint
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 
 /-!
 # Replacing the internal center of a Hirzebruch-one bisection

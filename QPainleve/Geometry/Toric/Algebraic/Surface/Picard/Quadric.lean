@@ -7,17 +7,17 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Quadric
 
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Torus
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 

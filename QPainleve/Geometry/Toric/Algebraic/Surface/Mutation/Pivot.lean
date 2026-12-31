@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Complement
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Centers
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Complement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Centers
 public import TauCeti.AlgebraicGeometry.Blowup.Pullback
 
 import QPainleve.Algebra.Polynomial.Laurent.Basic
@@ -17,8 +17,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Divisors
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Sections
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Boundary
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Boundary
 import QPainleve.LinearAlgebra.Dual.Basis
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap

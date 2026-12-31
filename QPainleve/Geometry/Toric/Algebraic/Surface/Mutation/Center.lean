@@ -7,8 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Complement
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Transport of internal centers under toric mutation

@@ -5,25 +5,25 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
-import TauCeti.AlgebraicGeometry.Curves.Basic
-import TauCeti.AlgebraicGeometry.Curves.Morphism
-import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
-import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
+import TauCeti.AlgebraicGeometry.Curves.Basic
 import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback.Basic
+import TauCeti.AlgebraicGeometry.Curves.Morphism
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 
 /-!

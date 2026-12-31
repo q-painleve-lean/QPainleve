@@ -8,8 +8,8 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

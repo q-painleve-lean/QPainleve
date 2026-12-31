@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Birational.Composition
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Scheme
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import TauCeti.Algebra.MvPolynomial.Laurent.Basic
 

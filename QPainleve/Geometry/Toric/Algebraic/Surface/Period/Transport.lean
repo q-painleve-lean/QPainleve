@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
-public import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.CharacterMap
+public import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 import QPainleve.LinearAlgebra.Basis.DiagonalTorus
 

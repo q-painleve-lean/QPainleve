@@ -9,10 +9,10 @@ public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import QPainleve.LinearAlgebra.QuadraticForm.Radical
 public import TauCeti.LinearAlgebra.BilinearForm.OrderedForm
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import TauCeti.LinearAlgebra.BilinearMap.Sum
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
-import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
+import TauCeti.LinearAlgebra.BilinearMap.Sum
 import TauCeti.LinearAlgebra.IntegralLattice.OrderedForm
+import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
 import TauCeti.Order.Extension.Refine
 
 /-!

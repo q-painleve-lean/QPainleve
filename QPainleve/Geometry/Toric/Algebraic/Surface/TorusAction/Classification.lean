@@ -10,6 +10,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Automorphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.NodalDescent
 
+import Mathlib.GroupTheory.FiniteAbelian.Duality
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Automorphism
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.BranchDescent
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
@@ -20,8 +22,6 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Branches
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import Mathlib.GroupTheory.FiniteAbelian.Duality
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # The Picard kernel of a nodal pair with a toric presentation

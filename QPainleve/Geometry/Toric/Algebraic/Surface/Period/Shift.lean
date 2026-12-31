@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Shift
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
+public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Shift
 
 /-!
 # Integral shifts of toric centers

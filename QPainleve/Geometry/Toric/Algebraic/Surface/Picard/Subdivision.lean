@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 
 import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational

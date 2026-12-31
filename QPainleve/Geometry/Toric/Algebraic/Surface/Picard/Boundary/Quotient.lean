@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.Dual.Defs
+public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
 
 import QPainleve.LinearAlgebra.Dual.Cokernel

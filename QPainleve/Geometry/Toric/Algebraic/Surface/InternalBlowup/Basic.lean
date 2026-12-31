@@ -10,9 +10,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Cente
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import Mathlib.Data.List.FinRange
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced

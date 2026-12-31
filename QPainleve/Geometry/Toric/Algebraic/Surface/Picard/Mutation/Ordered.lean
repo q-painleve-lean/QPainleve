@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Ordered
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Basic
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational

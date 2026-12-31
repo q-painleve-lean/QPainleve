@@ -8,6 +8,9 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Complexity
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Contraction
 
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
@@ -17,15 +20,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import Mathlib.AlgebraicGeometry.FunctionField
-import Mathlib.AlgebraicGeometry.Noetherian
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
-import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
 /-!

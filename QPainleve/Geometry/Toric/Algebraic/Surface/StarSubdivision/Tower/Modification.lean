@@ -9,10 +9,10 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 /-!
 # Modifications from toric subdivisions

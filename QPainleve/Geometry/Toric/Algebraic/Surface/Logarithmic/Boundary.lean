@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Presentation
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.CycleAction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Presentation
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph

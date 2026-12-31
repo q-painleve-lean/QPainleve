@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 
 import TauCeti.Algebra.Algebra.Hom.Ker
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

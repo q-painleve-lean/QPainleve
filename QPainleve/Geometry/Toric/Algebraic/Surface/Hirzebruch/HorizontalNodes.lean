@@ -10,8 +10,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Anticanonica
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
-import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Bisection
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Bisection
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!

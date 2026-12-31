@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ProjectivePlane
 
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ClosedPoints
@@ -18,6 +17,7 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 /-!
 # Hirzebruch models of point blowups of the plane

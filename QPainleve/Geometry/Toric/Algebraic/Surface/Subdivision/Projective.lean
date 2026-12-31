@@ -5,14 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.ProjectiveSpace
-import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 /-!
 # Projectivity of regular toric surfaces

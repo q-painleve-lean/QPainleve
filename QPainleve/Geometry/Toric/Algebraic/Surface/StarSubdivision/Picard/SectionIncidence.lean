@@ -9,11 +9,11 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.StrictTransform
 
 /-!

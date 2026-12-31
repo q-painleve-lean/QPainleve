@@ -11,8 +11,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factori
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.CommonRefinement
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 /-!

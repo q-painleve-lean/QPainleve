@@ -7,10 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.HalfPlane
 import QPainleve.Data.ZMod.Cyclic.Order
-import TauCeti.Data.ZMod.Induction
+import QPainleve.Geometry.Toric.Algebraic.Surface.HalfPlane
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
+import TauCeti.Data.ZMod.Induction
 
 /-!
 # Minimal complete regular fans in rank two

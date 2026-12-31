@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.ChargeNorm
 public import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ChargeNorm
 /-!
 # Basis independence of the toric relation form
 

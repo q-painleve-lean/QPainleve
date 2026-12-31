@@ -7,8 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.InternalCurve
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Configuration
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Recovery

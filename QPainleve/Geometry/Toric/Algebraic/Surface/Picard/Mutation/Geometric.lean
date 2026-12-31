@@ -9,10 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Pivot
 
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!

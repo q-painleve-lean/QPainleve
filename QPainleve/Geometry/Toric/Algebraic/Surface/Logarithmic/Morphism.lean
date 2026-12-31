@@ -6,14 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Morphism
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FunctionField
 
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
-import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
@@ -21,6 +19,8 @@ import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.Scheme.Normal
+import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 
 /-!
 # Factorization of logarithmic morphisms to toric surfaces

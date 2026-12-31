@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Basic
 
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
 import TauCeti.Data.ZMod.Basic
 import TauCeti.LinearAlgebra.Determinant.Cons
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
 
 /-!
 # Comparing angular order with a fan marking

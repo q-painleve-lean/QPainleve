@@ -9,9 +9,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Valuation.Basic
 import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Valuation.Basic
 
 /-!
 # The strict boundary under toric mutation

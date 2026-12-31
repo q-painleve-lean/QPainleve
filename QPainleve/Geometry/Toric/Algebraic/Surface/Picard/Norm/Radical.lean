@@ -7,8 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical.Basic
 import QPainleve.SignedClusterModularGroup.BoundaryCycle

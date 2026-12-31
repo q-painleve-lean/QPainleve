@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Basic
+import Mathlib.Algebra.Field.ULift
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Norm.Relation
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
-import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import Mathlib.Algebra.Field.ULift
+import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!

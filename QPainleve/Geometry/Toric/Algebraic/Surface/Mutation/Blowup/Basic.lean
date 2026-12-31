@@ -10,8 +10,8 @@ public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
 
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 
 /-!
 # Toric mutation on the global pivot blowups

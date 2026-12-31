@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
-public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType

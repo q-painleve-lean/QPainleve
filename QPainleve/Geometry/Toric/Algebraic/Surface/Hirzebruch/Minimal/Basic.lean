@@ -10,17 +10,17 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTrans
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
 import Mathlib.AlgebraicGeometry.FunctionField
-import Mathlib.AlgebraicGeometry.Noetherian
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
-import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
 /-!
 # Exceptional curves on Hirzebruch surfaces

@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!

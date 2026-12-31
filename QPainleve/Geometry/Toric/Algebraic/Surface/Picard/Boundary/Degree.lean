@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotient
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotient
 
 /-!
 # Degrees along the strict toric boundary

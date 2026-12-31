@@ -10,10 +10,10 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.NodalDescent
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Norm.Relation
 
 import Mathlib.Data.Fin.Tuple.Reflection
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # The boundary orthogonal lattice of a toric presentation

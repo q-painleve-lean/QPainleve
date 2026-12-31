@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Resolution
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal

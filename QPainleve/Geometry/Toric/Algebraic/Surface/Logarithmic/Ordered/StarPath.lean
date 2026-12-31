@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
-
 public import Mathlib.Combinatorics.Quiver.Path.Vertices
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic

@@ -7,11 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Quotient
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

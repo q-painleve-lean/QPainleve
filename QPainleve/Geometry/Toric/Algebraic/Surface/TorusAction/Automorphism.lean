@@ -8,15 +8,15 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.InternalBlowup
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Automorphism
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Picard
+import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!

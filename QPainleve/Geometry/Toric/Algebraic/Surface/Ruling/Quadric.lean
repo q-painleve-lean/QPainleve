@@ -5,18 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Basic
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.HalfPlane
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Segre
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 
 /-!
 # The ruling exchange of the toric quadric

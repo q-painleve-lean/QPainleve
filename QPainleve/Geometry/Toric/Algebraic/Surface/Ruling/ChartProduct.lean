@@ -7,10 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.AffineChart
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
+import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 
 /-!
 # Product charts of a toric character ruling

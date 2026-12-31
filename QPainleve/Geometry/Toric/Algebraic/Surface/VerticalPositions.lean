@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Determinant.Dual.Coordinates
 public import QPainleve.GroupTheory.GroupAction.CyclicOrbit
+public import QPainleve.LinearAlgebra.Determinant.Dual.Coordinates
 
 /-!
 # Signed finite positions for a toric projection

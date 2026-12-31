@@ -13,11 +13,11 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Valuation.Basi
 
 import QPainleve.Algebra.Cluster.Word.Chart
 import QPainleve.AlgebraicGeometry.RationalMap.Restriction
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Charge
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 
 /-!
 # Boundary orders along toric mutation words

@@ -14,8 +14,8 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift

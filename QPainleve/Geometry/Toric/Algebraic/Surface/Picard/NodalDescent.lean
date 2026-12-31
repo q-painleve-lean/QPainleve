@@ -11,14 +11,14 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 
 import Mathlib.AlgebraicGeometry.FunctionField
-import Mathlib.AlgebraicGeometry.Noetherian
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
-import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.LinearAlgebra.Dual.Cokernel
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
 /-!
 # The Picard boundary quotient of a toric presentation

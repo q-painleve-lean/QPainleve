@@ -12,8 +12,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Gluin
 public import TauCeti.AlgebraicGeometry.Surfaces.Hirzebruch.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Hirzebruch
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Sections
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Split.Transition
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

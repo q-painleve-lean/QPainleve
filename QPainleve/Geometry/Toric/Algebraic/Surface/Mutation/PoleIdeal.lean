@@ -9,10 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
+import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic

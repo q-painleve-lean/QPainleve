@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
 
 import Mathlib.LinearAlgebra.Basis.Prod

@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Descent
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Reconstruction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 

@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import Mathlib.LinearAlgebra.Transvection.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!

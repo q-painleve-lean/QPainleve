@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global

@@ -5,15 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 public import TauCeti.AlgebraicGeometry.Blowup.AffineCharts
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
+import TauCeti.Algebra.MonoidAlgebra.Basic
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
-import TauCeti.Algebra.MonoidAlgebra.Basic
 import TauCeti.Data.Fin.Rev
 
 /-!

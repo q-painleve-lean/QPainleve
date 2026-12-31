@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Pullback
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Difference
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Pullback
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
+import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!

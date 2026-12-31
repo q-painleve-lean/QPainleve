@@ -10,9 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.Hirzebruch
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.FixedPoint
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.SectionIncidence
 

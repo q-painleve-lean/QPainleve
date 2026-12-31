@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
-public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
+import Mathlib.LinearAlgebra.Transvection.Basic
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
-import Mathlib.LinearAlgebra.Transvection.Basic
 
 /-!
 # Primitive generators of a star subdivision

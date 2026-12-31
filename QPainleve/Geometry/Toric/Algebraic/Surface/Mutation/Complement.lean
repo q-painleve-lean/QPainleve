@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Chart
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Chart
 import QPainleve.AlgebraicGeometry.Gluing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus

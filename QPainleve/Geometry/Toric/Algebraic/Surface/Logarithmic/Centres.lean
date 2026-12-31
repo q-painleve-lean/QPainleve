@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Centres
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 

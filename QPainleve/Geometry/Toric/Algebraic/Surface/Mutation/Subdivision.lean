@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus

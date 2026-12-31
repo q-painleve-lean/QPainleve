@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.ChargeKernel
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Orthogonal
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
+import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.LinearAlgebra.BilinearForm.PositiveCoefficients
 import QPainleve.LinearAlgebra.BilinearForm.Prod
-import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import TauCeti.Data.ZMod.Induction
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Positive boundary coefficients of a radical class

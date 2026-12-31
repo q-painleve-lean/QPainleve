@@ -10,8 +10,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Evaluation.Contraction
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.NodalRefinement
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
 
 /-!
 # Comparing contracted toric models on a common refinement

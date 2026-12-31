@@ -6,21 +6,20 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
-
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
+import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 /-!
 # Common nodal refinements of internal toric blowup models

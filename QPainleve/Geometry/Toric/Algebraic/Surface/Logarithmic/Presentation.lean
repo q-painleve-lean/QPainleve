@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Subdivision
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Equiv
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Combinatorics.Quiver.Covering

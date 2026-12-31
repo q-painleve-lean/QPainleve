@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 import QPainleve.Algebra.Ring.Units
 
 /-!

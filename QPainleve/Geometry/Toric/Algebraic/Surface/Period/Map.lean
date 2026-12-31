@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
-public import TauCeti.Algebra.Group.FreeAbelianCharacter
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Label.Difference
+public import TauCeti.Algebra.Group.FreeAbelianCharacter
+public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
 
 /-!
 # Signed periods: coefficient changes and pairwise label evaluations

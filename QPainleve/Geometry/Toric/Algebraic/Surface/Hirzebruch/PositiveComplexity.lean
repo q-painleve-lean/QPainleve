@@ -15,8 +15,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
-import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 
 /-!
 # Reducing positive-complexity Hirzebruch boundaries
