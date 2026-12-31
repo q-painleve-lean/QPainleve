@@ -1,0 +1,107 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
+import QPainleve.Algebra.BigOperators.Finset.Int
+
+/-!
+# Raising the lower bounds of a surjective diagonal
+
+At a tighter surjective cut, restriction onto the intervening intervals is
+split surjective when the intervals are projective. Thus the tighter kernel
+is finite projective whenever the looser one is. The signed index is the
+same at any two surjective cuts, even for incomparable bounds.
+-/
+
+public section
+
+namespace Submodule.HasDiagonalRank
+
+open Module Subquotient LinearMap
+
+variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι]
+    {F : ι → ℤ → Submodule R M} {l c : ι → ℤ} {r : ℕ}
+
+/-- At a tighter surjective cut subtract the ranks of the intervening
+grades. They are allowed to vary with both the row and the degree. -/
+theorem of_ge (H : HasDiagonalRank (fun i ↦ F i (l i)) r)
+    (ha : ∀ i j, l i ≤ j → j < c i → F i (j + 1) ≤ F i j) (h : l ≤ c)
+    (hs : Function.Surjective (filtrationDiagonal F c))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (l i) (c i), Module.Finite R
+      ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (l i) (c i), Projective R
+      ((F i j).Subquotient (F i (j + 1))))
+    (d : ι → ℤ → ℕ) (hd : ∀ i, ∀ j ∈ Set.Ico (l i) (c i), ∀ p : PrimeSpectrum R,
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j) :
+    HasDiagonalRank (fun i ↦ F i (c i)) (r - ∑ i, ∑ j : Set.Ico (l i) (c i), d i j) := by
+  let P i := F i (l i)
+  let Q i := F i (c i)
+  have hl : Q ≤ P := fun i ↦ filtrationInterval_le_of_steps (ha i) (h i)
+  have ht (i) : Projective R ((P i).Subquotient (Q i)) :=
+    projective_filtrationInterval (F := F i) (ha i) (h i) fun j hj hk ↦ hp i j ⟨hj, hk⟩
+  have hs' := hs
+  rw [filtrationDiagonal_def] at hs'
+  have hr := surjective_restriction_of_surjective_pi_mkQ P Q hl hs'
+  have he := exact_inclusion_restriction P Q hl
+  obtain ⟨s, hspl⟩ := Module.projective_lifting_property (restriction P Q) LinearMap.id hr
+  have hsplit := (he.split_tfae (inclusion_injective _) hr).out 1 2
+  obtain ⟨t, ht'⟩ := hsplit.mp ⟨s, hspl⟩
+  have := H.finite
+  have := H.projective
+  have htq := Module.Finite.of_surjective t (surjective_of_comp_eq_id _ _ ht')
+  have hpq := Projective.of_split _ t ht'
+  refine ⟨hs', htq, hpq, fun p ↦ ?_⟩
+  have hc : Module.Finite R (intersectionStep F c) := by rw [intersectionStep_def]; exact htq
+  have ht : Module.Flat R (intersectionStep F c) := by
+    rw [intersectionStep_def]
+    infer_instance
+  have heq := rankAtStalk_intersectionStep_eq_sum ha h hs hc ht hf
+    (fun i j hj ↦ by have := hp i j hj; infer_instance) p
+  rw [intersectionStep_def, intersectionStep_def, H.rank] at heq
+  have hd' : (∑ i, ∑ j : Set.Ico (l i) (c i), rankAtStalk
+      ((F i j).Subquotient (F i (j + 1))) p) = ∑ i, ∑ j : Set.Ico (l i) (c i), d i j :=
+    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ hd i j j.property p
+  rw [heq, hd', Nat.add_sub_cancel]
+
+/-- At a surjective cut the signed index determines the rank, with no
+ordering required between the two bounds. Only the intervening grades
+enter the hypotheses. -/
+theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (c i)) r)
+    (ha : ∀ i j, min (l i) (c i) ≤ j → j < max (l i) (c i) → F i (j + 1) ≤ F i j)
+    (hs : Function.Surjective (filtrationDiagonal F l))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)), Module.Finite R
+      ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)), Projective R
+      ((F i j).Subquotient (F i (j + 1))))
+    (d : ι → ℕ) (hd : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)),
+      ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i)
+    {e : ℤ} (he : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) :
+    ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i)) s ∧
+      (s : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
+  have hc (i) : Set.Ico ((l ⊓ c) i) (c i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
+    Set.Ico_subset_Ico le_rfl (le_max_right _ _)
+  have hl (i) : Set.Ico ((l ⊓ c) i) (l i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
+    Set.Ico_subset_Ico le_rfl (le_max_left _ _)
+  obtain ⟨t, ht, he'⟩ := H.lower_index (l := l ⊓ c) (fun i j hj hk ↦
+      ha i j hj (hc i ⟨hj, hk⟩).2)
+    inf_le_right (fun i j hj ↦ hf i j (hc i hj)) (fun i j hj ↦ hp i j (hc i hj))
+    d (fun i j hj ↦ hd i j (hc i hj)) he
+  have hm := ht.of_ge (c := l) (fun i j hj hk ↦
+      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left hs
+    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
+    (fun i _ ↦ d i) (fun i j hj ↦ hd i j (hl i hj))
+  have hback := hm.lower (l := l ⊓ c) (fun i j hj hk ↦
+      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left
+    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
+    d (fun i j hj ↦ hd i j (hl i hj))
+  refine ⟨_, hm, ?_⟩
+  have heq := congrArg (Nat.cast : ℕ → ℤ) (ht.unique hback)
+  rw [Nat.cast_add, he', ← Finset.interval_index d (show l ⊓ c ≤ l from inf_le_left)] at heq
+  exact (add_right_cancel heq).symm
+
+end Submodule.HasDiagonalRank

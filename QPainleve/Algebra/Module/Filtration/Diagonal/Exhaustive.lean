@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
-import TauCeti.Algebra.Module.Submodule.Finite
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Increasing
 import QPainleve.Order.Int
 
 /-!
@@ -61,43 +61,21 @@ include ha hex in
 /-- Finite generation of the cokernel at one tuple of bounds suffices
 for surjectivity at a common bound below the given tuple. -/
 theorem exists_surjective_pi_mkQ (c : ι → ℤ)
-    [Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸
+    [hq : Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸
       LinearMap.range (filtrationDiagonal F c))] :
     ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c ∧
       Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
-  simp only [filtrationDiagonal_def] at *
-  let Q i := F i (c i)
-  let D := filtrationDiagonal F c
-  let f := (LinearMap.range D).mkQ ∘ₗ LinearMap.piMap fun i ↦ (Q i).mkQ
-  have hf : Function.Surjective f :=
-    (mkQ_surjective _).comp (Function.Surjective.piMap fun i ↦ (Q i).mkQ_surjective)
-  let A (n : ℕ) := Submodule.pi Set.univ (fun i ↦ F i (-(n : ℤ)))
-  have hm : Monotone A := fun _ _ hab ↦ pi_mono fun i _ ↦ ha i (by omega)
-  have he : (⨆ n, (A n).map f) = ⊤ := by
-    rw [← Submodule.map_iSup, show ⨆ n, A n = ⊤ from iSup_pi_neg_nat_eq_top ha hex, map_top,
-      range_eq_top.mpr hf]
-  have hfg : (⊤ : Submodule R ((∀ i, M ⧸ Q i) ⧸ LinearMap.range D)).FG := Module.Finite.fg_top
-  obtain ⟨n, hn⟩ := hfg.exists_le_of_le_iSup
-    (show Monotone (fun n ↦ (A n).map f) from fun _ _ h ↦ map_mono (hm h)).directed_le he.ge
+  have hf := hq
+  rw [filtrationDiagonal_def] at hf
+  simp only [filtrationDiagonal_def]
   obtain ⟨b, hb⟩ := Int.exists_uniform_lower c
-  let m := max n b
-  have hmc : (fun _ ↦ -(m : ℤ)) ≤ c :=
-    fun i ↦ le_trans (by dsimp [m]; omega) (hb i)
-  have hle (i : ι) : Q i ≤ F i (-(m : ℤ)) := ha i (hmc i)
-  refine ⟨m, hmc, fun y ↦ ?_⟩
-  choose z hz using fun i ↦ Quotient.mk_surjective _ (y i)
-  obtain ⟨w, hw, hwe⟩ := hn (mem_top (x := f z))
-  have hd : (fun i ↦ (Q i).mkQ (z i)) - (fun i ↦ (Q i).mkQ (w i)) ∈ LinearMap.range D :=
-    (Quotient.eq _).mp hwe.symm
-  obtain ⟨x, hx⟩ := hd
-  refine ⟨x, funext fun i ↦ ?_⟩
-  have hxi : x - (z i - w i) ∈ Q i := by
-    apply (Quotient.eq _).mp
-    rw [Quotient.mk_sub]
-    exact (filtrationDiagonal_apply F c x i).symm.trans (congrFun hx i)
-  rw [← hz, pi_apply, mkQ_apply, Quotient.eq]
-  have hwi := mem_pi.mp (hm (le_max_left n b) hw) i (Set.mem_univ _)
-  rw [sub_sub_eq_add_sub, add_sub_right_comm] at hxi
-  exact ((F i (-(m : ℤ))).add_mem_iff_left hwi).mp (hle i hxi)
+  let P (k : ℕ) (i : ι) := F i (-(k : ℤ))
+  have hm : Monotone P := fun _ _ h i ↦ ha i (by omega)
+  have hl : (fun i ↦ F i (c i)) ≤ P b := fun i ↦ ha i (hb i)
+  have hs : Function.Surjective (LinearMap.pi fun i ↦ (⨆ k, P k i).mkQ) := by
+    rw [surjective_pi_mkQ_iff_range_const_sup, ← iSup_pi_of_monotone
+      (fun i k ↦ P k i) (fun i _ _ h ↦ hm h i), iSup_pi_neg_nat_eq_top ha hex, sup_top_eq]
+  obtain ⟨k, hb', hk⟩ := (exists_surjective_pi_mkQ_iff_iSup (hfin := hf) hm hl).mpr hs
+  exact ⟨k, fun i ↦ le_trans (by dsimp; omega) (hb i), hk⟩
 
 end Submodule
