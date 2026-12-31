@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Equiv
 public import Mathlib.LinearAlgebra.BilinearMap
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
@@ -90,6 +89,24 @@ namespace LinearMap
 
 open Submodule
 
+section
+
+variable {R M V W : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid V] [Module R V]
+    [AddCommMonoid W] [Module R W] {P : Submodule R V} {P' : Submodule R W}
+    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x))
+
+/-- Restrict the second argument and the codomain of a bilinear map. -/
+noncomputable def restrict₂ : M →ₗ[R] P →ₗ[R] P' :=
+  (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
+
+@[simp] theorem coe_restrict₂_apply (x : M) (y : P) :
+    (b.restrict₂ hp x y : W) = b x y := by
+  rw [← Submodule.subtype_apply, restrict₂, codRestrict₂_apply, domRestrict₂_apply]
+
+end
+
 variable {R M V W : Type*} [CommRing R]
     [AddCommMonoid M] [Module R M] [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
@@ -99,13 +116,10 @@ variable {R M V W : Type*} [CommRing R]
 /-- A bilinear map preserving the numerators and their intersections with
 the denominators induces a bilinear map on the subquotients. -/
 noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
-  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
   mapQLinear (Q.comap P.subtype) (Q'.comap P'.subtype) ∘ₗ
-    a.codRestrict _ (fun x y hy ↦ by
-      change P'.subtype (a x y) ∈ Q'
-      unfold a
-      erw [codRestrict₂_apply, domRestrict₂_apply]
+    (b.restrict₂ hp).codRestrict _ (fun x y hy ↦ by
+      change (b.restrict₂ hp x y : W) ∈ Q'
+      rw [coe_restrict₂_apply]
       exact hq x ⟨y.property, hy⟩)
 
 @[simp] theorem subquotient₂_apply (x : M) (y : P) :
@@ -114,7 +128,6 @@ noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subq
   unfold subquotient₂
   apply congrArg Submodule.Quotient.mk
   apply P'.injective_subtype
-  exact codRestrict₂_apply (b.domRestrict₂ P) P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property) x y
+  exact b.coe_restrict₂_apply hp x y
 
 end LinearMap

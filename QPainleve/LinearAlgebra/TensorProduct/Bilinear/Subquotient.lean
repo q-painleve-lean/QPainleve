@@ -44,11 +44,9 @@ theorem map_comap_map₂_subquotient₂_baseChange :
       ((Q'.comap P'.subtype).mkQ.baseChange S)).map (P'.subtype.baseChange S) =
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S := by
-  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [domRestrict₂_apply, range_subtype]; exact hp x y.property)
-  have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) := by
-    unfold a
-    erw [codRestrict₂_apply, domRestrict₂_apply]
+  let a := b.restrict₂ hp
+  have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) :=
+    b.coe_restrict₂_apply hp x y
   have he (x : M) (y : P) : (Q'.comap P'.subtype).mkQ (a x y) =
       b.subquotient₂ hp hq x ((Q.comap P.subtype).mkQ y) := by
     rw [mkQ_apply, mkQ_apply, subquotient₂_apply]
