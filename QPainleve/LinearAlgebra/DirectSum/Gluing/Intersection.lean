@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.DirectSum.Gluing.BaseChange
-public import QPainleve.LinearAlgebra.DirectSum.Gluing.RestrictScalars
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import QPainleve.LinearAlgebra.DirectSum.Gluing.Cut
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
@@ -40,41 +39,6 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E]
 
 local notation "P" => vertexSpan H s t l r
 local notation "B" => cutSpan H s t l r
-
-section
-
-variable [∀ e, Module R (K e)] [∀ e, IsScalarTower R A (K e)]
-
-local notation "F" => LinearEquiv.baseChange R S _ _ (restrictScalarsEquiv R H s t l r)
-local notation "L" => (fun e ↦ LinearMap.restrictScalars R (l e))
-local notation "D" => (fun e ↦ LinearMap.restrictScalars R (r e))
-local notation "φ" => tensorEquiv S S H s t L D
-
-local notation "T" => (fun i ↦ S ⊗[R] H i)
-local notation "L₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (L e))
-local notation "D₁" => (fun e ↦ AlgebraTensorModule.lTensor S S (D e))
-
-/-- The vertex span comparison over the coefficient ring. -/
-@[simp] theorem map_tensorEquiv_restrictScalars_vertexSpan (U : Set V) :
-    (((P U).restrictScalars R).baseChange S).map ((F) ≪≫ₗ (φ)).toLinearMap =
-      vertexSpan T s t L₁ D₁ U := by
-  change Submodule.map ((φ).toLinearMap.comp
-    ((restrictScalarsEquiv R H s t l r).toLinearMap.baseChange S)) _ = _
-  rw [Submodule.map_comp, ← baseChange_map, map_restrictScalarsEquiv_vertexSpan,
-    map_tensorEquiv_vertexSpan]
-
-local notation "C" => (F) ≪≫ₗ (φ)
-
-/-- Crossing edges extend to the crossing edges of the new presentation. -/
-@[simp] theorem map_tensorEquiv_restrictScalars_cutSpan (U : Set V) :
-    (((B U).restrictScalars R).baseChange S).map (C).toLinearMap =
-      cutSpan T s t L₁ D₁ U := by
-  change Submodule.map ((φ).toLinearMap.comp
-    ((restrictScalarsEquiv R H s t l r).toLinearMap.baseChange S)) _ = _
-  rw [Submodule.map_comp, ← baseChange_map, map_restrictScalarsEquiv_cutSpan,
-    map_tensorEquiv_cutSpan]
-
-end
 
 /-- The extended sides still intersect precisely in the extended cut. -/
 theorem baseChange_vertexSpan_inf_vertexSpan_compl (U : Set V) :
@@ -159,7 +123,7 @@ theorem baseChange_vertexSpan_inf_vertexSpan_eq_range_edge {i : ℤ} {U Z : Set 
       ((edge H _root_.id (· + 1) l r i).range.restrictScalars R).baseChange S := by
   have hc := baseChange_vertexSpan_inf_vertexSpan_compl (R := R) S H _root_.id (· + 1) l r (Iic i)
   rw [← vertexSpan_inf_vertexSpan_compl, show (Iic i)ᶜ = Ici (i + 1) by
-    ext j; simp, vertexSpan_Iic_inf_Ici_add_one] at hc
+    ext j; simp [Int.add_one_le_iff], vertexSpan_Iic_inf_Ici_add_one] at hc
   have hm : Monotone (fun N : Submodule A (Gluing H _root_.id (· + 1) l r) ↦
       (N.restrictScalars R).baseChange S) :=
     fun _ _ h ↦ baseChange_mono S (restrictScalars_mono R h)
