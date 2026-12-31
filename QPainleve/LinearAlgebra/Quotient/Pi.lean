@@ -9,7 +9,6 @@ public import TauCeti.LinearAlgebra.Pi.Map
 public import TauCeti.Algebra.Exact.Pi
 public import TauCeti.LinearAlgebra.Quotient.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
-import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi
 
 /-!
@@ -164,13 +163,8 @@ noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
 @[simp] theorem toQuotient_kerPiFactorEquiv (h : Q ≤ P)
     (x : ↥(ker (LinearMap.piMap fun i ↦ factor (h i)))) (i : ι) :
     toQuotient (P i) (Q i) (kerPiFactorEquiv P Q h x i) = x.val i := by
-  let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
-  have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
-    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
-    rw [toQuotient_mk]
-    exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
-  rw [he]
-  simp [kerPiFactorEquiv, e]
+  rw [toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ]
+  simp [kerPiFactorEquiv]
 
 end
 
