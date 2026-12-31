@@ -13,9 +13,7 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-open QPainleve.IntegralTorus
-
-namespace Orientation
+namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -116,6 +114,12 @@ theorem coe_projectionRightEquiv_eq_projectionLaurentEquiv_rescaleEquiv (n : ℤ
     ← rescaleEquiv_apply]
   rw [coe_projectionRightEquiv_eq_projectionLaurentEquiv_rescaleEquiv, coe_projectionLaurentEquiv]
 
+/-- The left coordinates in degree zero are independent of the chosen complement. -/
+theorem projectionLeftEquiv_zero_eq {w' : N} (hw' : x w' = 1) :
+    eL 0 = projectionLeftEquiv o h q hw' 0 := by
+  refine LinearEquiv.ext fun p ↦ Subtype.ext ?_
+  simp
+
 /-- The right coordinates in degree zero are independent of the chosen complement. -/
 theorem projectionRightEquiv_zero_eq {w' : N} (hw' : x w' = 1) :
     eD 0 = projectionRightEquiv o h q hw' 0 := by
@@ -132,4 +136,4 @@ theorem projectionRightEquiv_zero_eq {w' : N} (hw' : x w' = 1) :
   rw [LinearEquiv.symm_apply_apply, coe_projectionRightEquiv, zpow_neg,
     ← mul_assoc, Units.inv_mul, one_mul]
 
-end Orientation
+end QPainleve.IntegralTorus

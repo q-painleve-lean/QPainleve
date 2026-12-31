@@ -14,9 +14,7 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-open QPainleve.IntegralTorus
-
-namespace Orientation
+namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -45,6 +43,12 @@ def projectionXZero : (G 0)ˣ where
 
 @[simp] theorem coe_inv_projectionXZero :
     (((projectionXZero o h q x)⁻¹ : (G 0)ˣ) : G 0).val = (↑(X)⁻¹ : A) := by rfl
+
+@[simp] theorem coe_zpow_projectionXZero (k : ℤ) :
+    ((↑((projectionXZero o h q x) ^ k) : G 0) : A) = ↑((X) ^ k) := by
+  let f := Units.map (Z₀).val.toMonoidHom
+  have he : f (projectionXZero o h q x) = X := Units.ext rfl
+  exact congrArg Units.val ((map_zpow f _ k).trans (congrArg (· ^ k) he))
 
 /-- Laurent evaluation takes values in degree zero. -/
 theorem laurentEval_projectionX_mem_projectionGrade (p : R[T;T⁻¹]) : (inc) p ∈ G 0 := by
@@ -106,4 +110,4 @@ theorem projectionLaurentEquiv_zero {w : N} (hw : x w = 1) (p : R[T;T⁻¹]) :
     (inc) ((projectionGradeZeroEquiv o h q hx).symm a) = (a : A) := by
   rw [← coe_projectionGradeZeroEquiv o h q hx, AlgEquiv.apply_symm_apply]
 
-end Orientation
+end QPainleve.IntegralTorus

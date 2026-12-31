@@ -20,9 +20,7 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-open QPainleve.IntegralTorus
-
-namespace Orientation
+namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -129,4 +127,4 @@ theorem projectionTensorMulEquiv_symm_apply (i j : ℤ) (a : L (i + j)) :
   obtain ⟨p, rfl⟩ := (eL (i + j)).surjective a
   rw [projectionTensorMulEquiv_symm_projectionLeftEquiv, LinearEquiv.symm_apply_apply]
 
-end Orientation
+end QPainleve.IntegralTorus

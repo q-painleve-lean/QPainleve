@@ -20,9 +20,7 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-open QPainleve.IntegralTorus
-
-namespace Orientation
+namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -49,6 +47,17 @@ local notation "act" => projectionShiftAction o h q x
 
 theorem projectionShiftAction_apply (n : ℤ) (p : R[T;T⁻¹]) (a : S n) :
     act H n p a = (rescaleEquiv (q ^ n)).symm p • a := by rfl
+
+@[simp] theorem projectionShiftAction_zero (p : R[T;T⁻¹]) (a : S 0) :
+    act H 0 p a = p • a := by
+  rw [projectionShiftAction_apply, rescaleEquiv_symm_apply, zpow_zero, inv_one, rescale_one]
+  rfl
+
+/-- A Laurent-linear map on the second factor intertwines the residual actions. -/
+theorem projectionShiftAction_lTensor {K : Type*} [AddCommMonoid K] [Module R[T;T⁻¹] K]
+    (f : H →ₗ[R[T;T⁻¹]] K) (n : ℤ) (p : R[T;T⁻¹]) (a : S n) :
+    f.lTensor (D n) (act H n p a) = act K n p (f.lTensor (D n) a) := by
+  rw [projectionShiftAction_apply, projectionShiftAction_apply, map_smul]
 
 /-- The monomial of exponent `k` acts in degree `n` with the factor `q ^ (-(n * k))`. -/
 theorem projectionShiftAction_T_apply (n k : ℤ) (a : S n) :
@@ -182,4 +191,4 @@ theorem projectionShiftTransport_lTensor {K : Type*} [AddCommMonoid K] [Module R
   rw [projectionShiftEquiv_projectionShiftTransport, projectionShiftEquiv_lTensor,
     projectionShiftEquiv_lTensor, projectionShiftEquiv_projectionShiftTransport]
 
-end Orientation
+end QPainleve.IntegralTorus

@@ -14,7 +14,7 @@ public import TauCeti.Algebra.MonoidAlgebra.Twisted.Grading
 A character determines the grading without an oriented complement. A complement
 gives coordinates on each homogeneous piece, but does not enter its definition.
 
-For an orientation `o`, use `o.projectionGrade h q x n` for the degree-`n` submodule
+`QPainleve.IntegralTorus.projectionGrade o h q x n` is the degree-`n` submodule
 of `QPainleve.IntegralTorus.OrientedTorus o h q`.
 -/
 
@@ -22,9 +22,7 @@ public noncomputable section
 
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-open QPainleve.IntegralTorus
-
-namespace Orientation
+namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2) {R : Type*} [CommSemiring R] (q : Rˣ)
@@ -142,4 +140,4 @@ theorem zpow_F_mem_projectionGrade (n : ℤ) : (↑((op).F ^ n) : A) ∈ G n := 
   simpa only [coe_projectionBasis, zpow_zero, Units.val_one, one_mul] using
     (projectionBasis o h q hw n 0).property
 
-end Orientation
+end QPainleve.IntegralTorus
