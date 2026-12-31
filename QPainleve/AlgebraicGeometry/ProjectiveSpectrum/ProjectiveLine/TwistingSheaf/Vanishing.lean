@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
-import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
@@ -34,19 +34,6 @@ variable (R : Type u) [CommRing R]
 local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
-local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
-
-/-- A morphism surjective on sections over the common torus induces a
-surjection on first cohomology. The target need only be quasi-coherent. -/
-theorem cohomologyMapLinear_one_surjective_of_surjective_app_inf
-    {M N : (P).Modules} [N.IsQuasicoherent] (f : M ⟶ N)
-    (hf : Function.Surjective (f.app (D(0) ⊓ D(1)))) :
-    Function.Surjective (cohomologyMapLinear f 1) :=
-  AlgebraicGeometry.Scheme.Modules.cohomologyMapLinear_one_surjective_of_surjective_app_inf
-    f (basicOpen_coord_sup_eq_top R)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen N (isAffineOpen_basicOpen_coord R 0) 0)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen N (isAffineOpen_basicOpen_coord R 1) 0) hf
-
 /-- The cohomology of a twisted sum of twists in terms of the
 cohomology of a single line of the combined degree. -/
 theorem nonempty_linearEquiv_cohomology_free_tensor_twistingSheaf_tensor
