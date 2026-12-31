@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.SectionsQuotient.Linear
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Flat.Basic
 
 /-! # Flat sections over a two-open cover -/
 
@@ -21,12 +21,6 @@ namespace AlgebraicGeometry.Scheme.Modules.IsFlatOver
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M : X.Modules} [M.IsQuasicoherent]
-
-/-- Base-flatness gives flat sections over each affine open. -/
-theorem flat_sectionsBase_of_isAffineOpen (hM : M.IsFlatOver (X ↘ Spec (.of R)))
-    {W : X.Opens} (hW : IsAffineOpen W) :
-    Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op W)) :=
-  flat_sections_of_flat_stalk R M hW fun x ↦ (isFlatOver_over_iff R M).mp hM x
 
 /-- On a cover by two affine opens with affine intersection, vanishing of
 first cohomology makes the global sections of a base-flat sheaf flat. -/

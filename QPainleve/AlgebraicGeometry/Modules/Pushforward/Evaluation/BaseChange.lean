@@ -42,7 +42,8 @@ theorem isIso_counit_of_iso_pullback_of_isIso_app (hf : ∀ U, IsIso (f.app U))
 /-- Evaluation can be tested using commutative squares whose projections
 contain a specialization of each point of the total space,
 provided the direct image comparison is invertible there. -/
-theorem isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
+theorem
+  _root_.AlgebraicGeometry.Scheme.Hom.isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
     (E : FiniteLocallyFreeSheaf X)
     (hP : isFiniteLocallyFree X ((pullback f).obj ((pushforward f).obj E.obj)))
     {J : Type*} {T Y : J → Scheme.{u}} {g : ∀ j, T j ⟶ S}
@@ -68,7 +69,7 @@ theorem isIso_counit_iff_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
     IsIso ((pullbackPushforwardAdjunction f).counit.app E.obj) ↔
       ∀ s : S, IsIso ((pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)).counit.app
         ((pullback (f.fiberι s)).obj E.obj)) := by
-  refine isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes f E hP
+  refine f.isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes E hP
     (fun s : S ↦ (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq)
     (fun x ↦ ?_) hb
   exact ⟨f x, f.asFiber x, by rw [f.fiberι_asFiber]⟩

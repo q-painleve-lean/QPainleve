@@ -55,7 +55,7 @@ theorem
     isFiniteLocallyFree_pushforward_and_isIso_pushforwardBaseChange_of_subsingleton_cohomology_one
       R E
   have he : IsIso ((pullbackPushforwardAdjunction π(R)).counit.app E.obj) := by
-    refine (isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes π(R)
+    refine ((π(R)).isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
       E (isFiniteLocallyFree_pullback _ hp)
       (fun j ↦ (isPullback_baseChangeProjection R (A j)).toCommSq)
       (fun x ↦ by
