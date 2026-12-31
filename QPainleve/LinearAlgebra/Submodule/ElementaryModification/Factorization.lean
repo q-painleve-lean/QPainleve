@@ -88,7 +88,7 @@ theorem existsUnique_backward_codRestrict_iff (hex : Function.Exact X π) (U : S
     (∃! Y : U.comap π →ₗ[L] N, i ∘ₗ Y = f • LinearMap.id ∧ Y ∘ₗ i = f • LinearMap.id) ↔
       f ∈ Module.annihilator L U := by
   intro i
-  have hi : Function.Injective i := fun _ _ he ↦ hX (congrArg Subtype.val he)
+  have hi : Function.Injective i := by simpa only [i, injective_codRestrict_iff] using hX
   have he : Function.Exact i (π.submoduleComap U) := by
     rw [LinearMap.exact_iff, ker_submoduleComap, hex.linearMap_ker_eq, range_codRestrict]
     rfl
