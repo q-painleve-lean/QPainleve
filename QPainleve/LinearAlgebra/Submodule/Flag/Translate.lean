@@ -22,7 +22,7 @@ variable {R M G : Type*} [Ring R] [AddCommGroup M] [Module R M] [Monoid G]
     (hm : Monotone C)
     (hf : ∀ i : Fin r, Module.Finite R ((C i.succ).Subquotient (C i.castSucc)))
     (hp : ∀ i : Fin r, Module.Projective R ((C i.succ).Subquotient (C i.castSucc)))
-    (h₀ : C 0 = e • L) (h₁ : C (Fin.last r) = L) (he : Function.Injective (e • · : M → M))
+    (h₀ : C 0 = e • L) (h₁ : C (Fin.last r) = L) (he : Set.InjOn (e • · : M → M) ↑L)
 
 include hm hf hp h₀ h₁ he
 
@@ -49,17 +49,22 @@ theorem finite_projective_subquotient_pow_smul (i j : Fin (r + 1)) (k : ℕ) :
     have hj := h (Fin.last r) j
     rw [h₁] at hj
     obtain ⟨_, _⟩ := hj
-    have hek : Function.Injective (e ^ k • · : M → M) := by
-      simpa only [smul_iterate] using he.iterate k
+    have hek : Set.InjOn (e ^ k • · : M → M) ↑L := by
+      simpa only [smul_iterate] using
+        he.iterate (fun x hx ↦ step (smul_mem_pointwise_smul x e L hx)) k
     have := finite_subquotient_map L (C j) (DistribSMul.toLinearMap R M (e ^ k))
     have := projective_subquotient_map L (Q := C j) (DistribSMul.toLinearMap R M (e ^ k))
-      ((LinearMap.ker_eq_bot.mpr hek).le.trans bot_le)
+      (by
+        rw [sup_eq_left.mpr (upper j), inf_comm]
+        exact (LinearMap.disjoint_ker_iff_injOn.mpr hek).eq_bot.le.trans bot_le)
     have hlow := smul_mono_right (e ^ k) (upper j)
     have := finite_subquotient_trans (R := R) hle hlow
     have := projective_subquotient_trans (R := R) hle hlow
     have := finite_subquotient_map L (e ^ k • C j) (DistribSMul.toLinearMap R M e)
     have := projective_subquotient_map L (Q := e ^ k • C j) (DistribSMul.toLinearMap R M e)
-      ((LinearMap.ker_eq_bot.mpr he).le.trans bot_le)
+      (by
+        rw [sup_eq_left.mpr (hlow.trans hle), inf_comm]
+        exact (LinearMap.disjoint_ker_iff_injOn.mpr he).eq_bot.le.trans bot_le)
     have hi := h i 0
     rw [h₀] at hi
     obtain ⟨_, _⟩ := hi

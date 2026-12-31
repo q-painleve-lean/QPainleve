@@ -7,8 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
-import QPainleve.Algebra.Module.Submodule.Pointwise
-import TauCeti.Algebra.Group.Action.Pow
+public import QPainleve.Algebra.Module.Submodule.Pointwise
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-!
@@ -34,19 +33,6 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
   {f : M →ₗ[R] N} (hf : Function.Semiconj f z w) {b : ℕ}
   (hb : L ≤ P.comap ((w ^ b).toLinearMap ∘ₗ f)) (hc : C ≤ L) (hd : w • P ≤ D)
 
-include hf hb hd in
-private theorem le_comap_pow_smul :
-    z ^ (b + 1) • L ≤ (w ^ b • D).comap ((w ^ b).toLinearMap ∘ₗ f) := by
-  have he : (z ^ (b + 1) • L).map f = w ^ (b + 1) • L.map f := by
-    refine (smul_map_restrictScalars_of_forall f (w ^ (b + 1)) (z ^ (b + 1)) ?_ L).symm
-    intro x
-    simpa only [zpow_natCast] using
-      (TauCeti.apply_zpow_smul (a := z) (b := w) (f := f) hf (↑(b + 1 : ℕ)) x).symm
-  rw [← map_le_iff_le_comap, Submodule.map_comp, he, pow_succ' w, mul_smul]
-  rw [← map_le_iff_le_comap, Submodule.map_comp] at hb
-  change w ^ b • L.map f ≤ P at hb
-  exact smul_mono_right (w ^ b) ((smul_mono_right w hb).trans hd)
-
 /-- The order-`b + 1` map induced by `w ^ b ∘ f`, with the required
 target stage absorbed in its denominator. -/
 def clearedJetMap :
@@ -57,7 +43,7 @@ def clearedJetMap :
 theorem clearedJetMap_def :
     clearedJetMap hf hb hc hd =
       Subquotient.map ((w ^ b).toLinearMap ∘ₗ f) (hc.trans hb)
-        (by exact le_comap_pow_smul hf hb hd) := by
+        (le_comap_pow_smul hf hb hd) := by
   rfl
 
 @[simp] theorem clearedJetMap_mk (x : C) :

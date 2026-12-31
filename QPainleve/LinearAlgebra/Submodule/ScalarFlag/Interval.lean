@@ -29,6 +29,6 @@ theorem finite_projective_subquotient_pow_smul (i j : Fin (r + 1)) (k : ℕ) :
     Module.Finite R ((C i).Subquotient (e ^ k • C j)) ∧
       Module.Projective R ((C i).Subquotient (e ^ k • C j)) :=
   Submodule.finite_projective_subquotient_pow_smul H.monotone H.finite H.projective
-    H.first H.last (MulAction.injective e) i j k
+    H.first H.last (MulAction.injective e).injOn i j k
 
 end Submodule.IsScalarFlag

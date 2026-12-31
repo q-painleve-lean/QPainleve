@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import QPainleve.LinearAlgebra.Submodule.Flag.Surjectivity
+import QPainleve.LinearAlgebra.Submodule.Flag.Rank
 import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Basic
-import QPainleve.RingTheory.Flat.LocallyFree
 
 /-! # Surjectivity down a flag with finite successive quotients -/
 
@@ -27,15 +26,14 @@ theorem IsScalarFlag.map_eq_of_map_last {R M N : Type*} [CommRing R] [AddCommGro
     (h : IsScalarFlag T c d Q P C) (g : IsScalarFlag U c' d Q' P' D) {f : M →ₗ[R] N}
     (hf : ∀ i, (C i).map f ≤ D i) (hp : P.map f = P') (j : Fin (n + 1)) :
     (C j).map f = D j := by
-  refine Submodule.map_eq_of_map_last g.monotone hf (by rwa [h.last, g.last]) ?_ j
-  intro i φ hs
-  have := h.finite i
-  have := g.finite i
-  have := h.projective i
-  have := g.projective i
-  exact Module.injective_of_surjective_of_rankAtStalk_eq
-    (π := LinearMap.id) Function.surjective_id hs
-    fun _ _ ↦ (h.rank i _).trans (g.rank i _).symm
+  have := h.finite
+  have := h.projective
+  have := g.finite
+  have := g.projective
+  refine map_eq_of_map_last_of_rankAtStalk_eq g.monotone hf (by rwa [h.last, g.last])
+    (X := fun i ↦ (C i.succ).Subquotient (C i.castSucc))
+    (fun _ ↦ LinearMap.id) (fun _ ↦ Function.surjective_id)
+    (fun i _ _ ↦ (h.rank i _).trans (g.rank i _).symm) j
 
 /-- After base change the source grades need only be quotients of the extended grades.
 Surjectivity at the last stage still descends, without a flatness assumption. -/
@@ -48,14 +46,15 @@ theorem IsScalarFlag.map_baseChange_eq_of_map_last {R M S N : Type*} [CommRing R
     {f : S ⊗[R] M →ₗ[S] N} (hf : ∀ i, ((C i).baseChange S).map f ≤ D i)
     (hp : (P.baseChange S).map f = P') (j : Fin (n + 1)) :
     ((C j).baseChange S).map f = D j := by
-  refine Submodule.map_eq_of_map_last g.monotone hf (by rwa [h.last, g.last]) ?_ j
-  intro i φ hs
-  have := h.finite i
-  have := h.projective i
-  have := g.finite i
-  have := g.projective i
-  refine Module.injective_of_surjective_of_rankAtStalk_eq
-    (Subquotient.baseChangeMap_surjective S (C i.succ) (C i.castSucc)) hs fun m _ ↦ ?_
+  have := h.finite
+  have := h.projective
+  have := g.finite
+  have := g.projective
+  refine map_eq_of_map_last_of_rankAtStalk_eq g.monotone hf (by rwa [h.last, g.last])
+    (X := fun i ↦ S ⊗[R] (C i.succ).Subquotient (C i.castSucc))
+    (fun i ↦ Subquotient.baseChangeMap S (C i.succ) (C i.castSucc))
+    (fun i ↦ Subquotient.baseChangeMap_surjective S _ _) ?_ j
+  intro i m _
   rw [Module.rankAtStalk_baseChange]
   exact (h.rank i _).trans (g.rank i _).symm
 

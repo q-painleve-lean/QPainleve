@@ -36,9 +36,20 @@ def baseChangeMap (P Q : Submodule R M) :
       exact tmul_mem_baseChange_of_mem _ hx) ∘ₗ
     (quotientBaseChangeEquiv S (Q.comap P.subtype)).toLinearMap
 
+/-- The comparison is induced by `toBaseChange` after identifying the tensor
+of the quotient with the quotient of the tensor. -/
+theorem baseChangeMap_def (P Q : Submodule R M) :
+    baseChangeMap S P Q =
+      ((Q.comap P.subtype).baseChange S).mapQ ((Q.baseChange S).comap (P.baseChange S).subtype)
+        (P.toBaseChange S) (baseChange_le_iff_le_comap.mpr fun x hx ↦ by
+          change ((P.toBaseChange S (1 ⊗ₜ[R] x)) : S ⊗[R] M) ∈ Q.baseChange S
+          rw [coe_toBaseChange_tmul]
+          exact tmul_mem_baseChange_of_mem _ hx) ∘ₗ
+        (quotientBaseChangeEquiv S (Q.comap P.subtype)).toLinearMap := (rfl)
+
 /-- The comparison carries the extended quotient projection to the projection
 of the extended numerator onto the recomputed subquotient. -/
-theorem baseChangeMap_def (P Q : Submodule R M) :
+theorem baseChangeMap_comp_mkQ (P Q : Submodule R M) :
     baseChangeMap S P Q ∘ₗ (Q.comap P.subtype).mkQ.baseChange S =
       ((Q.baseChange S).comap (P.baseChange S).subtype).mkQ ∘ₗ P.toBaseChange S := by
   rw [baseChangeMap, LinearMap.comp_assoc, quotientBaseChangeEquiv_comp_mkQ, mapQ_mkQ]

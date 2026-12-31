@@ -69,7 +69,7 @@ theorem isPure_subtype (hex : ⨆ j : ℤ, z ^ j • L = ⊤) : L.subtype.IsPure
     rw [zpow_add, zpow_one, mul_smul]
     have : Module.Projective R (((T) ^ j • L).Subquotient ((T) ^ j • (T) • L)) :=
       projective_subquotient_map L (Q := (T) • L) ((T) ^ j).toLinearMap
-        ((LinearMap.ker_eq_bot.mpr ((T) ^ j).injective).le.trans bot_le)
+        (inf_le_left.trans ((LinearMap.ker_eq_bot.mpr ((T) ^ j).injective).le.trans bot_le))
     infer_instance
   rwa [zpow_zero, one_smul] at hi
 

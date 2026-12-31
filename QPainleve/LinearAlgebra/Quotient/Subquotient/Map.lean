@@ -69,34 +69,35 @@ variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   ext x
   simp
 
-/-- Mapping an interval along a linear map whose kernel lies in the
-denominator preserves the subquotient. -/
+/-- Mapping an interval along a linear map whose kernel on the sum of the endpoints
+lies in the denominator preserves the subquotient. -/
 noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Module R N]
-    (P : Submodule R M) {Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ≤ Q) :
+    (P : Submodule R M) {Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ⊓ (P ⊔ Q) ≤ Q) :
     P.Subquotient Q ≃ₗ[R] (P.map f).Subquotient (Q.map f) :=
   LinearEquiv.ofBijective
     (Subquotient.map f (le_comap_map _ _) (le_comap_map _ _)) (by
       constructor
-      · rw [Subquotient.map_injective_iff, comap_map_eq, sup_eq_left.mpr h]
-        exact inf_le_right
+      · rw [Subquotient.map_injective_iff, comap_map_eq, inf_comm]
+        exact (inf_le_inf_left _ (show P ≤ P ⊔ Q from le_sup_left)).trans (by
+          rw [sup_inf_assoc_of_le _ le_sup_right, sup_eq_left.mpr h])
       · rw [Subquotient.map_surjective_iff]
         exact le_sup_left)
 
 /-- The comparison has the usual induced map as its forward linear map. -/
 @[simp] theorem Subquotient.coe_mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Module R N]
-    (P : Submodule R M) {Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ≤ Q) :
+    (P : Submodule R M) {Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ⊓ (P ⊔ Q) ≤ Q) :
     (mapEquivOfKerLe P f h).toLinearMap =
       map f (le_comap_map f P) (le_comap_map f Q) := by
   rfl
 
 @[simp] theorem Subquotient.mapEquivOfKerLe_mk {N : Type*} [AddCommGroup N] [Module R N]
-    {P Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ≤ Q)
+    {P Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ⊓ (P ⊔ Q) ≤ Q)
     (x : P) : mapEquivOfKerLe P f h (Quotient.mk x) =
       Quotient.mk (⟨f x, mem_map_of_mem x.property⟩ : P.map f) := by
   rw [← LinearEquiv.coe_toLinearMap, coe_mapEquivOfKerLe, map_mk]
 
 @[simp] theorem Subquotient.mapEquivOfKerLe_symm_mk {N : Type*} [AddCommGroup N] [Module R N]
-    {P Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ≤ Q)
+    {P Q : Submodule R M} (f : M →ₗ[R] N) (h : LinearMap.ker f ⊓ (P ⊔ Q) ≤ Q)
     (x : P) : (mapEquivOfKerLe P f h).symm
       (Quotient.mk (⟨f x, mem_map_of_mem x.property⟩ : P.map f)) = Quotient.mk x := by
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]

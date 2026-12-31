@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Algebra.Algebra.Basic
 import TauCeti.Algebra.Module.Submodule.Pointwise
+import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Comparing pointwise translates after restriction of scalars
@@ -86,3 +87,23 @@ theorem units_map_algebraMap_smul (u : Kˣ) (N : Submodule K M) :
 end Algebra
 
 end Submodule
+
+open Submodule in
+/-- If the order-`b` translate of the image lies in `P`, the same map sends the
+order-`b + 1` translate of the source into the order-`b` translate of any stage
+containing `w • P`. -/
+theorem LinearMap.le_comap_pow_smul
+    {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    {z : M ≃ₗ[R] M} {w : N ≃ₗ[R] N} {L : Submodule R M} {P D : Submodule R N}
+    {f : M →ₗ[R] N} (hf : Function.Semiconj f z w) {b : ℕ}
+    (hb : L ≤ P.comap ((w ^ b).toLinearMap ∘ₗ f)) (hd : w • P ≤ D) :
+    z ^ (b + 1) • L ≤ (w ^ b • D).comap ((w ^ b).toLinearMap ∘ₗ f) := by
+  have he : (z ^ (b + 1) • L).map f = w ^ (b + 1) • L.map f := by
+    refine (smul_map_restrictScalars_of_forall f (w ^ (b + 1)) (z ^ (b + 1)) ?_ L).symm
+    intro x
+    simpa only [zpow_natCast] using
+      (TauCeti.apply_zpow_smul (a := z) (b := w) (f := f) hf (↑(b + 1 : ℕ)) x).symm
+  rw [← map_le_iff_le_comap, Submodule.map_comp, he, pow_succ' w, mul_smul]
+  rw [← map_le_iff_le_comap, Submodule.map_comp] at hb
+  change w ^ b • L.map f ≤ P at hb
+  exact smul_mono_right (w ^ b) ((smul_mono_right w hb).trans hd)

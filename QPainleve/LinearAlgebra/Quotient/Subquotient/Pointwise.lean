@@ -28,14 +28,15 @@ theorem finite_subquotient_map (P Q : Submodule R M) (f : M →ₗ[R] N)
   Module.Finite.of_surjective (Subquotient.map f (le_comap_map f P) (le_comap_map f Q))
     ((Subquotient.map_surjective_iff ..).mpr le_sup_left)
 
-/-- Mapping both endpoints preserves projectivity if the denominator contains the kernel. -/
+/-- Mapping both endpoints preserves projectivity if the kernel on their sum
+lies in the denominator. -/
 theorem projective_subquotient_map (P : Submodule R M) {Q : Submodule R M} (f : M →ₗ[R] N)
-    (hf : LinearMap.ker f ≤ Q) [Module.Projective R (P.Subquotient Q)] :
+    (hf : LinearMap.ker f ⊓ (P ⊔ Q) ≤ Q) [Module.Projective R (P.Subquotient Q)] :
     Module.Projective R ((P.map f).Subquotient (Q.map f)) :=
   Module.Projective.of_equiv (Subquotient.mapEquivOfKerLe P f hf)
 
 variable {G : Type*} [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
-    {e : G} {P : Submodule R M} (h : e • P ≤ P) (hi : Function.Injective (e • · : M → M))
+    {e : G} {P : Submodule R M} (h : e • P ≤ P) (hi : Set.InjOn (e • · : M → M) ↑P)
 
 include h
 
@@ -57,9 +58,11 @@ theorem projective_subquotient_pow_smul [Module.Projective R (P.Subquotient (e �
     (fun i _ ↦ pow_succ_smul_le_pow_smul h i) fun i _ ↦ by
       rw [pow_succ, mul_smul]
       refine projective_subquotient_map P (Q := e • P) (DistribSMul.toLinearMap R M (e ^ i)) ?_
-      apply le_trans (LinearMap.ker_eq_bot.mpr ?_).le bot_le
-      change Function.Injective (e ^ i • · : M → M)
-      simpa only [smul_iterate] using hi.iterate i).2
+      rw [sup_eq_left.mpr h, inf_comm]
+      apply le_trans (LinearMap.disjoint_ker_iff_injOn.mpr ?_).eq_bot.le bot_le
+      change Set.InjOn (e ^ i • · : M → M) ↑P
+      simpa only [smul_iterate] using
+        hi.iterate (fun x hx ↦ h (smul_mem_pointwise_smul x e P hx)) i).2
   rw [show e ^ (0 : ℕ) • P = P by rw [pow_zero, one_smul]] at hp
   exact hp
 

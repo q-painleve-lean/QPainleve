@@ -52,7 +52,9 @@ theorem nonempty_quotient_equiv_directSum (hm : Monotone P)
     Nonempty ((M ⧸ P 0) ≃ₗ[R] ⨁ n, (P (n + 1)).Subquotient (P n)) := by
   let F (n : ℕ) := (P n).map (P 0).mkQ
   let e (n : ℕ) : (P (n + 1)).Subquotient (P n) ≃ₗ[R] (F (n + 1)).Subquotient (F n) :=
-    Subquotient.mapEquivOfKerLe _ _ (by rw [ker_mkQ]; exact hm (Nat.zero_le n))
+    Subquotient.mapEquivOfKerLe _ _ (by
+      rw [ker_mkQ]
+      exact inf_le_left.trans (hm (Nat.zero_le n)))
   have h0 : F 0 = ⊥ := by simp [F]
   have hF : ⨆ n, F n = ⊤ := by
     simp only [F, ← map_iSup, he, map_top, range_mkQ]
