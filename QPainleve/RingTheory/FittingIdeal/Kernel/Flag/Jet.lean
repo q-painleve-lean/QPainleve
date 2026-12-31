@@ -61,13 +61,13 @@ theorem map₂_ker_baseChange_intermediate_sup_eq
     (b.subquotient₂ hp hq) S H H' hd hb).mp h
   exact b.map₂_baseChange₂_intermediate_sup_eq hp hq _ _ _ (he j)
 
-/-- If the target numerator stays embedded, the equations on the finite
-jets together with matching the lower stages are necessary and sufficient
-to match all the ambient stages on the original solution locus. For
-nested bounds the two intersections in the statement are simply the
-lower bounds. -/
+/-- If the kernel of the extended target inclusion vanishes in the target
+jet, the equations on the finite jets together with matching the lower stages
+are necessary and sufficient to match all the ambient stages on the
+original solution locus. For nested bounds the two intersections in the
+statement are simply the lower bounds. -/
 theorem fittingIdeal_sup_inclusionRelations_le_ker_and_map₂_inf_eq_iff
-    (hi : Injective (P'.subtype.lTensor S)) :
+    (hi : ker (P'.subtype.baseChange S) ≤ ker ((Q'.comap P'.subtype).mkQ.baseChange S)) :
     fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R S) ∧
       map₂ (b.baseChange₂ S) L ((P ⊓ Q).baseChange S) = (P' ⊓ Q').baseChange S ↔
     fittingIdeal R (Dual R M ⧸ range d.dualMap) 0 ≤ RingHom.ker (algebraMap R S) ∧

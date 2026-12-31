@@ -35,9 +35,10 @@ theorem LinearMap.map_map₂_baseChange₂_of_comm
   rw [Submodule.map_map₂, ← baseChange₂_compr₂, he, baseChange₂_compl₁₂, baseChange_id,
     Submodule.baseChange_map, ← Submodule.map₂_map_map, Submodule.map_id]
 
+open Submodule in
 /-- Cancelling the intermediate algebra carries an extended bilinear
 image to the image of the two transported submodules. -/
-theorem Submodule.map_cancelBaseChange_map₂ (b : M →ₗ[R] V →ₗ[R] W)
+theorem LinearMap.map_cancelBaseChange_map₂ (b : M →ₗ[R] V →ₗ[R] W)
     (L : Submodule T (T ⊗[S] (S ⊗[R] M))) (P : Submodule T (T ⊗[S] (S ⊗[R] V))) :
     (map₂ ((b.baseChange₂ S).baseChange₂ T) L P).map
       (cancelBaseChange R S T T W).toLinearMap =
@@ -59,6 +60,6 @@ theorem LinearMap.map_cancelBaseChange_baseChange_map₂_ker
     ((Submodule.map₂ (b.baseChange₂ S) (ker (d.baseChange S)) (P.baseChange S)).baseChange T).map
       (cancelBaseChange R S T T W).toLinearMap =
       Submodule.map₂ (b.baseChange₂ T) (ker (d.baseChange T)) (P.baseChange T) := by
-  rw [Submodule.baseChange_map₂, Submodule.map_cancelBaseChange_map₂,
+  rw [Submodule.baseChange_map₂, LinearMap.map_cancelBaseChange_map₂,
     Submodule.map_cancelBaseChange_baseChange_baseChange, ← hk, baseChange_baseChange,
     LinearEquiv.ker_comp, ker_comp, Submodule.map_comap_eq_of_surjective (LinearEquiv.surjective _)]

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.LinearMap.Bilinear
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
@@ -83,3 +84,29 @@ noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Modu
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]
 
 end Submodule
+
+namespace LinearMap
+
+open Submodule
+
+variable {R M V W : Type*} [CommRing R]
+    [AddCommMonoid M] [Module R M] [AddCommGroup V] [Module R V]
+    [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
+    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x)) (hq : ∀ x, Q ≤ Q'.comap (b x))
+
+/-- A family of linear maps on pairs of submodules induces a family of
+linear maps on their subquotients. Neither pair needs to be nested. -/
+def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
+  mapQLinear (Q.comap P.subtype) (Q'.comap P'.subtype) ∘ₗ
+    (b.restrict₂ hp).codRestrict _ (fun x y hy ↦ by
+      change (b.restrict₂ hp x y : W) ∈ Q'
+      rw [restrict₂_apply]
+      exact hq x hy)
+
+@[simp] theorem subquotient₂_apply (x : M) :
+    b.subquotient₂ hp hq x = Subquotient.map (b x) (hp x) (hq x) := by
+  ext y
+  simp only [comp_apply, mkQ_apply, Subquotient.map_mk]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (b.restrict₂_apply hp x y))
+
+end LinearMap

@@ -22,18 +22,6 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 
 include H
 
-/-- Starting at zero, each stage is finite projective of rank the sum of
-the multiplicities up to that stage. -/
-theorem finite_projective_rankAtStalk (j : Fin (n + 1)) :
-    Module.Finite R (F j) ∧ Projective R (F j) ∧
-      ∀ p : PrimeSpectrum R, rankAtStalk (F j) p = ∑ i : Fin n with i.succ ≤ j, d i := by
-  obtain ⟨hf, hp, hr⟩ := H.finite_projective_rankAtStalk_subquotient 0 j
-  let e : (F j).Subquotient (F 0) ≃ₗ[R] F j :=
-    quotEquivOfEqBot _ (by rw [H.first, comap_bot, ker_subtype])
-  refine ⟨.equiv e, .of_equiv e, fun p ↦ ?_⟩
-  rw [← rankAtStalk_eq_of_equiv e, hr]
-  simp
-
 /-- A fibre of a stage has the prescribed dimension in the ambient
 fibre when the upper endpoint stays embedded. -/
 theorem finrank_baseChange (K : Type*) [Field K] [Algebra R K]

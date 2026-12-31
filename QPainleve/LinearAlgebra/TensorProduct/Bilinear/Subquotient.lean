@@ -31,20 +31,6 @@ variable {R S M V W : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
     (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x)) (hq : ∀ x, Q ≤ Q'.comap (b x))
 
-/-- A family of linear maps on pairs of submodules induces a family of
-linear maps on their subquotients. Neither pair needs to be nested. -/
-def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' where
-  toFun x := Subquotient.map (b x) (hp x) (hq x)
-  map_add' x y := by
-    ext z
-    simp [← Submodule.Quotient.mk_add]
-  map_smul' r x := by
-    ext z
-    simp [← Submodule.Quotient.mk_smul]
-
-@[simp] theorem subquotient₂_apply (x : M) :
-    b.subquotient₂ hp hq x = Subquotient.map (b x) (hp x) (hq x) := by rfl
-
 variable (L : Submodule S (S ⊗[R] M)) (A : Submodule R (P.Subquotient Q))
     (B : Submodule R (P'.Subquotient Q'))
 
@@ -56,10 +42,9 @@ theorem map_comap_map₂_subquotient₂_baseChange :
       ((Q'.comap P'.subtype).mkQ.baseChange S)).map (P'.subtype.baseChange S) =
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S := by
-  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
-    (fun x y ↦ by rw [range_subtype]; exact hp x y.property)
+  let a := b.restrict₂ hp
   have ha (x : M) (y : P) : P'.subtype (a x y) = b x (P.subtype y) :=
-    codRestrict₂_apply _ _ _ _ _ _
+    b.restrict₂_apply hp x y
   have he (x : M) (y : P) : (Q'.comap P'.subtype).mkQ (a x y) =
       b.subquotient₂ hp hq x ((Q.comap P.subtype).mkQ y) := by
     rw [mkQ_apply, mkQ_apply, subquotient₂_apply, Subquotient.map_mk]
@@ -80,20 +65,22 @@ theorem map₂_baseChange₂_intermediate_sup_eq
     baseChange_map, baseChange_comap_of_surjective_mkQ_comp S B _
       (B.mkQ_surjective.comp (Q'.comap P'.subtype).mkQ_surjective)]
 
-/-- When the target numerator stays embedded, the test modulo the target
-denominator also detects equality on the extended subquotient. -/
-theorem map₂_subquotient₂_baseChange_eq_iff (hi : Function.Injective (P'.subtype.lTensor S)) :
+/-- The ambient test detects equality on the extended subquotient if the
+kernel of the extended inclusion vanishes in the target subquotient. -/
+theorem map₂_subquotient₂_baseChange_eq_iff
+    (hi : ker (P'.subtype.baseChange S) ≤ ker ((Q'.comap P'.subtype).mkQ.baseChange S)) :
     map₂ ((b.subquotient₂ hp hq).baseChange₂ S) L (A.baseChange S) = B.baseChange S ↔
       map₂ (b.baseChange₂ S) L ((intermediate P Q A).baseChange S) ⊔
         (P' ⊓ Q').baseChange S = (intermediate P' Q' B).baseChange S := by
-  change Function.Injective (P'.subtype.baseChange S) at hi
   refine ⟨b.map₂_baseChange₂_intermediate_sup_eq hp hq L A B, fun h ↦ ?_⟩
   rw [← map_comap_map₂_subquotient₂_baseChange b hp hq, intermediate_def B, baseChange_map,
     baseChange_comap_of_surjective_mkQ_comp S B _
-      (B.mkQ_surjective.comp (Q'.comap P'.subtype).mkQ_surjective),
-    (map_injective_of_injective hi).eq_iff,
+      (B.mkQ_surjective.comp (Q'.comap P'.subtype).mkQ_surjective)] at h
+  have he := congrArg (comap (P'.subtype.baseChange S)) h
+  rw [comap_map_eq_self (hi.trans (ker_le_comap _)),
+    comap_map_eq_self (hi.trans (ker_le_comap _)),
     (comap_injective_of_surjective
-      (baseChange_surjective _ (Submodule.mkQ_surjective _))).eq_iff] at h
-  exact h
+      (baseChange_surjective _ (Submodule.mkQ_surjective _))).eq_iff] at he
+  exact he
 
 end LinearMap

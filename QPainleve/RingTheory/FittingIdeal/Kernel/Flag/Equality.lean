@@ -51,7 +51,9 @@ nonzero geometric solution is injective on the source stage and the target
 stage has no greater dimension. Neither ambient module needs to be finite.
 Dimensions refer to the images of the stages in the ambient fibres. -/
 theorem map₂_ker_baseChange_eq_of_le
-    [Module.Finite S (Q.baseChange S)] [Module.Flat S ((S ⊗[R] W) ⧸ Q.baseChange S)]
+    [Module.Finite S (Q.baseChange S)]
+    (hi : ∀ (m : Ideal S) [m.IsMaximal],
+      Injective ((Q.baseChange S).subtype.lTensor m.ResidueField))
     (h : fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S))
     (hb : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
       [IsScalarTower R S K], ∀ x ∈ ker (d.baseChange K), x ≠ 0 →
@@ -60,9 +62,7 @@ theorem map₂_ker_baseChange_eq_of_le
     (hle : map₂ (b.baseChange₂ S) L (P.baseChange S) ≤ Q.baseChange S) :
     map₂ (b.baseChange₂ S) L (P.baseChange S) = Q.baseChange S := by
   have := d.invertible_coker_dualMap_baseChange_of_geometric S hd h
-  refine eq_of_le_of_baseChange_eq_geometric hle
-    (fun m _ ↦ lTensor_injective_of_exact_of_flat _ (Q.baseChange S).mkQ_surjective
-      _ (Q.baseChange S).injective_subtype (exact_subtype_mkQ _) _) ?_
+  refine eq_of_le_of_baseChange_eq_geometric hle hi ?_
   intro K _ _ _
   let : Algebra R K := ((algebraMap S K).comp (algebraMap R S)).toAlgebra
   let : IsScalarTower R S K := .of_algebraMap_eq fun _ ↦ rfl
@@ -99,7 +99,9 @@ theorem map_baseChange₂_eq_of_surjective_of_le
     {X Y : Type*} [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y]
     (a : M →ₗ[R] X →ₗ[R] Y) [Module.Finite S (S ⊗[R] X)] [Module.Finite S (S ⊗[R] Y)]
     [Projective S (S ⊗[R] Y)] [FaithfulSMul S (S ⊗[R] Y)]
-    [Module.Finite S (Q.baseChange S)] [Module.Flat S ((S ⊗[R] W) ⧸ Q.baseChange S)]
+    [Module.Finite S (Q.baseChange S)]
+    (hi : ∀ (m : Ideal S) [m.IsMaximal],
+      Injective ((Q.baseChange S).subtype.lTensor m.ResidueField))
     (ha : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
       [IsScalarTower R S K], ∀ x ∈ ker (d.baseChange K), x ≠ 0 →
         Bijective (a.baseChange₂ K x))
@@ -115,7 +117,7 @@ theorem map_baseChange₂_eq_of_surjective_of_le
     rw [← map_subtype_top L, ← hg, map_span_singleton]
     rfl
   rw [← map₂_span_singleton_eq_map, he] at hle ⊢
-  exact d.map₂_ker_baseChange_eq_of_le S hd b P Q h hb hle
+  exact d.map₂_ker_baseChange_eq_of_le S hd b P Q hi h hb hle
 
 end Stage
 
@@ -144,7 +146,9 @@ theorem fittingIdeal_sup_inclusionRelations_le_ker_iff_map₂_eq :
   rw [fittingIdeal_sup_inclusionRelations_le_ker_iff d b P Q S hd]
   refine and_congr_right fun h ↦ ⟨fun hle i ↦ ?_, fun he i ↦ (he i).le⟩
   have := Projective.of_equiv (quotientBaseChangeEquiv S (Q i))
-  exact d.map₂_ker_baseChange_eq_of_le S hd (b i) (P i) (Q i) h
+  exact d.map₂_ker_baseChange_eq_of_le S hd (b i) (P i) (Q i)
+    (fun m _ ↦ lTensor_injective_of_exact_of_flat _ ((Q i).baseChange S).mkQ_surjective
+      _ ((Q i).baseChange S).injective_subtype (exact_subtype_mkQ _) _) h
     (fun K _ _ _ _ _ x hx hn ↦ hb K x hx hn i) (hle i)
 
 /-- The equalities persist over every further algebra, with the solution
