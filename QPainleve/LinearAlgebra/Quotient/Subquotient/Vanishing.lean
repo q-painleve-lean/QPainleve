@@ -6,7 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import TauCeti.LinearAlgebra.Quotient.Lift
 
 /-!
 # Vanishing of an induced map on a subquotient
@@ -22,38 +25,41 @@ open scoped TensorProduct
 
 namespace Submodule.Subquotient
 
-section
-
-variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-  {P Q : Submodule R M} {P' Q' : Submodule R N}
-  (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
-
-/-- A subquotient map vanishes precisely when the original map takes
-the source numerator into the target denominator. -/
-theorem map_eq_zero_iff :
-    map f hp hq = 0 ↔ P.map f ≤ Q' := by
-  rw [map_le_iff_le_comap]
-  constructor
-  · intro h x hx
-    apply (mk_eq_zero_iff (q := Q') (⟨f x, hp hx⟩ : P')).mp
-    rw [← map_mk f hp hq (⟨x, hx⟩ : P), h]
-    rfl
-  · intro h
-    apply LinearMap.ext
-    intro x
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-    rw [map_mk]
-    exact (mk_eq_zero_iff _).mpr (h x.property)
-
-end
-
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
   {P Q : Submodule R M} {P' Q' : Submodule R N}
   (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
 
+private theorem exists_surjective_of_ker_le {S A B X : Type*} [Ring S]
+    [AddCommGroup A] [Module S A] [AddCommGroup B] [Module S B] [AddCommGroup X] [Module S X]
+    (f : A →ₗ[S] B) (hf : Function.Surjective f) (p q : Submodule S X)
+    (t : A →ₗ[S] p) (ht : Function.Surjective t)
+    (h : LinearMap.ker f ≤ (q.comap p.subtype).comap t) :
+    ∃ π : B →ₗ[S] p.Subquotient q, Function.Surjective π := by
+  let q := q.comap p.subtype
+  obtain ⟨π, he, -⟩ := (LinearMap.existsUnique_comp_eq_iff_ker_le (q.mkQ ∘ₗ t) f hf).mpr
+    (by rwa [LinearMap.ker_comp, ker_mkQ])
+  refine ⟨π, Function.Surjective.of_comp (g := f) ?_⟩
+  change Function.Surjective (π ∘ₗ f)
+  rw [he]
+  exact (mkQ_surjective q).comp ht
+
+/-- The tensor of a subquotient surjects onto the subquotient of the extended
+images, even when the numerator no longer embeds. -/
+theorem exists_surjective_baseChange (S : Type*) [Ring S] [Algebra R S]
+    (P Q : Submodule R M) :
+    ∃ π : S ⊗[R] P.Subquotient Q →ₗ[S] (P.baseChange S).Subquotient (Q.baseChange S),
+      Function.Surjective π := by
+  let f := (Q.comap P.subtype).mkQ
+  refine exists_surjective_of_ker_le (f.baseChange S)
+    (LinearMap.baseChange_surjective S (mkQ_surjective _)) (P.baseChange S) (Q.baseChange S)
+    (P.toBaseChange S) (P.toBaseChange_surjective S) ?_
+  rw [LinearMap.ker_baseChange_of_surjective S f (mkQ_surjective _), baseChange_le_iff_le_comap]
+  intro x hx
+  exact tmul_mem_baseChange_of_mem 1 ((ker_mkQ (Q.comap P.subtype)).le hx : (x : M) ∈ Q)
+
 /-- Vanishing after extension of scalars can be read on the images of
 the original submodules, even if the source numerator fails to stay embedded. -/
-theorem baseChange_map_eq_zero_iff {S : Type*} [CommRing S] [Algebra R S]
+theorem baseChange_map_eq_zero_iff {S : Type*} [Ring S] [Algebra R S]
     (hi : Function.Injective (P'.subtype.lTensor S)) (h : Q' ≤ P' ∨ P' ≤ Q') :
     (map f hp hq).baseChange S = 0 ↔ (P.baseChange S).map (f.baseChange S) ≤ Q'.baseChange S := by
   rw [map_le_iff_le_comap, baseChange_le_iff_le_comap]

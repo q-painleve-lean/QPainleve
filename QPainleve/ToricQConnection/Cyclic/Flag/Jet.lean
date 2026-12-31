@@ -10,7 +10,8 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Jet
 public import QPainleve.RingTheory.FittingIdeal.Vanishing
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Length
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
+import Mathlib.RingTheory.Flat.LocallyFree
 
 /-!
 # The closed condition of carrying one cyclic flag into another
@@ -47,6 +48,22 @@ def jetIdeal : Ideal R :=
   ⨆ i : Fin (r + 1),
     (clearedJetMap hf hb (h.flag.mem_Icc i).2 (g.variable_smul_le hn i)).range.minorsIdeal 1
 
+/-- The jet ideal is the supremum of the individual stage ideals. -/
+theorem jetIdeal_def :
+    h.jetIdeal g hn hf hb = ⨆ i : Fin (r + 1),
+      (clearedJetMap hf hb (h.flag.mem_Icc i).2 (g.variable_smul_le hn i)).range.minorsIdeal 1 := by
+  rfl
+
+/-- Membership amounts to a sum with one summand from each stage ideal. -/
+theorem mem_jetIdeal_iff (x : R) :
+    x ∈ h.jetIdeal g hn hf hb ↔
+      ∃ y : ∀ i, (clearedJetMap hf hb (h.flag.mem_Icc i).2
+        (g.variable_smul_le hn i)).range.minorsIdeal 1, ∑ i, (y i : R) = x := by
+  rw [jetIdeal_def]
+  simpa only [Finset.mem_univ, iSup_pos] using
+    Submodule.mem_iSup_finset_iff_exists_sum (s := Finset.univ) (fun i ↦
+      (clearedJetMap hf hb (h.flag.mem_Icc i).2 (g.variable_smul_le hn i)).range.minorsIdeal 1) x
+
 /-- Finite generation holds over arbitrary coefficient rings. -/
 theorem jetIdeal_fg : (h.jetIdeal g hn hf hb).FG := by
   rw [jetIdeal]
@@ -65,7 +82,7 @@ theorem jetIdeal_le_ker_iff {S : Type*} [CommRing S] [Algebra R S]
     (hi : Function.Injective (P.subtype.lTensor S)) :
     h.jetIdeal g hn hf hb ≤ RingHom.ker (algebraMap R S) ↔
       ∀ i, ((C i).baseChange S).map (f.baseChange S) ≤ (D i).baseChange S := by
-  rw [jetIdeal, iSup_le_iff]
+  rw [jetIdeal_def, iSup_le_iff]
   apply forall_congr'
   intro i
   have hD := g.finite_projective_subquotient_variable (Fin.last r) i b
@@ -91,12 +108,12 @@ variable (g : HasCyclicFlag q w G n a' u' v' t' d P D) (hn : 0 < n)
     {f : M →ₗ[R] N} (hf : Function.Semiconj f z w) {b : ℕ}
     (hb : L ≤ P.comap ((w ^ b).toLinearMap ∘ₗ f))
 
-/-- On a fibre where both lattices stay embedded, equal flag ranks and
+/-- On a fibre where the target lattice stays embedded, equal flag ranks and
 equal finite colength in a common overmodule upgrade every inclusion to
 an equality. The one-sided bound on colength suffices. -/
 theorem jetIdeal_le_ker_iff_map_eq
     {S : Type*} [CommRing S] [Algebra R S]
-    (hi : Function.Injective (L.subtype.lTensor S)) (hj : Function.Injective (P.subtype.lTensor S))
+    (hj : Function.Injective (P.subtype.lTensor S))
     {W : Submodule S (S ⊗[R] N)} (hu : P.baseChange S ≤ W)
     (hfin : Module.length S (W.Subquotient (P.baseChange S)) ≠ ⊤)
     (hlen : Module.length S (W.Subquotient ((L.baseChange S).map (f.baseChange S))) ≤
@@ -107,8 +124,25 @@ theorem jetIdeal_le_ker_iff_map_eq
   refine ⟨fun hle ↦ ?_, fun he i ↦ (he i).le⟩
   have htop := hle (Fin.last r)
   rw [h.flag.last, g.flag.last] at htop
-  exact (h.flag.baseChange S (fun _ ↦ hi)).map_eq_of_map_last
-    (g.flag.baseChange S (fun _ ↦ hj)) hle
-    (eq_of_le_of_length_subquotient_le htop hu hfin hlen)
+  have hp := eq_of_le_of_length_subquotient_le htop hu hfin hlen
+  have H := g.flag.baseChange S (fun _ ↦ hj)
+  intro j
+  induction j using Fin.reverseInduction with
+  | last => rwa [h.flag.last, g.flag.last]
+  | cast i ih =>
+    have := h.flag.finite i
+    have := h.flag.projective i
+    have := H.finite i
+    have := H.projective i
+    refine map_eq_of_injective_of_surjective_subquotient ?_
+      (map_le_iff_le_comap.mp (hle _)) ih (H.monotone (Fin.castSucc_le_succ i))
+    intro φ hs
+    obtain ⟨π, hπ⟩ := Subquotient.exists_surjective_baseChange S (C i.succ) (C i.castSucc)
+    refine Function.Injective.of_comp_right (g := π) ?_ hπ
+    refine (Module.bijective_of_surjective_of_rankAtStalk_eq (φ := φ ∘ₗ π)
+      (hs.comp hπ) ?_).1
+    intro m hm
+    rw [Module.rankAtStalk_baseChange]
+    exact (h.flag.rank i _).trans (H.rank i _).symm
 
 end QPainleve.ToricQConnection.HasCyclicFlag

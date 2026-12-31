@@ -65,4 +65,29 @@ noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Modu
       (Quotient.mk (⟨f x, mem_map_of_mem x.property⟩ : P.map f)) = Quotient.mk x := by
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]
 
+namespace Subquotient
+
+variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+  {P Q : Submodule R M} {P' Q' : Submodule R N}
+  (f : M →ₗ[R] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
+
+/-- A subquotient map vanishes precisely when the original map takes
+the source numerator into the target denominator. -/
+theorem map_eq_zero_iff :
+    map f hp hq = 0 ↔ P.map f ≤ Q' := by
+  rw [map_le_iff_le_comap]
+  constructor
+  · intro h x hx
+    apply (mk_eq_zero_iff (q := Q') (⟨f x, hp hx⟩ : P')).mp
+    rw [← map_mk f hp hq (⟨x, hx⟩ : P), h]
+    rfl
+  · intro h
+    apply LinearMap.ext
+    intro x
+    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
+    rw [map_mk]
+    exact (mk_eq_zero_iff _).mpr (h x.property)
+
+end Subquotient
+
 end Submodule

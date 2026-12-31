@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 
 /-! # Finite projective intervals under translation and iteration -/
 
