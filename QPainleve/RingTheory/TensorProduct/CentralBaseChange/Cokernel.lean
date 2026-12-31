@@ -73,6 +73,22 @@ variable {A M N : Type*} [CommRing A] [Algebra R A]
   [AddCommGroup N] [Module R N] [Module A N] [IsScalarTower R A N]
   {g : M →ₗ[A] N} {f : A}
 
+/-- The scaled inverse commutes with any extension of coefficients
+that preserves the injectivity of the given map. -/
+theorem scaledInverse_map_of_injective (hg : Function.Injective g)
+    (hS : Function.Injective (map (A := R) S g))
+    (hf : f ∈ Module.annihilator A (N ⧸ range g)) :
+    (map (A := R) S g).scaledInverse (c := 1)
+      (by simp [ker_eq_bot.mpr hS, Module.mem_annihilator])
+      (mem_annihilator_cokernel_map S hf) =
+      map (A := R) S (g.scaledInverse (c := 1)
+        (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) := by
+  apply (cancel_left hS).mp
+  rw [comp_scaledInverse, ← map_comp, comp_scaledInverse, mul_one, mul_one]
+  change _ = map (A := R) S (f • (LinearMap.id : N →ₗ[A] N))
+  rw [map_smul_eq_tmul_smul, map_id]
+  rfl
+
 /-- The scaled inverse of an injection with flat cokernel commutes with
 arbitrary extension of coefficients. Neither module needs to be flat. -/
 theorem scaledInverse_map [Module.Flat R (N ⧸ range g)] (hg : Function.Injective g)
@@ -81,12 +97,8 @@ theorem scaledInverse_map [Module.Flat R (N ⧸ range g)] (hg : Function.Injecti
       (by simp [ker_eq_bot.mpr (map_injective_of_flat_cokernel (R := R) S hg),
         Module.mem_annihilator]) (mem_annihilator_cokernel_map S hf) =
       map (A := R) S (g.scaledInverse (c := 1)
-        (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) := by
-  apply (cancel_left (map_injective_of_flat_cokernel (R := R) S hg)).mp
-  rw [comp_scaledInverse, ← map_comp, comp_scaledInverse, mul_one, mul_one]
-  change _ = map (A := R) S (f • (LinearMap.id : N →ₗ[A] N))
-  rw [map_smul_eq_tmul_smul, map_id]
-  rfl
+        (by simp [ker_eq_bot.mpr hg, Module.mem_annihilator]) hf) :=
+  scaledInverse_map_of_injective S hg (map_injective_of_flat_cokernel (R := R) S hg) hf
 
 end
 
