@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.SuccPred.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Set.Monotone
 import TauCeti.Order.Fin.Induction
 
@@ -60,3 +61,26 @@ theorem sum_Ico_toNat_sub_succ_of_antitoneOn {i j : Fin m} (hij : i ≤ j)
     lia
 
 end Fin
+
+open Finset in
+/-- A monotone binary tuple of sum `w` consists of zeros followed by `w` ones. -/
+theorem Monotone.eq_ite_of_sum_toNat_eq {n w : ℕ} {e : Fin n → ℤ}
+    (he : Monotone e) (h₀ : ∀ i, 0 ≤ e i) (h₁ : ∀ i, e i ≤ 1)
+    (hw : (∑ i, e i).toNat = w) :
+    w ≤ n ∧ e = fun i ↦ if n ≤ i.val + w then 1 else 0 := by
+  have hs : ∑ i, e i = (#{i | e i = 1} : ℤ) := by
+    rw [← sum_boole]
+    refine sum_congr rfl fun i _ ↦ ?_
+    have := h₀ i
+    have := h₁ i
+    split <;> omega
+  rw [hs, Int.toNat_natCast] at hw
+  have hc := card_filter_add_card_filter_not (s := univ) (fun j ↦ e j = 1)
+  rw [hw, card_univ, Fintype.card_fin] at hc
+  refine ⟨by omega, ?_⟩
+  funext i
+  have hi := Fin.lt_card_filter_univ_iff_apply_of_imp (j := i) (fun j ↦ ¬ e j = 1)
+    (fun j k h hj hk ↦ hj (le_antisymm (h₁ j) (hk ▸ he h)))
+  have := h₀ i
+  have := h₁ i
+  split <;> omega

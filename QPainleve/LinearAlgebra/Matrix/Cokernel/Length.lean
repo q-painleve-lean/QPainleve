@@ -25,9 +25,7 @@ of rows minus the rank. -/
 theorem finrank_coker_mulVecLin {k : Type*} [CommRing k] [IsDomain k] (A : Matrix m n k) :
     Module.finrank k ((m → k) ⧸ LinearMap.range A.mulVecLin) =
       Fintype.card m - A.rank := by
-  have h := (LinearMap.range A.mulVecLin).finrank_quotient_add_finrank
-  rw [A.finrank_range_mulVecLin, Module.finrank_pi] at h
-  exact Nat.eq_sub_of_add_eq h
+  rw [Submodule.finrank_quotient (R := k), Module.finrank_pi, A.finrank_range_mulVecLin]
 
 variable [CommRing R] (A : Matrix m n R) (I : Ideal R) [I.IsMaximal]
 
@@ -40,7 +38,7 @@ theorem length_coker_mulVecLin_eq_card_sub_rank_iff :
       I ≤ Module.annihilator R ((m → R) ⧸ LinearMap.range A.mulVecLin) := by
   classical
   let := Ideal.Quotient.field I
-  rw [← Module.length_eq_finrank_quotient_tensor_iff,
+  rw [← I.length_eq_finrank_quotient_tensor_iff,
     (A.cokernelBaseChangeEquiv (S := R ⧸ I)).finrank_eq, finrank_coker_mulVecLin]
   rfl
 

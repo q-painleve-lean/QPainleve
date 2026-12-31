@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Factorization
 import TauCeti.RingTheory.Ideal.Colon
 import TauCeti.LinearAlgebra.Matrix.Range
 
@@ -24,12 +25,13 @@ theorem mem_annihilator_coker_mulVecLin_iff_exists_mul_eq_smul_one
     r ∈ Module.annihilator R ((m → R) ⧸ LinearMap.range A.mulVecLin) ↔
       ∃ B : Matrix n m R, A * B = r • 1 := by
   let := Fintype.ofFinite m
-  rw [Submodule.mem_annihilator_quotient_iff]
   constructor
-  · intro h
+  · rw [Submodule.mem_annihilator_quotient_iff]
+    intro h
     exact Matrix.exists_mul_eq_of_range_le fun j ↦ h ((1 : Matrix m m R).col j)
-  · rintro ⟨B, h⟩ x
-    exact ⟨B *ᵥ x, by rw [mulVecLin_apply, mulVec_mulVec, h, smul_mulVec, one_mulVec]⟩
+  · rintro ⟨B, h⟩
+    apply LinearMap.mem_annihilator_cokernel (Y := B.mulVecLin)
+    rw [← mulVecLin_mul, h, mulVecLin, map_smul, ← mulVecLin, mulVecLin_one]
 
 variable [Semiring S] [Fintype m]
 

@@ -46,8 +46,7 @@ theorem addVal_det_eq_sum_cartanExponents :
     apply IsFractionRing.injective R K
     rw [RingHom.map_det, RingHom.mapMatrix_apply, hA, hu, map_mul, map_pow, hπ,
       ← zpow_natCast, Int.toNat_of_nonneg hn]
-  rw [he, addVal_mul, addVal_eq_zero_iff.mpr u.isUnit, zero_add, addVal_pow,
-    addVal_uniformizer hϖ, nsmul_one]
+  exact addVal_def A.det u hϖ _ he
 
 /-- The sum of the Cartan exponents counts the length of the quotient
 of the standard lattice by the column lattice. -/

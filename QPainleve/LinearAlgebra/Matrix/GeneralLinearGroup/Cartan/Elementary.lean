@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import QPainleve.LinearAlgebra.Matrix.GeneralLinearGroup.Cartan.Cokernel
 public import QPainleve.LinearAlgebra.Matrix.Cokernel.Length
+import QPainleve.Algebra.BigOperators.Fin
 import TauCeti.Data.Fintype.Fin
 
 /-!
@@ -27,27 +28,6 @@ open Finset IsLocalRing
 namespace Matrix.GeneralLinearGroup
 
 variable {n w : ℕ}
-
-private theorem eq_ite_of_monotone_of_sum_toNat_eq {e : Fin n → ℤ}
-    (he : Monotone e) (h₀ : ∀ i, 0 ≤ e i) (h₁ : ∀ i, e i ≤ 1)
-    (hw : (∑ i, e i).toNat = w) :
-    w ≤ n ∧ e = fun i ↦ if n ≤ i.val + w then 1 else 0 := by
-  have hs : ∑ i, e i = (#{i | e i = 1} : ℤ) := by
-    rw [← sum_boole]
-    refine sum_congr rfl fun i _ ↦ ?_
-    have := h₀ i
-    have := h₁ i
-    split <;> omega
-  rw [hs, Int.toNat_natCast] at hw
-  have hc := card_filter_add_card_filter_not (s := univ) (fun j ↦ e j = 1)
-  rw [hw, card_univ, Fintype.card_fin] at hc
-  refine ⟨by omega, ?_⟩
-  funext i
-  have hi := Fin.lt_card_filter_univ_iff_apply_of_imp (j := i) (fun j ↦ ¬ e j = 1)
-    (fun j k h hj hk ↦ hj (le_antisymm (h₁ j) (hk ▸ he h)))
-  have := h₀ i
-  have := h₁ i
-  split <;> omega
 
 variable {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
@@ -73,7 +53,7 @@ theorem maximalIdeal_le_annihilator_and_length_coker_mulVecLin_eq_iff
   rw [g.maximalIdeal_le_annihilator_coker_mulVecLin_iff hA,
     g.length_coker_mulVecLin_eq_sum_cartanExponents hA, ENat.natCast_inj]
   constructor
-  · exact fun ⟨h, hw⟩ ↦ eq_ite_of_monotone_of_sum_toNat_eq (g.monotone_cartanExponents)
+  · exact fun ⟨h, hw⟩ ↦ g.monotone_cartanExponents.eq_ite_of_sum_toNat_eq
       (g.cartanExponents_nonneg_of_map_eq hA) h hw
   · rintro ⟨hw, he⟩
     rw [he]

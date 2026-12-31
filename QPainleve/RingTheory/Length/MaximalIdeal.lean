@@ -15,7 +15,9 @@ public section
 
 open scoped TensorProduct
 
-namespace Module
+open Module
+
+namespace Ideal
 
 variable {R : Type*} [CommRing R] (I : Ideal R) [I.IsMaximal]
     (M : Type*) [AddCommGroup M] [Module R M]
@@ -36,10 +38,10 @@ ideal acts by zero, even if the original length is allowed to be infinite. -/
 theorem length_eq_finrank_quotient_tensor_iff
     [Module.Finite (R ⧸ I) ((R ⧸ I) ⊗[R] M)] :
     length R M = ↑(finrank (R ⧸ I) ((R ⧸ I) ⊗[R] M)) ↔ I ≤ annihilator R M := by
-  rw [length_eq_length_smul_top_add_finrank_quotient_tensor I M,
+  rw [I.length_eq_length_smul_top_add_finrank_quotient_tensor M,
     ← Submodule.annihilator_top, Submodule.le_annihilator_iff,
     ← Submodule.subsingleton_iff_eq_bot, ← length_eq_zero_iff (R := R)]
   exact ⟨fun h ↦ ENat.add_left_injective_of_ne_top (ENat.natCast_ne_top _) (h.trans
     (zero_add _).symm), fun h ↦ by rw [h, zero_add]⟩
 
-end Module
+end Ideal
