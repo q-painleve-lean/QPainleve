@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Spli
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
 /-! # Evaluation sequences on the projective line over a field -/
 

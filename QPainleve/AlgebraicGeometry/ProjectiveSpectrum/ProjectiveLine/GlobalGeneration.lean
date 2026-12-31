@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Pullback
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.GlobalGeneration
 
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
 import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
 
