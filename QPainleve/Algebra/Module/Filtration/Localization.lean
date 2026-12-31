@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.Algebra.Module.Filtration.Orbit.Denominator
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
@@ -127,3 +128,32 @@ theorem of_scalar_grades {ι : Type*} [Finite ι] {P : ι → ℤ → Submodule 
   exact hc i n x hx
 
 end IsLocalizedModule
+
+open Submodule
+
+namespace QPainleve
+
+variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    (ha : ∀ i, 0 < b i → Antitone (F i))
+    (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+
+local notation "z" => (X : R[X])
+local notation "Pos" => {i // 0 < b i}
+
+/-- After inverting the variable the simultaneous positive lattice is the
+whole ambient module. No finiteness of the individual steps is needed. -/
+theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
+    (hz : Function.Bijective fun x : M ↦ z • x)
+    (hex : ∀ i : Pos, ⨆ n, F i n = ⊤) (c : Pos → ℤ) :
+    IsLocalizedModule (Submonoid.powers z) (⨅ i, positiveStep ha hs i (c i)).subtype := by
+  apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
+  · exact antitone_positiveStep ha hs
+  · exact fun i ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr (hex i)
+  · intro i n x hx
+    apply (mem_positiveStep ha hs).mpr
+    apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
+    exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
+
+end QPainleve

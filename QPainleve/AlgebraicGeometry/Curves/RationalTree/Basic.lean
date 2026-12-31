@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.PointEvaluation
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.GlobalGeneration

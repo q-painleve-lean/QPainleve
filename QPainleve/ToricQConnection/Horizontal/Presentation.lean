@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
-import TauCeti.LinearAlgebra.TensorProduct.Prod
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 
 /-!
 # Appending the horizontal equation to a two-term presentation
@@ -55,9 +55,7 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal
   obtain ⟨n, δ, hδ⟩ :=
     f.exists_baseChange_apply_eq_zero_iff_of_isLocalizedModule T j hj (σ := σ) h
   refine ⟨n, δ, fun S _ _ z ↦ ?_⟩
-  rw [← (TensorProduct.prodRight R S S Q (Fin n → R)).injective.eq_iff, map_zero,
-    baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero,
-    ← baseChange_eq_lTensor, ← baseChange_eq_lTensor, hδ]
+  rw [prod_baseChange_apply_eq_zero_iff, hδ]
   exact and_congr_right' (baseChange₂_compr₂_sub_compl₁₂_apply_eq_zero_iff S b c F G z)
 
 end Submonoid

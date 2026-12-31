@@ -83,4 +83,34 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.bijective_app_top_iff_subs
     have := (cohomologyZeroEquiv S.X₁).surjective.subsingleton
     rw [Subsingleton.elim y 0, map_zero]
 
+variable (R : Type u) [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+
+/-- Finiteness in degree `n` passes to extensions when the kernel has vanishing
+cohomology in degree `n + 1`, without a Noetherian hypothesis. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.finite_cohomology
+    {S : ShortComplex X.Modules} (hS : S.ShortExact) (n : ℕ)
+    [Module.Finite R (Cohomology S.X₁ n)] [Module.Finite R (Cohomology S.X₃ n)]
+    (h : Subsingleton (Cohomology S.X₁ (n + 1))) :
+    Module.Finite R (Cohomology S.X₂ n) := by
+  apply Module.Finite.of_exact (exact_cohomologyMapBaseLinear_cohomologyMapBaseLinear R X hS n)
+  rw [coe_cohomologyMapBaseLinear]
+  exact cohomologyMap_surjective hS n (n + 1) rfl h
+
+/-- Projectivity of sections passes to extensions when the kernel has vanishing
+first cohomology. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.projective_cohomology_zero
+    {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    [Module.Projective R (Cohomology S.X₁ 0)] [Module.Projective R (Cohomology S.X₃ 0)]
+    (h : Subsingleton (Cohomology S.X₁ 1)) :
+    Module.Projective R (Cohomology S.X₂ 0) := by
+  have := hS.mono_f
+  have hi : Function.Injective (cohomologyMapBaseLinear R X S.f 0) := by
+    rw [coe_cohomologyMapBaseLinear]
+    exact cohomologyMap_injective S.f
+  have hs : Function.Surjective (cohomologyMapBaseLinear R X S.g 0) := by
+    rw [coe_cohomologyMapBaseLinear]
+    exact cohomologyMap_surjective hS 0 1 rfl h
+  have hex := exact_cohomologyMapBaseLinear_cohomologyMapBaseLinear R X hS 0
+  exact Module.Projective.of_exact hi hs hex
+
 end AlgebraicGeometry.Scheme.Modules
