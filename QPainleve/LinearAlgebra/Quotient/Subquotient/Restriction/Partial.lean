@@ -32,8 +32,8 @@ theorem exists_linearEquiv_prod_restriction (h : Q ≤ P) (hs : ∀ i ∉ s, P i
   let a := LinearEquiv.piRestrictSetOfSubsingleton R (fun i ↦ (P i).Subquotient (Q i))
     (s := s) fun i hi ↦ Subquotient.subsingleton_iff.mpr (hs i hi)
   have he : Function.Exact (inclusion (iInf_mono h)) (a.toLinearMap ∘ₗ restriction P Q) := by
-    rw [LinearMap.exact_iff, ker_comp_of_ker_eq_bot _ (LinearEquiv.ker a)]
-    exact LinearMap.exact_iff.mp (exact_inclusion_restriction P Q h)
+    rw [LinearEquiv.postcomp_exact_iff_exact]
+    exact exact_inclusion_restriction P Q h
   obtain ⟨e, hi, hp⟩ := he.exists_linearEquiv_prod_of_projective
     (inclusion_injective _) (a.surjective.comp hr)
   refine ⟨e, fun x ↦ ?_, fun x i ↦ ?_⟩

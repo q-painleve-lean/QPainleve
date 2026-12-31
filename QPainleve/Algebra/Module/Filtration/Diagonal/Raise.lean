@@ -8,6 +8,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
 import QPainleve.Algebra.BigOperators.Finset.Int
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Partial
 
 /-!
 # Raising the lower bounds of a surjective diagonal
@@ -42,18 +43,17 @@ theorem of_ge (H : HasDiagonalRank (fun i ↦ F i (l i)) r)
   let P i := F i (l i)
   let Q i := F i (c i)
   have hl : Q ≤ P := fun i ↦ filtrationInterval_le_of_steps (ha i) (h i)
-  have ht (i) : Projective R ((P i).Subquotient (Q i)) :=
+  have ht (i : (Set.univ : Set ι)) : Projective R ((P i.val).Subquotient (Q i.val)) :=
     projective_filtrationInterval (F := F i) (ha i) (h i) fun j hj hk ↦ hp i j ⟨hj, hk⟩
   have hs' := hs
   rw [filtrationDiagonal_def] at hs'
   have hr := surjective_restriction_of_surjective_pi_mkQ P Q hl hs'
-  have he := exact_inclusion_restriction P Q hl
-  obtain ⟨e, -, -⟩ := he.exists_linearEquiv_prod_of_projective (inclusion_injective _) hr
+  obtain ⟨e, -, -⟩ := exists_linearEquiv_prod_restriction (s := Set.univ) hl (by simp) hr
   have := H.finite
   have := H.projective
   have := Module.Finite.equiv e
   have := Projective.of_equiv e
-  let T := ∀ i, (P i).Subquotient (Q i)
+  let T := ∀ i : (Set.univ : Set ι), (P i.val).Subquotient (Q i.val)
   have htq := Module.Finite.of_surjective (LinearMap.fst R ↥(iInf Q) T) fst_surjective
   have hpq := Projective.of_split (LinearMap.inl R ↥(iInf Q) T) (LinearMap.fst R _ _)
     (fst_comp_inl _ _ _)
