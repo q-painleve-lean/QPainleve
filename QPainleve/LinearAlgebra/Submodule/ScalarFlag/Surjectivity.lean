@@ -7,8 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
-import QPainleve.LinearAlgebra.End.Scalar
-import TauCeti.RingTheory.Finiteness.Nakayama.Basic
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Finite
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
 
 /-! # Surjectivity down a flag with finite successive quotients -/
 
@@ -44,14 +44,8 @@ theorem IsScalarFlag.isUnit_of_rank_ne_zero {R M : Type*} [CommRing R] [AddCommG
     rw [← H.map_eq_smul_id hQ i, LinearMap.range_eq_top, Subquotient.map_surjective_iff,
       H.map_eq_self_of_map_last hP]
     exact le_sup_left
-  rw [LinearMap.range_smul_id, Ideal.smul_top_eq_top_iff_sup_annihilator_eq_top] at hr
-  rw [← Ideal.span_singleton_eq_top]
-  by_contra hn
-  obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hn
-  let p : PrimeSpectrum R := ⟨m, hm.isPrime⟩
-  have hs : p ∈ Module.support R V := by
-    rw [← Module.rankAtStalk_pos_iff_mem_support, H.rank i p]
-    exact Nat.pos_of_ne_zero hi
-  exact hm.ne_top (top_unique (hr ▸ sup_le hle (Module.mem_support_iff_of_finite.mp hs)))
+  have : FaithfulSMul R V := H.faithfulSMul_subquotient hi
+  have : Module.FaithfullyFlat R V := Module.FaithfullyFlat.of_finite_of_faithfulSMul
+  exact (Module.FaithfullyFlat.surjective_smul_iff_isUnit R V).mp (LinearMap.range_eq_top.mp hr)
 
 end Submodule
