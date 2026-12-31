@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Div
 import QPainleve.Algebra.BigOperators.Finset.Divisibility
 

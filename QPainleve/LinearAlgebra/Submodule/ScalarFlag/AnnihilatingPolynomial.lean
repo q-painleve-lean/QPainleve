@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.End.AnnihilatingPolynomial
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.Algebra.Group.Action.FiniteProduct
-import QPainleve.Algebra.Module.Filtration.Denominator
+import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 import QPainleve.Algebra.Polynomial.Roots
 import TauCeti.RingTheory.LocalProperties.Fiber
 
