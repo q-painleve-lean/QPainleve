@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Node.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.InternalCenter

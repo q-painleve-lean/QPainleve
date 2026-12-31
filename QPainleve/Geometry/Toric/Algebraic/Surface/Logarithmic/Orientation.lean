@@ -88,7 +88,7 @@ have positive determinant one. -/
 theorem exists_oriented_boundary_of_logarithmic_factorization
     (e : (Ψ.internalBlowupTower K b ρ u).1 ≅ X)
     (he : e.hom ≫ f =
-      (Ψ.internalBlowupTower K b ρ u).2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom K)
+      (Ψ.internalBlowupTower K b ρ u).2.toTower.toBase ≫ H.toFanHom.schemeMap K)
     (hP : P.comap e.hom = (Ψ.internalBlowupTower K b ρ u).2.boundaryι.ker)
     (p₀ : P.boundaryPrimes) :
     let hs := congrArg Scheme.IdealSheafData.support hP

@@ -38,7 +38,7 @@ variable (F : Type u) [Field F] [IsAlgClosed F] {N : Type u} {V : Type*}
   {Φ Ψ Ω : Fan i} [Nonempty Φ.cones] [Nonempty Ψ.cones]
 
 local notation "X[" A "]" => Fan.finiteFanScheme F A
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom F (Fan.IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom H) F
 local notation "S" => Spec (CommRingCat.of F)
 local notation "f[" A "]" => (X[A] ↘ S)
 local notation "rankTwo(" b ")" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
@@ -98,8 +98,8 @@ private theorem first_base_order_eq_of_common_subdivision
   have hOver : e.hom ≫ U.toBase ≫ f[Ψ] = T.toBase ≫ f[Φ] := by
     rw [Fan.finiteFanScheme_over F, Fan.finiteFanScheme_over F,
       ← hg, ← Category.assoc e.hom, ← hg', Category.assoc, Category.assoc,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := F),
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := F)]
   have hClosed {A : Fan i} (r : A.Ray) : IsClosed ({pt(b,r,c)} : Set X[A]) :=
     isClosed_singleton_of_section
       (r.binomialCenter_comp_structureMap F rankTwo(b) (b.detDualEquiv_self _)

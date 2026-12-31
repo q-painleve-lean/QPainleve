@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.ChartProduct
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Algebraic.Lattice
@@ -28,8 +29,8 @@ ray to the axis, keeping the base character unchanged. This determines the monom
 coordinates used to compare Hirzebruch surfaces with split projective bundles.
 
 The scheme comparisons use Tau Ceti's
-`FanHom.isPullback_preimageSubfan_finiteFanSchemeHom` and
-`Fan.isPullback_fst_snd_finiteFanSchemeHom`.
+`FanHom.isPullback_preimageSubfan_schemeMap` and
+`Fan.isPullback_fst_snd_schemeMap`.
 -/
 
 public noncomputable section
@@ -107,11 +108,11 @@ of the ambient Hirzebruch fan. -/
 theorem affineToricChartι_comp_hirzebruchRulingAffineFanInclusion (k : Fin 2)
     (σ : (hirzebruchRulingAffineFan b e r hr k).cones) :
     (hirzebruchRulingAffineFan b e r hr k).affineChartι K σ ≫
-      ((hirzebruchRulingAffineFanInclusion b e r hr k).finiteFanSchemeHom K) =
+      ((hirzebruchRulingAffineFanInclusion b e r hr k).schemeMap K) =
       Φ.affineChartι K ⟨σ.val, by
         exact (rulingFanHom b e r hr).preimageCones_subset
           (projectiveLineAffineFan k).cones σ.property⟩ :=
-  affineChartι_comp_subfanInclusion_finiteFanSchemeHom K _ _ _ _ σ
+  affineChartι_comp_subfanInclusion_schemeMap K _ _ _ _ σ
 
 private abbrev productFan (k : Fin 2) := (P₁).prod (projectiveLineAffineFan k)
 
@@ -373,17 +374,17 @@ include hr in
 /-- The toric scheme of an affine ruling subfan is the scheme-theoretic
 preimage of the corresponding affine chart. -/
 theorem isPullback_hirzebruchRulingAffineFan (k : Fin 2) :
-    IsPullback ((hirzebruchRulingAffineFanInclusion b e r hr k).finiteFanSchemeHom K)
-      ((hirzebruchRulingAffineFanProjection b e r hr k).finiteFanSchemeHom K)
+    IsPullback ((hirzebruchRulingAffineFanInclusion b e r hr k).schemeMap K)
+      ((hirzebruchRulingAffineFanProjection b e r hr k).schemeMap K)
       g (projectiveLineAffineFanι K k) := by
-  have hbase : IsPullback ((projectiveLineAffineFanInclusion k).finiteFanSchemeHom K) (𝟙 _)
+  have hbase : IsPullback ((projectiveLineAffineFanInclusion k).schemeMap K) (𝟙 _)
       (projectiveLineToricIso K).hom (projectiveLineAffineFanι K k) :=
     IsPullback.of_vert_isIso ⟨by rw [Category.id_comp, projectiveLineAffineFanι_def]⟩
-  have hpre : IsPullback ((hirzebruchRulingAffineFanInclusion b e r hr k).finiteFanSchemeHom K)
-      ((hirzebruchRulingAffineFanProjection b e r hr k).finiteFanSchemeHom K)
-      ((rulingFanHom b e r hr).finiteFanSchemeHom K)
-      ((projectiveLineAffineFanInclusion k).finiteFanSchemeHom K) :=
-    (rulingFanHom b e r hr).isPullback_preimageSubfan_finiteFanSchemeHom K
+  have hpre : IsPullback ((hirzebruchRulingAffineFanInclusion b e r hr k).schemeMap K)
+      ((hirzebruchRulingAffineFanProjection b e r hr k).schemeMap K)
+      ((rulingFanHom b e r hr).schemeMap K)
+      ((projectiveLineAffineFanInclusion k).schemeMap K) :=
+    (rulingFanHom b e r hr).isPullback_preimageSubfan_schemeMap K
       (projectiveLineAffineFan k).cones (projectiveLineAffineFan_cones_subset k)
       (projectiveLineAffineFan k).mem_of_isFaceOf
   simpa only [Category.comp_id, characterRuling_def K] using hpre.paste_vert hbase
@@ -391,17 +392,17 @@ theorem isPullback_hirzebruchRulingAffineFan (k : Fin 2) :
 include hr in
 private theorem isPullback_rulingProduct (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (k : Fin 2) :
     IsPullback
-      ((hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.finiteFanSchemeHom K ≫
-        (FanHom.fst P₁ (projectiveLineAffineFan k)).finiteFanSchemeHom K ≫
+      ((hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.schemeMap K ≫
+        (FanHom.fst P₁ (projectiveLineAffineFan k)).schemeMap K ≫
         (projectiveLineToricIso K).hom)
-      ((hirzebruchRulingAffineFanProjection b e r hr k).finiteFanSchemeHom K)
+      ((hirzebruchRulingAffineFanProjection b e r hr k).schemeMap K)
       (projectiveLine K ↘ S) ((projectiveLineAffineFan k).finiteFanSchemeToSpec K) := by
-  refine ((P₁).isPullback_fst_snd_finiteFanSchemeHom K (projectiveLineAffineFan k)).of_iso'
-    (asIso ((hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.finiteFanSchemeHom K))
+  refine ((P₁).isPullback_fst_snd_schemeMap K (projectiveLineAffineFan k)).of_iso'
+    (asIso ((hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.schemeMap K))
     (projectiveLineToricIso K).symm (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · simp [Category.assoc]
-  · simpa only [asIso_hom, Iso.refl_hom, Category.comp_id, ← FanHom.finiteFanSchemeHom_comp K]
-      using congrArg (FanHom.finiteFanSchemeHom K) (snd_comp_hirzebruchRulingAffineFanEquiv
+  · simpa only [asIso_hom, Iso.refl_hom, Category.comp_id, ← FanHom.schemeMap_comp (R := K)]
+      using congrArg (·.schemeMap K) (snd_comp_hirzebruchRulingAffineFanEquiv
         b e r hr hΦ hc k)
   · rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom,
       ← cancel_epi (projectiveLineToricIso K).hom, Iso.hom_inv_id_assoc,
@@ -435,9 +436,9 @@ first coordinate of the affine fan equivalence. -/
 theorem hirzebruchRulingAffineIso_hom_fst (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (k : Fin 2) :
     (isPullback_hirzebruchRulingAffineFan K b e r hr k).isoPullback.hom ≫
       (hirzebruchRulingAffineIso K b e r hr hΦ hc k).hom ≫ pullback.fst _ _ =
-      (hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.finiteFanSchemeHom K ≫
+      (hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k).toFanHom.schemeMap K ≫
         (FanHom.fst (Fan.projectiveSpace (Pi.basisFun ℤ (Fin 1)) (isIntegralLattice_intCast 1))
-          (projectiveLineAffineFan k)).finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom := by
+          (projectiveLineAffineFan k)).schemeMap K ≫ (projectiveLineToricIso K).hom := by
   simp only [hirzebruchRulingAffineIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.hom_inv_id_assoc, IsPullback.isoPullback_hom_fst]
 

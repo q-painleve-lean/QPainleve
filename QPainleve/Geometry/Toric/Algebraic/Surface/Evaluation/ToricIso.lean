@@ -47,7 +47,7 @@ theorem comp_xEvaluation_of_toric_iso (f : FanEquiv Φ Ψ)
     (hc : ∀ j, d (ofAdd (Pi.single j 1)) *
       χ (ofAdd (b'.detDualEquiv (t j).primitiveGenerator).toAddMonoidHom) =
         c (ofAdd (Pi.single (e j) 1))) :
-    ((f.toFanHom.finiteFanSchemeHom R) ≫ (Ψ.torusTranslationIso R χ).hom).toRationalMap.comp
+    ((f.toFanHom.schemeMap R) ≫ (Ψ.torusTranslationIso R χ).hom).toRationalMap.comp
       (Ψ.xEvaluation R b' t d) =
       (Φ.xEvaluation R b s c).compHom
         (Spec.map (CommRingCat.ofHom (rename (R := R) e).toRingHom)) := by
@@ -61,9 +61,9 @@ theorem comp_xEvaluation_of_toric_iso (f : FanEquiv Φ Ψ)
   dsimp only at htranslate
   rw [hd] at htranslate
   have hcomp :
-      ((f.toFanHom.finiteFanSchemeHom R) ≫ (Ψ.torusTranslationIso R χ).hom).toRationalMap.comp
+      ((f.toFanHom.schemeMap R) ≫ (Ψ.torusTranslationIso R χ).hom).toRationalMap.comp
         (Ψ.xEvaluation R b' t d) =
-      (f.toFanHom.finiteFanSchemeHom R).toRationalMap.comp (Ψ.xEvaluation R b' t d₀) := by
+      (f.toFanHom.schemeMap R).toRationalMap.comp (Ψ.xEvaluation R b' t d₀) := by
     simp only [← htranslate, ← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
       Scheme.Hom.toRationalMap_compHom]
   rw [hcomp]

@@ -211,17 +211,17 @@ theorem singularLocusIso_dualGraphNodeEquiv_of_distinguishedPoint
   let J := Scheme.singularLocus k (C₂)
   let f := (Iso.singularLocusIso (R := k) g).hom
   have h : f ≫ J.subschemeι ≫ (D₂).subschemeι =
-      I.subschemeι ≫ (D₁).subschemeι ≫ e.toFanHom.finiteFanSchemeHom k := by
+      I.subschemeι ≫ (D₁).subschemeι ≫ e.toFanHom.schemeMap k := by
     simp only [f, I, J, Iso.singularLocusIso_hom_subschemeι_assoc, boundaryIso_hom_subschemeι k e]
   have hp := congrArg (fun a : I.subscheme ⟶ Ψ.finiteFanScheme k ↦
     a ((C₁).dualGraphNodeEquiv p x)) h
   let z : base := IsLocalRing.closedPoint k
-  have hσ : e.toFanHom.finiteFanSchemeHom k (Φ.distinguishedSection (R := k) σ z) =
+  have hσ : e.toFanHom.schemeMap k (Φ.distinguishedSection (R := k) σ z) =
       Ψ.distinguishedSection (R := k) (e.coneEquiv σ) z := by
     calc
-      _ = (Φ.distinguishedSection (R := k) σ ≫ e.toFanHom.finiteFanSchemeHom k) z :=
+      _ = (Φ.distinguishedSection (R := k) σ ≫ e.toFanHom.schemeMap k) z :=
         (Scheme.Hom.comp_apply _ _ z).symm
-      _ = _ := by rw [e.distinguishedSection_comp_finiteFanSchemeHom (R := k)]
+      _ = _ := by rw [e.distinguishedSection_comp_schemeMap (R := k)]
   simp only [I, Scheme.Hom.comp_apply, Scheme.subschemeι_dualGraphNodeEquiv, hx] at hp
   apply J.subschemeι.isClosedEmbedding.injective
   apply (D₂).subschemeι.isClosedEmbedding.injective

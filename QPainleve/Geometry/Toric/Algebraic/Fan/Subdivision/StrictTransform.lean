@@ -34,7 +34,7 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   {i : N →+ V} {Φ Ψ Ω : Fan i}
 
 local notation "X[" Δ "]" => Fan.finiteFanScheme k Δ
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k
 
 private theorem rayBoundaryPoint_ne_baseCenter
     {Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X[Φ] n Y}
@@ -71,10 +71,10 @@ theorem IsSubdivision.comap_strictTransform_rayBoundaryIdeal
     rw [s.primitiveGenerator_liftRay, t.primitiveGenerator_liftRay, hρ])
   obtain ⟨y, hy⟩ := g.surjective (Ω.rayGenericPoint k (s.liftRay ρ)).val
   have hsrc : T.toBase y = (Φ.rayGenericPoint k ρ).val := by
-    rw [← hg, Scheme.Hom.comp_apply, hy, s.finiteFanSchemeHom_rayGenericPoint_liftRay k]
+    rw [← hg, Scheme.Hom.comp_apply, hy, s.schemeMap_rayGenericPoint_liftRay k]
   have htgt : U.toBase (e.hom y) = (Ψ.rayGenericPoint k ρ').val := by
     rw [← Scheme.Hom.comp_apply, ← hg', Scheme.Hom.comp_apply, hy, hray,
-      t.finiteFanSchemeHom_rayGenericPoint_liftRay k]
+      t.schemeMap_rayGenericPoint_liftRay k]
   have hT' := hT.strictTransform_vanishingIdeal_closure_singleton y
     (fun j ↦ hsrc ▸ rayBoundaryPoint_ne_baseCenter k hT hΦ hN ρ j)
   have hU' := hU.strictTransform_vanishingIdeal_closure_singleton (e.hom y)

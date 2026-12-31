@@ -75,8 +75,8 @@ private theorem strictTransformCoefficients_section_of_corner
 variable
     (hΩ : Ω.IsRegular) (s : Ω.IsSubdivision Φ) (t : Ω.IsSubdivision Ψ)
     (g : Y ⟶ Ω.finiteFanScheme K) [Surjective g] (e : Y ≅ Z)
-    (hg : g ≫ s.toFanHom.finiteFanSchemeHom K = T.toBase)
-    (hg' : g ≫ t.toFanHom.finiteFanSchemeHom K = e.hom ≫ U.toBase)
+    (hg : g ≫ s.toFanHom.schemeMap K = T.toBase)
+    (hg' : g ≫ t.toFanHom.schemeMap K = e.hom ≫ U.toBase)
     (hd : d 0 = b 0) (σ : Φ.cones) (hσ : (r 0).toCone ≤ σ) (j : Fin (n + 1))
     (hj : hT.baseCenter j = (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)

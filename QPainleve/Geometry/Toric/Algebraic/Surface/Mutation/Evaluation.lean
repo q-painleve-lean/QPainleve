@@ -157,13 +157,13 @@ theorem IsSubdivision.comp_mutationChartEvaluation {Ψ : Fan l}
     (f : W ⟶ (Φ.finiteFanScheme k)) [IsDominant f] :
     letI : Nonempty Φ.cones := ⟨Ray.toCone Φ (h.liftRay (s p))⟩
     letI : Nonempty Ψ.cones := ⟨Ray.toCone Ψ (s p)⟩
-    letI := h.toFanHom.isDominant_finiteFanSchemeHom_of_injective_dualMap k inferInstance (by
+    letI := h.toFanHom.isDominant_schemeMap_of_injective_dualMap k inferInstance (by
       intro m n hmn
       simpa only [h.toFanHom_latticeMap, AddMonoidHom.comp_id] using hmn)
-    (f ≫ h.toFanHom.finiteFanSchemeHom k).toRationalMap.comp (Ψ.mutationChartEvaluation k b s p c) =
+    (f ≫ h.toFanHom.schemeMap k).toRationalMap.comp (Ψ.mutationChartEvaluation k b s p c) =
       f.toRationalMap.comp (Φ.mutationChartEvaluation k b (h.liftRay ∘ s) p c) := by
   let : Nonempty Φ.cones := ⟨Ray.toCone Φ (h.liftRay (s p))⟩
-  have := h.toFanHom.isDominant_finiteFanSchemeHom_of_injective_dualMap k inferInstance (by
+  have := h.toFanHom.isDominant_schemeMap_of_injective_dualMap k inferInstance (by
     intro m n hmn
     simpa only [h.toFanHom_latticeMap, AddMonoidHom.comp_id] using hmn)
   let : Nonempty Ψ.cones := ⟨Ray.toCone Ψ (s p)⟩

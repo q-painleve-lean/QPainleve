@@ -63,11 +63,11 @@ def reframe : LogarithmicProjection K i' D := by
     exact hreg.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Smooth (X[A.fan] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : Smooth (X[Ψ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let k := e.toFanHom.finiteFanSchemeHom K
+  let k := e.toFanHom.schemeMap K
   have hp : (Ψ.boundaryIdealSheaf K).comap k =
       (A.fan.boundaryIdealSheaf K) * ramificationIdealSheaf K k := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact e.comap_boundaryIdealSheaf_finiteFanSchemeHom K A.isComplete.nonempty_cones
+    exact e.comap_boundaryIdealSheaf_schemeMap K A.isComplete.nonempty_cones
       hc.nonempty_cones
   exact ⟨Ψ, hreg, hc, A.hom ≫ k, inferInstance, inferInstance,
     comap_eq_mul_ramificationIdealSheaf_comp K A.hom k 2 hp A.comap_boundaryIdeal⟩
@@ -77,16 +77,16 @@ def reframe : LogarithmicProjection K i' D := by
 theorem reframe_fan : (A.reframe e hN).fan = Ψ := (rfl)
 
 /-- The map of a reframed logarithmic projection is the specified composite. -/
-theorem reframe_hom : (A.reframe e hN).hom ≍ A.hom ≫ e.toFanHom.finiteFanSchemeHom K := (HEq.rfl)
+theorem reframe_hom : (A.reframe e hN).hom ≍ A.hom ≫ e.toFanHom.schemeMap K := (HEq.rfl)
 
 /-- Composing the reframed projection with the inverse frame change recovers the
 original morphism on the whole resolving surface. -/
 theorem reframe_hom_comp_symm :
     let e' : FanEquiv (A.reframe e hN).fan A.fan := (A.reframe_fan e hN).symm ▸ e.symm
-    (A.reframe e hN).hom ≫ e'.toFanHom.finiteFanSchemeHom K = A.hom := by
+    (A.reframe e hN).hom ≫ e'.toFanHom.schemeMap K = A.hom := by
   -- Unfold the transported projection and the cast of the inverse fan equivalence.
-  change (A.hom ≫ e.toFanHom.finiteFanSchemeHom K) ≫ e.symm.toFanHom.finiteFanSchemeHom K = A.hom
-  simp only [Category.assoc, e.finiteFanSchemeHom_comp_symm K, Category.comp_id]
+  change (A.hom ≫ e.toFanHom.schemeMap K) ≫ e.symm.toFanHom.schemeMap K = A.hom
+  simp only [Category.assoc, e.schemeMap_comp_symm K, Category.comp_id]
 
 /-- Postcomposing a logarithmic projection with a toric isomorphism preserves
 and reflects the modification property. -/
@@ -101,8 +101,8 @@ theorem isModification_reframe_iff :
   · intro h
     let : IsModification A.hom := h
     rw [eq_of_heq (A.reframe_hom e hN)]
-    let : IsModification (e.toFanHom.finiteFanSchemeHom K) := IsModification.of_isIso _
-    exact IsModification.comp A.hom (e.toFanHom.finiteFanSchemeHom K)
+    let : IsModification (e.toFanHom.schemeMap K) := IsModification.of_isIso _
+    exact IsModification.comp A.hom (e.toFanHom.schemeMap K)
 
 end Reframe
 
@@ -119,7 +119,7 @@ theorem exists_reframed_target (B : LogarithmicProjection K i' D) [IsModificatio
     (hi : IsIntegralLattice i) :
     ∃ (C : LogarithmicProjection K i D) (e : FanEquiv C.fan B.fan),
       e.latticeEquiv = (b.equiv b' (Equiv.refl _)).toAddEquiv ∧
-      C.hom ≫ e.toFanHom.finiteFanSchemeHom K = B.hom ∧ IsModification C.hom := by
+      C.hom ≫ e.toFanHom.schemeMap K = B.hom ∧ IsModification C.hom := by
   let e := B.fan.mapEquivIso hi (b.equiv b' (Equiv.refl _)).symm.toAddEquiv
   have hN' := (Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2)
   let e' : FanEquiv (B.reframe e hN').fan B.fan := (B.reframe_fan e hN').symm ▸ e.symm

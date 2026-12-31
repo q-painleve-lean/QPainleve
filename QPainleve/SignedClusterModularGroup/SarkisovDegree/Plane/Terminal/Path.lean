@@ -68,7 +68,7 @@ theorem exists_sarkisov_path_of_plane_degree_one
         (p : SarkisovPath A B),
         @Quiver.Path.length _ sarkisovQuiver A B p = 1 ∧
         p.rationalMap =
-          ((e.toFanHom.finiteFanSchemeHom k₀) ≫ (B.fan.torusTranslationIso k₀
+          ((e.toFanHom.schemeMap k₀) ≫ (B.fan.torusTranslationIso k₀
             c).hom).toRationalMap := by
   intro hNoeth hY hSmooth hInt x hd A B hA hB ha hb
   let := hNoeth
@@ -108,7 +108,7 @@ theorem exists_sarkisov_path_of_plane_degree_one
     ⟨_, hΨ, hcΨ, _, hqOver, hqDom, hqPole⟩
   let : Nonempty A.fan.cones := hcΦ.nonempty_cones
   let : Nonempty B.fan.cones := hcΨ.nonempty_cones
-  let f := (e.toFanHom.finiteFanSchemeHom k₀) ≫ (B.fan.torusTranslationIso k₀ c).hom
+  let f := (e.toFanHom.schemeMap k₀) ≫ (B.fan.torusTranslationIso k₀ c).hom
   have hEq : A.hom ≫ f = B.hom := by
     apply (cancel_mono (planeIso[b',hi]).hom).mp
     simpa only [A, B, f, Category.assoc, Iso.inv_hom_id, Category.comp_id] using hcomm

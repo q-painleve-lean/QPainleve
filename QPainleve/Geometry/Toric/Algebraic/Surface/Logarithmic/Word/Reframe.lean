@@ -45,10 +45,10 @@ private theorem xEvaluation_eq_of_reframed_hom (U : OrderedToricModel A m)
     (W : OrderedToricModel B m) (f : FanEquiv U.fan W.fan)
     (hb : W.basis = U.basis.map f.latticeEquiv.toIntLinearEquiv)
     (ht : W.rays = f.rayEquiv ∘ U.rays) (hc : W.parameters = U.parameters)
-    (hhom : U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) = W.hom) :
+    (hhom : U.hom ≫ (f.toFanHom.schemeMap k₀) = W.hom) :
     W.xEvaluation = U.xEvaluation := by
   let c := centerCharacter U.parameters
-  have h : (f.toFanHom.finiteFanSchemeHom k₀).toRationalMap.comp
+  have h : (f.toFanHom.schemeMap k₀).toRationalMap.comp
     (W.fan.xEvaluation k₀ W.basis W.rays c) =
       U.fan.xEvaluation k₀ U.basis U.rays c := by
     rw [hb, ht]
@@ -68,7 +68,7 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
       (f : FanEquiv U.fan W.fan),
       f.latticeEquiv = e ∧ W.basis = U.basis.map f.latticeEquiv.toIntLinearEquiv ∧
       W.rays = f.rayEquiv ∘ U.rays ∧ W.parameters = U.parameters ∧
-      U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) = W.hom ∧ IsModification B.hom ∧
+      U.hom ≫ (f.toFanHom.schemeMap k₀) = W.hom ∧ IsModification B.hom ∧
       W.exchangeMatrix = U.exchangeMatrix ∧ W.xEvaluation = U.xEvaluation := by
   let f := U.fan.mapEquivIso hi' e
   have rank := (finrank_eq_card_basis U.basis).trans (Fintype.card_fin 2)
@@ -87,10 +87,10 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
   obtain ⟨g, ⟨hg, hgB⟩, -⟩ := f.existsUnique_isLift_internalBlowupTower k₀ U.basis b
     (U.basis.detDualEquiv_map f.latticeEquiv.toIntLinearEquiv) U.rays U.parameters
   let w : T.1 ≅ Z := g.symm ≪≫ U.iso
-  have hB : B.hom = U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) := eq_of_heq hB
+  have hB : B.hom = U.hom ≫ (f.toFanHom.schemeMap k₀) := eq_of_heq hB
   have hbase : g.hom ≫ T.2.toTower.toBase =
-      U.tower.2.toTower.toBase ≫ (f.toFanHom.finiteFanSchemeHom k₀) := by
-    simpa only [FanEquiv.finiteFanSchemeIso_hom] using hg.hom_toBase
+      U.tower.2.toTower.toBase ≫ (f.toFanHom.schemeMap k₀) := by
+    simpa only [FanEquiv.schemeIso_hom] using hg.hom_toBase
   have hw : w.hom ≫ B.hom = T.2.toTower.toBase := by
     exact (cancel_epi g.hom).mp (by
       simpa only [w, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc, hB, U.hom_def,
@@ -102,10 +102,10 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
     rw [comap_comp, U.pole_eq, ← hker, ← comap_comp, Iso.inv_hom_id, comap_id]
   let W : OrderedToricModel B m :=
     ⟨B.fan, B.isRegular, IsSubdivision.refl B.fan, b, t, U.parameters, w,
-      by simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id]
+      by simpa only [IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.comp_id]
         using hw, pole⟩
-  have hhom : U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) = W.hom := by
-    simpa only [W, IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id]
+  have hhom : U.hom ≫ (f.toFanHom.schemeMap k₀) = W.hom := by
+    simpa only [W, IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.comp_id]
       using (hB.symm.trans W.hom_comp_subdivision.symm)
   refine ⟨B, W, f, Fan.mapEquivIso_latticeEquiv _ _ _, rfl, rfl, rfl, hhom, hmod, ?_,
     U.xEvaluation_eq_of_reframed_hom W f rfl rfl rfl hhom⟩

@@ -42,7 +42,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Φ "]" => Fan.finiteFanScheme K Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) K
 local notation "base[" A "]" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 

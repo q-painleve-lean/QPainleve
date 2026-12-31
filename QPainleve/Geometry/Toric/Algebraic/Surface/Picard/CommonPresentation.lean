@@ -58,7 +58,7 @@ private theorem centerRays_of_matching_strictRayClasses
       Additive (LineBundleClass (model[b, s, c]).1))
     (hcoord : ∀ a t, e (tower[b', s', d].picardHom (a, t)) =
       tower[b, s, c].picardHom
-        (Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k₀) a.toMul), t))
+        (Additive.ofMul (pullback (f.toFanHom.schemeMap k₀) a.toMul), t))
     (hboundary : ∀ r, e (strict[hΨ, b', s', d] (f.rayEquiv r)) = strict[hΦ, b, s, c] r) :
     f.rayEquiv ∘ s = s' := by
   classical
@@ -111,7 +111,7 @@ theorem exists_common_toric_presentation_of_picard_isometry
     (hD : ∀ j, e (strict[hΨ, b', s', d] (v j)) = strict[hΦ, b, s, c] (u j)) :
     ∃! f : FanEquiv Φ Ψ, (∀ j, f.rayEquiv (u j) = v j) ∧ f.rayEquiv ∘ s = s' ∧
       ∃ g : (model[b, s, d]).1 ≅ (model[b', s', d]).1,
-        IsLift (f.finiteFanSchemeIso k₀) (tower[b, s, d]) (tower[b', s', d]) g ∧
+        IsLift (f.schemeIso k₀) (tower[b, s, d]) (tower[b', s', d]) g ∧
         (model[b, s, d]).2.boundaryι ≫ g.hom =
           (f.boundaryIso k₀ h₀ h₁).hom ≫ (model[b', s', d]).2.boundaryι ∧
         ∀ L : LineBundleClass (model[b', s', d]).1,
@@ -137,13 +137,13 @@ theorem exists_common_toric_presentation_of_picard_isometry
     rw [← h, hcoord, ← hL, hg.pullback_picardHom, ofMul_toMul,
       ← internalBlowupPicardMarking_apply k₀ b s c hΦ,
       ← internalBlowupPicardMarking_apply k₀ b s d hΦ]
-    simp only [LinearEquiv.symm_apply_apply, FanEquiv.finiteFanSchemeIso_hom]
+    simp only [LinearEquiv.symm_apply_apply, FanEquiv.schemeIso_hom]
   · intro f' hf'
     obtain ⟨hray, -, g', hg', -, hmark⟩ := hf'
     refine huniq f' ⟨hray, fun a t ↦ ?_⟩
     apply (mark[b, s, c, hΦ]).symm.injective
     have h := hmark (tower[b', s', d].picardHom (a, t)).toMul
-    rw [ofMul_toMul, hg'.pullback_picardHom, ofMul_toMul, FanEquiv.finiteFanSchemeIso_hom,
+    rw [ofMul_toMul, hg'.pullback_picardHom, ofMul_toMul, FanEquiv.schemeIso_hom,
       ← internalBlowupPicardMarking_apply k₀ b s d hΦ, LinearEquiv.symm_apply_apply] at h
     rwa [← internalBlowupPicardMarking_apply k₀ b s c hΦ, LinearEquiv.symm_apply_apply]
 

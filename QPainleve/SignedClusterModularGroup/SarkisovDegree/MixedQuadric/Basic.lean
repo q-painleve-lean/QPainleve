@@ -55,7 +55,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "X[" coeff "," Δ "]" => Fan.finiteFanScheme coeff Δ
 local notation "f[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := k₀) _ σ)
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom H) k₀
 local notation "D[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "R[" f "]" => ramificationIdealSheaf k₀ f
 local notation "S" => Spec (CommRingCat.of k₀)
@@ -327,7 +327,7 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
         (W₀ : Scheme) (V₀ : BlowupTower X[k₀,Θ] (1 + (1 + n)) W₀)
         (u₀ : Z ≅ W₀) (W : Scheme) (V : BlowupTower X[k₀,Θ] (1 + (1 + n)) W)
         (hV : IsClosedPointTower X[k₀,Θ] V) (k₁ : Z ≅ W),
-        let τq := ((Fan.quadricRulingExchange b' hΘ hcΘ s' hs').toFanHom.finiteFanSchemeHom k₀)
+        let τq := ((Fan.quadricRulingExchange b' hΘ hcΘ s' hs').toFanHom.schemeMap k₀)
         U.toBase.toRationalMap.comp μ[Ψ,d,r',hr',c'] = (u₀.hom ≫ V₀.toBase).toRationalMap ∧
         (u₀.hom ≫ V₀.toBase) ≫ τq = k₁.hom ≫ V.toBase ∧
         let g' := k₁.inv ≫ e.inv ≫ g
@@ -383,15 +383,15 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
   -- The return mutation and the ruling exchange act on the isomorphic resolving tower.
   obtain ⟨b', hs', W₀, V₀, hV₀, u₀, hμ, _, hover, hcoord⟩ :=
     hU.exists_quadric_resolution_of_hirzebruchOne_mutation k₀ d hΨ hcΨ r' hr' c' k hk hkfirst
-  let τq := ((Fan.quadricRulingExchange b' hΘ hcΘ s' hs').toFanHom.finiteFanSchemeHom k₀)
+  let τq := ((Fan.quadricRulingExchange b' hΘ hcΘ s' hs').toFanHom.schemeMap k₀)
   let R := V₀.transport (asIso τq)
   let k₁ := u₀ ≪≫ R.iso
   have hproj : (u₀.hom ≫ V₀.toBase) ≫ τq = k₁.hom ≫ R.tower.toBase := by
     rw [Category.assoc, Iso.trans_hom, Category.assoc, R.isLift.hom_toBase, asIso_hom]
   have h₀ : e.hom ≫ U.toBase ≫ f[Ψ] = T.toBase ≫ f[Φ] := by
     rw [← Category.assoc, ← hq', Category.assoc,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec,
-      ← FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀ (Fan.IsSubdivision.toFanHom s),
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec,
+      ← FanHom.schemeMap_comp_finiteFanSchemeToSpec (Fan.IsSubdivision.toFanHom s) k₀,
       ← Category.assoc, hq]
   refine ⟨b', hs', W₀, V₀, u₀, R.top, R.tower, R.isLift.isClosedPointTower hV₀, k₁, hμ, hproj, ?_⟩
   have hover' : k₁.hom ≫ R.tower.toBase ≫ f[Θ] = U.toBase ≫ f[Ψ] := by
@@ -473,7 +473,7 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
       simpa only [Fan.finiteFanScheme_over k₀] using h₀⟩
     let p := u₀.hom ≫ V₀.toBase
     have hexchange : D[Θ].comap τq = D[Θ] :=
-      FanEquiv.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀
+      FanEquiv.comap_boundaryIdealSheaf_schemeMap k₀
         (Fan.quadricRulingExchange b' hΘ hcΘ s' hs')
         hcΘ.nonempty_cones hcΘ.nonempty_cones
     have heq : (e ≪≫ k₁).hom ≫ R.tower.toBase = e.hom ≫ k₁.hom ≫ R.tower.toBase := by

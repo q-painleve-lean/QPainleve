@@ -58,10 +58,10 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
       σ.val = hull ℝ (Set.range (i ∘ b)) ∧ d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧
       rays[Ψ] = {d 0, d 1, -d 0, (e + 1) • d 0 - d 1} ∧
       a.primitiveGenerator = b 0 + b 1 ∧ r.primitiveGenerator = b 1 ∧
-      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k ∧
-      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
-      (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k a ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay r) ∧
+      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k ∧
+      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k ∧
+      (I[σ]).comap (s.toFanHom.schemeMap k) = F.rayIdealSheaf k a ∧
+      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay r) ∧
       ((I[σ]).blowupMap (Φ.rayIdealSheaf k r).subschemeι).ker.comap g.hom =
         F.rayIdealSheaf k (s.liftRay r) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
@@ -77,8 +77,8 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
   have hcF := s.isComplete_iff.mpr hc
   let TargetComparison (G : Fan i) : Prop :=
     ∃ (hG : G.IsRegular) (t : G.IsSubdivision Ψ) (g' : X[G] ≅ (I[τ]).blowup) (r' : G.Ray),
-      r'.primitiveGenerator = b 1 ∧ g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = G.rayIdealSheaf k r'
+      r'.primitiveGenerator = b 1 ∧ g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k ∧
+      (I[τ]).comap (t.toFanHom.schemeMap k) = G.rayIdealSheaf k r'
   have htarget : TargetComparison F := by
     -- Transport the entire target-side comparison along equality of the common fans.
     rw [show F = Ψ.starSubdivisionAlong hΨ τ.property from hstar.symm]
@@ -91,8 +91,8 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
     ((s.primitiveGenerator_liftRay r).trans (hgen.trans hr'.symm))
   have hsource := Φ.comap_ker_distinguishedSection_eq_rayIdealSheaf k hΦ σ h₀ hN hσ g hg
   have hnot : (Φ.rayGenericPoint k r).val ∉ ((I[σ]).support : Set X[Φ]) := by
-    rw [← s.finiteFanSchemeHom_rayGenericPoint_liftRay k r, ← Set.mem_preimage,
-      ← Closeds.coe_preimage _ (s.toFanHom.finiteFanSchemeHom k).continuous,
+    rw [← s.schemeMap_rayGenericPoint_liftRay k r, ← Set.mem_preimage,
+      ← Closeds.coe_preimage _ (s.toFanHom.schemeMap k).continuous,
       ← support_comap, hsource, F.coe_support_rayIdealSheaf k]
     intro hm
     have he := Fan.rayGenericPoint_injective k

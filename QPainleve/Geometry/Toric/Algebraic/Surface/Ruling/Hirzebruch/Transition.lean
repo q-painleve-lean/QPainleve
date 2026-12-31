@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Trivi
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Torus
 
 import Mathlib.LinearAlgebra.Transvection.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 
 /-!
 # The transition of a Hirzebruch ruling over the base torus
@@ -210,7 +211,7 @@ private theorem fst_comp_overlapChartFanEquiv (k : Fin 2) :
 
 local notation "q" => ((projectiveLineTorusFan.finiteFanScheme K) ↘ S)
 local notation "p" => (projectiveLine K ↘ S)
-local notation "ι[" k "]" => (FanHom.finiteFanSchemeHom K (projectiveLineTorusToAffineFan k))
+local notation "ι[" k "]" => (FanHom.schemeMap (projectiveLineTorusToAffineFan k) K)
 local notation "Pₜ" => pullback p q
 
 local notation "J" => IsPullback.isoPullback (isPullback_projectiveLineTorusProduct K)
@@ -220,7 +221,7 @@ local notation "I" => IsPullback.isoPullback (Fan.isPullback_characterRulingToru
 expressed as the product of the projective line and that torus. -/
 def hirzebruchRulingTorusChartIso (k : Fin 2) :
     pullback g (projectiveLineTorusι K) ≅ Pₜ :=
-  (I).symm ≪≫ asIso ((overlapChartFanEquiv b e r hr hΦ hc k).toFanHom.finiteFanSchemeHom K) ≪≫ J
+  (I).symm ≪≫ asIso ((overlapChartFanEquiv b e r hr hΦ hc k).toFanHom.schemeMap K) ≪≫ J
 
 local notation "C[" k "]" => hirzebruchRulingTorusChartIso K b e r hr hΦ hc k
 
@@ -229,7 +230,7 @@ local notation "C[" k "]" => hirzebruchRulingTorusChartIso K b e r hr hΦ hc k
 theorem hirzebruchRulingTorusChartIso_hom_snd (k : Fin 2) :
     (C[k]).hom ≫ pullback.snd p q = pullback.snd g (projectiveLineTorusι K) := by
   simp only [hirzebruchRulingTorusChartIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    IsPullback.isoPullback_hom_snd, asIso_hom, ← FanHom.finiteFanSchemeHom_comp K,
+    IsPullback.isoPullback_hom_snd, asIso_hom, ← FanHom.schemeMap_comp (R := K),
     snd_comp_overlapChartFanEquiv]
   exact (Φ.isPullback_characterRulingTorusSubfan K m h).isoPullback_inv_snd
 
@@ -238,13 +239,13 @@ private theorem torusSubfanToAffine_comp_pullback (k : Fin 2) :
         (pullback.snd g (projectiveLineTorusι K) ≫ ι[k])
         (by rw [Category.assoc, projectiveLineTorusToAffineFan_algebraicMap_comp_ι,
           pullback.condition]) =
-      (torusSubfanToAffine b e r hr k).finiteFanSchemeHom K ≫
+      (torusSubfanToAffine b e r hr k).schemeMap K ≫
         (isPullback_hirzebruchRulingAffineFan K b e r hr k).isoPullback.hom := by
   apply pullback.hom_ext
   · simp only [Category.assoc, pullback.lift_fst, IsPullback.isoPullback_hom_fst,
-      ← FanHom.finiteFanSchemeHom_comp K, affineInclusion_comp_torusSubfanToAffine]
+      ← FanHom.schemeMap_comp (R := K), affineInclusion_comp_torusSubfanToAffine]
   · simp only [Category.assoc, pullback.lift_snd, IsPullback.isoPullback_hom_snd_assoc,
-      IsPullback.isoPullback_hom_snd, ← FanHom.finiteFanSchemeHom_comp K,
+      IsPullback.isoPullback_hom_snd, ← FanHom.schemeMap_comp (R := K),
       affineProjection_comp_torusSubfanToAffine]
 
 /-- Pulling the affine ruling trivialization back to the base torus gives
@@ -252,7 +253,7 @@ private theorem torusSubfanToAffine_comp_pullback (k : Fin 2) :
 on the base. -/
 theorem hirzebruchRulingTorusChartIso_comp_pullback (k : Fin 2) :
     (C[k]).hom ≫ pullback.lift (pullback.fst p q) (pullback.snd p q ≫ ι[k])
-        (by rw [Category.assoc, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K,
+        (by rw [Category.assoc, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K),
           ← Fan.finiteFanScheme_over K, pullback.condition]) =
       pullback.lift (pullback.fst g (projectiveLineTorusι K))
           (pullback.snd g (projectiveLineTorusι K) ≫ ι[k])
@@ -265,9 +266,9 @@ theorem hirzebruchRulingTorusChartIso_comp_pullback (k : Fin 2) :
       Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc, IsPullback.isoPullback_hom_fst,
       asIso_hom]
     rw [← Category.assoc (I).hom, torusSubfanToAffine_comp_pullback, Category.assoc,
-      hirzebruchRulingAffineIso_hom_fst, ← reassoc_of% FanHom.finiteFanSchemeHom_comp K,
-      fst_comp_overlapChartFanEquiv, reassoc_of% FanHom.finiteFanSchemeHom_comp K,
-      reassoc_of% FanHom.finiteFanSchemeHom_comp K]
+      hirzebruchRulingAffineIso_hom_fst, ← reassoc_of% FanHom.schemeMap_comp (R := K),
+      fst_comp_overlapChartFanEquiv, reassoc_of% FanHom.schemeMap_comp (R := K),
+      reassoc_of% FanHom.schemeMap_comp (R := K)]
   · simp
 
 private theorem overlapChartFanEquiv_symm_trans :
@@ -292,14 +293,14 @@ private theorem snd_comp_projectiveLineTorusShear (e : ℤ) :
 /-- The automorphism changing from the first affine product to the second on the
 overlap, as an isomorphism of schemes over the base torus. -/
 def hirzebruchRulingOverlapTransition (e : ℤ) : Pₜ ≅ Pₜ :=
-  (J).symm ≪≫ asIso ((projectiveLineTorusShear e).toFanHom.finiteFanSchemeHom K) ≪≫ J
+  (J).symm ≪≫ asIso ((projectiveLineTorusShear e).toFanHom.schemeMap K) ≪≫ J
 
 /-- In the product fan coordinates the overlap map is the algebraic realization
 of the toric shear. -/
 @[reassoc]
 theorem isoPullback_hom_comp_hirzebruchRulingOverlapTransition_hom (e : ℤ) :
     (J).hom ≫ (hirzebruchRulingOverlapTransition K e).hom =
-      (projectiveLineTorusShear e).toFanHom.finiteFanSchemeHom K ≫ (J).hom := by
+      (projectiveLineTorusShear e).toFanHom.schemeMap K ≫ (J).hom := by
   simp only [hirzebruchRulingOverlapTransition, Iso.trans_hom, Iso.symm_hom,
     Iso.hom_inv_id_assoc, asIso_hom]
 
@@ -308,7 +309,7 @@ theorem isoPullback_hom_comp_hirzebruchRulingOverlapTransition_hom (e : ℤ) :
 theorem hirzebruchRulingOverlapTransition_hom_snd (e : ℤ) :
     (hirzebruchRulingOverlapTransition K e).hom ≫ pullback.snd p q = pullback.snd p q := by
   simp only [hirzebruchRulingOverlapTransition, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    IsPullback.isoPullback_hom_snd, asIso_hom, ← FanHom.finiteFanSchemeHom_comp K,
+    IsPullback.isoPullback_hom_snd, asIso_hom, ← FanHom.schemeMap_comp (R := K),
     snd_comp_projectiveLineTorusShear]
   exact (isPullback_projectiveLineTorusProduct K).isoPullback_inv_snd
 
@@ -319,6 +320,6 @@ theorem hirzebruchRulingTorusChartIso_hom_comp_overlapTransition :
   simp only [hirzebruchRulingTorusChartIso, hirzebruchRulingOverlapTransition,
     ← overlapChartFanEquiv_symm_trans b e r hr hΦ hc, Iso.trans_hom, Iso.symm_hom,
     asIso_hom, Category.assoc, Iso.hom_inv_id_assoc, FanEquiv.toFanHom_trans,
-    FanHom.finiteFanSchemeHom_comp K, FanEquiv.finiteFanSchemeHom_comp_symm_assoc K]
+    FanHom.schemeMap_comp, FanEquiv.schemeMap_comp_symm_assoc]
 
 end TauCeti.Toric.Fan

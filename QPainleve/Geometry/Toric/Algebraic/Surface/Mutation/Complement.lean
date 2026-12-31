@@ -8,9 +8,9 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Chart
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Integral
 import QPainleve.AlgebraicGeometry.Gluing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap

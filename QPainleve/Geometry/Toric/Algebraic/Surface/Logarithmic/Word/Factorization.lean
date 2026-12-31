@@ -36,7 +36,7 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 
 variable {Z W : Scheme} [Z.Over (Spec (.of k₀))] [W.Over (Spec (.of k₀))]
   [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k₀))] [SmoothOfRelativeDimension 2 (W ↘ Spec

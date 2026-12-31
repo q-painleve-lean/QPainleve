@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
@@ -147,14 +147,14 @@ noncomputable def affineChartProdIso :
 @[reassoc (attr := simp)]
 theorem affineChartProdIso_hom_fst :
     (affineChartProdIso R hi hi' σ τ).hom ≫ pullback.fst _ _ =
-      affineChartMap R (σ := σ.prod τ) (τ := σ)
+      coneChartMap R (σ := σ.prod τ) (τ := σ)
         (hi.prod hi') hi (AddMonoidHom.fst N N') (LinearMap.fst ℝ V V')
         (fun n ↦ by simp) (by
           simpa only [LinearMap.coe_fst, Submodule.prod_coe] using
             (Set.mapsTo_fst_prod (s := (σ : Set V)) (t := (τ : Set V')))) := by
   simp only [affineChartProdIso, Iso.trans_hom, Iso.symm_hom,
     Category.assoc, pullbackSpecIso_inv_fst, Functor.mapIso_hom, Iso.op_hom, Scheme.Spec_map]
-  rw [← Spec.map_comp, affineChartMap_def]
+  rw [← Spec.map_comp, coneChartMap_def, coneChartRingMap_toRingHom]
   congr 1
   exact congrArg (fun f ↦ CommRingCat.ofHom f.toRingHom)
     (affineChartRingProdEquiv_comp_includeLeft R hi hi' σ τ)
@@ -163,14 +163,14 @@ theorem affineChartProdIso_hom_fst :
 @[reassoc (attr := simp)]
 theorem affineChartProdIso_hom_snd :
     (affineChartProdIso R hi hi' σ τ).hom ≫ pullback.snd _ _ =
-      affineChartMap R (σ := σ.prod τ) (τ := τ)
+      coneChartMap R (σ := σ.prod τ) (τ := τ)
         (hi.prod hi') hi' (AddMonoidHom.snd N N') (LinearMap.snd ℝ V V')
         (fun n ↦ by simp) (by
           simpa only [LinearMap.coe_snd, Submodule.prod_coe] using
             (Set.mapsTo_snd_prod (s := (σ : Set V)) (t := (τ : Set V')))) := by
   simp only [affineChartProdIso, Iso.trans_hom, Iso.symm_hom,
     Category.assoc, pullbackSpecIso_inv_snd, Functor.mapIso_hom, Iso.op_hom, Scheme.Spec_map]
-  rw [← Spec.map_comp, affineChartMap_def]
+  rw [← Spec.map_comp, coneChartMap_def, coneChartRingMap_toRingHom]
   congr 1
   exact congrArg (fun f ↦ CommRingCat.ofHom f.toRingHom)
     (affineChartRingProdEquiv_comp_includeRight R hi hi' σ τ)
@@ -188,18 +188,18 @@ variable (Φ : Fan i) (Ψ : Fan i')
 /-- On a product affine chart, the algebraic map of the first fan projection is the affine
 toric projection followed by the corresponding chart inclusion. -/
 @[reassoc]
-theorem affineChartι_prodCone_comp_fst_finiteFanSchemeHom
+theorem affineChartι_prodCone_comp_fst_schemeMap
     (σ : Φ.cones) (τ : Ψ.cones) :
     (Φ.prod Ψ).affineChartι R (Φ.prodCone Ψ σ τ) ≫
-        (FanHom.fst Φ Ψ).finiteFanSchemeHom R =
-      affineChartMap R (σ := σ.val.prod τ.val) (τ := σ.val)
+        (FanHom.fst Φ Ψ).schemeMap R =
+      coneChartMap R (σ := σ.val.prod τ.val) (τ := σ.val)
           (Φ.lattice.prod Ψ.lattice) Φ.lattice
           (AddMonoidHom.fst N N') (LinearMap.fst ℝ V V') (fun _ ↦ by simp)
           (by
             simpa only [LinearMap.coe_fst, Submodule.prod_coe] using
               (Set.mapsTo_fst_prod (s := (σ.val : Set V)) (t := (τ.val : Set V')))) ≫
         Φ.affineChartι R σ := by
-  convert affineChartι_comp_finiteFanSchemeHom R (FanHom.fst Φ Ψ)
+  convert affineChartι_comp_schemeMap_of_mapsTo (FanHom.fst Φ Ψ) R
     (Φ.prodCone Ψ σ τ) σ
     (fun _ hx ↦ by simpa only [FanHom.fst_realMap, LinearMap.fst_apply] using hx.1) using 3
   simp only [FanHom.fst_latticeMap, FanHom.fst_realMap]
@@ -207,18 +207,18 @@ theorem affineChartι_prodCone_comp_fst_finiteFanSchemeHom
 /-- On a product affine chart, the algebraic map of the second fan projection is the affine
 toric projection followed by the corresponding chart inclusion. -/
 @[reassoc]
-theorem affineChartι_prodCone_comp_snd_finiteFanSchemeHom
+theorem affineChartι_prodCone_comp_snd_schemeMap
     (σ : Φ.cones) (τ : Ψ.cones) :
     (Φ.prod Ψ).affineChartι R (Φ.prodCone Ψ σ τ) ≫
-        (FanHom.snd Φ Ψ).finiteFanSchemeHom R =
-      affineChartMap R (σ := σ.val.prod τ.val) (τ := τ.val)
+        (FanHom.snd Φ Ψ).schemeMap R =
+      coneChartMap R (σ := σ.val.prod τ.val) (τ := τ.val)
           (Φ.lattice.prod Ψ.lattice) Ψ.lattice
           (AddMonoidHom.snd N N') (LinearMap.snd ℝ V V') (fun _ ↦ by simp)
           (by
             simpa only [LinearMap.coe_snd, Submodule.prod_coe] using
               (Set.mapsTo_snd_prod (s := (σ.val : Set V)) (t := (τ.val : Set V')))) ≫
         Ψ.affineChartι R τ := by
-  convert affineChartι_comp_finiteFanSchemeHom R (FanHom.snd Φ Ψ)
+  convert affineChartι_comp_schemeMap_of_mapsTo (FanHom.snd Φ Ψ) R
     (Φ.prodCone Ψ σ τ) τ
     (fun _ hx ↦ by simpa only [FanHom.snd_realMap, LinearMap.snd_apply] using hx.2) using 3
   simp only [FanHom.snd_latticeMap, FanHom.snd_realMap]
@@ -234,8 +234,8 @@ over `Spec R`, through the algebraic maps induced by the fan projections. -/
 noncomputable def finiteFanSchemeProdComparison :
     ((Φ.prod Ψ).finiteFanScheme R) ⟶
       pullback (Φ.finiteFanSchemeToSpec R) (Ψ.finiteFanSchemeToSpec R) :=
-  pullback.lift ((FanHom.fst Φ Ψ).finiteFanSchemeHom R) ((FanHom.snd Φ Ψ).finiteFanSchemeHom R)
-    (by simp only [FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec])
+  pullback.lift ((FanHom.fst Φ Ψ).schemeMap R) ((FanHom.snd Φ Ψ).schemeMap R)
+    (by simp only [FanHom.schemeMap_comp_finiteFanSchemeToSpec])
 
 /-- The first projection of the product comparison is the toric map induced by the first fan
 projection. -/
@@ -243,7 +243,7 @@ projection. -/
 theorem finiteFanSchemeProdComparison_fst :
     Φ.finiteFanSchemeProdComparison R Ψ ≫
         pullback.fst (Φ.finiteFanSchemeToSpec R) (Ψ.finiteFanSchemeToSpec R) =
-      (FanHom.fst Φ Ψ).finiteFanSchemeHom R := by
+      (FanHom.fst Φ Ψ).schemeMap R := by
   simp [finiteFanSchemeProdComparison]
 
 /-- The second projection of the product comparison is the toric map induced by the second fan
@@ -252,7 +252,7 @@ projection. -/
 theorem finiteFanSchemeProdComparison_snd :
     Φ.finiteFanSchemeProdComparison R Ψ ≫
         pullback.snd (Φ.finiteFanSchemeToSpec R) (Ψ.finiteFanSchemeToSpec R) =
-      (FanHom.snd Φ Ψ).finiteFanSchemeHom R := by
+      (FanHom.snd Φ Ψ).schemeMap R := by
   simp [finiteFanSchemeProdComparison]
 
 /-- The product of two affine chart inclusions, as a morphism from the fibre product of the
@@ -305,10 +305,10 @@ theorem affineChartι_comp_finiteFanSchemeProdComparison
         Φ.affineChartProdMap R Ψ σ τ := by
   apply pullback.hom_ext
   · simp only [Category.assoc, finiteFanSchemeProdComparison_fst,
-      FanHom.affineChartι_prodCone_comp_fst_finiteFanSchemeHom,
+      FanHom.affineChartι_prodCone_comp_fst_schemeMap,
       affineChartProdMap_fst, affineChartProdIso_hom_fst_assoc]
   · simp only [Category.assoc, finiteFanSchemeProdComparison_snd,
-      FanHom.affineChartι_prodCone_comp_snd_finiteFanSchemeHom,
+      FanHom.affineChartι_prodCone_comp_snd_schemeMap,
       affineChartProdMap_snd, affineChartProdIso_hom_snd_assoc]
 
 /-- The product of two affine cone opens is open in the fibre product of the fan schemes. -/
@@ -455,8 +455,8 @@ theorem finiteFanSchemeProdIso_inv :
 
 /-- The algebraic maps of the fan projections exhibit the product-fan scheme as a fibre
 product over `Spec R`. -/
-theorem isPullback_fst_snd_finiteFanSchemeHom :
-    IsPullback ((FanHom.fst Φ Ψ).finiteFanSchemeHom R) ((FanHom.snd Φ Ψ).finiteFanSchemeHom R)
+theorem isPullback_fst_snd_schemeMap :
+    IsPullback ((FanHom.fst Φ Ψ).schemeMap R) ((FanHom.snd Φ Ψ).schemeMap R)
       (Φ.finiteFanSchemeToSpec R) (Ψ.finiteFanSchemeToSpec R) := by
   refine IsPullback.of_iso_pullback ?_ (Φ.finiteFanSchemeProdIso R Ψ) ?_ ?_
   · exact ⟨by

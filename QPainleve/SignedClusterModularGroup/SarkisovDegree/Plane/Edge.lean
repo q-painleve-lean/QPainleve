@@ -110,7 +110,7 @@ private theorem edgeLink_coordinates
       Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d f') rankTwo)
         ((hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     let x := (T.picardMarking hT f).symm (Additive.ofMul L)
-    let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd).toFanHom.finiteFanSchemeHom k₀)
+    let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd).toFanHom.schemeMap k₀)
     let q := U.transport (asIso τ)
     let hQ := q.isLift.isClosedPointTower hU
     let y := (q.tower.picardMarking hQ f').symm
@@ -256,7 +256,7 @@ theorem exists_quadric_resolution_of_plane_edge_link [(X).IsProjectiveOver k₀]
         ![d 0, d 1, -d 0, (0 : ℤ) • d 0 - d 1])
       (Z : Scheme) (U : BlowupTower X' (1 + n) Z) (hU : IsClosedPointTower X' U)
       (e : W ≅ Z) (p : W ⟶ X'),
-      let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd).toFanHom.finiteFanSchemeHom k₀)
+      let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd).toFanHom.schemeMap k₀)
       let g' := e.inv ≫ g
       T.toBase.toRationalMap.comp μ = p.toRationalMap ∧
       p ≫ f' = T.toBase ≫ f ∧
@@ -286,7 +286,7 @@ theorem exists_quadric_resolution_of_plane_edge_link [(X).IsProjectiveOver k₀]
   obtain ⟨Z, U, e, hU, hover, he, hmark⟩ :=
     edgeMutation_marking k₀ b hΦ hc r hr ρ c hρ hT j hj hfirst d hd₀
       (by simpa only [Bool.false_eq_true, ↓reduceIte] using hd₁) hd'
-  let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd').toFanHom.finiteFanSchemeHom k₀)
+  let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd').toFanHom.schemeMap k₀)
   let q := U.transport (asIso τ)
   let hQ := q.isLift.isClosedPointTower hU
   let p := e.hom ≫ U.toBase

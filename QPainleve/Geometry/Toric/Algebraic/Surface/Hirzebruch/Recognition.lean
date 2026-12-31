@@ -41,7 +41,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "X" => Fan.finiteFanScheme k₀ Φ
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "L" => projectiveLine k₀
-local notation "p[" k "]" => projectiveLine.polynomialPoint k₀ (RingHom.id k₀) k 0
 local notation "b'" => b.reindex (Equiv.swap 0 1)
 local notation "r'" => Equiv.trans (Equiv.trans (Equiv.swap (0 : Fin 4) 1) (Equiv.swap 2 3)) r
 local notation "hr'" => quadric_swapped_generators b r hr

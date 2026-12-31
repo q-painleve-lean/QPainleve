@@ -69,12 +69,12 @@ private theorem pullback_eq_of_rayClasses [Nonempty Ψ.cones]
            let := hΨ.uniqueFactorizationMonoid_stalk k
            ∀ r : Φ.Ray, e₀ rayClass(Ψ,f.rayEquiv r) = rayClass(Φ,r))
     (a : Pic((Ψ.finiteFanScheme k))) :
-    e₀ a = Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k) a.toMul) := by
+    e₀ a = Additive.ofMul (pullback (f.toFanHom.schemeMap k) a.toMul) := by
   let := hΦ.uniqueFactorizationMonoid_stalk k
   let := hΨ.uniqueFactorizationMonoid_stalk k
   let := Fintype.ofFinite Ψ.Ray
   obtain ⟨x, rfl⟩ := Ψ.rayChartDivisorToPicard_surjective k hΨ a
-  let p := (pullbackHom (f.toFanHom.finiteFanSchemeHom k)).toAdditive
+  let p := (pullbackHom (f.toFanHom.schemeMap k)).toAdditive
   have hp (r : Ψ.Ray) : e₀ rayClass(Ψ,r) = p rayClass(Ψ,r) := by
     obtain ⟨s, rfl⟩ := f.rayEquiv.surjective r
     rw [he₀ s]
@@ -135,7 +135,7 @@ theorem existsUnique_fanEquiv_of_strictRayBoundaryClasses
     ∃! f : FanEquiv Φ Ψ, (∀ j, f.rayEquiv (u j) = v j) ∧
       ∀ (a : Pic((Ψ.finiteFanScheme k))) (t : Fin n → ℤ),
         e (U.picardHom (a, t)) =
-          T.picardHom (Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k) a.toMul), t) := by
+          T.picardHom (Additive.ofMul (pullback (f.toFanHom.schemeMap k) a.toMul), t) := by
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   let : SmoothOfRelativeDimension 2 s(Φ) := by

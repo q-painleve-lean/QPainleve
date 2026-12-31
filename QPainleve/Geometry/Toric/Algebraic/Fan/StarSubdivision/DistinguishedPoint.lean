@@ -38,7 +38,7 @@ theorem IsTwoRayStarSubdivision.exists_lift_distinguishedSection
     (h : Φ.IsTwoRayStarSubdivision Ψ) (hN : finrank ℤ N = 2)
     (τ : Φ.cones) (hτ : Nat.card (ToricRay τ.val) = 2) :
     ∃ υ : Ψ.cones, Nat.card (ToricRay υ.val) = 2 ∧
-      Ψ.distinguishedSection (R := R) υ ≫ h.isSubdivision.toFanHom.finiteFanSchemeHom R =
+      Ψ.distinguishedSection (R := R) υ ≫ h.isSubdivision.toFanHom.schemeMap R =
         Φ.distinguishedSection (R := R) τ := by
   cases h with
   | along hΦ σ hσ =>
@@ -67,7 +67,7 @@ theorem IsTwoRayStarSubdivision.exists_lift_distinguishedSection
           hτ, le_rfl⟩
     obtain ⟨υ, hυ, hle⟩ := hex
     have hsub := (IsTwoRayStarSubdivision.along hΦ σ hσ).isSubdivision
-    exact ⟨υ, hυ, hsub.distinguishedSection_comp_finiteFanSchemeHom_of_le_of_card_toricRay_eq_two
+    exact ⟨υ, hυ, hsub.distinguishedSection_comp_schemeMap_of_le_of_card_toricRay_eq_two
       R hΨ hN hυ hle⟩
 
 end TauCeti.Toric.Fan

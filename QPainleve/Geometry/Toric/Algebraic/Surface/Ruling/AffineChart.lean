@@ -65,18 +65,18 @@ variable (K : Type) [CommRing K]
 /-- The inclusion of the affine toric chart into the projective line. -/
 def projectiveLineAffineFanι (k : Fin 2) :
     ((projectiveLineAffineFan k).finiteFanScheme K) ⟶ projectiveLine K :=
-  (projectiveLineAffineFanInclusion k).finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom
+  (projectiveLineAffineFanInclusion k).schemeMap K ≫ (projectiveLineToricIso K).hom
 
 /-- The chart immersion is induced by the fan inclusion and the toric comparison. -/
 theorem projectiveLineAffineFanι_def (k : Fin 2) :
     projectiveLineAffineFanι K k =
-      (projectiveLineAffineFanInclusion k).finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom :=
+      (projectiveLineAffineFanInclusion k).schemeMap K ≫ (projectiveLineToricIso K).hom :=
   (rfl)
 
 instance (k : Fin 2) : IsOpenImmersion (projectiveLineAffineFanι K k) := by
   rw [projectiveLineAffineFanι]
-  let : IsOpenImmersion ((projectiveLineAffineFanInclusion k).finiteFanSchemeHom K) :=
-    (P₁).isOpenImmersion_subfanInclusion_finiteFanSchemeHom K
+  let : IsOpenImmersion ((projectiveLineAffineFanInclusion k).schemeMap K) :=
+    (P₁).isOpenImmersion_subfanInclusion_schemeMap K
       (projectiveLineAffineFan k).cones (projectiveLineAffineFan_cones_subset k)
       (projectiveLineAffineFan k).mem_of_isFaceOf
   infer_instance
@@ -104,9 +104,9 @@ def projectiveLineAffineFanIso (k : Fin 2) :
   let σ' : (P₁).cones := ⟨σ.val, projectiveLineAffineFan_cones_subset k σ.property⟩
   have hτ : σ' = τ :=
     Subtype.ext (projectiveSpaceMaximalCone_finOne_val k).symm
-  have hj : j ≫ (projectiveLineAffineFanInclusion k).finiteFanSchemeHom K =
+  have hj : j ≫ (projectiveLineAffineFanInclusion k).schemeMap K =
       (P₁).affineChartι K σ' :=
-    affineChartι_comp_subfanInclusion_finiteFanSchemeHom K P₁ U.cones
+    affineChartι_comp_subfanInclusion_schemeMap K P₁ U.cones
       (projectiveLineAffineFan_cones_subset k) U.mem_of_isFaceOf σ
   have hf : Set.range f = Set.range (projectiveLine.polynomialChartι K k) := by
     dsimp only [f]
@@ -131,7 +131,7 @@ theorem projectiveLineAffineFanIso_hom_comp_toBase (k : Fin 2) :
   rw [Spec.algebraMap, ← projectiveLine.polynomialChartι_over K k,
     projectiveLineAffineFanIso_hom_comp_polynomialChartι_assoc,
     projectiveLineAffineFanι_def, Category.assoc, CategoryTheory.comp_over,
-    Fan.finiteFanScheme_over K, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K]
+    Fan.finiteFanScheme_over K, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K)]
 
 /-- The affine toric chart and the corresponding polynomial chart have the same image. -/
 theorem range_projectiveLineAffineFanι (k : Fin 2) :
@@ -157,8 +157,8 @@ theorem exists_projectiveLineAffineFanι_apply_eq (x : projectiveLine K) :
   obtain ⟨k, hk⟩ := hσ
   let τ : (projectiveLineAffineFan k).cones := ⟨σ.val, hk⟩
   have hτ : (projectiveLineAffineFan k).affineChartι K τ ≫
-      (projectiveLineAffineFanInclusion k).finiteFanSchemeHom K = (P₁).affineChartι K σ :=
-    affineChartι_comp_subfanInclusion_finiteFanSchemeHom K P₁
+      (projectiveLineAffineFanInclusion k).schemeMap K = (P₁).affineChartι K σ :=
+    affineChartι_comp_subfanInclusion_schemeMap K P₁
       (projectiveLineAffineFan k).cones (projectiveLineAffineFan_cones_subset k)
       (projectiveLineAffineFan k).mem_of_isFaceOf τ
   refine ⟨k, (projectiveLineAffineFan k).affineChartι K τ y, ?_⟩

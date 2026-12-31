@@ -85,7 +85,7 @@ private theorem functionFieldMap_character_eq_const_mul (hc : Φ.IsComplete)
       Φ.ord_functionFieldCharacter_rayGenericPoint R,
       Φ.ord_rayGenericPoint_mul_character R ρ c c.ne_zero] at hρ
     exact hρ.symm
-  have hzero := Φ.character_eq_zero_of_nonneg_primitiveGenerator hc (m' - m)
+  have hzero := hc.eq_zero_of_forall_ray_nonneg (u := m' - m)
     (fun ρ ↦ by simp [hval ρ])
   exact ⟨c, (sub_eq_zero.mp hzero) ▸ hpull⟩
 

@@ -95,7 +95,7 @@ private theorem exists_two_smooth_center_path
     [IsDominant p₀] [IsDominant p₁] [IsDominant p₂] [IsDominant p₃]
     (h₁ : p₀.toRationalMap.comp μ₀[c] = p₁.toRationalMap)
     (h₂ : p₁.toRationalMap.comp μ₁[d] = p₂.toRationalMap)
-    (h₃ : p₃ = p₂ ≫ (τ.toFanHom.finiteFanSchemeHom k₀))
+    (h₃ : p₃ = p₂ ≫ (τ.toFanHom.schemeMap k₀))
     (hpoles : letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
       B[Φ].comap p₀ = D * ramificationIdealSheaf k₀ p₀ ∧
       B[Ψ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
@@ -106,7 +106,7 @@ private theorem exists_two_smooth_center_path
       path.vertices = [A, A₁, A₂, C] ∧
       A₁.hom.toRationalMap ≍ p₀.toRationalMap.comp μ₀[c] ∧
       A₂.hom.toRationalMap ≍ (p₀.toRationalMap.comp μ₀[c]).comp μ₁[d] ∧
-      path.rationalMap ≍ (μ₀[c].comp μ₁[d]).comp (τ.toFanHom.finiteFanSchemeHom
+      path.rationalMap ≍ (μ₀[c].comp μ₁[d]).comp (τ.toFanHom.schemeMap
         k₀).toRationalMap := by
   obtain ⟨hp₀, hp₁, hp₂, hp₃⟩ := hpoles
   let A : LogarithmicProjection k₀ i D := ⟨Φ, hΦ, hc, p₀, inferInstance, inferInstance, hp₀⟩
@@ -115,13 +115,13 @@ private theorem exists_two_smooth_center_path
   let C : LogarithmicProjection k₀ i D := ⟨Ω, hΩ, hcΩ, p₃, inferInstance, inferInstance, hp₃⟩
   let e₁ : SarkisovStep A A₁ := ⟨μ₀[c], .mutation b (r 0) c opp₀, h₁⟩
   let e₂ : SarkisovStep A₁ A₂ := ⟨μ₁[d], .mutation b (s 2) d opp₁, h₂⟩
-  have hτ : Fan.IsSarkisovLink k₀ (τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap := by
+  have hτ : Fan.IsSarkisovLink k₀ (τ.toFanHom.schemeMap k₀).toRationalMap := by
     simpa only [Fan.torusTranslationIso_one, Iso.refl_hom, Category.comp_id] using
       Fan.IsSarkisovLink.toricIso τ 1
-  have hComp : p₂.toRationalMap.comp (τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap =
+  have hComp : p₂.toRationalMap.comp (τ.toFanHom.schemeMap k₀).toRationalMap =
     p₃.toRationalMap := by
     rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, h₃]
-  let e₃ : SarkisovStep A₂ C := ⟨(τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap, hτ, hComp⟩
+  let e₃ : SarkisovStep A₂ C := ⟨(τ.toFanHom.schemeMap k₀).toRationalMap, hτ, hComp⟩
   have hSecond : p₂.toRationalMap = (p₀.toRationalMap.comp μ₀[c]).comp μ₁[d] := by
     simp only [h₁, h₂]
   refine ⟨A, A₁, A₂, C, ((Quiver.Hom.toPath e₁).cons e₂).cons e₃,
@@ -177,7 +177,7 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
       path.vertices = [A, A₁, A₂, C] ∧
       A₁.hom.toRationalMap ≍ T.toBase.toRationalMap.comp μ₀[c] ∧
       A₂.hom.toRationalMap ≍ (T.toBase.toRationalMap.comp μ₀[c]).comp μ₁[d] ∧
-      path.rationalMap ≍ (μ₀[c].comp μ₁[d]).comp (τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap ∧
+      path.rationalMap ≍ (μ₀[c].comp μ₁[d]).comp (τ.toFanHom.schemeMap k₀).toRationalMap ∧
       X[Ω].IsProjectiveOver k₀ ∧
       g' ≫ fP = U.toBase ≫ f[Ω] ∧ Scheme.BirationalOver g' (𝟙 P) ∧
       B[Ω].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
@@ -203,7 +203,7 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
     hT.exists_quadric_resolution_of_two_smooth_centers k₀ b hΦ hc r hr g hg hbir c d j l
       hj hl hjfirst hlfirst hsum
   let τ := Fan.quadricRulingExchange a hΩ hcΩ t ht
-  let q := V₀.transport (asIso (τ.toFanHom.finiteFanSchemeHom k₀))
+  let q := V₀.transport (asIso (τ.toFanHom.schemeMap k₀))
   let E := e ≪≫ k ≪≫ q.iso
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
     rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀

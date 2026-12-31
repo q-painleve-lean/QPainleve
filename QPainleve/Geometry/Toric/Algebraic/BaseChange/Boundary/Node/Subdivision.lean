@@ -31,7 +31,7 @@ subdividing fan has a boundary node. -/
 theorem isNodeOfReducedBoundary_iff_of_iso (k : Type u) [Field k]
     {Φ Ψ : Fan i} (h : Ψ.IsSubdivision Φ) {Y : Scheme}
     (f : Y ⟶ Φ.finiteFanScheme k) (e : Ψ.finiteFanScheme k ≅ Y)
-    (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k) (x : Ψ.finiteFanScheme k) :
+    (he : e.hom ≫ f = h.toFanHom.schemeMap k) (x : Ψ.finiteFanScheme k) :
     (Ψ.boundaryIdealSheaf k).IsNodeOfReducedBoundary (Ψ.finiteFanSchemeToSpec k) x ↔
       ((Φ.boundaryIdealSheaf k).comap f).IsNodeOfReducedBoundary
         (f ≫ Φ.finiteFanSchemeToSpec k) (e.hom x) := by
@@ -40,7 +40,7 @@ theorem isNodeOfReducedBoundary_iff_of_iso (k : Type u) [Field k]
     rw [radical_comap_of_isOpenImmersion]
     exact h.radical_comap_boundaryIdealSheaf_of_iso k f e he
   have hs : e.hom ≫ f ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k := by
-    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
+    rw [← Category.assoc, he, h.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k]
   rw [← hD, isNodeOfReducedBoundary_radical, ← hs]
   exact D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion _ e.hom x
 

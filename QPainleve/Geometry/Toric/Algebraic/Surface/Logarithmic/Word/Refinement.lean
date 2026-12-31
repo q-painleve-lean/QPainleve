@@ -36,7 +36,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "base[" M "]" => toBase (WithBoundary.toTower (Sigma.snd M))
 local notation "boundary[" M "]" => WithBoundary.boundaryι (Sigma.snd M)
 
@@ -131,7 +131,7 @@ theorem exists_refinement_on_nodalTower (hD : D.IsEffectiveCartier)
       simp only [Category.assoc]
       rfl
     _ = _ := by
-      rw [hproj, IsSubdivision.toFanHom_trans H U.subdivision, FanHom.finiteFanSchemeHom_comp,
+      rw [hproj, IsSubdivision.toFanHom_trans H U.subdivision, FanHom.schemeMap_comp,
         Category.assoc]
   let V : OrderedToricModel A' m :=
     ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.liftRay ∘ U.rays, U.parameters, e, he, hE⟩

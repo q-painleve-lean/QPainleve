@@ -89,7 +89,7 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
       (f.boundaryIso k₀ hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 ∧
       ∀ (a : Pic((Ψ.finiteFanScheme k₀))) (t : Fin n → ℤ),
         e (U.picardHom (a, t)) =
-          T.picardHom (Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k₀) a.toMul),
+          T.picardHom (Additive.ofMul (pullback (f.toFanHom.schemeMap k₀) a.toMul),
             t) := by
   let u := Φ.rayEquivOfNodalCycleNumbering k₀ A
   let v := Ψ.rayEquivOfNodalCycleNumbering k₀ A'

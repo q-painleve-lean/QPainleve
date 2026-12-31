@@ -44,7 +44,7 @@ local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec K Δ
 local notation "π[" A "]" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "I[" A "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd A))
 local notation "A" => internalBlowupTower K b ρ c
-local notation "map[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
+local notation "map[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) K
 
 include hc hΦ in
 /-- A specified toric presentation extends across a nodal tower. The new
@@ -96,7 +96,7 @@ theorem exists_toric_presentation_of_nodal_boundary_tower
   refine ⟨Ψ, hΨ, H, r, W, R, hr, hR.congr (by simp) (by simp),
     a, g.hom ≫ Q.toBase, hg, hproj, ?_, ?_⟩
   · rw [← reassoc_of% hproj, he, ← Category.assoc g.hom Q.toBase, ← Category.assoc, hg.w,
-      Category.assoc, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K]
+      Category.assoc, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K)]
   · calc
       _ = (D₀.comap (a.hom ≫ R.toBase ≫ U.toBase)).radical := by
         rw [radical_comap_radical, ← radical_comap_of_isOpenImmersion, ← comap_comp,

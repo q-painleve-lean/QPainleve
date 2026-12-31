@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Character
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Affine
 

@@ -32,7 +32,7 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "base[" T "]" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 
@@ -47,7 +47,7 @@ private theorem comp_xEvaluation_denseTorusPartialIso (U : OrderedToricModel A m
       (U.fan.xEvaluation k₀ U.basis U.rays (centerCharacter U.parameters))) =
     U.xEvaluation := by
   have h := U.subdivision.comp_denseTorusPartialIso k₀ (.refl U.fan) U.hom
-  simp only [U.hom_comp_subdivision, IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+  simp only [U.hom_comp_subdivision, IsSubdivision.toFanHom_refl, FanHom.schemeMap_id,
     Category.comp_id] at h
   simp only [OrderedToricModel.xEvaluation_def, ← Scheme.RationalMap.comp_assoc, h]
 
@@ -92,7 +92,7 @@ theorem exists_word_of_resolved_star_path [Z.IsProjectiveOver k₀]
   have hB : B.hom.toRationalMap.comp xB = W.xEvaluation :=
     comp_xEvaluation_denseTorusPartialIso W
   refine ⟨?_, hpath, hA, hB, ?_⟩
-  · simp only [IsSubdivision.toRationalMap_finiteFanSchemeHom,
+  · simp only [IsSubdivision.toRationalMap_schemeMap,
     pathRationalMap_eq_denseTorusPartialIso,
       Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp, W]
   have hEval : U.xEvaluation = W.xEvaluation := by

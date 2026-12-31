@@ -36,7 +36,7 @@ local notation "P" => projectiveLine K
 local notation "p" => (P ↘ S)
 local notation "t" => ((projectiveLineTorusFan.finiteFanScheme K) ↘ S)
 local notation "s[" k "]" => Fan.finiteFanSchemeToSpec K (projectiveLineAffineFan k)
-local notation "a[" k "]" => FanHom.finiteFanSchemeHom K (projectiveLineTorusToAffineFan k)
+local notation "a[" k "]" => FanHom.schemeMap (projectiveLineTorusToAffineFan k) K
 local notation "U[" k "]" => projectiveLineAffineFanIso K k
 
 /-- Restriction of a polynomial in the indicated base chart to the torus with

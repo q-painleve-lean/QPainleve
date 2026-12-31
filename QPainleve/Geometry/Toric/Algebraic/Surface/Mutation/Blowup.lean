@@ -137,8 +137,6 @@ local notation "I₀" => Ray.mutationPivotSourceIdeal b ρ hOpp c
 local notation "I₁" => Ray.mutationPivotTargetIdeal b ρ hOpp c
 local notation "P₀" =>
   Scheme.IdealSheafData.blowupToBase I₀ ≫ pullback.fst r₀ (projectiveLineTorusι K)
-local notation "P₁" =>
-  Scheme.IdealSheafData.blowupToBase I₁ ≫ pullback.fst r₁ (projectiveLineTorusι K)
 local notation "U₀" => mutationComplement Φ b h₀ (c : K)
 local notation "U₁" => mutationComplement Ψ b h₁ (c : K)
 local notation "R₀" => Scheme.IdealSheafData.blowupToBase J₀ ≫ r₀

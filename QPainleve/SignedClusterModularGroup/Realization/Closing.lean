@@ -151,10 +151,10 @@ theorem exists_comp_marked_toric_endpoint_comparison
     ∃ (I : B₂.IsometryEquiv B₁) (T : GeometricRealization P₀ P₂ C F),
       T.picard = I.trans R.picard ∧ T.orientation = R.orientation ∧
       (∀ (x : L₁) (y : L₂), I y = x ↔
-        (Additive.ofMul (pullback (hΔQ.toFanHom.finiteFanSchemeHom k₀) (Q.inclusion x).1.toMul),
+        (Additive.ofMul (pullback (hΔQ.toFanHom.schemeMap k₀) (Q.inclusion x).1.toMul),
           (Q.inclusion x).2) =
-        (Additive.ofMul (pullback ((hΔQ'.toFanHom.finiteFanSchemeHom k₀) ≫
-          ((g).symm.toFanHom.finiteFanSchemeHom k₀))
+        (Additive.ofMul (pullback ((hΔQ'.toFanHom.schemeMap k₀) ≫
+          ((g).symm.toFanHom.schemeMap k₀))
             (Q'.inclusion y).1.toMul), (Q'.inclusion y).2)) ∧
       T.picard (d (T.boundaryPerm 0)) = d₀ := by
   let : Nonempty Q.fan.cones := Q₀

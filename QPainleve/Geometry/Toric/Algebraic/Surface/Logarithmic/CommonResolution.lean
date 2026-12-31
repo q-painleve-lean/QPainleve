@@ -44,7 +44,7 @@ variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 
 variable {X : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
@@ -72,11 +72,11 @@ private theorem resolved_toric_projection
         P * ramificationIdealSheaf k₀ q := by
   subst p
   have hg : g ≫ s[Ω] = Z ↘ S := by
-    rw [← J.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀, ← Category.assoc,
+    rw [← J.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k₀, ← Category.assoc,
       ← Φ.finiteFanScheme_over k₀, comp_over]
   let : g.IsOver S := ⟨hg⟩
   have hOver : (g ≫ π[L]) ≫ s[Δ] = Z ↘ S := by
-    rw [Category.assoc, L.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀, hg]
+    rw [Category.assoc, L.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k₀, hg]
   have hrat := J.comp_denseTorusPartialIso k₀ L g
   let q := g ≫ π[L]
   have : IsProper (q ≫ s[Δ]) := hOver.symm ▸ inferInstanceAs (IsProper (Z ↘ S))

@@ -98,14 +98,14 @@ variable (Q : BlowupTower (Ψ.finiteFanScheme R) m Z)
 even over a nonreduced base. -/
 @[reassoc]
 theorem IsSubdivision.liftedTorusι_comp (h : Φ.IsSubdivision Ψ)
-    (f : Y ⟶ Z) (hf : f ≫ Q.toBase = P.toBase ≫ h.toFanHom.finiteFanSchemeHom R) :
+    (f : Y ⟶ Z) (hf : f ≫ Q.toBase = P.toBase ≫ h.toFanHom.schemeMap R) :
     liftedTorusι R P hp ≫ f = liftedTorusι R Q hq := by
   apply eq_liftedTorusι
   rw [Category.assoc, hf, liftedTorusι_toBase_assoc]
   obtain ⟨σ⟩ := ‹Nonempty Φ.cones›
   obtain ⟨τ⟩ := ‹Nonempty Ψ.cones›
   rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property), Ψ.zeroConeChartι_def R (Ψ.bot_mem τ.property)]
-  exact h.affineChartι_comp_finiteFanSchemeHom R _ _
+  exact h.affineChartι_comp_schemeMap R _ _
 
 variable {Ω : Fan i} [Nonempty Ω.cones] {C : Scheme.{u}} {a : ℕ}
     (L : BlowupTower (Ω.finiteFanScheme R) a C)
@@ -118,8 +118,8 @@ projections and internal models. -/
 theorem liftedTorusι_comp_of_commonSubdivision {W W' : Scheme.{u}}
     (h : Ω.IsSubdivision Φ) (k : Ω.IsSubdivision Ψ)
     (p : Y ⟶ W) (q : Z ⟶ W') (f : W ⟶ W')
-    (g : C ⟶ Y) (hg : g ≫ P.toBase = L.toBase ≫ h.toFanHom.finiteFanSchemeHom R)
-    (r : C ⟶ Z) (hr : r ≫ Q.toBase = L.toBase ≫ k.toFanHom.finiteFanSchemeHom R)
+    (g : C ⟶ Y) (hg : g ≫ P.toBase = L.toBase ≫ h.toFanHom.schemeMap R)
+    (r : C ⟶ Z) (hr : r ≫ Q.toBase = L.toBase ≫ k.toFanHom.schemeMap R)
     (hf : g ≫ p ≫ f = r ≫ q) :
     liftedTorusι R P hp ≫ p ≫ f = liftedTorusι R Q hq ≫ q := by
   rw [← h.liftedTorusι_comp R L hl P hp g hg, ← k.liftedTorusι_comp R L hl Q hq r hr,

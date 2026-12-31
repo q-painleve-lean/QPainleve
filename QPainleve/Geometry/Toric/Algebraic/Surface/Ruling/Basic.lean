@@ -77,7 +77,6 @@ namespace Fan
 
 variable (K : Type) [CommRing K]
 
-local notation "𝒜₁" => TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Option (Fin 1) → K)
 local notation "X₁" k => _root_.SymmetricAlgebra.ι K (Option (Fin 1) → K) (Pi.single k 1)
 
 private abbrev rulingLinearEquiv : (Fin 2 → K) ≃ₗ[K] (Option (Fin 1) → K) :=
@@ -318,13 +317,13 @@ theorem characterFanHom_realMap (x : V) (j : Fin 1) :
 each cone. On the dense torus its homogeneous coordinates are `[1 : z^m]`. -/
 def characterRuling :
     Φ.finiteFanScheme K ⟶ projectiveLine K :=
-  (Φ.characterFanHom m h).finiteFanSchemeHom K ≫ finiteFanSchemeToProjectiveSpace K b₁ h₁ ≫
+  (Φ.characterFanHom m h).schemeMap K ≫ finiteFanSchemeToProjectiveSpace K b₁ h₁ ≫
     (Proj.symmetricAlgebraMapIso K (rulingLinearEquiv K)).hom
 
 /-- The ruling is the toric character map followed by the projective-line comparison. -/
 theorem characterRuling_def :
     Φ.characterRuling K m h =
-      (Φ.characterFanHom m h).finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom :=
+      (Φ.characterFanHom m h).schemeMap K ≫ (projectiveLineToricIso K).hom :=
   (rfl)
 
 /-- The character morphism is a morphism over the coefficient field. -/
@@ -369,21 +368,19 @@ theorem affineToricChartι_comp_characterRuling (σ : Φ.cones) (k : Fin 2)
   have hστ := Φ.characterFanHom_mapsTo m h σ k hm
   have ha := congrArg (· ≫ finiteFanSchemeToProjectiveSpace K b₁ h₁ ≫
     (Proj.symmetricAlgebraMapIso K (rulingLinearEquiv K)).hom)
-    (f.affineChartι_comp_finiteFanSchemeHom K σ τ hστ)
+    (f.affineChartι_comp_schemeMap_of_mapsTo K σ τ hστ)
   simp only [Category.assoc] at ha
   rw [characterRuling, ha,
     affineChartι_comp_finiteFanSchemeToProjectiveSpace_assoc K τ le_rfl,
     projectiveSpaceChartToProj_comp_rulingReindex, projectiveLine.polynomialPoint_def,
-    affineChartMap_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
-  have hb : (AddMonoidAlgebra.mapDomainAlgHom K K
-      (dualSemigroupMap Φ.lattice h₁ f.latticeMap f.realMap f.map_lattice hστ)).comp
+    coneChartMap_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
+  have hb : (coneChartRingMap K Φ.lattice h₁ f.latticeMap f.realMap f.map_lattice hστ).comp
       (Polynomial.aeval (projectiveFanRatioMonomial K b₁ h₁
         (k := finSuccEquiv 1 k) le_rfl (finSuccEquiv 1 k.rev))) =
       Polynomial.aeval (AddMonoidAlgebra.single ⟨_, hm⟩ 1) := by
     apply Polynomial.algHom_ext
     simp only [AlgHom.comp_apply, Polynomial.aeval_X,
-      projectiveFanRatioMonomial_def, AddMonoidAlgebra.mapDomainAlgHom_apply,
-      AddMonoidAlgebra.mapDomain_single]
+      projectiveFanRatioMonomial_def, coneChartRingMap_single]
     congr 3
     apply Subtype.ext
     rw [coe_dualSemigroupMap]
@@ -451,8 +448,8 @@ theorem isDominant_characterRuling [Nonempty Φ.cones] (hm : m ≠ 0) :
       a y = a (y 0 • b₁ 0) := congrArg a (hmul y)
       _ = a' (y 0 • b₁ 0) := by simp only [map_zsmul, hba]
       _ = a' y := congrArg a' (hmul y).symm
-  have := f.isDominant_finiteFanSchemeHom_of_injective_dualMap K inferInstance hdual
-  exact inferInstanceAs (IsDominant (f.finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom))
+  have := f.isDominant_schemeMap_of_injective_dualMap K inferInstance hdual
+  exact inferInstanceAs (IsDominant (f.schemeMap K ≫ (projectiveLineToricIso K).hom))
 
 end Fan
 
@@ -505,7 +502,7 @@ fan are `[1 : zᵐ]`, where `m` evaluates its lattice map at the sole coordinate
 theorem denseTorusι_comp_projectiveLineToricIso (f : FanHom Φ (Fan.projectiveSpace b₁ h₁))
     (hΦ : Nonempty Φ.cones) :
     Φ.affineChartι K ⟨⊥, Φ.bot_mem hΦ.some.property⟩ ≫
-        f.finiteFanSchemeHom K ≫ (Fan.projectiveLineToricIso K).hom =
+        f.schemeMap K ≫ (Fan.projectiveLineToricIso K).hom =
       projectiveLine.polynomialPoint K (algebraMap K _) 0
         (AddMonoidAlgebra.single ⟨m(f), by simp⟩ 1) := by
   obtain ⟨_, hf⟩ := f.exists_eq_characterFanHom m(f) fun x j ↦ by

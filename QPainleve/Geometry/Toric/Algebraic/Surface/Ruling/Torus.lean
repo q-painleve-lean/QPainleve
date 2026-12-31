@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.AffineChart
 
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import QPainleve.LinearAlgebra.Dual.Basis
 
@@ -66,18 +67,18 @@ theorem projectiveLineTorusFanInclusion_latticeMap :
 /-- The inclusion of the dense torus of the projective line, with homogeneous coordinates
 numbered by `Fin 2`. -/
 def projectiveLineTorusι : projectiveLineTorusFan.finiteFanScheme K ⟶ projectiveLine K :=
-  projectiveLineTorusFanInclusion.finiteFanSchemeHom K ≫ (Fan.projectiveLineToricIso K).hom
+  projectiveLineTorusFanInclusion.schemeMap K ≫ (Fan.projectiveLineToricIso K).hom
 
 /-- The base torus immersion is the realization of the zero-cone inclusion. -/
 theorem projectiveLineTorusι_def :
     (projectiveLineTorusι K) =
-      projectiveLineTorusFanInclusion.finiteFanSchemeHom K ≫ (Fan.projectiveLineToricIso K).hom :=
+      projectiveLineTorusFanInclusion.schemeMap K ≫ (Fan.projectiveLineToricIso K).hom :=
   (rfl)
 
 instance : IsOpenImmersion (projectiveLineTorusι K) := by
   rw [projectiveLineTorusι]
-  let : IsOpenImmersion (projectiveLineTorusFanInclusion.finiteFanSchemeHom K) :=
-    Fan.isOpenImmersion_subfanInclusion_finiteFanSchemeHom K P S₀ zeroCone_subset_projectiveLine
+  let : IsOpenImmersion (projectiveLineTorusFanInclusion.schemeMap K) :=
+    Fan.isOpenImmersion_subfanInclusion_schemeMap K P S₀ zeroCone_subset_projectiveLine
       zeroCone_closedUnderFaces
   infer_instance
 
@@ -92,9 +93,9 @@ theorem range_projectiveLineTorusι :
   let hbot := zeroCone_subset_projectiveLine (Set.mem_singleton (⊥ : PointedCone ℝ (Fin 1 → ℝ)))
   have h₀ : Nonempty (P).cones := ⟨⟨⊥, hbot⟩⟩
   let σ : projectiveLineTorusFan.cones := ⟨⊥, mem_projectiveLineTorusFan_cones.mpr rfl⟩
-  have hr : Set.range (projectiveLineTorusFanInclusion.finiteFanSchemeHom K) =
+  have hr : Set.range (projectiveLineTorusFanInclusion.schemeMap K) =
       Set.range ((P).affineChartι K ⟨⊥, hbot⟩) := by
-    refine (Fan.range_subfanInclusion_finiteFanSchemeHom K P S₀ zeroCone_subset_projectiveLine
+    refine (Fan.range_subfanInclusion_schemeMap K P S₀ zeroCone_subset_projectiveLine
       zeroCone_closedUnderFaces).trans ?_
     ext x
     simp only [Set.mem_iUnion]
@@ -106,7 +107,7 @@ theorem range_projectiveLineTorusι :
     · exact fun hx ↦ ⟨σ, hx⟩
   rw [projectiveLineTorusι, ← Fan.range_denseTorusι_comp_projectiveLineToricIso K h₀]
   change Set.range ((Fan.projectiveLineToricIso K).hom ∘
-      projectiveLineTorusFanInclusion.finiteFanSchemeHom K) =
+      projectiveLineTorusFanInclusion.schemeMap K) =
     Set.range ((Fan.projectiveLineToricIso K).hom ∘ (P).affineChartι K ⟨⊥, hbot⟩)
   rw [Set.range_comp, Set.range_comp, hr]
 
@@ -191,9 +192,9 @@ theorem projectiveLineTorusToAffineFan_latticeMap (k : Fin 2) :
 /-- Either inclusion of the overlap recovers the base torus immersion. -/
 @[reassoc (attr := simp)]
 theorem projectiveLineTorusToAffineFan_algebraicMap_comp_ι (k : Fin 2) :
-    (projectiveLineTorusToAffineFan k).finiteFanSchemeHom K ≫ projectiveLineAffineFanι K k =
+    (projectiveLineTorusToAffineFan k).schemeMap K ≫ projectiveLineAffineFanι K k =
       (projectiveLineTorusι K) := by
-  rw [projectiveLineAffineFanι_def, ← Category.assoc, ← FanHom.finiteFanSchemeHom_comp K,
+  rw [projectiveLineAffineFanι_def, ← Category.assoc, ← FanHom.schemeMap_comp (R := K),
     projectiveLineTorusι]
   congr 2
   apply FanHom.ext
@@ -202,11 +203,11 @@ theorem projectiveLineTorusToAffineFan_algebraicMap_comp_ι (k : Fin 2) :
 /-- The product fan over the projective-line torus realizes the scheme-theoretic
 product of the projective line and the torus. -/
 theorem isPullback_projectiveLineTorusProduct :
-    IsPullback ((FanHom.fst P projectiveLineTorusFan).finiteFanSchemeHom K ≫
+    IsPullback ((FanHom.fst P projectiveLineTorusFan).schemeMap K ≫
         (projectiveLineToricIso K).hom)
-      ((FanHom.snd P projectiveLineTorusFan).finiteFanSchemeHom K) (projectiveLine K ↘ base)
+      ((FanHom.snd P projectiveLineTorusFan).schemeMap K) (projectiveLine K ↘ base)
       (projectiveLineTorusFan.finiteFanScheme K ↘ base) := by
-  refine ((P).isPullback_fst_snd_finiteFanSchemeHom K projectiveLineTorusFan).of_iso'
+  refine ((P).isPullback_fst_snd_schemeMap K projectiveLineTorusFan).of_iso'
     (Iso.refl _) (projectiveLineToricIso K).symm (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · simp
   · simp
@@ -220,13 +221,13 @@ section
 local notation "p" => (projectiveLine K ↘ base)
 local notation "s[" k "]" => Fan.finiteFanSchemeToSpec K (projectiveLineAffineFan k)
 local notation "t" => (projectiveLineTorusFan.finiteFanScheme K ↘ base)
-local notation "a[" k "]" => FanHom.finiteFanSchemeHom K (projectiveLineTorusToAffineFan k)
+local notation "a[" k "]" => FanHom.schemeMap (projectiveLineTorusToAffineFan k) K
 
 /-- The map from the product over the base torus to the product over an affine chart
 is the identity on the projective-line factor. -/
 def projectiveLineTorusProductToAffine (k : Fin 2) : pullback p t ⟶ pullback p s[k] :=
   pullback.lift (pullback.fst p t) (pullback.snd p t ≫ a[k])
-    (by rw [Category.assoc, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K,
+    (by rw [Category.assoc, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K),
       ← Fan.finiteFanScheme_over K, pullback.condition])
 
 local notation "d[" k "]" => projectiveLineTorusProductToAffine K k
@@ -247,7 +248,7 @@ theorem projectiveLineTorusProductToAffine_snd (k : Fin 2) :
 theorem isPullback_projectiveLineTorusProductToAffine (k : Fin 2) :
     IsPullback d[k] (pullback.snd p t) (pullback.snd p s[k]) a[k] := by
   have h : a[k] ≫ s[k] = t :=
-    (FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K _).trans
+    (FanHom.schemeMap_comp_finiteFanSchemeToSpec _ K).trans
       (Fan.finiteFanScheme_over K _).symm
   refine IsPullback.of_right ?_ (projectiveLineTorusProductToAffine_snd K k)
     (IsPullback.of_hasPullback p s[k])
@@ -289,16 +290,16 @@ def characterRulingTorusFanHom : FanHom U projectiveLineTorusFan :=
 
 /-- The toric scheme of the subfan above the dense torus is the base change of the ruling. -/
 theorem isPullback_characterRulingTorusSubfan :
-    IsPullback ((Φ.characterRulingTorusSubfanInclusion m h).finiteFanSchemeHom K)
-      ((Φ.characterRulingTorusFanHom m h).finiteFanSchemeHom K)
+    IsPullback ((Φ.characterRulingTorusSubfanInclusion m h).schemeMap K)
+      ((Φ.characterRulingTorusFanHom m h).schemeMap K)
       (Φ.characterRuling K m h) (projectiveLineTorusι K) := by
-  have hbase : IsPullback (projectiveLineTorusFanInclusion.finiteFanSchemeHom K) (𝟙 _)
+  have hbase : IsPullback (projectiveLineTorusFanInclusion.schemeMap K) (𝟙 _)
       (projectiveLineToricIso K).hom (projectiveLineTorusι K) :=
     IsPullback.of_vert_isIso ⟨by rw [Category.id_comp, projectiveLineTorusι]⟩
-  have hpre : IsPullback ((Φ.characterRulingTorusSubfanInclusion m h).finiteFanSchemeHom K)
-      ((Φ.characterRulingTorusFanHom m h).finiteFanSchemeHom K) ((f).finiteFanSchemeHom K)
-      (projectiveLineTorusFanInclusion.finiteFanSchemeHom K) :=
-    (f).isPullback_preimageSubfan_finiteFanSchemeHom K S₀ zeroCone_subset_projectiveLine
+  have hpre : IsPullback ((Φ.characterRulingTorusSubfanInclusion m h).schemeMap K)
+      ((Φ.characterRulingTorusFanHom m h).schemeMap K) ((f).schemeMap K)
+      (projectiveLineTorusFanInclusion.schemeMap K) :=
+    (f).isPullback_preimageSubfan_schemeMap K S₀ zeroCone_subset_projectiveLine
       zeroCone_closedUnderFaces
   simpa only [Category.comp_id, characterRuling_def] using hpre.paste_vert hbase
 
@@ -325,10 +326,10 @@ theorem mem_characterRulingTorusSubfan_cones_iff {σ : PointedCone ℝ V} :
 /-- The inclusion of the torus subfan identifies its cone charts with the ambient cone charts. -/
 @[reassoc]
 theorem affineToricChartι_comp_characterRulingTorusSubfanInclusion (σ : (U).cones) :
-    (U).affineChartι K σ ≫ (Φ.characterRulingTorusSubfanInclusion m h).finiteFanSchemeHom K =
+    (U).affineChartι K σ ≫ (Φ.characterRulingTorusSubfanInclusion m h).schemeMap K =
       Φ.affineChartι K
         ⟨σ.val, ((Φ.mem_characterRulingTorusSubfan_cones_iff m h).mp σ.property).1⟩ :=
-  affineChartι_comp_subfanInclusion_finiteFanSchemeHom K _ _ _ _ σ
+  affineChartι_comp_subfanInclusion_schemeMap K _ _ _ _ σ
 
 /-- The zero cone lies over the dense torus of the ruling base. -/
 theorem bot_mem_characterRulingTorusSubfan (h₀ : Nonempty Φ.cones) :
@@ -503,15 +504,15 @@ theorem snd_comp_characterRulingTorusFanEquiv :
 ring. Its second projection is the restricted ruling. -/
 theorem isPullback_characterRulingTorusProduct :
     IsPullback
-      ((E).toFanHom.finiteFanSchemeHom K ≫
-        (FanHom.fst P projectiveLineTorusFan).finiteFanSchemeHom K ≫ (projectiveLineToricIso K).hom)
-      ((Φ.characterRulingTorusFanHom m h).finiteFanSchemeHom K)
+      ((E).toFanHom.schemeMap K ≫
+        (FanHom.fst P projectiveLineTorusFan).schemeMap K ≫ (projectiveLineToricIso K).hom)
+      ((Φ.characterRulingTorusFanHom m h).schemeMap K)
       (projectiveLine K ↘ base) (projectiveLineTorusFan.finiteFanScheme K ↘ base) := by
   refine (isPullback_projectiveLineTorusProduct K).of_iso'
-    (asIso ((E).toFanHom.finiteFanSchemeHom K)) (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
+    (asIso ((E).toFanHom.schemeMap K)) (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · simp
-  · simpa only [asIso_hom, Iso.refl_hom, Category.comp_id, ← FanHom.finiteFanSchemeHom_comp K]
-      using congrArg (FanHom.finiteFanSchemeHom K) (snd_comp_characterRulingTorusFanEquiv
+  · simpa only [asIso_hom, Iso.refl_hom, Category.comp_id, ← FanHom.schemeMap_comp (R := K)]
+      using congrArg (·.schemeMap K) (snd_comp_characterRulingTorusFanEquiv
         Φ m h b hm hpos hneg)
   · simp
   · simp
@@ -529,8 +530,8 @@ def characterRulingTorusIso :
 theorem isoPullback_hom_comp_characterRulingTorusIso_hom_fst :
     (Φ.isPullback_characterRulingTorusSubfan K m h).isoPullback.hom ≫
         (Φ.characterRulingTorusIso K m h b hm hpos hneg).hom ≫ pullback.fst _ _ =
-      (E).toFanHom.finiteFanSchemeHom K ≫
-        (FanHom.fst P projectiveLineTorusFan).finiteFanSchemeHom K ≫
+      (E).toFanHom.schemeMap K ≫
+        (FanHom.fst P projectiveLineTorusFan).schemeMap K ≫
           (projectiveLineToricIso K).hom := by
   rw [characterRulingTorusIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.hom_inv_id_assoc, IsPullback.isoPullback_hom_fst]
@@ -563,7 +564,7 @@ private theorem rulingTorus_firstCoordinate_sign (σ : (U).cones) :
     simpa only [map_smul, map_neg, hb, smul_eq_mul, mul_neg, mul_one, neg_nonpos] using hr
 
 private theorem rulingTorus_firstCoordinate_eq :
-    (E).toFanHom.finiteFanSchemeHom K ≫ (FanHom.fst P projectiveLineTorusFan).finiteFanSchemeHom K ≫
+    (E).toFanHom.schemeMap K ≫ (FanHom.fst P projectiveLineTorusFan).schemeMap K ≫
       (projectiveLineToricIso K).hom =
     (U).characterRuling K (b.coord 0).toAddMonoidHom
       (rulingTorus_firstCoordinate_sign Φ m h b hm hpos hneg) := by
@@ -573,7 +574,7 @@ private theorem rulingTorus_firstCoordinate_eq :
     apply FanHom.ext
     ext x j
     simp
-  rw [characterRuling_def, ← Category.assoc, ← FanHom.finiteFanSchemeHom_comp K, hf]
+  rw [characterRuling_def, ← Category.assoc, ← FanHom.schemeMap_comp (R := K), hf]
 
 /-- In an affine chart of the ruling subfan, the first product coordinate is the
 monomial of the first dual basis vector, with sign chosen for the projective-line chart. -/
@@ -604,7 +605,7 @@ coordinates. This is the fiber through a binomial center for `a = -c⁻¹`. -/
 def characterRulingNonzeroFiberIso (a : Kˣ) :
     pullback (Φ.characterRuling K m h) (projectiveLine.polynomialPoint K (RingHom.id K) 0 (a : K)) ≅
       projectiveLine K := by
-  have hp := IsPullback.of_hasPullback ((Φ.characterRulingTorusFanHom m h).finiteFanSchemeHom K)
+  have hp := IsPullback.of_hasPullback ((Φ.characterRulingTorusFanHom m h).schemeMap K)
     (projectiveLineTorusPoint K a)
   have hX := hp.paste_horiz (Φ.isPullback_characterRulingTorusSubfan K m h)
   have hP := hp.paste_horiz (Φ.isPullback_characterRulingTorusProduct K m h b hm hpos hneg)

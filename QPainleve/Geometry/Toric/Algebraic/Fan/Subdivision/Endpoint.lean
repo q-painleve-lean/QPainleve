@@ -115,9 +115,9 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
           let y := (internalBlowupPicardMarking k₀ b' τ centers(d) hΨ).symm
             (Additive.ofMul (pullback (a'.inv ≫ Q.toBase) L'))
           pullback f.hom L' = L ↔
-            (Additive.ofMul (pullback (hΔΦ.toFanHom.finiteFanSchemeHom k₀) x.1.toMul), x.2) =
+            (Additive.ofMul (pullback (hΔΦ.toFanHom.schemeMap k₀) x.1.toMul), x.2) =
               (Additive.ofMul (pullback
-                ((hΔΩ.toFanHom.finiteFanSchemeHom k₀) ≫ (g.symm.toFanHom.finiteFanSchemeHom k₀))
+                ((hΔΩ.toFanHom.schemeMap k₀) ≫ (g.symm.toFanHom.schemeMap k₀))
                 y.1.toMul),
                 y.2 ∘ σ)) := by
   have := hP.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
@@ -141,7 +141,7 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
   have ha'' : (a' ≪≫ f).hom ≫ B.2.toTower.toBase ≫ (Ω.finiteFanSchemeToSpec k₀) =
       Q.toBase ≫ t := by
     rw [Iso.trans_hom, Category.assoc]
-    rw [reassoc_of% hf, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, ha']
+    rw [reassoc_of% hf, FanHom.schemeMap_comp_finiteFanSchemeToSpec, ha']
   have hb'' : (B.2.boundaryι.ker.comap (a' ≪≫ f).hom).support = (E.comap Q.toBase).support := by
     rw [Iso.trans_hom, comap_comp, hfB, hb']
   have hΩ := g.isRegular_iff.mpr hΨ

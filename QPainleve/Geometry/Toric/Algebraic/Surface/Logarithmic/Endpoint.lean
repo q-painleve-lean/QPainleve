@@ -48,7 +48,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" A "]" => Fan.finiteFanScheme k₀ A
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 section FixedFan
@@ -269,12 +269,12 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
   · let : IsModification proj[A] := Θ.isModification_internalBlowupTower_toBase k₀ b r c₀ hΘ
     let : IsModification proj[B] := Θ.isModification_internalBlowupTower_toBase k₀ b s d₀ hΩ
     let : IsModification π[J] :=
-      J.isModification_finiteFanSchemeHom k₀ hΦ hΘ hc.nonempty_cones rankTwo
+      J.isModification_schemeMap k₀ hΦ hΘ hc.nonempty_cones rankTwo
     have hπ : e'.inv ≫ proj[B] = e.inv ≫ proj[A] := by
       apply IsModification.hom_ext π[J]
       simp only [Category.assoc, ← he', ← he, Iso.inv_hom_id_assoc]
-    have hdom : IsDominant ((FanHom.id Θ).finiteFanSchemeHom k₀) := by
-      rw [FanHom.finiteFanSchemeHom_id k₀]
+    have hdom : IsDominant ((FanHom.id Θ).schemeMap k₀) := by
+      rw [FanHom.schemeMap_id (R := k₀)]
       infer_instance
     have hev := (FanHom.id Θ).comp_xEvaluation k₀ b b r s σ c d
       (fun j ↦ (congrFun hd j).symm) (fun j ↦ by
@@ -282,7 +282,7 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
     have hev' : Θ.xEvaluation k₀ b s d =
         (Θ.xEvaluation k₀ b r c).compHom
           (Spec.map (CommRingCat.ofHom (rename (R := k₀) σ).toRingHom)) := by
-      simpa only [FanHom.finiteFanSchemeHom_id k₀,
+      simpa only [FanHom.schemeMap_id (R := k₀),
         Scheme.Hom.toRationalMap, Scheme.RationalMap.id_comp,
         Scheme.PartialMap.id] using hev
     rw [hev', Scheme.RationalMap.comp_compHom]

@@ -53,7 +53,7 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
     let A := internalBlowupTower k b ρ c
     let A' := internalBlowupTower k b (h.liftRay ∘ ρ) c
     ∃ g : A'.1 ⟶ A.1,
-      IsPullback g A'.2.toTower.toBase A.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) ∧
+      IsPullback g A'.2.toTower.toBase A.2.toTower.toBase (h.toFanHom.schemeMap k) ∧
       A'.2.boundaryι ≫ g = h.boundaryMap k ≫ A.2.boundaryι ∧
       ∀ j, LineBundleClass.pullback g (A.2.toTower.exceptionalClass j) =
         A'.2.toTower.exceptionalClass j := by
@@ -75,7 +75,7 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
       ((h.liftRay (ρ j)).internalCenter k b (c j)).property
   have hi (j : Fin n) :
       Set.range (s j ≫ (Ψ.boundaryIdealSheaf k).subschemeι) ⊆
-        (h.toFanHom.finiteFanSchemeHom k).isoLocus := by
+        (h.toFanHom.schemeMap k).isoLocus := by
     have hcomp : s j ≫ (Ψ.boundaryIdealSheaf k).subschemeι =
         (ρ j).binomialCenter k rankTwo (m := χ(ρ j)) (b.detDualEquiv_self _)
           ((ρ j).surjective_detCharacter b) (c j) :=
@@ -109,14 +109,14 @@ theorem radical_comap_internalBlowupTower_boundary {n : ℕ}
     let A := internalBlowupTower k b (h.liftRay ∘ ρ) c
     let B := internalBlowupTower k b ρ c
     ∀ (g : A.1 ⟶ B.1),
-      IsPullback g A.2.toTower.toBase B.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) →
+      IsPullback g A.2.toTower.toBase B.2.toTower.toBase (h.toFanHom.schemeMap k) →
       A.2.boundaryι ≫ g = h.boundaryMap k ≫ B.2.boundaryι →
       (B.2.boundaryι.ker.comap g).radical = A.2.boundaryι.ker := by
   intro A B g hg hb
   have hred : IsReduced (Φ.boundaryIdealSheaf k).subscheme := by
     infer_instance
   have hbase :
-      (((B.2.boundaryι ≫ B.2.toTower.toBase).ker).comap (h.toFanHom.finiteFanSchemeHom k)).radical =
+      (((B.2.boundaryι ≫ B.2.toTower.toBase).ker).comap (h.toFanHom.schemeMap k)).radical =
         (A.2.boundaryι ≫ A.2.toTower.toBase).ker := by
     simpa only [WithBoundary.boundaryι_toBase, ker_subschemeι] using
       h.radical_comap_boundaryIdealSheaf k
@@ -140,8 +140,8 @@ theorem exists_common_internalBlowupTower {Ω : Fan i}
     let B := internalBlowupTower k b ρ c
     let C := internalBlowupTower k b τ c
     ∃ (g : A.1 ⟶ B.1) (g' : A.1 ⟶ C.1),
-      IsPullback g A.2.toTower.toBase B.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) ∧
-      IsPullback g' A.2.toTower.toBase C.2.toTower.toBase (h'.toFanHom.finiteFanSchemeHom k) ∧
+      IsPullback g A.2.toTower.toBase B.2.toTower.toBase (h.toFanHom.schemeMap k) ∧
+      IsPullback g' A.2.toTower.toBase C.2.toTower.toBase (h'.toFanHom.schemeMap k) ∧
       A.2.boundaryι ≫ g = h.boundaryMap k ≫ B.2.boundaryι ∧
       A.2.boundaryι ≫ g' = h'.boundaryMap k ≫ C.2.boundaryι := by
   have hmatch := h.liftRay_comp_eq_of_primitiveGenerator_eq h' ρ τ hρτ

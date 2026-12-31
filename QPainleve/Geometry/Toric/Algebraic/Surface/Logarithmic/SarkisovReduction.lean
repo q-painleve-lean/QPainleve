@@ -42,7 +42,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 
 variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [IsIntegral Z] [SmoothOfRelativeDimension 2
   (Z ↘ Spec (.of k₀))]
@@ -70,7 +70,7 @@ private theorem exists_star_path_to_coarsening
   let C : LogarithmicProjection k₀ i D :=
     ⟨Ψ, hΨ, hcΨ, g ≫ π[K], inferInstance, inferInstance, hpole⟩
   let : IsModification π[J] :=
-    J.isModification_finiteFanSchemeHom k₀ A.isRegular hΩ A.isComplete.nonempty_cones hN
+    J.isModification_schemeMap k₀ A.isRegular hΩ A.isComplete.nonempty_cones hN
   let : IsDominant (g ≫ π[J]) := he.symm ▸ A.isDominant
   let : IsDominant g := IsModification.isDominant_of_isDominant_comp π[J] g
   obtain ⟨p, -, -⟩ :=

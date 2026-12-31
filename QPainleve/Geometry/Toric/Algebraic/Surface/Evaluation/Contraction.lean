@@ -183,7 +183,7 @@ theorem contractedXEvaluation_eq_of_reindex_transport (e : FanEquiv Φ Ψ)
     ∀ (g : (internalBlowupTower K b ρ centers(c)).1 ≅ (internalBlowupTower K b' τ centers(d)).1),
       g.hom ≫ (internalBlowupTower K b' τ centers(d)).2.toTower.toBase =
           (internalBlowupTower K b ρ centers(c)).2.toTower.toBase ≫
-            e.toFanHom.finiteFanSchemeHom K →
+            e.toFanHom.schemeMap K →
       contractedXEvaluation K b ρ c hΦ p =
         (contractedXEvaluation K b' τ d hΨ (g.inv ≫ p)).compHom
           (Spec.map (CommRingCat.ofHom (rename (R := K) σ.symm).toRingHom)) := by
@@ -193,9 +193,9 @@ theorem contractedXEvaluation_eq_of_reindex_transport (e : FanEquiv Φ Ψ)
   have := isIntegral_internalBlowupTower K b' τ centers(d) hΨ
   have := isModification_internalBlowupTower_toBase K b' τ centers(d) hΨ
   have hprojInv :
-      g.inv ≫ A.2.toTower.toBase = B.2.toTower.toBase ≫ e.symm.toFanHom.finiteFanSchemeHom K := by
-    have h := congrArg (fun z ↦ g.inv ≫ z ≫ e.symm.toFanHom.finiteFanSchemeHom K) hproj
-    simpa only [Category.assoc, e.finiteFanSchemeHom_comp_symm K,
+      g.inv ≫ A.2.toTower.toBase = B.2.toTower.toBase ≫ e.symm.toFanHom.schemeMap K := by
+    have h := congrArg (fun z ↦ g.inv ≫ z ≫ e.symm.toFanHom.schemeMap K) hproj
+    simpa only [Category.assoc, e.schemeMap_comp_symm K,
       Category.comp_id, Iso.inv_hom_id_assoc]
       using h.symm
   have htoric := e.symm.toFanHom.comp_xEvaluation K b' b τ ρ σ.symm d c (fun j ↦ by

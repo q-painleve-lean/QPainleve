@@ -38,7 +38,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "X[" A "]" => Fan.finiteFanScheme k₀ A
 local notation "s[" A "]" => Fan.finiteFanSchemeToSpec k₀ A
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "s(" X ")" => (X ↘ S)
 
@@ -141,7 +141,7 @@ theorem exists_nodal_resolution_of_hirzebruch_quadric_preparation
   have hcomp {Δ : Fan i} (L : P.common.IsSubdivision Δ) :
       g ≫ π[L] = q ≫ π[v.trans L] := by
     dsimp only [g]
-    rw [Category.assoc, IsSubdivision.toFanHom_trans v L, FanHom.finiteFanSchemeHom_comp]
+    rw [Category.assoc, IsSubdivision.toFanHom_trans v L, FanHom.schemeMap_comp]
   have hsource : g ≫ π[P.common_source] = T.toBase ≫ f :=
     (hcomp P.common_source).trans hproj
   refine ⟨P, m, Z, T, g, hZ, hg, hdom, hT, hsource, ?_, ?_⟩

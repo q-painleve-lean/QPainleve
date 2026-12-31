@@ -40,7 +40,7 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k
 
 variable {Z : Scheme} [Z.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k))]
   {D : Z.IdealSheafData} {A B : LogarithmicProjection k i D}
@@ -68,7 +68,7 @@ theorem exists_subdivisions_of_toric_internal_factorization (p : Quiver.Path A B
     let : IsModification T.2.toTower.toBase :=
       Θ.isModification_internalBlowupTower_toBase k b r c hΘ
     let : IsModification π[J] :=
-      J.isModification_finiteFanSchemeHom k A.isRegular hΘ A.isComplete.nonempty_cones hN
+      J.isModification_schemeMap k A.isRegular hΘ A.isComplete.nonempty_cones hN
     have h : A.hom = e.inv ≫ T.2.toTower.toBase ≫ π[J] := by
       rw [← he, Iso.inv_hom_id_assoc]
     rw [h]
@@ -94,7 +94,7 @@ theorem exists_subdivisions_of_toric_internal_factorization (p : Quiver.Path A B
     | blowdown h comm =>
       refine ⟨K.trans h.isSubdivision, ?_⟩
       rw [← comm, ← Category.assoc, hk, Category.assoc,
-        IsSubdivision.toFanHom_trans K h.isSubdivision, FanHom.finiteFanSchemeHom_comp k]
+        IsSubdivision.toFanHom_trans K h.isSubdivision, FanHom.schemeMap_comp (R := k)]
 
 /-- One regular fan and one ordered internal model suffice for all the specified
 regular projections of a resolved toric path. The strict boundary of that model

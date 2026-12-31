@@ -61,7 +61,7 @@ section RationalMaps
 
 variable (K : Type) [CommRing K] [IsDomain K]
 
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (toFanHom H) K
 local notation "H'" => H.mutation b hvw hv hw hp hn hp' hn'
 local notation "q[" Δ "," c "," h₀ "," h₁ "," h₂ "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap K Δ b c h₀ h₁ h₂)
@@ -95,7 +95,7 @@ theorem comp_mutationPartialMap (c : K) :
     simp only [f, g, μ, ν, AlgHom.comp_apply, Scheme.Hom.functionFieldAlgHom_apply,
       mutationComplementPullbackAlgHom_apply, mutationComplementPullback_character,
       map_mul, map_add, map_one, map_zpow₀, Scheme.Hom.functionFieldMap_algebraMap K,
-      FanHom.functionFieldMap_finiteFanSchemeHom_character, toFanHom_latticeMap,
+      FanHom.functionFieldMap_schemeMap_character, toFanHom_latticeMap,
       AddMonoidHom.comp_id]
   apply CommRingCat.hom_ext
   apply RingHom.ext
@@ -114,7 +114,7 @@ variable (K : Type) [Field K] [PerfectField K] {N V : Type}
   (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
   (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) (c : Kˣ)
 
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (toFanHom H) K
 local notation "σ" => H.liftRay ρ
 
 /-- The opposite pivot ray is retained when lifting a pivot ray to a subdivision. -/
@@ -171,7 +171,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     _ = ((center[σ]) ≫ π[H]) (IsLocalRing.closedPoint K) :=
       (Scheme.Hom.comp_apply (center[σ]) (π[H]) _).symm
     _ = p[ρ] := congrArg (fun f : Spec (.of K) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint K))
-      (H.binomialCenter_liftRay_comp_finiteFanSchemeHom K ρ b c)
+      (H.binomialCenter_liftRay_comp_schemeMap K ρ b c)
   intro hr
   have hcoarse := ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c (T.toBase ≫ π[H]) r hr
   rw [Scheme.Hom.centre_comp] at hcoarse

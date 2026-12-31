@@ -102,7 +102,7 @@ theorem exists_hirzebruch_one_model_of_plane_point_blowup {X : Scheme} [X.Over S
       e.hom.IsOver S ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {d 0, d 1, -d 0, d 0 - d 1} ∧
       r.primitiveGenerator = d 0 ∧
-      f.hom ≫ I.blowupToBase = J.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
+      f.hom ≫ I.blowupToBase = J.toFanHom.schemeMap k ≫ e.hom ∧
       I.comap (f.hom ≫ I.blowupToBase) = Φ.rayIdealSheaf k r := by
   intro I
   obtain ⟨e, he, hI⟩ := exists_plane_iso_at_closed_point k b hi a p hp
@@ -115,7 +115,7 @@ theorem exists_hirzebruch_one_model_of_plane_point_blowup {X : Scheme} [X.Over S
   let r := Π₀.starSubdivisionAlongRay hPlane σ.property hσ
   have hCenter : I.comap e.hom = (v₀).ker := hI
   let f := g ≪≫ blowupIso e hCenter.symm
-  have hf : f.hom ≫ I.blowupToBase = J.toFanHom.finiteFanSchemeHom k ≫ e.hom := by
+  have hf : f.hom ≫ I.blowupToBase = J.toFanHom.schemeMap k ≫ e.hom := by
     rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hπ]
   refine ⟨Φ, Π₀.isRegular_starSubdivisionAlong hPlane σ.property,
     J.isComplete_iff.mpr (isComplete_projectiveSpace b hi), d, r, J, e, f, he, hd, hr, hf, ?_⟩

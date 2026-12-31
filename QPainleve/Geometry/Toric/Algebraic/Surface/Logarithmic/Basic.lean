@@ -105,12 +105,12 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
         let A := Ψ.internalBlowupTower K b ρ u
         ∃ (e : A.1 ≅ Y)
           (a : ∀ j, (c j).left ⟶ (Ψ.boundaryIdealSheaf K).subscheme),
-          e.hom ≫ T.toBase = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom K ∧
+          e.hom ≫ T.toBase = A.2.toTower.toBase ≫ H.toFanHom.schemeMap K ∧
           P.comap e.hom = A.2.boundaryι.ker ∧
           (∀ j, IsClosedImmersion (a j)) ∧
           ∀ j, (a j).ker = ((ρ j).internalCenter K b (u j)).val ∧
             a j ≫ (Ψ.boundaryIdealSheaf K).subschemeι ≫
-              H.toFanHom.finiteFanSchemeHom K = (c j).hom := by
+              H.toFanHom.schemeMap K = (c j).hom := by
   have : IsReduced (Φ.boundaryIdealSheaf K).subscheme := inferInstance
   obtain ⟨F⟩ := h.nonempty_orderedFactorization
   obtain ⟨Ψ, hΨ, H, g, hg, -⟩ := Φ.exists_toric_subdivision_of_nodal_boundary_tower K hΦ hc
@@ -128,7 +128,7 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
   have := hpb.isIso_snd_of_isIso
   let d := asIso fD
   have hdBase : d.hom ≫ F.boundary.subschemeι ≫ F.tower.toBase =
-      B.subschemeι ≫ H.toFanHom.finiteFanSchemeHom K := by
+      B.subschemeι ≫ H.toFanHom.schemeMap K := by
     have hd' : d.hom ≫ F.boundary.subschemeι = B.subschemeι ≫ g.hom := hd
     rw [← Category.assoc, hd', Category.assoc, hg]
   let a (j : Fin m) := F.center j ≫ d.inv
@@ -136,7 +136,7 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
     have := F.isClosedImmersion_center j
     exact inferInstanceAs (IsClosedImmersion (F.center j ≫ d.inv))
   obtain ⟨ρ, u, hu⟩ := exists_coordinates_of_orderedFactorization K b hΨ hc' h F d (by
-    rw [reassoc_of% hdBase, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K])
+    rw [reassoc_of% hdBase, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K)])
   let Matches (L : Σ W, WithBoundary B.subschemeι m W) :=
     ∃ f : L.1 ≅ F.internalTower.1, IsLift g L.2.toTower F.internalTower.2.toTower f ∧
       L.2.boundaryι ≫ f.hom = d.hom ≫ F.internalTower.2.boundaryι
@@ -171,12 +171,12 @@ theorem exists_toric_internal_factorization_with_binomial_centers
       (ρ : Fin m → Ψ.Ray) (z : Fin m → Kˣ),
       let : Nonempty Ψ.cones := (u.isComplete_iff.mpr hc).nonempty_cones
       let A := Ψ.internalBlowupTower K b ρ z
-      ∃ e : A.1 ≅ Y, e.hom ≫ T.toBase = A.2.toTower.toBase ≫ u.toFanHom.finiteFanSchemeHom K ∧
+      ∃ e : A.1 ≅ Y, e.hom ≫ T.toBase = A.2.toTower.toBase ≫ u.toFanHom.schemeMap K ∧
         P.comap e.hom = A.2.boundaryι.ker ∧
         ∀ j, ∃ a : Spec (.of K) ≅ (c j).left,
           (ρ j).binomialCenterOnBoundary K rankTwo(b) (b.detDualEquiv_self _)
               ((ρ j).surjective_detCharacter b) (z j) ≫
-              (Ψ.boundaryIdealSheaf K).subschemeι ≫ u.toFanHom.finiteFanSchemeHom K =
+              (Ψ.boundaryIdealSheaf K).subschemeι ≫ u.toFanHom.schemeMap K =
             a.hom ≫ (c j).hom := by
   obtain ⟨Ψ, hΨ, u, ρ, z, e, a, he, hP, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization K b hΦ hc hT

@@ -274,9 +274,6 @@ theorem Ray.mutationBlowupIso_lift_comp_distinguishedPointHom (hΦ : Φ.IsRegula
 section Branches
 
 variable (hΦ : Φ.IsRegular)
-local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ pivot)
-local notation "hΨ₀" => Nonempty.intro ((coneEquiv)
-  (Subtype.mk _ (Ray.hull_primitiveGenerator_mem pivot)))
 local notation "D₀" => Φ.boundaryIdealSheaf K
 local notation "D₁" => boundaryIdealSheaf (Sheared) K
 local notation "C₀" => Scheme.IdealSheafData.subscheme (D₀)

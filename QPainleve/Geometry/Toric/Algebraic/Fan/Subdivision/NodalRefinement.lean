@@ -71,7 +71,7 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
       IsNodalBoundaryTower B.2.boundaryι.ker
         (B.2.toTower.toBase ≫ Ψ.finiteFanSchemeToSpec k) (𝟙 B.1) T ∧
       IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
-        B.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) ∧
+        B.2.toTower.toBase (h.toFanHom.schemeMap k) ∧
       ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
       A.2.boundaryι ≫ e.hom ≫ T.toBase = h.boundaryMap k ≫ B.2.boundaryι := by
   dsimp only
@@ -84,7 +84,7 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupTower k hR b ρ c
   obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupTower k b ρ c
   have hpb : IsPullback T.toBase (g ≫ a.inv) B.2.toTower.toBase
-      (h.toFanHom.finiteFanSchemeHom k) := by
+      (h.toFanHom.schemeMap k) := by
     refine hg.flip.of_iso' (Iso.refl _) (Iso.refl _) a (Iso.refl _)
       (by simp) (by simp) (by simp [B]) (by simpa using ha)
   let e := hg'.isoIsPullback _ _ hpb
@@ -114,9 +114,9 @@ theorem exists_common_nodal_refinement_internalBlowupTower
       IsNodalBoundaryTower C.2.boundaryι.ker
         (C.2.toTower.toBase ≫ Ψ.finiteFanSchemeToSpec k) (𝟙 C.1) U ∧
       IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
-        B.2.toTower.toBase (hΩΦ.toFanHom.finiteFanSchemeHom k) ∧
+        B.2.toTower.toBase (hΩΦ.toFanHom.schemeMap k) ∧
       IsPullback (f.hom ≫ U.toBase) A.2.toTower.toBase
-        C.2.toTower.toBase (hΩΨ.toFanHom.finiteFanSchemeHom k) ∧
+        C.2.toTower.toBase (hΩΨ.toFanHom.schemeMap k) ∧
       ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
       ((C.2.boundaryι.ker.comap U.toBase).radical).comap f.hom = A.2.boundaryι.ker ∧
       A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.boundaryMap k ≫ B.2.boundaryι ∧
@@ -142,7 +142,7 @@ local notation "π[" A "]" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "I[" A "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd A))
 local notation "A" => internalBlowupTower k b ρ c
 local notation "D" => Φ.boundaryIdealSheaf k
-local notation "map[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
+local notation "map[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k
 
 include hc hΦ in
 private theorem exists_pointBlowup_internalBlowupTower_of_node
@@ -225,7 +225,7 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
       funext fun j ↦ IsSubdivision.liftRay_refl (ρ j)
     refine ⟨Φ, hΦ, IsSubdivision.refl Φ, ?_⟩
     dsimp only
-    rw [hρ, toBase_nil, IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id k]
+    rw [hρ, toBase_nil, IsSubdivision.toFanHom_refl, FanHom.schemeMap_id (R := k)]
     have : IsReduced (D).subscheme := inferInstance
     have : IsReduced (I[A]).subscheme := Scheme.Hom.isReduced_image (A).2.boundaryι
     exact ⟨Iso.refl _, by simpa using IsPullback.of_horiz_isIso (f := π[A]) ⟨by simp⟩,
@@ -241,7 +241,7 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
       rw [hJ, ← e.hom.comap_ker_fromSpecResidueField_apply (e.inv p), hpoint]
     have hover : e.hom ≫ T.toBase ≫ π[A] ≫ s[Φ] = π[B] ≫ s[Ψ] := by
       rw [← Category.assoc e.hom, ← Category.assoc, hpb.w, Category.assoc,
-        FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
+        FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := k)]
     have hnode' : I[B].IsNodeOfReducedBoundary (π[B] ≫ s[Ψ]) (e.inv p) := by
       have hn := ((I[A]).comap T.toBase).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
         (T.toBase ≫ π[A] ≫ s[Φ]) e.hom (e.inv p)
@@ -262,7 +262,7 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
     dsimp only
     rw [hρ]
     refine ⟨g ≪≫ a, ?_, ?_⟩
-    · rw [ha, IsSubdivision.toFanHom_trans F H, FanHom.finiteFanSchemeHom_comp k]
+    · rw [ha, IsSubdivision.toFanHom_trans F H, FanHom.schemeMap_comp (R := k)]
       exact hgb.paste_horiz hpb
     · rwa [← radical_comap_of_isOpenImmersion, ← comap_comp, ha, comap_comp,
         comap_comp (I[A]) e.hom T.toBase,

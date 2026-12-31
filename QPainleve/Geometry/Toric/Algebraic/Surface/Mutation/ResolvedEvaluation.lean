@@ -164,14 +164,14 @@ private theorem xEvaluation_reordered_mutation :
         (Spec.map (CommRingCat.ofHom (rename (R := k₀) σ).toRingHom)) := by
   let : Nonempty (Ω).cones := ⟨(r′ k).toCone⟩
   rw [reordered_mutation_rays b r k opp]
-  have : IsDominant ((FanHom.id (Ω)).finiteFanSchemeHom k₀) := by
-    rw [FanHom.finiteFanSchemeHom_id]
+  have : IsDominant ((FanHom.id (Ω)).schemeMap k₀) := by
+    rw [FanHom.schemeMap_id]
     infer_instance
   have hid : (𝟙 (Fan.finiteFanScheme k₀ (Ω)) : (Fan.finiteFanScheme k₀ (Ω)) ⟶
       (Fan.finiteFanScheme k₀ (Ω))).toRationalMap =
       Scheme.RationalMap.id (Fan.finiteFanScheme k₀ (Ω)) := by
     rw [← Scheme.RationalMap.id_compHom, Scheme.RationalMap.compHom_id]
-  simpa only [FanHom.finiteFanSchemeHom_id, hid, Scheme.RationalMap.id_comp]
+  simpa only [FanHom.schemeMap_id, hid, Scheme.RationalMap.id_comp]
     using (FanHom.id (Ω)).comp_xEvaluation k₀ b b r′ (r′ ∘ σ) σ a′ d
       (reordered_mutation_center_single k₀ b r k a) (by
         intro j
@@ -255,8 +255,6 @@ local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
 local notation "χ[" u "]" => MonoidHom.comp (freeAbelianCharEquiv.symm u)
   (MulEquiv.toMonoidHom (AddEquiv.toMultiplicative (LinearEquiv.toAddEquiv
     (LinearEquiv.symm (Finsupp.linearEquivFunOnFinite ℤ ℤ _)))))
-local notation "E[" b "," a "]" => chargeExchangeMatrix
-  (LinearEquiv.toLinearMap (Module.Basis.detDualEquiv b)) (rayChargeMap a)
 local notation "B[" b "," a "]" => rayExchangeMatrix b a
 local notation "σ[" k "]" => Equiv.trans (finSuccEquiv _) (Equiv.symm (finSuccEquiv' k))
 local notation "w[" B "," k "]" => Quiver.Path.comp

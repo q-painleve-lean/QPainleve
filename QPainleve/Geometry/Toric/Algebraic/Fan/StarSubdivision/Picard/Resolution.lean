@@ -90,15 +90,15 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
       ∃ hU' : IsClosedPointTower X[Ψ] U',
       IsClosed ({q} : Set Y) ∧ T.toBase q = p ∧ A = (Y.fromSpecResidueField q).ker ∧
       d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧ τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
-      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom K ∧
-      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom K ∧
+      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap K ∧
+      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap K ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      k.hom ≫ U.toBase ≫ g'.inv ≫ s.toFanHom.finiteFanSchemeHom K = A.blowupToBase ≫ T.toBase ∧
-      k.hom ≫ U.toBase ≫ g'.inv ≫ t.toFanHom.finiteFanSchemeHom K = k.hom ≫ U'.toBase ∧
-      (∀ j, s.toFanHom.finiteFanSchemeHom K (g'.inv (hU.baseCenter j)) = hT.baseCenter j) ∧
+      k.hom ≫ U.toBase ≫ g'.inv ≫ s.toFanHom.schemeMap K = A.blowupToBase ≫ T.toBase ∧
+      k.hom ≫ U.toBase ≫ g'.inv ≫ t.toFanHom.schemeMap K = k.hom ≫ U'.toBase ∧
+      (∀ j, s.toFanHom.schemeMap K (g'.inv (hU.baseCenter j)) = hT.baseCenter j) ∧
       hU'.baseCenter (Fin.castAdd n (0 : Fin 1)) =
         Ψ.distinguishedSection (R := K) τ (IsLocalRing.closedPoint K) ∧
-      (∀ j : Fin n, t.toFanHom.finiteFanSchemeHom K (g'.inv (hU.baseCenter j)) =
+      (∀ j : Fin n, t.toFanHom.schemeMap K (g'.inv (hU.baseCenter j)) =
         hU'.baseCenter (j.natAdd 1)) ∧
       (∀ (h₀ : ∀ γ : Φ.cones, (∀ x ∈ γ.val, 0 ≤ Φ.lattice.realCharacter
         (b.coord 1).toAddMonoidHom x) ∨ ∀ x ∈ γ.val,
@@ -146,22 +146,22 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
   have hτTower : IsClosedPointTower X[Ψ] (tower[I[τ]]) :=
     .snoc .nil _ (Ψ.isClosed_singleton_distinguishedSection K τ)
       (Ψ.distinguishedSection (R := K) τ).ker_eq_ker_fromSpecResidueField
-  have hsource : (g.symm ≪≫ g').hom ≫ g'.inv ≫ s.toFanHom.finiteFanSchemeHom K =
+  have hsource : (g.symm ≪≫ g').hom ≫ g'.inv ≫ s.toFanHom.schemeMap K =
       (I[σ]).blowupToBase := by
     simp only [Iso.trans_hom, Iso.symm_hom, ← hg, Category.assoc, Iso.hom_inv_id_assoc,
       Iso.inv_hom_id_assoc]
   have hpts (j : Fin n) :
-      s.toFanHom.finiteFanSchemeHom K (g'.inv (hU.baseCenter j)) = hT.baseCenter j := by
+      s.toFanHom.schemeMap K (g'.inv (hU.baseCenter j)) = hT.baseCenter j := by
     rw [← R.isLift.hom_baseCenter hL hU, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
       hsource, hcenters j]
-  have htarget : g'.inv ≫ t.toFanHom.finiteFanSchemeHom K = (I[τ]).blowupToBase := by
+  have htarget : g'.inv ≫ t.toFanHom.schemeMap K = (I[τ]).blowupToBase := by
     rw [← hg', Iso.inv_hom_id_assoc]
   have hfirst : (hτTower.append hU).baseCenter (Fin.castAdd n (0 : Fin 1)) =
       Ψ.distinguishedSection (R := K) τ (IsLocalRing.closedPoint K) := by
     rw [baseCenter_append_castAdd hτTower hU, baseCenter_snoc_nil,
       hτTower.lastCenter_eq _ (Ψ.isClosed_singleton_distinguishedSection K τ)
         (Ψ.distinguishedSection (R := K) τ).ker_eq_ker_fromSpecResidueField]
-  have htail (j : Fin n) : t.toFanHom.finiteFanSchemeHom K (g'.inv (hU.baseCenter j)) =
+  have htail (j : Fin n) : t.toFanHom.schemeMap K (g'.inv (hU.baseCenter j)) =
       (hτTower.append hU).baseCenter (j.natAdd 1) := by
     rw [← Scheme.Hom.comp_apply, htarget, baseCenter_append_natAdd hτTower hU]
     simp only [toBase_snoc, toBase_nil, Category.comp_id]
@@ -169,7 +169,7 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
     hτTower.append hU, hq, hqp, hA, hd₀, hd₁, hτ, hg, hg', hstar, hstar',
     ?_, ?_, hpts, hfirst, htail, ?_, ?_, ?_, ?_, ?_⟩
   · calc
-      _ = f.hom ≫ (R.iso.hom ≫ R.tower.toBase) ≫ g'.inv ≫ s.toFanHom.finiteFanSchemeHom K := by
+      _ = f.hom ≫ (R.iso.hom ≫ R.tower.toBase) ≫ g'.inv ≫ s.toFanHom.schemeMap K := by
         simp only [k, Iso.trans_hom, Category.assoc]
       _ = _ := by rw [R.isLift.hom_toBase, Category.assoc L.toBase, hsource, hf]
   · simp only [toBase_append, toBase_snoc, toBase_nil, Category.comp_id, htarget]

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
@@ -52,12 +52,12 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
       refine ⟨isIntegral_of_isOpenImmersion e.inv, ?_⟩
       have := (smoothOfRelativeDimension_isStableUnderBaseChange.{u} 2).respectsIso
       rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 2) e.hom,
-        ← Category.assoc, he, H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
+        ← Category.assoc, he, H.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k]
       exact hN ▸ hΔ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : Y.Over S := ⟨T.toBase ≫ Φ.finiteFanSchemeToSpec k⟩
   let : e.hom.IsOver S := ⟨by
     change e.hom ≫ T.toBase ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k
-    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]⟩
+    rw [← Category.assoc, he, h.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k]⟩
   have : e.inv.IsOver S := inferInstance
   constructor
   · intro hproj
@@ -81,10 +81,10 @@ theorem isProjectiveOver_finiteFanScheme_of_isComplete {V : Type*} [AddCommGroup
   have hΓ : Γ.IsRegular := g.isRegular_iff.mpr hΦ
   have hcΓ : Γ.IsComplete := g.isComplete_iff.mpr hc
   suffices (Γ.finiteFanScheme k).IsProjectiveOver k by
-    let e := g.finiteFanSchemeIso k
+    let e := g.schemeIso k
     have : e.hom.IsOver (Spec (.of k)) := by
-      change (g.finiteFanSchemeIso k).hom.IsOver _
-      rw [FanEquiv.finiteFanSchemeIso_hom]
+      change (g.schemeIso k).hom.IsOver _
+      rw [FanEquiv.schemeIso_hom]
       infer_instance
     exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
   let plane := projectiveSpace b Γ.lattice

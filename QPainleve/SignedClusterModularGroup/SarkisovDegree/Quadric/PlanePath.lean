@@ -59,7 +59,7 @@ local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin
 local notation "B[" Γ "]" => Fan.boundaryIdealSheaf Γ k₀
 local notation "Π[" d "]" => Fan.projectiveSpace d (Fan.lattice Ψ)
 local notation "hcΠ[" d "]" => Fan.isComplete_projectiveSpace d (Fan.lattice Ψ)
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k₀
 local notation "planeIso[" d "]" =>
   Fan.projectivePlaneIso k₀ d (Fan.lattice Ψ) ≪≫ Basis.polynomialProjIso (Pi.basisFun k₀ (Fin 3))
 local notation "mutationMap[" c "]" =>

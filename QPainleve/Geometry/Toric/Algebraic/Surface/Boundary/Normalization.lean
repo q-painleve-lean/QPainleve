@@ -349,7 +349,7 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
   let F := (I₂).blowupToBase ≫ (D₂).subschemeι
   let G := (I₁).blowupToBase ≫ (D₁).subschemeι
   let I := gν
-  have hI : I ≫ F = G ≫ e.toFanHom.finiteFanSchemeHom k := by
+  have hI : I ≫ F = G ≫ e.toFanHom.schemeMap k := by
     simp only [I, F, G, Category.assoc, Scheme.singularLocusBlowupIso_hom_blowupToBase_assoc,
       boundaryIso_hom_subschemeι k e]
   have him : I '' (w : Set _) ∈ irreducibleComponents (I₂).blowup := by
@@ -364,14 +364,14 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
   have hr :
       F '' (w' : Set _) = closure {(Ψ.rayGenericPoint k (e.rayEquiv ρ)).val} := by
     have hpoint (x : (I₁).blowup) :
-        F (I x) = e.toFanHom.finiteFanSchemeHom k (G x) := by
+        F (I x) = e.toFanHom.schemeMap k (G x) := by
       simpa only [Scheme.Hom.comp_apply] using
         congrArg (fun f : _ ⟶ Ψ.finiteFanScheme k ↦ f x) hI
     rw [Subtype.coe_mk, Set.image_image, Set.image_congr (fun x _ ↦ hpoint x),
       ← Set.image_image, hG]
-    rw [← (e.toFanHom.finiteFanSchemeHom k).isClosedMap.closure_image_eq_of_continuous
-      (e.toFanHom.finiteFanSchemeHom k).continuous, Set.image_singleton,
-      e.finiteFanSchemeHom_rayGenericPoint k]
+    rw [← (e.toFanHom.schemeMap k).isClosedMap.closure_image_eq_of_continuous
+      (e.toFanHom.schemeMap k).continuous, Set.image_singleton,
+      e.schemeMap_rayGenericPoint k]
   have hw' : w' = (Ψ.boundaryNormalizationComponentEquiv k (e.rayEquiv ρ)) := by
     apply (C₂).eq_of_range_blowupComponent_subset (k := k)
     rw [← Set.image_subset_image_iff (D₂).subschemeι.isClosedEmbedding.injective,

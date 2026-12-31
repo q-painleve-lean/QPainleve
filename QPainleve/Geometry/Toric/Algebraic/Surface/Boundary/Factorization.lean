@@ -218,22 +218,22 @@ theorem existsUnique_toric_factorization_of_boundary_iso
     (he : (D[Ψ]).comap e.hom = D[Φ]) :
     letI := hc'.nonempty_cones
     ∃! q : FanEquiv Φ Ψ × (Multiplicative (N' →+ ℤ) →* kˣ),
-      q.1.toFanHom.finiteFanSchemeHom k ≫ (Ψ.torusTranslationIso k q.2).hom = e.hom := by
+      q.1.toFanHom.schemeMap k ≫ (Ψ.torusTranslationIso k q.2).hom = e.hom := by
   let := hc.nonempty_cones
   let := hc'.nonempty_cones
   obtain ⟨r, hr⟩ := exists_boundary_ray_equiv k e he
   obtain ⟨f, hfr⟩ := exists_fanEquiv_of_boundary_image k hΦ hΨ hc hc' hN' e r hr
-  let a := asIso (f.toFanHom.finiteFanSchemeHom k)
+  let a := asIso (f.toFanHom.schemeMap k)
   let t := a.symm ≪≫ e
   have : a.hom.IsOver (Spec (.of k)) :=
-    inferInstanceAs ((f.toFanHom.finiteFanSchemeHom k).IsOver (Spec (.of k)))
+    inferInstanceAs ((f.toFanHom.schemeMap k).IsOver (Spec (.of k)))
   have : t.hom.IsOver (Spec (.of k)) :=
     inferInstanceAs ((a.inv ≫ e.hom).IsOver (Spec (.of k)))
   have hfix (ρ : Ψ.Ray) : (I[Ψ,ρ]).comap t.hom = I[Ψ,ρ] := by
     apply (Ψ.comap_rayIdealSheaf_eq_iff k t ρ).mpr
     obtain ⟨τ, rfl⟩ := f.rayEquiv.surjective ρ
     have hτ : a.hom (p[Φ,τ]).val = (p[Ψ,f.rayEquiv τ]).val :=
-      f.finiteFanSchemeHom_rayGenericPoint k τ
+      f.schemeMap_rayGenericPoint k τ
     dsimp only [t]
     rw [Iso.trans_hom, Iso.symm_hom, Scheme.Hom.comp_apply, ← hτ,
       ← Scheme.Hom.comp_apply a.hom a.inv, a.hom_inv_id]
@@ -252,7 +252,7 @@ theorem existsUnique_toric_factorization_of_boundary_iso
       apply Fan.rayGenericPoint_injective k
       apply Subtype.ext
       have hp := congrArg (fun (m : X[Φ] ⟶ X[Ψ]) ↦ m (p[Φ,ρ]).val) hψ
-      rw [Scheme.Hom.comp_apply, g.finiteFanSchemeHom_rayGenericPoint k, hr] at hp
+      rw [Scheme.Hom.comp_apply, g.schemeMap_rayGenericPoint k, hr] at hp
       rw [← hp]
       exact ((Ψ.comap_rayIdealSheaf_eq_iff k (Ψ.torusTranslationIso k ψ) (g.rayEquiv ρ)).mp
         (Ψ.comap_rayIdealSheaf_torusTranslationIso_hom k ψ (g.rayEquiv ρ))).symm

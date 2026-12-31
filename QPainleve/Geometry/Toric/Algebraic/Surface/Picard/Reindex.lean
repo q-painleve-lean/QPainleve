@@ -79,7 +79,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   (e : FanEquiv Φ Ψ) (b : Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
 
 local notation "t" σ:arg => e.rayEquiv ∘ s ∘ σ
-local notation "φ" => e.toFanHom.finiteFanSchemeHom K
+local notation "φ" => e.toFanHom.schemeMap K
 
 omit [PerfectField K] in
 /-- A determinant-preserving fan equivalence and an order-preserving matching of
@@ -106,13 +106,13 @@ theorem exists_iso_transport_internalBlowupPicardMarking
   obtain ⟨f', ⟨hf', hf'B⟩, -⟩ :=
     e.existsUnique_isLift_internalBlowupTower K b b' hdet (s ∘ σ) (c ∘ σ)
   refine ⟨f ≪≫ f', ?_, ?_, ?_⟩
-  · rw [Iso.trans_hom, Category.assoc, hf'.hom_toBase, finiteFanSchemeIso_hom, ← Category.assoc, hf]
+  · rw [Iso.trans_hom, Category.assoc, hf'.hom_toBase, schemeIso_hom, ← Category.assoc, hf]
   · rw [Iso.trans_hom, ← Category.assoc, hfB, hf'B]
   · intro a x
     simp only [Iso.trans_hom, Fan.internalBlowupPicardMarking_apply]
     rw [← pullback_comp, hf'.pullback_picardHom]
     have hx : (x ∘ σ.symm) ∘ σ = x := by ext j; simp
-    simpa only [finiteFanSchemeIso_hom, hx, Fan.internalBlowupPicardMarking_apply] using
+    simpa only [schemeIso_hom, hx, Fan.internalBlowupPicardMarking_apply] using
       hmark (Additive.ofMul (pullback φ a.toMul)) (x ∘ σ.symm)
 
 /-- Pullback along the inverse of a reindexed toric lift, expressed in the two
@@ -134,7 +134,7 @@ theorem internalBlowupPicardMarking_symm_pullback_inv_of_reindex
     let x := (Fan.internalBlowupPicardMarking K b s c hΦ).symm (Additive.ofMul L)
     (Fan.internalBlowupPicardMarking K b' (t σ) c' hΨ).symm
       (Additive.ofMul (pullback f.inv L)) =
-      (Additive.ofMul (pullback (e.symm.toFanHom.finiteFanSchemeHom K) x.1.toMul), x.2 ∘ σ) := by
+      (Additive.ofMul (pullback (e.symm.toFanHom.schemeMap K) x.1.toMul), x.2 ∘ σ) := by
   have hm := e.exists_iso_transport_internalBlowupPicardMarking K b s b' hΦ c σ hdet horder
   dsimp only at hm
   rw [hc] at hm
@@ -153,7 +153,7 @@ theorem internalBlowupPicardMarking_symm_pullback_inv_of_reindex
   apply (pullbackEquiv f).injective
   rw [pullbackEquiv_apply, pullbackEquiv_apply, toMul_ofMul, pullback_comp, Iso.hom_inv_id,
     pullback_id, hfe, hmark]
-  simp only [toMul_ofMul, pullback_comp, e.finiteFanSchemeHom_comp_symm K, pullback_id, happly,
+  simp only [toMul_ofMul, pullback_comp, e.schemeMap_comp_symm K, pullback_id, happly,
     ofMul_toMul, Prod.mk.eta, LinearEquiv.apply_symm_apply]
 
 variable (χ : Multiplicative (Fin n → ℤ) →* Kˣ) (σ : Equiv.Perm (Fin n))

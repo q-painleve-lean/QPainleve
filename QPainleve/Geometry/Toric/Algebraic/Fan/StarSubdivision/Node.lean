@@ -42,7 +42,7 @@ subdivision at this cone, with the new ray class equal to the exceptional class.
 theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
     (h : Ψ.IsSubdivision Φ) (hc : Φ.IsComplete)
     (hΨ : Ψ.IsRegular) (hN : Module.finrank ℤ N = 2) {Y : Scheme}
-    (f : Y ⟶ X[Φ]) (e : X[Ψ] ≅ Y) (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k)
+    (f : Y ⟶ X[Φ]) (e : X[Ψ] ≅ Y) (he : e.hom ≫ f = h.toFanHom.schemeMap k)
     {p : Y} {I : Y.IdealSheafData} (hI : I = (Y.fromSpecResidueField p).ker)
     (hp : ((Φ.boundaryIdealSheaf k).comap f).IsNodeOfReducedBoundary
       (f ≫ s[Φ]) p) :
@@ -53,7 +53,7 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
       let F := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
       let ρ := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
       ∃ g : X[Ω] ≅ I.blowup,
-        g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
+        g.hom ≫ I.blowupToBase = F.toFanHom.schemeMap k ≫ e.hom ∧
         LineBundleClass.pullback g.hom I.blowupExceptionalClass =
           classOf(Ω.isEffectiveCartier_rayIdealSheaf k hΩ ρ) := by
   let x := e.inv p

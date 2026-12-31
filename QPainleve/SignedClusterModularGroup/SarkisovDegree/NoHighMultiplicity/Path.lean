@@ -51,11 +51,11 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k�
 local notation "degree" => Module.Basis.picardTwistEquiv (Pi.basisFun k₀ (Fin 3))
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "exchange[" h "]" => Fan.quadricRulingExchange b hΦ hc r h
-local notation "τ[" h "]" => FanHom.finiteFanSchemeHom k₀ (FanEquiv.toFanHom exchange[h])
+local notation "τ[" h "]" => FanHom.schemeMap (FanEquiv.toFanHom exchange[h]) k₀
 local notation "Plane[" d "]" => Fan.projectiveSpace d Φ.lattice
 local notation "planeIso[" d "]" =>
   (Fan.projectivePlaneIso k₀ d Φ.lattice ≪≫ Module.Basis.polynomialProjIso (Pi.basisFun k₀ (Fin 3)))
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k₀
 
 variable {n : ℕ} {Y : Scheme} {T : BlowupTower X[k₀,Φ] n Y}
   (hT : IsClosedPointTower X[k₀,Φ] T) (g : Y ⟶ (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))))
@@ -146,7 +146,7 @@ theorem exists_sarkisov_path_decrease_of_no_high_multiplicity
     let p := SarkisovPath.ofStar q.reverse
     have hmap : p.rationalMap ≍ (π[s]).toRationalMap := by
       rw [SarkisovPath.rationalMap_ofStar, pathRationalMap_eq_denseTorusPartialIso]
-      exact heq_of_eq (s.toRationalMap_finiteFanSchemeHom k₀).symm
+      exact heq_of_eq (s.toRationalMap_schemeMap k₀).symm
     have hproj' : B.hom ≍ k.hom ≫ U.toBase ≫ (planeIso[d]).inv := heq_of_eq (by
       rw [← Category.assoc, (planeIso[d]).eq_comp_inv, Category.assoc, hproj])
     exact ⟨B, p, Or.inr ⟨d, s, Z, U, hU, k, he, rfl, hmap, hproj', hg', hbir', hpos, hlt⟩⟩

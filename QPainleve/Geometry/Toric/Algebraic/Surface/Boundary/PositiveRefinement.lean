@@ -71,7 +71,7 @@ theorem cycleOrientationSign_refl_of_positive_numberings {γ' : Type*}
   have hrefl : (FanEquiv.refl Φ).boundaryIso K hΦ₀ hΦ₀ = Iso.refl C[Φ] := by
     apply Iso.ext
     apply (cancel_mono (D[Φ]).subschemeι).mp
-    rw [FanEquiv.boundaryIso_hom_subschemeι, FanEquiv.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+    rw [FanEquiv.boundaryIso_hom_subschemeι, FanEquiv.toFanHom_refl, FanHom.schemeMap_id,
       Iso.refl_hom, Category.comp_id, Category.id_comp]
   simpa only [hrefl, Bool.false_eq_true, ↓reduceIte] using
     (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso K A A' hA hA' b b hpos hpos'
@@ -167,7 +167,7 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
   subst m
   have : (β).IsOver S := ⟨by
     rw [over_eq_subschemeι_comp, reassoc_of% (h.boundaryMap_comp_subschemeι K),
-      finiteFanScheme_over, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec,
+      finiteFanScheme_over, FanHom.schemeMap_comp_finiteFanSchemeToSpec,
       ← finiteFanScheme_over, ← over_eq_subschemeι_comp]⟩
   classical
   obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset K)

@@ -306,7 +306,7 @@ theorem exists_four_vertex_octagon_blowup :
         (e : (Ψ.finiteFanScheme K) ≅ Y),
         IsNodalBoundaryTower (Φ.boundaryIdealSheaf K) (Φ.finiteFanSchemeToSpec K)
           (𝟙 _) T ∧
-        e.hom ≫ T.toBase = (h.toFanHom.finiteFanSchemeHom K) ∧
+        e.hom ≫ T.toBase = (h.toFanHom.schemeMap K) ∧
         ((Φ.boundaryIdealSheaf K).comap T.toBase).radical.comap e.hom =
           Ψ.boundaryIdealSheaf K ∧
         (∀ j, (v j).primitiveGenerator = octagonGenerator j) ∧

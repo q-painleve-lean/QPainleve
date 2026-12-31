@@ -72,14 +72,14 @@ private theorem evaluation_eq_reindex (hc : centers(d) = centers(c) ∘ σ)
     (M.compEvaluation (renameX(σ))).evaluation =
       contractedXEvaluation k₀ b (s ∘ σ) d hΦ (e.inv ≫ p.projection) := by
   have := isIntegral_internalBlowupTower k₀ b s (centers(c)) hΦ
-  have hid : ((FanHom.id Φ).finiteFanSchemeHom k₀) = 𝟙 (Φ.finiteFanScheme k₀) :=
-    FanHom.finiteFanSchemeHom_id k₀ Φ
-  have : IsDominant ((FanHom.id Φ).finiteFanSchemeHom k₀) := hid.symm ▸ inferInstance
+  have hid : ((FanHom.id Φ).schemeMap k₀) = 𝟙 (Φ.finiteFanScheme k₀) :=
+    FanHom.schemeMap_id Φ k₀
+  have : IsDominant ((FanHom.id Φ).schemeMap k₀) := hid.symm ▸ inferInstance
   have htor := (FanHom.id Φ).comp_xEvaluation k₀ b b s (s ∘ σ) σ c d (congrFun hc)
     (by intro j; rw [FanHom.id_latticeMap, AddMonoidHom.comp_id]; rfl)
   have hidR (X : Scheme.{0}) : (𝟙 X : X ⟶ X).toRationalMap = Scheme.RationalMap.id X :=
     (id_compHom (𝟙 X)).symm.trans (compHom_id _)
-  simp only [FanHom.finiteFanSchemeHom_id, id_comp] at htor
+  simp only [FanHom.schemeMap_id, id_comp] at htor
   dsimp only [MarkedSurface.compEvaluation, MarkedSurface.withEvaluation]
   rw [p.evaluation_eq]
   simpa only [hidR, id_comp] using

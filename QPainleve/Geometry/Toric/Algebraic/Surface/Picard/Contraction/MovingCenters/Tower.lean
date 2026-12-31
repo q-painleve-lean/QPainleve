@@ -69,7 +69,6 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "I[" p "]" =>
   vanishingIdeal (Closeds.mk (closure (Singleton.singleton p)) isClosed_closure)
-local notation "singleTower[" p "]" => BlowupTower.nil.snoc (I[p])
 
 private structure NodalAnticanonicalSurface extends SurfacePair k where
   [rational : Scheme.IsRationalOver (toSurfacePair.surface ↘ S)]

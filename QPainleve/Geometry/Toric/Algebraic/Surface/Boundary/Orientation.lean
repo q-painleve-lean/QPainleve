@@ -69,7 +69,6 @@ variable (K : Type u) [Field K] [IsSepClosed K]
 
 variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 
-local notation "base" => Spec (CommRingCat.of K)
 local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ K
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
 local notation "g" => e.boundaryIso K hΦ₀ hΨ₀
@@ -78,8 +77,6 @@ local notation "gν" => Iso.hom (Scheme.singularLocusBlowupIso (R := K) g (comp_
 variable [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   [PrestableFamily ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
 
-local notation "U[" Φ "," ρ "]" =>
-  Fan.boundaryNormalizationComponentEquiv K Φ ρ
 
 section Orders
 
@@ -87,7 +84,6 @@ variable {n m : ℕ} [NeZero n] [NeZero m]
   {α β : Type*} {p : α → ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
   {p' : β → ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
 
-local notation "G[" p "]" => Scheme.dualGraph (K := K) _ p
 
 variable
   {a : ZMod n ≃ ((Φ.boundaryIdealSheaf K).subscheme.dualGraph p).Edge}

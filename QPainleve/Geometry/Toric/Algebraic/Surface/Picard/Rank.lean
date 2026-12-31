@@ -33,7 +33,7 @@ theorem characterToRayDivisor_injective (hc : Φ.IsComplete) :
     Function.Injective Φ.characterToRayDivisor := by
   apply (injective_iff_map_eq_zero _).mpr
   intro m hm
-  apply Φ.character_eq_zero_of_nonneg_primitiveGenerator hc
+  apply hc.eq_zero_of_forall_ray_nonneg
   intro ρ
   exact le_of_eq (by simpa using (congrFun hm ρ).symm)
 

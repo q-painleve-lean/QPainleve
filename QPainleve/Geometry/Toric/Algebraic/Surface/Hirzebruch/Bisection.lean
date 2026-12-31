@@ -274,7 +274,7 @@ theorem exists_plane_internalBlowdown_of_hirzebruch_one_anticanonical_bisection
   have hover : f ≫ (Plane ↘ S) = (X ↘ S) := by
     dsimp only [f]
     rw [hf, Category.assoc, over_polynomial, Fan.projectivePlaneIso_hom_toSpecCoeff,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over]
   have : f.IsOver S := ⟨hover⟩
   have : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   have : AlgebraicGeometry.IsReduced D.subscheme := hnodal.isReduced

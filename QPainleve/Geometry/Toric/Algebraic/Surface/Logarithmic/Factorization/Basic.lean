@@ -45,7 +45,7 @@ local notation "toricMap[" Φ "," Ψ "]" =>
   Scheme.PartialIso.toRationalMap (Scheme.PartialIso.ofDenseOpenImmersions
     (Fan.zeroConeChartι k Φ) (Fan.zeroConeChartι k Ψ))
 local notation "isoMap[" e "," c "]" =>
-  Scheme.Hom.toRationalMap (FanHom.finiteFanSchemeHom k (FanEquiv.toFanHom e) ≫
+  Scheme.Hom.toRationalMap (FanHom.schemeMap (FanEquiv.toFanHom e) k ≫
     Iso.hom (Fan.torusTranslationIso k _ c))
 
 /-- A single allowed link of the toric Sarkisov factorization on a fixed lattice. -/
@@ -190,11 +190,11 @@ theorem exists_sarkisovPath_of_twoRayStarSubdivisions {Φ Ψ F : Fan i}
     [SmoothOfRelativeDimension 2 (W ↘ Spec (.of k))]
     {D : W.IdealSheafData} (a : W ⟶ X[F]) [a.IsOver (Spec (.of k))] [IsDominant a]
     (hpole : letI : Smooth (W ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      (Φ.boundaryIdealSheaf k).comap (a ≫ s.toFanHom.finiteFanSchemeHom k) =
-        D * ramificationIdealSheaf k (a ≫ s.toFanHom.finiteFanSchemeHom k)) :
+      (Φ.boundaryIdealSheaf k).comap (a ≫ s.toFanHom.schemeMap k) =
+        D * ramificationIdealSheaf k (a ≫ s.toFanHom.schemeMap k)) :
     ∃ (A B : LogarithmicProjection k i D) (path : SarkisovPath A B),
-      A.fan = Φ ∧ A.hom ≍ a ≫ s.toFanHom.finiteFanSchemeHom k ∧
-      B.fan = Ψ ∧ B.hom ≍ a ≫ t.toFanHom.finiteFanSchemeHom k ∧
+      A.fan = Φ ∧ A.hom ≍ a ≫ s.toFanHom.schemeMap k ∧
+      B.fan = Ψ ∧ B.hom ≍ a ≫ t.toFanHom.schemeMap k ∧
       path.length = 2 ∧ path.rationalMap = toricMap[A.fan,B.fan] := by
   let hcF := s.isComplete_iff.mpr hc
   let : Smooth (W ↘ S) := SmoothOfRelativeDimension.smooth 2 _
@@ -211,13 +211,13 @@ theorem exists_sarkisovPath_of_twoRayStarSubdivisions {Φ Ψ F : Fan i}
     (M.coarsenBlowup hRank hΨ hF ht K)
   let p : @Quiver.Path _ instQuiver A B :=
     (Quiver.Path.nil.cons up).cons down
-  have hA : A.hom ≍ a ≫ s.toFanHom.finiteFanSchemeHom k := by
-    simpa only [K, Fan.IsSubdivision.toFanHom_trans, FanHom.finiteFanSchemeHom_comp,
-      Fan.IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.id_comp] using
+  have hA : A.hom ≍ a ≫ s.toFanHom.schemeMap k := by
+    simpa only [K, Fan.IsSubdivision.toFanHom_trans, FanHom.schemeMap_comp,
+      Fan.IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.id_comp] using
       M.coarsen_hom (K.trans hs.isSubdivision) hΦ hRank
-  have hB : B.hom ≍ a ≫ t.toFanHom.finiteFanSchemeHom k := by
-    simpa only [K, Fan.IsSubdivision.toFanHom_trans, FanHom.finiteFanSchemeHom_comp,
-      Fan.IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.id_comp] using
+  have hB : B.hom ≍ a ≫ t.toFanHom.schemeMap k := by
+    simpa only [K, Fan.IsSubdivision.toFanHom_trans, FanHom.schemeMap_comp,
+      Fan.IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.id_comp] using
       M.coarsen_hom (K.trans ht.isSubdivision) hΨ hRank
   let path := SarkisovPath.ofStar p
   refine ⟨A, B, path, M.coarsen_fan .., hA, M.coarsen_fan .., hB, ?_, ?_⟩

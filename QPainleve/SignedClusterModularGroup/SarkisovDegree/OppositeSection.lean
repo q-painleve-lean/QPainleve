@@ -72,7 +72,7 @@ variable {n : ℕ} {Y : Scheme.{0}} {T : BlowupTower (Φ.finiteFanScheme k₀) (
 
 local notation "first" => Fin.castAdd n (0 : Fin 1)
 local notation "τ[" d "," hs "]" =>
-  FanHom.finiteFanSchemeHom k₀ (FanEquiv.toFanHom (Fan.quadricRulingExchange d hΨ hcΨ s hs))
+  FanHom.schemeMap (FanEquiv.toFanHom (Fan.quadricRulingExchange d hΨ hcΨ s hs)) k₀
 
 local notation "orders[" j "," x "," β "]" =>
   Function.update (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j)) first (-β - x j)

@@ -39,7 +39,7 @@ variable (k : Type u) [Field k] {N V : Type u}
 
 local notation "X[" Δ "]" => Fan.finiteFanScheme k Δ
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := k) _ σ)
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k
 local notation "node[" Δ "," σ "]" =>
   Fan.distinguishedSection (R := k) Δ σ (IsLocalRing.closedPoint k)
 
@@ -71,7 +71,7 @@ theorem retained_corner_of_toric_link
     congrArg (fun f : Spec (.of k) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint k)) hsυ
   let least : Ψ.cones := ⟨t.toFanHom.leastCone υ.property, t.toFanHom.leastCone_mem υ.property⟩
   obtain ⟨ω', hleast, hω'⟩ := Ψ.exists_le_cone_of_card_toricRay_eq_two hΨ hcΨ hN least
-  have hcomp := t.distinguishedSection_comp_finiteFanSchemeHom_of_le_of_card_toricRay_eq_two
+  have hcomp := t.distinguishedSection_comp_schemeMap_of_le_of_card_toricRay_eq_two
     k hF hN hυ
     ((t.le_leastCone υ.property).trans hleast)
   have htgt : π[t] z = node[Ψ,ω'] :=

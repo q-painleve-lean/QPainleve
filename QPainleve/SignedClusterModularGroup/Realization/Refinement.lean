@@ -64,7 +64,7 @@ local notation "A" => internalBlowupTower k₀ b s (centers c)
 local notation "A'" => internalBlowupTower k₀ b (h.liftRay ∘ s) (centers c)
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "π'" => toBase (WithBoundary.toTower (Sigma.snd (A')))
-local notation "f" => (h.toFanHom.finiteFanSchemeHom k₀)
+local notation "f" => (h.toFanHom.schemeMap k₀)
 local notation "β" => h.boundaryMap k₀
 local notation "J'" => LinearMap.comp (Fan.IsSubdivision.internalBlowupPicardPullback k₀ h) J
 
@@ -134,7 +134,7 @@ theorem exists_subdivision (hΨ : Ψ.IsRegular)
     projection := g ≫ p.projection
     projection_over := by
       rw [Category.assoc, p.projection_over, reassoc_of% hg,
-        FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
+        FanHom.schemeMap_comp_finiteFanSchemeToSpec]
     support_comap := ?_
     boundaryMap := β ≫ p.boundaryMap
     boundary_comp := by rw [Category.assoc, p.boundary_comp, ← Category.assoc, ← hβ,

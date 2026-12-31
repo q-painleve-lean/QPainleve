@@ -47,7 +47,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (0 : ℤ) • b 0 - b 1])
 
 local notation "E" => quadricRulingExchange b hΦ hc r hr
-local notation "τ" => FanHom.finiteFanSchemeHom K (FanEquiv.toFanHom (E))
+local notation "τ" => FanHom.schemeMap (FanEquiv.toFanHom (E)) K
 
 include hr in
 /-- Reindexing the quadric rays with the exchanged lattice basis exchanges the
@@ -190,7 +190,7 @@ local notation "f" => (X ↘ S)
 local notation "Pic" => Additive (LineBundleClass X)
 local notation "C" => Fan.hirzebruchPicardBasis K b 0 hΦ r hr
 local notation "E" => Fan.quadricRulingExchange b hΦ hc r hr
-local notation "τ" => FanHom.finiteFanSchemeHom K (FanEquiv.toFanHom (E))
+local notation "τ" => FanHom.schemeMap (FanEquiv.toFanHom (E)) K
 local notation "Q(" T ")" => BlowupTower.transport T (asIso τ)
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 
@@ -216,7 +216,7 @@ theorem picardMarking_symm_rulingExchange (L : LineBundleClass Y) :
   have hτ : (asIso τ).inv = τ := by
     apply (cancel_mono τ).mp
     exact (by simpa only [asIso_hom] using (asIso τ).inv_hom_id :
-      (asIso τ).inv ≫ τ = 𝟙 X).trans (Fan.quadricRulingExchange_finiteFanSchemeHom_comp ..).symm
+      (asIso τ).inv ≫ τ = 𝟙 X).trans (Fan.quadricRulingExchange_schemeMap_comp ..).symm
   have hv : (T.picardHom v).toMul = L := by
     rw [← picardMarking_apply T hT f, LinearEquiv.apply_symm_apply, toMul_ofMul]
   have hw : w = (Additive.ofMul (pullback τ v.1.toMul), v.2) := by

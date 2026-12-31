@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
@@ -43,20 +43,20 @@ variable (R : Type u) [CommRing R]
   {σ : PointedCone ℝ V} {τ : PointedCone ℝ V'}
 
 /-- Injectivity on dual semigroups makes an affine chart morphism schematically dominant. -/
-theorem isSchemeTheoreticallyDominant_affineChartMap
+theorem isSchemeTheoreticallyDominant_coneChartMap
     (hi : IsIntegralLattice i) (hi' : IsIntegralLattice i')
     (f : N →+ N') (g : V →ₗ[ℝ] V') (hfg : ∀ n, g (i n) = i' (f n))
     (hmaps : Set.MapsTo g σ τ) (hf : Function.Injective (dualSemigroupMap hi hi' f g hfg hmaps)) :
-    IsSchemeTheoreticallyDominant (affineChartMap R hi hi' f g hfg hmaps) := by
-  rw [affineChartMap_def, isSchemeTheoreticallyDominant_SpecMap_iff]
+    IsSchemeTheoreticallyDominant (coneChartMap R hi hi' f g hfg hmaps) := by
+  rw [coneChartMap_def, coneChartRingMap_toRingHom, isSchemeTheoreticallyDominant_SpecMap_iff]
   exact mapDomain_injective hf
 
 /-- The map of affine toric charts induced by a face inclusion is schematically dominant. -/
 instance isSchemeTheoreticallyDominant_faceAffineChartMap (hi : IsIntegralLattice i)
     {σ τ : PointedCone ℝ V} (h : σ.IsFaceOf τ) :
     IsSchemeTheoreticallyDominant (faceAffineChartMap R hi h) := by
-  rw [faceAffineChartMap_eq_affineChartMap]
-  refine isSchemeTheoreticallyDominant_affineChartMap R hi hi _ _ _ _ fun _ _ hm ↦ Subtype.ext ?_
+  rw [faceAffineChartMap_eq_coneChartMap]
+  refine isSchemeTheoreticallyDominant_coneChartMap R hi hi _ _ _ _ fun _ _ hm ↦ Subtype.ext ?_
   simpa using congrArg Subtype.val hm
 
 /-- The zero-cone chart is schematically dense over any coefficient ring: on each
@@ -118,23 +118,23 @@ instance (Φ : Fan i) [Nonempty Φ.cones] : (Φ.zeroConeChartι R).IsOver (Spec 
 
 /-- A morphism from a nonempty fan is dominant if pullback is injective on the character
 lattice of the target. -/
-theorem FanHom.isDominant_finiteFanSchemeHom_of_injective_dualMap {Φ : Fan i} {Ψ : Fan i'}
+theorem FanHom.isDominant_schemeMap_of_injective_dualMap {Φ : Fan i} {Ψ : Fan i'}
     (f : FanHom Φ Ψ) (hΦ : Nonempty Φ.cones)
     (hf : Function.Injective fun m : N' →+ ℤ ↦ m.comp f.latticeMap) :
-    IsDominant (f.finiteFanSchemeHom R) := by
+    IsDominant (f.schemeMap R) := by
   have hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones := Φ.bot_mem hΦ.some.property
   have hbot' : (⊥ : PointedCone ℝ V') ∈ Ψ.cones :=
     Ψ.bot_mem (f.leastCone_mem hΦ.some.property)
   have hmaps : Set.MapsTo f.realMap ((⊥ : PointedCone ℝ V) : Set V)
       ((⊥ : PointedCone ℝ V') : Set V') := by simp [Set.MapsTo]
   have hchart : IsSchemeTheoreticallyDominant
-      (affineChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps) := by
-    apply isSchemeTheoreticallyDominant_affineChartMap
+      (coneChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps) := by
+    apply isSchemeTheoreticallyDominant_coneChartMap
     intro _ _ hm
     refine Subtype.ext (hf ?_)
     simpa only [coe_dualSemigroupMap] using congrArg Subtype.val hm
-  have : IsDominant (Φ.affineChartι R ⟨⊥, hbot⟩ ≫ f.finiteFanSchemeHom R) := by
-    rw [affineChartι_comp_finiteFanSchemeHom R f ⟨⊥, hbot⟩ ⟨⊥, hbot'⟩ hmaps]
+  have : IsDominant (Φ.affineChartι R ⟨⊥, hbot⟩ ≫ f.schemeMap R) := by
+    rw [affineChartι_comp_schemeMap_of_mapsTo f R ⟨⊥, hbot⟩ ⟨⊥, hbot'⟩ hmaps]
     infer_instance
   exact IsDominant.of_comp (Φ.affineChartι R ⟨⊥, hbot⟩) _
 

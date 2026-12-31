@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Scheme
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Charge
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
@@ -150,31 +151,31 @@ variable (R : Type u) [CommRing R] [IsDomain R] {N N' : Type u} {V V' : Type*}
 /-- Pulling fixed-center Laurent evaluation back through a dominant toric morphism
 is the same as renaming the independent coordinates when the center weights and
 pulled-back determinant characters match on each label. -/
-theorem FanHom.functionFieldAlgHom_comp_xEval (f : FanHom Φ Ψ) [IsDominant (f.finiteFanSchemeHom R)]
+theorem FanHom.functionFieldAlgHom_comp_xEval (f : FanHom Φ Ψ) [IsDominant (f.schemeMap R)]
     (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
     (s : ι → Φ.Ray) (s' : κ → Ψ.Ray) (e : κ → ι)
     (c : Multiplicative (ι → ℤ) →* Rˣ) (c' : Multiplicative (κ → ℤ) →* Rˣ)
     (hc : ∀ j, c' (ofAdd (Pi.single j 1)) = c (ofAdd (Pi.single (e j) 1)))
     (hchar : ∀ j, (b'.detDualEquiv (s' j).primitiveGenerator).toAddMonoidHom.comp f.latticeMap =
       (b.detDualEquiv (s (e j)).primitiveGenerator).toAddMonoidHom) :
-    ((f.finiteFanSchemeHom R).functionFieldAlgHom R).comp (Ψ.xEval R b' s' c') =
+    ((f.schemeMap R).functionFieldAlgHom R).comp (Ψ.xEval R b' s' c') =
       (Φ.xEval R b s c).comp (rename e) := by
   apply LaurentRing.algHom_ext
   intro j
   simp only [AlgHom.comp_apply, rename_X, Fan.xEval_X, map_mul, AlgHom.commutes,
-    Scheme.Hom.functionFieldAlgHom_apply, f.functionFieldMap_finiteFanSchemeHom_character R,
+    Scheme.Hom.functionFieldAlgHom_apply, f.functionFieldMap_schemeMap_character R,
     hc, hchar]
 
 /-- The fixed-center rational evaluation square for a dominant toric morphism with
 matching labeled center weights and characters. -/
-theorem FanHom.comp_xEvaluation (f : FanHom Φ Ψ) [IsDominant (f.finiteFanSchemeHom R)]
+theorem FanHom.comp_xEvaluation (f : FanHom Φ Ψ) [IsDominant (f.schemeMap R)]
     [Finite ι] [Finite κ] (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
     (s : ι → Φ.Ray) (s' : κ → Ψ.Ray) (e : κ → ι)
     (c : Multiplicative (ι → ℤ) →* Rˣ) (c' : Multiplicative (κ → ℤ) →* Rˣ)
     (hc : ∀ j, c' (ofAdd (Pi.single j 1)) = c (ofAdd (Pi.single (e j) 1)))
     (hchar : ∀ j, (b'.detDualEquiv (s' j).primitiveGenerator).toAddMonoidHom.comp f.latticeMap =
       (b.detDualEquiv (s (e j)).primitiveGenerator).toAddMonoidHom) :
-    (f.finiteFanSchemeHom R).toRationalMap.comp (Ψ.xEvaluation R b' s' c') =
+    (f.schemeMap R).toRationalMap.comp (Ψ.xEvaluation R b' s' c') =
       (Φ.xEvaluation R b s c).compHom
         (Spec.map (CommRingCat.ofHom (rename (R := R) e).toRingHom)) := by
   simp only [Fan.xEvaluation, Scheme.RationalMap.comp_ofAffineAlgHom,
@@ -189,7 +190,7 @@ variable {Ψ : Fan l} [Nonempty Ψ.cones] [Finite ι]
 refined fan at the same centers on the lifted rays. -/
 theorem IsSubdivision.comp_xEvaluation (h : Φ.IsSubdivision Ψ)
     (b : Module.Basis (Fin 2) ℤ N) (s : ι → Ψ.Ray) (c : Multiplicative (ι → ℤ) →* Rˣ) :
-    (h.toFanHom.finiteFanSchemeHom R).toRationalMap.comp (Ψ.xEvaluation R b s c) =
+    (h.toFanHom.schemeMap R).toRationalMap.comp (Ψ.xEvaluation R b s c) =
       Φ.xEvaluation R b (h.liftRay ∘ s) c := by
   have he := h.toFanHom.functionFieldAlgHom_comp_xEval R b b (h.liftRay ∘ s) s id c c
     (fun _ ↦ rfl) (by
@@ -229,7 +230,7 @@ theorem FanEquiv.comp_xEvaluation (f : FanEquiv Φ Ψ) [Finite ι] [Finite κ]
     (c : Multiplicative (ι → ℤ) →* Rˣ) :
     let relabel := (LinearEquiv.funCongrLeft ℤ ℤ e.symm).toLinearMap.toAddMonoidHom
     let c' := c.comp relabel.toMultiplicative
-    (f.toFanHom.finiteFanSchemeHom R).toRationalMap.comp
+    (f.toFanHom.schemeMap R).toRationalMap.comp
       (Ψ.xEvaluation R (b.map f.latticeEquiv.toIntLinearEquiv) (f.rayEquiv ∘ s ∘ e) c') =
       (Φ.xEvaluation R b s c).compHom
         (Spec.map (CommRingCat.ofHom (rename (R := R) e).toRingHom)) := by

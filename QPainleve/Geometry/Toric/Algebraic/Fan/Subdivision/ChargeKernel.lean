@@ -107,9 +107,9 @@ theorem exists_iso_of_matching_toric_models_chargeKernel
         let y := (internalBlowupPicardMarking k₀ b' τ centers(d) hΨ).symm
           (Additive.ofMul (pullback (a'.inv ≫ Q.toBase) L'))
         pullback f.hom L' = L ↔
-          (Additive.ofMul (pullback (hΔΦ.toFanHom.finiteFanSchemeHom k₀) x.1.toMul), x.2) =
+          (Additive.ofMul (pullback (hΔΦ.toFanHom.schemeMap k₀) x.1.toMul), x.2) =
             (Additive.ofMul (pullback
-              ((hΔΩ.toFanHom.finiteFanSchemeHom k₀) ≫ (g.symm.toFanHom.finiteFanSchemeHom k₀))
+              ((hΔΩ.toFanHom.schemeMap k₀) ≫ (g.symm.toFanHom.schemeMap k₀))
                 y.1.toMul),
               y.2 ∘ σ)) ∧
       ∀ x : (rayChargeMap τ).ker,

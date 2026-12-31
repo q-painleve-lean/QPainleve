@@ -79,7 +79,7 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
     let Ψ := Fan.projectiveSpace b' hi'
     letI : Nonempty Ψ.cones := (Fan.isComplete_projectiveSpace b' hi').nonempty_cones
     ∃! q : FanEquiv (Fan.projectiveSpace b hi) Ψ × (Multiplicative (N' →+ ℤ) →* kˣ),
-      T.toBase ≫ (planeIso(b,hi)).inv ≫ q.1.toFanHom.finiteFanSchemeHom k ≫
+      T.toBase ≫ (planeIso(b,hi)).inv ≫ q.1.toFanHom.schemeMap k ≫
         (Ψ.torusTranslationIso k q.2).hom ≫ (planeIso(b',hi')).hom = g := by
   intro _ _ _ hd hD hE Ψ
   let := (Fan.isComplete_projectiveSpace b hi).nonempty_cones

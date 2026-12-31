@@ -40,7 +40,7 @@ variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 
 attribute [local instance] MvPolynomial.gradedAlgebra

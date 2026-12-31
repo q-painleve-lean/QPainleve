@@ -41,7 +41,7 @@ local notation "SL" => Spec (CommRingCat.of L)
 local notation "q" => (projectiveLine L ↘ SL)
 local notation "fstF" => (FanHom.fst P T₀)
 local notation "sndF" => (FanHom.snd P T₀)
-local notation "π₂" => FanHom.finiteFanSchemeHom K sndF
+local notation "π₂" => FanHom.schemeMap sndF K
 local notation "eT" => projectiveLineTorusIsoSpecLaurent K
 
 local notation "m(" f ")" =>
@@ -83,7 +83,7 @@ private theorem denseTorusι_comp_laurentBase :
     projectiveLine.polynomialChartι K 0)).mp
   simp only [Category.assoc, Spec.algebraMap,
     projectiveLineTorusIsoSpecLaurent_hom_comp_chart]
-  rw [projectiveLineTorusι_def, ← reassoc_of% FanHom.finiteFanSchemeHom_comp K,
+  rw [projectiveLineTorusι_def, ← reassoc_of% FanHom.schemeMap_comp (R := K),
     FanHom.denseTorusι_comp_projectiveLineToricIso K _ productFan_nonempty_cones,
     projectiveLine.polynomialPoint_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   congr 2
@@ -100,26 +100,26 @@ private theorem denseTorusι_comp_laurentBase :
 
 private theorem denseTorusι_comp_laurentProduct (f : FanHom F F)
     (hf : FanHom.comp sndF f = sndF) :
-    d ≫ f.finiteFanSchemeHom K ≫ (E).hom =
+    d ≫ f.schemeMap K ≫ (E).hom =
       projectiveLine.polynomialPoint L (k).toRingHom 0 (z(m(FanHom.comp fstF f)) : A) := by
   apply (projectiveLine.isPullback_baseChangeProjection K L).hom_ext
   · simp only [Category.assoc, projectiveLineTorusProductIsoLaurent_hom_baseChangeProjection,
-      ← reassoc_of% FanHom.finiteFanSchemeHom_comp K,
+      ← reassoc_of% FanHom.schemeMap_comp (R := K),
       projectiveLine.polynomialPoint_comp_baseChangeProjection]
     rw [FanHom.denseTorusι_comp_projectiveLineToricIso K _ productFan_nonempty_cones]
     congr 1
     exact ((k).comp_algebraMap).symm
   · simp only [Category.assoc, projectiveLineTorusProductIsoLaurent_hom_toBase,
-      ← reassoc_of% FanHom.finiteFanSchemeHom_comp K, hf, denseTorusι_comp_laurentBase,
+      ← reassoc_of% FanHom.schemeMap_comp (R := K), hf, denseTorusι_comp_laurentBase,
       projectiveLine.polynomialPoint_over]
 
 /-- In Laurent product coordinates, the lattice shear `(x, y) ↦ (x + a • y, y)`
 acts as `[X₀ : X₁] ↦ [t⁻ᵃ X₀ : X₁]` over the base with Laurent parameter `t`.
 In the chart with fiber coordinate `X₁ / X₀` it acts by multiplication by `tᵃ`. -/
 @[reassoc]
-theorem _root_.TauCeti.Toric.FanHom.finiteFanSchemeHom_comp_laurentProductIso_shear
+theorem _root_.TauCeti.Toric.FanHom.schemeMap_comp_laurentProductIso_shear
     [IsDomain K] (f : FanHom F F) (a : ℤ) (hf : ∀ x, f.latticeMap x = (x.1 + a • x.2, x.2)) :
-    f.finiteFanSchemeHom K ≫ (E).hom =
+    f.schemeMap K ≫ (E).hom =
       (E).hom ≫ (projectiveLine.scalingBy L (isUnit_T (-a)).unit).hom := by
   have hsnd : FanHom.comp sndF f = sndF := by
     apply FanHom.ext
@@ -131,9 +131,9 @@ theorem _root_.TauCeti.Toric.FanHom.finiteFanSchemeHom_comp_laurentProductIso_sh
   refine AlgebraicGeometry.ext_of_isDominant_of_isSeparated q ?_ d ?_
   · simp only [Category.assoc, projectiveLine.scalingBy_hom_over,
       projectiveLineTorusProductIsoLaurent_hom_toBase,
-      ← reassoc_of% FanHom.finiteFanSchemeHom_comp K, hsnd]
+      ← reassoc_of% FanHom.schemeMap_comp (R := K), hsnd]
   · have hid := denseTorusι_comp_laurentProduct K (FanHom.id F) (by simp)
-    simp only [FanHom.finiteFanSchemeHom_id K, Category.id_comp, FanHom.comp_id] at hid
+    simp only [FanHom.schemeMap_id (R := K), Category.id_comp, FanHom.comp_id] at hid
     have hrev : (0 : Fin 2).rev = 1 := rfl
     rw [denseTorusι_comp_laurentProduct K f hsnd, hfst,
       ← Category.assoc d, hid, projectiveLine.polynomialPoint_rev _ 0 z(m₀),

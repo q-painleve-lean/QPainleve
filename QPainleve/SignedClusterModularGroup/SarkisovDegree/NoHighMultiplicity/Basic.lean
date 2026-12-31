@@ -58,9 +58,9 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k�
 local notation "degree" => Module.Basis.picardTwistEquiv (Pi.basisFun k₀ (Fin 3))
 local notation "C" => Fan.hirzebruchPicardBasis k₀ b e hΦ r hr
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k₀
 local notation "τ[" h "]" =>
-  FanHom.finiteFanSchemeHom k₀ (FanEquiv.toFanHom (Fan.quadricRulingExchange b hΦ hc r h))
+  FanHom.schemeMap (FanEquiv.toFanHom (Fan.quadricRulingExchange b hΦ hc r h)) k₀
 local notation "Plane[" d "]" => Fan.projectiveSpace d Φ.lattice
 local notation "planeIso[" d "]" =>
   (Fan.projectivePlaneIso k₀ d Φ.lattice ≪≫ Module.Basis.polynomialProjIso (Pi.basisFun k₀ (Fin 3)))
@@ -138,7 +138,7 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
     refine Or.inl ⟨hr, _, q.tower, hQ, q.iso, rfl, hproj, hg', hbir', ?_, hpos, fun M' ↦ ?_⟩
     · apply comap_eq_mul_ramificationIdealSheaf_comp k₀ T.toBase τ 2 _ hpole
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact (Fan.quadricRulingExchange b hΦ hc r hr).comap_boundaryIdealSheaf_finiteFanSchemeHom
+      exact (Fan.quadricRulingExchange b hΦ hc r hr).comap_boundaryIdealSheaf_schemeMap
         k₀ hc.nonempty_cones hc.nonempty_cones
     · have hswap := (hT.picardMarking_symm_rulingExchange k₀ b hΦ hc r hr (pullback g H)).1 1
       rw [pullback_comp, Equiv.swap_apply_right] at hswap

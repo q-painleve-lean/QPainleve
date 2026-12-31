@@ -32,13 +32,13 @@ theorem comp_characterRuling_eq (s : Ω.IsSubdivision Φ) (t : Ω.IsSubdivision 
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0)
     (hΨ : ∀ σ : Ψ.cones, (∀ x ∈ σ.val, 0 ≤ Ψ.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, Ψ.lattice.realCharacter m x ≤ 0) :
-    s.toFanHom.finiteFanSchemeHom K ≫ Φ.characterRuling K m hΦ =
-      t.toFanHom.finiteFanSchemeHom K ≫ Ψ.characterRuling K m hΨ := by
+    s.toFanHom.schemeMap K ≫ Φ.characterRuling K m hΦ =
+      t.toFanHom.schemeMap K ≫ Ψ.characterRuling K m hΨ := by
   have h : (Φ.characterFanHom m hΦ).comp s.toFanHom =
       (Ψ.characterFanHom m hΨ).comp t.toFanHom := by
     apply FanHom.ext
     ext x j
     simp [FanHom.comp_latticeMap]
-  simp only [characterRuling_def, ← Category.assoc, ← FanHom.finiteFanSchemeHom_comp, h]
+  simp only [characterRuling_def, ← Category.assoc, ← FanHom.schemeMap_comp, h]
 
 end TauCeti.Toric.Fan.IsSubdivision

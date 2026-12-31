@@ -253,8 +253,8 @@ theorem hirzebruch_fiber_degree_eq_of_common_subdivision [IsAlgClosed k₀]
     (hT : IsClosedPointTower X[Φ] T) {a : ℕ} {W : Scheme} {A : BlowupTower Y a W}
     (hA : IsClosedPointTower Y A) (hU : IsClosedPointTower X[Ψ] U)
     (k : W ≅ Z) {Ω : Fan i} (J : Ω.IsSubdivision Φ) (K : Ω.IsSubdivision Ψ)
-    (q : W ⟶ X[Ω]) (hq : q ≫ J.toFanHom.finiteFanSchemeHom k₀ = A.toBase ≫ T.toBase)
-    (hq' : q ≫ K.toFanHom.finiteFanSchemeHom k₀ = k.hom ≫ U.toBase) (L : LineBundleClass Y) :
+    (q : W ⟶ X[Ω]) (hq : q ≫ J.toFanHom.schemeMap k₀ = A.toBase ≫ T.toBase)
+    (hq' : q ≫ K.toFanHom.schemeMap k₀ = k.hom ≫ U.toBase) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
       exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
@@ -270,7 +270,7 @@ theorem hirzebruch_fiber_degree_eq_of_common_subdivision [IsAlgClosed k₀]
   have hk : k.hom ≫ U.toBase ≫ f[Ψ] = (T.append A).toBase ≫ f[Φ] := by
     rw [toBase_append, ← Category.assoc k.hom, ← hq', ← hq]
     simp only [Category.assoc, Fan.finiteFanScheme_over k₀,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := k₀)]
   have hruling' : k.hom ≫ U.toBase ≫ ruling[Ψ,d,s,hs] =
       (T.append A).toBase ≫ ruling[Φ,e,r,hr] := by
     rw [toBase_append, ← Category.assoc k.hom, ← hq', ← hq]

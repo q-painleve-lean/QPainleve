@@ -35,7 +35,7 @@ variable (hΦ : Φ.IsRegular) (σ : Φ.cones) (h₀ : σ.val ≠ ⊥)
 
 local notation "Ψ" => Φ.starSubdivisionAlong hΦ σ.property
 local notation "F" => Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
-local notation "π" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom F)
+local notation "π" => FanHom.schemeMap (IsSubdivision.toFanHom F) k
 local notation "s" => Φ.distinguishedSection (R := k) σ
 local notation "I" => Scheme.Hom.ker s
 

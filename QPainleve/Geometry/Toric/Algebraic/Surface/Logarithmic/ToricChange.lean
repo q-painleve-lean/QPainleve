@@ -47,7 +47,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "X[" A "]" => Fan.finiteFanScheme k₀ A
 local notation "s[" A "]" => Fan.finiteFanSchemeToSpec k₀ A
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "s(" X ")" => (X ↘ S)
 
@@ -95,7 +95,7 @@ theorem exists_nodal_resolution_of_toric_change [PerfectField k₀]
   have hstructure : e.inv ≫ A.2.toTower.toBase ≫ s[Ξ] =
       (BlowupTower.nil (X := X)).toBase ≫ (f ≫ s[Φ]) := by
     simp only [toBase_nil, Category.id_comp,
-      ← H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀,
+      ← H.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k₀,
       ← Category.assoc, ← he, Iso.inv_hom_id]
   have hsupport : (A.2.boundaryι.ker.comap e.inv).support =
       (D.comap (BlowupTower.nil (X := X)).toBase).support := by
@@ -108,7 +108,7 @@ theorem exists_nodal_resolution_of_toric_change [PerfectField k₀]
   have hrefinement : g ≫ π[L] = d.hom ≫ U.toBase ≫ A.2.toTower.toBase := by
     simp only [g, Category.assoc, ← hsquare, Iso.inv_hom_id_assoc]
   have hproj : g ≫ π[J] = T.toBase ≫ f := by
-    rw [IsSubdivision.toFanHom_trans L H, FanHom.finiteFanSchemeHom_comp k₀, ← Category.assoc,
+    rw [IsSubdivision.toFanHom_trans L H, FanHom.schemeMap_comp (R := k₀), ← Category.assoc,
       hrefinement, hbase]
     simp only [toBase_nil, Iso.symm_inv, Category.comp_id, Category.assoc, he]
   have : IsIntegral B.1 := isIntegral_internalBlowupTower k₀ b _ c hΩ
@@ -122,7 +122,7 @@ theorem exists_nodal_resolution_of_toric_change [PerfectField k₀]
   intro Δ _ M
   refine ⟨?_, ?_⟩
   · simpa only [hproj] using J.comp_denseTorusPartialIso k₀ M g
-  · simpa only [Category.assoc, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀]
+  · simpa only [Category.assoc, FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := k₀)]
       using congrArg (· ≫ s[Φ]) hproj
 
 end Ordered
@@ -192,7 +192,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
   have hdOver : d.hom ≫ D.subschemeι ≫ s(X) =
       (Ξ.boundaryIdealSheaf k₀).subschemeι ≫ s[Ξ] := by
     rw [reassoc_of% hd, ← hfOver, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc,
-      H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀]
+      H.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k₀]
   have hNΞ := Ξ.atWorstNodalOfRelativeDimensionOne_toricBoundary k₀ hΞ (H.isComplete_iff.mpr hcΦ) hN
   have hND := hNΞ.comp_of_etale d.inv
   rw [← hdOver, Iso.inv_hom_id_assoc] at hND
@@ -206,7 +206,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
   let : Smooth s(Z) := SmoothOfRelativeDimension.smooth 2 _
   let : g.IsOver S := ⟨by
     rw [Ω.finiteFanScheme_over k₀,
-      ← J.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀,
+      ← J.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k₀,
       ← Category.assoc, hproj, Category.assoc, hfOver]
     rfl⟩
   let P := (D.comap T.toBase).radical

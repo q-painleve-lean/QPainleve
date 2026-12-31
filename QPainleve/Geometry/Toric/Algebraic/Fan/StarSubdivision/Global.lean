@@ -85,7 +85,7 @@ variable (h₀ : σ.val ≠ ⊥)
 
 local notation "Ψ" => Φ.starSubdivisionAlong hΦ σ.property
 local notation "F" => (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀)
-local notation "π" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom F)
+local notation "π" => FanHom.schemeMap (IsSubdivision.toFanHom F) k
 local notation "I" => Scheme.Hom.ker (Φ.distinguishedSection (R := k) σ)
 local notation "J" => RingHom.ker
   (AlgHom.toRingHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k))
@@ -114,22 +114,22 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
   have hb (B : Fan i) (hB : B = Q') (hσB : σ.val ∈ B.cones) :
       let bB : FanHom B Φ := hB.symm ▸ b'
       bB.latticeMap = AddMonoidHom.id N ∧
-        B.affineChartι k ⟨σ.val, hσB⟩ ≫ bB.finiteFanSchemeHom k =
+        B.affineChartι k ⟨σ.val, hσB⟩ ≫ bB.schemeMap k =
           Φ.affineChartι k σ := by
     subst B
     exact ⟨Φ.subfanInclusion_latticeMap S hS hface,
-      Φ.affineChartι_comp_subfanInclusion_finiteFanSchemeHom k S hS hface _⟩
+      Φ.affineChartι_comp_subfanInclusion_schemeMap k S hS hface _⟩
   obtain ⟨hb₀, hbσ⟩ := hb Q hQ q.property
-  have hp := IsSubdivision.isPullback_finiteFanSchemeHom_of_localFans k F
+  have hp := IsSubdivision.isPullback_schemeMap_of_localFans k F
     (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA) S hS hface
     (preimageCones_starSubdivisionAlong_faces hΦ σ hN hc).symm
     (show Q.cones = S by rw [hQ, subfan_cones]) a b
     (FanHom.ofLatticeMap_latticeMap ..) hb₀
   have he' : e.hom ≫ Proj.toSpecCoeff (reesAlgebra.grade J) ≫ Q.affineChartι k q =
-      (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA).toFanHom.finiteFanSchemeHom k := by
+      (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA).toFanHom.schemeMap k := by
     simpa only [toSpecCoeff_reesAlgebra, Category.assoc] using he
   have hq : IsIso (Q.affineChartι k q) := isIso_affineChartι_ofCone k _ _
-  refine ⟨e.inv ≫ a.finiteFanSchemeHom k, hp.of_iso e (Iso.refl _) (asIso (Q.affineChartι k q)).symm
+  refine ⟨e.inv ≫ a.schemeMap k, hp.of_iso e (Iso.refl _) (asIso (Q.affineChartι k q)).symm
     (Iso.refl _) (by simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]) ?_
     (by simp) ?_⟩
   · apply (cancel_mono (Q.affineChartι k q)).mp
@@ -169,9 +169,9 @@ theorem exists_iso_blowup_starSubdivisionAlong :
       (e : (Φ.starSubdivisionAlong hΦ σ.property).finiteFanScheme k ≅
         (Φ.distinguishedSection (R := k) σ).ker.blowup),
       e.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase =
-        (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.finiteFanSchemeHom k := by
+        (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.schemeMap k := by
   let h₀ := ne_bot_of_card_toricRay_eq_two hc
-  let f := (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.finiteFanSchemeHom k
+  let f := (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.schemeMap k
   choose W a b q ha hb using exists_starSubdivisionAlong_localComparison k hΦ σ hN hc h₀
   let cover {Z : Scheme} (p : Z ⟶ Φ.finiteFanScheme k) (j : ∀ τ, W τ ⟶ Z)
       (h : ∀ τ, IsPullback (j τ) (q τ) p (Φ.affineChartι k τ)) : Z.OpenCover :=

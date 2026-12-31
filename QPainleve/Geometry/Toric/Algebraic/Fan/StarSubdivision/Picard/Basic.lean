@@ -51,8 +51,8 @@ private theorem pullback_rayChartDivisorToPicard_single_of_closedPoint
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hN : finrank ℤ N = 2)
     {p : X[Φ]} (hp : IsClosed ({p} : Set X[Φ])) (ρ : Φ.Ray)
     {I : (X[Φ]).IdealSheafData} (hI : I = vanishingIdeal ⟨closure {p}, isClosed_closure⟩)
-    (e : X[Ψ] ≅ I.blowup) (he : e.hom ≫ I.blowupToBase = (s.toFanHom.finiteFanSchemeHom k)) :
-    let pull := (pullbackHom (s.toFanHom.finiteFanSchemeHom k)).toAdditive.toIntLinearMap
+    (e : X[Ψ] ≅ I.blowup) (he : e.hom ≫ I.blowupToBase = (s.toFanHom.schemeMap k)) :
+    let pull := (pullbackHom (s.toFanHom.schemeMap k)).toAdditive.toIntLinearMap
     pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (D[ρ].stalkOrder p).toNat •
       Additive.ofMul (pullback e.hom I.blowupExceptionalClass) := by
   classical
@@ -103,10 +103,10 @@ theorem IsSubdivision.pullback_rayDivisorToPicard_single_of_pointBlowup
     (hN : finrank ℤ N = 2) (σ : Φ.cones) (ρ : Φ.Ray)
     (e : X[Ψ] ≅ (Φ.distinguishedSection (R := k) σ).ker.blowup)
     (he : e.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase =
-      s.toFanHom.finiteFanSchemeHom k) :
+      s.toFanHom.schemeMap k) :
     letI : Nonempty Φ.cones := ⟨σ⟩
     letI : Nonempty Ψ.cones := s.nonempty_cones_of_nonempty ⟨σ⟩
-    let pull := (pullbackHom (s.toFanHom.finiteFanSchemeHom k)).toAdditive.toIntLinearMap
+    let pull := (pullbackHom (s.toFanHom.schemeMap k)).toAdditive.toIntLinearMap
     pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (if ρ.toCone ≤ σ then (1 : ℤ) else 0) •
       Additive.ofMul (pullback e.hom
         (Φ.distinguishedSection (R := k) σ).ker.blowupExceptionalClass) := by

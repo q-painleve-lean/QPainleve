@@ -48,7 +48,6 @@ local notation "t" => (T₀ ↘ S)
 local notation "Hₜ" => pullback p t
 local notation "iT" => projectiveLineTorusι K
 local notation "eT" => projectiveLineTorusIsoSpecLaurent K
-local notation "aT[" k "]" => FanHom.finiteFanSchemeHom K (projectiveLineTorusToAffineFan k)
 local notation "d[" k "]" => projectiveLineTorusProductToAffine K k
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Fin 2 → K)
 local notation "B[" k "]" => Proj.basicOpen 𝒜 (coord K k)

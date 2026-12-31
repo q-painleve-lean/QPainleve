@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -215,15 +215,14 @@ variable (R : Type u) [CommRing R] {N N' : Type u} {V V' : Type*} [AddCommGroup 
 /-- A toric morphism sends the distinguished section of a source cone to that of
 a target cone if the image of the source cone spans the same subspace. -/
 @[reassoc]
-theorem distinguishedSection_comp_finiteFanSchemeHom_of_span_eq (f : FanHom Φ Ψ)
+theorem distinguishedSection_comp_schemeMap_of_span_eq (f : FanHom Φ Ψ)
     (σ : Φ.cones) (τ : Ψ.cones) (hm : Set.MapsTo f.realMap σ.val τ.val)
     (hspan : Submodule.span ℝ (f.realMap '' (σ.val : Set V)) =
       Submodule.span ℝ (τ.val : Set V')) :
-    Φ.distinguishedSection (R := R) σ ≫ f.finiteFanSchemeHom R =
+    Φ.distinguishedSection (R := R) σ ≫ f.schemeMap R =
       Ψ.distinguishedSection (R := R) τ := by
   classical
-  let A := _root_.AddMonoidAlgebra.mapDomainAlgHom R R
-    (dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm)
+  let A := coneChartRingMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm
   have h (m : dualSemigroup Ψ.lattice τ.val) :
       (∀ x ∈ (⊤ : σ.val.Face), Φ.lattice.realCharacter
         (dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm m) x = 0) ↔
@@ -251,12 +250,12 @@ theorem distinguishedSection_comp_finiteFanSchemeHom_of_span_eq (f : FanHom Φ �
     · intro m
       have hm' : A (single m 1) = single
           (dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm m) 1 :=
-        _root_.AddMonoidAlgebra.mapDomain_single
+        coneChartRingMap_single R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm m 1
       rw [AlgHom.comp_apply, hm', facePointAlgebraHom_single, facePointAlgebraHom_single, h]
     · exact Subsingleton.elim _ _
   rw [Fan.distinguishedSection_def, Fan.distinguishedSection_def, Category.assoc,
-    f.affineChartι_comp_finiteFanSchemeHom R _ _ hm,
-    affineChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+    f.affineChartι_comp_schemeMap_of_mapsTo R _ _ hm,
+    coneChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   have hr : (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom.comp A.toRingHom =
       (facePointAlgebraHom Ψ.lattice (⊤ : τ.val.Face) R).toRingHom :=
     congrArg AlgHom.toRingHom he
@@ -275,10 +274,10 @@ variable (R : Type u) [CommRing R] {N N' : Type u} {V V' : Type*} [AddCommGroup 
 /-- The scheme map of a fan equivalence sends the distinguished section of a cone
 to the distinguished section of the image cone. -/
 @[reassoc (attr := simp)]
-theorem distinguishedSection_comp_finiteFanSchemeHom (σ : Φ.cones) :
-    Φ.distinguishedSection (R := R) σ ≫ e.toFanHom.finiteFanSchemeHom R =
+theorem distinguishedSection_comp_schemeMap (σ : Φ.cones) :
+    Φ.distinguishedSection (R := R) σ ≫ e.toFanHom.schemeMap R =
       Ψ.distinguishedSection (R := R) (e.coneEquiv σ) := by
-  apply e.toFanHom.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq R σ _
+  apply e.toFanHom.distinguishedSection_comp_schemeMap_of_span_eq R σ _
     (e.mapsTo_coneEquiv σ)
   rw [e.coneEquiv_apply_coe, PointedCone.coe_map, toFanHom_realMap]
 

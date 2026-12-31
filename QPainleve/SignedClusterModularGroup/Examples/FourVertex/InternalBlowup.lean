@@ -294,7 +294,7 @@ variable {Ω : Fan i₂} [Nonempty Ω.cones]
   {W : Scheme} {T₀ : BlowupTower (Ω.finiteFanScheme k₀) 4 W} {H : Φ.IsSubdivision Ω}
   (hT₀ : IsNodalBoundaryTower (Ω.boundaryIdealSheaf k₀)
     (Ω.finiteFanSchemeToSpec k₀) (𝟙 _) T₀)
-  (a : (Φ.finiteFanScheme k₀) ≅ W) (ha : a.hom ≫ T₀.toBase = (H.toFanHom.finiteFanSchemeHom k₀))
+  (a : (Φ.finiteFanScheme k₀) ≅ W) (ha : a.hom ≫ T₀.toBase = (H.toFanHom.schemeMap k₀))
 
 local notation "Q" => (Ω.finiteFanScheme k₀)
 local notation "P" => Ω.boundaryIdealSheaf k₀
@@ -308,7 +308,7 @@ private theorem base_over :
   let : W.Over S := ⟨T₀.toBase ≫ (Q ↘ S)⟩
   exact ⟨calc
     a.hom ≫ (W ↘ S) = (a.hom ≫ T₀.toBase) ≫ (Q ↘ S) := (Category.assoc _ _ _).symm
-    _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.finiteFanSchemeHom k₀) S⟩
+    _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.schemeMap k₀) S⟩
 
 omit [Nonempty Ω.cones] [Nonempty Φ.cones] in
 include hΩ hT₀ a ha hcΩ in

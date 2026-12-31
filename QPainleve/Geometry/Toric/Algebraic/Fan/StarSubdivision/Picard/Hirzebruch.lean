@@ -101,18 +101,18 @@ private theorem hirzebruchLink_pullback_classes
       ¬ (r' 0).toCone ≤ τ)
     (hd₀ : d 0 = b 0) (hd₁ : d 1 = b 0 + b 1)
     (ha : a.primitiveGenerator = b 0 + b 1) (hf : f.primitiveGenerator = b 1)
-    (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k)
-    (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k)
-    (hE : (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k a)
-    (hE' : (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay f)) :
+    (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k)
+    (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k)
+    (hE : (I[σ]).comap (s.toFanHom.schemeMap k) = F.rayIdealSheaf k a)
+    (hE' : (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay f)) :
     let C := hirzebruchPicardBasis k b e hΦ r hr
     let C' := hirzebruchPicardBasis k d (e + 1) hΨ r' hr'
     let E := Additive.ofMul (pullback g.hom (I[σ]).blowupExceptionalClass)
     let E' := Additive.ofMul (pullback g'.hom (I[τ]).blowupExceptionalClass)
-    pb[s.toFanHom.finiteFanSchemeHom k] (C 0) = E + E' ∧
-      pb[t.toFanHom.finiteFanSchemeHom k] (C' 0) = E + E' ∧
-      pb[s.toFanHom.finiteFanSchemeHom k] (C 1) =
-        pb[t.toFanHom.finiteFanSchemeHom k] (C' 1) + E := by
+    pb[s.toFanHom.schemeMap k] (C 0) = E + E' ∧
+      pb[t.toFanHom.schemeMap k] (C' 0) = E + E' ∧
+      pb[s.toFanHom.schemeMap k] (C 1) =
+        pb[t.toFanHom.schemeMap k] (C' 1) + E := by
   classical
   dsimp only
   have hr₀ : (r 0).primitiveGenerator = b 0 := congrFun hr 0
@@ -159,10 +159,10 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
       (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, e • b 0 - b 1])
       (hr' : (fun j ↦ (r' j).primitiveGenerator) = ![d 0, d 1, -d 0, (e + 1) • d 0 - d 1]),
       d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧ τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
-      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k ∧
-      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
+      g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k ∧
+      g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay (r 1)) ∧
+      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay (r 1)) ∧
       ¬ (r' 0).toCone ≤ τ ∧
       letI : Nonempty Ψ.cones := hc'.nonempty_cones
       let C := hirzebruchPicardBasis k b e hΦ r hr
@@ -195,7 +195,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
   have hpb {A B : Scheme} (f : A ⟶ B) (L : Additive (LineBundleClass B)) :
       Additive.ofMul (pullback f L.toMul) = pb[f] L := by
     simp only [AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply, pullbackHom_apply]
-  rw [hpb (s.toFanHom.finiteFanSchemeHom k), hpb (t.toFanHom.finiteFanSchemeHom k)]
+  rw [hpb (s.toFanHom.schemeMap k), hpb (t.toFanHom.schemeMap k)]
   simp only [map_add, map_zsmul, hs, ht, hst]
   module
 

@@ -48,7 +48,7 @@ variable (F : Type u) [Field F] [PerfectField F] {N V : Type u}
 local notation "S" => Spec (CommRingCat.of F)
 local notation "X[" Φ "]" => Fan.finiteFanScheme F Φ
 local notation "s[" Φ "]" => (X[Φ] ↘ S)
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom F (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) F
 local notation "D[" A "]" => Fan.boundaryIdealSheaf A F
 
 /-- Under a regular subdivision over a complete toric surface, the pullback
@@ -162,7 +162,7 @@ theorem IsSubdivision.pole_ideal_of_blowup_towers
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : q.IsOver S := ⟨by
     rw [Ω.finiteFanScheme_over F,
-      ← H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F, ← Category.assoc, hq,
+      ← H.toFanHom.schemeMap_comp_finiteFanSchemeToSpec F, ← Category.assoc, hq,
       ← Φ.finiteFanScheme_over F, comp_over]⟩
   let : (k.hom ≫ U.toBase).IsOver S := ⟨hq' ▸ comp_over (q ≫ π[K]) S⟩
   refine ⟨‹q.IsOver S›, ‹(k.hom ≫ U.toBase).IsOver S›, fun P hP ↦ ?_⟩

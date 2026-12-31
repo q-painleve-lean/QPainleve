@@ -113,7 +113,6 @@ theorem Ray.exists_ordered_pivot_factorization_of_resolves
 local notation "ray(" a ")" => Φ.mutationFanRayEquiv b hv hp hOpp (s a)
 local notation "param(" a ")" =>
   d a * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (s a), v]) 0
-local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
 local notation "targetTail(" k ")" => alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
   (fun a ↦ Ray.internalCenter K b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a)))
 

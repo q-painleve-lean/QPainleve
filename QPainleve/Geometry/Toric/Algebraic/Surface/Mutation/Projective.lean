@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 

@@ -269,11 +269,11 @@ theorem isPullback_quadric_characterRulings :
   have ho : (projectiveLineToricIso k).inv ≫ (P).finiteFanSchemeToSpec k =
       (projectiveLine k ↘ Spec (.of k)) := by
     rw [Iso.inv_comp_eq, ← finiteFanScheme_over k, comp_over]
-  apply ((P).isPullback_fst_snd_finiteFanSchemeHom k P).of_iso' (asIso (e.finiteFanSchemeHom k))
+  apply ((P).isPullback_fst_snd_schemeMap k P).of_iso' (asIso (e.schemeMap k))
     (projectiveLineToricIso k).symm (projectiveLineToricIso k).symm (Iso.refl _)
-  · rw [asIso_hom, ← FanHom.finiteFanSchemeHom_comp k, hfst, characterRuling_def k]
+  · rw [asIso_hom, ← FanHom.schemeMap_comp (R := k), hfst, characterRuling_def k]
     simp
-  · rw [asIso_hom, ← FanHom.finiteFanSchemeHom_comp k, hsnd, characterRuling_def k]
+  · rw [asIso_hom, ← FanHom.schemeMap_comp (R := k), hsnd, characterRuling_def k]
     simp
   · simpa only [Iso.symm_hom, Iso.refl_hom, Category.comp_id] using ho
   · simpa only [Iso.symm_hom, Iso.refl_hom, Category.comp_id] using ho
@@ -346,7 +346,7 @@ def quadricRulingExchange : FanEquiv Φ Φ :=
     (f).toAddEquiv (quadric_swap_generator b r hr)
 
 local notation "E" => quadricRulingExchange b hΦ hc r hr
-local notation "τ" => FanHom.finiteFanSchemeHom k (FanEquiv.toFanHom (E))
+local notation "τ" => FanHom.schemeMap (FanEquiv.toFanHom (E)) k
 
 /-- The ruling exchange acts on the lattice by transposing the two basis directions. -/
 @[simp]
@@ -368,8 +368,8 @@ theorem quadricRulingExchange_symm : (E).symm = E := by
 
 /-- The algebraic ruling exchange is an involution. -/
 @[reassoc (attr := simp)]
-theorem quadricRulingExchange_finiteFanSchemeHom_comp : τ ≫ τ = 𝟙 (Φ.finiteFanScheme k) := by
-  simpa only [quadricRulingExchange_symm] using (E).finiteFanSchemeHom_comp_symm k
+theorem quadricRulingExchange_schemeMap_comp : τ ≫ τ = 𝟙 (Φ.finiteFanScheme k) := by
+  simpa only [quadricRulingExchange_symm] using (E).schemeMap_comp_symm k
 
 variable [Nonempty Φ.cones]
 
@@ -377,7 +377,7 @@ variable [Nonempty Φ.cones]
 @[simp]
 theorem comap_boundaryIdeal_quadricRulingExchange [_root_.IsReduced k] :
     (Φ.boundaryIdealSheaf k).comap τ = Φ.boundaryIdealSheaf k :=
-  (E).comap_boundaryIdealSheaf_finiteFanSchemeHom k ‹_› ‹_›
+  (E).comap_boundaryIdealSheaf_schemeMap k ‹_› ‹_›
 
 omit [Nonempty Φ.cones] in
 /-- On the cyclic ray indices, the ruling exchange reverses the cycle and sends

@@ -38,7 +38,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 
 variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k₀))]
   [IsIntegral Z]
@@ -71,14 +71,14 @@ private theorem compare_relabel {U T : OrderedToricModel B m}
           b.detDualEquiv x y := by
         simp only [F, FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply]
       have hh : T.hom = U.hom := eq_of_heq (LogarithmicProjection.ext_iff.mp href).2
-      have hf : U.hom ≫ (F.toFanHom.finiteFanSchemeHom k₀) ≫
+      have hf : U.hom ≫ (F.toFanHom.schemeMap k₀) ≫
         (Φ.torusTranslationIso k₀ 1).hom = T.hom := by
-        simp only [F, FanEquiv.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+        simp only [F, FanEquiv.toFanHom_refl, FanHom.schemeMap_id,
           Fan.torusTranslationIso_one,
           Iso.refl_hom]
         exact (Category.comp_id U.hom).trans hh.symm
       have hcomp : U.hom.toRationalMap.comp
-          ((F.toFanHom.finiteFanSchemeHom k₀) ≫ (Φ.torusTranslationIso k₀ 1).hom).toRationalMap =
+          ((F.toFanHom.schemeMap k₀) ≫ (Φ.torusTranslationIso k₀ 1).hom).toRationalMap =
             T.hom.toRationalMap := by
         rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hf]
       obtain ⟨hm, hx⟩ := F.comp_xEvaluation_of_resolved_toric_iso k₀ b b r s σ
@@ -125,7 +125,7 @@ theorem exists_relabel (U T : OrderedToricModel B m) (hb : T.basis = U.basis) :
       let U : OrderedToricModel B m := ⟨Φ, hΦ, J, b, r, c, e, he, hp⟩
       let T : OrderedToricModel B m := ⟨Φ, hΨ, K, b, s, d, e', he', hp'⟩
       have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-      let : IsModification π[J] := J.isModification_finiteFanSchemeHom k₀
+      let : IsModification π[J] := J.isModification_schemeMap k₀
         B.isRegular hΦ B.isComplete.nonempty_cones hN
       have hh : T.hom = U.hom := IsModification.hom_ext π[J]
         (T.hom_comp_subdivision.trans U.hom_comp_subdivision.symm)

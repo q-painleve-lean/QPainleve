@@ -49,8 +49,8 @@ private theorem evaluation_eq_on_common_subdivision
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator)
     (c : Multiplicative (Fin n → ℤ) →* Kˣ) {W : Scheme} [IsIntegral W]
     (a : W ⟶ Ω.finiteFanScheme K) [IsDominant a] :
-    (a ≫ (hΩΦ.toFanHom.finiteFanSchemeHom K)).toRationalMap.comp (Φ.xEvaluation K b ρ c) =
-      (a ≫ (hΩΨ.toFanHom.finiteFanSchemeHom K)).toRationalMap.comp (Ψ.xEvaluation K b τ c) := by
+    (a ≫ (hΩΦ.toFanHom.schemeMap K)).toRationalMap.comp (Φ.xEvaluation K b ρ c) =
+      (a ≫ (hΩΨ.toFanHom.schemeMap K)).toRationalMap.comp (Ψ.xEvaluation K b τ c) := by
   open Scheme.RationalMap in
     simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
       hΩΦ.comp_xEvaluation K, hΩΨ.comp_xEvaluation K,
@@ -61,11 +61,11 @@ private theorem pullback_coordinates (h : Ω.IsSubdivision Φ)
     (hτ : h.liftRay ∘ ρ = τ) (c : Fin n → Kˣ)
     (g : (model τ c).1 ⟶ (model ρ c).1)
     (hg : g ≫ (model ρ c).2.toTower.toBase =
-      (model τ c).2.toTower.toBase ≫ (h.toFanHom.finiteFanSchemeHom K))
+      (model τ c).2.toTower.toBase ≫ (h.toFanHom.schemeMap K))
     (L : LineBundleClass (model ρ c).1) :
     let a := (internalBlowupPicardMarking K b ρ c hΦ).symm (Additive.ofMul L)
     Additive.ofMul (pullback g L) = internalBlowupPicardMarking K b τ c hΩ
-      (Additive.ofMul (pullback (h.toFanHom.finiteFanSchemeHom K) a.1.toMul), a.2) := by
+      (Additive.ofMul (pullback (h.toFanHom.schemeMap K) a.1.toMul), a.2) := by
   subst τ
   obtain ⟨⟨A, m⟩, hL⟩ := (internalBlowupPicardMarking K b ρ c hΦ).surjective (Additive.ofMul L)
   have h : L = (internalBlowupPicardMarking K b ρ c hΦ (A, m)).toMul :=
@@ -88,9 +88,9 @@ private theorem comp_contractedXEvaluation_of_common_subdivision
     (v : (model (hΩΦ.liftRay ∘ ρ) centers(c)).1 ⟶ (model τ centers(c)).1)
     [IsDominant u] [IsDominant v]
     (hu : u ≫ (model ρ centers(c)).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΦ.toFanHom.finiteFanSchemeHom K))
+      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
     (hv : v ≫ (model τ centers(c)).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΨ.toFanHom.finiteFanSchemeHom K))
+      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
     (f : X ≅ X') (hf : (u ≫ p) ≫ f.hom = v ≫ q) :
     f.hom.toRationalMap.comp (contractedXEvaluation K b τ c hΨ q) =
       contractedXEvaluation K b ρ c hΦ p := by
@@ -114,17 +114,17 @@ private theorem pullback_eq_iff_of_common_subdivision
     {u : (model (hΩΦ.liftRay ∘ ρ) c).1 ⟶ (model ρ c).1}
     {v : (model (hΩΦ.liftRay ∘ ρ) c).1 ⟶ (model τ c).1}
     (hu : u ≫ (model ρ c).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΦ.toFanHom.finiteFanSchemeHom K))
+      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
     (hv : v ≫ (model τ c).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΨ.toFanHom.finiteFanSchemeHom K))
+      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
     {f : X ⟶ X'} (hf : (u ≫ p) ≫ f = v ≫ q)
     (hinj : Function.Injective (pullback (u ≫ p)))
     (L₀ : LineBundleClass X) (L₁ : LineBundleClass X') :
     let x := (internalBlowupPicardMarking K b ρ c hΦ).symm (Additive.ofMul (pullback p L₀))
     let y := (internalBlowupPicardMarking K b τ c hΨ).symm (Additive.ofMul (pullback q L₁))
     pullback f L₁ = L₀ ↔
-      (Additive.ofMul (pullback (hΩΦ.toFanHom.finiteFanSchemeHom K) x.1.toMul), x.2) =
-        (Additive.ofMul (pullback (hΩΨ.toFanHom.finiteFanSchemeHom K) y.1.toMul), y.2) := by
+      (Additive.ofMul (pullback (hΩΦ.toFanHom.schemeMap K) x.1.toMul), x.2) =
+        (Additive.ofMul (pullback (hΩΨ.toFanHom.schemeMap K) y.1.toMul), y.2) := by
   have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
   have h₀ := pullback_coordinates K b hΩΦ hΩ hΦ ρ rfl c u hu (pullback p L₀)
   have h₁ := pullback_coordinates K b hΩΨ hΩ hΨ τ hmatch.symm c v hv (pullback q L₁)
@@ -194,8 +194,8 @@ theorem exists_iso_of_matching_toric_models
         let y := (internalBlowupPicardMarking K b τ centers(c) hΨ).symm
           (Additive.ofMul (pullback q L'))
         pullback f.hom L' = L ↔
-          (Additive.ofMul (pullback (hΩΦ.toFanHom.finiteFanSchemeHom K) x.1.toMul), x.2) =
-            (Additive.ofMul (pullback (hΩΨ.toFanHom.finiteFanSchemeHom K) y.1.toMul), y.2) := by
+          (Additive.ofMul (pullback (hΩΦ.toFanHom.schemeMap K) x.1.toMul), x.2) =
+            (Additive.ofMul (pullback (hΩΨ.toFanHom.schemeMap K) y.1.toMul), y.2) := by
   have := hP.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   have := hQ.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two t
   obtain ⟨m, l, W, W', T, U, e, e', hT, hU, hL, hR, hBL, hBR, hιL, hιR⟩ :=
@@ -206,9 +206,9 @@ theorem exists_iso_of_matching_toric_models
   have hstructure : L.toBase ≫ s = g.hom ≫ R.toBase ≫ t := by
     simp only [g, Iso.trans_hom, Iso.symm_hom, hLf, hRf, Category.assoc, ← ha, ← ha',
       Iso.inv_hom_id_assoc, reassoc_of% hR.w,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec]
     have hleft := (reassoc_of% hL.w) (Φ.finiteFanSchemeToSpec K)
-    rw [FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec] at hleft
+    rw [FanHom.schemeMap_comp_finiteFanSchemeToSpec] at hleft
     rw [← hleft, Iso.inv_hom_id_assoc]
   have hboundary : (D.comap L.toBase).radical = ((E.comap R.toBase).radical).comap g.hom := by
     simp only [g, Iso.trans_hom, Iso.symm_hom, hLD, hRE, comap_comp, ← comap_comp _ f'.inv,

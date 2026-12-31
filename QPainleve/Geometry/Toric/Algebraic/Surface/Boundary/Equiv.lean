@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
@@ -26,7 +26,7 @@ prime divisor to the prime divisor of the corresponding ray. These are equalitie
 of pulled-back ideal sheaves on the toric schemes, so they can be used to transport
 boundary embeddings and centers on those boundaries.
 
-The comparison uses `FanHom.affineChartι_comp_finiteFanSchemeHom`
+The comparison uses `FanHom.affineChartι_comp_schemeMap_of_mapsTo`
 for chart naturality and `Fan.Ray.ker_binomialCenterEval` for the center equation.
 -/
 
@@ -50,9 +50,9 @@ section Reduced
 variable [_root_.IsReduced R]
 
 /-- The reduced boundary ideal pulls back to the reduced boundary ideal. -/
-theorem comap_boundaryIdealSheaf_finiteFanSchemeHom
+theorem comap_boundaryIdealSheaf_schemeMap
     (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
-    (Ψ.boundaryIdealSheaf R).comap (e.toFanHom.finiteFanSchemeHom R) =
+    (Ψ.boundaryIdealSheaf R).comap (e.toFanHom.schemeMap R) =
       Φ.boundaryIdealSheaf R := by
   rw [Fan.boundaryIdealSheaf_eq_vanishingIdeal, Fan.boundaryIdealSheaf_eq_vanishingIdeal,
     comap_vanishingIdeal_of_isOpenImmersion]
@@ -66,10 +66,10 @@ noncomputable def boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.con
     (Φ.boundaryIdealSheaf R).subscheme ≅ (Ψ.boundaryIdealSheaf R).subscheme := by
   let I := Φ.boundaryIdealSheaf R
   let J := Ψ.boundaryIdealSheaf R
-  have hJ : J.comap (e.toFanHom.finiteFanSchemeHom R) = I :=
-    e.comap_boundaryIdealSheaf_finiteFanSchemeHom R h₀ h₁
-  let f := subschemeMap I J (e.toFanHom.finiteFanSchemeHom R) (le_map_iff_comap_le.mpr hJ.le)
-  have hpb : IsPullback I.subschemeι f (e.toFanHom.finiteFanSchemeHom R) J.subschemeι :=
+  have hJ : J.comap (e.toFanHom.schemeMap R) = I :=
+    e.comap_boundaryIdealSheaf_schemeMap R h₀ h₁
+  let f := subschemeMap I J (e.toFanHom.schemeMap R) (le_map_iff_comap_le.mpr hJ.le)
+  have hpb : IsPullback I.subschemeι f (e.toFanHom.schemeMap R) J.subschemeι :=
     isPullback_of_isClosedImmersion _ _ _ _ (subschemeMap_subschemeι _ _ _ _).symm
       (by simpa only [ker_subschemeι] using hJ)
   letI := hpb.isIso_snd_of_isIso
@@ -79,9 +79,9 @@ noncomputable def boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.con
 @[reassoc (attr := simp)]
 theorem boundaryIso_hom_subschemeι (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
     (e.boundaryIso R h₀ h₁).hom ≫ (Ψ.boundaryIdealSheaf R).subschemeι =
-      (Φ.boundaryIdealSheaf R).subschemeι ≫ e.toFanHom.finiteFanSchemeHom R :=
+      (Φ.boundaryIdealSheaf R).subschemeι ≫ e.toFanHom.schemeMap R :=
   subschemeMap_subschemeι _ _ _
-    (le_map_iff_comap_le.mpr (e.comap_boundaryIdealSheaf_finiteFanSchemeHom R h₀ h₁).le)
+    (le_map_iff_comap_le.mpr (e.comap_boundaryIdealSheaf_schemeMap R h₀ h₁).le)
 
 end Reduced
 
@@ -112,9 +112,9 @@ private theorem rayGenericPoint_specializes_of_mem_rayChart (ρ : Ψ.Ray) {x : �
     simpa only [a, b, Fan.Ray.toPointedCone_toToricRay] using congrArg ToricRay.toPointedCone hab
   exact heq ▸ hspec
 
-private theorem rayGenericPoint_specializes_finiteFanSchemeHom (ρ : Φ.Ray) :
+private theorem rayGenericPoint_specializes_schemeMap (ρ : Φ.Ray) :
     (Ψ.rayGenericPoint R (e.rayEquiv ρ)).val ⤳
-      e.toFanHom.finiteFanSchemeHom R (Φ.rayGenericPoint R ρ).val := by
+      e.toFanHom.schemeMap R (Φ.rayGenericPoint R ρ).val := by
   apply rayGenericPoint_specializes_of_mem_rayChart R (e.rayEquiv ρ)
   · rw [toCone_rayEquiv]
     exact e.mapsTo_affineChartι R ρ.toCone
@@ -129,17 +129,17 @@ private theorem rayGenericPoint_specializes_finiteFanSchemeHom (ρ : Φ.Ray) :
 
 /-- The toric morphism carries each ray divisor's generic point to the generic point
 of its image ray divisor. -/
-theorem finiteFanSchemeHom_rayGenericPoint (ρ : Φ.Ray) :
-    e.toFanHom.finiteFanSchemeHom R (Φ.rayGenericPoint R ρ).val =
+theorem schemeMap_rayGenericPoint (ρ : Φ.Ray) :
+    e.toFanHom.schemeMap R (Φ.rayGenericPoint R ρ).val =
       (Ψ.rayGenericPoint R (e.rayEquiv ρ)).val := by
-  have h := e.rayGenericPoint_specializes_finiteFanSchemeHom R ρ
-  have hinv := e.symm.rayGenericPoint_specializes_finiteFanSchemeHom R (e.rayEquiv ρ)
+  have h := e.rayGenericPoint_specializes_schemeMap R ρ
+  have hinv := e.symm.rayGenericPoint_specializes_schemeMap R (e.rayEquiv ρ)
   rw [← rayEquiv_symm, Equiv.symm_apply_apply] at hinv
-  have hcomp : e.symm.toFanHom.finiteFanSchemeHom R ≫ e.toFanHom.finiteFanSchemeHom R =
+  have hcomp : e.symm.toFanHom.schemeMap R ≫ e.toFanHom.schemeMap R =
       𝟙 (Ψ.finiteFanScheme R) := by
-    simpa only [symm_symm] using e.symm.finiteFanSchemeHom_comp_symm R
-  have hinv' := hinv.map (e.toFanHom.finiteFanSchemeHom R).continuous
-  have hinv'' : e.toFanHom.finiteFanSchemeHom R (Φ.rayGenericPoint R ρ).val ⤳
+    simpa only [symm_symm] using e.symm.schemeMap_comp_symm R
+  have hinv' := hinv.map (e.toFanHom.schemeMap R).continuous
+  have hinv'' : e.toFanHom.schemeMap R (Φ.rayGenericPoint R ρ).val ⤳
       (Ψ.rayGenericPoint R (e.rayEquiv ρ)).val := by
     simpa only [← Scheme.Hom.comp_apply, hcomp, Scheme.Hom.id_base, TopCat.coe_id, id_eq]
       using hinv'
@@ -147,12 +147,12 @@ theorem finiteFanSchemeHom_rayGenericPoint (ρ : Φ.Ray) :
 
 /-- A fan equivalence pulls the ideal of the image ray divisor back to the ideal
 of the original ray divisor. -/
-theorem comap_rayIdealSheaf_finiteFanSchemeHom (ρ : Φ.Ray) :
-    (Ψ.rayIdealSheaf R (e.rayEquiv ρ)).comap (e.toFanHom.finiteFanSchemeHom R) =
+theorem comap_rayIdealSheaf_schemeMap (ρ : Φ.Ray) :
+    (Ψ.rayIdealSheaf R (e.rayEquiv ρ)).comap (e.toFanHom.schemeMap R) =
       Φ.rayIdealSheaf R ρ := by
-  simpa only [e.finiteFanSchemeHom_rayGenericPoint R ρ,
+  simpa only [e.schemeMap_rayGenericPoint R ρ,
     Fan.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint] using
-    comap_vanishingIdeal_closure_singleton_apply (e.toFanHom.finiteFanSchemeHom R)
+    comap_vanishingIdeal_closure_singleton_apply (e.toFanHom.schemeMap R)
       (Φ.rayGenericPoint R ρ).val
 
 variable [UniqueFactorizationMonoid R]
@@ -165,7 +165,7 @@ theorem pullback_primeDivisorClass_rayGenericPoint (hΦ : Φ.IsRegular) (hΨ : �
     letI : Nonempty Ψ.cones := ⟨(e.rayEquiv ρ).toCone⟩
     letI := hΦ.uniqueFactorizationMonoid_stalk R
     letI := hΨ.uniqueFactorizationMonoid_stalk R
-    LineBundleClass.pullback (e.toFanHom.finiteFanSchemeHom R)
+    LineBundleClass.pullback (e.toFanHom.schemeMap R)
       (LineBundleClass.primeDivisorClass (Ψ.rayGenericPoint R (e.rayEquiv ρ))) =
       LineBundleClass.primeDivisorClass (Φ.rayGenericPoint R ρ) := by
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
@@ -173,14 +173,14 @@ theorem pullback_primeDivisorClass_rayGenericPoint (hΦ : Φ.IsRegular) (hΨ : �
   let := hΦ.uniqueFactorizationMonoid_stalk R
   let := hΨ.uniqueFactorizationMonoid_stalk R
   have h := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
-    (e.toFanHom.finiteFanSchemeHom R) (Φ.rayGenericPoint R ρ)
+    (e.toFanHom.schemeMap R) (Φ.rayGenericPoint R ρ)
   have he :
-      AlgebraicGeometry.CodimensionOnePoint.mapOfIsOpenImmersion (e.toFanHom.finiteFanSchemeHom R)
+      AlgebraicGeometry.CodimensionOnePoint.mapOfIsOpenImmersion (e.toFanHom.schemeMap R)
         (Φ.rayGenericPoint R ρ) =
           Ψ.rayGenericPoint R (e.rayEquiv ρ) := by
     apply Subtype.ext
     rw [AlgebraicGeometry.CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-      e.finiteFanSchemeHom_rayGenericPoint R ρ]
+      e.schemeMap_rayGenericPoint R ρ]
   simpa only [he] using h
 
 end Boundary
@@ -197,7 +197,7 @@ instance isOver_boundaryIso_hom (hΦ₀ : Nonempty Φ.cones) (hΨ₀ : Nonempty 
     (e.boundaryIso R hΦ₀ hΨ₀).hom.IsOver (Spec (.of R)) := ⟨by
   rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc,
     boundaryIso_hom_subschemeι R e, Category.assoc, Ψ.finiteFanScheme_over R,
-    e.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec R,
+    e.toFanHom.schemeMap_comp_finiteFanSchemeToSpec R,
     ← Φ.finiteFanScheme_over R, ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
 
 end Over
@@ -215,8 +215,8 @@ private theorem mapsTo_rayCone :
       (ρ.toCone.val : Set V) ((e.rayEquiv ρ).toCone.val : Set V') := by
   simpa only [toCone_rayEquiv] using e.mapsTo_coneEquiv ρ.toCone
 
-local notation "F" => mapDomainAlgHom k k (dualSemigroupMap Φ.lattice Ψ.lattice
-  e.toFanHom.latticeMap e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ))
+local notation "F" => coneChartRingMap k Φ.lattice Ψ.lattice
+  e.toFanHom.latticeMap e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ)
 local notation "I" =>
   rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) k (ρ.toToricRay Φ ρ.toCone le_rfl)
 local notation "J" =>
@@ -230,20 +230,20 @@ private theorem comap_rayChartIdeal :
     (Fan.Ray.toPointedCone_toToricRay Φ ρ ρ.toCone le_rfl)
   let b := rayChartPoint Ψ.lattice (Ψ.isToricCone (e.rayEquiv ρ).toCone.property) k
     (Fan.Ray.toPointedCone_toToricRay Ψ (e.rayEquiv ρ) (e.rayEquiv ρ).toCone le_rfl)
-  let q := affineChartMap k Φ.lattice Ψ.lattice e.toFanHom.latticeMap
+  let q := coneChartMap k Φ.lattice Ψ.lattice e.toFanHom.latticeMap
     e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ)
   have h : q a.val = b.val := by
     apply (Ψ.affineChartι k (e.rayEquiv ρ).toCone).isOpenEmbedding.injective
     rw [← Scheme.Hom.comp_apply,
-      ← e.toFanHom.affineChartι_comp_finiteFanSchemeHom k _ _ (mapsTo_rayCone e ρ),
+      ← e.toFanHom.affineChartι_comp_schemeMap_of_mapsTo k _ _ (mapsTo_rayCone e ρ),
       Scheme.Hom.comp_apply]
     simpa only [Fan.coe_rayGenericPoint_eq_rayChartPoint] using
-      e.finiteFanSchemeHom_rayGenericPoint k ρ
+      e.schemeMap_rayGenericPoint k ρ
   have ha := congrArg
     (fun x : affineChart k Ψ.lattice (e.rayEquiv ρ).toCone.val ↦
       (show PrimeSpectrum
         (affineChartRing k Ψ.lattice (e.rayEquiv ρ).toCone.val) from x).asIdeal) h
-  simp only [q, affineChartMap_def, Spec.map_apply, CommRingCat.hom_ofHom] at ha
+  simp only [q, coneChartMap_def, Spec.map_apply, CommRingCat.hom_ofHom] at ha
   -- Identify the points of the affine charts with their versions in the prime spectra.
   change (PrimeSpectrum.comap (F).toRingHom a.val).asIdeal =
     (b.val : PrimeSpectrum _).asIdeal at ha
@@ -289,7 +289,7 @@ private theorem binomialCenterEval_comp
     · rw [Ideal.span_le, Set.singleton_subset_iff]
       apply RingHom.mem_ker.mpr
       simp only [a, RingHom.coe_coe, map_add, map_one, map_mul, AlgHom.comp_apply, AlgHom.commutes,
-        mapDomainAlgHom_apply, mapDomain_single, hχ,
+        coneChartRingMap_single, hχ,
         Fan.Ray.binomialCenterEval_character, Algebra.algebraMap_self_apply]
       simp
   -- Both kernels are maximal, and a homomorphism to the base field is determined by its kernel.
@@ -300,26 +300,26 @@ private theorem binomialCenterEval_comp
 
 /-- Matching primitive orbit characters give the same binomial parameter under a fan
 equivalence. This is an equality of sections in the ambient toric scheme. -/
-theorem binomialCenter_comp_finiteFanSchemeHom
+theorem binomialCenter_comp_schemeMap
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
-    ρ.binomialCenter k hdim hm hprim c ≫ e.toFanHom.finiteFanSchemeHom k =
+    ρ.binomialCenter k hdim hm hprim c ≫ e.toFanHom.schemeMap k =
       (e.rayEquiv ρ).binomialCenter k hdim' hm' hprim' c := by
   have h := binomialCenterEval_comp (k := k) e ρ hdim hdim' hm hm' hprim hprim' c hchar
   have hf : (ρ.binomialCenterEval k hdim hm hprim c).toRingHom.comp (F).toRingHom =
       ((e.rayEquiv ρ).binomialCenterEval k hdim' hm' hprim' c).toRingHom :=
     congrArg AlgHom.toRingHom h
   rw [Fan.Ray.binomialCenter_def, Fan.Ray.binomialCenter_def, Category.assoc,
-    e.toFanHom.affineChartι_comp_finiteFanSchemeHom k _ _ (mapsTo_rayCone e ρ),
-    affineChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf]
+    e.toFanHom.affineChartι_comp_schemeMap_of_mapsTo k _ _ (mapsTo_rayCone e ρ),
+    coneChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf]
 
 /-- Under compatible orbit characters, the image binomial center pulls back to the
 original center as a closed subscheme. -/
-theorem comap_ker_binomialCenter_finiteFanSchemeHom
+theorem comap_ker_binomialCenter_schemeMap
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
     ((e.rayEquiv ρ).binomialCenter k hdim' hm' hprim' c).ker.comap
-        (e.toFanHom.finiteFanSchemeHom k) =
+        (e.toFanHom.schemeMap k) =
       (ρ.binomialCenter k hdim hm hprim c).ker := by
-  rw [← e.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hdim' hm hm' hprim hprim' c hchar,
+  rw [← e.binomialCenter_comp_schemeMap k ρ hdim hdim' hm hm' hprim hprim' c hchar,
     Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
 /-- The boundary restriction of a fan equivalence transports the binomial points
@@ -333,7 +333,7 @@ theorem binomialCenterOnBoundary_comp_boundaryIso
   rw [Category.assoc, e.boundaryIso_hom_subschemeι k, ← Category.assoc,
     Fan.Ray.binomialCenterOnBoundary_comp_subschemeι (k := k),
     Fan.Ray.binomialCenterOnBoundary_comp_subschemeι (k := k)]
-  exact e.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hdim' hm hm' hprim hprim' c hchar
+  exact e.binomialCenter_comp_schemeMap k ρ hdim hdim' hm hm' hprim hprim' c hchar
 
 /-- The ideal of an internal center on the image boundary pulls back to the original
 center ideal under the compatibility of orbit characters. -/

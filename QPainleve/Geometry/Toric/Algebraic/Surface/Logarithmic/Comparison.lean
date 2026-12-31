@@ -45,8 +45,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {X : Scheme} [IsIntegral X] {P : X.IdealSheafData}
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "X[" A "]" => Fan.finiteFanScheme K A
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) K
 local notation "D[" A "]" => Fan.boundaryIdealSheaf A K
 
 variable {f : X ⟶ Φ.finiteFanScheme K} {g : X ⟶ Ψ.finiteFanScheme K}
@@ -123,11 +122,11 @@ theorem IsSubdivision.exists_common_toric_internal_factorization [IsAlgClosed K]
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := H.isModification_finiteFanSchemeHom K hΦ hΨ hc.nonempty_cones hN
+  let : IsModification π[H] := H.isModification_schemeMap K hΦ hΨ hc.nonempty_cones hN
   let : IsModification g := IsModification.of_comp g π[H]
   let : g.IsOver S := ⟨by
     rw [Ψ.finiteFanScheme_over K,
-      ← H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K,
+      ← H.toFanHom.schemeMap_comp_finiteFanSchemeToSpec K,
       ← Category.assoc, ← Φ.finiteFanScheme_over K, comp_over]⟩
   have hpole' :=
     (H.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff K hΦ hΨ hc hN g P).mp hPole
@@ -136,7 +135,7 @@ theorem IsSubdivision.exists_common_toric_internal_factorization [IsAlgClosed K]
       (IsModification.birationalOver g) hpole'
   refine ⟨Θ, hΘ, L, m, r, c, e, he, ?_, hboundary⟩
   rw [← Category.assoc, he, Category.assoc, IsSubdivision.toFanHom_trans L H,
-    FanHom.finiteFanSchemeHom_comp K]
+    FanHom.schemeMap_comp (R := K)]
 
 /-- If a logarithmic morphism lifts regularly to a finer toric target, any
 specified ordered internal model of the original morphism already refines that
@@ -166,14 +165,14 @@ theorem IsSubdivision.exists_lift_of_toric_internal_factorization [IsAlgClosed K
   subst Ω
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := H.isModification_finiteFanSchemeHom K hΦ hΨ hc.nonempty_cones hN
+  let : IsModification π[H] := H.isModification_schemeMap K hΦ hΨ hc.nonempty_cones hN
   let : IsModification (g ≫ π[H]) := hfg.symm ▸ ‹IsModification f›
   let : IsModification g := IsModification.of_comp g π[H]
   let : IsIntegral A.1 := Θ.isIntegral_internalBlowupTower K b r c hΘ
   let : IsModification A.2.toTower.toBase :=
     Θ.isModification_internalBlowupTower_toBase K b r c hΘ
   refine ⟨L, IsModification.hom_ext π[H] ?_⟩
-  rw [Category.assoc, hfg, he, Category.assoc, ← FanHom.finiteFanSchemeHom_comp K,
+  rw [Category.assoc, hfg, he, Category.assoc, ← FanHom.schemeMap_comp (R := K),
     ← IsSubdivision.toFanHom_trans L H]
 
 end TauCeti.Toric.Fan

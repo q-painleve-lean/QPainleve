@@ -76,17 +76,17 @@ internal blowups commutes with the blowup projections and the strict boundary em
 including when centers repeat. -/
 theorem existsUnique_isLift_internalBlowupTower :
     ∃! g : (P).1 ≅ (P').1,
-      IsLift (e.finiteFanSchemeIso k) (P).2.toTower (P').2.toTower g ∧
+      IsLift (e.schemeIso k) (P).2.toTower (P').2.toTower g ∧
         (P).2.boundaryι ≫ g.hom = (e.boundaryIso k h₀ h₁).hom ≫ (P').2.boundaryι := by
   let Matches (L : Σ Z, WithBoundary (Φ.boundaryIdealSheaf k).subschemeι n Z)
       (R : Σ Z, WithBoundary (Ψ.boundaryIdealSheaf k).subschemeι n Z) : Prop :=
-    ∃! g : L.1 ≅ R.1, IsLift (e.finiteFanSchemeIso k) L.2.toTower R.2.toTower g ∧
+    ∃! g : L.1 ≅ R.1, IsLift (e.schemeIso k) L.2.toTower R.2.toTower g ∧
       L.2.boundaryι ≫ g.hom = (e.boundaryIso k h₀ h₁).hom ≫ R.2.boundaryι
   suffices Matches (P) (P') from this
   rw [Fan.internalBlowupTower_eq_alongBoundary, Fan.internalBlowupTower_eq_alongBoundary]
   obtain ⟨g, hg, hb⟩ :=
-    exists_isLift_alongBoundary (e.finiteFanSchemeIso k) (e.boundaryIso k h₀ h₁)
-      (by rw [e.finiteFanSchemeIso_hom k, e.boundaryIso_hom_subschemeι k])
+    exists_isLift_alongBoundary (e.schemeIso k) (e.boundaryIso k h₀ h₁)
+      (by rw [e.schemeIso_hom k, e.boundaryIso_hom_subschemeι k])
       (fun j ↦ (s j).internalCenter k b (c j))
       (fun j ↦ (e.rayEquiv (s j)).internalCenter k b' (c j))
       (fun j ↦ e.comap_internalCenter_boundaryIso k b b' hdet (s j) (c j))
@@ -101,7 +101,7 @@ theorem exists_iso_reindex_transport_internalBlowupTower
     let A := Fan.internalBlowupTower k b s c
     let B := Fan.internalBlowupTower k b' (e.rayEquiv ∘ s ∘ σ) (c ∘ σ)
     ∃ f : A.1 ≅ B.1,
-      f.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ≫ e.toFanHom.finiteFanSchemeHom k ∧
+      f.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ≫ e.toFanHom.schemeMap k ∧
       B.2.boundaryι.ker.comap f.hom = A.2.boundaryι.ker ∧
       A.2.boundaryι ≫ f.hom = (e.boundaryIso k h₀ h₁).hom ≫ B.2.boundaryι := by
   dsimp only
@@ -113,7 +113,7 @@ theorem exists_iso_reindex_transport_internalBlowupTower
   have hstrict : A.2.boundaryι ≫ (f ≪≫ f').hom = (e.boundaryIso k h₀ h₁).hom ≫ B.2.boundaryι := by
     rw [Iso.trans_hom, ← Category.assoc, hfB, hf'B]
   refine ⟨f ≪≫ f', ?_, ?_, hstrict⟩
-  · simpa only [← Category.assoc, hf, Iso.trans_hom, finiteFanSchemeIso_hom k] using
+  · simpa only [← Category.assoc, hf, Iso.trans_hom, schemeIso_hom] using
       congrArg (f.hom ≫ ·) hf'.hom_toBase
   · exact Scheme.Hom.comap_ker_of_comp_eq hstrict
 

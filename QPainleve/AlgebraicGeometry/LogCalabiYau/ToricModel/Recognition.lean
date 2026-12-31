@@ -130,7 +130,7 @@ theorem exists_toric_iso_of_hasBoundaryComplexity_zero [NeZero (2 : K)]
     simp only [u, Iso.trans_hom, Iso.symm_hom, f, Category.assoc, Iso.inv_hom_id_assoc]
   refine ⟨Ψ, hΨ, hcΨ, u, ?_, ?_⟩
   · rw [← comp_over f S, ← Category.assoc, hu, hv, Category.assoc, hw,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K)]
   · rw [← htotal, ← radical_comap_of_isOpenImmersion, ← comap_comp, hu, comap_comp,
       radical_comap_of_isOpenImmersion]
     exact hV

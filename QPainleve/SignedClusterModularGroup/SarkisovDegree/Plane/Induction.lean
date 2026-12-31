@@ -71,7 +71,7 @@ private theorem PlaneSarkisovDecrease.refinement_comp_over
     J.nonempty_cones_of_nonempty inferInstance
   let := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver k₀ b hi coords
   have h := (reassoc_of% R.first_comp) s
-  rw [comp_over (planeIso[b,hi]).hom S, comp_over (J.toFanHom.finiteFanSchemeHom k₀) S] at h
+  rw [comp_over (planeIso[b,hi]).hom S, comp_over (J.toFanHom.schemeMap k₀) S] at h
   simpa only [Category.assoc] using h.symm
 
 /-- The decreasing plane block on the actual nodal tower, with both its starting

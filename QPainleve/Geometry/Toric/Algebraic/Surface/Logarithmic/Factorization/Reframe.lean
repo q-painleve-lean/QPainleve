@@ -54,18 +54,18 @@ The intermediate links of the path and the last toric isomorphism are resolved o
 the same surface. -/
 theorem SarkisovPath.rationalMap_comp_reframed_target_eq_iff (p : SarkisovPath A C)
     (L : LogarithmicProjection K i D) (e : FanEquiv L.fan B.fan)
-    (he : L.hom ≫ e.toFanHom.finiteFanSchemeHom K = B.hom) (f : W ⟶ Z)
+    (he : L.hom ≫ e.toFanHom.schemeMap K = B.hom) (f : W ⟶ Z)
     (hC : C.fan = L.fan) (hHom : C.hom ≍ f ≫ L.hom) (φ : X[A.fan] ⤏ X[B.fan]) :
     let e' : FanEquiv C.fan B.fan := hC.symm ▸ e
-    p.rationalMap.compHom (e'.toFanHom.finiteFanSchemeHom K) = φ ↔
+    p.rationalMap.compHom (e'.toFanHom.schemeMap K) = φ ↔
       A.hom.toRationalMap.comp φ = (f ≫ B.hom).toRationalMap := by
   intro e'
-  have hEnd : C.hom ≫ e'.toFanHom.finiteFanSchemeHom K = f ≫ B.hom := by
+  have hEnd : C.hom ≫ e'.toFanHom.schemeMap K = f ≫ B.hom := by
     rcases C with ⟨Θ, hreg, hc, g, hg, hdom, hp⟩
     dsimp only at hC hHom ⊢
     subst Θ
     rw [eq_of_heq hHom, Category.assoc, he]
-  have hcomp : A.hom.toRationalMap.comp (p.rationalMap.compHom (e'.toFanHom.finiteFanSchemeHom K)) =
+  have hcomp : A.hom.toRationalMap.comp (p.rationalMap.compHom (e'.toFanHom.schemeMap K)) =
       (f ≫ B.hom).toRationalMap := by
     rw [← Scheme.RationalMap.comp_compHom, p.comp_rationalMap,
       Scheme.Hom.toRationalMap_compHom, hEnd]

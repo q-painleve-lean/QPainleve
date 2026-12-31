@@ -238,7 +238,7 @@ local notation "mut₀[" c "]" =>
 local notation "mut₁[" d "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap k₀ (Ψ) b (d : k₀) hw hwPos hwOpp)
 local notation "τ[" a "," ht "]" =>
-  FanHom.finiteFanSchemeHom k₀ (FanEquiv.toFanHom (Fan.quadricRulingExchange a hΩ hcΩ t ht))
+  FanHom.schemeMap (FanEquiv.toFanHom (Fan.quadricRulingExchange a hΩ hcΩ t ht)) k₀
 
 /-- Two first centers on opposite smooth sections of a quadric give a resolved
 block when their combined order exceeds the degree on a fiber of the mutation
@@ -397,7 +397,7 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : Smooth fX'' := hdim''.smooth
     have hτ : B[Ω].comap τ[a,ht] = B[Ω] * ramificationIdealSheaf k₀ τ[a,ht] := by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion k₀ (τ[a,ht]), mul_top]
-      exact (Fan.quadricRulingExchange a hΩ hcΩ t ht).comap_boundaryIdealSheaf_finiteFanSchemeHom
+      exact (Fan.quadricRulingExchange a hΩ hcΩ t ht).comap_boundaryIdealSheaf_schemeMap
         k₀ (hcΩ).nonempty_cones (hcΩ).nonempty_cones
     have hram : ramificationIdealSheaf k₀ p₃ = ramificationIdealSheaf k₀ (p₂ ≫ τ[a,ht]) :=
       ramificationIdealSheaf_congr k₀ hthird

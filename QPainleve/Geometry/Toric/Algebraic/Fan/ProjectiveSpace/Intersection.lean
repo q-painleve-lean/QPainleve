@@ -35,7 +35,6 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
 
 local notation "Φ" => projectiveSpace b hi
 local notation "hΦ" => isRegular_projectiveSpace b hi
-local notation "hc" => isComplete_projectiveSpace b hi
 
 /-- Each ray divisor on the toric projective plane has self-intersection one. -/
 @[simp]

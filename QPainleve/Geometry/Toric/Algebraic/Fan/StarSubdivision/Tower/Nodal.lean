@@ -53,7 +53,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
       (e : (Ψ.finiteFanScheme k) ≅ Y),
       IsNodalBoundaryTower (Φ.boundaryIdealSheaf k) (Φ.finiteFanSchemeToSpec k)
         (𝟙 _) T ∧
-      e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
+      e.hom ≫ T.toBase = h.toFanHom.schemeMap k ∧
       HasToricExceptionalClasses k Φ Ψ T e.hom := by
   apply h.exists_toric_subdivision_blowup_tower_with k hΦ hΨ hN
   intro Δ H hΔ σ hc Y f e he
@@ -70,12 +70,12 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     {n : ℕ} {Y : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower X[Φ] n Y}
     (hT : IsNodalBoundaryTower (Φ.boundaryIdealSheaf k) s[Φ] (𝟙 _) T) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (h : Ψ.IsSubdivision Φ) (e : X[Ψ] ≅ Y),
-      e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
+      e.hom ≫ T.toBase = h.toFanHom.schemeMap k ∧
       HasToricExceptionalClasses k Φ Ψ T e.hom := by
   induction hT with
   | nil =>
     let h := IsSubdivision.refl Φ
-    have he : (Iso.refl X[Φ]).hom ≫ (nil (X := X[Φ])).toBase = h.toFanHom.finiteFanSchemeHom k := by
+    have he : (Iso.refl X[Φ]).hom ≫ (nil (X := X[Φ])).toBase = h.toFanHom.schemeMap k := by
       simp
     exact ⟨Φ, hΦ, h, Iso.refl _, he, fun j ↦ j.elim0⟩
   | @snoc n Y T I hT p hp hI hnode ih =>

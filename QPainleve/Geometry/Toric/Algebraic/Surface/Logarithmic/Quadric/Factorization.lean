@@ -57,7 +57,7 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection k₀ i D)
     B[Ψ].comap p = D * ramificationIdealSheaf k₀ p →
     ∃ (C : LogarithmicProjection k₀ i D) (path : SarkisovPath A C),
       C.fan = Ψ ∧ C.hom ≍ p ≫ ((Ψ.quadricRulingExchange b' hΨ hcΨ r
-        hr).toFanHom.finiteFanSchemeHom k₀) ∧
+        hr).toFanHom.schemeMap k₀) ∧
       path.length = 2 := by
   intro Ψ hΨ hcΨ b' r hr p hp hmap hpole
   let : Nonempty Ψ.cones := hcΨ.nonempty_cones
@@ -71,16 +71,16 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection k₀ i D)
     exact IsDominant.of_comp W.topIso.hom p (H := hdom)
   let B : LogarithmicProjection k₀ i D := ⟨Ψ, hΨ, hcΨ, p, hp, hpdom, hpole⟩
   let τ := Ψ.quadricRulingExchange b' hΨ hcΨ r hr
-  let t := (τ.toFanHom.finiteFanSchemeHom k₀)
-  let : IsIso t := inferInstanceAs (IsIso (τ.toFanHom.finiteFanSchemeHom k₀))
-  let : t.IsOver S := inferInstanceAs ((τ.toFanHom.finiteFanSchemeHom k₀).IsOver S)
+  let t := (τ.toFanHom.schemeMap k₀)
+  let : IsIso t := inferInstanceAs (IsIso (τ.toFanHom.schemeMap k₀))
+  let : t.IsOver S := inferInstanceAs ((τ.toFanHom.schemeMap k₀).IsOver S)
   let : SmoothOfRelativeDimension 2 f[Ψ] := by
     have hRank := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     rw [Ψ.finiteFanScheme_over k₀, ← hRank]
     exact hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   have htPole : B[Ψ].comap t = B[Ψ] * ramificationIdealSheaf k₀ t := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact τ.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀ hcΨ.nonempty_cones hcΨ.nonempty_cones
+    exact τ.comap_boundaryIdealSheaf_schemeMap k₀ hcΨ.nonempty_cones hcΨ.nonempty_cones
   let C : LogarithmicProjection k₀ i D :=
     ⟨Ψ, hΨ, hcΨ, p ≫ t, inferInstance, inferInstance,
       comap_eq_mul_ramificationIdealSheaf_comp k₀ p t 2 htPole hpole⟩

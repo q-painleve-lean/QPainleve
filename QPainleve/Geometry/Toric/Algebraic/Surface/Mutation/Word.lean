@@ -86,7 +86,7 @@ private theorem exists_lift_xRationalMap_mutate_of_subdivision {Ω : Fan i} [Non
     let w := ((Generator.mutate p).toStep B).toPath
     let f := w.xRationalMap k₀
     ∀ q : K(Ψ) ≃ₐ[k₀] K(Φ),
-      (∀ a, (h.toFanHom.finiteFanSchemeHom k₀).functionFieldMap (q a) = q₀ a) →
+      (∀ a, (h.toFanHom.schemeMap k₀).functionFieldMap (q a) = q₀ a) →
       ∃ l : Spec K(Φ) ⟶ f.toPartialMap.domain,
         l ≫ f.toPartialMap.domain.ι = eval(Φ,b,s,c) ∧
         l ≫ f.toPartialMap.hom = fieldPoint(Φ,Ψ,q) ≫ eval(Ψ,b,t',center(c,w)) := by
@@ -101,9 +101,9 @@ private theorem exists_lift_xRationalMap_mutate_of_subdivision {Ω : Fan i} [Non
     simp only [w, Path.exponentEquiv_toPath, Step.exponentEquiv_mutate, hmat]
   obtain ⟨l, hl, hl'⟩ := Ω.exists_lift_xRationalMap_mutate k₀ b t p c hop B
     (fun j ↦ congrArg (fun M : Matrix ι ι ℤ ↦ M j p) hmat)
-  let u := Spec.map (h.toFanHom.finiteFanSchemeHom k₀).functionFieldMap
+  let u := Spec.map (h.toFanHom.schemeMap k₀).functionFieldMap
   have : IsIso u := inferInstanceAs
-    (IsIso (Spec.map (h.toFanHom.finiteFanSchemeHom k₀).functionFieldMap))
+    (IsIso (Spec.map (h.toFanHom.schemeMap k₀).functionFieldMap))
   have hsource : u ≫ eval(Φ,b,s,c) = eval(Ω,b,t,c) := by
     have he := congrArg Scheme.RationalMap.fromFunctionField (h.comp_xEvaluation k₀ b s c)
     rw [Scheme.RationalMap.fromFunctionField_comp, Scheme.Hom.functionFieldMap_toRationalMap] at he
@@ -125,7 +125,7 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
     letI : Nonempty Ω.cones := ⟨pivot.toCone⟩
     letI : Nonempty Ψ.cones := ⟨((Ω.mutationFanRayEquiv b hv hpos hopp) pivot).toCone⟩
     ∃ q : K(Ψ) ≃ₐ[k₀] K(Φ),
-      (∀ a, (h.toFanHom.finiteFanSchemeHom k₀).functionFieldMap (q a) =
+      (∀ a, (h.toFanHom.schemeMap k₀).functionFieldMap (q a) =
         Ω.mutationComplementPullback b (c : k₀) hv hpos hopp a) ∧
       ∀ (ρ : Φ.Ray) (a : K(Ψ)),
       (Φ.finiteFanScheme k₀).ord (q a) (Φ.rayGenericPoint k₀ ρ).val =
@@ -140,7 +140,7 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
     ⟨((Ω.mutationFanRayEquiv b hv hpos hopp) pivot).toCone⟩
   have := Ω.isIso_mutationComplementPullback b (c : k₀) hv hpos hopp
   let m := Ω.mutationComplementPullback b (c : k₀) hv hpos hopp
-  let sub := (h.toFanHom.finiteFanSchemeHom k₀)
+  let sub := (h.toFanHom.schemeMap k₀)
   let e := asIso m ≪≫ (asIso sub.functionFieldMap).symm
   have he (a : K(Ω.mutationFan b hv hpos hopp)) :
       sub.functionFieldMap (e.hom a) = m a := by

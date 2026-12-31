@@ -56,7 +56,7 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     (p : Z ⟶ Φ.finiteFanScheme K) [IsDominant p]
     (q : Z ⟶ Ψ.finiteFanScheme K)
     (hpq : p.toRationalMap.comp
-      (e.toFanHom.finiteFanSchemeHom K ≫ (Ψ.torusTranslationIso K χ).hom).toRationalMap =
+      (e.toFanHom.schemeMap K ≫ (Ψ.torusTranslationIso K χ).hom).toRationalMap =
         q.toRationalMap)
     (B : SkewExchangeMatrix ι)
     (hB : B.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)) :

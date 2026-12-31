@@ -90,9 +90,9 @@ structure MarkedToricEndpointComparison (σ : Equiv.Perm (Fin r)) where
     rightBoundary ≫ q.boundaryMap
   /-- Pullback matches the toric and ordered exceptional coordinates on the subdivision. -/
   picard_apply_eq_iff (x : L) (y : L') : picard y = x ↔
-    (Additive.ofMul (pullback (hΔΦ.toFanHom.finiteFanSchemeHom k₀) (J x).1.toMul), (J x).2) =
+    (Additive.ofMul (pullback (hΔΦ.toFanHom.schemeMap k₀) (J x).1.toMul), (J x).2) =
     (Additive.ofMul (pullback
-      ((hΔΩ.toFanHom.finiteFanSchemeHom k₀) ≫ ((g).symm.toFanHom.finiteFanSchemeHom k₀))
+      ((hΔΩ.toFanHom.schemeMap k₀) ≫ ((g).symm.toFanHom.schemeMap k₀))
         (J' y).1.toMul),
       (J' y).2 ∘ σ)
   /-- A point over the initial surviving component maps to its forward boundary label. -/

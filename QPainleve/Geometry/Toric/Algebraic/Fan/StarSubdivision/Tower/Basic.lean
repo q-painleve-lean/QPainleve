@@ -44,11 +44,11 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower_with
     (P : PointCondition S)
     (hP : ∀ {Δ : Fan i} (H : Δ.IsSubdivision Φ) (_ : Δ.IsRegular) (σ : Δ.cones),
       Nat.card (ToricRay σ.val) = 2 → ∀ {Y : Scheme} (f : Y ⟶ Φ.finiteFanScheme k)
-      (e : Δ.finiteFanScheme k ≅ Y), e.hom ≫ f = H.toFanHom.finiteFanSchemeHom k →
+      (e : Δ.finiteFanScheme k ≅ Y), e.hom ≫ f = H.toFanHom.schemeMap k →
       P (f ≫ π) (e.hom (Δ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)))) :
     ∃ (n : ℕ) (Y : Scheme) (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
       (e : Ψ.finiteFanScheme k ≅ Y), IsPointTowerWith P π T ∧
-        e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
+        e.hom ≫ T.toBase = h.toFanHom.schemeMap k ∧
         HasToricExceptionalClasses k Φ Ψ T e.hom := by
   have hchain := h.exists_starSubdivision_factorization hΦ hΨ hN
   clear hΦ hΨ
@@ -57,7 +57,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower_with
   | refl =>
     intro h
     have he : (Iso.refl (Φ.finiteFanScheme k)).hom ≫ (nil (X := (Φ.finiteFanScheme k))).toBase =
-        h.toFanHom.finiteFanSchemeHom k := by simp
+        h.toFanHom.schemeMap k := by simp
     exact ⟨0, _, .nil, Iso.refl _, .nil, he, fun j ↦ j.elim0⟩
   | @tail Δ Ψ hpre hstep ih =>
     intro h

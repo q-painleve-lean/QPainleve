@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Preimage
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
@@ -35,26 +35,26 @@ local notation "Ψ" => (Φ.subfan S hS hface)
 local notation "f" => (Φ.subfanInclusion S hS hface)
 
 /-- On each cone chart, the map of a subfan inclusion is the ambient chart inclusion. -/
-theorem affineChartι_comp_subfanInclusion_finiteFanSchemeHom
+theorem affineChartι_comp_subfanInclusion_schemeMap
     (σ : (Ψ).cones) :
-    (Ψ).affineChartι R σ ≫ (f).finiteFanSchemeHom R =
+    (Ψ).affineChartι R σ ≫ (f).schemeMap R =
       Φ.affineChartι R ⟨σ.val, hS (by simpa only [subfan_cones] using σ.property)⟩ := by
   let τ : Φ.cones := ⟨σ.val, hS (by simpa only [subfan_cones] using σ.property)⟩
   have hmaps : Set.MapsTo (f).realMap (σ.val : Set V) (τ.val : Set V) := by
     simp only [subfanInclusion_realMap, LinearMap.id_coe]
     exact Set.mapsTo_id _
-  rw [FanHom.affineChartι_comp_finiteFanSchemeHom R f σ τ hmaps]
+  rw [FanHom.affineChartι_comp_schemeMap_of_mapsTo f R σ τ hmaps]
   simp only [subfanInclusion_latticeMap, subfanInclusion_realMap,
-    affineChartMap_id, Category.id_comp]
+    coneChartMap_id, Category.id_comp]
   rfl
 
-private theorem subfanInclusion_finiteFanSchemeHom_injective :
-    Function.Injective ((f).finiteFanSchemeHom R) := by
+private theorem subfanInclusion_schemeMap_injective :
+    Function.Injective ((f).schemeMap R) := by
   intro x y hxy
   obtain ⟨σ, a, rfl⟩ := (Ψ).exists_affineChartι_apply_eq R x
   obtain ⟨τ, b, rfl⟩ := (Ψ).exists_affineChartι_apply_eq R y
   simp only [← Scheme.Hom.comp_apply,
-    affineChartι_comp_subfanInclusion_finiteFanSchemeHom] at hxy
+    affineChartι_comp_subfanInclusion_schemeMap] at hxy
   apply ((Ψ).affineChartι_apply_eq_affineChartι_apply_iff R a b).mpr
   let σ' : Φ.cones := ⟨σ.val, hS (by simpa only [subfan_cones] using σ.property)⟩
   let τ' : Φ.cones := ⟨τ.val, hS (by simpa only [subfan_cones] using τ.property)⟩
@@ -63,8 +63,8 @@ private theorem subfanInclusion_finiteFanSchemeHom_injective :
   exact ⟨z, hza, hzb⟩
 
 /-- The scheme of a subfan covers the union of its affine charts in the ambient scheme. -/
-theorem range_subfanInclusion_finiteFanSchemeHom :
-    Set.range ((f).finiteFanSchemeHom R) =
+theorem range_subfanInclusion_schemeMap :
+    Set.range ((f).schemeMap R) =
       ⋃ σ : (Ψ).cones,
         Set.range (Φ.affineChartι R
           ⟨σ.val, hS (by simpa only [subfan_cones] using σ.property)⟩) := by
@@ -73,21 +73,21 @@ theorem range_subfanInclusion_finiteFanSchemeHom :
   · rintro ⟨y, rfl⟩
     obtain ⟨σ, z, rfl⟩ := (Ψ).exists_affineChartι_apply_eq R y
     refine Set.mem_iUnion.mpr ⟨σ, ⟨z, ?_⟩⟩
-    rw [← Scheme.Hom.comp_apply, affineChartι_comp_subfanInclusion_finiteFanSchemeHom]
+    rw [← Scheme.Hom.comp_apply, affineChartι_comp_subfanInclusion_schemeMap]
   · intro hx
     obtain ⟨σ, z, rfl⟩ := Set.mem_iUnion.mp hx
     refine ⟨(Ψ).affineChartι R σ z, ?_⟩
-    rw [← Scheme.Hom.comp_apply, affineChartι_comp_subfanInclusion_finiteFanSchemeHom]
+    rw [← Scheme.Hom.comp_apply, affineChartι_comp_subfanInclusion_schemeMap]
 
 /-- The scheme of a face-closed subfan is an open subscheme of the ambient fan scheme. -/
-instance isOpenImmersion_subfanInclusion_finiteFanSchemeHom :
-    IsOpenImmersion ((f).finiteFanSchemeHom R) := by
+instance isOpenImmersion_subfanInclusion_schemeMap :
+    IsOpenImmersion ((f).schemeMap R) := by
   apply IsOpenImmersion.of_forall_source_exists _
-    (Φ.subfanInclusion_finiteFanSchemeHom_injective R S hS hface)
+    (Φ.subfanInclusion_schemeMap_injective R S hS hface)
   intro x
   obtain ⟨σ, y, hy⟩ := (Ψ).exists_affineChartι_apply_eq R x
   refine ⟨_, (Ψ).affineChartι R σ, inferInstance, ⟨y, hy⟩, ?_⟩
-  rw [affineChartι_comp_subfanInclusion_finiteFanSchemeHom]
+  rw [affineChartι_comp_subfanInclusion_schemeMap]
   infer_instance
 
 end TauCeti.Toric.Fan
@@ -105,7 +105,7 @@ theorem preimage_range_faceAffineChartMap_inf_ker {σ : PointedCone ℝ V} {τ :
     (hi : IsIntegralLattice i) (hi' : IsIntegralLattice i') (f : N →+ N') (g : V →ₗ[ℝ] V')
     (hfg : ∀ n, g (i n) = i' (f n)) (hστ : Set.MapsTo g σ τ) (hσ : σ.FG) (hτ : τ.FG)
     (m : dualSemigroup hi' τ) :
-    affineChartMap R hi hi' f g hfg hστ ⁻¹'
+    coneChartMap R hi hi' f g hfg hστ ⁻¹'
         Set.range (faceAffineChartMap R hi'
           (PointedCone.isFaceOf_inf_ker ((mem_dualSemigroup hi' m).1 m.property))) =
       Set.range (faceAffineChartMap R hi
@@ -113,19 +113,19 @@ theorem preimage_range_faceAffineChartMap_inf_ker {σ : PointedCone ℝ V} {τ :
           (dualSemigroupMap hi hi' f g hfg hστ m).property))) := by
   ext x
   rw [Set.mem_preimage, range_faceAffineChartMap R hi' hτ _ m rfl,
-    range_faceAffineChartMap R hi hσ _ _ rfl, affineChartMap_def, Spec.map_apply]
+    range_faceAffineChartMap R hi hσ _ _ rfl, coneChartMap_def, Spec.map_apply]
   change (single m (1 : R) ∉ Ideal.comap _ x.asIdeal) ↔ _
   rw [Ideal.mem_comap, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-    mapDomainAlgHom_apply, mapDomain_single]
+    coneChartRingMap_single]
   rfl
 
 namespace FanHom
 
 variable {Φ : Fan i} {Ψ : Fan i'} (f : FanHom Φ Ψ)
 
-private theorem exists_affineChartι_eq_of_finiteFanSchemeHom_mem (σ : Φ.cones)
+private theorem exists_affineChartι_eq_of_schemeMap_mem (σ : Φ.cones)
     (y : affineChart R Φ.lattice σ.val) (τ : Ψ.cones)
-    (hy : f.finiteFanSchemeHom R (Φ.affineChartι R σ y) ∈ Set.range (Ψ.affineChartι R τ)) :
+    (hy : f.schemeMap R (Φ.affineChartι R σ y) ∈ Set.range (Ψ.affineChartι R τ)) :
     ∃ (σ' : Φ.cones) (y' : affineChart R Φ.lattice σ'.val),
       Φ.affineChartι R σ' y' = Φ.affineChartι R σ y ∧
         (f.leastCone σ'.property).IsFaceOf τ.val := by
@@ -133,13 +133,13 @@ private theorem exists_affineChartι_eq_of_finiteFanSchemeHom_mem (σ : Φ.cones
   have hυ := Ψ.isToricCone υ.property
   have hmaps : Set.MapsTo f.realMap (σ.val : Set V) (υ.val : Set V') :=
     fun x hx ↦ f.map_le_leastCone σ.property ⟨x, hx, rfl⟩
-  let a := affineChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps
+  let a := coneChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps
   obtain ⟨m, hm, hmυτ⟩ := hυ.rational.exists_mem_dualSemigroup_inf_ker_eq Ψ.lattice
     (Ψ.inf_isFaceOf_left υ.property τ.property)
   have hρ : (υ.val ⊓ PointedCone.ofSubmodule (LinearMap.ker (Ψ.lattice.realCharacter m))).IsFaceOf
       υ.val := PointedCone.isFaceOf_inf_ker ((mem_dualSemigroup Ψ.lattice m).1 hm)
   have hy' : a y ∈ Set.range (faceAffineChartMap R Ψ.lattice hρ) := by
-    rw [← Scheme.Hom.comp_apply, f.affineChartι_comp_finiteFanSchemeHom R σ υ hmaps,
+    rw [← Scheme.Hom.comp_apply, f.affineChartι_comp_schemeMap_of_mapsTo R σ υ hmaps,
       Scheme.Hom.comp_apply] at hy
     have hυτ : Ψ.affineChartι R υ (a y) ∈ Set.range (Ψ.affineChartι R (υ ⊓ τ)) := by
       rw [← Ψ.range_affineChartι_inter R]
@@ -149,7 +149,7 @@ private theorem exists_affineChartι_eq_of_finiteFanSchemeHom_mem (σ : Φ.cones
     obtain ⟨z, hz⟩ := hυτ
     rw [Scheme.Hom.comp_apply] at hz
     exact ⟨z, (Ψ.affineChartι R υ).isOpenEmbedding.injective hz⟩
-  change y ∈ affineChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps ⁻¹'
+  change y ∈ coneChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps ⁻¹'
     Set.range (faceAffineChartMap R Ψ.lattice hρ) at hy'
   rw [preimage_range_faceAffineChartMap_inf_ker R Φ.lattice Ψ.lattice _ _ _ hmaps
     (Φ.isToricCone σ.property).fg hυ.fg ⟨m, hm⟩] at hy'
@@ -188,17 +188,17 @@ local notation "preimageInclusion" => (Φ.subfanInclusion (f.preimageCones S)
 local notation "targetInclusion" => (Ψ.subfanInclusion S hS hface)
 
 /-- The morphism of a fan map restricts to the preimage of an open subfan. -/
-theorem preimageSubfan_finiteFanSchemeHom_comp :
-    (preimageInclusion).finiteFanSchemeHom R ≫ f.finiteFanSchemeHom R =
-      (f.restrictToPreimage S hS hface).finiteFanSchemeHom R ≫
-        (targetInclusion).finiteFanSchemeHom R := by
-  rw [← finiteFanSchemeHom_comp, ← finiteFanSchemeHom_comp, subfanInclusion_comp_restrictToPreimage]
+theorem preimageSubfan_schemeMap_comp :
+    (preimageInclusion).schemeMap R ≫ f.schemeMap R =
+      (f.restrictToPreimage S hS hface).schemeMap R ≫
+        (targetInclusion).schemeMap R := by
+  rw [← schemeMap_comp, ← schemeMap_comp, subfanInclusion_comp_restrictToPreimage]
 
 /-- The scheme of the preimage subfan is the inverse image of the open subscheme of the target. -/
-theorem range_preimageSubfanInclusion_finiteFanSchemeHom :
-    Set.range ((preimageInclusion).finiteFanSchemeHom R) =
-      f.finiteFanSchemeHom R ⁻¹' Set.range ((targetInclusion).finiteFanSchemeHom R) := by
-  rw [Fan.range_subfanInclusion_finiteFanSchemeHom, Fan.range_subfanInclusion_finiteFanSchemeHom]
+theorem range_preimageSubfanInclusion_schemeMap :
+    Set.range ((preimageInclusion).schemeMap R) =
+      f.schemeMap R ⁻¹' Set.range ((targetInclusion).schemeMap R) := by
+  rw [Fan.range_subfanInclusion_schemeMap, Fan.range_subfanInclusion_schemeMap]
   ext x
   simp only [Set.mem_iUnion, Set.mem_preimage]
   constructor
@@ -210,25 +210,25 @@ theorem range_preimageSubfanInclusion_finiteFanSchemeHom :
     have hmaps : Set.MapsTo f.realMap (σ.val : Set V) (υ.val : Set V') :=
       fun x hx ↦ f.map_le_leastCone hσ ⟨x, hx, rfl⟩
     refine ⟨⟨υ.val, by simpa only [Fan.subfan_cones] using hleast⟩,
-      affineChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps y, ?_⟩
+      coneChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps y, ?_⟩
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
-      f.affineChartι_comp_finiteFanSchemeHom R ⟨σ.val, hσ⟩ υ hmaps]
+      f.affineChartι_comp_schemeMap_of_mapsTo R ⟨σ.val, hσ⟩ υ hmaps]
   · rintro ⟨τ, hx⟩
     obtain ⟨σ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq R x
     have hτ : τ.val ∈ S := by simpa only [Fan.subfan_cones] using τ.property
     obtain ⟨σ', y', hy', hσ'⟩ :=
-      f.exists_affineChartι_eq_of_finiteFanSchemeHom_mem R σ y ⟨τ.val, hS hτ⟩ hx
+      f.exists_affineChartι_eq_of_schemeMap_mem R σ y ⟨τ.val, hS hτ⟩ hx
     exact ⟨⟨σ'.val, by simpa only [Fan.subfan_cones] using
       (f.mem_preimageCones_iff S σ'.property).2 (hface hτ hσ')⟩, y', hy'⟩
 
 /-- A restriction to an open subfan is a pullback of toric schemes. -/
-theorem isPullback_preimageSubfan_finiteFanSchemeHom :
-    IsPullback ((preimageInclusion).finiteFanSchemeHom R)
-      ((f.restrictToPreimage S hS hface).finiteFanSchemeHom R)
-      (f.finiteFanSchemeHom R) ((targetInclusion).finiteFanSchemeHom R) :=
-  (IsOpenImmersion.isPullback _ _ _ _ (f.preimageSubfan_finiteFanSchemeHom_comp R S hS hface)
+theorem isPullback_preimageSubfan_schemeMap :
+    IsPullback ((preimageInclusion).schemeMap R)
+      ((f.restrictToPreimage S hS hface).schemeMap R)
+      (f.schemeMap R) ((targetInclusion).schemeMap R) :=
+  (IsOpenImmersion.isPullback _ _ _ _ (f.preimageSubfan_schemeMap_comp R S hS hface)
     (TopologicalSpace.Opens.ext
-      (f.range_preimageSubfanInclusion_finiteFanSchemeHom R S hS hface).symm)).flip
+      (f.range_preimageSubfanInclusion_schemeMap R S hS hface).symm)).flip
 
 end FanHom
 
@@ -245,25 +245,25 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
 
 /-- The morphism of a subdivision restricts to the identity on the chart of a common cone. -/
 @[reassoc]
-theorem affineChartι_comp_finiteFanSchemeHom :
-    Φ.affineChartι R ⟨σ, hΦ⟩ ≫ h.toFanHom.finiteFanSchemeHom R =
+theorem affineChartι_comp_schemeMap :
+    Φ.affineChartι R ⟨σ, hΦ⟩ ≫ h.toFanHom.schemeMap R =
       Ψ.affineChartι R ⟨σ, hΨ⟩ := by
   have hmaps : Set.MapsTo h.toFanHom.realMap (σ : Set V) σ := by
     rw [h.toFanHom_realMap]
     exact Set.mapsTo_id _
-  rw [h.toFanHom.affineChartι_comp_finiteFanSchemeHom R ⟨σ, hΦ⟩ ⟨σ, hΨ⟩ hmaps]
-  simp only [h.toFanHom_latticeMap, h.toFanHom_realMap, affineChartMap_id,
+  rw [h.toFanHom.affineChartι_comp_schemeMap_of_mapsTo R ⟨σ, hΦ⟩ ⟨σ, hΨ⟩ hmaps]
+  simp only [h.toFanHom_latticeMap, h.toFanHom_realMap, coneChartMap_id,
     Category.id_comp]
 
 /-- The preimage of the chart of a common cone is the chart of that cone in the subdivision. -/
 theorem preimage_range_affineChartι :
-    h.toFanHom.finiteFanSchemeHom R ⁻¹' Set.range (Ψ.affineChartι R ⟨σ, hΨ⟩) =
+    h.toFanHom.schemeMap R ⁻¹' Set.range (Ψ.affineChartι R ⟨σ, hΨ⟩) =
       Set.range (Φ.affineChartι R ⟨σ, hΦ⟩) := by
   ext x
   constructor
   · intro hx
     obtain ⟨κ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq R x
-    obtain ⟨κ', y', hy', hσ'⟩ := h.toFanHom.exists_affineChartι_eq_of_finiteFanSchemeHom_mem R
+    obtain ⟨κ', y', hy', hσ'⟩ := h.toFanHom.exists_affineChartι_eq_of_schemeMap_mem R
       κ y ⟨σ, hΨ⟩ hx
     have hle : κ'.val ≤ σ := by
       intro z hz
@@ -276,31 +276,31 @@ theorem preimage_range_affineChartι :
       (τ := κ') (σ := ⟨σ, hΦ⟩) hface, hy']
   · rintro ⟨y, rfl⟩
     refine ⟨y, ?_⟩
-    rw [← Scheme.Hom.comp_apply, h.affineChartι_comp_finiteFanSchemeHom R hΦ hΨ]
+    rw [← Scheme.Hom.comp_apply, h.affineChartι_comp_schemeMap R hΦ hΨ]
 
 /-- A common cone chart of a fan and its subdivision gives a pullback square. -/
 theorem isPullback_affineChartι :
-    IsPullback (Φ.affineChartι R ⟨σ, hΦ⟩) (𝟙 _) (h.toFanHom.finiteFanSchemeHom R)
+    IsPullback (Φ.affineChartι R ⟨σ, hΦ⟩) (𝟙 _) (h.toFanHom.schemeMap R)
       (Ψ.affineChartι R ⟨σ, hΨ⟩) := by
   apply (IsOpenImmersion.isPullback _ _ _ _ ?_ ?_).flip
-  · simpa only [Category.id_comp] using h.affineChartι_comp_finiteFanSchemeHom R hΦ hΨ
+  · simpa only [Category.id_comp] using h.affineChartι_comp_schemeMap R hΦ hΨ
   · apply SetLike.coe_injective
     exact h.preimage_range_affineChartι R hΦ hΨ
 
 include hΦ in
 /-- The chart of a common cone lies in the isomorphism locus of the subdivision morphism. -/
 theorem range_affineChartι_subset_isoLocus :
-    Set.range (Ψ.affineChartι R ⟨σ, hΨ⟩) ⊆ (h.toFanHom.finiteFanSchemeHom R).isoLocus := by
+    Set.range (Ψ.affineChartι R ⟨σ, hΨ⟩) ⊆ (h.toFanHom.schemeMap R).isoLocus := by
   let j := Ψ.affineChartι R ⟨σ, hΨ⟩
   have hp := h.isPullback_affineChartι R hΦ hΨ
-  have : IsIso (hp.isoPullback.hom ≫ Limits.pullback.snd (h.toFanHom.finiteFanSchemeHom R) j) := by
+  have : IsIso (hp.isoPullback.hom ≫ Limits.pullback.snd (h.toFanHom.schemeMap R) j) := by
     dsimp only [j]
     rw [hp.isoPullback_hom_snd]
     infer_instance
   have hi := IsIso.of_isIso_comp_left hp.isoPullback.hom
-    (Limits.pullback.snd (h.toFanHom.finiteFanSchemeHom R) j)
+    (Limits.pullback.snd (h.toFanHom.schemeMap R) j)
   rw [← Scheme.Hom.coe_opensRange]
-  exact (h.toFanHom.finiteFanSchemeHom R).le_isoLocus_iff.mpr
+  exact (h.toFanHom.schemeMap R).le_isoLocus_iff.mpr
     ((MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
       (morphismRestrictOpensRange _ j) |>.mpr hi)
 
@@ -311,15 +311,15 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type u}
 
 /-- A subdivision of local fans gives a pullback square when those fans are
 the target subfan and its preimage under the ambient subdivision. -/
-theorem isPullback_finiteFanSchemeHom_of_localFans {A B A' B' : Fan i}
+theorem isPullback_schemeMap_of_localFans {A B A' B' : Fan i}
     (h : A.IsSubdivision B) (h' : A'.IsSubdivision B')
     (S : Set (PointedCone ℝ V)) (hS : S ⊆ B.cones)
     (hface : ∀ ⦃κ τ⦄, κ ∈ S → τ.IsFaceOf κ → τ ∈ S)
     (ha : A'.cones = h.toFanHom.preimageCones S) (hb : B'.cones = S)
     (a : FanHom A' A) (b : FanHom B' B)
     (ha₀ : a.latticeMap = AddMonoidHom.id N) (hb₀ : b.latticeMap = AddMonoidHom.id N) :
-    IsPullback (a.finiteFanSchemeHom R) (h'.toFanHom.finiteFanSchemeHom R)
-      (h.toFanHom.finiteFanSchemeHom R) (b.finiteFanSchemeHom R) := by
+    IsPullback (a.schemeMap R) (h'.toFanHom.schemeMap R)
+      (h.toFanHom.schemeMap R) (b.schemeMap R) := by
   have ea : h.toFanHom.preimageSubfan S hface = A' :=
     Fan.ext ((Fan.subfan_cones ..).trans ha.symm)
   have eb : B.subfan S hS hface = B' := Fan.ext ((Fan.subfan_cones ..).trans hb.symm)
@@ -335,7 +335,7 @@ theorem isPullback_finiteFanSchemeHom_of_localFans {A B A' B' : Fan i}
     rw [IsSubdivision.toFanHom_latticeMap, FanHom.restrictToPreimage_latticeMap,
       IsSubdivision.toFanHom_latticeMap]
   rw [ea', eb', eh]
-  exact h.toFanHom.isPullback_preimageSubfan_finiteFanSchemeHom R S hS hface
+  exact h.toFanHom.isPullback_preimageSubfan_schemeMap R S hS hface
 
 end LocalFans
 

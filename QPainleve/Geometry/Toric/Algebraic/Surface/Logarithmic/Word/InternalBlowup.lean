@@ -67,7 +67,7 @@ theorem exists_orderedToricModel_of_internalBlowupTower
   let U : OrderedToricModel A m :=
     ⟨A.fan, hΦ, IsSubdivision.refl A.fan, b, r, c₀, e.symm,
       by rw [hhom, Iso.symm_hom, Iso.inv_hom_id_assoc, IsSubdivision.toFanHom_refl,
-        FanHom.finiteFanSchemeHom_id, Category.comp_id],
+        FanHom.schemeMap_id, Category.comp_id],
       hP⟩
   refine ⟨A, U, rfl, hA, hmod, U.exchangeMatrix_matrix, ?_⟩
   have hf : U.hom = e.hom ≫ (U.tower).2.toTower.toBase := U.hom_def

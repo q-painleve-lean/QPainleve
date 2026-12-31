@@ -171,8 +171,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
   let g' := boundaryIso.hom ≫ g
   have heq : q' = t.hom ≫ q := by simp only [e'', q', Iso.trans_inv, Iso.symm_inv, Category.assoc]
   have hq' : q' ≫ (Y ↘ S) = π d ≫ base Φ := by
-    rw [heq, Category.assoc, hq, ht.hom_toBase_assoc, FanEquiv.finiteFanSchemeIso_hom,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
+    rw [heq, Category.assoc, hq, ht.hom_toBase_assoc, FanEquiv.schemeIso_hom,
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec]
   have hE' : (E.comap q').support = (ι d).ker.support := by
     have htker : (ι').ker.comap t.hom = (ι d).ker :=
       Scheme.Hom.comap_ker_of_comp_eq htB

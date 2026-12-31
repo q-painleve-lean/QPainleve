@@ -47,7 +47,7 @@ variable (k : Type u) [Field k] {N V : Type u}
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k
 
 /-- A specified dominant projection from a smooth surface to a complete regular
 toric variety, with the pole factorization of its pulled-back toric boundary. -/
@@ -111,14 +111,14 @@ theorem StarStep.isModification_target (step : StarStep A B)
   | blowup h comm =>
     let H := h.isSubdivision
     let : IsModification π[H] :=
-      H.isModification_finiteFanSchemeHom k A.isRegular B.isRegular A.isComplete.nonempty_cones hN
+      H.isModification_schemeMap k A.isRegular B.isRegular A.isComplete.nonempty_cones hN
     let : IsModification (B.hom ≫ π[H]) := comm.symm ▸ hA
     exact IsModification.of_comp B.hom π[H]
   | blowdown h comm =>
     let H := h.isSubdivision
     let : IsModification A.hom := hA
     let : IsModification π[H] :=
-      H.isModification_finiteFanSchemeHom k B.isRegular A.isRegular B.isComplete.nonempty_cones hN
+      H.isModification_schemeMap k B.isRegular A.isRegular B.isComplete.nonempty_cones hN
     rw [← comm]
     infer_instance
 
@@ -135,10 +135,10 @@ theorem StarStep.comp_toRationalMap [PreirreducibleSpace Z] (e : StarStep A B) :
   cases e with
   | blowup h comm =>
     have hs := h.isSubdivision.comp_denseTorusPartialIso k (.refl B.fan) B.hom
-    simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id, comm]
+    simpa only [IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.comp_id, comm]
       using hs
   | blowdown h comm =>
-    rw [← h.isSubdivision.toRationalMap_finiteFanSchemeHom k, Scheme.RationalMap.comp_toRationalMap,
+    rw [← h.isSubdivision.toRationalMap_schemeMap k, Scheme.RationalMap.comp_toRationalMap,
       Scheme.Hom.toRationalMap_compHom, comm]
 
 /-- Evaluate a path between logarithmic projections by composing its dominant edge maps.
@@ -239,7 +239,7 @@ theorem coarsen_hom (C : LogarithmicProjection k i D) {Φ : Fan i}
 theorem coarsen_refl (C : LogarithmicProjection k i D) (hN : Module.finrank ℤ N = 2) :
     C.coarsen (.refl C.fan) C.isRegular hN = C := by
   refine LogarithmicProjection.ext (coarsen_fan ..) ((coarsen_hom ..).trans ?_)
-  exact heq_of_eq (by simp only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+  exact heq_of_eq (by simp only [IsSubdivision.toFanHom_refl, FanHom.schemeMap_id,
     Category.comp_id])
 
 /-- A star blowup between two coarsenings of a common logarithmic projection. -/
@@ -250,7 +250,7 @@ def coarsenBlowup (C : LogarithmicProjection k i D) (hN : Module.finrank ℤ N =
   .blowup h (by
     -- Unfold the two coarsenings to compare their composites from the common fan.
     change (C.hom ≫ π[K]) ≫ π[h.isSubdivision] = C.hom ≫ π[K.trans h.isSubdivision]
-    rw [IsSubdivision.toFanHom_trans K h.isSubdivision, FanHom.finiteFanSchemeHom_comp,
+    rw [IsSubdivision.toFanHom_trans K h.isSubdivision, FanHom.schemeMap_comp,
       Category.assoc])
 
 private theorem nonempty_blowupPath (C : LogarithmicProjection k i D)
@@ -289,7 +289,7 @@ theorem exists_resolved_toric_star_factorization [IsIntegral Z] (A B : Logarithm
   let : Nonempty Ω.cones := hcΩ.nonempty_cones
   have hg : g.IsOver S := ⟨by
     rw [Ω.finiteFanScheme_over k,
-      ← J.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k, ← Category.assoc, hA,
+      ← J.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k, ← Category.assoc, hA,
       ← A.fan.finiteFanScheme_over k, comp_over]⟩
   let : g.IsOver S := hg
   have hp := (comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_iff_of_common_subdivision
@@ -303,7 +303,7 @@ theorem exists_resolved_toric_star_factorization [IsIntegral Z] (A B : Logarithm
       isOver := hg
       isDominant := inferInstance
       comap_boundaryIdeal := by
-        simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id]
+        simpa only [IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.comp_id]
           using hp }
   have hcoarseA : C.coarsen J A.isRegular hN = A := by
     exact LogarithmicProjection.ext (coarsen_fan ..) ((coarsen_hom ..).trans (heq_of_eq hA))

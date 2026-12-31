@@ -45,8 +45,6 @@ variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "plane[" d "]" => projectiveSpace d Φ.lattice
 local notation "reg[" d "]" => isRegular_projectiveSpace d Φ.lattice
 local notation "centerCone[" d "]" => projectiveSpaceMaximalCone d Φ.lattice none
-local notation "starPlane[" d "]" =>
-  Fan.starSubdivisionAlong plane[d] reg[d] (Subtype.property centerCone[d])
 variable (K : Type u) [Field K]
 
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -75,7 +73,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
       (vertex[d]) ≫ toSpecCoeff 𝒫 = 𝟙 S ∧
       (∀ (j : Fin 3) (x : S), (vertex[d]) x ∈ basicOpen 𝒫 (MvPolynomial.X j) ↔ j = 0) ∧
       e.hom ≫ (vertex[d]).ker.blowupToBase =
-        h.toFanHom.finiteFanSchemeHom K ≫ (projectivePlaneIso K d Φ.lattice).hom ∧
+        h.toFanHom.schemeMap K ≫ (projectivePlaneIso K d Φ.lattice).hom ∧
       (vertex[d]).ker.comap (e.hom ≫ (vertex[d]).ker.blowupToBase) = Φ.rayIdealSheaf K r ∧
       ((triangle).comap (e.hom ≫ (vertex[d]).ker.blowupToBase)).radical =
         Φ.boundaryIdealSheaf K ∧ (plane[d]).IsTwoRayStarSubdivision Φ := by
@@ -96,7 +94,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
   let hstar := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   let u := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
   let e := f ≪≫ blowupIso g hcenter.symm
-  have hproj : e.hom ≫ p.ker.blowupToBase = hstar.toFanHom.finiteFanSchemeHom K ≫ g.hom := by
+  have hproj : e.hom ≫ p.ker.blowupToBase = hstar.toFanHom.schemeMap K ≫ g.hom := by
     rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hf]
   refine ⟨d, hstar, u, e, hd₀, hd₁, hnew, ?_, ?_, hproj, ?_, ?_, .along hΨ σ hσ⟩
   · simp only [Category.assoc, projectivePlaneIso_hom_toSpecCoeff K,
@@ -124,7 +122,7 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
       Set.range (Ray.primitiveGenerator (Phi := Γ)) = {b 0, b 1, -b 0, b 0 - b 1} ∧
       (Ψ.starSubdivisionAlongRay hΨ σ.property hσ).primitiveGenerator = b 0 ∧
       e.hom ≫ J.blowupToBase =
-        (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.finiteFanSchemeHom K ∧
+        (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.schemeMap K ∧
       J.comap (e.hom ≫ J.blowupToBase) =
         Γ.rayIdealSheaf K
           (Ψ.starSubdivisionAlongRay hΨ σ.property hσ) ∧
@@ -151,7 +149,7 @@ theorem isProjectiveOver_projectivePlane_vertex_starSubdivision
   let : (Ψ.finiteFanScheme K).IsProjectiveOver K :=
     Scheme.IsProjectiveOver.of_isClosedImmersion K (finiteFanSchemeToProjectiveSpace K d hi)
   let : J.blowup.IsProjectiveOver K := J.isProjectiveOver_blowup_of_isNoetherianRing K
-  let π := (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.finiteFanSchemeHom K
+  let π := (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.schemeMap K
   let : e.hom.IsOver S :=
     ⟨((reassoc_of% he) ((Ψ.finiteFanScheme K) ↘ S)).trans (comp_over π S)⟩
   exact Scheme.IsProjectiveOver.of_isClosedImmersion K e.hom

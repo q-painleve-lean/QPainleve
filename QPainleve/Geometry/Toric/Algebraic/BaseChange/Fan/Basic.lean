@@ -12,23 +12,18 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.RegularChart
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Separated
 
+import QPainleve.Algebra.MonoidAlgebra.Reduced
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
+import TauCeti.Algebra.Group.UniqueProds.Submonoid
+import TauCeti.Algebra.Group.UniqueProds.TorsionFree
+import TauCeti.Algebra.Module.Torsion.Hom
 
 /-!
-# Separatedness and smoothness of toric fan schemes over a ring
+# Affine chart coverings, overlaps, and reducedness of toric fan schemes
 
-The chart of the intersection of two cones represents the overlap of their affine charts.
-Its morphism to the product of the charts over the coefficient ring is a closed immersion.
-The dual semigroups of the two cones generate the dual semigroup of their intersection.
-The product charts cover the target of the diagonal, so the structure morphism of the fan scheme is
-separated. Together with density of the torus, this allows morphisms into a fan scheme
-to be compared on the dense torus of a reduced toric source.
-
-A regular fan is smooth over its coefficient ring, with relative dimension the lattice rank.
-This follows from the polynomial and Laurent coordinates on its affine charts.
-
-The proof uses Tau Ceti's `Fan.dualSemigroup_inf_eq_sup` and `IsSeparated.of_openCover`,
-the affine-cover criterion of the Stacks Project, Lemma 26.21.7.
+Helper lemmas for the affine chart open cover of a toric fan scheme over a commutative ring `R`:
+covering by maximal-cone charts, intersection of two charts as the chart of their common face,
+single-chart criteria, and reducedness over a reduced base ring.
 -/
 
 public section
@@ -107,11 +102,14 @@ theorem isIso_affineChartι_ofCone (A : Type u) [CommRing A] {σ : PointedCone �
   (Fan.ofCone hi hσ).isIso_affineChartι_of_forall_le A _ fun τ ↦
     ((Fan.mem_ofCone_cones hi hσ).mp τ.property).le
 
-variable (Φ : Fan i) (R : Type u) [CommRing R]
-
-local notation "left[" σ "," τ "]" =>
-  faceAffineChartMap R Φ.lattice (Φ.inf_isFaceOf_left (Subtype.property σ) (Subtype.property τ))
-local notation "right[" σ "," τ "]" =>
-  faceAffineChartMap R Φ.lattice (Φ.inf_isFaceOf_right (Subtype.property σ) (Subtype.property τ))
+/-- A toric fan scheme over a reduced ring is reduced. -/
+instance isReduced_finiteFanScheme (R : Type u) [CommRing R] [_root_.IsReduced R] (Φ : Fan i) :
+    IsReduced (Φ.finiteFanScheme R) := by
+  refine @IsReduced.of_openCover _ (Φ.affineChartOpenCover R) ?_
+  intro σ
+  let cone : Φ.cones := σ
+  rw [Φ.affineChartOpenCover_X R cone]
+  change IsReduced (Spec (.of (affineChartRing R Φ.lattice cone.val)))
+  infer_instance
 
 end TauCeti.Toric.Fan

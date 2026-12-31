@@ -51,8 +51,8 @@ theorem strictTransformCoefficients_of_prepended_toric_link
     (hN : finrank ℤ N = 2) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
     (σ : Φ.cones) (τ : Ψ.cones) (s : Ω.IsSubdivision Φ) (t : Ω.IsSubdivision Ψ)
     (g : X[Ω] ≅ (I[σ]).blowup) (g' : X[Ω] ≅ (I[τ]).blowup)
-    (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k)
-    (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k)
+    (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k)
+    (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k)
     (ρ : Φ.Ray) (ρ' : Ψ.Ray) (hρ : ρ.primitiveGenerator = ρ'.primitiveGenerator)
     {L : BlowupTower (I[σ]).blowup n W} {U : BlowupTower (I[τ]).blowup n Z}
     (hL : IsClosedPointTower (I[σ]).blowup L) (hU : IsClosedPointTower (I[τ]).blowup U)
@@ -98,9 +98,9 @@ theorem strictTransformCoefficients_of_prepended_toric_link
     (by simpa only [exceptionalClass_snoc_last, blowupExceptionalClass_def] using hE)
     (fun l ↦ by rw [Fin.succAbove_last_apply, exceptionalClass_snoc_castSucc]; exact hTail l)
     (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ) hdim
-  have hsrc : g.inv ≫ s.toFanHom.finiteFanSchemeHom k = (I[σ]).blowupToBase := by
+  have hsrc : g.inv ≫ s.toFanHom.schemeMap k = (I[σ]).blowupToBase := by
     rw [← hg, Iso.inv_hom_id_assoc]
-  have htgt : g.inv ≫ t.toFanHom.finiteFanSchemeHom k =
+  have htgt : g.inv ≫ t.toFanHom.schemeMap k =
       (g.symm ≪≫ g').hom ≫ (I[τ]).blowupToBase := by
     rw [← hg', Iso.trans_hom, Iso.symm_hom, Category.assoc]
   have hstrict := s.comap_strictTransform_rayBoundaryIdeal k t hΦ hΨ hN hstart hJ

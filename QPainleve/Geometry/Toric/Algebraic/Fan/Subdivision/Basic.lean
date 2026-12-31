@@ -9,28 +9,12 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 /-!
-# Affine charts preserved by subdivisions of fans
+# Basic lemmas for fan subdivisions
 
-A cone that belongs to both fans has the same affine chart on either toric
-scheme. The subdivision morphism is an isomorphism over this chart.
-The calculation uses Tau Ceti's inverse image of an open subfan, applied to the
-subfan of faces of the common cone.
+Preservation of nonemptiness of cones under subdivisions of fans.
 -/
 
 public section
-
-open AlgebraicGeometry CategoryTheory
-
-namespace TauCeti.Toric.Fan.IsSubdivision
-
-universe u
-
-variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
-  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
-  {σ : PointedCone ℝ V} (hΦ : σ ∈ Φ.cones) (hΨ : σ ∈ Ψ.cones)
-
-end TauCeti.Toric.Fan.IsSubdivision
 
 namespace TauCeti.Toric.Fan.IsSubdivision
 

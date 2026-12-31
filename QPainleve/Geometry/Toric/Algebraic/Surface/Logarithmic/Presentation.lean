@@ -46,7 +46,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k
 local notation "tower[" b "," r "," c "]" =>
   Fan.internalBlowupTower k b r c
 local notation "base[" T "]" =>
@@ -132,7 +132,7 @@ instance (U : OrderedToricModel A m) : IsModification U.hom := by
 instance (U : OrderedToricModel A m) : U.hom.IsOver S :=
   ⟨by
     rw [U.fan.finiteFanScheme_over k,
-      ← U.subdivision.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k,
+      ← U.subdivision.toFanHom.schemeMap_comp_finiteFanSchemeToSpec k,
       ← Category.assoc, U.hom_comp_subdivision, ← A.fan.finiteFanScheme_over k, comp_over]⟩
 
 /-- The projection to the intermediate fan has the same pole ideal as the original one. -/
@@ -172,7 +172,7 @@ private theorem exists_model_of_starStep [IsIntegral Z] [Z.IsProjectiveOver k]
   let W : OrderedToricModel B m :=
     ⟨U.fan, U.regular, H, U.basis, U.rays, U.parameters, U.iso, hH, U.pole_eq⟩
   refine ⟨W, ⟨⟨(𝟙 X[U.fan] : X[U.fan] ⟶ X[U.fan]).toRationalMap, ?_, ?_⟩⟩⟩
-  · simpa only [FanEquiv.toFanHom_refl, FanHom.finiteFanSchemeHom_id k, Fan.torusTranslationIso_one,
+  · simpa only [FanEquiv.toFanHom_refl, FanHom.schemeMap_id (R := k), Fan.torusTranslationIso_one,
       Iso.refl_hom, Category.id_comp] using
         IsSarkisovLink.toricIso (k := k) (FanEquiv.refl U.fan) 1
   · simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
@@ -284,7 +284,7 @@ theorem exists_model_of_iso [IsIntegral Z]
     (U : OrderedToricModel A m) (f : FanEquiv A.fan B.fan)
     (χ : Multiplicative (N →+ ℤ) →* kˣ)
     (h : A.hom.toRationalMap.comp
-      (f.toFanHom.finiteFanSchemeHom k ≫ (B.fan.torusTranslationIso k χ).hom).toRationalMap =
+      (f.toFanHom.schemeMap k ≫ (B.fan.torusTranslationIso k χ).hom).toRationalMap =
         B.hom.toRationalMap) :
     let Θ := U.fan.mapEquiv B.fan.lattice f.latticeEquiv
     let F := U.fan.mapEquivIso B.fan.lattice f.latticeEquiv
@@ -298,7 +298,7 @@ theorem exists_model_of_iso [IsIntegral Z]
       (hP : D.comap e.hom = T.2.boundaryι.ker),
       let W : OrderedToricModel B m := ⟨Θ, F.isRegular_iff.mpr U.regular, K, b, s, c, e, he, hP⟩
       letI : Nonempty Θ.cones := K.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
-      let t := F.toFanHom.finiteFanSchemeHom k ≫ (Θ.torusTranslationIso k χ).hom
+      let t := F.toFanHom.schemeMap k ≫ (Θ.torusTranslationIso k χ).hom
       U.hom ≫ t = W.hom ∧ Nonempty (SarkisovStep U.refinedProjection W.refinedProjection) := by
   intro Θ F K b s c T
   obtain ⟨g, hg, hproj, hPole, -, -⟩ := exists_ordered_toric_iso_model f χ h
@@ -308,7 +308,7 @@ theorem exists_model_of_iso [IsIntegral Z]
   let : Nonempty Θ.cones := K.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
   have ht : U.hom ≫ t = W.hom := by
     simp only [U.hom_def, W.hom_def, W, Iso.trans_inv, Iso.symm_inv, Category.assoc]
-    simpa only [Iso.trans_hom, FanEquiv.finiteFanSchemeIso_hom, t] using
+    simpa only [Iso.trans_hom, FanEquiv.schemeIso_hom, t] using
       congrArg (U.iso.inv ≫ ·) hg.hom_toBase.symm
   refine ⟨ht, ⟨⟨t.toRationalMap, .toricIso F χ, ?_⟩⟩⟩
   change U.hom.toRationalMap.comp t.toRationalMap = W.hom.toRationalMap
@@ -344,7 +344,7 @@ theorem SarkisovStep.exists_ordered_toric_model [Z.IsProjectiveOver k] (e : Sark
     apply Scheme.Hom.toRationalMap_injective
     have hh := congrArg (fun f ↦ f.compHom π[H.isSubdivision]) h
     rw [← Scheme.RationalMap.comp_toRationalMap, Scheme.RationalMap.comp_assoc,
-      H.isSubdivision.toRationalMap_finiteFanSchemeHom k,
+      H.isSubdivision.toRationalMap_schemeMap k,
         Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp,
       Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_self, Scheme.RationalMap.comp_id,
       Scheme.Hom.toRationalMap_compHom] at hh
@@ -353,7 +353,7 @@ theorem SarkisovStep.exists_ordered_toric_model [Z.IsProjectiveOver k] (e : Sark
     apply U.exists_model_of_starStep (.blowdown H ?_)
     let (F : Fan i) : X[F].IsSeparated := F.isSeparated_finiteFanScheme k
     apply Scheme.Hom.toRationalMap_injective
-    rwa [← H.isSubdivision.toRationalMap_finiteFanSchemeHom k,
+    rwa [← H.isSubdivision.toRationalMap_schemeMap k,
       Scheme.RationalMap.comp_toRationalMap,
       Scheme.Hom.toRationalMap_compHom] at h
   | mutation b ρ c hOpp =>

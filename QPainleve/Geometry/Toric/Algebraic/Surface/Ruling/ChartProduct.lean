@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.AffineChart
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 
@@ -203,18 +204,18 @@ private theorem denseTorusι_comp_chart_firstProjection
     (hcorners : ∀ j : Fin 2, hull ℝ {i (if j = 0 then b 0 else -b 0),
       i (if k = 0 then b 1 else -b 1)} ∈ Φ.cones) (hU : Nonempty (U).cones) :
     torusChart(U,hU) ≫
-      (chartFanEquiv Φ m h b hm k hcorners).toFanHom.finiteFanSchemeHom K ≫
-      (FanHom.fst P A[k]).finiteFanSchemeHom K ≫ (toricLine).hom =
+      (chartFanEquiv Φ m h b hm k hcorners).toFanHom.schemeMap K ≫
+      (FanHom.fst P A[k]).schemeMap K ≫ (toricLine).hom =
         projectiveLine.polynomialPoint K (algebraMap K _) 0
           (AddMonoidAlgebra.single ⟨(b.coord 0).toAddMonoidHom, by simp⟩ 1) := by
   let e := chartFanEquiv Φ m h b hm k hcorners
   let q := (FanHom.fst P A[k]).comp e.toFanHom
   obtain ⟨hn, hq⟩ := q.exists_eq_characterFanHom
     (b.coord 0).toAddMonoidHom (fun x j ↦ by simp [q, e, chartFanEquiv])
-  rw [← Category.assoc ((chartFanEquiv Φ m h b hm k hcorners).toFanHom.finiteFanSchemeHom K),
-    ← FanHom.finiteFanSchemeHom_comp K]
+  rw [← Category.assoc ((chartFanEquiv Φ m h b hm k hcorners).toFanHom.schemeMap K),
+    ← FanHom.schemeMap_comp (R := K)]
   -- The first projection uses the character of the first dual vector of the chosen basis.
-  change torusChart(U,hU) ≫ q.finiteFanSchemeHom K ≫ (toricLine).hom = _
+  change torusChart(U,hU) ≫ q.schemeMap K ≫ (toricLine).hom = _
   rw [hq, ← characterRuling_def K, denseTorusι_comp_characterRuling K _ _ _ hU]
 
 include hm in
@@ -239,18 +240,18 @@ theorem exists_characterRuling_affine_chart_product
   let F := chartFanEquiv Φ m h b hm k hcorners
   let ιU := Φ.subfanInclusion _ ((charMap).preimageCones_subset F[k])
     ((charMap).preimageCones_closedUnderFaces F[k] (A[k]).mem_of_isFaceOf)
-  have hpre := (charMap).isPullback_preimageSubfan_finiteFanSchemeHom K F[k]
+  have hpre := (charMap).isPullback_preimageSubfan_schemeMap K F[k]
     (projectiveLineAffineFan_cones_subset k) (A[k]).mem_of_isFaceOf
-  have hbase : IsPullback ((ι[k]).finiteFanSchemeHom K) (projectiveLineAffineFanIso K k).hom
+  have hbase : IsPullback ((ι[k]).schemeMap K) (projectiveLineAffineFanIso K k).hom
       (toricLine).hom (projectiveLine.polynomialChartι K k) :=
     IsPullback.of_vert_isIso ⟨by
       rw [projectiveLineAffineFanIso_hom_comp_polynomialChartι, projectiveLineAffineFanι_def]⟩
-  have hchart : IsPullback (ιU.finiteFanSchemeHom K)
-      ((g).finiteFanSchemeHom K ≫ (projectiveLineAffineFanIso K k).hom)
+  have hchart : IsPullback (ιU.schemeMap K)
+      ((g).schemeMap K ≫ (projectiveLineAffineFanIso K k).hom)
       (Φ.characterRuling K m h) (projectiveLine.polynomialChartι K k) := by
     simpa only [characterRuling_def K] using hpre.paste_vert hbase
-  let e := hchart.isoPullback.symm ≪≫ asIso (F.toFanHom.finiteFanSchemeHom K)
-  let u := e.hom ≫ ((FanHom.fst P A[k]).finiteFanSchemeHom K) ≫ (toricLine).hom
+  let e := hchart.isoPullback.symm ≪≫ asIso (F.toFanHom.schemeMap K)
+  let u := e.hom ≫ ((FanHom.fst P A[k]).schemeMap K) ≫ (toricLine).hom
   have hbot : (⊥ : PointedCone ℝ V) ∈ (U).cones :=
     (mem_chart_preimage_iff Φ m h b hm k).2 ⟨Φ.bot_mem h₀.some.property, by
       intro x hx
@@ -258,11 +259,11 @@ theorem exists_characterRuling_affine_chart_product
       exact zero_mem _⟩
   let hU : Nonempty (U).cones := ⟨⟨⊥, hbot⟩⟩
   refine ⟨u, torusChart(U,hU) ≫ hchart.isoPullback.hom, ?_, ?_, ?_⟩
-  · refine ((P).isPullback_fst_snd_finiteFanSchemeHom K A[k]).of_iso' e (toricLine).symm
+  · refine ((P).isPullback_fst_snd_schemeMap K A[k]).of_iso' e (toricLine).symm
       (projectiveLineAffineFanIso K k).symm (Iso.refl _) ?_ ?_ ?_ ?_
     · simp [u]
     · rw [Iso.trans_hom, Iso.symm_hom, asIso_hom, Category.assoc,
-        ← FanHom.finiteFanSchemeHom_comp K, snd_comp_chartFanEquiv,
+        ← FanHom.schemeMap_comp (R := K), snd_comp_chartFanEquiv,
         ← cancel_mono (projectiveLineAffineFanIso K k).hom]
       simp only [Category.assoc, Iso.symm_hom, Iso.inv_hom_id, Category.comp_id]
       exact hchart.isoPullback_inv_snd
@@ -276,7 +277,7 @@ theorem exists_characterRuling_affine_chart_product
         Category.assoc, ← Fan.finiteFanScheme_over K,
         CategoryTheory.comp_over, CategoryTheory.comp_over]
   · rw [Category.assoc, hchart.isoPullback_hom_fst,
-      affineChartι_comp_subfanInclusion_finiteFanSchemeHom]
+      affineChartι_comp_subfanInclusion_schemeMap]
   · simp only [u, e, Iso.trans_hom, Iso.symm_hom, asIso_hom, Category.assoc, Iso.hom_inv_id_assoc]
     exact denseTorusι_comp_chart_firstProjection K Φ m h b hm k hcorners hU
 

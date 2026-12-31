@@ -79,12 +79,12 @@ theorem exists_toric_internal_factorization_of_poleIdeal
           let A := Ψ.internalBlowupTower k b ρ u
           ∃ (g : A.1 ≅ X)
           (a : ∀ j, (c j).left ⟶ (Ψ.boundaryIdealSheaf k).subscheme),
-            g.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k ∧
+            g.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.schemeMap k ∧
             P.comap g.hom = A.2.boundaryι.ker ∧
             (∀ j, IsClosedImmersion (a j)) ∧
             ∀ j, (a j).ker = ((ρ j).internalCenter k b (u j)).val ∧
               a j ≫ (Ψ.boundaryIdealSheaf k).subschemeι ≫
-                H.toFanHom.finiteFanSchemeHom k = (c j).hom := by
+                H.toFanHom.schemeMap k = (c j).hom := by
   intro _ _ hle hP
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, c, ht, -⟩ := hT.exists_orderedFactorization_of_totalTransform_le_ramification
@@ -112,7 +112,7 @@ theorem ord_internalBlowupBoundaryPrimeEquivOfIso_character
     [IsIntegral X] [IsLocallyNoetherian X] {f : X ⟶ Y} [IsDominant f] {P : X.IdealSheafData}
     (e : (Ψ.internalBlowupTower k b ρ u).1 ≅ X)
     (he : e.hom ≫ f =
-      (Ψ.internalBlowupTower k b ρ u).2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k)
+      (Ψ.internalBlowupTower k b ρ u).2.toTower.toBase ≫ H.toFanHom.schemeMap k)
     (hs : (P.comap e.hom).support = (Ψ.internalBlowupTower k b ρ u).2.boundaryι.ker.support)
     (r : Ψ.Ray) (a : N →+ ℤ) :
     X.ord (f.functionFieldMap (Φ.functionFieldCharacter k (ofAdd a)))
@@ -135,7 +135,7 @@ theorem ord_internalBlowupBoundaryPrimeEquivOfIso_character
   have := π.isIso_stalkMap_of_mem_isoLocus hIso
   rw [← CommRingCat.comp_apply, hfield, CommRingCat.comp_apply,
     π.ord_functionFieldMap_of_isIso_stalkMap, hπ,
-    H.toFanHom.functionFieldMap_finiteFanSchemeHom_character k,
+    H.toFanHom.functionFieldMap_schemeMap_character k,
     H.toFanHom_latticeMap, AddMonoidHom.comp_id, Ψ.ord_functionFieldCharacter_rayGenericPoint k]
 
 /-- The character orders at a boundary prime determine its ray in the specified
@@ -147,7 +147,7 @@ theorem internalBlowupBoundaryPrimeEquivOfIso_eq_iff_forall_ord_character
     [IsIntegral X] [IsLocallyNoetherian X] {f : X ⟶ Y} [IsDominant f] {P : X.IdealSheafData}
     (e : (Ψ.internalBlowupTower k b ρ u).1 ≅ X)
     (he : e.hom ≫ f =
-      (Ψ.internalBlowupTower k b ρ u).2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k)
+      (Ψ.internalBlowupTower k b ρ u).2.toTower.toBase ≫ H.toFanHom.schemeMap k)
     (hs : (P.comap e.hom).support = (Ψ.internalBlowupTower k b ρ u).2.boundaryι.ker.support)
     (r : Ψ.Ray) (p : P.boundaryPrimes) :
     internalBlowupBoundaryPrimeEquivOfIso k hΨ b ρ u e hs r = p ↔
@@ -184,7 +184,7 @@ theorem exists_toric_internal_factorization_of_boundary_comap_eq
       ∃ (m : ℕ) (ρ : Fin m → Ψ.Ray) (u : Fin m → kˣ),
         let A := Ψ.internalBlowupTower k b ρ u
         ∃ e : A.1 ≅ X,
-          e.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k ∧
+          e.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.schemeMap k ∧
           P.comap e.hom = A.2.boundaryι.ker := by
   intro hpole
   let : Nonempty Φ.cones := hc.nonempty_cones
@@ -234,7 +234,7 @@ theorem exists_toric_internal_factorization_of_pullbackTopFormDivisor
       ∃ (m : ℕ) (ρ : Fin m → Ψ.Ray) (u : Fin m → kˣ),
         let A := Ψ.internalBlowupTower k b ρ u
         ∃ e : A.1 ≅ X,
-          e.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k ∧
+          e.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.schemeMap k ∧
           P.comap e.hom = A.2.boundaryι.ker := by
   intro _ _ hD ω hTotal hRam hdiv
   exact exists_toric_internal_factorization_of_boundary_comap_eq k b hΦ hc hf

@@ -56,7 +56,7 @@ local notation "f[" Δ "]" => Fan.finiteFanSchemeToSpec K Δ
 local notation "rays[" Δ "]" => Set.range (Fan.Ray.primitiveGenerator (Phi := Δ))
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := K) _ σ)
 local notation "S" => Spec (CommRingCat.of K)
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom K (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) K
 local notation "B[" F "]" => Fan.boundaryIdealSheaf F K
 local notation "rankTwo(" b ")" =>
   Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
@@ -108,8 +108,8 @@ private theorem toric_corner_baseCenter_ruling {F Ψ : Fan i}
     {p : Fin (n + 1) → X[Φ]} {q : Fin (1 + n) → X[Ψ]} (j : Fin (n + 1))
     (hp : p j = (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
     (hq : q (Fin.castAdd n (0 : Fin 1)) = (Ψ.distinguishedSection (R := K) τ) pt)
-    (hpts : ∀ l : Fin n, ∃ z : X[F], (s.toFanHom.finiteFanSchemeHom K) z = p (j.succAbove l) ∧
-      (t.toFanHom.finiteFanSchemeHom K) z = q (l.natAdd 1))
+    (hpts : ∀ l : Fin n, ∃ z : X[F], (s.toFanHom.schemeMap K) z = p (j.succAbove l) ∧
+      (t.toFanHom.schemeMap K) z = q (l.natAdd 1))
     (h₀ : ∀ γ : Φ.cones, (∀ x ∈ γ.val, 0 ≤ Φ.lattice.realCharacter
       (b.coord 1).toAddMonoidHom x) ∨ ∀ x ∈ γ.val,
         Φ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0)
@@ -180,14 +180,14 @@ theorem exists_sarkisov_decrease_of_toric_corner
       (Z : Scheme) (U : BlowupTower X[Ψ] (1 + n) Z)
       (hU : IsClosedPointTower X[Ψ] U) (k : Y ≅ Z),
       d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧ τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
-      v.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.finiteFanSchemeHom K) ∧
-      v'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.finiteFanSchemeHom K) ∧
+      v.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.schemeMap K) ∧
+      v'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.schemeMap K) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      q ≫ (s.toFanHom.finiteFanSchemeHom K) = T.toBase ∧
-      q ≫ (t.toFanHom.finiteFanSchemeHom K) = k.hom ≫ U.toBase ∧
+      q ≫ (s.toFanHom.schemeMap K) = T.toBase ∧
+      q ≫ (t.toFanHom.schemeMap K) = k.hom ≫ U.toBase ∧
       (∀ l : Fin n, ∃ z : X[F],
-        (s.toFanHom.finiteFanSchemeHom K) z = hT.baseCenter (j.succAbove l) ∧
-        (t.toFanHom.finiteFanSchemeHom K) z = hU.baseCenter (l.natAdd 1)) ∧
+        (s.toFanHom.schemeMap K) z = hT.baseCenter (j.succAbove l) ∧
+        (t.toFanHom.schemeMap K) z = hU.baseCenter (l.natAdd 1)) ∧
       hU.baseCenter (Fin.castAdd n (0 : Fin 1)) = (Ψ.distinguishedSection (R := K) τ) pt ∧
       (∀ (l : Fin n) (c : Kˣ),
         hT.baseCenter (j.succAbove l) = center[b,r 1,c] →
@@ -264,20 +264,20 @@ theorem exists_sarkisov_decrease_of_toric_corner
   -- The common blowup gives both projections and hence the ruling comparison.
   let q := h.hom ≫ A.toBase ≫ v.inv
   let k' := h ≪≫ k
-  have hq : q ≫ (s.toFanHom.finiteFanSchemeHom K) = T.toBase := by
+  have hq : q ≫ (s.toFanHom.schemeMap K) = T.toBase := by
     simp only [q, Category.assoc, ← hv, Iso.inv_hom_id_assoc, hbase]
-  have hq' : q ≫ (t.toFanHom.finiteFanSchemeHom K) = k'.hom ≫ U.toBase := by
+  have hq' : q ≫ (t.toFanHom.schemeMap K) = k'.hom ≫ U.toBase := by
     simp only [q, k', U, Iso.trans_hom, Category.assoc, hproj]
   have hover : (k'.inv ≫ g) ≫ p = U.toBase ≫ f[Ψ] := by
     apply (cancel_epi k'.hom).mp
     rw [← Category.assoc k'.hom, Iso.hom_inv_id_assoc, hg, ← hq, ← reassoc_of% hq']
-    simp only [Category.assoc, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
+    simp only [Category.assoc, FanHom.schemeMap_comp_finiteFanSchemeToSpec]
   have hbir' : Scheme.BirationalOver (k'.inv ≫ g) (𝟙 P) :=
     Scheme.BirationalOver.trans (sY := g)
       ⟨.ofIso k'.symm, by simp [Scheme.PartialIso.IsOver, Scheme.PartialIso.ofIso]⟩ hbir
   have hpts (l : Fin n) : ∃ z : X[F],
-      (s.toFanHom.finiteFanSchemeHom K) z = hT.baseCenter (j.succAbove l) ∧
-      (t.toFanHom.finiteFanSchemeHom K) z = hU.baseCenter (l.natAdd 1) := by
+      (s.toFanHom.schemeMap K) z = hT.baseCenter (j.succAbove l) ∧
+      (t.toFanHom.schemeMap K) z = hU.baseCenter (l.natAdd 1) := by
     refine ⟨v.inv (hA.baseCenter l), ?_, htarget l⟩
     rw [← Scheme.Hom.comp_apply, ← hv, Iso.inv_hom_id_assoc, hcenters]
   let : Nonempty F.cones := hcF.nonempty_cones
@@ -285,7 +285,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
       hU.baseCenter (l.natAdd 1) = hU.baseCenter (Fin.castAdd n (0 : Fin 1)) := by
     obtain ⟨z, hs, ht⟩ := hpts l
     rw [← ht, hhead]
-    exact s.finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter K
+    exact s.schemeMap_eq_distinguishedSection_of_binomialCenter K
       t b τ (r 1) hcontract c
       (hs.trans hl)
   have hshared : (r 3).primitiveGenerator = (r' 3).primitiveGenerator := by
@@ -333,7 +333,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     simpa only [Category.id_comp] using s.comp_denseTorusPartialIso K t (𝟙 X[F])
   refine ⟨hmodq, ?_, hlink, ⟨_, ⟨htoric, hlink⟩, fun φ hφ ↦
     (π[s]).toRationalMap.comp_left_injective (hφ.1.trans htoric.symm)⟩, ?_⟩
-  · simpa only [hq, Fan.IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id]
+  · simpa only [hq, Fan.IsSubdivision.toFanHom_refl, FanHom.schemeMap_id, Category.comp_id]
       using s.comp_denseTorusPartialIso K (Fan.IsSubdivision.refl F) q
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [Fan.finiteFanScheme_over]

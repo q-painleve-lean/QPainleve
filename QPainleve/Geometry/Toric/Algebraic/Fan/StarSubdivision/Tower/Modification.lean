@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
@@ -35,9 +36,9 @@ variable (k : Type u) [Field k] {N V : Type u} [AddCommGroup N] [AddCommGroup V]
 
 /-- The morphism induced by a subdivision of nonempty regular surface fans
 is proper and birational, since it factors into closed point blowups. -/
-theorem IsSubdivision.isModification_finiteFanSchemeHom (h : Ψ.IsSubdivision Φ)
+theorem IsSubdivision.isModification_schemeMap (h : Ψ.IsSubdivision Φ)
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones)
-    (hN : Module.finrank ℤ N = 2) : IsModification (h.toFanHom.finiteFanSchemeHom k) := by
+    (hN : Module.finrank ℤ N = 2) : IsModification (h.toFanHom.schemeMap k) := by
   let : Nonempty Φ.cones := hΦ₀
   let s := Φ.finiteFanSchemeToSpec k
   obtain ⟨_, _, T, e, hT, he, -⟩ := h.exists_toric_subdivision_blowup_tower_with k hΦ hΨ hN

@@ -39,7 +39,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) K
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "D" => Φ.boundaryIdealSheaf K
 local notation "M[" Δ "," r "," h "]" =>

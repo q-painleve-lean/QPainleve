@@ -69,7 +69,7 @@ theorem IsSubdivision.boundaryMap_componentGenericPoint_of_liftRay
   apply (D[Φ]).subschemeι.injective
   rw [← Scheme.Hom.comp_apply, h.boundaryMap_comp_subschemeι K,
     Scheme.Hom.comp_apply, subschemeι_componentGenericPoint_eq_rayBoundaryPoint K U j' _ hρ',
-    h.finiteFanSchemeHom_rayGenericPoint_liftRay K,
+    h.schemeMap_rayGenericPoint_liftRay K,
     subschemeι_componentGenericPoint_eq_rayBoundaryPoint K A j ρ hρ]
 
 omit hΦ₀ hΨ₀ in

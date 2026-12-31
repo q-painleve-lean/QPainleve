@@ -39,7 +39,7 @@ variable [IsReduced R]
 
 /-- Taking the reduced inverse image of the toric boundary gives the subdividing fan's boundary. -/
 theorem radical_comap_boundaryIdealSheaf :
-    ((Ψ.boundaryIdealSheaf R).comap (h.toFanHom.finiteFanSchemeHom R)).radical =
+    ((Ψ.boundaryIdealSheaf R).comap (h.toFanHom.schemeMap R)).radical =
       Φ.boundaryIdealSheaf R := by
   rcases isEmpty_or_nonempty Φ.cones with hΦ | hΦ
   · have : IsEmpty (Φ.finiteFanScheme R) := ⟨fun x ↦
@@ -55,7 +55,7 @@ theorem radical_comap_boundaryIdealSheaf :
 original toric boundary with the boundary of the subdividing fan. -/
 theorem radical_comap_boundaryIdealSheaf_of_iso {Y : Scheme.{u}}
     (f : Y ⟶ Ψ.finiteFanScheme R) (e : Φ.finiteFanScheme R ≅ Y)
-    (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom R) :
+    (he : e.hom ≫ f = h.toFanHom.schemeMap R) :
     (((Ψ.boundaryIdealSheaf R).comap f).radical).comap e.hom = Φ.boundaryIdealSheaf R := by
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he,
     h.radical_comap_boundaryIdealSheaf R]
@@ -65,12 +65,12 @@ end Reduced
 variable [IsDomain R] [IsNoetherianRing R]
 
 /-- The generic point of a surviving ray maps to the original ray point. -/
-theorem finiteFanSchemeHom_rayGenericPoint_liftRay (ρ : Ψ.Ray) :
-    h.toFanHom.finiteFanSchemeHom R (Φ.rayGenericPoint R (h.liftRay ρ)).val =
+theorem schemeMap_rayGenericPoint_liftRay (ρ : Ψ.Ray) :
+    h.toFanHom.schemeMap R (Φ.rayGenericPoint R (h.liftRay ρ)).val =
       (Ψ.rayGenericPoint R ρ).val := by
-  have hchart : Φ.affineChartι R (h.liftRay ρ).toCone ≫ h.toFanHom.finiteFanSchemeHom R =
+  have hchart : Φ.affineChartι R (h.liftRay ρ).toCone ≫ h.toFanHom.schemeMap R =
       Ψ.affineChartι R ρ.toCone :=
-    h.affineChartι_comp_finiteFanSchemeHom R (h.ray_mem_cones ρ) ρ.toCone.property
+    h.affineChartι_comp_schemeMap R (h.ray_mem_cones ρ) ρ.toCone.property
   rw [Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl,
     Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl]
   refine (congrArg (fun f : affineChart R Φ.lattice (h.liftRay ρ).toCone.val ⟶

@@ -41,7 +41,7 @@ abbrev HasToricExceptionalClasses (R : Type u) [CommRing R]
     let ρ := Δ.starSubdivisionAlongRay hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
     ∃ (_ : Δ.IsSubdivision Φ) (G : Λ.IsSubdivision Ω),
       LineBundleClass.pullback f (T.exceptionalClass j) =
-        LineBundleClass.pullback (G.toFanHom.finiteFanSchemeHom R)
+        LineBundleClass.pullback (G.toFanHom.schemeMap R)
           (LineBundleClass.mk (Ω.isEffectiveCartier_rayIdealSheaf R hΩ ρ).toInvertibleSheaf)⁻¹
 
 variable (k : Type u) [Field k]
@@ -53,30 +53,30 @@ theorem IsSubdivision.toric_blowup_tower_snoc (H : Ψ.IsSubdivision Φ)
     (hΨ : Ψ.IsRegular) (σ : Ψ.cones) (hσ : Nat.card (ToricRay σ.val) = 2)
     {n : ℕ} {Y : Scheme} (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
     (I : Y.IdealSheafData) (e : Ψ.finiteFanScheme k ≅ Y)
-    (he : e.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k) :
+    (he : e.hom ≫ T.toBase = H.toFanHom.schemeMap k) :
     let Ω := Ψ.starSubdivisionAlong hΨ σ.property
     let h₀ := ne_bot_of_card_toricRay_eq_two hσ
     let F := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
     ∀ (g : Ω.finiteFanScheme k ≅ I.blowup)
-      (_ : g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom)
+      (_ : g.hom ≫ I.blowupToBase = F.toFanHom.schemeMap k ≫ e.hom)
       (_ : LineBundleClass.pullback g.hom I.blowupExceptionalClass =
         (LineBundleClass.mk
           (Ω.isEffectiveCartier_rayIdealSheaf k (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
             (Ψ.starSubdivisionAlongRay hΨ σ.property h₀)).toInvertibleSheaf)⁻¹),
       HasToricExceptionalClasses k Φ Ψ T e.hom →
-      g.hom ≫ (T.snoc I).toBase = (F.trans H).toFanHom.finiteFanSchemeHom k ∧
+      g.hom ≫ (T.snoc I).toBase = (F.trans H).toFanHom.schemeMap k ∧
         HasToricExceptionalClasses k Φ Ω (T.snoc I) g.hom := by
   intro Ω h₀ F g hg hlast hclasses
   refine ⟨?_, fun j ↦ Fin.lastCases ?_ (fun j ↦ ?_) j⟩
   · rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
-      ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
+      ← FanHom.schemeMap_comp, ← IsSubdivision.toFanHom_trans F H]
   · refine ⟨Ψ, hΨ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
     rwa [exceptionalClass_snoc_last, IsSubdivision.toFanHom_refl,
-      FanHom.finiteFanSchemeHom_id, LineBundleClass.pullback_id]
+      FanHom.schemeMap_id, LineBundleClass.pullback_id]
   · obtain ⟨Δ, hΔ, τ, hτ, hΔΦ, G, hclass⟩ := hclasses j
     refine ⟨Δ, hΔ, τ, hτ, hΔΦ, F.trans G, ?_⟩
     rw [exceptionalClass_snoc_castSucc, LineBundleClass.pullback_comp, hg,
       ← LineBundleClass.pullback_comp, hclass, LineBundleClass.pullback_comp,
-      ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F G]
+      ← FanHom.schemeMap_comp, ← IsSubdivision.toFanHom_trans F G]
 
 end TauCeti.Toric.Fan

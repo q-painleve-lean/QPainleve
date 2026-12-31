@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
 public import TauCeti.AlgebraicGeometry.Blowup.AffineCharts
@@ -285,11 +285,11 @@ private theorem mapsTo_blowupCone (j : Fin 2) :
   rw [LinearMap.id_apply]
   exact SetLike.mem_coe.mpr (blowupCone_le b i j (SetLike.mem_coe.mp hx))
 
-private theorem affineChartMap_blowupCone (j : Fin 2) :
-    affineChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+private theorem coneChartMap_blowupCone (j : Fin 2) :
+    coneChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
       (mapsTo_blowupCone b (i := i) j) =
       Spec.map (CommRingCat.ofHom (chartHom hi b k j).toRingHom) := by
-  rw [affineChartMap_def]
+  rw [coneChartMap_def]
   apply congrArg (fun f : R →ₐ[k] B j ↦ Spec.map (CommRingCat.ofHom f.toRingHom))
   apply AddMonoidAlgebra.algHom_ext
   · intro m
@@ -297,7 +297,7 @@ private theorem affineChartMap_blowupCone (j : Fin 2) :
         dualSemigroupMap hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
           (mapsTo_blowupCone b (i := i) j) m = blowupInclusion hi b j m :=
       Subtype.ext (coe_dualSemigroupMap_id hi _ _)
-    simp [he, chartHom]
+    simp [coneChartRingMap_single, he, chartHom]
   · exact Subsingleton.elim _ _
 
 private abbrev allRays {σ : PointedCone ℝ V} (hσ : IsRegularCone i σ) :=
@@ -318,9 +318,9 @@ private theorem affineBlowupChartEquiv_SpecMap (j : Fin 2) :
         (basisMonomial_mem_pointIdeal hi b k j)
       ≫ Proj.toSpecZero (reesAlgebra.grade (pointIdeal hi b k))
       ≫ Spec.map (reesAlgebra.gradeZeroEquiv (pointIdeal hi b k)).toCommRingCatIso.hom =
-    affineChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+    coneChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
       (mapsTo_blowupCone b (i := i) j) := by
-  rw [affineBlowupι_toSpecZero, affineChartMap_blowupCone, ← Spec.map_comp]
+  rw [affineBlowupι_toSpecZero, coneChartMap_blowupCone, ← Spec.map_comp]
   rw [Spec.map_inj]
   apply CommRingCat.hom_ext
   apply RingHom.ext
@@ -492,12 +492,12 @@ private theorem mem_range_starSubdivisionChart_of_mem_basicOpen {σ : PointedCon
     ← F.faceAffineChartMap_comp_affineChartι k (τ := κ) (σ := τ j) hface,
     Scheme.Hom.comp_apply, hyx]
 
-private theorem eqToIso_hom_comp_affineChartMap {κ κ' σ : PointedCone ℝ V}
+private theorem eqToIso_hom_comp_coneChartMap {κ κ' σ : PointedCone ℝ V}
     (h : κ = κ') (hκ : κ' ≤ σ) :
     (eqToIso (congrArg (affineChart k hi) h)).hom ≫
-        affineChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+        coneChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
           ((Set.mapsTo_id (σ : Set V)).mono_left (SetLike.coe_subset_coe.mpr hκ)) =
-      affineChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+      coneChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
         ((Set.mapsTo_id (σ : Set V)).mono_left (SetLike.coe_subset_coe.mpr (h.symm ▸ hκ))) := by
   subst κ'
   simp
@@ -519,7 +519,7 @@ theorem exists_affineBlowupCharts_starSubdivision {σ : PointedCone ℝ V}
         e.hom ≫ affineBlowupι (Localization.Away (a j)) (ha j) ≫
             Proj.toSpecZero (reesAlgebra.grade J) ≫
             Spec.map (reesAlgebra.gradeZeroEquiv J).toCommRingCatIso.hom =
-          affineChartMap k Φ.lattice hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+          coneChartMap k Φ.lattice hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
             ((Set.mapsTo_id (σ : Set V)).mono_left (SetLike.coe_subset_coe.mpr (hle j))) := by
   obtain ⟨e, b, hb⟩ := hσ.exists_basis_primitiveGenerators hi hN hc
   have hcone : σ = basisCone b i := (hσ.hull_eq_of_basis_primitiveGenerators hi b e hb).symm
@@ -545,7 +545,7 @@ theorem exists_affineBlowupCharts_starSubdivision {σ : PointedCone ℝ V}
   rw [Iso.trans_hom, Category.assoc, Scheme.Spec.mapIso_hom, Scheme.Spec_map,
     Iso.op_hom, Quiver.Hom.unop_op]
   rw [affineBlowupChartEquiv_SpecMap hi b k]
-  exact eqToIso_hom_comp_affineChartMap hi k (hτ j) (blowupCone_le b i j)
+  exact eqToIso_hom_comp_coneChartMap hi k (hτ j) (blowupCone_le b i j)
 
 private theorem exists_range_starSubdivisionChart {σ : PointedCone ℝ V}
     (hσ : IsRegularCone i σ) (e : Fin 2 ≃ ToricRay σ)
@@ -660,12 +660,12 @@ private theorem exists_iso_reesBlowup_of_chartMaps
 
 end AffineGluing
 
-private theorem affineChartMap_eq_of_maps_eq_id {κ σ : PointedCone ℝ V}
+private theorem coneChartMap_eq_of_maps_eq_id {κ σ : PointedCone ℝ V}
     {f : N →+ N} {g : V →ₗ[ℝ] V} (hfg : ∀ n, g (i n) = i (f n))
     (hm : Set.MapsTo g (κ : Set V) (σ : Set V)) (hle : κ ≤ σ)
     (hf : f = AddMonoidHom.id N) (hg : g = LinearMap.id) :
-    affineChartMap k hi hi f g hfg hm =
-      affineChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
+    coneChartMap k hi hi f g hfg hm =
+      coneChartMap k hi hi (AddMonoidHom.id N) LinearMap.id (fun _ ↦ rfl)
         ((Set.mapsTo_id (σ : Set V)).mono_left (SetLike.coe_subset_coe.mpr hle)) := by
   subst f g
   rfl
@@ -683,7 +683,7 @@ theorem exists_iso_reesBlowup_starSubdivision {σ : PointedCone ℝ V}
     ∃ (hA : A.Nonempty) (e : Φ.finiteFanScheme k ≅ Proj (reesAlgebra.grade I)),
       e.hom ≫ Proj.toSpecZero (reesAlgebra.grade I) ≫
           Spec.map (reesAlgebra.gradeZeroEquiv I).toCommRingCatIso.hom ≫ Ψ.affineChartι k τ =
-        (Fan.starSubdivision_isSubdivision hi A hσ hA).toFanHom.finiteFanSchemeHom k := by
+        (Fan.starSubdivision_isSubdivision hi A hσ hA).toFanHom.schemeMap k := by
   obtain ⟨e, b, hb⟩ := hσ.exists_basis_primitiveGenerators hi hN hc
   have hcone : σ = basisCone b i := (hσ.hull_eq_of_basis_primitiveGenerators hi b e hb).symm
   subst σ
@@ -698,7 +698,7 @@ theorem exists_iso_reesBlowup_starSubdivision {σ : PointedCone ℝ V}
   let f := (Fan.starSubdivision_isSubdivision hi A hσ hA).toFanHom
   let π := Proj.toSpecZero (reesAlgebra.grade (pointIdeal hi b k)) ≫
     Spec.map (reesAlgebra.gradeZeroEquiv (pointIdeal hi b k)).toCommRingCatIso.hom
-  let p := f.finiteFanSchemeHom k ≫ inv f₀
+  let p := f.schemeMap k ≫ inv f₀
   have hp (j : Fin 2) : F.affineChartι k (starSubdivisionChart hi hσ e j) ≫ p =
       ((starChartIso hi b k hσ e hb j).hom ≫ reesChartMap hi b k j) ≫ π := by
     let κ := starSubdivisionChart hi hσ e j
@@ -710,20 +710,20 @@ theorem exists_iso_reesBlowup_starSubdivision {σ : PointedCone ℝ V}
       exact (Set.mapsTo_id (τ.val : Set V)).mono_left (SetLike.coe_subset_coe.mpr hle)
     apply (cancel_mono f₀).mp
     simp only [p, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-    rw [f.affineChartι_comp_finiteFanSchemeHom k κ τ hm]
+    rw [f.affineChartι_comp_schemeMap_of_mapsTo k κ τ hm]
     unfold π reesChartMap
     simp only [Category.assoc]
     rw [affineBlowupChartEquiv_SpecMap_assoc hi b k, ← Category.assoc,
-      affineChartMap_eq_of_maps_eq_id hi k f.map_lattice hm hle
+      coneChartMap_eq_of_maps_eq_id hi k f.map_lattice hm hle
         (Fan.IsSubdivision.toFanHom_latticeMap _) (Fan.IsSubdivision.toFanHom_realMap _)]
     exact congrArg (· ≫ f₀)
-      (eqToIso_hom_comp_affineChartMap hi k hκ (blowupCone_le b i j)).symm
+      (eqToIso_hom_comp_coneChartMap hi k hκ (blowupCone_le b i j)).symm
   obtain ⟨g, hg⟩ := exists_iso_reesBlowup_of_chartMaps hi b k hσ e hb p hp
   refine ⟨hA, g, ?_⟩
   -- Fold the kernel ideal and the maximal affine chart used in the comparison.
   change g.hom ≫ Proj.toSpecZero (reesAlgebra.grade (pointIdeal hi b k)) ≫
     Spec.map (reesAlgebra.gradeZeroEquiv (pointIdeal hi b k)).toCommRingCatIso.hom ≫ f₀ =
-      f.finiteFanSchemeHom k
+      f.schemeMap k
   simpa only [p, π, Category.assoc, IsIso.inv_hom_id, Category.comp_id] using
     congrArg (· ≫ f₀) hg
 

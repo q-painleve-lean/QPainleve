@@ -35,7 +35,7 @@ local notation "j[" k "]" => projectiveLineAffineFanι K k
 local notation "s[" k "]" => Fan.finiteFanSchemeToSpec K (projectiveLineAffineFan k)
 local notation "t" => ((projectiveLineTorusFan.finiteFanScheme K) ↘ S)
 local notation "iT" => projectiveLineTorusι K
-local notation "a[" k "]" => FanHom.finiteFanSchemeHom K (projectiveLineTorusToAffineFan k)
+local notation "a[" k "]" => FanHom.schemeMap (projectiveLineTorusToAffineFan k) K
 local notation "Pₐ[" k "]" => pullback p s[k]
 local notation "d[" k "]" => projectiveLineTorusProductToAffine K k
 
@@ -57,7 +57,7 @@ theorem hirzebruchRulingOverlapTransition_hom_comp_laurentProduct [IsDomain K] (
     rw [FanEquiv.toFanHom_latticeMap]
     exact projectiveLineTorusShear_latticeEquiv_apply e x
   simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc] using
-    FanHom.finiteFanSchemeHom_comp_laurentProductIso_shear K _ e h
+    FanHom.schemeMap_comp_laurentProductIso_shear K _ e h
 
 private def affineCover : Scheme.OpenCover PL :=
   Scheme.Cover.mkOfCovers (Fin 2) (fun k ↦ U[k]) (projectiveLineAffineFanι K)

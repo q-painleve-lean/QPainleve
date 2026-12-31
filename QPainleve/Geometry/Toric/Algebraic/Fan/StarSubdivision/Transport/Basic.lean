@@ -45,13 +45,13 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower_of_iso
     (hD : (D.comap q.hom).support = (Φ.boundaryIdealSheaf k).support) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
       (r : Ψ.finiteFanScheme k ≅ Y),
-      r.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k ≫ q.hom ∧
+      r.hom ≫ T.toBase = H.toFanHom.schemeMap k ≫ q.hom ∧
       ((D.comap T.toBase).radical).comap r.hom = Ψ.boundaryIdealSheaf k := by
   let P := T.transport q.symm
   obtain ⟨Ψ, hreg, H, t, ht, -⟩ :=
     exists_toric_subdivision_of_nodal_boundary_tower k hΦ hc hN (hT.transport q hq hD)
   let r := t ≪≫ P.iso.symm
-  have hr : r.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k ≫ q.hom := by
+  have hr : r.hom ≫ T.toBase = H.toFanHom.schemeMap k ≫ q.hom := by
     change (t.hom ≫ P.iso.inv) ≫ T.toBase = _
     have hproj : P.iso.inv ≫ T.toBase = P.tower.toBase ≫ q.hom := P.isLift.symm.hom_toBase
     rw [Category.assoc, hproj, ← Category.assoc, ht]

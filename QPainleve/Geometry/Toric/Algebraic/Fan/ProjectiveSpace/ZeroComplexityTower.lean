@@ -68,7 +68,7 @@ theorem exists_toric_of_projectivePlane_tower_hasBoundaryComplexity_zero
       q.hom ≫ X ↘ S = Φ.finiteFanSchemeToSpec k ∧
       (B.map f).comap q.hom =
         Φ.boundaryIdealSheaf k ∧
-      r.hom ≫ f = H.toFanHom.finiteFanSchemeHom k ≫ q.hom ∧
+      r.hom ≫ f = H.toFanHom.schemeMap k ≫ q.hom ∧
       r.hom ≫ Z ↘ S = Ψ.finiteFanSchemeToSpec k ∧
       B.comap r.hom = Ψ.boundaryIdealSheaf k := by
   let c := (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
@@ -103,7 +103,7 @@ theorem exists_toric_of_projectivePlane_tower_hasBoundaryComplexity_zero
   have hproj := hr.trans ht
   refine ⟨Ψ, hreg, hc', H, q, r, hq, hBq, hproj, ?_, ?_⟩
   · rw [← comp_over f S, reassoc_of% hproj, hq,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec]
   · rw [← htotal, ← radical_comap_of_isOpenImmersion, ← comap_comp, hr, comap_comp,
       radical_comap_of_isOpenImmersion]
     exact htD

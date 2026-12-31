@@ -64,7 +64,7 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   have hB := H.radical_comap_boundaryIdealSheaf_of_iso F T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
     rw [← Category.assoc, he, finiteFanScheme_over F, finiteFanScheme_over F,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := F)]
   have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ]).subschemeι ≫ s[Φ]) := by
     rw [finiteFanScheme_over F]
     exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary F hΦ hc hN

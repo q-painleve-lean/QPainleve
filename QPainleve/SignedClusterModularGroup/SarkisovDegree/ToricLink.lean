@@ -87,15 +87,15 @@ theorem exists_hirzebruch_toric_link_resolution
       let U' := (tower[I[τ]]).append U
       ∃ hU' : IsClosedPointTower X[Ψ] U',
       d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧ τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
-      g.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.finiteFanSchemeHom K) ∧
-      g'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.finiteFanSchemeHom K) ∧
+      g.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.schemeMap K) ∧
+      g'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.schemeMap K) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom K) = F.rayIdealSheaf K (s.liftRay (r 1)) ∧
-      k.hom ≫ U'.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.finiteFanSchemeHom K) ∧
+      (I[τ]).comap (t.toFanHom.schemeMap K) = F.rayIdealSheaf K (s.liftRay (r 1)) ∧
+      k.hom ≫ U'.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.schemeMap K) ∧
       hU'.baseCenter (Fin.castAdd n (0 : Fin 1)) =
         (Ψ.distinguishedSection (R := K) τ) (IsLocalRing.closedPoint K) ∧
       (∀ j : Fin n,
-        (t.toFanHom.finiteFanSchemeHom K) (g.inv (hT.baseCenter j)) = hU'.baseCenter (j.natAdd 1)) ∧
+        (t.toFanHom.schemeMap K) (g.inv (hT.baseCenter j)) = hU'.baseCenter (j.natAdd 1)) ∧
       letI : Nonempty Ψ.cones := hc'.nonempty_cones
       let C := Fan.hirzebruchPicardBasis K b e hΦ r hr
       let C' := Fan.hirzebruchPicardBasis K d (e + 1) hΨ r' hr'
@@ -120,7 +120,7 @@ theorem exists_hirzebruch_toric_link_resolution
       ((Ψ.distinguishedSection (R := K) τ)).ker_eq_ker_fromSpecResidueField
   let hR := R.isLift.isClosedPointTower hT
   let hU : IsClosedPointTower X[Ψ] U := hτ.append hR
-  have hproj : R.iso.hom ≫ U.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.finiteFanSchemeHom K) := by
+  have hproj : R.iso.hom ≫ U.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.schemeMap K) := by
     rw [toBase_append, ← Category.assoc, R.isLift.hom_toBase, toBase_snoc, toBase_nil,
       Category.comp_id, Category.assoc, Iso.trans_hom, Iso.symm_hom, Category.assoc, hg']
   refine ⟨Ψ, F, hΨ, hF, hc', hcF, d, τ, s, t, g, g', r, r', hr, hr', _, R.tower, R.iso,
@@ -154,20 +154,20 @@ theorem first_center_of_toric_link
     {U : BlowupTower X[Ψ] (1 + n) Z} (hU : IsClosedPointTower X[Ψ] U)
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
     (v : X[F] ≅ (I[σ]).blowup)
-    (hv : v.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.finiteFanSchemeHom K))
+    (hv : v.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.schemeMap K))
     (hcorner : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉
-      (t.toFanHom.finiteFanSchemeHom K).isoLocus)
+      (t.toFanHom.schemeMap K).isoLocus)
     (hretained : ∀ k : Fin n,
-      (t.toFanHom.finiteFanSchemeHom K) (v.inv (hT.baseCenter k)) = hU.baseCenter (k.natAdd 1))
+      (t.toFanHom.schemeMap K) (v.inv (hT.baseCenter k)) = hU.baseCenter (k.natAdd 1))
     {z : X[F]}
-    (hs : (s.toFanHom.finiteFanSchemeHom K) z ∈ (s.toFanHom.finiteFanSchemeHom K).isoLocus)
-    (ht : (t.toFanHom.finiteFanSchemeHom K) z ∈ (t.toFanHom.finiteFanSchemeHom K).isoLocus)
-    (l : Fin n) (hl : (I[σ]).blowupToBase (hT.baseCenter l) = (s.toFanHom.finiteFanSchemeHom K) z) :
-    hU.baseCenter (l.natAdd 1) = (t.toFanHom.finiteFanSchemeHom K) z ∧
-      ((∀ k < l, (I[σ]).blowupToBase (hT.baseCenter k) ≠ (s.toFanHom.finiteFanSchemeHom K) z) →
-        ∀ k < l.natAdd 1, hU.baseCenter k ≠ (t.toFanHom.finiteFanSchemeHom K) z) := by
-  refine (s.toFanHom.finiteFanSchemeHom K).first_occurrence_of_projected_points
-    (t.toFanHom.finiteFanSchemeHom K)
+    (hs : (s.toFanHom.schemeMap K) z ∈ (s.toFanHom.schemeMap K).isoLocus)
+    (ht : (t.toFanHom.schemeMap K) z ∈ (t.toFanHom.schemeMap K).isoLocus)
+    (l : Fin n) (hl : (I[σ]).blowupToBase (hT.baseCenter l) = (s.toFanHom.schemeMap K) z) :
+    hU.baseCenter (l.natAdd 1) = (t.toFanHom.schemeMap K) z ∧
+      ((∀ k < l, (I[σ]).blowupToBase (hT.baseCenter k) ≠ (s.toFanHom.schemeMap K) z) →
+        ∀ k < l.natAdd 1, hU.baseCenter k ≠ (t.toFanHom.schemeMap K) z) := by
+  refine (s.toFanHom.schemeMap K).first_occurrence_of_projected_points
+    (t.toFanHom.schemeMap K)
     hcorner (fun k ↦ ?_) hs ht l hl
   refine ⟨v.inv (hT.baseCenter k), ?_, hretained k⟩
   simp only [← hv, Scheme.Hom.comp_apply, Scheme.inv_hom_apply]

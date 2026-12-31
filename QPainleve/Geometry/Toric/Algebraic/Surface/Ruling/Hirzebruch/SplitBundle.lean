@@ -101,7 +101,7 @@ private theorem isPullback_affineSiteProduct (k : Fin 2) :
   rw [CommRingCat.ofHom_hom, Spec.map_preimage,
     affineSiteIso_hom_comp_fromSpec_assoc, projectiveLineAffineFanι_def, Category.assoc,
     comp_over, finiteFanScheme_over K,
-    FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K]
+    FanHom.schemeMap_comp_finiteFanSchemeToSpec (R := K)]
 
 private def affineProductIso (k : Fin 2) : Pₐ[k] ≅ projectiveLine Γ[k] :=
   (isPullback_affineSiteProduct K k).isoPullback.symm

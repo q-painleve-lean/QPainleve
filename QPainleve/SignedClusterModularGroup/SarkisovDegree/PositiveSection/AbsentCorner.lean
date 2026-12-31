@@ -54,7 +54,7 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
 local notation "f[" Δ "]" => (X[Δ] ↘ S)
 local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ K
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom K (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) K
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := K) _ σ)
 local notation "P" => Proj (homogeneousSubmodule K (Fin 3 → K))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle K (Fin 3 → K) 1)
@@ -249,10 +249,10 @@ theorem exists_sarkisov_path_of_absent_corner
     simpa only [q', Category.assoc, U'] using htarget
   let : q'.IsOver S := ⟨by
     rw [F.finiteFanScheme_over K,
-      ← s.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K,
+      ← s.toFanHom.schemeMap_comp_finiteFanSchemeToSpec K,
       ← Category.assoc, hq₀, Category.assoc, ← Φ.finiteFanScheme_over K]
     rfl⟩
-  let : IsModification π[s] := s.isModification_finiteFanSchemeHom K hΦ hF hcones rankTwo(b)
+  let : IsModification π[s] := s.isModification_schemeMap K hΦ hF hcones rankTwo(b)
   let : IsModification (q' ≫ π[s]) := hq₀ ▸ inferInstance
   let : IsModification q' := IsModification.of_comp q' π[s]
   have hRLog := hR.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hNode
@@ -270,7 +270,7 @@ theorem exists_sarkisov_path_of_absent_corner
     apply (cancel_epi k.hom).mp
     simp only [Category.assoc, Iso.hom_inv_id_assoc, hg,
       ← reassoc_of% hq₀, ← reassoc_of% hq₁,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over]
   -- Transport the specified plane morphism and evaluate its pulled-back line class.
   have hbir' := (k.inv.birationalOver (R.toBase ≫ g) (k.inv ≫ R.toBase ≫ g) rfl).trans
     (by simpa only [R, toBase_snoc, toBase_nil, Category.comp_id] using

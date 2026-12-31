@@ -73,7 +73,7 @@ private theorem hirzebruchOne_plane_blowup :
       (p : P) (_ : IsClosed ({p} : Set P))
       (e : X ≅ (Scheme.fromSpecResidueField P p).ker.blowup),
       e.hom ≫ (Scheme.fromSpecResidueField P p).ker.blowupToBase =
-        (s.toFanHom.finiteFanSchemeHom k₀) ≫ (Fan.projectivePlaneIso k₀ d Φ.lattice).hom ≫
+        (s.toFanHom.schemeMap k₀) ≫ (Fan.projectivePlaneIso k₀ d Φ.lattice).hom ≫
           (Pi.basisFun k₀ (Fin 3)).polynomialProjIso.hom ∧
       e.hom ≫ (Scheme.fromSpecResidueField P p).ker.blowupToBase ≫ fP = fX ∧
       ((Scheme.fromSpecResidueField P p).ker.comap
@@ -105,7 +105,7 @@ private theorem hirzebruchOne_plane_blowup :
     rw [← (v ≫ a.hom).ker_eq_ker_fromSpecResidueField, v.comap_ker_comp_of_isClosedImmersion]
   let e' := e ≪≫ blowupIso a hJ.symm
   have he' : e'.hom ≫ J.blowupToBase =
-      (s.toFanHom.finiteFanSchemeHom k₀) ≫ (Fan.projectivePlaneIso k₀ d Φ.lattice).hom ≫ a.hom := by
+      (s.toFanHom.schemeMap k₀) ≫ (Fan.projectivePlaneIso k₀ d Φ.lattice).hom ≫ a.hom := by
     rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, he,
       Category.assoc]
   have hρ' : ρ = r 0 := by
@@ -115,7 +115,7 @@ private theorem hirzebruchOne_plane_blowup :
   · rw [← Category.assoc, he']
     simp only [Category.assoc, a, over_eq_projToSpec,
       Module.Basis.polynomialProjIso_hom_over, Fan.projectivePlaneIso_hom_toSpecCoeff,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over k₀]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over k₀]
   · rw [he', ← Category.assoc, ← he]
     rw [comap_comp, comap_comp, ← hρ']
     have hJ' : (Scheme.fromSpecResidueField P p).ker.comap a.hom = v.ker := hJ
@@ -274,7 +274,7 @@ theorem exists_plane_resolution_of_hirzebruchOne {Y : Scheme} {n : ℕ}
     ∃ (d : Basis (Fin 2) ℤ N) (s : Φ.IsSubdivision (Fan.projectiveSpace d Φ.lattice))
       (Z : Scheme) (U : BlowupTower P (1 + n) Z) (hU : IsClosedPointTower P U)
       (k : Y ≅ Z),
-      k.hom ≫ U.toBase = T.toBase ≫ (s.toFanHom.finiteFanSchemeHom k₀) ≫
+      k.hom ≫ U.toBase = T.toBase ≫ (s.toFanHom.schemeMap k₀) ≫
         (Fan.projectivePlaneIso k₀ d Φ.lattice).hom ≫ (Pi.basisFun k₀
           (Fin 3)).polynomialProjIso.hom ∧
       (k.inv ≫ g) ≫ fP = U.toBase ≫ fP ∧

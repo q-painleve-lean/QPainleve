@@ -81,7 +81,7 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
       (_ : Nat.card (ToricRay σ.val) = 2) (h : Φ.IsSubdivision Ψ)
       (e : (Φ.finiteFanScheme k) ≅ (Ψ.distinguishedSection (R := k) σ).ker.blowup),
       e.hom ≫ (Ψ.distinguishedSection (R := k) σ).ker.blowupToBase =
-        h.toFanHom.finiteFanSchemeHom k ∧
+        h.toFanHom.schemeMap k ∧
       (((Ψ.distinguishedSection (R := k) σ).ker).comap
         (Ψ.distinguishedSection (R := k) σ).ker.blowupToBase).comap e.hom =
           Φ.rayIdealSheaf k r ∧

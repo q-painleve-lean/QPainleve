@@ -50,14 +50,14 @@ pulls back the toric class and keeps every total exceptional coefficient. -/
 noncomputable def internalBlowupPicardPullback (h : Φ.IsSubdivision Ψ) {n : ℕ} :
     Additive (LineBundleClass (Ψ.finiteFanScheme R)) × (Fin n → ℤ) →ₗ[ℤ]
       Additive (LineBundleClass (Φ.finiteFanScheme R)) × (Fin n → ℤ) :=
-  ((pullbackHom (h.toFanHom.finiteFanSchemeHom R)).toAdditive.toIntLinearMap).prodMap LinearMap.id
+  ((pullbackHom (h.toFanHom.schemeMap R)).toAdditive.toIntLinearMap).prodMap LinearMap.id
 
 /-- Coordinate formula for pullback along a fan subdivision of an ordered internal model. -/
 @[simp]
 theorem internalBlowupPicardPullback_apply (h : Φ.IsSubdivision Ψ) {n : ℕ}
     (x : Additive (LineBundleClass (Ψ.finiteFanScheme R)) × (Fin n → ℤ)) :
     h.internalBlowupPicardPullback R x =
-      (Additive.ofMul (pullback (h.toFanHom.finiteFanSchemeHom R) x.1.toMul), x.2) := by
+      (Additive.ofMul (pullback (h.toFanHom.schemeMap R) x.1.toMul), x.2) := by
   simp only [internalBlowupPicardPullback, LinearMap.prodMap_apply, AddMonoidHom.coe_toIntLinearMap,
     MonoidHom.coe_toAdditive, Function.comp_apply, pullbackHom_apply, LinearMap.id_apply]
 
@@ -76,7 +76,7 @@ local notation "π" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "π'" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A')))
-local notation "f" => h.toFanHom.finiteFanSchemeHom k
+local notation "f" => h.toFanHom.schemeMap k
 
 /-- The projection between ordered internal models over a fan subdivision pulls back
 the toric class and keeps every exceptional coefficient. The centers may repeat,

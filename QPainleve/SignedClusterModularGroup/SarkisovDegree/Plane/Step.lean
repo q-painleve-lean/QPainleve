@@ -78,8 +78,8 @@ local notation "σ(" v ")" => Fan.projectiveSpaceMaximalCone d hi v
 local notation "Φ(" v ")" => Fan.starSubdivisionAlong Π reg (Subtype.property (σ(v)))
 local notation "subdiv(" v "," h ")" =>
   Fan.starSubdivisionAlong_isSubdivision Π reg (Subtype.property (σ(v))) h
-local notation "π(" v "," h ")" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom
-  (subdiv(v,h)))
+local notation "π(" v "," h ")" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom
+  (subdiv(v,h))) k₀
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis d) (Fintype.card_fin 2)
 local notation "pt" => IsLocalRing.closedPoint k₀
 local notation "vertex(" v ")" => (Fan.distinguishedSection (R := k₀) Π (σ(v)) ≫ Iso.hom (eP)) pt
@@ -163,7 +163,7 @@ inductive ResolvesPlaneSarkisovLink : ℕ → (Ψ : Fan i) → (A ⟶ X[k₀,Ψ]
       (hpole : letI := pOver
         (B[mut[b,ρ,hOpp]]).comap p = J * ramificationIdealSheaf k₀ p) :
       ResolvesPlaneSarkisovLink 0 (mut[b,ρ,hOpp])
-        (p ≫ ((Fan.quadricRulingExchange b' hΨ hcΨ r hr).toFanHom.finiteFanSchemeHom k₀))
+        (p ≫ ((Fan.quadricRulingExchange b' hΨ hcΨ r hr).toFanHom.schemeMap k₀))
 
 end Link
 
@@ -545,7 +545,7 @@ theorem exists_toric_factorization_or_sarkisov_decrease_of_logarithmic_plane
     (let Ψ := Π[d',hi']
      let : Nonempty Ψ.cones := (Fan.isComplete_projectiveSpace d' hi').nonempty_cones
      ∃! a : FanEquiv Π Ψ × (Multiplicative (N' →+ ℤ) →* k₀ˣ),
-       T.toBase ≫ (eP).inv ≫ (a.1.toFanHom.finiteFanSchemeHom k₀) ≫
+       T.toBase ≫ (eP).inv ≫ (a.1.toFanHom.schemeMap k₀) ≫
          (Ψ.torusTranslationIso k₀ a.2).hom ≫ (eP[d',hi']).hom = g) ∨
     (∃ R : PlaneSarkisovDecrease k₀ d hi hT g D,
       let : Nonempty R.fan.cones := R.complete.nonempty_cones

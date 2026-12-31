@@ -49,7 +49,7 @@ local notation "X[" coeff "," Φ "]" => Fan.finiteFanScheme coeff Φ
 local notation "f[" Φ "]" => (X[k₀,Φ] ↘ S)
 local notation "B[" Φ "]" => Fan.boundaryIdealSheaf Φ k₀
 local notation "R[" p "]" => ramificationIdealSheaf k₀ p
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k₀
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "pt" => IsLocalRing.closedPoint k₀
@@ -83,7 +83,7 @@ private theorem exists_mixed_quadric_path {F Ψ : Fan i} (hF : F.IsRegular)
       (q ≫ π[t]).toRationalMap.comp
         ((Ψ.mutationPartialMap k₀ d (c : k₀) ρ.primitiveGenerator_ne_zero
           ρ.hull_primitiveGenerator_mem hOpp).toRationalMap) ≍ M.hom.toRationalMap →
-      p ≫ (τ.toFanHom.finiteFanSchemeHom k₀) ≍ B.hom →
+      p ≫ (τ.toFanHom.schemeMap k₀) ≍ B.hom →
       Nonempty (SarkisovPath A B) := by
   intro hconesΨ hconesF Θ hM hB τ p hMp hμ hτ
   let := hconesΨ
@@ -103,7 +103,7 @@ private theorem exists_mixed_quadric_path {F Ψ : Fan i} (hF : F.IsRegular)
   obtain ⟨path, -, -⟩ := A.exists_resolved_toric_star_factorization L dim(d) hF s t q hs rfl
   let mutation : SarkisovStep L M :=
     ⟨_, .mutation d ρ c hOpp, eq_of_heq hμ⟩
-  have hIso : Fan.IsSarkisovLink k₀ (τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap := by
+  have hIso : Fan.IsSarkisovLink k₀ (τ.toFanHom.schemeMap k₀).toRationalMap := by
     simpa only [Fan.torusTranslationIso_one, Iso.refl_hom, Category.comp_id] using
       (Fan.IsSarkisovLink.toricIso τ 1)
   let exchange : SarkisovStep M B :=
@@ -216,13 +216,13 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   let p := e.hom ≫ u₀.hom ≫ U₀.toBase
   let e' := e ≪≫ k₁
   let p' := e'.hom ≫ U'.toBase
-  have hp' : p ≫ (τ.toFanHom.finiteFanSchemeHom k₀) = p' := by
+  have hp' : p ≫ (τ.toFanHom.schemeMap k₀) = p' := by
     simpa only [p, p', e', Iso.trans_hom, Category.assoc] using congrArg (e.hom ≫ ·) hτ
   let : IsModification U'.toBase := hU'.isModification_of_smoothOfRelativeDimension_two f[Θ]
-  let : IsDominant (p ≫ (τ.toFanHom.finiteFanSchemeHom k₀)) :=
+  let : IsDominant (p ≫ (τ.toFanHom.schemeMap k₀)) :=
     hp'.symm ▸ inferInstanceAs (IsDominant p')
   have hpDom : IsDominant p := IsModification.isDominant_of_isDominant_comp
-    (τ.toFanHom.finiteFanSchemeHom k₀) p
+    (τ.toFanHom.schemeMap k₀) p
   let L : LogarithmicProjection k₀ i D :=
     ⟨Ψ, hΨ, hcΨ, e.hom ≫ U.toBase, hLOver, inferInstance, hLpole⟩
   let M : LogarithmicProjection k₀ i D := ⟨Θ, hΘ, hcΘ, p, hMOver, hpDom, hMpole⟩
@@ -230,7 +230,7 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
     ⟨Θ, hΘ, hcΘ, p', by simpa only [p', e', Iso.trans_hom, Category.assoc] using hBOver,
       inferInstance, by simpa only [p', e', Iso.trans_hom, Category.assoc] using hBpole⟩
   let : Nonempty F.cones := (s.isComplete_iff.mpr hc).nonempty_cones
-  let : IsModification π[s] := s.isModification_finiteFanSchemeHom k₀ hΦ hF hc.nonempty_cones dim(b)
+  let : IsModification π[s] := s.isModification_schemeMap k₀ hΦ hF hc.nonempty_cones dim(b)
   let : IsDominant (q ≫ π[s]) := hq.symm ▸ hfDom
   let : IsDominant q := IsModification.isDominant_of_isDominant_comp π[s] q
   have hμ' : (q ≫ π[t]).toRationalMap.comp

@@ -177,7 +177,7 @@ theorem exists_positiveBoundaryNumbering_of_subdivision
     (U : OrderedToricModel A m) (V : OrderedToricModel B' l)
     (H : V.fan.IsSubdivision U.fan) (hb : V.basis = U.basis)
     {f : Y ⟶ Z} {g : E.subscheme ⟶ D.subscheme}
-    (hf : f ≫ U.hom = V.hom ≫ (H.toFanHom.finiteFanSchemeHom k₀))
+    (hf : f ≫ U.hom = V.hom ≫ (H.toFanHom.schemeMap k₀))
     (hg : g ≫ D.subschemeι = E.subschemeι ≫ f)
     {k : ℕ} [NeZero k] {P : Cycle[k₀,D.subscheme,k]} (hP : U.IsPositiveBoundaryNumbering P) :
     ∃ (j : ℕ) (_ : NeZero j) (Q : Cycle[k₀,E.subscheme,j]),
@@ -269,7 +269,7 @@ on the actual numbered branches is the determinant in the two specified frames. 
 private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
     (hT : U.IsPositiveBoundaryNumbering T) (hT' : W.IsPositiveBoundaryNumbering T')
     (f : FanEquiv U.fan W.fan) (χ : Multiplicative (N →+ ℤ) →* k₀ˣ)
-    (hf : U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) ≫ (W.fan.torusTranslationIso k₀ χ).hom = W.hom)
+    (hf : U.hom ≫ (f.toFanHom.schemeMap k₀) ≫ (W.fan.torusTranslationIso k₀ χ).hom = W.hom)
     (η : ℤˣ)
     (hdet : ∀ x y, W.basis.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) =
       (η : ℤ) * U.basis.detDualEquiv x y) :
@@ -330,8 +330,8 @@ theorem HasBoundarySign.of_common_subdivision
     (H : U'.fan.IsSubdivision U.fan) (K : T'.fan.IsSubdivision T.fan)
     (hU : U'.basis = U.basis) (hT : T'.basis = T.basis)
     {f : Y ⟶ Z} [f.IsOver S] (hle : D.comap f ≤ E)
-    (hfU : f ≫ U.hom = U'.hom ≫ (H.toFanHom.finiteFanSchemeHom k₀))
-    (hfT : f ≫ T.hom = T'.hom ≫ (K.toFanHom.finiteFanSchemeHom k₀)) : U.HasBoundarySign T η := by
+    (hfU : f ≫ U.hom = U'.hom ≫ (H.toFanHom.schemeMap k₀))
+    (hfT : f ≫ T.hom = T'.hom ≫ (K.toFanHom.schemeMap k₀)) : U.HasBoundarySign T η := by
   let : PrestableFamily (D.subscheme ↘ S) := U.prestableFamily_resolvingBoundary
   let : PrestableFamily (E.subscheme ↘ S) := U'.prestableFamily_resolvingBoundary
   intro k hk P Q hP hQ
@@ -391,7 +391,7 @@ omit [PrestableFamily (D.subscheme ↘ Spec (.of k₀))] in
 /-- A translated fan equivalence gives the sign of the determinant in the two frames. -/
 theorem hasBoundarySign_of_toricIso (U : OrderedToricModel A m) (W : OrderedToricModel B l)
     (f : FanEquiv U.fan W.fan) (χ : Multiplicative (N →+ ℤ) →* k₀ˣ)
-    (hf : U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) ≫ (W.fan.torusTranslationIso k₀ χ).hom = W.hom)
+    (hf : U.hom ≫ (f.toFanHom.schemeMap k₀) ≫ (W.fan.torusTranslationIso k₀ χ).hom = W.hom)
     (η : ℤˣ)
     (hdet : ∀ x y, W.basis.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) =
       (η : ℤ) * U.basis.detDualEquiv x y) : U.HasBoundarySign W η := by
@@ -403,7 +403,7 @@ omit [PrestableFamily (D.subscheme ↘ Spec (.of k₀))] in
 /-- Reading the resolving boundary twice in the same frame preserves its orientation. -/
 theorem HasBoundarySign.refl (U : OrderedToricModel A m) : U.HasBoundarySign U 1 := by
   apply U.hasBoundarySign_of_toricIso U (FanEquiv.refl U.fan) 1
-  · simp only [FanEquiv.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Fan.torusTranslationIso_one,
+  · simp only [FanEquiv.toFanHom_refl, FanHom.schemeMap_id, Fan.torusTranslationIso_one,
       Iso.refl_hom, Category.comp_id]
   · simp
 

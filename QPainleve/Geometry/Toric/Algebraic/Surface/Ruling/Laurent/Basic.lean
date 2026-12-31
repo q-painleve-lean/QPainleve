@@ -91,9 +91,9 @@ namespace Fan
 
 local notation "P" => Fan.projectiveSpace (Pi.basisFun ℤ (Fin 1)) (isIntegralLattice_intCast 1)
 local notation "F" => Fan.prod P projectiveLineTorusFan
-local notation "π₁" => (FanHom.finiteFanSchemeHom K (FanHom.fst P projectiveLineTorusFan) ≫
+local notation "π₁" => (FanHom.schemeMap (FanHom.fst P projectiveLineTorusFan) K ≫
   Iso.hom (Fan.projectiveLineToricIso K))
-local notation "π₂" => FanHom.finiteFanSchemeHom K (FanHom.snd P projectiveLineTorusFan)
+local notation "π₂" => FanHom.schemeMap (FanHom.snd P projectiveLineTorusFan) K
 
 private theorem isPullback_laurentProduct :
     IsPullback π₁ (π₂ ≫ (projectiveLineTorusIsoSpecLaurent K).hom)

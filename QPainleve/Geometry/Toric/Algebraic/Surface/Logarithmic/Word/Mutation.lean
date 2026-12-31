@@ -34,14 +34,12 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
-local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
+local notation "π[" H "]" => FanHom.schemeMap (IsSubdivision.toFanHom H) k₀
 local notation "base[" T "]" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 local notation "χ[" u "]" => MonoidHom.comp (freeAbelianCharEquiv.symm u)
   (MulEquiv.toMonoidHom (AddEquiv.toMultiplicative (LinearEquiv.toAddEquiv
     (LinearEquiv.symm (Finsupp.linearEquivFunOnFinite ℤ ℤ _)))))
-local notation "E[" b "," a "]" => chargeExchangeMatrix
-  (LinearEquiv.toLinearMap (Module.Basis.detDualEquiv b)) (rayChargeMap a)
 local notation "B[" b "," a "]" => rayExchangeMatrix b a
 local notation "σ[" k "]" => Equiv.trans (finSuccEquiv _) (Equiv.symm (finSuccEquiv' k))
 local notation "w[" B "," k "]" => Quiver.Path.comp

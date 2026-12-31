@@ -97,7 +97,8 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
     have h := (P₀.nef_square_zero_iff).mpr
       (by simpa only [hP, ← hQ] using (P₁.nef_square_zero_iff).mp ⟨hn₁, hsq⟩)
     exact h.2
-  have hclass j : G (Additive.ofMul (primeDivisorClass (C₁.boundaryPrime (cycleVertexPerm act j)))) =
+  have hclass j :
+      G (Additive.ofMul (primeDivisorClass (C₁.boundaryPrime (cycleVertexPerm act j)))) =
       Additive.ofMul (primeDivisorClass (C₀.boundaryPrime j)) := by
     rw [← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
       toIsometry_apply_boundaryAction H d hrot g]

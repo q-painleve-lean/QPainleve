@@ -92,7 +92,7 @@ private theorem rayChart_comp_affineIso_comap :
     split_ifs <;> simp [*]
   have hu : (v) ≫ (u) = (U).affineChartι K (σ) ≫ (U).characterRuling K n hn := by
     rw [Category.assoc, hirzebruchRulingAffineIso_hom_fst,
-      ← reassoc_of% FanHom.finiteFanSchemeHom_comp K]
+      ← reassoc_of% FanHom.schemeMap_comp (R := K)]
     rw [characterRuling_def K, ← hf]
   let n' := if j = 0 then n else -n
   have hval : n' (Rₛ).primitiveGenerator = 1 := by

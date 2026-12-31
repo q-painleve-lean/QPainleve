@@ -28,14 +28,14 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
 /-- The subdivision projection takes the distinguished point of a two-ray
 regular cone to the distinguished point of the cone containing it. -/
 @[reassoc]
-theorem IsSubdivision.distinguishedSection_comp_finiteFanSchemeHom_of_le_of_card_toricRay_eq_two
+theorem IsSubdivision.distinguishedSection_comp_schemeMap_of_le_of_card_toricRay_eq_two
     (h : Φ.IsSubdivision Ψ) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2)
     {σ : Φ.cones} {τ : Ψ.cones} (hσ : Nat.card (ToricRay σ.val) = 2) (hle : σ.val ≤ τ.val) :
-    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.finiteFanSchemeHom R =
+    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.schemeMap R =
       Ψ.distinguishedSection (R := R) τ := by
   have hspan := ((isRegular_iff.mp hΦ) _ σ.property).span_eq_top_of_card_toricRay_eq_two
     Φ.lattice hN hσ
-  apply h.toFanHom.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq R σ τ
+  apply h.toFanHom.distinguishedSection_comp_schemeMap_of_span_eq R σ τ
   · rw [h.toFanHom_realMap, LinearMap.id_coe]
     exact fun _ hx ↦ hle hx
   · rw [h.toFanHom_realMap, LinearMap.id_coe, Set.image_id, hspan]
