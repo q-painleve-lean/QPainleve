@@ -93,15 +93,17 @@ variable {i : ℤ} {S : Set ℤ}
 contains the kernel of the vertex map. -/
 theorem comap_vertexSpan_right (hs : S ⊆ Ici (i + 1)) (hi : i + 1 ∈ S) :
     (P S).comap (ι i) = (l i).range ⊔ (ι i).ker := by
-  apply Submodule.comap_eq_range_sup_ker
-  rw [range_vertex_inf_vertexSpan_right H l r hs hi, edge_eq_vertex_comp_left]
+  apply Submodule.comap_eq_sup_ker
+  rw [← LinearMap.range_comp,
+    range_vertex_inf_vertexSpan_right H l r hs hi, edge_eq_vertex_comp_left]
   rfl
 
 /-- Pulling back the left span gives the right edge image plus the vertex kernel. -/
 theorem comap_vertexSpan_left (hs : S ⊆ Iic i) (hi : i ∈ S) :
     (P S).comap (ι (i + 1)) = (r i).range ⊔ (ι (i + 1)).ker := by
-  apply Submodule.comap_eq_range_sup_ker
-  rw [range_vertex_inf_vertexSpan_left H l r hs hi, edge_eq_vertex_comp_right]
+  apply Submodule.comap_eq_sup_ker
+  rw [← LinearMap.range_comp,
+    range_vertex_inf_vertexSpan_left H l r hs hi, edge_eq_vertex_comp_right]
 
 /-- Adding the left endpoint contributes the left cokernel of the joining edge. -/
 def quotientLeftEquivVertexSpanInsert (hk : (ι i).ker ≤ (l i).range)
