@@ -91,15 +91,11 @@ variable {u : N} {r s : ℤ} (hle : r + s ≤ 1)
     (S : Type*) [CommRing S] [Algebra R S]
 
 omit [Finite ι] hv hf hs in
-include hflat in
-private theorem injective_lTensor_and_flat_quotient_opposite (t : ℤ) :
-    Injective ((F u t).subtype.lTensor S) ∧ Module.Flat R (M ⧸ F (-u) s) :=
-  ⟨injective_lTensor_subtype_extend_of_rayEquivariant (v := v) u
-      (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i)
-      (fun i hi ↦ hflat i (.inl hi)) t S,
-    flat_quotient_extend_of_rayEquivariant (v := v) (-u)
-      (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i)
-      (fun i hi ↦ hflat i (.inr hi)) s⟩
+private theorem flat_quotient_ray_cut (w : N)
+    (hw : ∀ i, v i = w → Module.Flat R ((P i 0).Subquotient (P i 1))) (t : ℤ) :
+    Module.Flat R (M ⧸ F w t) :=
+  flat_quotient_extend_of_rayEquivariant (v := v) w
+    (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i) hw t
 
 include hle hflat
 
@@ -108,7 +104,9 @@ recovers the intersection of the images. The flatness test concerns
 only the initial grades of the two relevant rays. -/
 theorem isBaseChange_inf_opposite_of_fiber :
     IsBaseChange S (toBaseChangeInf S (F u r) (F (-u) s)) := by
-  obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S r
+  have := flat_quotient_ray_cut ha hx he hm u (fun i h ↦ hflat i (.inl h)) r
+  have := flat_quotient_ray_cut ha hx he hm (-u) (fun i h ↦ hflat i (.inr h)) s
+  have hi := (isPure_subtype_restrictScalars_of_flat_quotient (F u r) (R := R)).lTensor_injective S
   exact isBaseChange_toBaseChangeInf (sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle) hi
 
 /-- Each stage of a scalar flag on one row commutes with base change
@@ -117,7 +115,9 @@ theorem isBaseChange_inf_opposite_of_fiber_of_isScalarFlag {n : ℕ} {c : Fin n 
     {d : Fin n → ℕ} {G : Fin (n + 1) → Submodule R M} {T : Module.End R M}
     {t : ℤ} (hg : IsScalarFlag T c d (F u r) (F u t) G) (i : Fin (n + 1)) :
     IsBaseChange S (toBaseChangeInf S (G i) (F (-u) s)) := by
-  obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S t
+  have := flat_quotient_ray_cut ha hx he hm u (fun i h ↦ hflat i (.inl h)) t
+  have := flat_quotient_ray_cut ha hx he hm (-u) (fun i h ↦ hflat i (.inr h)) s
+  have hi := (isPure_subtype_restrictScalars_of_flat_quotient (F u t) (R := R)).lTensor_injective S
   exact hg.isBaseChange_toBaseChangeInf S (sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle)
     hi i
 
@@ -135,9 +135,9 @@ theorem isScalarFlag_baseChange_inf_opposite_of_fiber {n : ℕ} {c : Fin n → R
       (fun i ↦ (G i).baseChange S ⊓ (F (-u) s).baseChange S) := by
   have htop := sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle
   rw [baseChangeAction_of]
+  have := flat_quotient_ray_cut ha hx he hm u hu t
   refine hg.baseChange_inf S (le_top.trans htop.ge) ?_
-    (fun _ ↦ injective_lTensor_subtype_extend_of_rayEquivariant (v := v) u
-      (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i) hu t S)
+    (fun _ ↦ (isPure_subtype_restrictScalars_of_flat_quotient (F u t) (R := R)).lTensor_injective S)
   intro y hy
   simpa only [mem_comap, map_neg, hmu, neg_zero, add_zero, Module.End.smul_def] using
     ((isRayEquivariant_extend he (-u)).smul_mem_iff m s y).mpr hy

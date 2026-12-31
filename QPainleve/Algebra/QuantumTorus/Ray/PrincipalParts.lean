@@ -46,19 +46,4 @@ theorem flat_quotient_extend_of_rayEquivariant (u : N)
   · rw [extend_apply' _ _ _ hu, Pi.top_apply]
     infer_instance
 
-/-- A flat initial grade on the chosen ray makes every extended cut inclusion
-injective after tensoring with any module. -/
-theorem injective_lTensor_subtype_extend_of_rayEquivariant (u : N)
-    (hp : ∀ i, v i = u → IsRayEquivariant a u (P i))
-    (ha : ∀ i, v i = u → Antitone (P i))
-    (he : ∀ i, v i = u → (⨆ n, P i n) = ⊤)
-    (hm : ∀ i, v i = u → ∃ d : Dual ℤ N, d u = 1)
-    (hf : ∀ i, v i = u → Module.Flat R ((P i 0).Subquotient (P i 1)))
-    (r : ℤ) (S : Type*) [AddCommGroup S] [Module R S] :
-    Injective ((extend v P (fun _ ↦ ⊤) u r).subtype.lTensor S) := by
-  have := flat_quotient_extend_of_rayEquivariant (v := v) u hp ha he hm hf r
-  let C := extend v P (fun _ ↦ ⊤) u r
-  exact C.mkQ.lTensor_injective_of_exact_of_flat C.mkQ_surjective _
-    C.subtype_injective (LinearMap.exact_subtype_mkQ _) S
-
 end QPainleve.IntegralTorus
