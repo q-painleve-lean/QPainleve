@@ -57,7 +57,7 @@ theorem hasNonpositiveInvariantDegrees_iff (E : RationalDifferenceConnection σ)
 /-- If the source has positive degree, the target has no larger degree,
 and both satisfy the invariant-subspace test, then any nonzero regular
 horizontal map along which the rank does not decrease is an isomorphism. -/
-theorem isIso_of_nonpositive_invariant_degrees
+theorem isIso_of_hasNonpositiveInvariantDegrees
     (hE : E.HasNonpositiveInvariantDegrees k hX)
     (hF : F.HasNonpositiveInvariantDegrees k hX)
     (hr : E.bundle.rank (genericPoint X) ≤ F.bundle.rank (genericPoint X))

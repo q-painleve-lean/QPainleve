@@ -30,7 +30,7 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.
 /-- The saturation of the image of a bundle map has degree at least the
 degree of the source minus the degree of the saturated generic kernel.
 The sheaf image need not be a subbundle of the target. -/
-theorem degree_sub_degree_ker_le_degree_saturatedImage
+theorem degree_sub_degree_saturatedSubbundle_ker_le_degree_saturatedSubbundle_range
     (f : E ⟶ F) :
     degree k E -
         degree k (E.saturatedSubbundle (LinearMap.ker ((genericFiber X).map f).hom.hom) hX) ≤

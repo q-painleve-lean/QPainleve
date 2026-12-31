@@ -63,7 +63,7 @@ theorem genericFiber_map_surjective_of_semiconj_of_degree_bounds :
   have he := hE _ hk (mt LinearMap.ker_eq_top.mp hg)
   have hr := hF _ hi (mt LinearMap.range_eq_bot.mp hg) ht
   exact hd.not_ge (by
-    have hu := degree_sub_degree_ker_le_degree_saturatedImage hX k f
+    have hu := degree_sub_degree_saturatedSubbundle_ker_le_degree_saturatedSubbundle_range hX k f
     exact (sub_le_iff_le_add'.mp (hu.trans hr)).trans (add_le_add_left he _))
 
 /-- If the rank does not drop and the degree does not increase, the
