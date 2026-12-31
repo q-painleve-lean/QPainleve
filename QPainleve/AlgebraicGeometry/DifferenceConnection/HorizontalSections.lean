@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SectionsMap
-public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
 
 /-! # Rational horizontal maps determined by one affine open -/
 
@@ -22,16 +22,6 @@ universe u
 
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     {A B : RationalDifferenceConnection σ} {U : X.Opens} [Nonempty U]
-
-/-- The rational horizontal equation is equivalent to commutation with
-the two semilinear Frobenius maps on generic fibers. -/
-theorem comm_iff_semiconj_frobenius (A B : RationalDifferenceConnection σ)
-    (φ : (genericFiber X).obj A.bundle ⟶ (genericFiber X).obj B.bundle) :
-    A.connectionIso.hom.hom ≫ pullbackGenericMap σ.hom φ = φ.hom ≫ B.connectionIso.hom.hom ↔
-      Function.Semiconj φ.hom A.toFrobeniusModule.obj.frobenius B.toFrobeniusModule.obj.frobenius :=
-  (A.comm_iff_linearization_comm B φ).trans
-    (FrobeniusModuleCat.map_comp_linearization_hom_iff
-      (M := A.toFrobeniusModule.obj) (N := B.toFrobeniusModule.obj) φ.hom)
 
 variable
     {a : Γ(A.bundle.obj, U) → Γ(A.bundle.obj, U)}
