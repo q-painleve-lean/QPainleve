@@ -74,29 +74,30 @@ variable (z : Γ(X, U)ˣ) (hz : ∀ s, Z.val s = z.val • s) (hz' : ∀ s, Z'.v
       A.toFrobeniusModule.obj.frobenius (A.bundle.sectionsToGenericFiber U (r x)))
     (hb : ∀ x, B.bundle.sectionsToGenericFiber U (l' x) =
       B.toFrobeniusModule.obj.frobenius (B.bundle.sectionsToGenericFiber U (r' x)))
-    (hl : Function.Injective l')
 
-include hb hl in
-private theorem injective_right : Function.Injective r' := by
-  intro x y he
-  apply hl
-  apply B.bundle.sectionsToGenericFiber_injective U
-  rw [hb, hb, he]
+variable (A B)
 
-include hb hl in
-/-- If the left leg embeds and is the generic shift of the right leg,
-every vertex embeds in the gluing. -/
-theorem vertex_injective_of_frobenius (i : ℤ) : Function.Injective (ι' i) :=
-  vertex_injective_int V' L' D' i (fun _ _ ↦ hl) (fun _ _ ↦ injective_right hb hl)
+include hb in
+/-- The generic shift identifies the kernels of the two legs. Thus
+each vertex embeds, even for a redundant presentation of the valley. -/
+theorem vertex_injective_of_frobenius (i : ℤ) : Function.Injective (ι' i) := by
+  refine (forall_vertex_injective_iff_ker_eq V' id (· + 1) L' D'
+    (fun j ↦ lt_add_one j) Function.injective_id (add_left_injective 1)).mpr ?_ i
+  intro j
+  change LinearMap.ker l' = LinearMap.ker r'
+  ext x
+  have hi := B.bundle.sectionsToGenericFiber_injective U
+  rw [LinearMap.mem_ker, LinearMap.mem_ker, ← hi.eq_iff, ← hi.eq_iff, hb, map_zero]
+  exact map_eq_zero_iff _ B.frobenius_bijective.injective
 
 section
 
 variable (hU : IsAffineOpen U)
 
-include hz hz' ha hb hl hU in
+include hz hz' ha hb hU in
 /-- Preserving the two cuts at zero induces a unique rational horizontal
-map agreeing with the intertwiner on every vertex. Only the target needs
-injective legs. Neither leg is assumed surjective. -/
+map agreeing with the intertwiner on every vertex. No edge map is
+assumed injective or surjective. -/
 theorem existsUnique_fiberMap_of_gluingIntertwiner (g : I)
     (hgen : Algebra.adjoin R {z.val, (z⁻¹).val} = ⊤)
     (hs : Submodule.span X.functionField (Set.range (fun x ↦ a (r x))) = ⊤)
@@ -104,11 +105,10 @@ theorem existsUnique_fiberMap_of_gluingIntertwiner (g : I)
     (hR : (P (Set.Ici 0)).map g.val ≤ Q (Set.Ici 0)) :
     ∃! φ : J, ∀ s, ∃ t, (WithRationalHom.fiberMap φ).hom (a s) = b t ∧
       ∀ i, g.val (ι i s) = ι' i t := by
-  have hr := injective_right hb hl
-  obtain ⟨⟨f, k⟩, ⟨hf, hx, -, hk, hk'⟩, -⟩ :=
-    Units.existsUnique_vertexMaps_of_map_Iic_le_of_map_Ici_le q l r l' r' Z Z' hu hv hu' hv'
-      hl hr g hL hR
-  dsimp only at hf hx hk hk'
+  have hi := B.vertex_injective_of_frobenius hb
+  obtain ⟨f, ⟨hf, hx⟩, -⟩ :=
+    q.existsUnique_vertexMap_of_map_Iic_le_of_map_Ici_le l r l' r' Z Z' hu hv hu' hv'
+      (hi 0) g hL hR
   have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj U
   have := Scheme.Modules.isScalarTower_sectionsBaseModule R B.bundle.obj U
   let m : H →ₗ[Γ(X, U)] H' :=
@@ -119,12 +119,14 @@ theorem existsUnique_fiberMap_of_gluingIntertwiner (g : I)
   have hc : ψ.hom.hom.comp F = (G).comp ψ.hom.hom := by
     apply LinearMap.ext_on_range hs
     intro x
-    have e : f (l x) = l' (k x) := DFunLike.congr_fun hk.symm x
-    have e' : f (r x) = r' (k x) := DFunLike.congr_fun hk'.symm x
+    have he := congrArg g.val (vertex_left_eq_vertex_right V id (· + 1) L D 0 x)
+    simp only [hf, id_eq] at he
+    obtain ⟨y, hy⟩ := (vertex_eq_vertex_add_one_iff V' L' D' 0 (hi 0) (hi 1) _ _).mp he
+    obtain ⟨e, e'⟩ := Prod.mk.inj (show (l' y, r' y) = (f (l x), f (r x)) from hy)
     change ψ.hom (F (a (r x))) = G (ψ.hom (a (r x)))
     rw [← ha, hψ, hψ]
     change b (f (l x)) = G (b (f (r x)))
-    rw [e, e', hb]
+    rw [← e, ← e', hb]
   have he := (A.comm_iff_semiconj_frobenius B ψ).mpr (DFunLike.congr_fun hc)
   refine ⟨WithRationalHom.homMk ψ he, fun s ↦ ⟨f s, ?_, fun i ↦ hf i s⟩, ?_⟩
   · erw [WithRationalHom.fiberMap_homMk]
@@ -135,7 +137,7 @@ theorem existsUnique_fiberMap_of_gluingIntertwiner (g : I)
   apply huψ
   intro s
   obtain ⟨t, ht, h⟩ := hη s
-  have et : t = f s := vertex_injective_of_frobenius hb hl 0
+  have et : t = f s := hi 0
     ((h 0).symm.trans (hf 0 s))
   exact ht.trans (congrArg (b) et)
 
@@ -159,7 +161,7 @@ theorem existsUnique_app_vertex_iff_forall_notMem
 
 end
 
-include hz hz' ha hb hl in
+include hz hz' ha hb in
 /-- For a rational horizontal map defined on the chart, compatibility
 with the first leg alone characterizes extension to the gluing. The
 extension acts by the given map at every vertex and preserves all spans. -/
@@ -170,24 +172,21 @@ theorem existsUnique_gluingIntertwiner_iff_mapsTo
       Set.MapsTo f (Set.range l) (Set.range l') := by
   constructor
   · rintro ⟨g, ⟨hf, -⟩, -⟩
-    have hi := vertex_injective_of_frobenius hb hl 0
+    have hi := B.vertex_injective_of_frobenius hb 0
     exact mapsTo_range_of_vertex 0 g.val (fun _ ↦ f) hf
       ((LinearMap.ker_eq_bot.mpr hi).le.trans bot_le)
   intro hm
-  have hm' (x) : (f ∘ₗ l) x ∈ Set.range l' := hm (Set.mem_range_self x)
-  let k := (f ∘ₗ l).codLift l' hl hm'
-  have hk : l' ∘ₗ k = f ∘ₗ l := LinearMap.comp_codLift _ _ _ _
-  refine q.existsUnique_gluingIntertwiner l r l' r' Z Z' hu hv hu' hv' f k ?_ hk ?_
+  refine q.existsUnique_gluingIntertwiner l r l' r' Z Z' hu hv hu' hv' f ?_ ?_
   · intro s
     apply B.bundle.sectionsToGenericFiber_injective U
     erw [hz, hz', ← hφ, map_smulₛₗ, map_smul, hφ, map_smulₛₗ]
     rfl
-  · ext x
-    have e : l' (k x) = f (l x) := DFunLike.congr_fun hk x
+  · intro x
+    obtain ⟨y, e⟩ := hm (Set.mem_range_self x)
+    refine ⟨y, e, ?_⟩
     have hc := (A.comm_iff_semiconj_frobenius B _).mp (WithRationalHom.comm φ)
     apply B.bundle.sectionsToGenericFiber_injective U
     apply B.frobenius_bijective.injective
-    simp only [LinearMap.comp_apply]
     erw [← hb, e, ← hφ, ha, hc, hφ]
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection

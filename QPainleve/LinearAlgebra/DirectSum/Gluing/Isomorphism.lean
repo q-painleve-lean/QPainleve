@@ -11,7 +11,7 @@ import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.RingTheory.Length
 
 /-!
-# Detecting isomorphisms of gluings on one side of each edge
+# Detecting isomorphisms of integer gluings by colength
 
 A vertexwise isomorphism descending to the gluing can still kill classes.
 To construct an inverse, it suffices to lift the image of the left leg of
@@ -26,53 +26,6 @@ open LinearMap Submodule
 namespace QPainleve.DirectSum.Gluing
 
 variable {R : Type*} [Ring R]
-
-section
-
-variable {V E : Type*} [DecidableEq V] [DecidableEq E]
-    {H H' : V → Type*} [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
-    [∀ i, AddCommGroup (H' i)] [∀ i, Module R (H' i)]
-    {K K' : E → Type*} [∀ i, AddCommGroup (K i)] [∀ i, Module R (K i)]
-    [∀ i, AddCommGroup (K' i)] [∀ i, Module R (K' i)] {s t : E → V}
-    {l : ∀ i, K i →ₗ[R] H (s i)} {r : ∀ i, K i →ₗ[R] H (t i)}
-    {l' : ∀ i, K' i →ₗ[R] H' (s i)} {r' : ∀ i, K' i →ₗ[R] H' (t i)}
-
-local notation "ι" => vertex H s t l r
-local notation "ι'" => vertex H' s t l' r'
-
-/-- The vertexwise inverse descends if each target left leg lifts to the
-source left leg and the opposite vertices embed in the target gluing. -/
-theorem bijective_of_comap_range_le (g : Gluing H s t l r →ₗ[R] Gluing H' s t l' r')
-    (f : ∀ i, H i ≃ₗ[R] H' i) (hg : ∀ i x, g (ι i x) = ι' i (f i x))
-    (hi : ∀ e, Function.Injective (ι' (t e)))
-    (hl : ∀ e, (range (l' e)).comap (f (s e)).toLinearMap ≤ range (l e)) :
-    Function.Bijective g := by
-  let m := fun i ↦ (ι i).comp (f i).symm.toLinearMap
-  have hm (e) (x) : m (s e) (l' e x) = m (t e) (r' e x) := by
-    have hu : (f (s e)).symm (l' e x) ∈ (range (l' e)).comap (f (s e)).toLinearMap := by
-      rw [mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
-      exact mem_range_self _ _
-    obtain ⟨y, hy⟩ := hl e hu
-    have h : ι (s e) (l e y) = ι (t e) (r e y) := vertex_left_eq_vertex_right H s t l r e y
-    have hr : r e y = (f (t e)).symm (r' e x) := by
-      apply (f (t e)).injective
-      apply hi e
-      rw [LinearEquiv.apply_symm_apply, ← hg, ← h, hg, hy, LinearEquiv.apply_symm_apply]
-      exact vertex_left_eq_vertex_right H' s t l' r' e x
-    simp only [m, comp_apply, LinearEquiv.coe_toLinearMap, ← hy, ← hr, h]
-  let d := lift H' s t l' r' m hm
-  have hd : d.comp g = LinearMap.id := by
-    apply hom_ext H s t l r
-    intro i x
-    simp [d, m, hg]
-  have hd' : g.comp d = LinearMap.id := by
-    apply hom_ext H' s t l' r'
-    intro i x
-    simp [d, m, hg]
-  exact Function.bijective_iff_has_inverse.mpr
-    ⟨d, DFunLike.congr_fun hd, DFunLike.congr_fun hd'⟩
-
-end
 
 variable {H H' : ℤ → Type*} [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
     [∀ i, AddCommGroup (H' i)] [∀ i, Module R (H' i)]
