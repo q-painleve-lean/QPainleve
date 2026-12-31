@@ -81,7 +81,9 @@ theorem pullbackGlobalSectionsOfEq_apply (M : Z.Modules) (s : Γ((pullback p).ob
 
 /-- Pulling a section through a commutative triangle agrees with direct restriction. -/
 @[simp] theorem pullbackGlobalSectionsOfEq_pullbackSections (M : Z.Modules) (s : Γ(M, ⊤)) :
-    j.pullbackGlobalSectionsOfEq R w M (p.pullbackSections M ⊤ s) = q.pullbackSections M ⊤ s := by
+    dsimp% only [Scheme.Hom.preimage_top]
+      (j.pullbackGlobalSectionsOfEq R w M (p.pullbackSections M ⊤ s) =
+        q.pullbackSections M ⊤ s) := by
   erw [pullbackGlobalSectionsOfEq_apply]
   have h := pullbackCompIsoOfEq_hom_app_pullbackSectionsLE w M ⊤ ⊤ (by simp) ⊤ (by simp) s
   erw [pullbackSectionsLE_top, pullbackSectionsLE_top, pullbackSectionsLE_top] at h
