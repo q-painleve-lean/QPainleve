@@ -29,17 +29,11 @@ theorem intermediate_ker_map :
 
 /-- For an arbitrary pair in the target only the part of its denominator
 lying in its numerator contributes to the preimage of the range. -/
-theorem intermediate_range_map_eq_sup_inf :
+theorem intermediate_range_map :
     intermediate V' U' (range (Subquotient.map f hv hu)) = V.map f ⊔ (V' ⊓ U') := by
   unfold Submodule.Subquotient.map
   erw [intermediate_def, range_mapQ, LinearMap.range_restrict,
     comap_map_mkQ, Submodule.map_sup, map_comap_subtype, map_comap_subtype,
     inf_eq_right.mpr (map_le_iff_le_comap.mpr hv), sup_comm]
-
-/-- The preimage of the range is the image of the source numerator
-enlarged by the target denominator. -/
-theorem intermediate_range_map (h : U' ≤ V') :
-    intermediate V' U' (range (Subquotient.map f hv hu)) = V.map f ⊔ U' := by
-  rw [intermediate_range_map_eq_sup_inf, inf_eq_right.mpr h]
 
 end Submodule.Subquotient

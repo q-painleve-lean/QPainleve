@@ -44,15 +44,15 @@ noncomputable def infSaturationEquivTorsion :
     rw [map_injective_iff]
     exact inf_le_right
   refine LinearEquiv.ofInjective (i) hi ≪≫ₗ LinearEquiv.ofEq _ _ ?_
-  rw [← intermediate_inj, intermediate_range_map_eq_sup_inf, intermediate_torsion',
+  rw [← intermediate_inj, intermediate_range_map, intermediate_torsion',
     Submodule.map_id, sup_eq_left.mpr (inf_le_inf_left P ((saturation S).le_closure Q))]
 
-theorem coe_infSaturationEquivTorsion_apply (x : (U).Subquotient Q) :
+@[simp] theorem coe_infSaturationEquivTorsion_apply (x : (U).Subquotient Q) :
     (infSaturationEquivTorsion P Q S x).val = i x := by
   rw [infSaturationEquivTorsion, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
     LinearEquiv.ofInjective_apply]
 
-@[simp] theorem coe_infSaturationEquivTorsion_mk (x : ↥(U)) :
+theorem coe_infSaturationEquivTorsion_mk (x : ↥(U)) :
     (infSaturationEquivTorsion P Q S (Quotient.mk x)).val =
       Quotient.mk (⟨x, x.prop.1⟩ : P) := by
   rw [coe_infSaturationEquivTorsion_apply, map_mk]
