@@ -196,10 +196,10 @@ theorem rotate_boundaryPrime (a j : ZMod n) :
     (P.rotate a).boundaryPrime j = P.boundaryPrime (j + a) := by
   apply Subtype.ext
   rw [(P.rotate a).coe_boundaryPrime, P.coe_boundaryPrime]
-  change P.boundaryι ((P.cycle.rotate a).componentGenericPoint j) =
-    P.boundaryι (P.cycle.componentGenericPoint (j + a))
-  rw [← P.cycle.reindex_r a, P.cycle.reindex_componentGenericPoint,
-    DihedralGroup.cycleVertexPerm_r_apply]
+  have h : (P.cycle.rotate a).componentGenericPoint j = P.cycle.componentGenericPoint (j + a) := by
+    rw [← P.cycle.reindex_r a, P.cycle.reindex_componentGenericPoint,
+      DihedralGroup.cycleVertexPerm_r_apply]
+  exact congrArg P.boundaryι h
 
 /-- Reindexing permutes boundary primes by the vertex action of the dihedral element. -/
 @[simp]

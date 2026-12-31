@@ -15,6 +15,7 @@ import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
+import QPainleve.LinearAlgebra.BilinearForm.Characteristic
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.SmoothRationalCurve
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
@@ -35,8 +36,10 @@ pairs:
 
 ## Main declarations
 
-* `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`: when
-  `D^⊥ = ⊥`, every prime curve meets the boundary.
+* `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`,
+  `QPainleve.NumberedSurfacePair.intersectionBilinForm_boundary_eq_zero_of_mem_boundaryOrthogonal`,
+  and `QPainleve.NumberedSurfacePair.primeDivisorClass_boundaryPrime_injective_of_nef_square_zero`:
+  boundary-orthogonal and nef square-zero properties for general numbered surface pairs.
 * `QPainleve.CyclePair.classIntersectionNumber_canonical_self`: `K_Y² = D²`.
 * `QPainleve.CyclePair.isNefSquareZero_iff_forall_boundaryPrime_eq_zero` and
   `QPainleve.CyclePair.classIntersectionNumber_boundaryPrime`: nef square-zero characterization
@@ -96,6 +99,79 @@ theorem exists_nef_square_zero_boundary_of_pairIso
   · rw [← hclass, Chow.classIntersectionNumber_pullback_of_isIso, hsq]
 
 end SurfacePair
+
+namespace NumberedSurfacePair
+
+open SurfacePair
+
+variable [IsSepClosed k] {n : ℕ} [NeZero n] (P : NumberedSurfacePair k n)
+
+/-- The boundary of a numbered surface pair has finitely many prime components. -/
+theorem finite_boundaryPrimes : P.boundaryIdeal.boundaryPrimes.Finite :=
+  Set.finite_coe_iff.mp (Finite.of_equiv (ZMod n)
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal))
+
+/-- The boundary of an `n`-component numbered surface pair has `n` prime components. -/
+@[simp]
+theorem ncard_boundaryPrimes : P.boundaryIdeal.boundaryPrimes.ncard = n := by
+  rw [← Nat.card_coe_set_eq,
+    Nat.card_congr (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).symm,
+    Nat.card_eq_fintype_card, ZMod.card]
+
+/-- If the boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` is trivial, then no prime divisor on
+`P.surface` is disjoint from the boundary. -/
+theorem not_disjoint_boundary_of_boundaryOrthogonal_eq_bot
+    (hbot : P.boundaryOrthogonal = ⊥) (q : CodimensionOnePoint P.surface) :
+    ¬ Disjoint (closure {(q : P.surface)}) (P.boundaryIdeal.support : Set P.surface) := by
+  intro hdisj
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)
+  have hmem : Additive.ofMul (LineBundleClass.primeDivisorClass q) ∈ P.boundaryOrthogonal := by
+    rw [P.mem_boundaryOrthogonal_iff]
+    intro j
+    have hbj : (P.boundaryPrime j : P.surface) ∈ P.boundaryIdeal.support :=
+      (P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)
+    have hne : P.boundaryPrime j ≠ q := fun heq ↦
+      Set.disjoint_left.mp hdisj (subset_closure (Set.mem_singleton _)) (heq ▸ hbj)
+    have hsub : closure {(P.boundaryPrime j : P.surface)} ⊆ P.boundaryIdeal.support :=
+      P.boundaryIdeal.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hbj)
+    have hinter : ¬ (closure {(P.boundaryPrime j : P.surface)} ∩
+        closure {(q : P.surface)}).Nonempty := by
+      rintro ⟨x, hx₁, hx₂⟩
+      exact Set.disjoint_left.mp hdisj hx₂ (hsub hx₁)
+    rw [Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul]
+    have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hdim.le hne
+    have hnpos : ¬ 0 < Chow.classIntersectionNumber k P.surface
+        (LineBundleClass.primeDivisorClass (P.boundaryPrime j))
+        (LineBundleClass.primeDivisorClass q) := by
+      rwa [Chow.classIntersectionNumber_primeDivisorClass_pos_iff k hdim.le hne]
+    omega
+  rw [hbot, Submodule.mem_bot] at hmem
+  have hqOne : LineBundleClass.primeDivisorClass q = 1 := Additive.ofMul.injective hmem
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k P.surface
+  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim q hH
+  exact (ne_of_gt hpos) (by rw [hqOne, Chow.classIntersectionNumber_one_left])
+
+/-- Every class in `D^⊥` pairs trivially with the total boundary class `[D]`. -/
+theorem intersectionBilinForm_boundary_eq_zero_of_mem_boundaryOrthogonal
+    {x : Additive (LineBundleClass P.surface)} (hx : x ∈ P.boundaryOrthogonal) :
+    Chow.intersectionBilinForm k P.surface (Additive.ofMul P.boundaryLineBundleClass) x = 0 := by
+  rw [P.ofMul_boundaryLineBundleClass_eq_sum, LinearMap.BilinForm.sum_left]
+  exact Finset.sum_eq_zero fun j _ ↦ (P.mem_boundaryOrthogonal_iff x).mp hx j
+
+/-- On a numbered surface pair with nef square-zero boundary, distinct components have distinct
+Picard classes. -/
+theorem primeDivisorClass_boundaryPrime_injective_of_nef_square_zero
+    (hnef : P.boundaryLineBundleClass.IsNef k (P.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k P.surface
+      P.boundaryLineBundleClass P.boundaryLineBundleClass = 0) :
+    Function.Injective (fun j ↦ LineBundleClass.primeDivisorClass (P.boundaryPrime j)) :=
+  fun i j hij ↦ P.boundaryPrime_injective
+    (P.isEffectiveCartier_boundaryIdeal.primeDivisorClass_injOn_of_isPreconnected_of_isNef
+      P.isConnected_support_boundaryIdeal.isPreconnected hnef hsq
+      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
+      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)) hij)
+
+end NumberedSurfacePair
 
 namespace CyclePair
 
@@ -216,75 +292,15 @@ theorem classIntersectionNumber_boundaryPrime (P : CyclePair k n) (h : P.IsNefSq
 /-- On a cycle pair with nef square-zero boundary, distinct components have distinct Picard
 classes. -/
 theorem primeDivisorClass_boundaryPrime_injective (P : CyclePair k n) (h : P.IsNefSquareZero) :
-    Function.Injective (fun j ↦ LineBundleClass.primeDivisorClass (P.boundaryPrime j)) := by
-  intro i j hij
-  exact P.boundaryPrime_injective
-    (P.isEffectiveCartier_boundaryIdeal.primeDivisorClass_injOn_of_isPreconnected_of_isNef
-      P.isConnected_support_boundaryIdeal.isPreconnected
-      (P.isNefSquareZero_def.mp h).1 (P.isNefSquareZero_def.mp h).2
-      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
-      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)) hij)
-
-/-- The boundary of a numbered surface pair has finitely many prime components. -/
-theorem _root_.QPainleve.NumberedSurfacePair.finite_boundaryPrimes
-    (P : NumberedSurfacePair k n) : P.boundaryIdeal.boundaryPrimes.Finite :=
-  Set.finite_coe_iff.mp (Finite.of_equiv (ZMod n)
-    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal))
-
-/-- The boundary of an `n`-component numbered surface pair has `n` prime components. -/
-@[simp]
-theorem _root_.QPainleve.NumberedSurfacePair.ncard_boundaryPrimes
-    (P : NumberedSurfacePair k n) : P.boundaryIdeal.boundaryPrimes.ncard = n := by
-  rw [← Nat.card_coe_set_eq,
-    Nat.card_congr (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).symm,
-    Nat.card_eq_fintype_card, ZMod.card]
-
-/-- If the boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` is trivial, then no prime divisor on
-`P.surface` is disjoint from the boundary. -/
-theorem _root_.QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot
-    (P : NumberedSurfacePair k n) (hbot : P.boundaryOrthogonal = ⊥)
-    (q : CodimensionOnePoint P.surface) :
-    ¬ Disjoint (closure {(q : P.surface)}) (P.boundaryIdeal.support : Set P.surface) := by
-  intro hdisj
-  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)
-  have hmem : Additive.ofMul (LineBundleClass.primeDivisorClass q) ∈ P.boundaryOrthogonal := by
-    rw [P.mem_boundaryOrthogonal_iff]
-    intro j
-    have hbj : (P.boundaryPrime j : P.surface) ∈ P.boundaryIdeal.support :=
-      (P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)
-    have hne : P.boundaryPrime j ≠ q := fun heq ↦
-      Set.disjoint_left.mp hdisj (subset_closure (Set.mem_singleton _)) (heq ▸ hbj)
-    have hsub : closure {(P.boundaryPrime j : P.surface)} ⊆ P.boundaryIdeal.support :=
-      P.boundaryIdeal.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hbj)
-    have hinter : ¬ (closure {(P.boundaryPrime j : P.surface)} ∩
-        closure {(q : P.surface)}).Nonempty := by
-      rintro ⟨x, hx₁, hx₂⟩
-      exact Set.disjoint_left.mp hdisj hx₂ (hsub hx₁)
-    rw [Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul]
-    have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hdim.le hne
-    have hnpos : ¬ 0 < Chow.classIntersectionNumber k P.surface
-        (LineBundleClass.primeDivisorClass (P.boundaryPrime j))
-        (LineBundleClass.primeDivisorClass q) := by
-      rwa [Chow.classIntersectionNumber_primeDivisorClass_pos_iff k hdim.le hne]
-    omega
-  rw [hbot, Submodule.mem_bot] at hmem
-  have hqOne : LineBundleClass.primeDivisorClass q = 1 := Additive.ofMul.injective hmem
-  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k P.surface
-  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim q hH
-  exact (ne_of_gt hpos) (by rw [hqOne, Chow.classIntersectionNumber_one_left])
+    Function.Injective (fun j ↦ LineBundleClass.primeDivisorClass (P.boundaryPrime j)) :=
+  P.toNumberedSurfacePair.primeDivisorClass_boundaryPrime_injective_of_nef_square_zero
+    h.isNef h.self_intersection_eq_zero
 
 /-- Any cycle pair with trivial boundary orthogonal complement `D^⊥ = 0` is root-free. -/
 theorem isRootFree_of_boundaryOrthogonal_eq_bot (P : CyclePair k n)
     (hbot : P.boundaryOrthogonal = ⊥) : P.IsRootFree :=
   P.isRootFree_def.mpr fun q hdisj ↦
     (P.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot hbot q hdisj).elim
-
-/-- Every class in `D^⊥` pairs trivially with the total boundary class `[D]`. -/
-theorem classIntersectionNumber_boundary_eq_zero_of_mem_boundaryOrthogonal (P : CyclePair k n)
-    {x : Additive (LineBundleClass P.surface)} (hx : x ∈ P.boundaryOrthogonal) :
-    Chow.intersectionBilinForm k P.surface (Additive.ofMul P.boundaryLineBundleClass) x = 0 := by
-  rw [P.ofMul_boundaryLineBundleClass_eq_sum, LinearMap.BilinForm.sum_left]
-  exact Finset.sum_eq_zero fun j _ ↦ (P.mem_boundaryOrthogonal_iff x).mp hx j
 
 /-- On a cycle pair with nef square-zero boundary, the total boundary class `δ = [D]` lies in
 `D^⊥`. -/
@@ -454,22 +470,10 @@ pairing: `x² ≡ x · D (mod 2)` for every `x ∈ Pic(Y)`. -/
 theorem isCharacteristic_boundaryLineBundleClass (P : CyclePair k n) :
     (Chow.intersectionBilinForm k P.surface).IsCharacteristic
       (Additive.ofMul P.boundaryLineBundleClass) := by
-  have hchar := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k P.surface
-  rw [LinearMap.BilinForm.isCharacteristic_iff] at hchar ⊢
-  intro x
-  obtain ⟨m, hm⟩ := hchar x
-  have hK : Chow.intersectionBilinForm k P.surface
-      (Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2))) x -
-      Chow.intersectionBilinForm k P.surface x x = 2 * m := by
-    simpa only [Chow.intersectionBilinForm_def] using hm
-  have hneg : Chow.intersectionBilinForm k P.surface
-      (Additive.ofMul P.boundaryLineBundleClass) x =
-      -Chow.intersectionBilinForm k P.surface
-        (Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2))) x := by
-    rw [P.boundaryLineBundleClass_eq_canonical_inv, ofMul_inv, LinearMap.BilinForm.neg_left]
-  refine ⟨m - Chow.intersectionBilinForm k P.surface
-      (Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2))) x, ?_⟩
-  linarith
+  rw [P.boundaryLineBundleClass_eq_canonical_inv, ofMul_inv]
+  exact LinearMap.BilinForm.isCharacteristic_neg_iff.mpr
+    ((Chow.intersectionBilinForm_def k P.surface) ▸
+      Chow.isCharacteristic_canonicalBundle_of_isRationalOver k P.surface)
 
 /-- Every class in the boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` has even self-intersection. -/
 theorem even_self_intersection_of_mem_boundaryOrthogonal (P : CyclePair k n)
@@ -477,7 +481,7 @@ theorem even_self_intersection_of_mem_boundaryOrthogonal (P : CyclePair k n)
     Even (Chow.intersectionBilinForm k P.surface x x) := by
   have hchar := (LinearMap.BilinForm.isCharacteristic_iff.mp
     P.isCharacteristic_boundaryLineBundleClass) x
-  have hzero := P.classIntersectionNumber_boundary_eq_zero_of_mem_boundaryOrthogonal hx
+  have hzero := P.intersectionBilinForm_boundary_eq_zero_of_mem_boundaryOrthogonal hx
   rw [hzero, zero_sub] at hchar
   obtain ⟨m, hm⟩ := hchar
   exact ⟨-m, by omega⟩
@@ -513,16 +517,11 @@ theorem boundaryClass_injective_of_nef_square_zero (M : MarkedPair k n B)
     (hsq : Chow.classIntersectionNumber k M.surface
       M.boundaryLineBundleClass M.boundaryLineBundleClass = 0) :
     Function.Injective (M.boundaryClass) := by
-  have hconn := M.isConnected_support_boundaryIdeal.isPreconnected
   intro i j hij
   have hclass := congrArg M.picardMarking hij
   rw [M.picardMarking_boundaryClass, M.picardMarking_boundaryClass] at hclass
-  apply M.boundaryPrime_injective
-  exact M.isEffectiveCartier_boundaryIdeal.primeDivisorClass_injOn_of_isPreconnected_of_isNef
-    hconn hnef hsq
-    ((M.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
-    ((M.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j))
-    (congrArg Additive.toMul hclass)
+  exact M.toNumberedSurfacePair.primeDivisorClass_boundaryPrime_injective_of_nef_square_zero
+    hnef hsq (congrArg Additive.toMul hclass)
 
 local notation "δ" => M.boundaryLineBundleClass
 local notation "d" => M.boundaryClass

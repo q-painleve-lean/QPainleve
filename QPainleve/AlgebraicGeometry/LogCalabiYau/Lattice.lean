@@ -162,6 +162,7 @@ theorem sigPos_picardLattice : P.picardLattice.sigPos = 1 := by
   let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
   let : IsRegular P.surface := IsRegular.of_smooth (P.surface ↘ S)
   let hdimP := (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)).le
+  -- Resolve the rational surface `P.surface` and `ℙ²` by a common closed-point blow-up tower.
   obtain ⟨m, r, V, W, T, U, e, hT, hU, he⟩ :=
     P.surface.exists_common_pointBlowup_resolution_projectivePlane k
   let : V.Over S := ⟨T.toBase ≫ P.surface ↘ S⟩
@@ -188,6 +189,7 @@ theorem sigPos_picardLattice : P.picardLattice.sigPos = 1 := by
   let : Module.Finite ℤ (Additive (LineBundleClass
       (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k))))) :=
     moduleFinite_picard_proj (k := k) (V := Fin 3 → k) (by omega)
+  -- Each point blow-up preserves `sigPos`; compute `sigPos` on both sides of `V ≅ W`.
   let hTreg := hT.isRegularPointTower (P.surface ↘ S)
   let hUreg := hU.isRegularPointTower
     (Proj (SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k)) ↘ S)
@@ -198,6 +200,7 @@ theorem sigPos_picardLattice : P.picardLattice.sigPos = 1 := by
     (fun i ↦ hUreg.centreResidueDegree_eq_one_of_isAlgClosed k i)
   have hsigP2 := Chow.signature_picardLattice_projectivePlane hP2
   rw [Chow.picardLatticeProjectivePlane_eq hP2] at hsigP2
+  -- Transport the Picard lattice isometry across `e : V ≅ W`.
   let isoVW : (Chow.picardLatticeTower k hTreg hVdim).Isometry
       (Chow.picardLatticeTower k hUreg hWdim) :=
     let cV := Chow.picardLatticeTowerCarrierEquiv k hTreg hVdim
