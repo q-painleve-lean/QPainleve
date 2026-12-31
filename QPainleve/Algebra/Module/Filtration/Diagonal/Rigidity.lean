@@ -9,7 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import TauCeti.LinearAlgebra.End.Basic
+public import QPainleve.LinearAlgebra.End.FilteredCentralizer
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -53,6 +53,32 @@ theorem bijective_of_shifts
     obtain ⟨l, u, v⟩ := ht i n
     rw [← u, ← v, ← Submodule.map_comp, hc, Submodule.map_comp, hz]
   exact ⟨⟨f.injective_of_map_steps_eq ha hex hs h hf hd, hp.surjective hq hi hne hc hm⟩, h⟩
+
+/-- If the filtered centralizer of the source consists of scalars, every intertwiner
+respecting the zero steps is a unique scalar multiple of any fixed nonzero such map. -/
+theorem existsUnique_eq_smul_of_filteredCentralizer_eq_bot
+    [FiniteDimensional K ((∀ i, M ⧸ P i 0) ⧸ LinearMap.range (filtrationDiagonal P 0))]
+    (hp : IsIndexStable A (fun i ↦ P i 0)) (hq : IsIndexStable B (fun i ↦ Q i 0))
+    (hi : 0 < (filtrationDiagonal P 0).index)
+    (he : (filtrationDiagonal P 0).index = (filtrationDiagonal Q 0).index)
+    (hE : Module.End.filteredCentralizer A (fun i ↦ P i 0) = ⊥)
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hs : (⨅ i, ⨅ n, P i n) = ⊥)
+    (hf : ∀ i n, FiniteDimensional K ((P i n).Subquotient (P i (n + 1))))
+    (hd : ∀ i n, finrank K ((P i n).Subquotient (P i (n + 1))) =
+      finrank K ((Q i n).Subquotient (Q i (n + 1))))
+    (ht : ∀ i n, ∃ l, (P i 0).map (A l) = P i n ∧ (Q i 0).map (B l) = Q i n)
+    {f : M →ₗ[K] N} (hne : f ≠ 0) (hc : ∀ l, f ∘ₗ A l = B l ∘ₗ f)
+    (hm : ∀ i, (P i 0).map f ≤ Q i 0)
+    (g : M →ₗ[K] N) (hg : ∀ l, g ∘ₗ A l = B l ∘ₗ g)
+    (hu : ∀ i, (P i 0).map g ≤ Q i 0) : ∃! c : K, g = c • f := by
+  obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq hi he ha hex hs hf hd ht hne hc hm
+  have : Nontrivial M := by
+    by_contra! h
+    exact hne (Subsingleton.elim _ _)
+  exact f.existsUnique_eq_smul_of_filteredCentralizer_eq_bot hb.1 hc hE g hg
+    (by rw [range_eq_top.mpr hb.2]; exact le_top)
+    (fun i ↦ (hu i).trans (hstep i 0).ge)
 
 variable [IsAlgClosed K]
 
@@ -110,22 +136,9 @@ theorem existsUnique_eq_smul
     (hm : ∀ i, (P i 0).map f ≤ Q i 0)
     (g : M →ₗ[K] N) (hg : ∀ l, g ∘ₗ A l = B l ∘ₗ g)
     (hu : ∀ i, (P i 0).map g ≤ Q i 0) : ∃! c : K, g = c • f := by
-  obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq hi he ha hex hs hf hd ht hne hc hm
-  let e := LinearEquiv.ofBijective f hb
-  let u := e.symm.toLinearMap ∘ₗ g
-  have heq : f ∘ₗ u = g := by
-    ext x
-    exact e.apply_symm_apply (g x)
-  have hc' (l : Λ) : u ∘ₗ A l = A l ∘ₗ u := by
-    apply (LinearMap.cancel_left hb.1).mp
-    rw [← LinearMap.comp_assoc, heq, ← LinearMap.comp_assoc, hc,
-      LinearMap.comp_assoc, heq, hg]
-  have hm' (i : ι) : (P i 0).map u ≤ P i 0 := by
-    rw [← map_le_map_iff_of_injective hb.1, ← Submodule.map_comp, heq, hstep]
-    exact hu i
-  obtain ⟨c, h⟩ := hp.exists_eq_smul_id hi ha hex hs hf
-    (fun i n ↦ (ht i n).imp fun _ h' ↦ h'.1) u hc' hm'
-  have hgf : g = c • f := by rw [← heq, h, comp_smul]; rfl
-  exact ⟨c, hgf, fun d hd' ↦ smul_left_injective K hne (hd'.symm.trans hgf)⟩
+  refine hp.existsUnique_eq_smul_of_filteredCentralizer_eq_bot hq hi he ?_ ha hex hs hf hd ht
+    hne hc hm g hg hu
+  exact Module.End.filteredCentralizer_eq_bot_iff.mpr
+    (hp.exists_eq_smul_id hi ha hex hs hf (fun i n ↦ (ht i n).imp fun _ h' ↦ h'.1))
 
 end Submodule.IsIndexStable
