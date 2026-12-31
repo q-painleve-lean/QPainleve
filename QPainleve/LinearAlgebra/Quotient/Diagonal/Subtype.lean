@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Quotient.Prod.Subtype
+import QPainleve.LinearAlgebra.Quotient.Pi
+import TauCeti.LinearAlgebra.Submodule.Transversality
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
+
+/-! # Solving part of a diagonal before passing to the remaining quotients -/
+
+public section
+
+open LinearMap Function
+
+namespace Submodule
+
+variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    (P : ι → Submodule R M) (p : ι → Prop)
+
+local notation "J" => {i // ¬p i}
+local notation "H" => (⨅ i : Subtype p, P (Subtype.val i))
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+local notation "A" => (LinearMap.pi fun i : Subtype p ↦ mkQ (P (Subtype.val i)))
+local notation "B" => (fun i : J ↦ P (Subtype.val i))
+local notation "Q" => (fun i : J ↦ comap (Submodule.subtype H) (P (Subtype.val i)))
+local notation "E" => (LinearMap.pi fun i : J ↦ mkQ ((Q) i))
+
+/-- The remaining conditions on the common intersection cut out
+the original solution module, without any solvability assumptions. -/
+theorem map_subtype_iInf_comap_compl :
+    (⨅ i : J, (Q) i).map (H).subtype = ⨅ i, P i := by
+  rw [← comap_iInf, map_comap_subtype, iInf_subtype, iInf_subtype, iInf_split P p]
+
+/-- Simultaneous lifting separates into three conditions. Solve the selected
+rows, reach every remaining quotient from their common intersection, then
+solve the induced system inside that intersection. -/
+theorem surjective_pi_mkQ_iff_subtype :
+    Surjective D ↔ Surjective A ∧ (∀ i : J, (H) ⊔ P i.val = ⊤) ∧ Surjective E := by
+  rw [surjective_pi_iff_subtype _ p, ker_pi,
+    iInf_congr fun i : Subtype p ↦ ker_mkQ (P i.val)]
+  refine and_congr_right fun _ ↦ ?_
+  have ht : Surjective ((LinearMap.pi fun i : J ↦ (P i.val).mkQ) ∘ₗ (H).subtype) →
+      ∀ i : J, (H) ⊔ P i.val = ⊤ := by
+    intro hs i
+    rw [sup_comm, ← codisjoint_iff, ← surjective_mkQ_comp_subtype_iff]
+    exact (surjective_eval i).comp hs
+  rw [← and_iff_right_of_imp ht]
+  refine and_congr_right fun h ↦ ?_
+  obtain ⟨e, he⟩ := exists_pi_mkQ_comap_equiv B (H).subtype (by simpa using h)
+  rw [he]
+  exact EquivLike.comp_surjective _ e
+
+/-- In a diagonal with unconstrained rows, deleting those rows
+does not change solvability. -/
+theorem surjective_pi_mkQ_ite_top_iff [DecidablePred p] :
+    Surjective (LinearMap.pi fun i ↦ (if p i then P i else ⊤).mkQ) ↔ Surjective A := by
+  let U i := if p i then P i else ⊤
+  have he : (fun i : Subtype p ↦ U i.val) = fun i ↦ P i.val := by
+    funext i
+    exact ite_eq_left i.property
+  have ht (i : J) : Subsingleton (M ⧸ U i.val) := by
+    rw [show U i.val = ⊤ from ite_eq_right i.property]
+    infer_instance
+  rw [surjective_pi_iff_subtype (fun i ↦ (U i).mkQ) p]
+  refine (and_iff_left (fun _ ↦ ⟨0, Subsingleton.elim _ _⟩)).trans ?_
+  exact (congrArg (fun V : Subtype p → Submodule R M ↦
+    Surjective (LinearMap.pi fun i ↦ (V i).mkQ)) he).to_iff
+
+/-- If the selected equations are solvable and every remaining quotient
+is reached from their intersection, taking the induced diagonal there
+preserves the full obstruction module. -/
+theorem nonempty_cokernelPiMkQEquivSubtype (ha : Surjective A)
+    (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) :
+    Nonempty (((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ≃ₗ[R]
+      ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E)) := by
+  have hc := nonempty_quotientRangePiEquivSubtype (fun i ↦ (P i).mkQ) p ha
+  rw [ker_pi, iInf_congr fun i : Subtype p ↦ ker_mkQ (P i.val)] at hc
+  obtain ⟨e, he⟩ := exists_pi_mkQ_comap_equiv B (H).subtype (by simpa using ht)
+  exact ⟨hc.some.trans (cokerEquivOfComp (f := E) (g := (LinearMap.pi fun i : J ↦
+    (P i.val).mkQ) ∘ₗ (H).subtype) (LinearEquiv.refl R _) e he.symm).symm⟩
+
+end Submodule
