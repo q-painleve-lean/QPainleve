@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-! # Cokernel of a pair of surjections -/
 
@@ -24,19 +25,20 @@ of any two lifts, taken modulo the sum of the kernels. -/
 def cokernelProdEquivOfSurjective (f : M →ₗ[R] P) (g : M →ₗ[R] Q)
     (hf : Surjective f) (hg : Surjective g) :
     ((P × Q) ⧸ range (f.prod g)) ≃ₗ[R] M ⧸ (ker f ⊔ ker g) :=
-  (Submodule.Quotient.equiv _ _
+  (cokerEquivOfComp (f := (ker f).mkQ.prod (ker g).mkQ) (g := f.prod g)
+    (LinearEquiv.refl R M)
     ((f.quotKerEquivOfSurjective hf).prodCongr (g.quotKerEquivOfSurjective hg))
-    (show (range ((ker f).mkQ.prod (ker g).mkQ)).map _ = range (f.prod g) from by
-      rw [← range_comp]
-      rfl)).symm ≪≫ₗ cokernelProdMkQEquiv (ker f) (ker g)
+    rfl).symm ≪≫ₗ cokernelProdMkQEquiv (ker f) (ker g)
 
 @[simp] theorem cokernelProdEquivOfSurjective_mk (x y : M) :
     f.cokernelProdEquivOfSurjective g hf hg (Submodule.Quotient.mk (f x, g y)) =
       Submodule.Quotient.mk (y - x) := by
-  rw [cokernelProdEquivOfSurjective, LinearEquiv.trans_apply]
-  convert cokernelProdMkQEquiv_mk (ker f) (ker g) x y using 2
-  rw [LinearEquiv.symm_apply_eq]
-  rfl
+  rw [cokernelProdEquivOfSurjective, LinearEquiv.trans_apply,
+    cokerEquivOfComp_symm_mk (f := (ker f).mkQ.prod (ker g).mkQ) (g := f.prod g)
+      (LinearEquiv.refl R M)
+      ((f.quotKerEquivOfSurjective hf).prodCongr (g.quotKerEquivOfSurjective hg)) rfl (f x, g y)]
+  simp only [LinearEquiv.prodCongr_symm, LinearEquiv.prodCongr_apply,
+    quotKerEquivOfSurjective_symm_apply, cokernelProdMkQEquiv_mk]
 
 @[simp] theorem cokernelProdEquivOfSurjective_symm_mk (x : M) :
     (f.cokernelProdEquivOfSurjective g hf hg).symm (Submodule.Quotient.mk x) =

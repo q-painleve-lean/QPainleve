@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.IndexDegree
+public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Index.Degree
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 

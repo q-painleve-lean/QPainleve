@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Index
+public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Index.Basic
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Twist
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
 

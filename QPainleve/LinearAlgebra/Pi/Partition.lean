@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.LinearMap.Index
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.LinearAlgebra.Pi
 
 /-! # Index of a simultaneous linear system in two blocks -/
@@ -36,7 +37,8 @@ theorem finite_iff_and_index_pi_of_partition (p : ι → Prop) (a : ∀ i, W →
     intro w
     rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.piEquivPiSubtypeProd_apply]
     rfl
-  rw [← he, index_equiv_comp, ker_comp_of_ker_eq_bot _ (ker_eq_bot.mpr e.injective), range_comp]
-  exact ⟨and_congr_right fun _ ↦ Module.Finite.equiv_iff (Submodule.Quotient.equiv _ _ e rfl), rfl⟩
+  refine ⟨and_congr (Module.Finite.equiv_iff (kerEquivOfComp (g := b) (LinearEquiv.refl R W) e he))
+    (Module.Finite.equiv_iff (cokerEquivOfComp (g := b) (LinearEquiv.refl R W) e he)), ?_⟩
+  rw [← he, index_equiv_comp]
 
 end LinearMap

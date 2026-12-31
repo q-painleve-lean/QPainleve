@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.Saturated.Basic
+import TauCeti.LinearAlgebra.LinearEquiv.Range
 
 /-! # Sections of a saturated subbundle in coordinates -/
 
@@ -65,19 +66,19 @@ def sectionsSaturatedSubbundleEquiv :
     sectionsBasePresheafFunctor_map_app_hom_apply R j _ s
   have hi : Function.Injective a := fun x y h ↦
     j.app_injective_of_mono A (by rwa [← ha, ← ha])
-  (LinearEquiv.ofInjective (e.symm.toLinearMap.comp a) (e.symm.injective.comp hi)).trans
-    (LinearEquiv.ofEq _ _ (by
-      ext w
-      rw [hS, ← E.exists_saturatedSubbundleι_app_eq_iff L hX, LinearMap.mem_range]
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e.symm_apply_eq, ha]
-      rfl))
+  a.equivOfMemIffApplyMemRange hi e S (by
+    intro w
+    rw [hS, ← E.exists_saturatedSubbundleι_app_eq_iff L hX, LinearMap.mem_range]
+    simp only [ha]
+    rfl)
 
 @[simp] theorem sectionsSaturatedSubbundleEquiv_apply (s : Γ((E.saturatedSubbundle L hX).obj, A)) :
     (sectionsSaturatedSubbundleEquiv hX L e hS s).val =
       e.symm ((E.saturatedSubbundleι L hX).hom.app A s) := by
-  rw [sectionsSaturatedSubbundleEquiv]
-  exact congrArg e.symm
-    (sectionsBasePresheafFunctor_map_app_hom_apply R _ (Opposite.op A) s)
+  rw [eq_comm, e.symm_apply_eq]
+  erw [sectionsSaturatedSubbundleEquiv,
+    LinearMap.apply_equivOfMemIffApplyMemRange,
+    sectionsBasePresheafFunctor_map_app_hom_apply]
 
 @[simp↓] theorem app_sectionsSaturatedSubbundleEquiv_symm (w : S) :
     (E.saturatedSubbundleι L hX).hom.app A ((sectionsSaturatedSubbundleEquiv hX L e hS).symm w) =
