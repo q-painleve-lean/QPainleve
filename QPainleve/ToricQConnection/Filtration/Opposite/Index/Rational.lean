@@ -109,7 +109,9 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
       finrank K (S ⧸ (B)) ∧
     (diagonalIndex A S = diagonalIndex Q T ↔
       T ≤ S ∧ S ⊓ E u 0 ⊔ S ⊓ E (-u) 0 = S) := by
-  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq ha he hex hx f hs hV
+  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
+    (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
+    hx f hs hV 0
   rw [nonvertical_eq hu hn]
   refine finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hn
     ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
@@ -188,7 +190,9 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
     isGreatest_diagonalIndex_and_isLeast_matchingIntersections ha he hex hp hf hu hn hd hm hv hk
   have hsub {S} (hS : S ∈ U) : S ≤ (D) ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       ∀ i, v i ≠ u → v i ≠ -u → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
-    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq ha he hex hx f hS.1 hS.2
+    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
+      (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
+      hx f hS.1 hS.2 0
     exact ⟨hle, hS.1, fun i hi hi' ↦ heq i (hn i hi hi')⟩
   have hj : (J) ∈ U := by
     refine ⟨hmin.1.1.2.1, (isLeast_matchingIntersections_with_span_image_eq ha he hx f hu
@@ -258,8 +262,9 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
     let V := span L (f '' S)
     have hV : V.comap G = V :=
       comap_span_image_eq_of_forall_mem_invtSubmodule hx f hg hs
-    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq ha he hex hx f hs
-      (show span L (f '' S) = V from rfl)
+    obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
+      (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
+      hx f hs (show span L (f '' S) = V from rfl) 0
     exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦ heq i (hn' i h₁ h₂)⟩
   rw [nonvertical_eq (show x z = 0 by simp) hn']
   constructor

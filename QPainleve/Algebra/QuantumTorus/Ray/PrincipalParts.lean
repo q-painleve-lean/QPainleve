@@ -52,16 +52,17 @@ theorem flat_quotient_extend_of_rayEquivariant (u : N)
 
 section
 
-open scoped nonZeroDivisors
+open scoped nonZeroDivisors Pointwise
 open Multiplicative TauCeti TwistedMonoidAlgebra LaurentPolynomial
 
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {K M : Type*} [Field K] {q : Kˣ}
     [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
     {v : ι → N} {P : ι → ℤ → Submodule K M}
-    (ha : ∀ i, Antitone (P i)) (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hex : ∀ i, ⨆ j, P i j = ⊤)
     {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    (ha : ∀ i, x (v i) ≠ 0 → Antitone (P i))
+    (he : ∀ i, x (v i) ≠ 0 → ∀ j, a (of (ofAdd x)) • P i j = P i (j + x (v i)))
+    (hex : ∀ i, x (v i) ≠ 0 → (⨆ j, P i j) = ⊤)
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
     {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
     (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
@@ -75,10 +76,11 @@ local notation "D" => Submodule.restrictScalars K
 
 include ha he hex hx hs hV in
 /-- An invariant submodule lies in the full preimage of its rational span
-and has the same principal parts there along every ray on which the
-localizing character is nonzero. -/
-theorem le_and_map_mkQ_eq_of_span_image_eq :
-    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
+and has the same principal parts there at every cut along rays moved
+by the localizing character. Only the shifts by this character on
+these rays are required. -/
+theorem le_and_map_mkQ_eq_of_span_image_eq (n : ℤ) :
+    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i n).mkQ = (D).map (P i n).mkQ := by
   let B : InvariantSubmodule a := ⟨S, hs⟩
   have hd : (D) = (invariantSaturation hx B).val := by
     rw [← hV]
@@ -86,8 +88,8 @@ theorem le_and_map_mkQ_eq_of_span_image_eq :
   rw [hd]
   refine ⟨(invariantSaturation hx).le_closure B, fun i hi ↦ ?_⟩
   rw [coe_invariantSaturation]
-  have ht := map_mkQ_saturation_eq_of_shift (ha i) (hex i)
-    (by rw [hx]; exact (isRayEquivariant_def _ _ _).mp (he i) x) hi (invariantLaurent hx B) 0
+  have ht := map_mkQ_saturation_eq_of_shift (ha i hi) (hex i hi)
+    (by rw [hx]; exact he i hi) hi (invariantLaurent hx B) n
   rw [restrictScalars_invariantLaurent] at ht
   exact ht.symm
 
