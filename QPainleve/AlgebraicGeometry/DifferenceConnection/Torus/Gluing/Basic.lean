@@ -32,6 +32,7 @@ open FiniteLocallyFreeSheaf
 universe u
 
 attribute [local instance] Scheme.Modules.sectionsBaseModule Scheme.algebraOfOver
+  Scheme.Modules.isScalarTower_sectionsBaseModule
 
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     {A B : RationalDifferenceConnection σ} {U : X.Opens} [Nonempty U]
@@ -42,7 +43,6 @@ local notation "H" => A.bundle.obj.presheaf.obj (Opposite.op U)
 local notation "H'" => B.bundle.obj.presheaf.obj (Opposite.op U)
 local notation "a" => A.bundle.sectionsToGenericFiber U
 local notation "b" => B.bundle.sectionsToGenericFiber U
-local notation "F" => A.toFrobeniusModule.obj.frobenius
 local notation "G" => B.toFrobeniusModule.obj.frobenius
 
 variable {q : Rˣ}
@@ -109,32 +109,16 @@ theorem existsUnique_fiberMap_of_gluingIntertwiner (g : I)
   obtain ⟨f, ⟨hf, hx⟩, -⟩ :=
     q.existsUnique_vertexMap_of_map_Iic_le_of_map_Ici_le l r l' r' Z Z' hu hv hu' hv'
       (hi 0) g hL hR
-  have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj U
-  have := Scheme.Modules.isScalarTower_sectionsBaseModule R B.bundle.obj U
-  let m : H →ₗ[Γ(X, U)] H' :=
-    { f.toAddMonoidHom with
-      map_smul' := f.map_smul_of_adjoin_unit_eq_top z hgen fun s ↦ by
-        rw [← hz, ← hz', hx] }
-  obtain ⟨ψ, hψ, huψ⟩ := existsUnique_genericFiber_map_of_sections hU m
-  have hc : ψ.hom.hom.comp F = (G).comp ψ.hom.hom := by
-    apply LinearMap.ext_on_range hs
-    intro x
+  let m := f.extendScalarsOfAdjoinUnit z hgen fun s ↦ by rw [← hz, ← hz', hx]
+  have hm (x) : b (f (l x)) = G (b (f (r x))) := by
     have he := congrArg g.val (vertex_left_eq_vertex_right V id (· + 1) L D 0 x)
     simp only [hf, id_eq] at he
     obtain ⟨y, hy⟩ := (vertex_eq_vertex_add_one_iff V' L' D' 0 (hi 0) (hi 1) _ _).mp he
     obtain ⟨e, e'⟩ := Prod.mk.inj (show (l' y, r' y) = (f (l x), f (r x)) from hy)
-    change ψ.hom (F (a (r x))) = G (ψ.hom (a (r x)))
-    rw [← ha, hψ, hψ]
-    change b (f (l x)) = G (b (f (r x)))
     rw [← e, ← e', hb]
-  have he := (A.comm_iff_semiconj_frobenius B ψ).mpr (DFunLike.congr_fun hc)
-  refine ⟨WithRationalHom.homMk ψ he, fun s ↦ ⟨f s, ?_, fun i ↦ hf i s⟩, ?_⟩
-  · erw [WithRationalHom.fiberMap_homMk]
-    exact hψ s
-  intro η hη
-  apply WithRationalHom.hom_ext
-  erw [WithRationalHom.fiberMap_homMk]
-  apply huψ
+  obtain ⟨φ, hφ, huφ⟩ := existsUnique_fiberMap_sectionsToGenericFiber_of_span
+    (A := A) (B := B) hU m l r hs ha hm
+  refine ⟨φ, fun s ↦ ⟨f s, hφ s, fun i ↦ hf i s⟩, fun η hη ↦ huφ η ?_⟩
   intro s
   obtain ⟨t, ht, h⟩ := hη s
   have et : t = f s := hi 0

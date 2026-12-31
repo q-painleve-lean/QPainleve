@@ -27,6 +27,7 @@ variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
 open QPainleve.IntegralTorus
 
 attribute [local instance] Scheme.Modules.sectionsBaseModule Scheme.algebraOfOver
+  Scheme.Modules.isScalarTower_sectionsBaseModule
 
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] {q : Rˣ}
     (p : Operators q (Module.End R Γ(A.bundle.obj, U)))
@@ -66,12 +67,7 @@ theorem mem_intertwiners_iff_existsUnique_fiberMap (hU : IsAffineOpen U)
   constructor
   · intro hf
     obtain ⟨hF, hX⟩ := (p.mem_intertwiners_iff r f).mp hf
-    have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj U
-    have := Scheme.Modules.isScalarTower_sectionsBaseModule R B.bundle.obj U
-    let l : Γ(A.bundle.obj, U) →ₗ[Γ(X, U)] Γ(B.bundle.obj, U) :=
-      { f.toAddMonoidHom with
-        map_smul' := f.map_smul_of_adjoin_unit_eq_top z hz fun s ↦ by
-          rw [← hp, ← hr, hX] }
+    let l := f.extendScalarsOfAdjoinUnit z hz fun s ↦ by rw [← hp, ← hr, hX]
     exact existsUnique_fiberMap_sectionsToGenericFiber ha hb hU l hF
   · rintro ⟨φ, hφ, -⟩
     exact mem_intertwiners_of_fiberMap_sectionsToGenericFiber p r z hp hr ha hb f φ hφ

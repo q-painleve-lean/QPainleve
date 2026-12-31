@@ -32,3 +32,11 @@ theorem LinearMap.map_smul_of_adjoin_unit_eq_top (f : M →ₗ[R] N)
       have h' : ∀ v, f (z • v) = z • f v := h
       change f (z⁻¹ • y) = z⁻¹ • f y
       simpa only [zpow_neg_one] using TauCeti.apply_zpow_smul h' (-1) y
+
+/-- Extend scalars without changing the underlying function when the
+map commutes with the action of a generating unit. -/
+@[expose, simps! apply]
+def LinearMap.extendScalarsOfAdjoinUnit (f : M →ₗ[R] N)
+    (z : Aˣ) (hz : Algebra.adjoin R {z.val, (z⁻¹).val} = ⊤)
+    (h : ∀ x, f (z.val • x) = z.val • f x) : M →ₗ[A] N :=
+  { f.toAddMonoidHom with map_smul' := f.map_smul_of_adjoin_unit_eq_top z hz h }
