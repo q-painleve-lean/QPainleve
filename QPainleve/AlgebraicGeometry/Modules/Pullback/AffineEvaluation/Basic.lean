@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq.Restriction
 public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Sections
 import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
+import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Over
 
 /-!
 # Evaluation along an affine test scheme
@@ -52,7 +53,7 @@ local instance sndIsOver : (Limits.pullback.snd j p).IsOver (Spec (.of S)) :=
 
 include H in
 /-- The pasted square with the induced structure map on the pullback. -/
-theorem affineRestrictionSquare :
+theorem isPullback_fst_over_of_isOver :
     IsPullback (Limits.pullback.fst j p) (Limits.pullback j p ↘ Spec (.of S))
       (X ↘ Spec (.of R)) (Spec.algebraMap R S) :=
   j.isPullback_fst_snd_comp_of_isOver H
@@ -61,16 +62,16 @@ variable [IsAffine X] [F.IsQuasicoherent]
 
 /-- The degree-zero comparison for the pullback of a quasi-coherent module to an
 affine test scheme is bijective. -/
-theorem bijective_affineRestrictionComparison (M : U.Modules) [M.IsQuasicoherent] :
-    Function.Bijective (cohomologyBaseChange (j.affineRestrictionSquare H).toCommSq
+theorem bijective_cohomologyBaseChange_zero_pullback (M : U.Modules) [M.IsQuasicoherent] :
+    Function.Bijective (cohomologyBaseChange (j.isPullback_fst_over_of_isOver H).toCommSq
       ((pullback j).obj M) 0) :=
-  (j.affineRestrictionSquare H).bijective_cohomologyBaseChange_zero_of_isAffine _
+  (j.isPullback_fst_over_of_isOver H).bijective_cohomologyBaseChange_zero_of_isAffine _
 
 /-- Linear evaluation of morphisms on the sections over an affine test scheme. -/
 def evaluateAffineRestriction :
     ((pullback p).obj E ⟶ (pullback p).obj F) →ₗ[S]
       S ⊗[R] Γ((pullback j).obj E, ⊤) →ₗ[S] S ⊗[R] Γ((pullback j).obj F, ⊤) where
-  toFun f := tensorSectionsMap _ (j.bijective_affineRestrictionComparison H F)
+  toFun f := tensorSectionsMap _ (j.bijective_cohomologyBaseChange_zero_pullback H F)
     (restrictPullbackHom (IsPullback.of_hasPullback j p).flip.toCommSq f)
   map_add' f g := by rw [restrictPullbackHom_add, map_add]
   map_smul' s f := by rw [restrictPullbackHom_smul, _root_.map_smul, RingHom.id_apply]
@@ -78,7 +79,7 @@ def evaluateAffineRestriction :
 /-- Compute evaluation by restricting a morphism and acting on tensor coordinates. -/
 theorem evaluateAffineRestriction_def (f : (pullback p).obj E ⟶ (pullback p).obj F) :
     evaluateAffineRestriction j H f =
-      tensorSectionsMap _ (j.bijective_affineRestrictionComparison H F)
+      tensorSectionsMap _ (j.bijective_cohomologyBaseChange_zero_pullback H F)
       (restrictPullbackHom (IsPullback.of_hasPullback j p).flip.toCommSq f) := by rfl
 
 @[simp]
@@ -87,13 +88,14 @@ theorem evaluateAffineRestriction_id (E : U.Modules) [E.IsQuasicoherent] :
   rw [evaluateAffineRestriction_def, restrictPullbackHom_id, tensorSectionsMap_id]
 
 /-- Evaluation respects composition, including morphisms defined only after base change. -/
+@[simp]
 theorem evaluateAffineRestriction_comp {G : U.Modules} [G.IsQuasicoherent]
     (f : (pullback p).obj E ⟶ (pullback p).obj F) (g : (pullback p).obj F ⟶ (pullback p).obj G) :
     evaluateAffineRestriction j H (f ≫ g) =
       evaluateAffineRestriction j H g ∘ₗ evaluateAffineRestriction j H f := by
   rw [evaluateAffineRestriction_def, evaluateAffineRestriction_def,
     evaluateAffineRestriction_def, restrictPullbackHom_comp,
-    tensorSectionsMap_comp _ (j.bijective_affineRestrictionComparison H F)]
+    tensorSectionsMap_comp _ (j.bijective_cohomologyBaseChange_zero_pullback H F)]
 
 /-- Evaluating a map defined on the original scheme just extends its action on sections. -/
 @[simp]
@@ -151,43 +153,90 @@ local notation "sq" => IsPullback.toCommSq (IsPullback.flip (IsPullback.of_hasPu
 local notation "B(" M ")" =>
   CategoryTheory.Functor.obj (pullback k) (CategoryTheory.Functor.obj (pullback p) M)
 
+/-- Compare scalar-extended sections with the restricted pullback, without requiring
+the comparison to be invertible. -/
+def affineRestrictionSectionsMap (M : U.Modules) :
+    S ⊗[R] Γ((pullback j).obj M, ⊤) →ₗ[S] Γ(B(M), ⊤) :=
+  (globalSectionsBaseLinearEquiv S ((pullbackCompIsoOfCommSq sq).app M).symm).toLinearMap ∘ₗ
+    (j.isPullback_fst_over_of_isOver H).toCommSq.globalSectionsBaseChangeLinearMap
+      ((pullback j).obj M)
+
+omit [IsAffine X] in
+/-- The forward comparison applies the canonical identification after base change. -/
+theorem affineRestrictionSectionsMap_apply (M : U.Modules)
+    (v : S ⊗[R] Γ((pullback j).obj M, ⊤)) :
+    affineRestrictionSectionsMap j H M v = ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤
+      ((j.isPullback_fst_over_of_isOver H).toCommSq.globalSectionsBaseChangeLinearMap
+        ((pullback j).obj M) v) := by
+  rw [affineRestrictionSectionsMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    globalSectionsBaseLinearEquiv_apply]
+  rfl
+
+omit [IsAffine X] in
+/-- A pure tensor maps to the scaled pullback of its section. -/
+@[simp]
+theorem affineRestrictionSectionsMap_tmul (M : U.Modules) (s : S)
+    (v : Γ((pullback j).obj M, ⊤)) :
+    affineRestrictionSectionsMap j H M (s ⊗ₜ[R] v) =
+      s • ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤ ((t).pullbackSections _ ⊤ v) := by
+  rw [affineRestrictionSectionsMap, LinearMap.comp_apply, globalSectionsBaseChangeLinearMap_tmul,
+    LinearEquiv.coe_toLinearMap]
+  erw [LinearEquiv.map_smul, globalSectionsBaseLinearEquiv_apply]
+  rfl
+
 /-- Identify the scalar extension of the original sections with the sections of the
 base-changed module restricted to the base-changed test scheme. -/
 def affineRestrictionSectionsEquiv (M : U.Modules) [M.IsQuasicoherent] :
     S ⊗[R] Γ((pullback j).obj M, ⊤) ≃ₗ[S] Γ(B(M), ⊤) :=
-  (globalSectionsBaseChangeLinearEquiv _ _ (j.bijective_affineRestrictionComparison H M)).trans
-    (globalSectionsIso S ((pullbackCompIsoOfCommSq sq).app M).symm)
+  (globalSectionsBaseChangeLinearEquiv _ _
+    (j.bijective_cohomologyBaseChange_zero_pullback H M)).trans
+    (globalSectionsBaseLinearEquiv S ((pullbackCompIsoOfCommSq sq).app M).symm)
 
 /-- Compute the comparison on arbitrary tensors. -/
 theorem affineRestrictionSectionsEquiv_apply (M : U.Modules) [M.IsQuasicoherent]
     (v : S ⊗[R] Γ((pullback j).obj M, ⊤)) :
     affineRestrictionSectionsEquiv j H M v = ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤
       (globalSectionsBaseChangeLinearEquiv _ _
-        (j.bijective_affineRestrictionComparison H M) v) := by
-  rw [affineRestrictionSectionsEquiv, LinearEquiv.trans_apply, globalSectionsIso_apply]
+        (j.bijective_cohomologyBaseChange_zero_pullback H M) v) := by
+  rw [affineRestrictionSectionsEquiv, LinearEquiv.trans_apply, globalSectionsBaseLinearEquiv_apply]
   rfl
 
-/-- On original sections, the comparison is geometric pullback and the canonical
-identification of the two orders of pullback. -/
-theorem affineRestrictionSectionsEquiv_one_tmul (M : U.Modules) [M.IsQuasicoherent]
-    (v : Γ((pullback j).obj M, ⊤)) :
-    affineRestrictionSectionsEquiv j H M (1 ⊗ₜ[R] v) =
-      ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤
-      ((t).pullbackSections _ ⊤ v) := by
-  rw [affineRestrictionSectionsEquiv_apply, globalSectionsBaseChangeLinearEquiv_one_tmul]
+/-- The forward map underlying the comparison equivalence. -/
+@[simp]
+theorem affineRestrictionSectionsEquiv_toLinearMap (M : U.Modules) [M.IsQuasicoherent] :
+    (affineRestrictionSectionsEquiv j H M).toLinearMap = affineRestrictionSectionsMap j H M := by
+  apply LinearMap.ext
+  intro v
+  rw [LinearEquiv.coe_toLinearMap, affineRestrictionSectionsEquiv_apply,
+    globalSectionsBaseChangeLinearEquiv_apply, affineRestrictionSectionsMap_apply]
 
-variable [E.IsQuasicoherent]
+/-- The comparison equivalence takes a pure tensor to the scaled pullback. -/
+@[simp]
+theorem affineRestrictionSectionsEquiv_tmul (M : U.Modules) [M.IsQuasicoherent] (s : S)
+    (v : Γ((pullback j).obj M, ⊤)) :
+    affineRestrictionSectionsEquiv j H M (s ⊗ₜ[R] v) =
+      s • ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤ ((t).pullbackSections _ ⊤ v) := by
+  rw [← LinearEquiv.coe_toLinearMap, affineRestrictionSectionsEquiv_toLinearMap,
+    affineRestrictionSectionsMap_tmul]
+
+/-- The inverse comparison recovers the original section extended by scalars. -/
+theorem affineRestrictionSectionsEquiv_symm_pullbackSections (M : U.Modules) [M.IsQuasicoherent]
+    (v : Γ((pullback j).obj M, ⊤)) :
+    (affineRestrictionSectionsEquiv j H M).symm
+      (((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤ ((t).pullbackSections _ ⊤ v)) =
+        1 ⊗ₜ[R] v := by
+  rw [LinearEquiv.symm_apply_eq, affineRestrictionSectionsEquiv_tmul, one_smul]
 
 /-- Evaluation computes the actual restriction to the test scheme. -/
-theorem affineRestrictionSectionsEquiv_evaluate
+@[simp]
+theorem affineRestrictionSectionsEquiv_evaluateAffineRestriction
     (f : (pullback p).obj E ⟶ (pullback p).obj F)
     (v : S ⊗[R] Γ((pullback j).obj E, ⊤)) :
     affineRestrictionSectionsEquiv j H F (evaluateAffineRestriction j H f v) =
-      ((pullback k).map f).app ⊤ (affineRestrictionSectionsEquiv j H E v) := by
-  rw [affineRestrictionSectionsEquiv_apply, affineRestrictionSectionsEquiv_apply,
+      ((pullback k).map f).app ⊤ (affineRestrictionSectionsMap j H E v) := by
+  rw [affineRestrictionSectionsEquiv_apply, affineRestrictionSectionsMap_apply,
     evaluateAffineRestriction_def,
-    globalSectionsBaseChangeLinearEquiv_tensorSectionsMap _ _
-      (j.bijective_affineRestrictionComparison H E),
+    globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app,
     restrictPullbackHom_eq, Modules.Hom.comp_app, ConcreteCategory.comp_apply,
     Modules.Hom.comp_app, ConcreteCategory.comp_apply,
     ← Iso.app_inv, ← Iso.app_hom, Iso.modules_hom_inv_id_app_apply]
@@ -215,10 +264,30 @@ theorem pullbackSections_mem_affineRestrictionStep (M : U.Modules)
   rw [affineRestrictionStep_eq_span]
   exact Submodule.subset_span (Set.mem_image_of_mem _ hv)
 
+omit [Algebra R S] [U.Over (Spec (.of R))] [j.IsOver (Spec (.of R))] [IsAffine X] in
+/-- Containment of a geometric step can be tested on its generators. -/
+theorem affineRestrictionStep_le_iff (M : U.Modules) (P : Submodule R Γ((pullback j).obj M, ⊤))
+    (N : Submodule S Γ(B(M), ⊤)) :
+    affineRestrictionStep (S := S) (p := p) j M P ≤ N ↔
+      ∀ v ∈ P, ((pullbackCompIsoOfCommSq sq).inv.app M).app ⊤
+        ((t).pullbackSections _ ⊤ v) ∈ N := by
+  rw [affineRestrictionStep_eq_span, Submodule.span_le, Set.image_subset_iff]
+  exact Iff.rfl
+
+omit [Algebra R S] [U.Over (Spec (.of R))] [j.IsOver (Spec (.of R))] [IsAffine X] in
+/-- Nested steps give nested geometric steps. -/
+theorem affineRestrictionStep_mono (M : U.Modules)
+    {P Q : Submodule R Γ((pullback j).obj M, ⊤)} (h : P ≤ Q) :
+    affineRestrictionStep (S := S) (p := p) j M P ≤
+      affineRestrictionStep (S := S) (p := p) j M Q :=
+  (j.affineRestrictionStep_le_iff M P _).2 fun _ hv ↦
+    j.pullbackSections_mem_affineRestrictionStep M (h hv)
+
+omit [IsAffine X] in
 /-- The image of the scalar extension of the step is precisely the geometric step. -/
-theorem map_affineRestrictionSectionsEquiv_baseChange (M : U.Modules) [M.IsQuasicoherent]
+theorem map_affineRestrictionSectionsMap_baseChange (M : U.Modules)
     (P : Submodule R Γ((pullback j).obj M, ⊤)) :
-    (P.baseChange S).map (affineRestrictionSectionsEquiv j H M).toLinearMap =
+    (P.baseChange S).map (affineRestrictionSectionsMap j H M) =
       affineRestrictionStep (S := S) (p := p) j M P := by
   rw [Submodule.baseChange_eq_span, Submodule.map_span, affineRestrictionStep_eq_span,
     Submodule.map_coe,
@@ -226,28 +295,30 @@ theorem map_affineRestrictionSectionsEquiv_baseChange (M : U.Modules) [M.IsQuasi
   congr 1
   apply Set.image_congr
   intro v _
-  exact affineRestrictionSectionsEquiv_one_tmul j H M v
+  exact (affineRestrictionSectionsMap_tmul j H M 1 v).trans (one_smul S _)
 
 variable (f : (pullback p).obj E ⟶ (pullback p).obj F)
     (P : Submodule R Γ((pullback j).obj E, ⊤)) (Q : Submodule R Γ((pullback j).obj F, ⊤))
 
 /-- On a step of a flag, the tensor image and the geometric image agree. -/
-theorem image_affineRestrictionSectionsEquiv_map_evaluate :
+theorem image_affineRestrictionSectionsEquiv_map_evaluateAffineRestriction :
     (affineRestrictionSectionsEquiv j H F) ''
       (((P.baseChange S).map (evaluateAffineRestriction j H f)) : Set _) =
       ((pullback k).map f).app ⊤ '' (affineRestrictionStep (S := S) (p := p) j E P : Set _) := by
-  rw [← map_affineRestrictionSectionsEquiv_baseChange j H, Submodule.map_coe, Submodule.map_coe,
+  rw [← map_affineRestrictionSectionsMap_baseChange j H, Submodule.map_coe, Submodule.map_coe,
     Set.image_image, Set.image_image]
   apply Set.image_congr
-  exact fun v _ ↦ affineRestrictionSectionsEquiv_evaluate j H f v
+  exact fun v _ ↦ affineRestrictionSectionsEquiv_evaluateAffineRestriction j H f v
 
 /-- Inclusion of the tensor images tests geometric incidence on the new base. -/
 theorem map_evaluateAffineRestriction_le_iff :
     (P.baseChange S).map (evaluateAffineRestriction j H f) ≤ Q.baseChange S ↔
       Set.MapsTo (((pullback k).map f).app ⊤) (affineRestrictionStep (S := S) (p := p) j E P)
         (affineRestrictionStep (S := S) (p := p) j F Q) := by
-  rw [Set.mapsTo_iff_image_subset, ← image_affineRestrictionSectionsEquiv_map_evaluate j H,
-    ← map_affineRestrictionSectionsEquiv_baseChange j H,
+  rw [Set.mapsTo_iff_image_subset,
+    ← image_affineRestrictionSectionsEquiv_map_evaluateAffineRestriction j H,
+    ← map_affineRestrictionSectionsMap_baseChange j H,
+    ← affineRestrictionSectionsEquiv_toLinearMap j H F,
     Submodule.map_coe (affineRestrictionSectionsEquiv j H F).toLinearMap,
     LinearEquiv.coe_toLinearMap,
     Set.image_subset_image_iff (affineRestrictionSectionsEquiv j H F).injective]
@@ -258,8 +329,9 @@ theorem map_evaluateAffineRestriction_eq_iff :
     (P.baseChange S).map (evaluateAffineRestriction j H f) = Q.baseChange S ↔
       ((pullback k).map f).app ⊤ '' (affineRestrictionStep (S := S) (p := p) j E P : Set _) =
         (affineRestrictionStep (S := S) (p := p) j F Q : Set _) := by
-  rw [← image_affineRestrictionSectionsEquiv_map_evaluate j H,
-    ← map_affineRestrictionSectionsEquiv_baseChange j H,
+  rw [← image_affineRestrictionSectionsEquiv_map_evaluateAffineRestriction j H,
+    ← map_affineRestrictionSectionsMap_baseChange j H,
+    ← affineRestrictionSectionsEquiv_toLinearMap j H F,
     Submodule.map_coe (affineRestrictionSectionsEquiv j H F).toLinearMap,
     LinearEquiv.coe_toLinearMap,
     (affineRestrictionSectionsEquiv j H F).injective.image_injective.eq_iff, SetLike.coe_set_eq]

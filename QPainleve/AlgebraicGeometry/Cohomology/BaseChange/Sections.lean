@@ -100,7 +100,7 @@ theorem globalSectionsBaseChangeLinearEquiv_apply (M : X.Modules)
     globalSectionsBaseChangeLinearMap_tmul]
 
 /-- The canonical comparison on sections agrees with base change on zeroth cohomology. -/
-theorem globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero
+theorem globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZeroBaseLinearEquiv
     (v : S ⊗[R] Cohomology N 0) :
     globalSectionsBaseChangeLinearEquiv H N hN ((e(N)).toLinearMap.baseChange S v) =
       cohomologyZeroBaseLinearEquiv S Y _ (cohomologyBaseChange H N 0 v) := by
@@ -110,11 +110,13 @@ theorem globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero
 
 /-- The tensor action agrees with the geometric map on sections even when
 base change fails for the source. -/
+@[simp]
 theorem globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app
     (f : (pullback t).obj M ⟶ (pullback t).obj N) (v : S ⊗[R] Γ(M, ⊤)) :
     globalSectionsBaseChangeLinearEquiv H N hN (tensorSectionsMap H hN f v) =
       f.app ⊤ (H.globalSectionsBaseChangeLinearMap M v) := by
-  rw [tensorSectionsMap_apply, globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZero,
+  rw [tensorSectionsMap_apply,
+    globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZeroBaseLinearEquiv,
     CommSq.cohomologyBaseChange_pullbackCohomologyMap, cohomologyZeroBaseLinearEquiv_naturality,
     globalSectionsBaseChangeLinearMap_apply]
 
