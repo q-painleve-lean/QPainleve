@@ -34,11 +34,14 @@ internal blow-ups of `ℙ²` and `𝔽_0 = ℙ¹ × ℙ¹`, matching the concret
 * `QPainleve.CyclePair.projectivePlaneThreePoints`: `ℙ²` blown up at one smooth point on each of
   the three sides (in clockwise order), with Picard rank `4`, `D² = 6`, complexity `3`,
   `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1, 1)`, period variation, period surjectivity,
-  and root-freeness for every nontrivial period (`exists_isRootFree_projectivePlaneThreePoints`).
+  root-freeness for every nontrivial period (`exists_isRootFree_projectivePlaneThreePoints`), and
+  moduli distinction (`isEmpty_pairIso_projectivePlaneThreePoints_of_period_ne`,
+  `exists_non_isomorphic_projectivePlaneThreePoints`).
 * `QPainleve.CyclePair.hirzebruchZeroTwoOppositePoints`: `𝔽_0 = ℙ¹ × ℙ¹` blown up at two
   opposite smooth boundary points, with Picard rank `4`, `D² = 6`, complexity `2`,
-  `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1)`, period variation, period surjectivity, and
-  root-freeness for every nontrivial period (`exists_isRootFree_hirzebruchZeroTwoOppositePoints`).
+  `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1)`, period variation, period surjectivity,
+  root-freeness for every nontrivial period (`exists_isRootFree_hirzebruchZeroTwoOppositePoints`),
+  and moduli distinction (`isEmpty_pairIso_hirzebruchZeroTwoOppositePoints_of_period_ne`).
 -/
 
 public noncomputable section
@@ -389,6 +392,105 @@ theorem exists_isRootFree_projectivePlaneThreePoints [NeZero (2 : F)]
   · simpa [hm] using ht
   · simpa [hm] using inv_ne_one.mpr ht
 
+/-- **Period invariance up to inversion under any surface-pair isomorphism.** If two three-point
+internal blow-ups of `ℙ²` are isomorphic as surface pairs (regardless of how the boundary cycle is
+permuted or reversed), their periods on the generator `(1, 1, 1)` are equal or mutually inverse. -/
+theorem period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {c d : Fin 3 → Fˣ}
+    (e : (projectivePlaneThreePoints F b hi c).pair ≅
+      (projectivePlaneThreePoints F b hi d).pair) :
+    let Pc := projectivePlaneThreePoints F b hi c
+    let Pd := projectivePlaneThreePoints F b hi d
+    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+      (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+      (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
+    let x := projectivePlaneThreePointsCharge b hi
+    Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
+      Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∨
+    Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
+      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
+  let Pc := projectivePlaneThreePoints F b hi c
+  let Pd := projectivePlaneThreePoints F b hi d
+  let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+  let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
+  let αc := Tc.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
+  let αd := Td.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
+  let φ := Pc.pairIsoBoundaryOrthogonalIsometry Pd.toNumberedSurfacePair e
+  let β : Pc.boundaryOrthogonal := φ αd
+  have hβsq : Chow.intersectionBilinForm F Pc.surface β.val β.val = -2 := by
+    have hmap := φ.map_app αd αd
+    change Chow.intersectionBilinForm F Pc.surface β.val β.val =
+      Chow.intersectionBilinForm F Pd.surface αd.val αd.val at hmap
+    exact hmap.trans (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi d)
+  have hαcsq : Chow.intersectionBilinForm F Pc.surface αc.val αc.val = -2 :=
+    intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c
+  have hβ_eq : β = (Tc.boundaryOrthogonalEquivRelation β : Fin 3 → ℤ) 0 • αc := by
+    apply Tc.boundaryOrthogonalEquivRelation.injective
+    rw [map_zsmul, LinearEquiv.apply_symm_apply]
+    exact eq_smul_projectivePlaneThreePointsCharge b hi (Tc.boundaryOrthogonalEquivRelation β)
+  set m : ℤ := (Tc.boundaryOrthogonalEquivRelation β : Fin 3 → ℤ) 0
+  have hsq : m * m * (-2) = -2 := by
+    rw [hβ_eq, Submodule.coe_smul_of_tower, LinearMap.BilinForm.smul_left,
+      LinearMap.BilinForm.smul_right, hαcsq] at hβsq
+    simpa [smul_eq_mul, mul_assoc] using hβsq
+  have hm : m = 1 ∨ m = -1 := mul_self_eq_one_iff.mp (by omega)
+  have hper := Pc.period_pairIsoBoundaryOrthogonalIsometry (Q := Pd) e αd
+  change Pc.period (ofAdd β) = _ at hper
+  rw [hβ_eq, ofAdd_zsmul, map_zpow] at hper
+  rcases hm with hm | hm <;>
+    rcases Int.units_eq_one_or (DihedralGroup.cycleOrientationSign
+      ((SurfacePair.boundaryIso e).boundaryCycleAction Pc.cycle Pd.cycle)) with hs | hs
+  · left; simpa [hm, hs] using hper
+  · right; simpa [hm, hs] using hper
+  · right; simpa [hm, hs] using congrArg Inv.inv hper
+  · left; simpa [hm, hs] using congrArg Inv.inv hper
+
+/-- **Moduli distinction for `ℙ²` blown up at three boundary points.** Two three-point internal
+blow-ups of `ℙ²` whose periods on `(1, 1, 1)` are neither equal nor mutually inverse are not
+isomorphic as surface pairs. -/
+theorem isEmpty_pairIso_projectivePlaneThreePoints_of_period_ne [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {c d : Fin 3 → Fˣ}
+    (hne :
+      let Pc := projectivePlaneThreePoints F b hi c
+      let Pd := projectivePlaneThreePoints F b hi d
+      let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+        (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+        (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+      let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+        (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+        (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
+      let x := projectivePlaneThreePointsCharge b hi
+      Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) ≠
+        Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∧
+      Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) ≠
+        (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹) :
+    IsEmpty ((projectivePlaneThreePoints F b hi c).pair ≅
+      (projectivePlaneThreePoints F b hi d).pair) :=
+  ⟨fun e ↦ (period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints F b hi e).elim hne.1 hne.2⟩
+
+/-- For any two units `t₁, t₂ ∈ Fˣ` with `t₁ ≠ t₂` and `t₁ ≠ t₂⁻¹`, there exist two three-point
+internal blow-ups of `ℙ²` (with identical fan, rays, Picard rank `4`, `D² = 6`, complexity `3`,
+and `rank D^⊥ = 1`) that are non-isomorphic as surface pairs. -/
+theorem exists_non_isomorphic_projectivePlaneThreePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t₁ t₂ : Fˣ}
+    (h₁ : t₁ ≠ t₂) (h₂ : t₁ ≠ t₂⁻¹) :
+    ∃ c₁ c₂ : Fin 3 → Fˣ,
+      IsEmpty ((projectivePlaneThreePoints F b hi c₁).pair ≅
+        (projectivePlaneThreePoints F b hi c₂).pair) := by
+  obtain ⟨c₁, hc₁⟩ := exists_projectivePlaneThreePoints_period F b hi t₁
+  obtain ⟨c₂, hc₂⟩ := exists_projectivePlaneThreePoints_period F b hi t₂
+  refine ⟨c₁, c₂, isEmpty_pairIso_projectivePlaneThreePoints_of_period_ne F b hi ?_⟩
+  dsimp only at hc₁ hc₂ ⊢
+  rw [hc₁, hc₂]
+  exact ⟨h₁, h₂⟩
+
 /-- The generator `(1, 1)` of the charge relation kernel for `hirzebruchZeroTwoOppositePoints`. -/
 def hirzebruchZeroTwoOppositePointsCharge (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     LinearMap.ker (Fintype.linearCombination ℤ
@@ -607,6 +709,106 @@ theorem exists_isRootFree_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
   rcases hm with hm | hm
   · simpa [hm] using ht
   · simpa [hm] using inv_ne_one.mpr ht
+
+/-- **Period invariance up to inversion under any surface-pair isomorphism** for `𝔽_0 = ℙ¹ × ℙ¹`
+blown up at two opposite smooth boundary points. -/
+theorem period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {c d : Fin 2 → Fˣ}
+    (e : (hirzebruchZeroTwoOppositePoints F b hi c).pair ≅
+      (hirzebruchZeroTwoOppositePoints F b hi d).pair) :
+    let Pc := hirzebruchZeroTwoOppositePoints F b hi c
+    let Pd := hirzebruchZeroTwoOppositePoints F b hi d
+    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+      (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+      (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
+    let x := hirzebruchZeroTwoOppositePointsCharge b hi
+    Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
+      Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∨
+    Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
+      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
+  let Pc := hirzebruchZeroTwoOppositePoints F b hi c
+  let Pd := hirzebruchZeroTwoOppositePoints F b hi d
+  let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+  let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
+  let αc := Tc.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
+  let αd := Td.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
+  let φ := Pc.pairIsoBoundaryOrthogonalIsometry Pd.toNumberedSurfacePair e
+  let β : Pc.boundaryOrthogonal := φ αd
+  have hβsq : Chow.intersectionBilinForm F Pc.surface β.val β.val = -2 := by
+    have hmap := φ.map_app αd αd
+    change Chow.intersectionBilinForm F Pc.surface β.val β.val =
+      Chow.intersectionBilinForm F Pd.surface αd.val αd.val at hmap
+    exact hmap.trans (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi d)
+  have hαcsq : Chow.intersectionBilinForm F Pc.surface αc.val αc.val = -2 :=
+    intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c
+  have hβ_eq : β = (Tc.boundaryOrthogonalEquivRelation β : Fin 2 → ℤ) 0 • αc := by
+    apply Tc.boundaryOrthogonalEquivRelation.injective
+    rw [map_zsmul, LinearEquiv.apply_symm_apply]
+    exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi (Tc.boundaryOrthogonalEquivRelation β)
+  set m : ℤ := (Tc.boundaryOrthogonalEquivRelation β : Fin 2 → ℤ) 0
+  have hsq : m * m * (-2) = -2 := by
+    rw [hβ_eq, Submodule.coe_smul_of_tower, LinearMap.BilinForm.smul_left,
+      LinearMap.BilinForm.smul_right, hαcsq] at hβsq
+    simpa [smul_eq_mul, mul_assoc] using hβsq
+  have hm : m = 1 ∨ m = -1 := mul_self_eq_one_iff.mp (by omega)
+  have hper := Pc.period_pairIsoBoundaryOrthogonalIsometry (Q := Pd) e αd
+  change Pc.period (ofAdd β) = _ at hper
+  rw [hβ_eq, ofAdd_zsmul, map_zpow] at hper
+  rcases hm with hm | hm <;>
+    rcases Int.units_eq_one_or (DihedralGroup.cycleOrientationSign
+      ((SurfacePair.boundaryIso e).boundaryCycleAction Pc.cycle Pd.cycle)) with hs | hs
+  · left; simpa [hm, hs] using hper
+  · right; simpa [hm, hs] using hper
+  · right; simpa [hm, hs] using congrArg Inv.inv hper
+  · left; simpa [hm, hs] using congrArg Inv.inv hper
+
+/-- **Moduli distinction for `𝔽_0 = ℙ¹ × ℙ¹` blown up at two opposite boundary points.** Two
+choices of parameters whose periods on `(1, 1)` are neither equal nor mutually inverse yield
+non-isomorphic surface pairs. -/
+theorem isEmpty_pairIso_hirzebruchZeroTwoOppositePoints_of_period_ne [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {c d : Fin 2 → Fˣ}
+    (hne :
+      let Pc := hirzebruchZeroTwoOppositePoints F b hi c
+      let Pd := hirzebruchZeroTwoOppositePoints F b hi d
+      let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+        (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+        (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+      let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+        (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+        (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
+      let x := hirzebruchZeroTwoOppositePointsCharge b hi
+      Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) ≠
+        Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∧
+      Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) ≠
+        (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹) :
+    IsEmpty ((hirzebruchZeroTwoOppositePoints F b hi c).pair ≅
+      (hirzebruchZeroTwoOppositePoints F b hi d).pair) :=
+  ⟨fun e ↦
+    (period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints F b hi e).elim hne.1 hne.2⟩
+
+/-- For any two units `t₁, t₂ ∈ Fˣ` with `t₁ ≠ t₂` and `t₁ ≠ t₂⁻¹`, there exist two two-point
+internal blow-ups of `𝔽_0 = ℙ¹ × ℙ¹` at opposite boundary rays (with identical fan, rays, Picard
+rank `4`, `D² = 6`, complexity `2`, and `rank D^⊥ = 1`) that are non-isomorphic as surface
+pairs. -/
+theorem exists_non_isomorphic_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t₁ t₂ : Fˣ}
+    (h₁ : t₁ ≠ t₂) (h₂ : t₁ ≠ t₂⁻¹) :
+    ∃ c₁ c₂ : Fin 2 → Fˣ,
+      IsEmpty ((hirzebruchZeroTwoOppositePoints F b hi c₁).pair ≅
+        (hirzebruchZeroTwoOppositePoints F b hi c₂).pair) := by
+  obtain ⟨c₁, hc₁⟩ := exists_hirzebruchZeroTwoOppositePoints_period F b hi t₁
+  obtain ⟨c₂, hc₂⟩ := exists_hirzebruchZeroTwoOppositePoints_period F b hi t₂
+  refine ⟨c₁, c₂, isEmpty_pairIso_hirzebruchZeroTwoOppositePoints_of_period_ne F b hi ?_⟩
+  dsimp only at hc₁ hc₂ ⊢
+  rw [hc₁, hc₂]
+  exact ⟨h₁, h₂⟩
 
 end AlgClosed
 

@@ -27,6 +27,15 @@ a basis and its dual basis generates the original cone.
 
 This is the affine toric smoothness criterion of Fulton, *Introduction to Toric
 Varieties*, §2.1.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.isRegularCone_of_smooth_of_span_eq_top`: a full-dimensional cone in a
+  smooth toric fan over a field is regular.
+* `TauCeti.Toric.Fan.isRegular_of_smooth_finiteFanSchemeToSpec`,
+  `TauCeti.Toric.Fan.isRegular_iff_smooth_finiteFanSchemeToSpec`, and
+  `TauCeti.Toric.Fan.isRegular_iff_smooth_finiteFanScheme`: regularity of a rank-two fan is
+  equivalent to smoothness of its toric surface over a field.
 -/
 
 public section
@@ -93,6 +102,13 @@ theorem isRegular_iff_smooth_finiteFanSchemeToSpec (Φ : Fan i)
       have := hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
       SmoothOfRelativeDimension.smooth (finrank ℤ N) _,
     fun _ ↦ Φ.isRegular_of_smooth_finiteFanSchemeToSpec k hN⟩
+
+/-- For a rank-two fan, regularity is equivalent to smoothness of its canonical `Spec k`-scheme
+`Φ.finiteFanScheme k ↘ Spec (.of k)`. -/
+theorem isRegular_iff_smooth_finiteFanScheme (Φ : Fan i) (hN : finrank ℤ N = 2) :
+    Φ.IsRegular ↔ Smooth (Φ.finiteFanScheme k ↘ Spec (.of k)) := by
+  rw [Φ.finiteFanScheme_over k]
+  exact Φ.isRegular_iff_smooth_finiteFanSchemeToSpec k hN
 
 end Fan
 
