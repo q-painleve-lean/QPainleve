@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import TauCeti.CategoryTheory.Bicategory.Functor.ModuliFunctor
+import QPainleve.CategoryTheory.Sites.Descent.Disjoint
 import TauCeti.CategoryTheory.Sites.Descent.Disjoint
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
@@ -31,40 +32,6 @@ variable {C : Type u} [Category.{v} C] (F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{
 variable [∀ i, Mono (f i)]
     (hd : ∀ ⦃i j : ι⦄, i ≠ j → ∀ ⦃Y : C⦄ (a : Y ⟶ X i) (b : Y ⟶ X j), a ≫ f i = b ≫ f j →
       ∀ M N : F.obj (.mk (op Y)), Nonempty (Unique (M ⟶ N)))
-
-private noncomputable def transition (x : ∀ i, F.obj (.mk (op (X i)))) {Y : C}
-    {i j : ι} (a : Y ⟶ X i) (b : Y ⟶ X j) (hab : a ≫ f i = b ≫ f j) :
-    (F.map a.op.toLoc).toFunctor.obj (x i) ⟶ (F.map b.op.toLoc).toFunctor.obj (x j) := by
-  classical
-  by_cases h : i = j
-  · subst j
-    exact eqToHom (by rw [(cancel_mono (f i)).mp hab])
-  · exact (hd h a b hab _ _).some.default
-
-private theorem transition_self (x : ∀ i, F.obj (.mk (op (X i)))) {Y : C}
-    {i : ι} (a : Y ⟶ X i) : F.transition hd x a a rfl = 𝟙 _ := by
-  simp [transition]
-
-private noncomputable def ofDisjoint (x : ∀ i, F.obj (.mk (op (X i)))) : F.DescentData f where
-  obj := x
-  hom _ _ _ _ a b ha hb := F.transition hd x a b (ha.trans hb.symm)
-  pullHom_hom Y' Y g q q' hq i j a b ha hb ga gb hga hgb := by
-    subst ga gb
-    by_cases h : i = j
-    · subst j
-      obtain rfl := (cancel_mono (f i)).mp (ha.trans hb.symm)
-      simp [transition_self, LocallyDiscreteOpToCat.pullHom]
-    · have h' (M N : F.obj (.mk (op Y'))) :=
-        (hd h (g ≫ a) (g ≫ b) (by simp [Category.assoc, ha, hb]) M N).some
-      exact Subsingleton.elim _ _
-  hom_self _ _ _ a _ := F.transition_self hd x a
-  hom_comp Y q i j k a b c ha hb hc := by
-    by_cases hij : i = j
-    · subst j
-      obtain rfl := (cancel_mono (f i)).mp (ha.trans hb.symm)
-      simp [transition_self]
-    · have h (M N : F.obj (.mk (op Y))) := (hd hij a b (ha.trans hb.symm) M N).some
-      exact Subsingleton.elim _ _
 
 /-- Local isomorphisms of two objects glue over monomorphisms when all
 off-diagonal overlaps have thin fibres. -/
@@ -99,9 +66,10 @@ theorem bijective_pi_moduliFunctor_map_of_disjoint
       infer_instance) h.isPrestackFor, fun x ↦ ?_⟩
   choose M hM using fun i ↦ F.moduliClass_surjective _ (x i)
   have he := (F.isStackFor_ofArrows_iff f).mp h
-  obtain ⟨N, ⟨e⟩⟩ := he.essSurj.mem_essImage (F.ofDisjoint hd M)
+  obtain ⟨N, ⟨e⟩⟩ := he.essSurj.mem_essImage (DescentData.ofDisjoint F hd M)
   refine ⟨F.moduliClass N, funext fun i ↦ ?_⟩
   simp only [moduliFunctor_map_moduliClass]
-  exact (F.moduliClass_eq_iff.mpr ⟨DescentData.isoApp e i⟩).trans (hM i)
+  refine Eq.trans (F.moduliClass_eq_iff.mpr ⟨?_⟩) (hM i)
+  simpa only [DescentData.ofDisjoint_obj] using! DescentData.isoApp e i
 
 end CategoryTheory.Pseudofunctor

@@ -41,8 +41,6 @@ theorem isSheaf_algSpec_fppfTopologyAlgebraic (hG : Presieve.IsSheaf J G) :
   exact Functor.op_comp_isSheaf_of_isSheaf_type (Sp) (fppfTopology R) (K := J) hG
 
 local notation "P" => Functor.whiskerLeft (Functor.op Sp) p
-local notation "X" => Functor.op Sp ⋙ F
-local notation "Y" => Functor.op Sp ⋙ G
 
 variable [PreservesFiniteProducts ((algSpec (CommRingCat.of R)).op ⋙ F)]
 
@@ -52,12 +50,14 @@ equality or the section being tested. -/
 theorem W_over_fppfTopology_iff_of_isSheaf
     [GrothendieckTopology.WEqualsLocallyBijective J (Type v)] (hG : Presieve.IsSheaf J G) :
     GrothendieckTopology.W J p ↔
-      (∀ ⦃A : CommAlgCat.{u} R⦄ (x y : (X).obj (op (op A))), (P).app _ x = (P).app _ y →
+      (∀ ⦃A : CommAlgCat.{u} R⦄ (x y : F.obj (op ((Sp).obj (op A)))), p.app _ x = p.app _ y →
         ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
-          f.hom.toRingHom.FinitePresentation ∧ (X).map f.op.op x = (X).map f.op.op y) ∧
-      ∀ ⦃A : CommAlgCat.{u} R⦄ (y : (Y).obj (op (op A))),
+          f.hom.toRingHom.FinitePresentation ∧
+            F.map ((Sp).map f.op).op x = F.map ((Sp).map f.op).op y) ∧
+      ∀ ⦃A : CommAlgCat.{u} R⦄ (y : G.obj (op ((Sp).obj (op A)))),
         ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
-          f.hom.toRingHom.FinitePresentation ∧ ∃ x, (P).app _ x = (Y).map f.op.op y := by
+          f.hom.toRingHom.FinitePresentation ∧
+            ∃ x, p.app _ x = G.map ((Sp).map f.op).op y := by
   have hc := Functor.IsDenseSubsite.coverPreserving (fppfTopology R) J (Sp)
   have := preservesFiniteProducts_of_isSheaf_fppfTopologyAlgebraic
     (isSheaf_algSpec_fppfTopologyAlgebraic hG)
@@ -66,14 +66,16 @@ theorem W_over_fppfTopology_iff_of_isSheaf
     ← Presheaf.isLocallySurjective_whisker_iff _ _ _ p hc,
     ← fppfTopologyAlgebraic_eq_fppfTopology,
     isLocallyInjective_fppfTopologyAlgebraic_iff, isLocallySurjective_fppfTopologyAlgebraic_iff]
+  rfl
 
 /-- Equality in the target can be tested after one fppf extension on
 the source, for a locally injective map to a separated presheaf. -/
 theorem app_eq_iff_exists_fppf_algSpec [Presheaf.IsLocallyInjective J p]
-    (hG : Presieve.IsSeparated J G) {A : CommAlgCat.{u} R} (x y : (X).obj (op (op A))) :
-    (P).app _ x = (P).app _ y ↔
+    (hG : Presieve.IsSeparated J G) {A : CommAlgCat.{u} R} (x y : F.obj (op ((Sp).obj (op A)))) :
+    p.app _ x = p.app _ y ↔
       ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
-        f.hom.toRingHom.FinitePresentation ∧ (X).map f.op.op x = (X).map f.op.op y := by
+        f.hom.toRingHom.FinitePresentation ∧
+          F.map ((Sp).map f.op).op x = F.map ((Sp).map f.op).op y := by
   have : Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) P := by
     rw [fppfTopologyAlgebraic_eq_fppfTopology]
     exact Presheaf.isLocallyInjective_whisker _ J _ p
@@ -85,10 +87,11 @@ theorem app_eq_iff_exists_fppf_algSpec [Presheaf.IsLocallyInjective J p]
 simultaneously along a locally surjective map after one fppf extension. -/
 theorem exists_lifts_of_isLocallySurjective_algSpec [Presheaf.IsLocallySurjective J p]
     (hG : Presieve.IsSheaf J G) {A : CommAlgCat.{u} R} {ι : Type*} [_root_.Finite ι]
-    (y : ι → (Y).obj (op (op A))) :
+    (y : ι → G.obj (op ((Sp).obj (op A)))) :
     ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
       f.hom.toRingHom.FinitePresentation ∧
-      ∃ x : ι → (X).obj (op (op B)), ∀ i, (P).app _ (x i) = (Y).map f.op.op (y i) := by
+      ∃ x : ι → F.obj (op ((Sp).obj (op B))),
+        ∀ i, p.app _ (x i) = G.map ((Sp).map f.op).op (y i) := by
   have : Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) P := by
     rw [fppfTopologyAlgebraic_eq_fppfTopology]
     exact Presheaf.isLocallySurjective_whisker _ J _ p
