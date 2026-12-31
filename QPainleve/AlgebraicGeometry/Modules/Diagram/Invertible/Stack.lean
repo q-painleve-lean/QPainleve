@@ -39,21 +39,18 @@ theorem linesOn_fullsubcategory_isStack_iff (J : GrothendieckTopology I) :
   (Pseudofunctor.isStack_iff_of_isEquivalence (linesOnComparison X)
     (fun U ↦ linesOnComparison_isEquivalence X ⟨op U⟩)).symm
 
-variable {S : Scheme.{u}}
-
 /-- Lines over a base scheme satisfy fpqc descent for arbitrary module maps. -/
 instance linesOn_forget_fullsubcategory_isStack (S : Scheme.{u}) :
     (linesOn (Over.forget S)).fullsubcategory.IsStack (Scheme.fpqcTopology.over S) :=
   (linesOn_fullsubcategory_isStack_iff (Over.forget S) _).mpr
     (invertiblePseudofunctor.isStack_over S Scheme.fpqcTopology)
 
-/-- Lines with arbitrary module maps satisfy fpqc descent on the slice
-over a relative test scheme. -/
-instance linesOn_fullsubcategory_isStack_of_iteratedSlice (B : Over S) :
-    (linesOn (Over.forget B ⋙ Over.forget S)).fullsubcategory.IsStack
-      ((Scheme.fpqcTopology.over S).over B) :=
-  (linesOn_fullsubcategory_isStack_iff _ _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp (Iso.refl _)
-      (Scheme.fpqcTopology.over S))
+/-- Descent for lines with arbitrary module maps passes to every slice of the site. -/
+instance linesOn_forget_comp_fullsubcategory_isStack (B : I) (J : GrothendieckTopology I)
+    [(linesOn X).fullsubcategory.IsStack J] :
+    (linesOn (Over.forget B ⋙ X)).fullsubcategory.IsStack (J.over B) := by
+  have := (linesOn_fullsubcategory_isStack_iff X J).mp inferInstance
+  exact (linesOn_fullsubcategory_isStack_iff _ _).mpr
+    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp (Iso.refl _) J)
 
 end AlgebraicGeometry.Scheme.Modules

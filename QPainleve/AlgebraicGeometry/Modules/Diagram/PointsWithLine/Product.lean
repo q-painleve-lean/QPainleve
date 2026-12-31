@@ -103,4 +103,26 @@ instance isEquivalence_fst_prod'_pointsWithLineToLines :
   erw [Core.functorToCore_comp_left (Core.inclusion (Modules i.as.unop.left)),
     Core.functorToCore_inclusion, CategoryTheory.Functor.comp_id]
 
+/-- Including the line projection into modules recovers the original strong transformation. -/
+@[simp] theorem pointsWithLineToLines_comp_ι_core :
+    pointsWithLineToLines f ≫ (Pseudofunctor.ObjectProperty.ι (linesOn (Over.forget S))).core =
+      pointsWithLineForgetPoint f := by
+  have happ (i : LocallyDiscrete (Over S)ᵒᵖ) :
+      (pointsWithLineToLines f ≫ (linesOn (Over.forget S)).ι.core).app i =
+        (pointsWithLineForgetPoint f).app i :=
+    Cat.Hom.ext (pointsWithLineToLines_comp_ι f i)
+  refine StrongTrans.ext happ fun {i j} a ↦ ?_
+  have h {C D : Cat.{u, u + 1}} {F F' G G' : C ⟶ D} (α : F ≅ G) (β : F' ≅ G')
+      (hF : F = F') (hG : G = G')
+      (e : ∀ p : C, α.hom.toNatTrans.app p ≍ β.hom.toNatTrans.app p) : α ≍ β := by
+    subst hF hG
+    exact heq_of_eq (Iso.ext (Cat.Hom₂.ext (NatTrans.ext (funext fun p ↦ eq_of_heq (e p)))))
+  refine h _ _ (by rw [happ]) (by rw [happ]) fun p ↦ heq_of_eq ?_
+  erw [StrongTrans.comp_naturality_hom_app]
+  apply Core.hom_ext
+  change (𝟙 _ ≫ (((pointsWithLineToLines f).naturality a).hom.toNatTrans.app p).iso.hom.hom) = _
+  erw [Category.id_comp, pointsWithLineToLines_naturality_hom_app_iso_hom,
+    pointsWithLineForgetPoint_naturality_hom_app_iso_hom]
+  rfl
+
 end AlgebraicGeometry.Scheme.Modules
