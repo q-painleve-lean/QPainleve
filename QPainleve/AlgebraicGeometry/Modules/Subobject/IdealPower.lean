@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Stalk
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 import TauCeti.AlgebraicGeometry.IdealSheaf.Power
+import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Vanishing
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
@@ -47,12 +48,8 @@ The quotient need not be quasi-coherent or of finite type. -/
 theorem kernelSubobject_unit_le_iff_ker_ideal_le_annihilator :
     kernelSubobject ((η).app M) ≤ V ↔ ∀ U : X.affineOpens,
       j.ker.ideal U ≤ Module.annihilator Γ(X, U) Γ(cokernel V.arrow, U) := by
-  rw [j.kernelSubobject_unit_le_iff_isIso_unit_cokernel]
-  refine ⟨fun h U ↦ ?_, isIso_unit_app_of_ker_ideal_le_annihilator j _⟩
-  let e : cokernel V.arrow ≅ (pushforward j).obj ((pullback j).obj (cokernel V.arrow)) :=
-    asIso ((η).app (cokernel V.arrow))
-  rw [(sectionsLinearEquiv e U).annihilator_eq]
-  exact j.ker_ideal_le_annihilator_pushforward _ U
+  rw [j.kernelSubobject_unit_le_iff_isIso_unit_cokernel,
+    j.isIso_unit_app_iff_tensorSheafι_eq_zero, j.ker.tensorSheafι_eq_zero_iff]
 
 /-- The scheme-theoretic support of the quotient determines exactly which
 closed subschemes can be used to recover the stage. -/

@@ -56,7 +56,7 @@ private theorem eq_image :
   rfl
 
 /-- Taking the stalk of a kernel subobject computes the kernel on stalks. -/
-theorem stalkSubmodule_kernelSubobject {N : X.Modules} (f : M ⟶ N) :
+@[simp high] theorem stalkSubmodule_kernelSubobject {N : X.Modules} (f : M ⟶ N) :
     stalkSubmodule x (kernelSubobject f) = LinearMap.ker (f.stalkₗ x) := by
   rw [stalkSubmodule_eq_range]
   exact (exact_stalkₗ_of_exact (exact_kernelSubobject_arrow f) x).linearMap_ker_eq.symm

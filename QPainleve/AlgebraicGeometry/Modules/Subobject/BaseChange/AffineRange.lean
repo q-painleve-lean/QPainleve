@@ -64,6 +64,26 @@ theorem imageSubobject_map_le_iff_range_appₗ_top_le [IsAffine Y'] {L : X.Modul
 /-- For maps defined over the test scheme itself, use the restriction `b` in the
 pullback comparison isomorphisms. Only the original stage maps are pulled back.
 In particular the test works for solutions that do not lift to the original base. -/
+theorem pulled_factors_iff_forall_range_appₗ_le
+    (U : Subobject M) (V : Subobject N)
+    [((pullback q).obj ((pullback j).obj U)).IsQuasicoherent]
+    [((pullback q).obj ((pullback j).obj V)).IsQuasicoherent]
+    (hV : kernelSubobject ((η).app N) ≤ V)
+    (a : (pullback p).obj M ⟶ (pullback p).obj N)
+    (b : (pullback q).obj ((pullback j).obj M) ⟶ (pullback q).obj ((pullback j).obj N))
+    (h : (pullback j').map a ≫ (pullbackCompIsoOfCommSq H.flip.toCommSq).hom.app N =
+      (pullbackCompIsoOfCommSq H.flip.toCommSq).hom.app M ≫ b)
+    {ι : Type*} {W : ι → Y'.Opens} (hW : iSup W = ⊤) (ha : ∀ i, IsAffineOpen (W i)) :
+    (pulled p V).Factors ((pulled p U).arrow ≫ a) ↔
+      ∀ i, LinearMap.range (((F).map U.arrow ≫ b).appₗ (W i)) ≤
+        LinearMap.range (((F).map V.arrow).appₗ (W i)) := by
+  rw [H.pulled_factors_iff_on_closed_subscheme U V hV a b h]
+  refine Iff.trans ⟨Subobject.exists_le_of_factors, Subobject.factors_of_exists_le⟩ ?_
+  rw [pulled_eq_imageSubobject j, pulled_eq_imageSubobject j,
+    pulled_imageSubobject, pulled_imageSubobject, Subobject.exists_obj_imageSubobject]
+  exact Scheme.Modules.Hom.imageSubobject_le_iff_forall_range_appₗ_le _ _ hW ha
+
+/-- On an affine closed test scheme the factorization criterion reduces to global sections. -/
 theorem pulled_factors_iff_range_appₗ_top_le [IsAffine Y']
     (U : Subobject M) (V : Subobject N)
     [((pullback q).obj ((pullback j).obj U)).IsQuasicoherent]
@@ -76,10 +96,7 @@ theorem pulled_factors_iff_range_appₗ_top_le [IsAffine Y']
     (pulled p V).Factors ((pulled p U).arrow ≫ a) ↔
       LinearMap.range (((F).map U.arrow ≫ b).appₗ ⊤) ≤
         LinearMap.range (((F).map V.arrow).appₗ ⊤) := by
-  rw [H.pulled_factors_iff_on_closed_subscheme U V hV a b h]
-  refine Iff.trans ⟨Subobject.exists_le_of_factors, Subobject.factors_of_exists_le⟩ ?_
-  rw [pulled_eq_imageSubobject j, pulled_eq_imageSubobject j,
-    pulled_imageSubobject, pulled_imageSubobject, Subobject.exists_obj_imageSubobject]
-  exact Scheme.Modules.Hom.imageSubobject_le_iff_range_appₗ_top_le _ _
+  simpa using H.pulled_factors_iff_forall_range_appₗ_le U V hV a b h
+    (W := fun _ : Unit ↦ ⊤) (by simp) (fun _ ↦ isAffineOpen_top Y')
 
 end CategoryTheory.IsPullback
