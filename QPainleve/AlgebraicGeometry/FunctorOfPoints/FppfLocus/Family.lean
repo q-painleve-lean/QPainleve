@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Equations
 import Mathlib.RingTheory.FiniteStability
 import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
-import TauCeti.RingTheory.Spectrum.Prime.TensorProduct
 import TauCeti.RingTheory.RingHom.FaithfullyFlat
 
 /-! # Gluing equations over an fppf family -/

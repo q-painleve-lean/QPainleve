@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.FinitePresentation
-public import Mathlib.RingTheory.Spectrum.Prime.Basic
 import TauCeti.RingTheory.Flat.Annihilator
 
 /-! # Conditions on algebras after fppf extension

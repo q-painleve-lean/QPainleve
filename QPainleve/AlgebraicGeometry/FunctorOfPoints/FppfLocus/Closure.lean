@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Site
-public import Mathlib.CategoryTheory.Sites.Closed
 
 /-! # Closed locus where an affine sieve is covering
 

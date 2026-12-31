@@ -6,12 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.Finiteness.Ideal
 import TauCeti.RingTheory.Flat.Pi
 import TauCeti.RingTheory.Finiteness.Descent
 import TauCeti.RingTheory.Flat.Ideal
 import TauCeti.RingTheory.Ideal.TensorProduct
-import Mathlib.LinearAlgebra.TensorProduct.Pi
 
 /-! # Ideals over a finite flat covering family
 
