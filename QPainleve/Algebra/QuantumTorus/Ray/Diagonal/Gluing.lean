@@ -59,14 +59,17 @@ theorem isPerfect_gluing_of_rayEquivariant [Finite ι] : IsPerfect R U := by
   rw [filtrationDiagonal_def] at h
   exact h
 
+omit hb in
 /-- The Euler characteristic of gluing on the submodule, in terms of
 the reference diagonal index and the signed changes of the cuts. -/
-theorem homologyEulerChar_gluing_of_rayEquivariant [Fintype ι] :
+theorem homologyEulerChar_gluing_of_rayEquivariant [Fintype ι]
+    (hk : Module.Finite R (LinearMap.ker
+      (filtrationDiagonal (fun i n ↦ (F i n).comap S.subtype) b))) :
     homologyEulerChar U = diagonalIndex (fun i ↦ F i (b i)) S -
       ∑ i, (c i - b i) *
         (finrank R (((F i 0).comap S.subtype).Subquotient ((F i 1).comap S.subtype)) : ℤ) := by
   rw [homologyEulerChar_gluing_eq_diagonalIndex (fun i ↦ F i (c i)) S hT,
-    diagonalIndex_of_rayEquivariant heq hs ha he hf hinj hprim hb c]
+    diagonalIndex_of_rayEquivariant heq hs ha he hf hinj hprim hk c]
 
 end
 

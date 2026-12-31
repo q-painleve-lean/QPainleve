@@ -45,7 +45,7 @@ structure IsEvaluationFlag (a : Fin n → (L ⟶ 𝟙_ Y.Modules)) : Prop where
 scalar flag equations for the coordinates of the evaluations in that frame. -/
 theorem isScalarFlag_iff_evaluationFlag (a : Fin n → (L ⟶ 𝟙_ Y.Modules))
     (t : Fin n → Γ(Y, ⊤)) (ht : ∀ i, e.inv ≫ a i = globalSectionsSmul _ (t i)) :
-    IsScalarFlag (Action.operator W (e.inv ≫ j)) t d U V P ↔
+    IsScalarFlag (Mod.operator W (e.inv ≫ j)) t d U V P ↔
       IsEvaluationFlag W j d U V P a := by
   have H (i : Fin n) :=
     Action.factors_evaluation_iff W j e (P i.succ) (P i.castSucc) (a i) (t i) (ht i)
@@ -54,7 +54,7 @@ theorem isScalarFlag_iff_evaluationFlag (a : Fin n → (L ⟶ 𝟙_ Y.Modules))
 
 /-- Coordinates relative to a marked evaluation give the ratios of evaluations. -/
 theorem isScalarFlag_relativeUnit_iff_evaluationFlag :
-    IsScalarFlag (Action.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
+    IsScalarFlag (Mod.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
       IsEvaluationFlag W j d U V P (fun i ↦ (b i).hom) := by
   exact isScalarFlag_iff_evaluationFlag W j e d U V P _ _ fun i ↦ by
     rw [← comp_globalSectionsSmul_relativeUnit e (b i), Iso.inv_hom_id_assoc]
@@ -62,8 +62,8 @@ theorem isScalarFlag_relativeUnit_iff_evaluationFlag :
 /-- The set of scalar flags is independent of the reference evaluation.
 The ordered list can be empty, and no pair of values needs to be distinct. -/
 theorem isScalarFlag_relativeUnit_iff (e' : L ≅ 𝟙_ Y.Modules) :
-    IsScalarFlag (Action.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
-    IsScalarFlag (Action.operator W (e'.inv ≫ j)) (fun i ↦ ↑(relativeUnit e' (b i))) d U V P := by
+    IsScalarFlag (Mod.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
+    IsScalarFlag (Mod.operator W (e'.inv ≫ j)) (fun i ↦ ↑(relativeUnit e' (b i))) d U V P := by
   rw [isScalarFlag_relativeUnit_iff_evaluationFlag, isScalarFlag_relativeUnit_iff_evaluationFlag]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

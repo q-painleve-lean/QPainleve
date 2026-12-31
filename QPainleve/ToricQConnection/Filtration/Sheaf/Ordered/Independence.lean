@@ -16,6 +16,7 @@ import QPainleve.LinearAlgebra.Orientation.RayBasis
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Multiplicative AlgebraicGeometry
+open CategoryTheory.Mod (operator)
 open AlgebraicGeometry.Scheme.Modules Module Opposite
 open AlgebraicGeometry.Scheme.Modules.Filtration
 open TauCeti TauCeti.AlgebraicGeometry

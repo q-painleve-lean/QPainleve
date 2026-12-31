@@ -34,7 +34,8 @@ theorem diagonalIndex_def (S : Submodule K M) :
 theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
     (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ).index =
       (LinearMap.pi fun i ↦ (P i).mkQ).index := by
-  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e.toLinearMap
+    (fun _ ↦ by rw [LinearMap.range_eq_top.mpr e.surjective, top_sup_eq])
   rw [← index_equiv_comp _ b, ← index_comp_equiv (LinearMap.pi fun i ↦ (P i).mkQ) e, hb]
 
 /-- A linear equivalence matching the steps transports both finite defects and
@@ -47,7 +48,8 @@ theorem finite_iff_and_index_pi_mkQ_of_equiv (e : N ≃ₗ[K] M) {Q : ι → Sub
       Module.Finite K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))) ∧
     (LinearMap.pi fun i ↦ (Q i).mkQ).index = (LinearMap.pi fun i ↦ (P i).mkQ).index := by
   rw [funext hq]
-  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e.toLinearMap
+    (fun _ ↦ by rw [LinearMap.range_eq_top.mpr e.surjective, top_sup_eq])
   have hk := map_ker_eq_ker_of_comp_eq _ e.surjective b.injective hb
   have hr := map_range_eq_range_of_comp_eq _ e.surjective hb
   exact ⟨and_congr (Module.Finite.equiv_iff (e.ofSubmodules _ _ hk))

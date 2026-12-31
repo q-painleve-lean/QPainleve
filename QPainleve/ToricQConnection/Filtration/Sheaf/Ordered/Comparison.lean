@@ -88,7 +88,7 @@ theorem baseChange_grade_operator (u : Γ(T, ⊤))
     (mapsTo_baseChangeGradeIso f a hp hbt X i) ?_
   erw [Category.comp_id, Category.id_comp]
   symm
-  refine (Action.operator_restrict _ a _).trans ?_
+  refine (Mod.operator_restrict _ a _).trans ?_
   erw [hb, Action.operator_smul, Action.operator_map f X.obj.W]
   rfl
 

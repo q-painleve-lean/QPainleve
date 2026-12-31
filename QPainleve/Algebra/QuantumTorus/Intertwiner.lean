@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.IntegralTwist
+public import QPainleve.Algebra.QuantumTorus.OperatorAction
+import TauCeti.LinearAlgebra.Submodule.EqOn
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import QPainleve.Algebra.Group.Action.Pow
 
@@ -13,6 +14,7 @@ import QPainleve.Algebra.Group.Action.Pow
 
 public section
 
+open scoped Pointwise
 open Module TauCeti
 
 namespace QPainleve.IntegralTorus.Operators
@@ -45,5 +47,22 @@ theorem semiconj_lift_iff (e : M →ₗ[R] N) :
     change e ((p.X ^ m.toAdd.1 * p.F ^ m.toAdd.2) • x) =
       (r.X ^ m.toAdd.1 * r.F ^ m.toAdd.2) • e x
     exact MulAction.apply_ordered_smul hx hf _ _ _
+
+/-- For maps commuting with the shift it suffices to check coordinate compatibility
+on a submodule whose translates span. -/
+theorem semiconj_lift_iff_of_iSup_zpow_smul_eq_top {H : Submodule R M}
+    (ht : ⨆ i : ℤ, p.F ^ i • H = ⊤) (g : M →ₗ[R] N)
+    (hf : ∀ x, g (p.F • x) = r.F • g x) :
+    (∀ z, Function.Semiconj g (p.lift z) (r.lift z)) ↔
+      ∀ x ∈ H, g (p.X • x) = r.X • g x := by
+  rw [semiconj_lift_iff]
+  refine ⟨fun h x _ ↦ h.1 x, fun h ↦ ⟨?_, hf⟩⟩
+  have he (i : ℤ) (x : M) : g (p.F ^ i • x) = r.F ^ i • g x :=
+    TauCeti.apply_zpow_smul (a := p.F) (b := r.F) (f := g) hf i x
+  suffices g.comp p.X.val = r.X.val.comp g from fun x ↦ DFunLike.congr_fun this x
+  apply Submodule.hom_ext_of_iSup_eq_top ht
+  rintro i _ ⟨x, hx, rfl⟩
+  change g (p.X • p.F ^ i • x) = r.X • g (p.F ^ i • x)
+  rw [p.X_F_zpow, map_smul, he, h x hx, he, r.X_F_zpow]
 
 end QPainleve.IntegralTorus.Operators

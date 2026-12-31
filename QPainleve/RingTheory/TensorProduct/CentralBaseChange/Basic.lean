@@ -9,7 +9,7 @@ public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
-# The regular module under central base change
+# Scalar multiplication and the regular module under central base change
 -/
 
 public noncomputable section
@@ -21,6 +21,17 @@ namespace TauCeti.CentralBaseChange
 variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
 
 attribute [local instance low] TauCeti.CentralBaseChange.module
+
+/-- A pure tensor annihilates the extended module whenever its second
+factor annihilates the original module. -/
+theorem tmul_mem_annihilator {L M : Type*} [Semiring L] [Algebra R L]
+    [AddCommMonoid M] [Module R M] [Module L M] [IsScalarTower R L M]
+    (s : S) {f : L} (hf : f ∈ Module.annihilator L M) :
+    s ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) (S ⊗[R] M) := by
+  refine Module.mem_annihilator.mpr fun x ↦ ?_
+  induction x using TensorProduct.inductionOn with
+  | tmul t m => simp [Module.mem_annihilator.mp hf m]
+  | add x y hx hy => rw [smul_add, hx, hy, zero_add]
 
 /-- The central action on the extended regular module is multiplication. -/
 @[simp] theorem lsmul_eq_mul {A : Type*} [Semiring A] [Algebra R A]

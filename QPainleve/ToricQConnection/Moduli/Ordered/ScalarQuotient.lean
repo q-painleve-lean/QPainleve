@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.TotalMap
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Map
 public import QPainleve.ToricQConnection.Moduli.Ordered.Stable
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Diagram
 

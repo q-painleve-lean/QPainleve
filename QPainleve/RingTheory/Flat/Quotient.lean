@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.Basic
-import QPainleve.LinearAlgebra.Quotient.Prod
+import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Flat quotients by intersections of codisjoint submodules -/

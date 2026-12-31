@@ -14,6 +14,7 @@ public import QPainleve.CategoryTheory.Abelian.SubquotientPresentation
 public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory.Mod (weightAction)
 open CategoryTheory.Limits hiding pullback
 open CategoryTheory.Subobject hiding pullback
 open AlgebraicGeometry.Scheme.Modules

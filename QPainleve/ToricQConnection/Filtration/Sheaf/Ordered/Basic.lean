@@ -92,7 +92,7 @@ The single separation condition concerns all rays together at geometric points. 
   separated : JointlySeparated (filtration X)
   homogeneous : ∀ m i k,
     Action.actionImage X.W (j m) (filtration X i k) = filtration X i (k + w m i)
-  flags : ∀ i, IsScalarFlag (Action.operator X.W (b i)) (t i) (d i)
+  flags : ∀ i, IsScalarFlag (Mod.operator X.W (b i)) (t i) (d i)
     (filtration X i 1) (filtration X i 0) (flag X i)
 
 /-- The groupoid of filtered modules with ordered boundary flags. -/

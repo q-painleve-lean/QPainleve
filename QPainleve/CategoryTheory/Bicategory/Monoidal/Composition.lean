@@ -22,10 +22,15 @@ universe u v
 variable {B C : Type*} [Bicategory B] [Bicategory C]
     (S : B ⥤ᵖ C) (F : C ⥤ᵖ Cat.{v, u})
     [∀ X, MonoidalCategory (F.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.Monoidal]
 
 instance compMonoidalCategory (X : B) : MonoidalCategory ((S.comp F).obj X) :=
   inferInstanceAs (MonoidalCategory (F.obj (S.obj X)))
+
+instance compLaxMonoidal [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
+    {X Y : B} (f : X ⟶ Y) : ((S.comp F).map f).toFunctor.LaxMonoidal :=
+  inferInstanceAs (F.map (S.map f)).toFunctor.LaxMonoidal
+
+variable [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.Monoidal]
 
 instance compMonoidal {X Y : B} (f : X ⟶ Y) : ((S.comp F).map f).toFunctor.Monoidal :=
   inferInstanceAs (F.map (S.map f)).toFunctor.Monoidal

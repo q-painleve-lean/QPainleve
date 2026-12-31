@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Bicategory.Grothendieck
 public import Mathlib.CategoryTheory.Comma.Over.Basic
+import Mathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
 
 /-! # Sections of the contravariant Grothendieck construction on a slice -/
 
@@ -50,5 +51,29 @@ on the slice over its parameter object. -/
     erw [Category.comp_id, ← Category.assoc (e f.left Y.hom),
       eqToHom_naturality (fun a : Y.left ⟶ B ↦ e f.left a) (Over.w g).symm]
     simp only [Category.assoc, eqToHom_trans_assoc]
+
+/-- Pull an object of the fibre over `B` back along all arrows to `B`.
+The comparison maps incorporate the commuting triangles in the slice. -/
+@[expose, simps obj_base obj_fiber map_base map_fiber]
+def pullbackSection (x : F.obj ⟨op B⟩) : Over B ⥤ ∫ᶜ F where
+  obj U := ⟨U.left, (F.map U.hom.op.toLoc).toFunctor.obj x⟩
+  map {U V} f := ⟨f.left, (F.mapComp' V.hom.op.toLoc f.left.op.toLoc U.hom.op.toLoc
+    (by change (f.left ≫ V.hom).op.toLoc = _; rw [Over.w])).hom.toNatTrans.app x⟩
+  map_id U := by
+    refine Hom.ext _ _ rfl ?_
+    erw [eqToHom_refl, Category.comp_id]
+    exact F.mapComp'_comp_id_hom_app U.hom.op.toLoc x
+  map_comp {U V W} f g := by
+    refine Hom.ext _ _ rfl ?_
+    erw [eqToHom_refl, Category.comp_id]
+    simpa only [categoryStruct_comp_fiber, Pseudofunctor.mapComp'_eq_mapComp] using!
+      F.mapComp'₀₁₃_hom_app W.hom.op.toLoc g.left.op.toLoc f.left.op.toLoc
+        V.hom.op.toLoc (g.left.op.toLoc ≫ f.left.op.toLoc) U.hom.op.toLoc
+        (by change (g.left ≫ W.hom).op.toLoc = _; rw [Over.w]) rfl
+        (by change ((f ≫ g).left ≫ W.hom).op.toLoc = _; rw [Over.w]) x
+
+/-- The pullback section lies over the forgetful functor on the slice. -/
+@[simp] theorem pullbackSection_comp_forget (x : F.obj ⟨op B⟩) :
+    pullbackSection F x ⋙ forget F = Over.forget B := by rfl
 
 end CategoryTheory.Pseudofunctor.CoGrothendieck

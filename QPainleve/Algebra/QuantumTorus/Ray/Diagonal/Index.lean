@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
-import QPainleve.Algebra.Module.Filtration.Grade.Lattice
+import QPainleve.Algebra.Module.Filtration.Diagonal.Comap
 
 /-!
 # Diagonal indices of torus submodules
@@ -36,31 +35,24 @@ variable (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
     (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {b : ι → ℤ} (hb : Module.Finite R (intersectionStep F b))
 
-include heq ha he hf hinj hprim hb
+include heq ha he hf hinj hprim
 
 include hs in
 /-- Moving a bound by one subtracts the dimension of the initial grade on
 the submodule at that ray. This formula includes arbitrary signed moves. -/
-theorem diagonalIndex_of_rayEquivariant [Fintype ι] (c : ι → ℤ) :
+theorem diagonalIndex_of_rayEquivariant [Fintype ι]
+    (hk : Module.Finite R (ker (filtrationDiagonal (fun i n ↦ (F i n).comap S.subtype) b)))
+    (c : ι → ℤ) :
     diagonalIndex (fun i ↦ F i (c i)) S = diagonalIndex (fun i ↦ F i (b i)) S -
       ∑ i, (c i - b i) *
         (finrank R (((F i 0).comap S.subtype).Subquotient ((F i 1).comap S.subtype)) : ℤ) := by
-  let G i n := (F i n).comap S.subtype
-  obtain ⟨hk, hq⟩ := finite_defects_comap_of_rayEquivariant
-    heq hs ha he (fun _ ↦ inferInstance) hinj hprim (b := b) inferInstance b
-  rw [ker_filtrationDiagonal] at hk
-  have hg (i) (n) := nonempty_gradeEquiv_of_lattice_shifts (F := G i)
-    (fun m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i) (hprim i) n
-  rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def G, ← filtrationDiagonal_def G]
-  refine index_filtrationDiagonal_weighted (F := G)
-    (fun i _ _ h ↦ comap_mono (ha i h)) ?_ ?_ hk hq c
-  · intro i n
-    obtain ⟨e⟩ := hg i n
-    have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
-    exact Module.Finite.of_surjective e.toLinearMap e.surjective
-  · intro i n
-    obtain ⟨e⟩ := hg i n
-    exact e.finrank_eq.symm
+  exact diagonalIndex_comap_of_lattice_shifts ha
+    (fun i m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i)
+    (fun i ↦ by have := hf i; infer_instance) hprim hk
+    (finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant
+      heq hs ha he (fun i ↦ by have := hf i; infer_instance) hinj hprim b) c
+
+include hb
 
 include hs in
 /-- The diagonal on the quotient by an invariant submodule also has finite

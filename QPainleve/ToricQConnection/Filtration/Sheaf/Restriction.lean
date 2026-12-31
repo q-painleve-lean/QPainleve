@@ -40,8 +40,8 @@ theorem Compatible.restrict_iff (X : Labelled I ℤ A) :
       Action.actionImage W (k m) U = Action.actionImage X.W (j m) U :=
     Action.actionImage_restrict X.W a (j := j m) (by
       rw [hp m, imageSubobject_comp_eq_of_epi]) U
-  have hs (i : I) : Action.operator W (b i) = Action.operator X.W (c i) :=
-    (Action.operator_restrict X.W a (b i)).trans (congrArg (Action.operator X.W) (hc i))
+  have hs (i : I) : Mod.operator W (b i) = Mod.operator X.W (c i) :=
+    (Mod.operator_restrict X.W a (b i)).trans (congrArg (Mod.operator X.W) (hc i))
   constructor
   · intro h
     refine ⟨h.quasi, h.universal, fun m i n ↦ (hm m _).symm.trans (h.homogeneous m i n), ?_⟩

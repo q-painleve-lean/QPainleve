@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.Mod (weightAction)
 open TauCeti.AlgebraicGeometry
 
 universe u

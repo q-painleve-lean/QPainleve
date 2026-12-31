@@ -82,7 +82,8 @@ open MonoidalCategory
 
 /-- The actions and all labelled subobjects, transported to the chosen sheaves. -/
 def localStructures :
-    LocalStructures I G (fun i ↦ (algebraAt A (T i)).X) (underlyingDatum.{u, v, w} f P D hq) :=
+    LocalStructures (T := fun i ↦ (T i).left) I G (fun i ↦ (algebraAt A (T i)).X)
+      (underlyingDatum.{u, v, w} f P D hq) :=
   fun i ↦ cast (congrArg (Mod.Labelled.OnObject I G (algebraAt A (T i)).X)
     (underlyingDatum_obj.{u, v, w} f P D hq i).symm) ⟨(D.obj i).obj.W.mod, (D.obj i).obj.step⟩
 

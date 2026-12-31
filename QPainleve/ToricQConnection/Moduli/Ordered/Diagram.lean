@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Evaluati
 public import QPainleve.ToricQConnection.Configuration.Ray.Order
 public import QPainleve.ToricQConnection.Configuration.Total.Algebra
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Basic
+import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Action
 
 /-! # The ordered diagram over the configuration stack -/
 
@@ -75,6 +76,37 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
   simp [rayDiagram]
   rfl
 
+section
+
+open TauCeti TauCeti.AlgebraicGeometry
+open CategoryTheory.Sheaf.MulActionSheaf QPainleve.IntegralTorus
+
+local notation "χ" => diagonalizableWeightEvaluation fppfTopology k (configurationCharacters N)
+local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
+
+/-- Every weight acts invertibly on each module over the configuration algebra. -/
+theorem rayDiagram_isIso_weightAction (Z : ∫ᶜ (configurationStack k o v d roots))
+    (W : CategoryTheory.Mod Z.base.left.Modules (integralAlgebraObject k o v d roots Z))
+    (m : Module.Dual ℤ N) : IsIso (Mod.weightAction W ((D a).j Z m)) := by
+  let : Module.Free ℤ N := Module.Free.of_basis bN
+  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
+    (Over.iteratedSliceBackward Z.base) Z.fiber.left
+  exact isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
+      fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
+      (normalPeriod k o v d roots Z.fiber) P W m
+
+/-- Each weight of the configuration diagram is a line bundle. -/
+theorem rayDiagram_invertible (Z : ∫ᶜ (configurationStack k o v d roots)) (m : Module.Dual ℤ N) :
+    SheafOfModules.isInvertible Z.base.left ((D a).L Z m) := by
+  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
+    (Over.iteratedSliceBackward Z.base) Z.fiber.left
+  rw [rayDiagram_L]
+  change SheafOfModules.isInvertible _ (((χ).overScheme Z.base).weightLine
+    fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology (ofAdd m) P)
+  infer_instance
+
+end
+
 @[simp] theorem rayDiagram_sectionMap (ρ : Set.range v) :
     (D a).sectionMap X ρ = 𝒞 X (a X ρ).val := by rfl
 
@@ -87,6 +119,12 @@ label is chosen as reference on the ray. -/
     (l : Fin (occCount v ρ.val)) : IsUnit ((D a).eigenvalue X ρ l) := by
   rw [rayDiagram_eigenvalue, rayScalar_eq_relativeUnit]
   exact Units.isUnit _
+
+/-- Each marked ray has at least one occurrence, with invertible eigenvalue in any normalization. -/
+theorem rayDiagram_exists_isUnit_eigenvalue (ρ : Set.range v) :
+    ∃ l, IsUnit ((D a).eigenvalue X ρ l) :=
+  ⟨⟨0, (Function.occCount_pos v ρ.val).mpr ρ.property⟩,
+    rayDiagram_eigenvalue_isUnit k o v d roots s a X ρ _⟩
 
 /-- The subobject of each weight is independent of every reference. -/
 theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →

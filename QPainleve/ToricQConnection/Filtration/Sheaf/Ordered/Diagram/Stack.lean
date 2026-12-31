@@ -50,6 +50,18 @@ theorem ordered_isStack
     (E.sectionMap Y) (fun i ↦ E.sectionMap (T i)) (E.eigenvalue Y) (fun i ↦ E.eigenvalue (T i))
     (fun i ↦ E.map_image (f i)) (fun i ↦ hu (f i)) w d M hM).mpr h
 
+/-- A diagram over a slice may come by restriction from another site.
+It suffices that its structural functor is the forgetful functor and that
+each ray has at least one unit eigenvalue over every test scheme. -/
+theorem ordered_isStack_of_isUnit {S : Over B ⥤ Scheme.{max u v}}
+    {A : Pseudofunctor.MonoidFamily (overDiagram S)} (E : OrderedDiagram A n D)
+    (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (hS : S = Over.forget B)
+    (ha : ∀ {X Y : Over B} (f : X ⟶ Y) [Flat f.left], IsIso (algebraAtMap A f).hom)
+    (hu : ∀ (X : Over B) (i : I), ∃ r, IsUnit (E.eigenvalue X i r)) :
+    (E.ordered w d).IsStack (Scheme.fpqcTopology.over B) := by
+  subst S
+  exact E.ordered_isStack w d ha fun {X _} f _ i ↦ E.map_ray_unit f i (hu X i)
+
 end OrderedDiagram
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

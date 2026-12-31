@@ -29,12 +29,12 @@ modules. Use all sections of the acting algebra, with the ranges of the
 mapped inclusions as the labelled subspaces. -/
 def IsStableOn : Prop :=
   Submodule.IsIndexStable (K := K)
-    (fun c : 𝟙_ Y.Modules ⟶ A ↦ (G.map (Action.operator W c)).hom)
+    (fun c : 𝟙_ Y.Modules ⟶ A ↦ (G.map (Mod.operator W c)).hom)
     (fun i ↦ LinearMap.range (G.map (P i).arrow).hom)
 
 theorem isStableOn_iff : IsStableOn G W P ↔
     Submodule.IsIndexStable (K := K)
-      (fun c : 𝟙_ Y.Modules ⟶ A ↦ (G.map (Action.operator W c)).hom)
+      (fun c : 𝟙_ Y.Modules ⟶ A ↦ (G.map (Mod.operator W c)).hom)
       (fun i ↦ LinearMap.range (G.map (P i).arrow).hom) := by rfl
 
 namespace IsStableOn
@@ -51,7 +51,7 @@ theorem mapIso (h : IsStableOn G W P) (e : W ≅ Z) :
   · rw [G.range_map_mapIsoToOrderIso]
     exact Submodule.comap_map_eq_of_injective (G.mapIso d).toLinearEquiv.injective _
   · intro x
-    have hc := congrArg (fun b ↦ G.map b) (Action.operator_hom e.hom c)
+    have hc := congrArg (fun b ↦ G.map b) (Mod.operator_hom e.hom c)
     rw [Functor.map_comp, Functor.map_comp] at hc
     exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hc) x
 
@@ -79,7 +79,7 @@ theorem of_restrict (a : B ⟶ A) [IsMonHom a]
   apply h.of_equiv (LinearEquiv.refl K _) (fun _ ↦ rfl)
   intro c
   refine ⟨c ≫ a, ?_⟩
-  rw [Action.operator_restrict]
+  rw [Mod.operator_restrict]
   exact fun _ ↦ rfl
 
 /-- Restriction of scalars preserves stability when every section lifts. -/
@@ -91,7 +91,7 @@ theorem restrict (h : IsStableOn G W P) (a : B ⟶ A) [IsMonHom a]
   intro c
   obtain ⟨b, rfl⟩ := ha c
   refine ⟨b, ?_⟩
-  rw [Action.operator_restrict]
+  rw [Mod.operator_restrict]
   exact fun _ ↦ rfl
 
 end IsStableOn

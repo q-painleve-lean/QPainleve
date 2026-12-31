@@ -38,7 +38,7 @@ theorem Compatible.shift {X : Labelled I ℤ A} (hx : Compatible j w q c X) :
     simp only [shiftSteps_apply, hx.homogeneous, add_right_comm n (w m i)]
   scalar i n := by
     change (shiftSteps h X.step i (n + 1)).Factors ((shiftSteps h X.step i n).arrow ≫
-      (Action.operator X.W (c' i) - X.W.X.globalSectionsSmul ↑(q ^ n)))
+      (Mod.operator X.W (c' i) - X.W.X.globalSectionsSmul ↑(q ^ n)))
     rw [shiftSteps_apply, shiftSteps_apply, add_right_comm n 1, hc]
     have hs := Action.scalar_smul X.W (c := c i) (r := ↑(q ^ (n + h i)))
       (U := X.step i (n + h i)) (V := X.step i (n + h i + 1))

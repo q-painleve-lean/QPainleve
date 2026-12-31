@@ -59,7 +59,7 @@ theorem IsOrdered.map {X Z : RayDiagram n A} (h : IsOrdered j w b t d X) (f : X 
     have hl : flag Z i = mapIsoToOrderIso e ∘ flag X i :=
       funext fun r ↦ (map_flag f i r).symm
     rw [hl, he]
-    exact (h.flags i).mapIso e (Action.operator_hom f.iso.hom (b i))
+    exact (h.flags i).mapIso e (Mod.operator_hom f.iso.hom (b i))
 
 instance : ObjectProperty.IsClosedUnderIsomorphisms (IsOrdered j w b t d) where
   of_iso f h := h.map f.hom
