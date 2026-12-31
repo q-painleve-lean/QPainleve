@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Diagram.PointsWithLine
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Lift
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
 public import TauCeti.CategoryTheory.Sites.Descent.SigmaOver
+import QPainleve.CategoryTheory.Category.Cat
 import QPainleve.CategoryTheory.Sites.Descent.SigmaOver.Product
 
 /-! # The point and line projections give a product on each fibre -/
@@ -112,12 +113,7 @@ instance isEquivalence_fst_prod'_pointsWithLineToLines :
         (pointsWithLineForgetPoint f).app i :=
     Cat.Hom.ext (pointsWithLineToLines_comp_ι f i)
   refine StrongTrans.ext happ fun {i j} a ↦ ?_
-  have h {C D : Cat.{u, u + 1}} {F F' G G' : C ⟶ D} (α : F ≅ G) (β : F' ≅ G')
-      (hF : F = F') (hG : G = G')
-      (e : ∀ p : C, α.hom.toNatTrans.app p ≍ β.hom.toNatTrans.app p) : α ≍ β := by
-    subst hF hG
-    exact heq_of_eq (Iso.ext (Cat.Hom₂.ext (NatTrans.ext (funext fun p ↦ eq_of_heq (e p)))))
-  refine h _ _ (by rw [happ]) (by rw [happ]) fun p ↦ heq_of_eq ?_
+  refine Cat.iso₂_hext (by rw [happ]) (by rw [happ]) fun p ↦ heq_of_eq ?_
   erw [StrongTrans.comp_naturality_hom_app]
   apply Core.hom_ext
   change (𝟙 _ ≫ (((pointsWithLineToLines f).naturality a).hom.toNatTrans.app p).iso.hom.hom) = _
