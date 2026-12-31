@@ -102,7 +102,8 @@ variable [IsScalarTower R A B]
 local notation "v₁" => vertex (fun i ↦ B ⊗[R] H i) s t
   (fun e ↦ LinearMap.baseChange B (l e)) (fun e ↦ LinearMap.baseChange B (r e))
 local notation "v₂" => vertex (fun i ↦ B ⊗[A] (A ⊗[R] H i)) s t
-  (fun e ↦ LinearMap.baseChange B (L e)) (fun e ↦ LinearMap.baseChange B (D e))
+  (fun e ↦ LinearMap.baseChange B (LinearMap.baseChange A (l e)))
+  (fun e ↦ LinearMap.baseChange B (LinearMap.baseChange A (r e)))
 
 @[simp] theorem cancelBaseChange_vertex_baseChange (i : V) (x : B ⊗[A] (A ⊗[R] H i)) :
     cancelBaseChange A B B H s t l r (v₂ i x) =
