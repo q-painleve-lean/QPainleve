@@ -85,11 +85,23 @@ lemma mapRightCompFst_hom_app (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduc
     ((mapRightCompFst α κ e).hom.as.app U).toNatTrans.app x =
       eqToHom (mapRight_app_obj_fst α κ e U x) := (rfl)
 
+/-- The inverse projection transports the left object back to the comparison. -/
+@[simp]
+lemma mapRightCompFst_inv_app (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
+    ((mapRightCompFst α κ e).inv.as.app U).toNatTrans.app x =
+      eqToHom (mapRight_app_obj_fst α κ e U x).symm := (rfl)
+
 /-- The right projection isomorphism acts by the identity on the image object. -/
 @[simp]
 lemma mapRightCompSnd_hom_app (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
     ((mapRightCompSnd α κ e).hom.as.app U).toNatTrans.app x =
       eqToHom (mapRight_app_obj_snd α κ e U x) := (rfl)
+
+/-- The inverse right projection transports the image object back to the comparison. -/
+@[simp]
+lemma mapRightCompSnd_inv_app (U : LocallyDiscrete Cᵒᵖ) (x : (twoFiberProduct α β').obj U) :
+    ((mapRightCompSnd α κ e).inv.as.app U).toNatTrans.app x =
+      eqToHom (mapRight_app_obj_snd α κ e U x).symm := (rfl)
 
 /-- The comparison to the iterated pullback, retaining the original right object. -/
 def mapRightToPullback : twoFiberProduct α β' ⟶ twoFiberProduct κ (fst β α) :=
