@@ -26,7 +26,15 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     (hq : IsRayEquivariant a (-u) Q)
     {T : Submodule R M} (ht : ∀ l, T ∈ (a l).invtSubmodule)
 
-local notation "J" => ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T
+/-- The submodule generated inside `T` by intersections at matching opposite cuts. -/
+noncomputable abbrev matchingIntersections (P Q : ℤ → Submodule R M) (T : Submodule R M) :
+    Submodule R M :=
+  ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T
+
+theorem matchingIntersections_eq (P Q : ℤ → Submodule R M) (T : Submodule R M) :
+    matchingIntersections P Q T = ⨆ j : ℤ, (P j ⊓ Q (-j)) ⊓ T := (rfl)
+
+local notation "J" => matchingIntersections P Q T
 
 include hp hq ht
 
@@ -37,7 +45,7 @@ theorem iSup_inf_opposite_mem_invtSubmodule (l : OrientedTorus o h q) :
   apply forall_mem_invtSubmodule_iff_of.mpr _ l
   intro b
   let m := b.toAdd
-  rw [End.mem_invtSubmodule_iff_map_le, Submodule.map_iSup]
+  rw [End.mem_invtSubmodule_iff_map_le, matchingIntersections_eq, Submodule.map_iSup]
   refine iSup_le fun j ↦ le_iSup_of_le (j + m u) ?_
   apply le_inf
   · refine le_inf ((map_mono (inf_le_left.trans inf_le_left)).trans ?_)
@@ -72,7 +80,7 @@ theorem isLeast_iSup_inf_opposite :
     IsLeast {S : Submodule R M | (∀ l, S ∈ (a l).invtSubmodule) ∧ (P 0 ⊓ Q 0) ⊓ T ≤ S}
       (J) := by
   refine ⟨⟨iSup_inf_opposite_mem_invtSubmodule hp hq ht, ?_⟩, ?_⟩
-  · simpa only [neg_zero] using le_iSup (fun j ↦ (P j ⊓ Q (-j)) ⊓ T) 0
+  · simpa only [neg_zero, matchingIntersections_eq] using le_iSup (fun j ↦ (P j ⊓ Q (-j)) ⊓ T) 0
   rintro S ⟨hs, hle⟩
   refine iSup_le fun j ↦ ?_
   obtain ⟨e, hP, hQ, hE⟩ := exists_opposite_shift hp hq hm j

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Invariant
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-import TauCeti.LinearAlgebra.Span.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Invariant
 
 /-! # Invariant submodules above a localized horizontal action -/
@@ -43,8 +42,7 @@ theorem forall_mem_invtSubmodule_comap_iff (V : Submodule L W) :
   let D := (V.restrictScalars R).comap f
   let b := a (of (ofAdd (o.intersectionForm w)))
   have hb : Function.Bijective b :=
-    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q)
-      (ofAdd (o.intersectionForm w))).map a).smul_bijective
+    (isUnit_map_ofAdd a (o.intersectionForm w)).smul_bijective
   have he : (D.restrictScalars K).map (a (of (ofAdd x))) = D.restrictScalars K := by
     rw [← hx]
     change (Algebra.lsmul K K M (r : R)) • D.restrictScalars K = _
@@ -55,16 +53,5 @@ theorem forall_mem_invtSubmodule_comap_iff (V : Submodule L W) :
     comap_map_eq_of_injective hb.injective, eq_comm, Submodule.ext_iff,
     comap_eq_iff_forall_mem_of_isLocalizedModule p hg V]
   rfl
-
-include hw hx hg p in
-/-- The full preimage is the greatest torus-invariant submodule whose
-image spans the prescribed invariant subspace. -/
-theorem isGreatest_comap_with_span_image_eq {V : Submodule L W} (hv : V.comap G = V) :
-    IsGreatest {S : Submodule K M | (∀ l, S ∈ (a l).invtSubmodule) ∧ span L (f '' S) = V}
-      (((V.restrictScalars R).comap f).restrictScalars K) := by
-  refine ⟨⟨(forall_mem_invtSubmodule_comap_iff hw hx p f hg V).mpr hv, ?_⟩, ?_⟩
-  · simpa only [localized'_eq_span, coe_restrictScalars] using (localized'gi L p f).l_u_eq V
-  · rintro S ⟨-, hs⟩
-    exact (span_image_le_iff (p := V) (f := f)).mp hs.le
 
 end QPainleve.IntegralTorus
