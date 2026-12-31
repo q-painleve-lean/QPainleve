@@ -42,6 +42,10 @@ internal blow-ups of `ℙ²` and `𝔽_0 = ℙ¹ × ℙ¹`, matching the concret
   `rank D^⊥ = 1`, self-intersection `-2` on `(1, 1)`, period variation, period surjectivity,
   root-freeness for every nontrivial period (`exists_isRootFree_hirzebruchZeroTwoOppositePoints`),
   and moduli distinction (`isEmpty_pairIso_hirzebruchZeroTwoOppositePoints_of_period_ne`).
+* `QPainleve.CyclePair.projectivePlaneNinePoints`: `ℙ²` blown up at three smooth points on each
+  of its three sides (type `A₂⁽¹⁾`, Roadmap §8.1 check #4), verified to be nef square-zero with
+  Picard rank `10`, signature `(1, 0, 9)`, `D² = 0`, `rank D^⊥ = 7`, reduced orthogonal rank `6`,
+  and saturation index `1`.
 -/
 
 public noncomputable section
@@ -138,6 +142,30 @@ theorem finrank_picard_hirzebruchZeroTwoOppositePoints (b : Basis (Fin 2) ℤ N)
   finrank_picard_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) _ _
+
+/-- The nine-ray assignment blowing up three smooth points on each of the three sides of `ℙ²`
+(type `A₂⁽¹⁾`, Roadmap §8.1 check #4). -/
+def projectivePlaneNineRays (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    Fin 9 → (Fan.projectiveSpace b hi).Ray :=
+  fun t ↦ Fan.projectivePlaneCyclicRays b hi (t.val / 3 : ℕ)
+
+/-- Blowing up three smooth points on each of the three sides of `ℙ²` (nine points total) yields a
+nef square-zero log Calabi–Yau `CyclePair` of type `A₂⁽¹⁾` (Picard rank `10`, signature `(1, 0, 9)`,
+`D² = 0`, `rank D^⊥ = 7`, `rank R = 6`, saturation index `1`). -/
+abbrev projectivePlaneNinePoints (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 9 → Fˣ) : CyclePair F 3 :=
+  ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneNineRays b hi) c
+
+/-- `ℙ²` blown up at three smooth points on each side has Picard rank `10`. -/
+theorem finrank_picard_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    Module.finrank ℤ
+      (Additive (LineBundleClass (projectivePlaneNinePoints F b hi c).surface)) = 10 :=
+  finrank_picard_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) _ _
 
 end GeneralField
 
@@ -890,6 +918,76 @@ theorem isPrimitive_boundaryLineBundleClass_hirzebruchZeroTwoOppositePoints
       (Additive.ofMul (hirzebruchZeroTwoOppositePoints F b hi c).boundaryLineBundleClass) :=
   (hirzebruchZeroTwoOppositePoints F b hi c).isPrimitive_boundaryLineBundleClass_of_square_lt_eight
     (by rw [classIntersectionNumber_boundary_self_hirzebruchZeroTwoOppositePoints]; norm_num)
+
+/-- **Concrete nef square-zero cycle pair (`A₂⁽¹⁾`, Roadmap §8.1 check #4).** Blowing up three
+smooth points on each of the three sides of `ℙ²` produces a nef square-zero log Calabi–Yau
+`CyclePair` (`D` nef and `D² = 0`). -/
+theorem isNefSquareZero_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    (projectivePlaneNinePoints F b hi c).IsNefSquareZero := by
+  classical
+  rw [isNefSquareZero_ofInternalBlowup_iff]
+  intro j
+  rw [Fan.projectivePlane_rayBoundarySelfIntersection F b hi j]
+  have hcard : (Finset.univ.filter fun t : Fin 9 ↦
+      projectivePlaneNineRays b hi t = Fan.projectivePlaneCyclicRays b hi j).card = 3 := by
+    have hfilt : (Finset.univ.filter fun t : Fin 9 ↦
+        projectivePlaneNineRays b hi t = Fan.projectivePlaneCyclicRays b hi j) =
+        Finset.univ.filter fun t : Fin 9 ↦ ((t.val / 3 : ℕ) : ZMod 3) = j := by
+      ext t
+      simp [projectivePlaneNineRays]
+    rw [hfilt]
+    fin_cases j <;> decide
+  norm_num [hcard]
+
+/-- On `ℙ²` blown up at three points per side, `D² = 0`. -/
+theorem classIntersectionNumber_boundary_self_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    Chow.classIntersectionNumber F (projectivePlaneNinePoints F b hi c).surface
+      (projectivePlaneNinePoints F b hi c).boundaryLineBundleClass
+      (projectivePlaneNinePoints F b hi c).boundaryLineBundleClass = 0 :=
+  (isNefSquareZero_projectivePlaneNinePoints F b hi c).self_intersection_eq_zero
+
+/-- The Picard integral lattice of `projectivePlaneNinePoints` has signature `(1, 0, 9)`. -/
+theorem signature_picardLattice_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    (projectivePlaneNinePoints F b hi c).picardLattice.signature = (1, 0, 9) :=
+  (projectivePlaneNinePoints F b hi c).signature_picardLattice_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
+/-- On `projectivePlaneNinePoints` (`n = 3`), `rank D^⊥ = 7`. -/
+theorem finrank_boundaryOrthogonal_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    Module.finrank ℤ (projectivePlaneNinePoints F b hi c).boundaryOrthogonal = 7 :=
+  (projectivePlaneNinePoints F b hi c).finrank_boundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
+/-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+rank `6`, is negative definite, and is even (isometric to `-Q(E₆)`). -/
+theorem finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    let h := isNefSquareZero_projectivePlaneNinePoints F b hi c
+    let P := projectivePlaneNinePoints F b hi c
+    Module.finrank ℤ
+      ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+        (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 6 :=
+  (projectivePlaneNinePoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
+/-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the saturation index of the boundary cycle is `1`
+(since `s² ∣ 3`). -/
+theorem saturationIndex_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    ((projectivePlaneNinePoints F b hi c).squareZeroCycle
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex = 1 := by
+  have hdvd := (projectivePlaneNinePoints F b hi c).saturationIndex_sq_dvd_of_isNefSquareZero
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+  have hpos := ((projectivePlaneNinePoints F b hi c).squareZeroCycle
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex_pos
+  have hle : ((projectivePlaneNinePoints F b hi c).squareZeroCycle
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex ^ 2 ≤ 3 :=
+    Nat.le_of_dvd (by decide) hdvd
+  nlinarith
 
 end AlgClosed
 

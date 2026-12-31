@@ -10,9 +10,14 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 
 /-!
 # Internal blow-ups of toric surfaces as log Calabi–Yau cycle pairs
@@ -41,6 +46,9 @@ roadmap. Period variation and surjectivity are developed in
   `QPainleve.CyclePair.classIntersectionNumber_boundary_self_ofInternalBlowup`:
   `rank Pic(Y) + 2 = n + r` and `D² = 12 - n - r`.
 * `QPainleve.CyclePair.hasBoundaryComplexity_ofInternalBlowup`,
+  `QPainleve.CyclePair.classIntersectionNumber_ofInternalBlowup_boundaryPrime_self`,
+  `QPainleve.CyclePair.classIntersectionNumber_ofInternalBlowup_boundary_boundaryPrime`,
+  `QPainleve.CyclePair.isNefSquareZero_ofInternalBlowup_iff`,
   `QPainleve.CyclePair.exists_toric_pairIso_ofInternalBlowup_iff`,
   `QPainleve.CyclePair.not_exists_toric_pairIso_ofInternalBlowup`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_ofInternalBlowup`,
@@ -486,6 +494,173 @@ theorem isRootFree_ofInternalBlowup_of_le_one (hΦ : Φ.IsRegular) (hc : Φ.IsCo
     (ofInternalBlowup F hΦ hc b u hu s c).IsRootFree :=
   (ofInternalBlowup F hΦ hc b u hu s c).isRootFree_of_toricPresentation_le_one
     (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c) hr
+
+open Classical in
+/-- **Component self-intersection under internal blow-up (Roadmap §6.2).** On an `r`-point ordered
+internal blow-up of a complete regular toric surface, the `j`-th strict-transform boundary
+component has self-intersection `D_j² = D'_{u(j)}² - #{t : s t = u j}`. -/
+theorem classIntersectionNumber_ofInternalBlowup_boundaryPrime_self (hΦ : Φ.IsRegular)
+    (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) (j : ZMod n) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+    Chow.classIntersectionNumber F (ofInternalBlowup F hΦ hc b u hu s c).surface
+        (LineBundleClass.primeDivisorClass
+          ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j))
+        (LineBundleClass.primeDivisorClass
+          ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j)) =
+      Φ.rayBoundarySelfIntersection F hΦ (u j) -
+        (Finset.univ.filter fun t ↦ s t = u j).card := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsNoetherian (Φ.finiteFanScheme F) :=
+    isNoetherian_of_finiteType (Φ.finiteFanScheme F ↘ Spec (.of F))
+  let U := (Φ.internalBlowupTower F b s c).2.toTower
+  have hU : IsClosedPointTower (Φ.finiteFanScheme F) U :=
+    Φ.isClosedPointTower_internalBlowupTower F b s c
+  have hcl : U.picardHom (Fan.markedBoundaryMap F hΦ s (Pi.single (u j) 1)) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass
+        ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j)) := by
+    rw [ofInternalBlowup_boundaryPrime F hΦ hc b u hu s c j]
+    have hsub : ((Φ.internalBlowupTower F b s c).2.boundaryι.ker).boundaryPrimeEmbedding
+        (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u j)) =
+        ⟨(Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u j)).val,
+          (mem_boundaryPrimes.mp
+            (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u j)).property).2⟩ :=
+      Subtype.ext (coe_boundaryPrimeEmbedding _ _)
+    rw [hsub]
+    exact Φ.picardHom_markedBoundaryMap_single_eq_primeDivisorClass F hΦ b s c (u j)
+  have hpair := (hU.picardMarkingIsometry F).map_app
+    (Fan.markedBoundaryMap F hΦ s (Pi.single (u j) 1))
+    (Fan.markedBoundaryMap F hΦ s (Pi.single (u j) 1))
+  rw [hU.picardMarkingIsometry_apply F, hcl] at hpair
+  have hdeg := Φ.markedBoundaryMap_single_pairing_markedBoundaryMap F hΦ hc b u s hu
+    (Pi.single (u j) 1) j
+  have hne_succ : u (j + 1) ≠ u j := by
+    intro h
+    have hdet := (hu j).1
+    rw [h, b.detDualEquiv_self] at hdet
+    exact zero_ne_one hdet
+  have hne_pred : u (j - 1) ≠ u j := by
+    intro h
+    have hdet := (hu (j - 1)).1
+    rw [sub_add_cancel, h, b.detDualEquiv_self] at hdet
+    exact zero_ne_one hdet
+  have hval :=
+    (Chow.intersectionBilinForm_apply F
+      (ofInternalBlowup F hΦ hc b u hu s c).surface _ _).symm.trans
+      (hpair.trans hdeg)
+  change Chow.classIntersectionNumber F (ofInternalBlowup F hΦ hc b u hu s c).surface
+      (LineBundleClass.primeDivisorClass
+        ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j))
+      (LineBundleClass.primeDivisorClass
+        ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j)) = _ at hval
+  rw [hval, Pi.single_eq_same, Pi.single_eq_of_ne hne_pred, Pi.single_eq_of_ne hne_succ]
+  ring
+
+open Classical in
+/-- **Total boundary degree on each component of an internal blow-up.** On an `r`-point ordered
+internal blow-up of a complete regular toric surface,
+`D · D_j = 2 + D'_{u(j)}² - #{t : s t = u j}`. -/
+theorem classIntersectionNumber_ofInternalBlowup_boundary_boundaryPrime (hΦ : Φ.IsRegular)
+    (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) (j : ZMod n) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+    Chow.classIntersectionNumber F (ofInternalBlowup F hΦ hc b u hu s c).surface
+        (ofInternalBlowup F hΦ hc b u hu s c).boundaryLineBundleClass
+        (LineBundleClass.primeDivisorClass
+          ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j)) =
+      2 + Φ.rayBoundarySelfIntersection F hΦ (u j) -
+        (Finset.univ.filter fun t ↦ s t = u j).card := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsNoetherian (Φ.finiteFanScheme F) :=
+    isNoetherian_of_finiteType (Φ.finiteFanScheme F ↘ Spec (.of F))
+  let : Fintype Φ.Ray := Fintype.ofEquiv (ZMod n) u
+  let U := (Φ.internalBlowupTower F b s c).2.toTower
+  have hU : IsClosedPointTower (Φ.finiteFanScheme F) U :=
+    Φ.isClosedPointTower_internalBlowupTower F b s c
+  have hcl (l : ZMod n) : U.picardHom (Fan.markedBoundaryMap F hΦ s (Pi.single (u l) 1)) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass
+        ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime l)) := by
+    rw [ofInternalBlowup_boundaryPrime F hΦ hc b u hu s c l]
+    have hsub : ((Φ.internalBlowupTower F b s c).2.boundaryι.ker).boundaryPrimeEmbedding
+        (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u l)) =
+        ⟨(Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u l)).val,
+          (mem_boundaryPrimes.mp
+            (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u l)).property).2⟩ :=
+      Subtype.ext (coe_boundaryPrimeEmbedding _ _)
+    rw [hsub]
+    exact Φ.picardHom_markedBoundaryMap_single_eq_primeDivisorClass F hΦ b s c (u l)
+  have hsum_one : (∑ l : ZMod n, Pi.single (u l) (1 : ℤ)) = (fun _ : Φ.Ray ↦ (1 : ℤ)) := by
+    ext ρ
+    rw [Finset.sum_apply]
+    simpa only [Pi.single_apply, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using
+      (Equiv.sum_comp u fun σ ↦ if ρ = σ then (1 : ℤ) else 0)
+  have hD : U.picardHom (Fan.markedBoundaryMap F hΦ s (fun _ ↦ 1)) =
+      Additive.ofMul (ofInternalBlowup F hΦ hc b u hu s c).boundaryLineBundleClass := by
+    rw [← hsum_one, map_sum, map_sum,
+      (ofInternalBlowup F hΦ hc b u hu s c).ofMul_boundaryLineBundleClass_eq_sum]
+    exact Finset.sum_congr rfl fun l _ ↦ hcl l
+  have hpair := (hU.picardMarkingIsometry F).map_app
+    (Fan.markedBoundaryMap F hΦ s (fun _ ↦ 1))
+    (Fan.markedBoundaryMap F hΦ s (Pi.single (u j) 1))
+  rw [hU.picardMarkingIsometry_apply F, hU.picardMarkingIsometry_apply F, hcl j, hD] at hpair
+  have hdeg := Φ.markedBoundaryMap_single_pairing_markedBoundaryMap F hΦ hc b u s hu
+    (fun _ ↦ 1) j
+  have hval : Chow.classIntersectionNumber F (ofInternalBlowup F hΦ hc b u hu s c).surface
+      (LineBundleClass.primeDivisorClass
+        ((ofInternalBlowup F hΦ hc b u hu s c).boundaryPrime j))
+      (ofInternalBlowup F hΦ hc b u hu s c).boundaryLineBundleClass =
+      (1 : ℤ) + (Φ.rayBoundarySelfIntersection F hΦ (u j) -
+        (Finset.univ.filter fun t ↦ s t = u j).card) * 1 + 1 :=
+    (Chow.intersectionBilinForm_apply F _ _ _).symm.trans (hpair.trans hdeg)
+  rw [Chow.classIntersectionNumber_comm, hval]
+  ring
+
+open Classical in
+/-- **Characterization of nef square-zero internal blow-ups (Roadmap §6.2 & §8.1).** An ordered
+internal blow-up of a complete regular toric surface is nef square-zero (`D` nef and `D² = 0`) if
+and only if each ray `u j` receives exactly `D'_{u(j)}² + 2` blow-up centers. -/
+theorem isNefSquareZero_ofInternalBlowup_iff (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
+    letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+      hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+    (ofInternalBlowup F hΦ hc b u hu s c).IsNefSquareZero ↔
+      ∀ j : ZMod n, ((Finset.univ.filter fun t ↦ s t = u j).card : ℤ) =
+        Φ.rayBoundarySelfIntersection F hΦ (u j) + 2 := by
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
+    hΦ.smoothOfRelativeDimension_finiteFanScheme F b
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  rw [(ofInternalBlowup F hΦ hc b u hu s c).isNefSquareZero_iff_forall_boundaryPrime_eq_zero]
+  refine forall_congr' fun j ↦ ?_
+  rw [classIntersectionNumber_ofInternalBlowup_boundary_boundaryPrime F hΦ hc b u hu s c j]
+  omega
 
 end AlgClosed
 
