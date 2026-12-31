@@ -22,13 +22,11 @@ open scoped LaurentPolynomial Polynomial
 
 universe u
 
-namespace QPainleve.ToricQConnection
-
-variable {R P Q M M' N Z : Type*} [CommRing R] [AddCommGroup P] [Module R P]
-    [AddCommGroup Q] [Module R Q] [AddCommGroup M] [Module R M]
+variable {R P Q M M' N Z : Type*} [CommRing R] [AddCommMonoid P] [Module R P]
+    [AddCommMonoid Q] [Module R Q] [AddCommMonoid M] [Module R M]
     [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
-    [AddCommGroup M'] [Module R M'] [SMul R[T;T⁻¹] M']
-    [AddCommGroup N] [Module R N] [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N]
+    [AddCommMonoid M'] [Module R M'] [SMul R[T;T⁻¹] M']
+    [AddCommMonoid N] [Module R N] [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N]
     [AddCommGroup Z] [Module R Z] [Module R[T;T⁻¹] Z] [IsScalarTower R R[T;T⁻¹] Z]
 
 local notation "X₁" => (T 1 : R[T;T⁻¹])
@@ -37,7 +35,7 @@ local notation "X₁" => (T 1 : R[T;T⁻¹])
 coordinate and its rescaling. If the pole polynomial has unit content,
 localization stays injective after arbitrary base change. Thus one finite
 list of equations cuts out horizontal maps over all test algebras. -/
-theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
+theorem Polynomial.exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
     [Module.Finite R P] [Module.Finite R[T;T⁻¹] M] [Module.Projective R[T;T⁻¹] N]
     (p : R[X]) (hp : p.contentIdeal = ⊤)
     (j : N →ₗ[R[T;T⁻¹]] Z) [IsLocalizedModule (Submonoid.powers p.toLaurent) j]
@@ -51,6 +49,7 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
       (z : S ⊗[R] P), (d.prod δ).baseChange S z = 0 ↔
         d.baseChange S z = 0 ∧
         (G.baseChange S).comp (b.baseChange₂ S z) = (c.baseChange₂ S z).comp (F.baseChange S) := by
+  let : AddCommGroup N := Module.addCommMonoidToAddCommGroup R
   have : Module.Projective R N := Module.Projective.trans R R[T;T⁻¹] N
   have hj : (j.restrictScalars R).IsPure := by
     rw [IsLocalizedModule.isPure_away_iff p.toLaurent j]
@@ -62,12 +61,10 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
       rw [← algebraMap_eq_toLaurent, Algebra.lsmul_apply, Algebra.lsmul_apply, algebraMap_smul]
     rw [he]
     exact h.lsmul_of_flat
-  refine exists_prod_baseChange_apply_eq_zero_iff_horizontal (Submonoid.powers p.toLaurent)
+  refine (Submonoid.powers p.toLaurent).exists_prod_baseChange_apply_eq_zero_iff_horizontal
     j hj d b c F G (rescale R q) fun v ↦ ?_
   let f := G.comp (b v) - (c v).comp F
   apply f.map_smul_of_map_T_one_smul (rescale R q)
   intro x
   simp only [f, LinearMap.sub_apply, LinearMap.comp_apply, hb, hG, hF,
     map_smul, hc, rescale_T, zpow_one, mul_smul, laurentPolynomialC_smul, smul_sub]
-
-end QPainleve.ToricQConnection

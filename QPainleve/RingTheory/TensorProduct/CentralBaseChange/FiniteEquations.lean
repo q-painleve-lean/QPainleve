@@ -51,7 +51,7 @@ theorem exists_baseChange_apply_eq_zero_iff_of_semilinear
 end
 
 variable {R A B P M N Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
-    [CommSemiring B] [Algebra R B] [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M]
+    [CommSemiring B] [Algebra R B] [AddCommMonoid P] [Module R P] [AddCommMonoid M] [Module R M]
     [Module A M] [IsScalarTower R A M] [AddCommGroup N] [Module R N] [Module B N]
     [IsScalarTower R B N] [AddCommGroup Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
 

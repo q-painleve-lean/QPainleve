@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Int
-public import Mathlib.Algebra.Module.Submodule.Equiv
 public import Mathlib.RingTheory.Finiteness.Defs
-public import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.LinearAlgebra.BilinearMap
 
 /-! # Clearing a family of semilinear maps into a localization -/
 

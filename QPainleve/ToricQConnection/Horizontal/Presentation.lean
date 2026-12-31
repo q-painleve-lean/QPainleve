@@ -23,12 +23,12 @@ open TensorProduct LinearMap
 
 universe u
 
-namespace QPainleve.ToricQConnection
+namespace Submonoid
 
 variable {R A B P Q M M' N L Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
-    [CommSemiring B] [Algebra R B] [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
-    [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
-    [AddCommGroup M'] [Module R M'] [AddCommGroup N] [Module R N]
+    [CommSemiring B] [Algebra R B] [AddCommMonoid P] [Module R P] [AddCommMonoid Q] [Module R Q]
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
+    [AddCommMonoid M'] [Module R M'] [AddCommMonoid N] [Module R N]
     [AddCommGroup L] [Module R L] [Module B L] [IsScalarTower R B L]
     [AddCommGroup Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
 
@@ -64,4 +64,4 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal
     (c.baseChange₂ S z).comp (F.baseChange S) = 0 ↔ _
   rw [sub_eq_zero]
 
-end QPainleve.ToricQConnection
+end Submonoid
