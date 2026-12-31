@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Restriction
 public import TauCeti.AlgebraicGeometry.Cohomology.SectionsQuotient.Linear
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.Pi
 
 /-! # Global sections from principal parts on a two-open cover -/
 
@@ -22,6 +23,8 @@ namespace TauCeti.AlgebraicGeometry
 universe u
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
+
+section
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M : X.Modules} {U V : X.Opens} {W P Q : Type*}
@@ -80,6 +83,54 @@ def cohomologyZeroEquivKerProd : Cohomology M 0 ≃ₗ[R] ker (f.prod g) :=
         (cohomologyZeroEquiv M ((cohomologyZeroEquivKerProd hUV e hf hg hi).symm w)) =
       e w.val := by
   rw [← e.symm_apply_eq, ← cohomologyZeroEquivKerProd_apply hUV e hf hg hi,
+    LinearEquiv.apply_symm_apply]
+
+end
+
+variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+    {M : X.Modules} {U V : X.Opens} {ι W : Type*} [AddCommGroup W] [Module R W]
+    {P : ι → Type*} [∀ i, AddCommGroup (P i)] [∀ i, Module R (P i)]
+    (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V)) (a : ∀ i, W →ₗ[R] P i) (p : ι → Prop)
+    (hu : ∀ w, (∀ i, p i → a i w = 0) ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))))
+    (hv : ∀ w, (∀ i, ¬p i → a i w = 0) ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
+
+local notation "D" => LinearMap.pi a
+local notation "F" => LinearMap.pi fun i : Subtype p ↦ a (Subtype.val i)
+local notation "G" => LinearMap.pi fun i : {i // ¬p i} ↦ a (Subtype.val i)
+
+include hUV hu hv in
+/-- Global extensions are exactly the overlap values whose principal parts
+all vanish. The overlap need not detect equality of global sections. -/
+theorem exact_cohomologyZeroRestriction_pi :
+    Function.Exact (cohomologyZeroRestriction e) (D) := by
+  classical
+  have he := exact_cohomologyZeroRestriction_prod (f := F) (g := G) hUV e
+    (fun w ↦ by rw [← hu]; simp [funext_iff]) (fun w ↦ by rw [← hv]; simp [funext_iff])
+  intro w
+  rw [← he w, ← (LinearEquiv.piEquivPiSubtypeProd R p P).map_eq_zero_iff,
+    LinearEquiv.piEquivPiSubtypeProd_apply]
+  rfl
+
+variable (hi : Injective (M.presheaf.map (U ⊓ V).leTop.op))
+
+/-- The diagonal kernel recovers degree-zero cohomology as soon as the
+overlap detects global sections. -/
+def cohomologyZeroEquivKerPi : Cohomology M 0 ≃ₗ[R] ker D :=
+  (exact_cohomologyZeroRestriction_pi hUV e a p hu hv).linearEquivOfInjective
+    ((cohomologyZeroRestriction_injective_iff e).mpr hi)
+
+local notation "E₀" => cohomologyZeroEquivKerPi hUV e a p hu hv hi
+
+@[simp] theorem cohomologyZeroEquivKerPi_apply (x : Cohomology M 0) :
+    ((E₀) x).val = e.symm (M.presheaf.map (U ⊓ V).leTop.op (cohomologyZeroEquiv M x)) := by
+  rw [cohomologyZeroEquivKerPi, Function.Exact.coe_linearEquivOfInjective_apply,
+    cohomologyZeroRestriction_apply]
+
+@[simp] theorem cohomologyZeroEquivKerPi_symm_apply (w : ker D) :
+    M.presheaf.map (U ⊓ V).leTop.op (cohomologyZeroEquiv M ((E₀).symm w)) = e w.val := by
+  rw [← e.symm_apply_eq, ← cohomologyZeroEquivKerPi_apply hUV e a p hu hv hi,
     LinearEquiv.apply_symm_apply]
 
 end TauCeti.AlgebraicGeometry
