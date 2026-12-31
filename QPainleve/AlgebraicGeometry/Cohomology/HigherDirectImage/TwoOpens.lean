@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.BaseChange.Zero
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Spec
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
+import QPainleve.AlgebraicGeometry.Scheme.Opens
 import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.BaseChange.Affine
 
@@ -27,12 +28,6 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
   {U V : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
   (hI : IsAffineOpen (U ⊓ V)) (hc : U ⊔ V = ⊤)
 
-include hU hV hc in
-private theorem compactSpace_of_two_affine_opens : CompactSpace X := by
-  constructor
-  simpa only [← TopologicalSpace.Opens.coe_sup, hc, TopologicalSpace.Opens.coe_top] using
-    hU.isCompact.union hV.isCompact
-
 include hU hV hI hc
 
 /-- Finitely presented sections of a base-flat sheaf with vanishing
@@ -40,7 +35,7 @@ first cohomology give a vector bundle on the affine base. -/
 theorem isFiniteLocallyFree_pushforward_of_subsingleton_cohomology_one
     (hM : M.IsFlatOver (X ↘ Spec (.of R))) [Module.FinitePresentation R (Cohomology M 0)] :
     isFiniteLocallyFree (Spec (.of R)) ((pushforward (X ↘ Spec (.of R))).obj M) := by
-  have := compactSpace_of_two_affine_opens hU hV hc
+  have := Scheme.compactSpace_of_two_affine_opens hU hV hc
   have := Scheme.quasiSeparatedSpace_of_two_affine_opens hU hV hI.isCompact hc
   have hf {W : X.Opens} (hw : IsAffineOpen W) :
       Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op W)) :=
@@ -62,7 +57,7 @@ theorem isIso_pushforwardBaseChange_of_subsingleton_cohomology_one
     {g : Y ⟶ X} (H : IsPullback g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R))
       (Spec.map (CommRingCat.ofHom (algebraMap R S)))) :
     IsIso ((pushforwardBaseChange H.toCommSq).app M) := by
-  have := compactSpace_of_two_affine_opens hU hV hc
+  have := Scheme.compactSpace_of_two_affine_opens hU hV hc
   have := Scheme.quasiSeparatedSpace_of_two_affine_opens hU hV hI.isCompact hc
   have : QuasiCompact (Y ↘ Spec (.of S)) :=
     MorphismProperty.of_isPullback H inferInstance
