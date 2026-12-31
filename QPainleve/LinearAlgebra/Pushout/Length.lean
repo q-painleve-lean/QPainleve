@@ -60,15 +60,6 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
 local notation "L" => range (inl S.subtype S.subtype)
 local notation "D" => range (inr S.subtype S.subtype)
-local notation "U" => (L) ⊓ (D)
-
-/-- Both sides of the common submodule recover the length of the original
-quotient. No finiteness assumption is needed. -/
-theorem length_subquotient_range_inf_range_subtype :
-    length R ((L).Subquotient (U)) = length R (M ⧸ S) ∧
-    length R ((D).Subquotient (U)) = length R (M ⧸ S) := by
-  rw [length_subquotient_range_inl_inf, length_subquotient_range_inr_inf, S.range_subtype]
-  exact ⟨rfl, rfl⟩
 
 /-- Length of the kernel of the comparison with any common embedding. -/
 theorem length_ker_lift_subtype_of_injective (i : M →ₗ[R] N) (hi : Function.Injective i) :
@@ -108,11 +99,8 @@ local notation "W" => Pushout I.subtype I.subtype
 /-- Gluing along an ideal containing a nonzerodivisor contributes the length
 of the residue ring as torsion. -/
 theorem length_torsion_eq_length_quotient {u : R} (hu : u ∈ I) (hr : u ∈ R⁰) :
-    length R (torsion R (W)) = length R (R ⧸ I) := by
-  refine (length_torsion_eq_length_coker I.subtype I.subtype LinearMap.id rfl ?_).trans ?_
-  · rw [I.range_subtype]
-    exact Ideal.isTorsion_quotient_of_mem hu hr
-  · rw [I.range_subtype]
+    length R (torsion R (W)) = length R (R ⧸ I) :=
+  (quotientEquivTorsion I hu hr).length_eq.symm
 
 /-- Gluing along a maximal ideal containing a nonzerodivisor creates
 one unit of torsion length. -/

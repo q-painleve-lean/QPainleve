@@ -61,12 +61,4 @@ theorem smul_inl_sub_inr_eq_zero_iff (x : M) (r : R) :
     r • (L x - D x) = 0 ↔ r • x ∈ S := by
   rw [smul_sub, ← map_smul, ← map_smul, sub_eq_zero, inl_subtype_eq_inr_iff]
 
-/-- Passing to the common module by adding representatives loses the residue
-coordinate, even after embedding the common module into a larger one. -/
-theorem ker_lift_subtype_of_injective {N : Type*} [AddCommGroup N] [Module R N]
-    (i : M →ₗ[R] N) (hi : Function.Injective i) :
-    ker (lift S.subtype S.subtype i i rfl) =
-      ker (retract S.subtype S.subtype LinearMap.id rfl) :=
-  ker_lift_of_injective S.subtype S.subtype LinearMap.id rfl i hi
-
 end LinearMap.Pushout

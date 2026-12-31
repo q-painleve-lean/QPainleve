@@ -75,6 +75,14 @@ def retract : Pushout f g →ₗ[R] N :=
 @[simp] theorem retract_inr (y : N) : retract f g b h (inr f g y) = y :=
   lift_inr ..
 
+/-- On the left injection the retraction recovers the chosen extension. -/
+@[simp] theorem retract_comp_inl : (retract f g b h).comp (inl f g) = b :=
+  lift_comp_inl ..
+
+/-- The retraction splits the right injection. -/
+@[simp] theorem retract_comp_inr : (retract f g b h).comp (inr f g) = LinearMap.id :=
+  lift_comp_inr ..
+
 /-- Embedding the target of the retraction preserves its kernel. -/
 theorem ker_lift_of_injective {B : Type*} [AddCommGroup B] [Module R B]
     (i : N →ₗ[R] B) (hi : Function.Injective i) :
