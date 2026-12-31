@@ -92,16 +92,22 @@ variable {u : N} {r s : ℤ} (hle : r + s ≤ 1)
     (S : Type*) [CommRing S] [Algebra R S]
 
 omit [Finite ι] hv hf hs in
+private theorem injective_lTensor_subtype_cut
+    (hu : ∀ i, v i = u → Module.Flat R ((P i 0).Subquotient (P i 1))) (t : ℤ) :
+    Injective ((F u t).subtype.lTensor S) := by
+  have := flat_quotient_extend_of_rayEquivariant (v := v) u
+    (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i) hu t
+  exact (F u t).mkQ.lTensor_injective_of_exact_of_flat (F u t).mkQ_surjective _
+    (F u t).subtype_injective (LinearMap.exact_subtype_mkQ _) S
+
+omit [Finite ι] hv hf hs in
 include hflat in
 private theorem injective_lTensor_and_flat_quotient_opposite (t : ℤ) :
-    Injective ((F u t).subtype.lTensor S) ∧ Module.Flat R (M ⧸ F (-u) s) := by
-  have ht (w : N) (hw : w = u ∨ w = -u) (n : ℤ) : Module.Flat R (M ⧸ F w n) :=
-    flat_quotient_extend_of_rayEquivariant (v := v) w
+    Injective ((F u t).subtype.lTensor S) ∧ Module.Flat R (M ⧸ F (-u) s) :=
+  ⟨injective_lTensor_subtype_cut ha hx he hm S (fun i hi ↦ hflat i (.inl hi)) t,
+    flat_quotient_extend_of_rayEquivariant (v := v) (-u)
       (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i)
-      (fun i hi ↦ hflat i (hi.symm ▸ hw)) n
-  have := ht u (.inl rfl) t
-  exact ⟨(F u t).mkQ.lTensor_injective_of_exact_of_flat (F u t).mkQ_surjective _
-    (F u t).subtype_injective (LinearMap.exact_subtype_mkQ _) S, ht (-u) (.inr rfl) s⟩
+      (fun i hi ↦ hflat i (.inr hi)) s⟩
 
 include hle hflat
 
@@ -113,22 +119,32 @@ theorem isBaseChange_inf_opposite_of_fiber :
   obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S r
   exact isBaseChange_toBaseChangeInf (sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle) hi
 
-/-- Restrict a scalar flag on one row to the opposite cut. Even after an
-arbitrary scalar extension, all recomputed stages are pullbacks and the
-specified scalars and multiplicities are retained. The upper endpoint
-may be any step of the first row. -/
+/-- Each stage of a scalar flag on one row commutes with base change
+after intersection with the opposite cut. -/
+theorem isBaseChange_inf_opposite_of_fiber_of_isScalarFlag {n : ℕ} {c : Fin n → R}
+    {d : Fin n → ℕ} {G : Fin (n + 1) → Submodule R M} {T : Module.End R M}
+    {t : ℤ} (hg : IsScalarFlag T c d (F u r) (F u t) G) (i : Fin (n + 1)) :
+    IsBaseChange S (toBaseChangeInf S (G i) (F (-u) s)) := by
+  obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S t
+  exact hg.isBaseChange_toBaseChangeInf S (sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle)
+    hi i
+
+omit hflat in
+/-- Restrict an extended scalar flag to the opposite cut, retaining the
+specified scalars and multiplicities. Only the flag's own ray needs a
+flat initial grade. -/
 theorem isScalarFlag_baseChange_inf_opposite_of_fiber {n : ℕ} {c : Fin n → R}
     {d : Fin n → ℕ} {G : Fin (n + 1) → Submodule R M} {m : Dual ℤ N}
+    (hu : ∀ i, v i = u → Module.Flat R ((P i 0).Subquotient (P i 1)))
     (hmu : m u = 0) {t : ℤ} (hg : IsScalarFlag (B m) c d (F u r) (F u t) G) :
     IsScalarFlag (baseChangeAction a S (of (ofAdd m))) (fun i ↦ algebraMap R S (c i)) d
       ((F u r).baseChange S ⊓ (F (-u) s).baseChange S)
       ((F u t).baseChange S ⊓ (F (-u) s).baseChange S)
-      (fun i ↦ (G i).baseChange S ⊓ (F (-u) s).baseChange S) ∧
-    ∀ i, IsBaseChange S (toBaseChangeInf S (G i) (F (-u) s)) := by
-  obtain ⟨hi, hq⟩ := injective_lTensor_and_flat_quotient_opposite ha hx he hm (s := s) hflat S t
+      (fun i ↦ (G i).baseChange S ⊓ (F (-u) s).baseChange S) := by
   have htop := sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle
   rw [baseChangeAction_of]
-  refine hg.baseChange_inf S htop ?_ hi
+  refine hg.baseChange_inf S (le_top.trans htop.ge) ?_
+    (fun _ ↦ injective_lTensor_subtype_cut ha hx he hm S hu t)
   intro y hy
   simpa only [mem_comap, map_neg, hmu, neg_zero, add_zero, Module.End.smul_def] using
     ((isRayEquivariant_extend he (-u)).smul_mem_iff m s y).mpr hy
