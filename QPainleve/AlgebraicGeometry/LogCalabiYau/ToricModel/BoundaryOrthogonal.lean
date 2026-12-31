@@ -46,6 +46,10 @@ span `ℚ ⊗[ℤ] N`), triviality for `r ≤ 1`, and the clockwise ordered-form
   `D.boundaryOrthogonal k = ⊥` when `r ≤ 1`.
 * `ToricPresentation.orderedForm_boundaryOrthogonalEquivRelation`:
   clockwise ordered-form identity `orderedForm (Φ κ) (Φ λ) = -(κ · λ)` on `D^⊥`.
+* `ToricPresentation.negBoundaryOrthogonalIsometry_orderedForm`:
+  isometry between `-D^⊥` and the restricted clockwise ordered form on `ker V`.
+* `QPainleve.CyclePair.finrank_boundaryOrthogonal_of_isNefSquareZero`:
+  rank formula `rank D^⊥ = 10 - n` for nef square-zero cycle pairs with spanning centers.
 -/
 
 public noncomputable section
@@ -247,6 +251,34 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
     P.rays i₀ hs (e₂ x') (e₂ y')]
   exact congrArg Neg.neg (e₂.map_app y' x')
 
+/-- **Clockwise ordered-form isometry on `-D^⊥`.** Packages
+`orderedForm_boundaryOrthogonalEquivRelation` as a `BilinForm.IsometryEquiv` identifying the
+negated intersection pairing on `D^⊥` with Tau Ceti's clockwise ordered form on `ker V`. -/
+def negBoundaryOrthogonalIsometry_orderedForm {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : P.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (i₀ : ZMod n)
+    (hs : Monotone ((TauCeti.zmodTorsorClockwiseEquiv i₀).symm ∘ u.symm ∘ P.rays)) :
+    letI : IsIntegral X := P.isIntegral
+    (-((Chow.intersectionBilinForm k X).restrict (D.boundaryOrthogonal k))).IsometryEquiv
+      ((LinearMap.BilinForm.orderedForm b.det.toMultilinearMap.toBilinMap
+          (Fan.Ray.primitiveGenerator (Phi := P.fan) ∘ P.rays)).restrict
+        (LinearMap.ker (Fintype.linearCombination ℤ
+          (Fan.Ray.primitiveGenerator (Phi := P.fan) ∘ P.rays)))) where
+  toLinearEquiv := P.boundaryOrthogonalEquivRelation
+  map_app' x y := P.orderedForm_boundaryOrthogonalEquivRelation u hu i₀ hs x y
+
+@[simp]
+theorem negBoundaryOrthogonalIsometry_orderedForm_apply {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : P.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (i₀ : ZMod n)
+    (hs : Monotone ((TauCeti.zmodTorsorClockwiseEquiv i₀).symm ∘ u.symm ∘ P.rays))
+    (x : letI : IsIntegral X := P.isIntegral; D.boundaryOrthogonal k) :
+    P.negBoundaryOrthogonalIsometry_orderedForm u hu i₀ hs x =
+      P.boundaryOrthogonalEquivRelation x :=
+  (rfl)
+
 include P in
 /-- The boundary complexity of a torically presented pair equals its number of internal blow-up
 centers `r`. -/
@@ -282,6 +314,13 @@ theorem toricPresentation_length_eq_twelve_sub
     T.iso_boundary P.cycle P.isEffectiveCartier_boundaryIdeal P.anticanonical
     h.self_intersection_eq_zero
 
+/-- The boundary complexity of a `CyclePair` admitting a toric presentation equals its number of
+internal blow-up centers `r`. -/
+theorem hasBoundaryComplexity_of_toricPresentation
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r) :
+    P.boundaryIdeal.HasBoundaryComplexity r :=
+  T.hasBoundaryComplexity
+
 /-- If a `CyclePair` admits a toric presentation whose center rays span `ℚ ⊗[ℤ] N`, then its
 boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` has rank `r - 2`. -/
 theorem finrank_boundaryOrthogonal_of_toricPresentation
@@ -290,6 +329,19 @@ theorem finrank_boundaryOrthogonal_of_toricPresentation
       (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] (T.rays j).primitiveGenerator) = ⊤) :
     Module.finrank ℤ P.boundaryOrthogonal = r - 2 :=
   T.finrank_boundaryOrthogonal_of_span_baseChange hspan
+
+/-- **Rank formula for nef square-zero cycle pairs.** If a nef square-zero `CyclePair` with `n`
+boundary components admits a toric presentation whose center rays span `ℚ ⊗[ℤ] N`, then
+`rank D^⊥ = 10 - n`. -/
+theorem finrank_boundaryOrthogonal_of_isNefSquareZero
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
+    (h : P.IsNefSquareZero)
+    (hspan : Submodule.span ℚ
+      (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] (T.rays j).primitiveGenerator) = ⊤) :
+    Module.finrank ℤ P.boundaryOrthogonal = 10 - n := by
+  rw [P.finrank_boundaryOrthogonal_of_toricPresentation T hspan,
+    P.toricPresentation_length_eq_twelve_sub T h]
+  omega
 
 /-- A `CyclePair` admitting a toric presentation with at most one internal blow-up center (`r ≤ 1`)
 has trivial boundary orthogonal complement `D^⊥ = ⊥`. -/

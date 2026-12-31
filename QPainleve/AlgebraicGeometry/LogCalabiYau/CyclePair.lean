@@ -136,6 +136,29 @@ theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) 
 theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
   rw [reindex_sr, neg_zero, rotate_zero]
 
+@[simp]
+theorem boundaryOrthogonal_reverse : P.reverse.boundaryOrthogonal = P.boundaryOrthogonal := (rfl)
+
+@[simp]
+theorem boundaryOrthogonal_rotate (a : ZMod n) :
+    (P.rotate a).boundaryOrthogonal = P.boundaryOrthogonal := (rfl)
+
+@[simp]
+theorem boundaryOrthogonal_reindex (g : DihedralGroup n) :
+    (P.reindex g).boundaryOrthogonal = P.boundaryOrthogonal := (rfl)
+
+@[simp]
+theorem boundaryLineBundleClass_reverse :
+    P.reverse.boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
+
+@[simp]
+theorem boundaryLineBundleClass_rotate (a : ZMod n) :
+    (P.rotate a).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
+
+@[simp]
+theorem boundaryLineBundleClass_reindex (g : DihedralGroup n) :
+    (P.reindex g).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
+
 /-- The ambient codimension-one point of the numbered component of a Cartier boundary. -/
 def boundaryPrime (j : ZMod n) : CodimensionOnePoint P.surface :=
   P.boundaryIdeal.boundaryPrimeEmbedding

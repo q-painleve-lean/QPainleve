@@ -40,6 +40,9 @@ for a torically presented source. This gives the root-free case of
 * `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff` and
   `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_nef`: bidirectional signed Torelli
   characterizations on root-free `CyclePair`s.
+* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff` and
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff_of_nef`: orientation-preserving
+  (`act = 1`) Global Torelli characterizations.
 
 [GHK]: https://arxiv.org/html/1211.6367v5#S2
 -/
@@ -266,5 +269,35 @@ theorem nonempty_signedTorelliPairIso_iff_of_boundaryOrthogonal_eq_bot
   intro x y _
   simp [P.period_eq_one_of_boundaryOrthogonal_eq_bot hbotP,
     Q.period_eq_one_of_boundaryOrthogonal_eq_bot hbotQ]
+
+/-- **Orientation-preserving Global Torelli (ample-class form).** Between root-free cycle pairs,
+a Picard isometry is induced by an isomorphism of oriented cycle pairs (`act = 1`) iff it fixes
+each numbered boundary class, intertwines the period characters, and sends an ample class to an
+ample class. -/
+theorem nonempty_signedTorelliPairIso_one_iff (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G 1) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime j))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      (∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
+        Q.period (ofAdd x) = P.period (ofAdd y)) ∧
+      ∃ H : LineBundleClass Q.surface, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple := by
+  simpa only [map_one, Equiv.Perm.one_apply, Units.val_one, zpow_one] using
+    P.nonempty_signedTorelliPairIso_iff Q 1 G hrootP hrootQ
+
+/-- **Orientation-preserving Global Torelli (nef square-zero form).** Between root-free cycle pairs
+with nef square-zero boundary, a Picard isometry is induced by an isomorphism of oriented cycle
+pairs (`act = 1`) iff it fixes each numbered boundary class and intertwines the period characters.
+-/
+theorem nonempty_signedTorelliPairIso_one_iff_of_nef (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree)
+    (hnefP : P.IsNefSquareZero) (hnefQ : Q.IsNefSquareZero) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G 1) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime j))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      (∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
+        Q.period (ofAdd x) = P.period (ofAdd y)) := by
+  simpa only [map_one, Equiv.Perm.one_apply, Units.val_one, zpow_one] using
+    P.nonempty_signedTorelliPairIso_iff_of_nef Q 1 G hrootP hrootQ hnefP hnefQ
 
 end QPainleve.CyclePair

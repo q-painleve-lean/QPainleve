@@ -14,6 +14,19 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 The signed Torelli problem asks for a point of the fiber over a prescribed Picard
 isometry and dihedral element. The order on branches distinguishes the two orientations
 even in lengths one and two.
+
+## Main declarations
+
+* `QPainleve.SurfacePair.torelliAction`: Picard pullback isometry and forward dihedral branch
+  action of a pair isomorphism.
+* `QPainleve.SurfacePair.SignedTorelliPairIso` /
+  `QPainleve.NumberedSurfacePair.SignedTorelliPairIso`: pair isomorphisms realizing a prescribed
+  Picard isometry and dihedral branch action.
+* `QPainleve.NumberedSurfacePair.signedTorelliPairIsoReindexEquiv`: dihedral reduction identifying
+  a signed Torelli isomorphism realizing `act` with an orientation-preserving one into
+  `Q.reindex act`.
+* `QPainleve.NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry`: functorial isometry on
+  `D^⊥` induced by a pair isomorphism.
 -/
 
 public noncomputable section
@@ -249,6 +262,16 @@ def signedTorelliPairIsoReindexEquiv
     P.SignedTorelliPairIso Q G act ≃ P.SignedTorelliPairIso (Q.reindex act) G 1 :=
   SurfacePair.SignedTorelliPairIso.reindexRightEquiv
 
+/-- **Dihedral reduction on existence.** A Picard isometry realizes a dihedral action `act`
+between `P` and `Q` iff it realizes the identity action `1` between `P` and `Q.reindex act`. -/
+theorem nonempty_signedTorelliPairIso_iff_reindex
+    (G : (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface))
+    (act : DihedralGroup n) :
+    Nonempty (P.SignedTorelliPairIso Q G act) ↔
+      Nonempty (P.SignedTorelliPairIso (Q.reindex act) G 1) :=
+  (P.signedTorelliPairIsoReindexEquiv Q G act).nonempty_congr
+
 /-- A pair isomorphism `e : P.pair ≅ Q.pair` induces an isometry between the restricted
 intersection pairings on the boundary orthogonal complements `Q.boundaryOrthogonal` and
 `P.boundaryOrthogonal` via Picard pullback. -/
@@ -280,6 +303,36 @@ theorem coe_pairIsoBoundaryOrthogonalIsometry_apply (e : P.pair ≅ Q.pair)
       Additive.ofMul (LineBundleClass.pullback (SurfacePair.surfaceIso e).hom x.val.toMul) := by
   rw [pairIsoBoundaryOrthogonalIsometry, coe_boundaryOrthogonalIsometry_apply,
     Chow.picardPullbackIsometry_apply]
+
+/-- The identity pair isomorphism induces the identity isometry on `D^⊥`. -/
+@[simp]
+theorem pairIsoBoundaryOrthogonalIsometry_refl :
+    P.pairIsoBoundaryOrthogonalIsometry P (Iso.refl P.pair) =
+      BilinForm.IsometryEquiv.refl _ :=
+  DFunLike.ext _ _ fun x ↦ Subtype.ext (by simp)
+
+/-- Composing pair isomorphisms composes their induced `D^⊥` isometries contravariantly. -/
+theorem pairIsoBoundaryOrthogonalIsometry_trans {R : NumberedSurfacePair k n}
+    (e : P.pair ≅ Q.pair) (f : Q.pair ≅ R.pair) :
+    P.pairIsoBoundaryOrthogonalIsometry R (e ≪≫ f) =
+      (Q.pairIsoBoundaryOrthogonalIsometry R f).trans
+        (P.pairIsoBoundaryOrthogonalIsometry Q e) :=
+  DFunLike.ext _ _ fun x ↦ Subtype.ext (by
+    simp [SurfacePair.surfaceIso_trans, LineBundleClass.pullback_comp])
+
+/-- Inverting a pair isomorphism inverts its induced `D^⊥` isometry. -/
+@[simp]
+theorem pairIsoBoundaryOrthogonalIsometry_symm (e : P.pair ≅ Q.pair) :
+    Q.pairIsoBoundaryOrthogonalIsometry P e.symm =
+      (P.pairIsoBoundaryOrthogonalIsometry Q e).symm := by
+  refine DFunLike.ext _ _ fun x ↦ ?_
+  have h := DFunLike.congr_fun
+    (P.pairIsoBoundaryOrthogonalIsometry_trans Q e e.symm) x
+  rw [Iso.self_symm_id, pairIsoBoundaryOrthogonalIsometry_refl,
+    BilinForm.IsometryEquiv.refl_apply, BilinForm.IsometryEquiv.trans_apply] at h
+  exact (BilinForm.IsometryEquiv.symm_apply_apply
+    (P.pairIsoBoundaryOrthogonalIsometry Q e) _).symm.trans
+    (congrArg (P.pairIsoBoundaryOrthogonalIsometry Q e).symm h.symm)
 
 end NumberedSurfacePair
 
