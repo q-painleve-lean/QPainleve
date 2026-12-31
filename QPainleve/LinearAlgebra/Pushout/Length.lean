@@ -61,12 +61,6 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
 local notation "L" => range (inl S.subtype S.subtype)
 local notation "D" => range (inr S.subtype S.subtype)
 
-/-- Length of the kernel of the comparison with any common embedding. -/
-theorem length_ker_lift_subtype_of_injective (i : M →ₗ[R] N) (hi : Function.Injective i) :
-    length R (ker (lift S.subtype S.subtype i i rfl)) = length R (M ⧸ S) := by
-  refine (length_ker_lift_of_injective S.subtype S.subtype LinearMap.id rfl i hi).trans ?_
-  rw [S.range_subtype]
-
 /-- If the two images are taken before forming the subquotients, neither
 of the two steps detects any length. -/
 theorem length_subquotient_map_range_eq_zero (i : M →ₗ[R] N) :
