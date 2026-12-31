@@ -20,7 +20,7 @@ variable {R S m n : Type*} [CommRing R] [Fintype n] [DecidableEq m]
 
 /-- A scalar kills the cokernel precisely when the scalar matrix factors
 through the given matrix. The presentation can be rectangular. -/
-theorem mem_annihilator_coker_mulVecLin_iff_exists_mul_eq_smul_one
+theorem mem_annihilator_cokernel_mulVecLin_iff_exists_mul_eq_smul_one
     [Finite m] (A : Matrix m n R) (r : R) :
     r ∈ Module.annihilator R ((m → R) ⧸ LinearMap.range A.mulVecLin) ↔
       ∃ B : Matrix n m R, A * B = r • 1 := by
@@ -38,7 +38,7 @@ variable [Semiring S] [Fintype m]
 /-- After an injective change of rings inverting the matrix, the annihilator
 of the original cokernel is exactly the ideal of common denominators of
 the entries of the inverse. -/
-theorem mem_annihilator_coker_mulVecLin_iff_mul_mem_range (A : Matrix m m R)
+theorem mem_annihilator_cokernel_mulVecLin_iff_mul_mem_range (A : Matrix m m R)
     {f : R →+* S} (hf : Function.Injective f)
     {g : GL m S} (hg : A.map f = g.val) (r : R) :
     r ∈ Module.annihilator R ((m → R) ⧸ LinearMap.range A.mulVecLin) ↔
@@ -49,7 +49,7 @@ theorem mem_annihilator_coker_mulVecLin_iff_mul_mem_range (A : Matrix m m R)
       Matrix.map_smulₛₗ f f r (fun x ↦ map_mul f r x),
       Matrix.map_one f (map_zero f) (map_one f), hg,
       ← Units.eq_inv_mul_iff_mul_eq g, smul_one_eq_diagonal]
-  simp_rw [mem_annihilator_coker_mulVecLin_iff_exists_mul_eq_smul_one, he]
+  simp_rw [mem_annihilator_cokernel_mulVecLin_iff_exists_mul_eq_smul_one, he]
   constructor
   · rintro ⟨B, h⟩ i j
     exact ⟨B i j, (congrFun (congrFun h i) j).trans (mul_diagonal ..)⟩

@@ -64,7 +64,7 @@ end Fin
 
 open Finset in
 /-- A monotone binary tuple of sum `w` consists of zeros followed by `w` ones. -/
-theorem Monotone.eq_ite_of_sum_toNat_eq {n w : ℕ} {e : Fin n → ℤ}
+theorem Monotone.le_and_eq_ite_of_sum_toNat_eq {n w : ℕ} {e : Fin n → ℤ}
     (he : Monotone e) (h₀ : ∀ i, 0 ≤ e i) (h₁ : ∀ i, e i ≤ 1)
     (hw : (∑ i, e i).toNat = w) :
     w ≤ n ∧ e = fun i ↦ if n ≤ i.val + w then 1 else 0 := by

@@ -22,7 +22,7 @@ variable {m n R : Type*} [Fintype m] [Fintype n]
 
 /-- The cokernel of a matrix over a domain has dimension the number
 of rows minus the rank. -/
-theorem finrank_coker_mulVecLin {k : Type*} [CommRing k] [IsDomain k] (A : Matrix m n k) :
+theorem finrank_cokernel_mulVecLin {k : Type*} [CommRing k] [IsDomain k] (A : Matrix m n k) :
     Module.finrank k ((m → k) ⧸ LinearMap.range A.mulVecLin) =
       Fintype.card m - A.rank := by
   rw [Submodule.finrank_quotient (R := k), Module.finrank_pi, A.finrank_range_mulVecLin]
@@ -32,14 +32,14 @@ variable [CommRing R] (A : Matrix m n R) (I : Ideal R) [I.IsMaximal]
 /-- The corank of the reduction is the full cokernel length precisely
 when the maximal ideal kills the cokernel. This includes rectangular
 presentations and requires no finite length hypothesis. -/
-theorem length_coker_mulVecLin_eq_card_sub_rank_iff :
+theorem length_cokernel_mulVecLin_eq_card_sub_rank_iff :
     Module.length R ((m → R) ⧸ LinearMap.range A.mulVecLin) =
       ↑(Fintype.card m - (A.map (Ideal.Quotient.mk I)).rank) ↔
       I ≤ Module.annihilator R ((m → R) ⧸ LinearMap.range A.mulVecLin) := by
   classical
   let := Ideal.Quotient.field I
   rw [← I.length_eq_finrank_quotient_tensor_iff,
-    (A.cokernelBaseChangeEquiv (S := R ⧸ I)).finrank_eq, finrank_coker_mulVecLin]
+    (A.cokernelBaseChangeEquiv (S := R ⧸ I)).finrank_eq, finrank_cokernel_mulVecLin]
   rfl
 
 end Matrix

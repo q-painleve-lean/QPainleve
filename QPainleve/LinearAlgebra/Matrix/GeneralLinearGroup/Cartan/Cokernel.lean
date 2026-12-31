@@ -50,7 +50,7 @@ theorem addVal_det_eq_sum_cartanExponents :
 
 /-- The sum of the Cartan exponents counts the length of the quotient
 of the standard lattice by the column lattice. -/
-theorem length_coker_mulVecLin_eq_sum_cartanExponents :
+theorem length_cokernel_mulVecLin_eq_sum_cartanExponents :
     Module.length R ((Fin n → R) ⧸ LinearMap.range A.mulVecLin) =
       ((∑ i, g.cartanExponents R i).toNat : ℕ∞) := by
   rw [Matrix.range_mulVecLin, ← Matrix.row_transpose,
@@ -59,12 +59,12 @@ theorem length_coker_mulVecLin_eq_sum_cartanExponents :
 
 /-- A power of a uniformizer kills the cokernel exactly when its exponent
 bounds every Cartan exponent. -/
-theorem pow_mem_annihilator_coker_mulVecLin_iff {ϖ : R} (hϖ : Irreducible ϖ) (m : ℕ) :
+theorem pow_mem_annihilator_cokernel_mulVecLin_iff {ϖ : R} (hϖ : Irreducible ϖ) (m : ℕ) :
     ϖ ^ m ∈ Module.annihilator R ((Fin n → R) ⧸ LinearMap.range A.mulVecLin) ↔
       ∀ i, g.cartanExponents R i ≤ m := by
   have hn : algebraMap R K ϖ ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective R K)).mpr hϖ.ne_zero
-  rw [A.mem_annihilator_coker_mulVecLin_iff_mul_mem_range (IsFractionRing.injective R K) hA,
+  rw [A.mem_annihilator_cokernel_mulVecLin_iff_mul_mem_range (IsFractionRing.injective R K) hA,
     forall_cartanExponents_le_iff hϖ (π := Units.mk0 _ hn) rfl]
   simp [mul_comm]
 
