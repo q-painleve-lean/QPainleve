@@ -177,4 +177,12 @@ theorem mem_ker_horizontalOperator_iff (g : (P).obj M ⟶ (P).obj N) :
   rw [LinearMap.mem_ker, horizontalOperator_apply, sub_eq_zero, isClearedHorizontal_iff]
   rfl
 
+variable {R sq a b}
+
+/-- Scalars from a base fixed by the shift preserve cleared horizontality. -/
+theorem IsClearedHorizontal.smul {g : (P).obj M ⟶ (P).obj N}
+    (hg : IsClearedHorizontal sq a b g) (r : R) : IsClearedHorizontal sq a b (r • g) := by
+  rw [← mem_ker_horizontalOperator_iff R] at hg ⊢
+  exact Submodule.smul_mem _ r hg
+
 end AlgebraicGeometry.Scheme.Modules
