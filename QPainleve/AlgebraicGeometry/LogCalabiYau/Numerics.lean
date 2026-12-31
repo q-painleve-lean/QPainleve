@@ -23,7 +23,7 @@ import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 # Numerical theory of cycle pairs and marked boundaries
 
 Establishes the intersection-theoretic invariants of log Calabi–Yau cycle pairs and marked surface
-pairs, matching Layer 8 (§8.1) of Tau Ceti's `LogCalabiYauPairs` roadmap:
+pairs:
 
 * For a `CyclePair`: adjunction for boundary components, `D² = K_Y²`, Noether's formula
   `rank Pic(Y) + D² = 10`, `D² ≤ 9`, freeness/finiteness and unimodularity of the Picard lattice,

@@ -14,8 +14,7 @@ import Mathlib.LinearAlgebra.Matrix.BilinearForm
 # Concrete non-toric log Calabi–Yau cycle pairs from internal blow-ups
 
 Constructs and computes the invariants of standard non-toric log Calabi–Yau `CyclePair`s built by
-internal blow-ups of `ℙ²` and `𝔽_0 = ℙ¹ × ℙ¹`, matching the concrete checks in Layers 7 (§7.2,
-§7.4, §7.5, §7.6) of Tau Ceti's `LogCalabiYauPairs` roadmap:
+internal blow-ups of `ℙ²` and `𝔽_0 = ℙ¹ × ℙ¹`:
 
 1. **One point on a side of `ℙ²`** (`projectivePlaneOnePoint`): Picard rank `2`, `D² = 8`,
    `D^⊥ = ⊥`, root-free.

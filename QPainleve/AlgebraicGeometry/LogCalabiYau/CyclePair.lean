@@ -24,8 +24,7 @@ import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 A `NumberedSurfacePair` equips a `SurfacePair` with a prestable boundary and a cyclic numbering of
 its components, nodes, and branch orientations. A `CyclePair` (Looijenga pair) further records that
-the ambient surface is rational and that the boundary is anticanonical (`ω_Y(D) ≅ 𝒪_Y`), matching
-Layer 6 of Tau Ceti's `LogCalabiYauPairs` roadmap.
+the ambient surface is rational and that the boundary is anticanonical (`ω_Y(D) ≅ 𝒪_Y`).
 
 Because `SurfacePair.boundary` is definitionally `boundaryIdeal.subscheme`, the cycle numbering
 acts directly on the boundary subscheme and prime divisors without any auxiliary image-boundary

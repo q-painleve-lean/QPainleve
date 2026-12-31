@@ -31,8 +31,7 @@ projective plane and Hirzebruch surfaces and toric realization of the intervenin
 nodal tower identify the original pair with a complete regular toric pair.
 
 This supplies the toric recognition of the contracted model in the proof of
-[Gross, Hacking and Keel, Theorem 1.8][GHK] and Layer 6 (§6.5) of Tau Ceti's
-`LogCalabiYauPairs` roadmap.
+[Gross, Hacking and Keel, Theorem 1.8][GHK].
 
 ## Main declarations
 
@@ -169,7 +168,7 @@ theorem exists_toric_pairIso_of_hasBoundaryComplexity_zero
     (he.trans (Φ.finiteFanScheme_over K).symm) hB
   exact ⟨Φ, hΦ, hc, ⟨f⟩⟩
 
-/-- **Toric recognition criterion (complexity form, Roadmap §6.5).** A log Calabi–Yau cycle pair
+/-- **Toric recognition criterion (complexity form).** A log Calabi–Yau cycle pair
 over an algebraically closed field of characteristic `≠ 2` is isomorphic as a surface pair to a
 complete regular toric surface if and only if its boundary complexity is `0`. -/
 theorem exists_toric_pairIso_iff_hasBoundaryComplexity_zero
@@ -185,7 +184,7 @@ theorem exists_toric_pairIso_iff_hasBoundaryComplexity_zero
     P.boundaryIdeal.hasBoundaryComplexity_comap_iso (SurfacePair.surfaceIso f)] at htoric
   exact htoric
 
-/-- **Toric recognition criterion (Noether / `D² + n = 12` form, Roadmap §6.5).** A log
+/-- **Toric recognition criterion (Noether / `D² + n = 12` form).** A log
 Calabi–Yau cycle pair `(Y, D)` with `n` boundary components over an algebraically closed field of
 characteristic `≠ 2` is isomorphic as a surface pair to a complete regular toric surface if and
 only if `D² + n = 12`. -/

@@ -12,11 +12,11 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Antic
 /-!
 # Concrete nef square-zero log Calabi–Yau cycle pairs (`A₂⁽¹⁾` and `A₃⁽¹⁾`)
 
-Constructs and computes the Layer 8.1 integral-lattice and cluster-modular-group invariants of
-standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ²`,
-`𝔽_0 = ℙ¹ × ℙ¹`, and `𝔽_2`:
+Constructs and computes the integral-lattice and cluster-modular-group invariants of standard nef
+square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ²`, `𝔽_0 = ℙ¹ × ℙ¹`,
+`𝔽_1`, and `𝔽_2`:
 
-1. **`projectivePlaneNinePoints` (`A₂⁽¹⁾`, Roadmap §8.1 check #4)**: `ℙ²` blown up at `3` smooth
+1. **`projectivePlaneNinePoints` (`A₂⁽¹⁾`)**: `ℙ²` blown up at `3` smooth
    points on each of its `3` sides (`r = 9`, `n = 3`), with Picard rank `10`, signature `(1, 0, 9)`,
    `D² = 0`, `rank D^⊥ = 7`, even negative-definite reduced orthogonal lattice `R` of rank `6`
    (`-Q(E₆)`), saturation index `s = 1`, and cluster modular group realization on `Fin 9`.
@@ -91,7 +91,7 @@ variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 /-- The nine-ray assignment blowing up three smooth points on each of the three sides of `ℙ²`
-(type `A₂⁽¹⁾`, Roadmap §8.1 check #4). -/
+(type `A₂⁽¹⁾`). -/
 def projectivePlaneNineRays (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     Fin 9 → (Fan.projectiveSpace b hi).Ray :=
   fun t ↦ Fan.projectivePlaneCyclicRays b hi (t.val / 3 : ℕ)
@@ -192,7 +192,7 @@ variable (F : Type) [Field F] [IsAlgClosed F] {N V : Type}
 
 /-! ### `ℙ²` blown up at `3 + 3 + 3` boundary points (`A₂⁽¹⁾`) -/
 
-/-- **Concrete nef square-zero cycle pair (`A₂⁽¹⁾`, Roadmap §8.1 check #4).** Blowing up three
+/-- **Concrete nef square-zero cycle pair (`A₂⁽¹⁾`).** Blowing up three
 smooth points on each of the three sides of `ℙ²` produces a nef square-zero log Calabi–Yau
 `CyclePair` (`D` nef and `D² = 0`). -/
 theorem isNefSquareZero_projectivePlaneNinePoints
@@ -321,38 +321,43 @@ theorem exists_picardGroupEquivs_projectivePlaneNinePoints [Uncountable F] [NeZe
 
 /-! ### `𝔽_0 = ℙ¹ × ℙ¹` blown up at `2 + 2 + 2 + 2` boundary points (`A₃⁽¹⁾`) -/
 
+private theorem isNefSquareZero_hirzebruch_of_counts
+    (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
+    {r : ℕ} (s : Fin r → (Fan.hirzebruch b k hi).Ray) (f : Fin r → ZMod 4)
+    (hs : ∀ t, s t = Fan.hirzebruchCyclicRays b k hi (f t)) (c : Fin r → Fˣ)
+    (h0 : ((Finset.univ.filter fun t : Fin r ↦ f t = 0).card : ℤ) = 2)
+    (h1 : ((Finset.univ.filter fun t : Fin r ↦ f t = 1).card : ℤ) = k + 2)
+    (h2 : ((Finset.univ.filter fun t : Fin r ↦ f t = 2).card : ℤ) = 2)
+    (h3 : ((Finset.univ.filter fun t : Fin r ↦ f t = 3).card : ℤ) = -k + 2) :
+    (ofInternalBlowup F (Fan.isRegular_hirzebruch b k hi) (Fan.isComplete_hirzebruch b k hi) b
+      (Fan.hirzebruchCyclicRays b k hi) (Fan.hirzebruchCyclicRays_spec b k hi)
+      s c).IsNefSquareZero := by
+  rw [isNefSquareZero_ofInternalBlowup_iff]
+  obtain ⟨hs0, hs1, hs2, hs3⟩ := Fan.hirzebruch_rayBoundarySelfIntersection F b k hi
+  intro j
+  have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 :=
+    (by decide : ∀ x : ZMod 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) j
+  classical
+  have hfilt : (Finset.univ.filter fun t : Fin r ↦
+      s t = Fan.hirzebruchCyclicRays b k hi j) =
+      Finset.univ.filter fun t : Fin r ↦ f t = j := by
+    ext t
+    simp [hs]
+  rw [hfilt]
+  rcases hj with rfl | rfl | rfl | rfl
+  · rw [h0, hs0]; norm_num
+  · rw [h1, hs1]
+  · rw [h2, hs2]; norm_num
+  · rw [h3, hs3]
+
 /-- **Concrete nef square-zero cycle pair (`A₃⁽¹⁾` on `𝔽_0`).** Blowing up two smooth points on
 each of the four sides of `𝔽_0 = ℙ¹ × ℙ¹` produces a nef square-zero `CyclePair`. -/
 theorem isNefSquareZero_hirzebruchZeroEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    (hirzebruchZeroEightPoints F b hi c).IsNefSquareZero := by
-  classical
-  rw [isNefSquareZero_ofInternalBlowup_iff]
-  obtain ⟨h0, h1, h2, h3⟩ := Fan.hirzebruch_rayBoundarySelfIntersection F b 0 hi
-  intro j
-  have hcard : (Finset.univ.filter fun t : Fin 8 ↦
-      hirzebruchZeroEightRays b hi t = Fan.hirzebruchCyclicRays b 0 hi j).card = 2 := by
-    have hfilt : (Finset.univ.filter fun t : Fin 8 ↦
-        hirzebruchZeroEightRays b hi t = Fan.hirzebruchCyclicRays b 0 hi j) =
-        Finset.univ.filter fun t : Fin 8 ↦ ((t.val / 2 : ℕ) : ZMod 4) = j := by
-      ext t
-      simp [hirzebruchZeroEightRays]
-    rw [hfilt]
-    fin_cases j <;> decide
-  rw [hcard]
-  fin_cases j
-  · change (2 : ℤ) = (Fan.hirzebruch b 0 hi).rayBoundarySelfIntersection F _
-      (Fan.hirzebruchCyclicRays b 0 hi 0) + 2
-    omega
-  · change (2 : ℤ) = (Fan.hirzebruch b 0 hi).rayBoundarySelfIntersection F _
-      (Fan.hirzebruchCyclicRays b 0 hi 1) + 2
-    omega
-  · change (2 : ℤ) = (Fan.hirzebruch b 0 hi).rayBoundarySelfIntersection F _
-      (Fan.hirzebruchCyclicRays b 0 hi 2) + 2
-    omega
-  · change (2 : ℤ) = (Fan.hirzebruch b 0 hi).rayBoundarySelfIntersection F _
-      (Fan.hirzebruchCyclicRays b 0 hi 3) + 2
-    omega
+    (hirzebruchZeroEightPoints F b hi c).IsNefSquareZero :=
+  isNefSquareZero_hirzebruch_of_counts F b 0 hi (hirzebruchZeroEightRays b hi)
+    (fun t : Fin 8 ↦ ((t.val / 2 : ℕ) : ZMod 4)) (fun _ ↦ rfl) c
+    (by decide) (by decide) (by decide) (by decide)
 
 /-- On `hirzebruchZeroEightPoints`, `D² = 0`. -/
 theorem classIntersectionNumber_boundary_self_hirzebruchZeroEightPoints
@@ -451,64 +456,10 @@ theorem exists_picardGroupEquivs_hirzebruchZeroEightPoints [Uncountable F] [NeZe
 points on the four sides of `𝔽_1` produces a nef square-zero `CyclePair`. -/
 theorem isNefSquareZero_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    (hirzebruchOneEightPoints F b hi c).IsNefSquareZero := by
-  classical
-  rw [isNefSquareZero_ofInternalBlowup_iff]
-  obtain ⟨h0, h1, h2, h3⟩ := Fan.hirzebruch_rayBoundarySelfIntersection F b 1 hi
-  intro j
-  have hfilt : (Finset.univ.filter fun t : Fin 8 ↦
-      hirzebruchOneEightRays b hi t = Fan.hirzebruchCyclicRays b 1 hi j) =
-      Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = j := by
-    ext t
-    simp [hirzebruchOneEightRays]
-  rw [hfilt]
-  fin_cases j
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 0).card = 2 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 0).card : ℤ) =
-      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 1 hi 0) + 2
-    rw [hc, h0]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 1).card = 3 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 1).card : ℤ) =
-      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 1 hi 1) + 2
-    rw [hc, h1]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 2).card = 2 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 2).card : ℤ) =
-      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 1 hi 2) + 2
-    rw [hc, h2]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 3).card = 1 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 5 then 1
-          else if t.val < 7 then 2 else 3) = 3).card : ℤ) =
-      (Fan.hirzebruch b 1 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 1 hi 3) + 2
-    rw [hc, h3]
-    norm_num
+    (hirzebruchOneEightPoints F b hi c).IsNefSquareZero :=
+  isNefSquareZero_hirzebruch_of_counts F b 1 hi (hirzebruchOneEightRays b hi)
+    (fun t : Fin 8 ↦ if t.val < 2 then 0 else if t.val < 5 then 1 else if t.val < 7 then 2 else 3)
+    (fun _ ↦ rfl) c (by decide) (by decide) (by decide) (by decide)
 
 /-- On `hirzebruchOneEightPoints`, `D² = 0`. -/
 theorem classIntersectionNumber_boundary_self_hirzebruchOneEightPoints
@@ -608,55 +559,10 @@ points on the four sides of `𝔽_2` (none on the `(-2)`-section) produces a nef
 `CyclePair`. -/
 theorem isNefSquareZero_hirzebruchTwoEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
-    (hirzebruchTwoEightPoints F b hi c).IsNefSquareZero := by
-  classical
-  rw [isNefSquareZero_ofInternalBlowup_iff]
-  obtain ⟨h0, h1, h2, h3⟩ := Fan.hirzebruch_rayBoundarySelfIntersection F b 2 hi
-  intro j
-  have hfilt : (Finset.univ.filter fun t : Fin 8 ↦
-      hirzebruchTwoEightRays b hi t = Fan.hirzebruchCyclicRays b 2 hi j) =
-      Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = j := by
-    ext t
-    simp [hirzebruchTwoEightRays]
-  rw [hfilt]
-  fin_cases j
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 0).card = 2 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 0).card : ℤ) =
-      (Fan.hirzebruch b 2 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 2 hi 0) + 2
-    rw [hc, h0]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 1).card = 4 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 1).card : ℤ) =
-      (Fan.hirzebruch b 2 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 2 hi 1) + 2
-    rw [hc, h1]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 2).card = 2 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 2).card : ℤ) =
-      (Fan.hirzebruch b 2 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 2 hi 2) + 2
-    rw [hc, h2]
-    norm_num
-  · have hc : (Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 3).card = 0 := by
-      decide
-    change ((Finset.univ.filter fun t : Fin 8 ↦
-        (if t.val < 2 then (0 : ZMod 4) else if t.val < 6 then 1 else 2) = 3).card : ℤ) =
-      (Fan.hirzebruch b 2 hi).rayBoundarySelfIntersection F _
-        (Fan.hirzebruchCyclicRays b 2 hi 3) + 2
-    rw [hc, h3]
-    norm_num
+    (hirzebruchTwoEightPoints F b hi c).IsNefSquareZero :=
+  isNefSquareZero_hirzebruch_of_counts F b 2 hi (hirzebruchTwoEightRays b hi)
+    (fun t : Fin 8 ↦ if t.val < 2 then 0 else if t.val < 6 then 1 else 2)
+    (fun _ ↦ rfl) c (by decide) (by decide) (by decide) (by decide)
 
 /-- On `hirzebruchTwoEightPoints`, `D² = 0`. -/
 theorem classIntersectionNumber_boundary_self_hirzebruchTwoEightPoints

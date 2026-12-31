@@ -30,8 +30,7 @@ algebraically closed field `k`, this file identifies the geometric boundary orth
 
 From these bridges we immediately deduce the rank formula `rank D^⊥ = r - 2` (when the center rays
 span `ℚ ⊗[ℤ] N`), triviality for `r ≤ 1`, and the clockwise ordered-form identity
-`b(Φ κ, Φ λ) = -(κ · λ)` directly on `X`, matching Layer 7 (§7.2) of Tau Ceti's
-`LogCalabiYauPairs` roadmap.
+`b(Φ κ, Φ λ) = -(κ · λ)` directly on `X`.
 
 ## Main declarations
 
@@ -388,7 +387,7 @@ theorem isRootFree_of_toricPresentation_le_one
   P.isRootFree_of_boundaryOrthogonal_eq_bot
     (P.boundaryOrthogonal_eq_bot_of_toricPresentation_le_one T hr)
 
-/-- **Integral-lattice ordered-form isometry (Roadmap §7.2).** Given a toric presentation of a
+/-- **Integral-lattice ordered-form isometry.** Given a toric presentation of a
 `CyclePair` whose center rays are ordered clockwise along a positively oriented cyclic ray
 numbering `u`, `-D^⊥` is isometric as a `TauCeti.IntegralLattice` to Tau Ceti's
 `LinearMap.BilinForm.orderedFormLattice` on `ker V`. -/

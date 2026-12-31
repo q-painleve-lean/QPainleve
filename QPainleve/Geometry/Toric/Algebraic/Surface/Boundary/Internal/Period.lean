@@ -19,10 +19,8 @@ Connects the intrinsic anticanonical period `CyclePair.period` of `CyclePair.ofI
 to the toric ordered boundary period, yielding:
 
 * **Variation of periods under center parameters** (`period_ofInternalBlowup_div`,
-  `period_ofInternalBlowup_eq_iff`), matching Layer 7 (§7.4) of Tau Ceti's `LogCalabiYauPairs`
-  roadmap;
-* **Surjectivity of the period map** (`exists_ofInternalBlowup_period`), matching Layer 7 (§7.5)
-  of Tau Ceti's `LogCalabiYauPairs` roadmap.
+  `period_ofInternalBlowup_eq_iff`);
+* **Surjectivity of the period map** (`exists_ofInternalBlowup_period`) onto `Hom(ker V, Fˣ)`.
 
 ## Main declarations
 

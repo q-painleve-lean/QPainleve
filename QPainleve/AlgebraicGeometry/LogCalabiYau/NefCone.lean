@@ -17,8 +17,8 @@ import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 /-!
 # Negative curves, numerical exceptional classes, and the nef cone of a cycle pair
 
-Surfaces Layer 7 (§7.6) of Tau Ceti's `LogCalabiYauPairs` roadmap directly on `CyclePair` over an
-algebraically closed field `k`, packaging Gross–Hacking–Keel Lemmas 2.13, 2.14, and 2.15:
+Packages Gross–Hacking–Keel Lemmas 2.13, 2.14, and 2.15 directly on `CyclePair` over an
+algebraically closed field `k`:
 
 * **Numerical exceptional classes** (GHK Lemma 2.13): a class `a` with `a² = -1` and
   `a · K_Y = -1` is effective iff `H · a > 0` for an ample class `H`; when `D` is nef square-zero,
