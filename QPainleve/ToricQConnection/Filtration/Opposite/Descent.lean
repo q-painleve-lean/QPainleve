@@ -92,19 +92,12 @@ variable {u : N} {r s : ℤ} (hle : r + s ≤ 1)
     (S : Type*) [CommRing S] [Algebra R S]
 
 omit [Finite ι] hv hf hs in
-private theorem injective_lTensor_subtype_cut
-    (hu : ∀ i, v i = u → Module.Flat R ((P i 0).Subquotient (P i 1))) (t : ℤ) :
-    Injective ((F u t).subtype.lTensor S) := by
-  have := flat_quotient_extend_of_rayEquivariant (v := v) u
-    (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i) hu t
-  exact (F u t).mkQ.lTensor_injective_of_exact_of_flat (F u t).mkQ_surjective _
-    (F u t).subtype_injective (LinearMap.exact_subtype_mkQ _) S
-
-omit [Finite ι] hv hf hs in
 include hflat in
 private theorem injective_lTensor_and_flat_quotient_opposite (t : ℤ) :
     Injective ((F u t).subtype.lTensor S) ∧ Module.Flat R (M ⧸ F (-u) s) :=
-  ⟨injective_lTensor_subtype_cut ha hx he hm S (fun i hi ↦ hflat i (.inl hi)) t,
+  ⟨injective_lTensor_subtype_extend_of_rayEquivariant (v := v) u
+      (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i)
+      (fun i hi ↦ hflat i (.inl hi)) t S,
     flat_quotient_extend_of_rayEquivariant (v := v) (-u)
       (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i)
       (fun i hi ↦ hflat i (.inr hi)) s⟩
@@ -144,7 +137,8 @@ theorem isScalarFlag_baseChange_inf_opposite_of_fiber {n : ℕ} {c : Fin n → R
   have htop := sup_opposite_eq_top_of_fiber hv ha hx he hf hm hs u hle
   rw [baseChangeAction_of]
   refine hg.baseChange_inf S (le_top.trans htop.ge) ?_
-    (fun _ ↦ injective_lTensor_subtype_cut ha hx he hm S hu t)
+    (fun _ ↦ injective_lTensor_subtype_extend_of_rayEquivariant (v := v) u
+      (fun i hi ↦ hi ▸ he i) (fun i _ ↦ ha i) (fun i _ ↦ hx i) (fun i hi ↦ hi ▸ hm i) hu t S)
   intro y hy
   simpa only [mem_comap, map_neg, hmu, neg_zero, add_zero, Module.End.smul_def] using
     ((isRayEquivariant_extend he (-u)).smul_mem_iff m s y).mpr hy
