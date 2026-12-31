@@ -39,6 +39,17 @@ theorem fittingIdeal_coker_dualMap_eq_top_iff (k : ℕ) :
   simp_rw [fittingIdeal_eq_top_iff_forall_finrank_fiber_le,
     finrank_ker_baseChange_eq_finrank_coker_dualMap]
 
+/-- The kernel over a test algebra is a line exactly when the zeroth
+Fitting ideal dies there, provided the first becomes the unit ideal. -/
+theorem invertible_ker_baseChange_iff_fittingIdeal_le_ker_of_map_eq_top
+    (S : Type*) [CommRing S] [Algebra R S]
+    (h : Ideal.map (algebraMap R S) (fittingIdeal R C 1) = ⊤) :
+    Module.Invertible S (ker (d.baseChange S)) ↔
+      fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) := by
+  rw [← invertible_dual_baseChange_iff S h]
+  exact ⟨fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S),
+    fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S).symm⟩
+
 /-- The kernel is a line after a given base change precisely when
 that base change kills the zeroth Fitting ideal of the dual cokernel.
 No constant-rank hypothesis on the source is necessary. -/
@@ -48,9 +59,8 @@ theorem invertible_ker_baseChange_iff_fittingIdeal_le_ker
     (S : Type*) [CommRing S] [Algebra R S] :
     Module.Invertible S (ker (d.baseChange S)) ↔
       fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) := by
-  rw [← invertible_dual_baseChange_iff ((d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd)]
-  exact ⟨fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S),
-    fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S).symm⟩
+  apply invertible_ker_baseChange_iff_fittingIdeal_le_ker_of_map_eq_top
+  rw [(d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd, Ideal.map_top]
 
 /-- Test an ideal defining the line locus after an injective extension
 of the test algebra where the given presentation is available. -/
