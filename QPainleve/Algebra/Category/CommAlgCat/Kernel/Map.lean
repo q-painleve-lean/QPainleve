@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.CommAlgCat.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 
 /-!
 # Maps of systems of linear equations
@@ -64,6 +65,7 @@ theorem kerBaseChangeFunctorMap_id (d : M →ₗ[R] N) :
   rw [baseChange_id, id_apply]
   rfl
 
+@[reassoc (attr := simp)]
 theorem kerBaseChangeFunctorMap_comp {a' : M' →ₗ[R] M''} {b' : N' →ₗ[R] N''}
     (h' : b' ∘ₗ d' = d'' ∘ₗ a') :
     kerBaseChangeFunctorMap.{u} h ≫ kerBaseChangeFunctorMap h' =
@@ -92,6 +94,29 @@ theorem coe_kerBaseChangeFunctorProdι_app (S : CommAlgCat.{u} R)
     (x : ker ((d.prod a).baseChange S)) :
     ((d.kerBaseChangeFunctorProdι a).app S x : ker (d.baseChange S)).val = x.val := by
   rw [kerBaseChangeFunctorProdι, coe_kerBaseChangeFunctorMap_app, baseChange_id, id_apply]
+
+/-- Forgetting the extra equations is injective on solutions. -/
+theorem kerBaseChangeFunctorProdι_app_injective (S : CommAlgCat.{u} R) :
+    Function.Injective ((d.kerBaseChangeFunctorProdι a).app S) := by
+  intro x y h
+  apply Subtype.ext
+  exact (coe_kerBaseChangeFunctorProdι_app d a S x).symm.trans
+    ((congrArg Subtype.val h).trans (coe_kerBaseChangeFunctorProdι_app d a S y))
+
+/-- A solution of the original system lifts to a solution of the enlarged
+system exactly when it satisfies the additional equations. -/
+@[simp]
+theorem mem_range_kerBaseChangeFunctorProdι_app (S : CommAlgCat.{u} R)
+    (x : ker (d.baseChange S)) :
+    x ∈ Set.range ((d.kerBaseChangeFunctorProdι a).app S) ↔ a.baseChange S x.val = 0 := by
+  constructor
+  · rintro ⟨y, rfl⟩
+    rw [coe_kerBaseChangeFunctorProdι_app d a S y]
+    exact ((d.prod_baseChange_apply_eq_zero_iff a S _).mp
+      (mem_ker.mp (y : ker ((d.prod a).baseChange S)).property)).2
+  · intro hx
+    refine ⟨⟨x.val, ?_⟩, Subtype.ext (coe_kerBaseChangeFunctorProdι_app d a S _)⟩
+    exact (d.prod_baseChange_apply_eq_zero_iff a S _).mpr ⟨x.property, hx⟩
 
 end
 

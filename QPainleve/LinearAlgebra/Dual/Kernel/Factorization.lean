@@ -7,8 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.BaseChange
 import TauCeti.LinearAlgebra.SymmetricAlgebra.Basic
-import QPainleve.LinearAlgebra.Dual.Lift
-import TauCeti.Algebra.Module.Projective.Complement
+import TauCeti.LinearAlgebra.Dual.Opposite.Factorization
 
 /-!
 # Detecting factorization on solutions
@@ -47,10 +46,8 @@ theorem range_dualMap_le_of_forall_ker_baseChange_le
   rintro _ ⟨φ, rfl⟩
   apply (Submodule.Quotient.mk_eq_zero _).mp
   apply SymmetricAlgebra.ι_injective R C
-  have hx : d.kerBaseChangeEquivLinearPoints S x = i :=
-    LinearEquiv.apply_symm_apply _ _
   change i (Submodule.Quotient.mk (φ.comp a)) = i 0
-  rw [map_zero, ← hx, kerBaseChangeEquivLinearPoints_apply_mk,
+  rw [map_zero, ← one_mul (i _), ← baseChangeEvaluation_kerBaseChangeEquivLinearPoints_symm,
     ← Module.Dual.baseChangeEvaluation_one_tmul_baseChange, mem_ker.mp (h S x.property), map_zero]
 
 variable [Projective R P]
@@ -66,16 +63,14 @@ theorem exists_comp_eq_iff_forall_ker_baseChange_le :
     rw [baseChange_comp]
     exact ker_le_ker_comp _ _
   · intro h
-    obtain ⟨n, p, q, hp⟩ := a.exists_comp_comp_eq_self_of_projective
-    have h' := d.range_dualMap_le_of_forall_ker_baseChange_le a h
-    obtain ⟨b, hb⟩ := (d.exists_comp_eq_iff_range_dualMap_le (p ∘ₗ a)).mpr (by
-      rw [← dualMap_comp_dualMap]
-      exact (range_comp_le_range _ _).trans h')
-    exact ⟨q ∘ₗ b, by rw [comp_assoc, hb, ← comp_assoc, hp]⟩
+    refine (range_lcomp_le_range_lcomp_iff a d).mp ?_
+    rintro _ ⟨φ, rfl⟩
+    obtain ⟨ψ, hψ⟩ := d.range_dualMap_le_of_forall_ker_baseChange_le a h ⟨φ, rfl⟩
+    exact ⟨ψ, hψ⟩
 
 /-- Two lifts agree on solutions over every algebra if and only if their
 difference factors through the equations. -/
-theorem exists_comp_sub_iff_forall_mem_ker_baseChange_apply_eq (b : M →ₗ[R] P) :
+theorem exists_comp_eq_sub_iff_forall_mem_ker_baseChange_apply_eq (b : M →ₗ[R] P) :
     (∃ c : N →ₗ[R] P, c ∘ₗ d = a - b) ↔
       ∀ (S : Type (max u v)) [CommRing S] [Algebra R S] (x : ker (d.baseChange S)),
         a.baseChange S x.val = b.baseChange S x.val := by

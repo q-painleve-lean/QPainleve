@@ -108,6 +108,18 @@ theorem kerBaseChangeEquivLinearPoints_apply (x : ker (d.baseChange S)) (c : C) 
     d.kerBaseChangeEquivLinearPoints S x c =
       d.kerBaseChangeEquivDualCokerDualMap S x (1 ⊗ₜ[R] c) := by rfl
 
+/-- The inverse sends a linear point to the solution with the prescribed
+coordinates on all scalar multiples of the extended linear forms. -/
+@[simp] theorem baseChangeEvaluation_kerBaseChangeEquivLinearPoints_symm
+    (g : C →ₗ[R] S) (s : S) (φ : Dual R M) :
+    Module.Dual.baseChangeEvaluation (s ⊗ₜ[R] φ)
+      ((d.kerBaseChangeEquivLinearPoints S).symm g).val =
+        s * g (Submodule.Quotient.mk φ) := by
+  rw [← kerBaseChangeEquivDualCokerDualMap_apply_tmul_mk,
+    ← show s • ((1 : S) ⊗ₜ[R] (Submodule.Quotient.mk φ : C)) =
+      s ⊗ₜ[R] Submodule.Quotient.mk φ by rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one],
+    map_smul, ← kerBaseChangeEquivLinearPoints_apply, LinearEquiv.apply_symm_apply, smul_eq_mul]
+
 /-- The dimension of a solution space over a field can be computed
 using the fibre of the original dual cokernel. -/
 theorem finrank_ker_baseChange_eq_finrank_coker_dualMap

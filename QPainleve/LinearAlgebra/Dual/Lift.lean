@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-import TauCeti.Algebra.Module.Projective.Schanuel
 import TauCeti.LinearAlgebra.Dual.Transpose
 
 /-!
@@ -22,24 +21,9 @@ open Module
 
 namespace LinearMap
 
-variable {R M N P : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-  [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
+variable {R M P : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid P] [Module R P]
   [IsReflexive R P] [Projective R (Dual R P)]
-
-/-- A map factors through `d` exactly when every linear form on its
-target pulls back into the image of the transpose of `d`. -/
-theorem exists_comp_eq_iff_range_dualMap_le (d : M →ₗ[R] N) (a : M →ₗ[R] P) :
-    (∃ b : N →ₗ[R] P, b ∘ₗ d = a) ↔ range a.dualMap ≤ range d.dualMap := by
-  constructor
-  · rintro ⟨b, rfl⟩
-    rw [← dualMap_comp_dualMap]
-    exact range_comp_le_range _ _
-  · intro h
-    obtain ⟨b, hb⟩ := TauCeti.exists_comp_eq_of_range_le h
-    refine ⟨dualMapEquiv.symm b, dualMapEquiv.injective ?_⟩
-    rw [dualMapEquiv_apply, dualMapEquiv_apply, ← dualMap_comp_dualMap,
-      dualMap_dualMapEquiv_symm]
-    exact hb
 
 variable {Q : Type*} [AddCommMonoid Q] [Module R Q]
 

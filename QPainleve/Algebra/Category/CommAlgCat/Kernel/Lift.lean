@@ -71,12 +71,12 @@ theorem exists_kerBaseChangeFunctorMap_eq_iff_smul :
 omit [Module.Finite R M'] [Projective R N'] in
 /-- Equality of square-induced transformations only depends on the
 variable maps modulo those factoring through the equations. -/
-theorem kerBaseChangeFunctorMap_eq_iff_exists_comp_sub
+theorem kerBaseChangeFunctorMap_eq_iff_exists_comp_eq_sub
     {a a' : M →ₗ[R] M'} {b b' : N →ₗ[R] N'}
     (h : b ∘ₗ d = d' ∘ₗ a) (h' : b' ∘ₗ d = d' ∘ₗ a') :
     kerBaseChangeFunctorMap.{max u v} h = kerBaseChangeFunctorMap h' ↔
       ∃ c : N →ₗ[R] M', c ∘ₗ d = a - a' := by
-  rw [exists_comp_sub_iff_forall_mem_ker_baseChange_apply_eq]
+  rw [exists_comp_eq_sub_iff_forall_mem_ker_baseChange_apply_eq]
   constructor
   · intro e S _ _ x
     rw [← coe_kerBaseChangeFunctorMap_app h (CommAlgCat.of R S) x,
@@ -96,7 +96,7 @@ theorem kerBaseChangeFunctorMap_comp_eq_id_iff
     kerBaseChangeFunctorMap.{max u v} h ≫ kerBaseChangeFunctorMap h' = 𝟙 _ ↔
       ∃ c : N →ₗ[R] M, c ∘ₗ d = a' ∘ₗ a - id := by
   rw [kerBaseChangeFunctorMap_comp, ← kerBaseChangeFunctorMap_id,
-    kerBaseChangeFunctorMap_eq_iff_exists_comp_sub]
+    kerBaseChangeFunctorMap_eq_iff_exists_comp_eq_sub]
 
 /-- A square is invertible on solution functors precisely when there is
 a reverse square whose composites on variables are the identity modulo
