@@ -5,68 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
-public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import QPainleve.RingTheory.Pure.Subquotient
 import TauCeti.LinearAlgebra.LinearMap.DomRestrict
 import TauCeti.LinearAlgebra.Submodule.Transversality
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-! # Pullback of a spanning pair with one flat quotient -/
 
 public noncomputable section
 
 open LinearMap TensorProduct Function
-
-namespace Submodule
-
-section
-
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    (S : Type*) [Semiring S] [Algebra R S] (P Q : Submodule R M)
-
-/-- Send a common element to the intersection of the extended images. -/
-def toBaseChangeInf : ↥(P ⊓ Q) →ₗ[R] ↥(P.baseChange S ⊓ Q.baseChange S) :=
-  ((TensorProduct.mk R S M 1).comp (P ⊓ Q).subtype).codRestrict
-    ((P.baseChange S ⊓ Q.baseChange S).restrictScalars R) fun x ↦
-      ⟨tmul_mem_baseChange_of_mem 1 x.property.1, tmul_mem_baseChange_of_mem 1 x.property.2⟩
-
-@[simp] theorem coe_toBaseChangeInf (x : ↥(P ⊓ Q)) :
-    (toBaseChangeInf S P Q x).val = (1 : S) ⊗ₜ[R] x.val := by rfl
-
-end
-
-end Submodule
-
-open Submodule
-
-namespace IsBaseChange
-
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    {S : Type*} [CommSemiring S] [Algebra R S] {P Q : Submodule R M}
-    (h : IsBaseChange S (toBaseChangeInf S P Q))
-
-/-- The comparison given by the universal property agrees on every
-tensor with the ambient extended inclusion. -/
-@[simp] theorem coe_equiv_toBaseChangeInf (x : S ⊗[R] ↥(P ⊓ Q)) :
-    (h.equiv x).val = (P ⊓ Q).subtype.baseChange S x := by
-  have he : (P.baseChange S ⊓ Q.baseChange S).subtype.comp h.equiv.toLinearMap =
-      (P ⊓ Q).subtype.baseChange S := by
-    refine LinearMap.ext_one_tmul fun y ↦ ?_
-    simp [IsBaseChange.equiv_tmul]
-  exact LinearMap.congr_fun he x
-
-/-- For a linear map preserving intersections the comparison intertwines
-the tensor of the restriction with the extended ambient map. -/
-theorem coe_equiv_toBaseChangeInf_map {N : Type*} [AddCommMonoid N] [Module R N]
-    {P' Q' : Submodule R N} (h' : IsBaseChange S (toBaseChangeInf S P' Q'))
-    (f : M →ₗ[R] N) (hf : ∀ x ∈ P ⊓ Q, f x ∈ P' ⊓ Q') (x : S ⊗[R] ↥(P ⊓ Q)) :
-    (h'.equiv ((f.restrict hf).baseChange S x)).val = f.baseChange S (h.equiv x).val := by
-  rw [h'.coe_equiv_toBaseChangeInf, h.coe_equiv_toBaseChangeInf, ← LinearMap.comp_apply,
-    ← LinearMap.comp_apply, ← baseChange_comp, ← baseChange_comp]
-  rfl
-
-end IsBaseChange
 
 namespace Submodule
 
