@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Pullback
-public import QPainleve.AlgebraicGeometry.Cohomology.Twist.Action
+public import QPainleve.AlgebraicGeometry.Cohomology.Twist.BaseChange
 
 /-! # Action of arbitrary morphisms on the base changes of twisted cohomology -/
 
@@ -51,6 +51,21 @@ theorem pullbackTwistedCohomologyMap_apply (a : (G).obj M ⟶ (G).obj N) :
     LinearEquiv.coe_toLinearMap, Linear.homCongr_apply, Category.assoc]
   rfl
 
+/-- For an arbitrary morphism on the new scheme, the two twisted comparisons
+characterize its action on each element of scalar-extended cohomology. -/
+theorem pullbackTwistedCohomologyMap_apply_eq_iff (a : (G).obj M ⟶ (G).obj N)
+    (x : S ⊗[R] Cohomology (M ⊗ L) i) (y : S ⊗[R] Cohomology (N ⊗ L) i) :
+    pullbackTwistedCohomologyMap H L i hN a x = y ↔
+      twistedCohomologyMap S ((G).obj L) _ _ i a (twistedCohomologyBaseChange H L M i x) =
+        twistedCohomologyBaseChange H L N i y := by
+  rw [pullbackTwistedCohomologyMap_apply, pullbackCohomologyMap_apply_eq_iff,
+    twistedCohomologyMap_apply, twistedCohomologyBaseChange_apply,
+    twistedCohomologyBaseChange_apply]
+  simp only [cohomologyMapBaseLinear_comp, LinearMap.comp_apply]
+  rw [← Functor.Monoidal.μIso_hom G N L, ← Functor.Monoidal.μIso_inv G N L,
+    ← cohomologyBaseLinearEquivOfIso_apply, ← cohomologyBaseLinearEquivOfIso_symm_apply,
+    LinearEquiv.eq_symm_apply]
+
 /-- On maps pulled back from the original scheme this is the usual extension
 of the original cohomology map. -/
 @[simp]
@@ -75,28 +90,27 @@ theorem pullbackTwistedCohomologyMap_comp
   simp only [pullbackTwistedCohomologyMap_apply, ← pullbackCohomologyMap_comp,
     comp_whiskerRight, Category.assoc, Functor.Monoidal.μ_δ_assoc]
 
-private theorem surjective_cohomologyMap_tensor_iff (f : (G).obj M ⟶ (G).obj N) :
-    Function.Surjective (cohomologyMapBaseLinear S Y (δ G M L ≫ (f ▷ (G).obj L) ≫ μ G N L) i) ↔
-      Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
-  simp only [twistedCohomologyMap_apply, cohomologyMapBaseLinear_comp,
-    LinearMap.coe_comp, coe_cohomologyMapBaseLinear, Function.comp_assoc]
-  rw [Function.Surjective.of_comp_iff' (cohomologyMap_bijective_of_isIso (μ G N L) i),
-    Function.Surjective.of_comp_iff _ (cohomologyMap_bijective_of_isIso (δ G M L) i).surjective]
-
 /-- Surjectivity on the extended modules implies surjectivity on twisted cohomology. -/
 theorem surjective_twistedCohomologyMap_of_surjective_pullbackTwistedCohomologyMap
     (f : (G).obj M ⟶ (G).obj N)
     (h : Function.Surjective (pullbackTwistedCohomologyMap H L i hN f)) :
     Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
-  rw [pullbackTwistedCohomologyMap_apply] at h
-  exact (surjective_cohomologyMap_tensor_iff (S := S) (g := g) L i f).mp
-    (surjective_cohomologyMapBaseLinear_of_surjective_pullbackCohomologyMap H i hN _ h)
+  intro y
+  obtain ⟨z, rfl⟩ := ((bijective_twistedCohomologyBaseChange_iff H L N i).mpr hN).surjective y
+  obtain ⟨x, hx⟩ := h z
+  exact ⟨_, (pullbackTwistedCohomologyMap_apply_eq_iff H L i hN f x z).mp hx⟩
 
 theorem surjective_pullbackTwistedCohomologyMap_iff
     (hM : Function.Surjective (cohomologyBaseChange H (M ⊗ L) i)) (f : (G).obj M ⟶ (G).obj N) :
     Function.Surjective (pullbackTwistedCohomologyMap H L i hN f) ↔
       Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
-  rw [pullbackTwistedCohomologyMap_apply, surjective_pullbackCohomologyMap_iff H i hN hM,
-    surjective_cohomologyMap_tensor_iff (S := S)]
+  refine ⟨surjective_twistedCohomologyMap_of_surjective_pullbackTwistedCohomologyMap H L i hN f, ?_⟩
+  intro h y
+  obtain ⟨z, hz⟩ := h (twistedCohomologyBaseChange H L N i y)
+  obtain ⟨w, hw⟩ := (cohomologyMap_bijective_of_isIso (δ G M L) i).surjective z
+  obtain ⟨x, hx⟩ := hM w
+  refine ⟨x, ?_⟩
+  rw [pullbackTwistedCohomologyMap_apply_eq_iff, twistedCohomologyBaseChange_apply, hx,
+    coe_cohomologyMapBaseLinear, hw, hz]
 
 end CategoryTheory.CommSq
