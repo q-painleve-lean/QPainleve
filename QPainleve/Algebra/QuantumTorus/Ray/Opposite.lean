@@ -26,8 +26,7 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 local notation "F" => Function.extend v P (fun _ ↦ ⊤)
 
-include he
-
+include he in
 /-- Extending by the full module at missing rays still gives equivariant rows. -/
 theorem isRayEquivariant_extend (u : N) : IsRayEquivariant a u (F u) := by
   classical
@@ -41,13 +40,13 @@ theorem isRayEquivariant_extend (u : N) : IsRayEquivariant a u (F u) := by
   exact top_unique (by simpa only [one_smul] using
     (Submodule.smul_top_le_smul_top_of_dvd (R := R) (M := M) (hm.dvd (a := 1))))
 
-/-- Opposite cuts translate together under a monomial, even if a ray is absent. -/
-theorem smul_inf_opposite (u : N) (m : Dual ℤ N) (r s : ℤ) :
-    a (of (ofAdd m)) • (F u r ⊓ F (-u) s) =
-      F u (r + m u) ⊓ F (-u) (s - m u) := by
-  rw [sub_eq_add_neg, ← map_neg, ← (isRayEquivariant_def _ _ _).mp
-    (isRayEquivariant_extend he u) m r, ← (isRayEquivariant_def _ _ _).mp
-    (isRayEquivariant_extend he (-u)) m s]
+/-- Opposite cuts of two equivariant rows translate together under a monomial. -/
+theorem smul_inf_opposite {u : N} {U V : ℤ → Submodule R M}
+    (hu : IsRayEquivariant a u U) (hv : IsRayEquivariant a (-u) V)
+    (m : Dual ℤ N) (r s : ℤ) :
+    a (of (ofAdd m)) • (U r ⊓ V s) = U (r + m u) ⊓ V (s - m u) := by
+  rw [sub_eq_add_neg, ← map_neg, ← (isRayEquivariant_def _ _ _).mp hu m r,
+    ← (isRayEquivariant_def _ _ _).mp hv m s]
   have hu := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
   rw [Submodule.pointwise_smul_def]
   exact Submodule.map_inf (DistribSMul.toLinearMap R M (a (of (ofAdd m)))) (hu.isSMulRegular M)

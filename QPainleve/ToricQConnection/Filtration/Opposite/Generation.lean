@@ -7,7 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Generation
 public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Algebra.Module.Submodule.Invariant.Basic
+import QPainleve.Logic.Function.Extend
 
 /-!
 # Realizing the saturated intersection with no vertical loss
@@ -31,12 +32,11 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 section
 
 variable {R M : Type*} [CommRing R] {q : Rˣ} [AddCommGroup M] [Module R M]
-    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {P : ι → ℤ → Submodule R M}
-    (ha : ∀ i, Antitone (P i)) (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P Q : ℤ → Submodule R M} (ha : Antitone P) (ha' : Antitone Q)
+    (he : IsRayEquivariant a u P) (he' : IsRayEquivariant a (-u) Q)
 
-local notation "F" => Function.extend v P (fun _ ↦ ⊤)
-
-include ha he in
+include ha ha' he he' in
 /-- The least invariant submodule containing the representatives of `V` at
 opposite cuts realizes `V`, meets the cuts in exactly those representatives,
 and has zero vertical loss at every complementary pair of cuts.
@@ -47,15 +47,15 @@ theorem exists_isLeast_invariant_of_span_inf_opposite
     [Semiring L] [SMul A L] [AddCommMonoid W] [Module A W] [Module L W] [IsScalarTower A L W]
     (f : M →ₗ[A] W) (V : Submodule L W)
     (hv : ∀ (m : Dual ℤ N) z, f z ∈ V → f (a (of (ofAdd m)) z) ∈ V)
-    (u : N) (r s : ℤ)
-    (hspan : span L (f '' (↑(F u r ⊓ F (-u) s) ∩ f ⁻¹' V : Set M)) = V) :
+    (r s : ℤ)
+    (hspan : span L (f '' (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M)) = V) :
     ∃ S : Submodule R M,
-      IsLeast {U | (∀ c, U ∈ (a c).invtSubmodule) ∧ (↑(F u r ⊓ F (-u) s) ∩ f ⁻¹' V : Set M) ⊆ U} S ∧
+      IsLeast {U | (∀ c, U ∈ (a c).invtSubmodule) ∧ (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M) ⊆ U} S ∧
       span L (f '' S) = V ∧
-      ↑(F u r ⊓ F (-u) s ⊓ S) = (↑(F u r ⊓ F (-u) s) ∩ f ⁻¹' V : Set M) ∧
-      ∀ p n : ℤ, p + n ≤ r + s + 1 → Subsingleton (S.Subquotient (S ⊓ F u p ⊔ S ⊓ F (-u) n)) := by
+      ↑(P r ⊓ Q s ⊓ S) = (↑(P r ⊓ Q s) ∩ f ⁻¹' V : Set M) ∧
+      ∀ p n : ℤ, p + n ≤ r + s + 1 → Subsingleton (S.Subquotient (S ⊓ P p ⊔ S ⊓ Q n)) := by
   let T := ((V.restrictScalars A).comap f).restrictScalars R
-  let H := F u r ⊓ F (-u) s
+  let H := P r ⊓ Q s
   have ht (c) : T ∈ (a c).invtSubmodule := by
     have hle : map₂ a.toLinearMap ⊤ T ≤ T := by
       rw [map₂_top_eq_iSup_monomial]
@@ -64,16 +64,19 @@ theorem exists_isLeast_invariant_of_span_inf_opposite
     exact (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem _).mpr fun _ hz ↦
       hle (apply_mem_map₂ a.toLinearMap (show c ∈ (⊤ : Submodule R _) from mem_top) hz)
   let S := map₂ a.toLinearMap ⊤ (H ⊓ T)
-  have hlo : H ⊓ T ≤ S := le_map₂_top a _
-  have hhi : S ≤ T := (map₂_top_le_iff_of_invariant a _ ht).mpr inf_le_right
-  refine ⟨S, ⟨⟨map₂_top_mem_invtSubmodule a _, hlo⟩, ?_⟩, ?_, ?_, ?_⟩
-  · exact fun U hU ↦ (map₂_top_le_iff_of_invariant a _ hU.1).mpr hU.2
+  have hleast := a.isLeast_map₂_top (H ⊓ T)
+  have hlo : H ⊓ T ≤ S := hleast.1.2
+  have hhi : S ≤ T := hleast.2 ⟨ht, inf_le_right⟩
+  refine ⟨S, hleast, ?_, ?_, ?_⟩
   · refine le_antisymm (span_le.mpr (Set.image_subset_iff.mpr hhi)) ?_
     exact hspan.ge.trans (span_mono (Set.image_mono hlo))
-  · exact congrArg SetLike.coe (inf_map₂_top_inf_eq a H ht)
+  · have hEq : H ⊓ S = H ⊓ T :=
+      le_antisymm (inf_le_inf_left _ hhi) (le_inf inf_le_left hlo)
+    exact congrArg SetLike.coe hEq
   · intro p n hpn
     exact Subquotient.subsingleton_iff.mpr
-      (sup_inf_map₂_top_eq_of_le_inf_opposite he ha (show H ⊓ T ≤ H from inf_le_left) hpn).ge
+      (inf_sup_inf_eq_map₂_top_of_le_inf_opposite he he' ha ha'
+        (show H ⊓ T ≤ H from inf_le_left) hpn).ge
 
 end
 
@@ -103,11 +106,15 @@ theorem eq_top_iff_inf_opposite_le : S = ⊤ ↔ F u r ⊓ F (-u) s ≤ S := by
       exact hex i hw
     · rw [extend_apply' _ _ _ hw']
       simp
+  have ha' (w : N) : Antitone (F w) :=
+    Function.antitone_extend v ha (Q := fun _ ↦ ⊤) (fun _ _ _ _ ↦ le_rfl) w
   have htop : map₂ a.toLinearMap ⊤ (F u r ⊓ F (-u) s) = ⊤ :=
-    map₂_top_opposite_eq_top he ha hm r s
+    map₂_top_inf_opposite_eq_top (isRayEquivariant_extend he u) (isRayEquivariant_extend he (-u))
+      (ha' u) (ha' (-u)) hm r s
       (fun j ↦ sup_opposite_eq_top hv ha he hs hi u (by omega))
       (hex' u (.inl rfl)) (hex' (-u) (.inr rfl))
-  rw [← map₂_top_le_iff_of_invariant a _ hS, htop, top_le_iff]
+  refine ⟨fun h ↦ h.symm ▸ le_top, fun h ↦ top_unique ?_⟩
+  exact htop.ge.trans ((a.isLeast_map₂_top _).2 ⟨hS, h⟩)
 
 /-- Every proper invariant submodule with finite loss in the full
 intersection loses at least one dimension there. -/

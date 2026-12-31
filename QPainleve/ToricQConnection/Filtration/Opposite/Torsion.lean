@@ -51,7 +51,8 @@ theorem disjoint_inf_opposite_locallyFiniteSubmodule
   apply eq_zero_of_mem_opposite hv ha he hs (u := u)
   · have hh := Submodule.smul_mem_pointwise_smul z (a (of (ofAdd m)))
       (F u j ⊓ F (-u) (-j)) hz
-    rwa [smul_inf_opposite he, hm, add_neg_cancel, sub_self] at hh
+    rwa [smul_inf_opposite (isRayEquivariant_extend he u) (isRayEquivariant_extend he (-u)),
+      hm, add_neg_cancel, sub_self] at hh
   · intro i hi hi'
     have hne : x (v i) ≠ 0 := fun h0 ↦
       (o.eq_transverse_or_neg_of_apply_eq_zero h hw (hprim i h0) h0).elim hi hi'

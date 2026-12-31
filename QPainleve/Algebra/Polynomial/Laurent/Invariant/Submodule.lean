@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Polynomial.Laurent.Invariant.Ideal
 public import TauCeti.Algebra.Module.Submodule.Saturation
-import QPainleve.Algebra.Module.Submodule.InvariantSaturation
+import QPainleve.Algebra.Module.Submodule.Invariant.Saturation
 import QPainleve.RingTheory.Noetherian.Semilinear
 import TauCeti.Algebra.Polynomial.Laurent.PrincipalIdealRing
 import Mathlib.LinearAlgebra.FreeModule.PID
