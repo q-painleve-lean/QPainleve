@@ -110,15 +110,25 @@ theorem Hom.mem_epiLocus_iff (y : Y) :
   rw [epiLocus_def]
   exact h.symm.trans (Hom.fittingIdeal_cokernel_zero_eq_top_iff φ)
 
+/-- A family whose images contain a specialization of each point
+detects epimorphy when the cokernel is quasicoherent of finite type. -/
+theorem Hom.epi_of_forall_epi_pullback_of_specializes
+    {ι : Type*} {Z : ι → Scheme.{u}} (p : ∀ i, Z i ⟶ Y)
+    (hp : ∀ y : Y, ∃ i, ∃ z : Z i, y ⤳ p i z)
+    (h : ∀ i, Epi ((pullback (p i)).map φ)) : Epi φ := by
+  rw [← epiLocus_eq_top_iff]
+  refine top_le_iff.mp fun y _ ↦ ?_
+  obtain ⟨i, z, hz⟩ := hp y
+  exact hz.mem_open φ.epiLocus.isOpen ((epi_pullback_iff φ (p i)).mp (h i) ⟨z, rfl⟩)
+
 /-- A jointly surjective family detects epimorphy when the cokernel
 is quasicoherent of finite type. The testing maps need not be flat. -/
 theorem Hom.epi_of_forall_epi_pullback_of_jointlySurjective
     {ι : Type*} {Z : ι → Scheme.{u}} (p : ∀ i, Z i ⟶ Y)
     (hp : ∀ y : Y, ∃ i, ∃ z : Z i, p i z = y)
     (h : ∀ i, Epi ((pullback (p i)).map φ)) : Epi φ := by
-  rw [← epiLocus_eq_top_iff]
-  refine top_le_iff.mp fun y _ ↦ ?_
+  refine epi_of_forall_epi_pullback_of_specializes φ p (fun y ↦ ?_) h
   obtain ⟨i, z, rfl⟩ := hp y
-  exact (epi_pullback_iff φ (p i)).mp (h i) ⟨z, rfl⟩
+  exact ⟨i, z, specializes_refl _⟩
 
 end AlgebraicGeometry.Scheme.Modules

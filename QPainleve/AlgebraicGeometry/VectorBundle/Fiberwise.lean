@@ -30,19 +30,20 @@ variable {X S : Scheme.{u}}
 
 variable {E F : FiniteLocallyFreeSheaf X}
 
-/-- Isomorphisms of vector bundles can be tested after any jointly surjective
-family of pullbacks. The component ranks need not be prescribed. -/
-theorem Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective (φ : E.obj ⟶ F.obj)
+/-- For maps of vector bundles, it suffices to test invertibility after
+pullbacks whose images contain a specialization of each point. -/
+theorem Hom.isIso_iff_forall_isIso_pullback_of_specializes (φ : E.obj ⟶ F.obj)
     {ι : Type*} {Y : ι → Scheme.{u}} (p : ∀ i, Y i ⟶ X)
-    (hp : ∀ x : X, ∃ i, ∃ y : Y i, p i y = x) :
+    (hp : ∀ x : X, ∃ i, ∃ y : Y i, x ⤳ p i y) :
     IsIso φ ↔ ∀ i, IsIso ((pullback (p i)).map φ) := by
   refine ⟨fun _ i ↦ by infer_instance, fun h ↦ ?_⟩
-  have := φ.epi_of_forall_epi_pullback_of_jointlySurjective p hp fun i ↦ by
+  have : Epi φ := φ.epi_of_forall_epi_pullback_of_specializes p hp fun i ↦ by
     have := h i
     infer_instance
   apply Hom.isIso_of_epi_of_rank_le φ
   intro x
-  obtain ⟨i, y, rfl⟩ := hp x
+  obtain ⟨i, y, hy⟩ := hp x
+  rw [(hy.map E.rank.continuous).eq, (hy.map F.rank.continuous).eq]
   have := h i
   have he := isFiniteLocallyFree_pullback (p i) E.property
   have hf := isFiniteLocallyFree_pullback (p i) F.property
@@ -50,6 +51,16 @@ theorem Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective (φ : E.obj ⟶
     ← FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply _ F hf]
   exact (DFunLike.congr_fun (FiniteLocallyFreeSheaf.rank_eq_of_iso
     (E := ⟨_, he⟩) (F := ⟨_, hf⟩) (asIso ((pullback (p i)).map φ))) y).le
+
+/-- Isomorphisms of vector bundles can be tested after any jointly surjective
+family of pullbacks. The component ranks need not be prescribed. -/
+theorem Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective (φ : E.obj ⟶ F.obj)
+    {ι : Type*} {Y : ι → Scheme.{u}} (p : ∀ i, Y i ⟶ X)
+    (hp : ∀ x : X, ∃ i, ∃ y : Y i, p i y = x) :
+    IsIso φ ↔ ∀ i, IsIso ((pullback (p i)).map φ) := by
+  refine Hom.isIso_iff_forall_isIso_pullback_of_specializes φ p fun x ↦ ?_
+  obtain ⟨i, y, rfl⟩ := hp x
+  exact ⟨i, y, specializes_refl _⟩
 
 /-- Fiberwise invertibility detects isomorphisms of finite locally free sheaves.
 Scheme-theoretic fibers suffice, even for a nonreduced base. -/
