@@ -90,12 +90,10 @@ theorem baseChange₂_horizontalDefect_eq_zero_iff
       ((B.frobeniusSectionsₗ h hB R).baseChange S).comp
         (((appBaseLinearMap R U).comp e).baseChange₂ S z) =
       (((appBaseLinearMap R V).comp e).baseChange₂ S z).comp
-        ((A.frobeniusSectionsₗ h hA R).baseChange S) := by
-  simp only [horizontalDefect, baseChange₂_comp, baseChange₂_sub, baseChange₂_compr₂,
-    baseChange₂_compl₁₂, baseChange_id, LinearMap.comp_apply]
-  let : AddCommGroup (S ⊗[R] Γ(A.bundle.obj, U) →ₗ[S] S ⊗[R] Γ(B.bundle.obj, V)) :=
-    inferInstance
-  apply sub_eq_zero
+        ((A.frobeniusSectionsₗ h hA R).baseChange S) :=
+  baseChange₂_compr₂_sub_compl₁₂_apply_eq_zero_iff S
+    ((appBaseLinearMap R U).comp e) ((appBaseLinearMap R V).comp e)
+    (A.frobeniusSectionsₗ h hA R) (B.frobeniusSectionsₗ h hB R) z
 
 /-- After flat extension the solutions are the extension of the horizontal
 parameters, even for an infinite parameter module. -/

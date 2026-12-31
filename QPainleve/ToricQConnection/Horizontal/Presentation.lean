@@ -58,12 +58,6 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_horizontal
   rw [← (TensorProduct.prodRight R S S Q (Fin n → R)).injective.eq_iff, map_zero,
     baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero,
     ← baseChange_eq_lTensor, ← baseChange_eq_lTensor, hδ]
-  simp only [f, baseChange₂_sub, baseChange₂_compr₂, baseChange₂_compl₁₂,
-    baseChange_id]
-  refine and_congr_right' ?_
-  let : AddCommGroup (S ⊗[R] M →ₗ[S] S ⊗[R] Z) := inferInstance
-  change (G.baseChange S).comp (b.baseChange₂ S z) -
-    (c.baseChange₂ S z).comp (F.baseChange S) = 0 ↔ _
-  rw [sub_eq_zero]
+  exact and_congr_right' (baseChange₂_compr₂_sub_compl₁₂_apply_eq_zero_iff S b c F G z)
 
 end Submonoid
