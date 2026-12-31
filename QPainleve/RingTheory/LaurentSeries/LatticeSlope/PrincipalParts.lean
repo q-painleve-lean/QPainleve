@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Semilinear
+public import QPainleve.RingTheory.LaurentSeries.Approximation
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Lifting
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Approximation
 

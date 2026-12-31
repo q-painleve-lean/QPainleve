@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.Approximation
+public import TauCeti.RingTheory.LaurentSeries.Basic
+public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 import QPainleve.Algebra.Polynomial.Laurent.Submodule
 
 /-! # Recognizing a Laurent polynomial submodule by the local variable -/

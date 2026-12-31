@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.LaurentSeries.PolynomialSubmodule
 import QPainleve.LinearAlgebra.Pi.Span
+import QPainleve.RingTheory.LaurentSeries.Approximation
 
 /-! # Lifting principal parts from a split span of expansions -/
 
