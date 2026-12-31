@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
-import QPainleve.AlgebraicGeometry.LineBundle.Field
+import QPainleve.AlgebraicGeometry.LineBundle.LocalRing
 public import QPainleve.CategoryTheory.Monoidal.Mod.MapTensor
 
 /-! # Geometric index stability is invariant under tensoring by a line -/

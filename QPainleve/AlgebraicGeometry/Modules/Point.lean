@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Modules over an affine scheme with at most one point -/
@@ -54,5 +55,19 @@ theorem Scheme.Modules.isQuasicoherent_of_subsingleton_spec (M : (Spec R).Module
     M.IsQuasicoherent := by
   rw [isQuasicoherent_iff_isIso_fromTildeΓ]
   exact isIso_of_moduleSpecΓFunctor_map_of_subsingleton ((tilde.adjunction (R := R)).counit.app M)
+
+namespace Scheme.Modules
+
+/-- On an affine scheme with at most one point, sections of an exhaustive
+family of subobjects span the whole module. -/
+theorem iSup_sections_eq_top {R : CommRingCat.{u}} [Subsingleton (Spec R)]
+    {X : (Spec R).Modules} {ι : Type*} {P : ι → Subobject X} (h : ⨆ i, P i = ⊤) :
+    ⨆ i, LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom = ⊤ := by
+  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := R)
+  simpa only [OrderIso.map_iSup, OrderIso.map_top,
+    Equivalence.subobjectOrderIsoSubmodule_apply] using!
+    congrArg ((moduleSpecΓFunctor (R := R)).asEquivalence.symm.subobjectOrderIsoSubmodule X) h
+
+end Scheme.Modules
 
 end AlgebraicGeometry

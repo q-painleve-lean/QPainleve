@@ -40,8 +40,7 @@ theorem actionImage_mul {K : Y.Modules} (k : K ⟶ A) (U : Subobject W.X) :
       (weightAction W j),
     Functor.imageSubobject_map_imageSubobject_arrow, Subobject.exists_obj_imageSubobject]
   change imageSubobject _ = imageSubobject (L ◁ (K ◁ U.arrow ≫ weightAction W k) ≫ weightAction W j)
-  rw [Mod.weightAction_def, Mod.weightAction_def, Mod.weightAction_def]
-  rw [ModObj.tensorHom_mul_smul, associator_naturality_right_assoc,
+  rw [Mod.weightAction_mul, associator_naturality_right_assoc,
     imageSubobject_comp_eq_of_epi]
   simp only [whiskerLeft_comp, Category.assoc]
 

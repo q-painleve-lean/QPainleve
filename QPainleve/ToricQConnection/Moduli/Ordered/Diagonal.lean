@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Moduli.Ordered.Diagram
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagonal
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
 
 /-! # Diagonal defects at field-valued configurations -/
@@ -56,7 +55,7 @@ finite defects on every torus submodule. Repeated labels contribute just
 one principal part for their common ray, independently of the flag order. -/
 theorem rayDiagram_finite_defects_comap (M : (D a).Fibre (wt) (rk) X)
     (hv : ∀ i, IsPrimitive (v i))
-    {R : Set.range v → ℕ} {e : ℤ} (h : HasLocalDiagonalIndex (filtration M.obj) R e)
+    {R : Set.range v → ℕ} {e : ℤ} (h : HasDiagonalIndex (filtration M.obj) R e)
     {S : Submodule K ((G).obj M.obj.W.X)}
     (hs : ∀ z, S ∈ Module.End.invtSubmodule ((G).map (Mod.operator M.obj.W z)).hom)
     (c : Set.range v → ℤ) :
@@ -68,12 +67,30 @@ theorem rayDiagram_finite_defects_comap (M : (D a).Fibre (wt) (rk) X)
   let : MonObj (integralAlgebraObject k o v d roots X) := integralAlgebraMonObj k o v d roots X
   have := rayDiagram_invertible k o v d roots s a X
   have := rayDiagram_isIso_weightAction k o v d roots s a X (CategoryTheory.Mod.regular _)
-  have hp (ρ : Set.range v) : IsPrimitive ρ.val := by
-    obtain ⟨i, hi⟩ := ρ.property
-    rw [← hi]
-    exact hv i
-  have h₀ := (hasDiagonalIndex_pulled_id).mp ((hasLocalDiagonalIndex_iff.mp h) (𝟙 (Spec (.of K))))
+  have hp : ∀ ρ : Set.range v, IsPrimitive ρ.val := Set.forall_subtype_range_iff.mpr hv
   exact Ordered.finite_defects_comap (K := K) (v := fun ρ : Set.range v ↦ ρ.val) M
-    Subtype.val_injective hp hs h₀ c
+    Subtype.val_injective hp hs h c
+
+/-- At a field-valued configuration the kernel on the subspace at one cut
+suffices to compute the index change at every other cut. -/
+theorem rayDiagram_diagonalIndex_comap (M : (D a).Fibre (wt) (rk) X)
+    (hv : ∀ i, IsPrimitive (v i))
+    {S : Submodule K ((G).obj M.obj.W.X)}
+    (hs : ∀ z, S ∈ Module.End.invtSubmodule ((G).map (Mod.operator M.obj.W z)).hom)
+    {l : Set.range v → ℤ}
+    (h : Module.Finite K (LinearMap.ker (filtrationDiagonal
+      (fun i n ↦ ((F M) i n).comap S.subtype) l)))
+    (c : Set.range v → ℤ) :
+    diagonalIndex (fun i ↦ (F M) i (c i)) S = diagonalIndex (fun i ↦ (F M) i (l i)) S -
+      ∑ i, (c i - l i) *
+        (Module.finrank K ((((F M) i 0).comap S.subtype).Subquotient
+          (((F M) i 1).comap S.subtype)) : ℤ) := by
+  let : Module.Free ℤ N := Module.Free.of_basis bN
+  let : MonObj (integralAlgebraObject k o v d roots X) := integralAlgebraMonObj k o v d roots X
+  have := rayDiagram_invertible k o v d roots s a X
+  have := rayDiagram_isIso_weightAction k o v d roots s a X (CategoryTheory.Mod.regular _)
+  have hp : ∀ ρ : Set.range v, IsPrimitive ρ.val := Set.forall_subtype_range_iff.mpr hv
+  exact Ordered.diagonalIndex_comap_of_finite_ker (K := K) (v := fun ρ : Set.range v ↦ ρ.val) M
+    Subtype.val_injective hp hs h c
 
 end QPainleve.ToricQConnection.configurationStack

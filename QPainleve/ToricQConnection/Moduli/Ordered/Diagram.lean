@@ -91,13 +91,9 @@ theorem rayDiagram_isIso_weightAction (Z : ∫ᶜ (configurationStack k o v d ro
   let : Module.Free ℤ N := Module.Free.of_basis bN
   let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
     (Over.iteratedSliceBackward Z.base) Z.fiber.left
-  have hi : IsIso (Mod.weightAction W (inclusion k o v d roots Z m)) :=
-    isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
+  exact isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
       fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
       (normalPeriod k o v d roots Z.fiber) P W m
-  rw [rayDiagram_j]
-  exact CategoryTheory.Mod.isIso_weightAction_precomp W (inclusion k o v d roots Z m)
-    (eqToIso (rayDiagram_L k o v d roots s a Z m))
 
 /-- Each weight of the configuration diagram is a line bundle. -/
 theorem rayDiagram_invertible (Z : ∫ᶜ (configurationStack k o v d roots)) (m : Module.Dual ℤ N) :
