@@ -88,6 +88,16 @@ theorem forall_mem_iSup_range_dualMap_baseChange_iff (e : ∀ i, M →ₗ[R] P i
     ← Module.Dual.baseChangeEvaluation_one_tmul,
     Module.Dual.baseChangeEvaluation_one_tmul_baseChange]
 
+/-- Over every algebra the forms in the dual image of a map into a
+projective module detect its kernel. -/
+theorem mem_ker_baseChange_iff_forall_mem_range_dualMap
+    {N : Type*} [AddCommMonoid N] [Module R N] [Projective R N]
+    (d : M →ₗ[R] N) (x : S ⊗[R] M) :
+    x ∈ ker (d.baseChange S) ↔
+      ∀ φ ∈ range d.dualMap, Module.Dual.baseChange S φ x = 0 := by
+  simpa only [iSup_const, Ideal.mem_bot, bot_smul, mem_bot, forall_const, mem_ker] using
+    (forall_mem_iSup_range_dualMap_baseChange_iff (fun _ : Unit ↦ d) ⊥ x).symm
+
 /-- A submodule of parameters satisfies every extended dual equation
 exactly when each extended map vanishes on the submodule. -/
 theorem forall_mem_iSup_range_dualMap_baseChange_eq_zero_iff

@@ -5,34 +5,24 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Dual.BaseChange
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.RingTheory.Finiteness.Defs
 import TauCeti.LinearAlgebra.Prod.Pi
 
 /-! # Presentations of finitely generated systems of forms
 
-The dual image of a map into a projective module determines its kernel
-after any extension of scalars. Conversely, finitely many generators of
-a relation module give a presentation with finite free target.
+Finitely many generators of a relation module give a presentation
+with finite free target.
 -/
 
 public section
 
 open Module Submodule
-open scoped TensorProduct
 
 namespace LinearMap
 
-variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-
-/-- Over every algebra the forms in the dual image of a map into a
-projective module detect its kernel. -/
-theorem mem_ker_baseChange_iff_forall_mem_range_dualMap [Projective R N]
-    (d : M →ₗ[R] N) (x : S ⊗[R] M) :
-    x ∈ ker (d.baseChange S) ↔
-      ∀ φ ∈ range d.dualMap, Module.Dual.baseChange S φ x = 0 := by
-  simpa only [iSup_const, Ideal.mem_bot, bot_smul, mem_bot, forall_const, mem_ker] using
-    (forall_mem_iSup_range_dualMap_baseChange_iff (fun _ : Unit ↦ d) ⊥ x).symm
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- The dual image of a finite system of forms is their span. -/
 theorem range_dualMap_pi_eq_span {ι : Type*} [Finite ι] (g : ι → Dual R M) :

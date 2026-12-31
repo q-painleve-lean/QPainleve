@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import QPainleve.LinearAlgebra.Dual.Inclusion
+import QPainleve.LinearAlgebra.Dual.BaseChange
 import QPainleve.LinearAlgebra.Dual.Equations
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
