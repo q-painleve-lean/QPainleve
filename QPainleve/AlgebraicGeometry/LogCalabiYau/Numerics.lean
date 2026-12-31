@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.SmoothRationalCurve
@@ -24,8 +25,9 @@ Establishes the intersection-theoretic invariants of log Calabi–Yau cycle pair
 pairs, matching Layer 8 (§8.1) of Tau Ceti's `LogCalabiYauPairs` roadmap:
 
 * For a `CyclePair`: adjunction for boundary components, `D² = K_Y²`, Noether's formula
-  `rank Pic(Y) + D² = 10`, unimodularity of the Picard lattice, characteristicity of `[D]`,
-  evenness of `D^⊥`, nef square-zero Gram matrix (negative cycle Laplacian), and root-freeness
+  `rank Pic(Y) + D² = 10`, `D² ≤ 9`, freeness/finiteness and unimodularity of the Picard lattice,
+  characteristicity of `[D]`, evenness of `D^⊥`, equivalence of `IsNefSquareZero` with
+  `∀ j, D · D_j = 0`, nef square-zero Gram matrix (negative cycle Laplacian), and root-freeness
   when `D^⊥ = ⊥`.
 * For a `MarkedPair`: numerical tests for nefness, square zero, and primitivity directly in the
   fixed marking lattice.
@@ -35,14 +37,19 @@ pairs, matching Layer 8 (§8.1) of Tau Ceti's `LogCalabiYauPairs` roadmap:
 * `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`: when
   `D^⊥ = ⊥`, every prime curve meets the boundary.
 * `QPainleve.CyclePair.classIntersectionNumber_canonical_self`: `K_Y² = D²`.
-* `QPainleve.CyclePair.classIntersectionNumber_boundaryPrime`: negative cycle Laplacian Gram
-  matrix on nef square-zero cycle pairs.
+* `QPainleve.CyclePair.isNefSquareZero_iff_forall_boundaryPrime_eq_zero` and
+  `QPainleve.CyclePair.classIntersectionNumber_boundaryPrime`: nef square-zero characterization
+  `∀ j, D · D_j = 0` and negative cycle Laplacian Gram matrix.
 * `QPainleve.CyclePair.finrank_picard_add_boundary_self`,
-  `QPainleve.CyclePair.finrank_picard_of_isNefSquareZero`: Noether's formula `rank Pic + D² = 10`.
-* `QPainleve.CyclePair.isPerfPair_intersectionBilinForm`,
-  `QPainleve.CyclePair.isCharacteristic_boundaryLineBundleClass`,
-  `QPainleve.CyclePair.even_self_intersection_of_mem_boundaryOrthogonal`: unimodularity,
-  characteristicity of `[D]`, and evenness of `D^⊥`.
+  `QPainleve.CyclePair.one_le_finrank_picard`,
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_le_nine`, and
+  `QPainleve.CyclePair.finrank_picard_of_isNefSquareZero`: Noether's formula `rank Pic + D² = 10`
+  and `D² ≤ 9`.
+* `QPainleve.CyclePair.free_picard`, `QPainleve.CyclePair.finite_picard`,
+  `QPainleve.CyclePair.isPerfPair_intersectionBilinForm`,
+  `QPainleve.CyclePair.isCharacteristic_boundaryLineBundleClass`, and
+  `QPainleve.CyclePair.even_self_intersection_of_mem_boundaryOrthogonal`: lattice structure of
+  `Pic(Y)` and evenness of `D^⊥`.
 * `QPainleve.MarkedPair.isNef_iff_nonneg_boundaryClass`,
   `QPainleve.MarkedPair.nef_square_zero_iff`, `QPainleve.MarkedPair.primitive_nef_square_zero_iff`:
   lattice-level numerical criteria for marked boundaries.
@@ -255,6 +262,13 @@ theorem isRootFree_of_boundaryOrthogonal_eq_bot (P : CyclePair k n)
   P.isRootFree_def.mpr fun q hdisj ↦
     (P.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot hbot q hdisj).elim
 
+/-- Every class in `D^⊥` pairs trivially with the total boundary class `[D]`. -/
+theorem classIntersectionNumber_boundary_eq_zero_of_mem_boundaryOrthogonal (P : CyclePair k n)
+    {x : Additive (LineBundleClass P.surface)} (hx : x ∈ P.boundaryOrthogonal) :
+    Chow.intersectionBilinForm k P.surface (Additive.ofMul P.boundaryLineBundleClass) x = 0 := by
+  rw [P.ofMul_boundaryLineBundleClass_eq_sum, LinearMap.BilinForm.sum_left]
+  exact Finset.sum_eq_zero fun j _ ↦ (P.mem_boundaryOrthogonal_iff x).mp hx j
+
 /-- On a cycle pair with nef square-zero boundary, the total boundary class `δ = [D]` lies in
 `D^⊥`. -/
 theorem boundaryLineBundleClass_mem_boundaryOrthogonal_of_isNefSquareZero (P : CyclePair k n)
@@ -262,6 +276,44 @@ theorem boundaryLineBundleClass_mem_boundaryOrthogonal_of_isNefSquareZero (P : C
     Additive.ofMul P.boundaryLineBundleClass ∈ P.boundaryOrthogonal :=
   (P.isEffectiveCartier_boundaryIdeal.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef
     h.isNef).mpr h.self_intersection_eq_zero
+
+/-- On a cycle pair with nef square-zero boundary, the total boundary class has intersection zero
+with every boundary component: `D · D_j = 0`. -/
+theorem classIntersectionNumber_boundary_boundaryPrime_eq_zero_of_isNefSquareZero
+    (P : CyclePair k n) (h : P.IsNefSquareZero) (j : ZMod n) :
+    Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
+      (LineBundleClass.primeDivisorClass (P.boundaryPrime j)) = 0 := by
+  have hmem := (P.mem_boundaryOrthogonal_iff _).mp
+    (P.boundaryLineBundleClass_mem_boundaryOrthogonal_of_isNefSquareZero h) j
+  rw [Chow.classIntersectionNumber_comm]
+  simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hmem
+
+/-- A cycle pair has nef square-zero boundary (`D` nef and `D² = 0`) if and only if `D · D_j = 0`
+for every numbered boundary component `D_j`. -/
+theorem isNefSquareZero_iff_forall_boundaryPrime_eq_zero (P : CyclePair k n) :
+    P.IsNefSquareZero ↔
+      ∀ j : ZMod n, Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
+        (LineBundleClass.primeDivisorClass (P.boundaryPrime j)) = 0 := by
+  refine ⟨fun h j ↦ P.classIntersectionNumber_boundary_boundaryPrime_eq_zero_of_isNefSquareZero h j,
+    fun hzero ↦ ?_⟩
+  rw [P.isNefSquareZero_def]
+  have hnef : P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) := by
+    rw [P.isEffectiveCartier_boundaryIdeal.isNef_inv_mk_toInvertibleSheaf_iff
+      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2))]
+    intro q hq
+    obtain ⟨j, rfl⟩ := (P.mem_range_boundaryPrime_iff q).mpr hq
+    exact le_of_eq (hzero j).symm
+  have hsq : Chow.classIntersectionNumber k P.surface
+      P.boundaryLineBundleClass P.boundaryLineBundleClass = 0 := by
+    have hsum : Chow.intersectionBilinForm k P.surface
+        (Additive.ofMul P.boundaryLineBundleClass)
+        (∑ j, Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) = 0 := by
+      rw [LinearMap.BilinForm.sum_right]
+      exact Finset.sum_eq_zero fun j _ ↦ by
+        simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hzero j
+    rw [← P.ofMul_boundaryLineBundleClass_eq_sum] at hsum
+    simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hsum
+  exact ⟨hnef, hsq⟩
 
 /-- On a nef square-zero cycle pair with a single nodal component (`n = 1`), the component has
 self-intersection `0`. -/
@@ -296,6 +348,33 @@ section AlgClosed
 
 variable [IsAlgClosed k]
 
+/-- The Picard group of a cycle pair over an algebraically closed field is finitely generated. -/
+theorem finite_picard (P : CyclePair k n) :
+    Module.Finite ℤ (Additive (LineBundleClass P.surface)) :=
+  P.surface.finite_picard_of_isRationalOver k
+
+/-- The Picard group of a cycle pair over an algebraically closed field is free over `ℤ`. -/
+theorem free_picard (P : CyclePair k n) :
+    Module.Free ℤ (Additive (LineBundleClass P.surface)) :=
+  P.surface.free_picard_of_isRationalOver k
+
+/-- Every cycle pair over an algebraically closed field has Picard rank at least `1`. -/
+theorem one_le_finrank_picard (P : CyclePair k n) :
+    1 ≤ Module.finrank ℤ (Additive (LineBundleClass P.surface)) := by
+  let : Module.Free ℤ (Additive (LineBundleClass P.surface)) := P.free_picard
+  let : Module.Finite ℤ (Additive (LineBundleClass P.surface)) := P.finite_picard
+  obtain ⟨H, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k P.surface
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)
+  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim
+    (P.boundaryPrime 0) hH
+  have hne : Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime 0)) ≠ 0 := by
+    intro h0
+    have h1 : LineBundleClass.primeDivisorClass (P.boundaryPrime 0) = 1 :=
+      Additive.ofMul.injective h0
+    exact (ne_of_gt hpos) (by rw [h1, Chow.classIntersectionNumber_one_left])
+  have : Nontrivial (Additive (LineBundleClass P.surface)) := ⟨⟨_, 0, hne⟩⟩
+  exact Module.finrank_pos
+
 /-- **Noether's formula for a cycle pair:** `rank Pic(Y) + D² = 10`. -/
 theorem finrank_picard_add_boundary_self (P : CyclePair k n) :
     (Module.finrank ℤ (Additive (LineBundleClass P.surface)) : ℤ) +
@@ -303,6 +382,15 @@ theorem finrank_picard_add_boundary_self (P : CyclePair k n) :
         P.boundaryLineBundleClass P.boundaryLineBundleClass = 10 := by
   rw [← P.classIntersectionNumber_canonical_self]
   exact Chow.finrank_picard_add_canonical_square_of_isRationalOver k P.surface
+
+/-- On every cycle pair over an algebraically closed field, `D² ≤ 9` (with equality on `ℙ²`). -/
+theorem classIntersectionNumber_boundary_self_le_nine (P : CyclePair k n) :
+    Chow.classIntersectionNumber k P.surface
+      P.boundaryLineBundleClass P.boundaryLineBundleClass ≤ 9 := by
+  have hnoether := P.finrank_picard_add_boundary_self
+  have hrank : (1 : ℤ) ≤ (Module.finrank ℤ (Additive (LineBundleClass P.surface)) : ℤ) := by
+    exact_mod_cast P.one_le_finrank_picard
+  omega
 
 /-- Every nef square-zero cycle pair over an algebraically closed field has Picard rank `10`. -/
 theorem finrank_picard_of_isNefSquareZero (P : CyclePair k n) (h : P.IsNefSquareZero) :
@@ -345,10 +433,7 @@ theorem even_self_intersection_of_mem_boundaryOrthogonal (P : CyclePair k n)
     Even (Chow.intersectionBilinForm k P.surface x x) := by
   have hchar := (LinearMap.BilinForm.isCharacteristic_iff.mp
     P.isCharacteristic_boundaryLineBundleClass) x
-  have hzero : Chow.intersectionBilinForm k P.surface
-      (Additive.ofMul P.boundaryLineBundleClass) x = 0 := by
-    rw [P.ofMul_boundaryLineBundleClass_eq_sum, LinearMap.BilinForm.sum_left]
-    exact Finset.sum_eq_zero fun j _ ↦ (P.mem_boundaryOrthogonal_iff x).mp hx j
+  have hzero := P.classIntersectionNumber_boundary_eq_zero_of_mem_boundaryOrthogonal hx
   rw [hzero, zero_sub] at hchar
   obtain ⟨m, hm⟩ := hchar
   exact ⟨-m, by omega⟩
