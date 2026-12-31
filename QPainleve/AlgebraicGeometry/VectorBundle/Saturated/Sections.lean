@@ -50,6 +50,35 @@ theorem mem_range_sectionsRestrictionLinear_saturatedSubbundle_iff
     rw [sectionsRestrictionLinear_apply, j.naturality_apply i u, hu]
     exact ht
 
+section
+
+variable {A : X.Opens} [Nonempty A] (S : Submodule Γ(X, A) Γ(E.obj, A))
+
+/-- A lattice lies in the sections of the saturation exactly when its
+generic values span a subspace of the prescribed generic fiber. -/
+theorem le_range_appₗ_saturatedSubbundleι_iff :
+    S ≤ LinearMap.range ((E.saturatedSubbundleι L hX).hom.appₗ A) ↔
+      Submodule.span X.functionField (E.sectionsToGenericFiber A '' S) ≤ L := by
+  rw [Submodule.span_le, Set.image_subset_iff]
+  exact forall_congr' fun x ↦ forall_congr' fun _ ↦ by
+    rw [LinearMap.mem_range]
+    simp only [Hom.appₗ_apply]
+    exact E.exists_saturatedSubbundleι_app_eq_iff L hX
+
+variable (hS : Submodule.span X.functionField (E.sectionsToGenericFiber A '' S) ≤ L)
+    (D : (E.saturatedSubbundle L hX).obj.AffineSubmoduleData)
+    (hD : D.sections A = S.comap ((E.saturatedSubbundleι L hX).hom.appₗ A))
+
+include hS hD in
+/-- The composite inclusion realizes the prescribed lattice in the original
+bundle as soon as the chosen generic subspace contains its generic span. -/
+theorem range_appₗ_ι_comp_saturatedSubbundleι :
+    LinearMap.range ((D.ι ≫ (E.saturatedSubbundleι L hX).hom).appₗ A) = S := by
+  rw [Hom.appₗ_comp, LinearMap.range_comp, D.range_ι_appₗ, hD]
+  exact Submodule.map_comap_eq_of_le ((le_range_appₗ_saturatedSubbundleι_iff hX L S).mpr hS)
+
+end
+
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
     {A : X.Opens} [Nonempty A] {W : Type*} [AddCommGroup W] [Module R W]
     (e : W ≃ₗ[R] Γ(E.obj, A)) {S : Submodule R W}

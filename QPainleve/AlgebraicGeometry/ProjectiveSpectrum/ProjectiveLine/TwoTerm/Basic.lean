@@ -45,11 +45,7 @@ theorem exists_forall_quasiIso_standardOrderedCechComplex [IsNoetherianRing R]
         (∀ i, Module.Finite S (Q.X i) ∧ Module.Free S (Q.X i)) ∧ QuasiIso ψ := by
   obtain ⟨P, h₀, h₁, _, h⟩ :=
     exists_finite_projective_complex_free_near_orderedCechComplex (coordinateOpens R) M
-      (by
-        simpa only [← coord_eq_ι_basisFun] using
-          TauCeti.SymmetricAlgebra.isAffineOpen_finset_inf_basicOpen_ι R (Fin 2 → R)
-            (fun i : ULift.{u} (Fin 2) ↦ Pi.basisFun R (Fin 2) i.down))
-      (by simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top R)
+      (isAffineOpen_finset_inf_coordinateOpens R) (iSup_coordinateOpens_eq_top R)
       ((isFlatOver_over_iff R M).mp hM) (fun _ ↦ inferInstance)
   obtain ⟨r, hr, h⟩ := h x
   refine ⟨r, hr, fun S _ _ hu N e ↦ ?_⟩

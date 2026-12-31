@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 import Mathlib.RingTheory.Polynomial.Ideal
+import TauCeti.Algebra.Regular.SMul
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ChartEquality
@@ -42,9 +43,72 @@ variable (R)
 noncomputable abbrev coordinateOpens (i : ULift.{u} (Fin 2)) : (projectiveLine R).Opens :=
   Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R i.down)
 
+/-- The two coordinate opens cover the relative line. -/
+theorem iSup_coordinateOpens_eq_top : ⨆ i, coordinateOpens R i = ⊤ := by
+  simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top R
+
+/-- All nonempty finite intersections of the coordinate opens are affine. -/
+theorem isAffineOpen_finset_inf_coordinateOpens :
+    ∀ s : Finset (ULift.{u} (Fin 2)), s.Nonempty → IsAffineOpen (s.inf (coordinateOpens R)) := by
+  simpa only [← coord_eq_ι_basisFun] using
+    TauCeti.SymmetricAlgebra.isAffineOpen_finset_inf_basicOpen_ι R (Fin 2 → R)
+      (fun i : ULift.{u} (Fin 2) ↦ Pi.basisFun R (Fin 2) i.down)
+
 local notation "P" => projectiveLine R
 local notation "U[" i "]" => Proj.basicOpen 𝒜 (coord R i)
 local notation "j[" i "]" => polynomialChartι R i
+
+section
+
+attribute [local instance] Scheme.algebraOfOver
+
+/-- Polynomial functions on the standard basic open, as an algebra over the base. -/
+noncomputable def affineCoordinateAlgEquiv (i : Fin 2) : R[X] ≃ₐ[R] Γ(P, U[i]) := by
+  let a := (P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op
+  refine (AlgEquiv.ofCommutes (R := R)
+    (a.commRingCatIsoToRingEquiv.trans (chartSectionsEquiv R i)) ?_).symm
+  intro x
+  change chartSectionsEquiv R i
+    ((P).presheaf.map (eqToHom (image_awayι_top R i)).op (algebraMap R Γ(P, U[i]) x)) = _
+  rw [Scheme.presheaf_map_algebraMap, Scheme.algebraMap_eq_baseRingToStructurePresheaf_app,
+    Scheme.baseRingToStructurePresheaf_app_eq_appLE, CommRingCat.hom_comp, RingHom.comp_apply]
+  change chartSectionsEquiv R i ((P ↘ Spec (.of R)).appLE ⊤ _ le_top
+    ((Scheme.ΓSpecIso (.of R)).inv x)) = _
+  rw [chartSectionsEquiv_appLE]
+  simp
+
+/-- The inverse reads a section as a polynomial after transport to the chart image. -/
+theorem affineCoordinateAlgEquiv_symm_apply (i : Fin 2) (s : Γ(P, U[i])) :
+    (affineCoordinateAlgEquiv R i).symm s =
+      chartSectionsEquiv R i ((P).presheaf.map (eqToHom (image_awayι_top R i)).op s) :=
+  (rfl)
+
+/-- Transport to the chart image recovers the inverse chart sections map. -/
+theorem map_affineCoordinateAlgEquiv (i : Fin 2) (p : R[X]) :
+    (P).presheaf.map (eqToHom (image_awayι_top R i)).op (affineCoordinateAlgEquiv R i p) =
+      (chartSectionsEquiv R i).symm p := by
+  apply (chartSectionsEquiv R i).injective
+  rw [RingEquiv.apply_symm_apply]
+  exact (affineCoordinateAlgEquiv R i).symm_apply_apply p
+
+/-- The polynomial variable gives the affine coordinate. -/
+@[simp] theorem affineCoordinateAlgEquiv_X (i : Fin 2) :
+    affineCoordinateAlgEquiv R i X = affineCoordinate R i := by
+  apply ((P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op).commRingCatIsoToRingEquiv.injective
+  exact (map_affineCoordinateAlgEquiv R i X).trans
+    (chartSectionsEquiv_symm_X_eq_affineCoordinate R i)
+
+/-- The inverse sends the affine coordinate to the polynomial variable. -/
+@[simp] theorem affineCoordinateAlgEquiv_symm_affineCoordinate (i : Fin 2) :
+    (affineCoordinateAlgEquiv R i).symm (affineCoordinate R i) = X := by
+  rw [← affineCoordinateAlgEquiv_X, AlgEquiv.symm_apply_apply]
+
+/-- The affine coordinate is regular over any base ring. -/
+@[simp] theorem isRegular_affineCoordinate (i : Fin 2) : IsRegular (affineCoordinate R i) := by
+  rw [← affineCoordinateAlgEquiv_X, TauCeti.isRegular_map_iff]
+  exact isRegular_X
+
+end
 
 /-- The defining coordinate of a standard chart is nonvanishing throughout the chart. -/
 @[simp]

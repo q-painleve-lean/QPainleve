@@ -122,7 +122,8 @@ private theorem map_gluing_refinements_le_iff (g : A) (f : H →ₗ[R] H')
 private theorem existsUnique_gluing_refinement_map (z : pairs) :
     ∃! g : maps, ∀ i x, g.val.val (ι i x) = ι' i (z.val.1 x) := by
   obtain ⟨g, ⟨he, -⟩, h⟩ := existsUnique_gluingIntertwiner q l r l' r' U U' hu hv hu' hv'
-    z.val.1 z.val.2 z.property.1 z.property.2.2.1 z.property.2.2.2.1
+    z.val.1 z.property.1 fun x ↦ ⟨z.val.2 x, LinearMap.congr_fun z.property.2.2.1 x,
+      LinearMap.congr_fun z.property.2.2.2.1 x⟩
   have ha := (map_gluing_refinements_le_iff q l r l' r' U U' hu hv hu' hv'
     F G F' G' hl hr hf' hg' g z.val.1 he 0).mpr z.property.2.2.2.2
   refine ⟨⟨g, ha⟩, he, fun b hb ↦ Subtype.ext (h b.val ⟨hb, fun S ↦ ?_⟩)⟩

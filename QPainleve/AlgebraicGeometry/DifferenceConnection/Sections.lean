@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SemilinearSections
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
 public import QPainleve.AlgebraicGeometry.VectorBundle.LocalLattice.Sections
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-! # Restriction of a rational difference operator to regular sections -/
 
@@ -78,5 +79,27 @@ theorem frobeniusSections_surjective (hs : Set.SurjOn σ.hom V U)
   obtain ⟨_, ⟨s, rfl⟩, he⟩ := ht (Set.mem_range_self t)
   exact ⟨s, A.bundle.sectionsToGenericFiber_injective V
     ((A.sectionsToGenericFiber_frobeniusSections h hA s).trans he)⟩
+
+attribute [local instance] Scheme.Modules.sectionsBaseModule Scheme.algebraOfOver
+
+variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [σ.hom.IsOver (Spec (.of R))]
+
+/-- Over the constant ring, the forward shift is linear on sections,
+also when they are taken on two different opens. -/
+def frobeniusSectionsₗ : Γ(A.bundle.obj, U) →ₗ[R] Γ(A.bundle.obj, V) := by
+  have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj U
+  have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj V
+  refine (A.frobeniusSections h hA).restrictScalarsₛₗ (τ := RingHom.id R) fun r ↦ ?_
+  rw [Scheme.algebraMap_eq_baseRingToStructurePresheaf_app,
+    Scheme.algebraMap_eq_baseRingToStructurePresheaf_app]
+  exact Scheme.baseRingToStructurePresheaf_app_comp_appLE_of_isOver_apply R σ.hom h r
+
+@[simp]
+theorem frobeniusSectionsₗ_apply (s : Γ(A.bundle.obj, U)) :
+    A.frobeniusSectionsₗ h hA R s = A.frobeniusSections h hA s := by
+  have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj U
+  have := Scheme.Modules.isScalarTower_sectionsBaseModule R A.bundle.obj V
+  unfold frobeniusSectionsₗ
+  rw [LinearMap.restrictScalarsₛₗ_apply]
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection

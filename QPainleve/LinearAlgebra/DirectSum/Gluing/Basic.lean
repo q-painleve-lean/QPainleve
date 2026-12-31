@@ -105,6 +105,35 @@ variable {M : Type*} [AddCommGroup M] [Module R M]
   rintro i _ ⟨x, rfl⟩
   exact h i x
 
+section
+
+variable {H s t l r}
+
+/-- If a map acts vertex by vertex, its value on any representative is
+given by applying those maps componentwise. The edge sets may differ. -/
+theorem map_mk_eq_mk_lmap {S F : Type*} [Ring S] [SMul R S] [DecidableEq F]
+    {T : V → Type*} [∀ i, AddCommGroup (T i)] [∀ i, Module S (T i)]
+    [∀ i, Module R (T i)] [∀ i, IsScalarTower R S (T i)]
+    {J : F → Type*} [∀ e, AddCommGroup (J e)] [∀ e, Module S (J e)]
+    {a b : F → V} {p : ∀ e, J e →ₗ[S] T (a e)} {q : ∀ e, J e →ₗ[S] T (b e)}
+    (g : Gluing H s t l r →ₗ[R] Gluing T a b p q)
+    (f : ∀ i, H i →ₗ[R] T i)
+    (h : ∀ i x, g (vertex H s t l r i x) = vertex T a b p q i (f i x))
+    (z : ⨁ i, H i) :
+    g (Submodule.Quotient.mk z) = Submodule.Quotient.mk (_root_.DirectSum.lmap f z) := by
+  have he : g.comp (gluingBoundary H s t l r).range.mkQ =
+      ((gluingBoundary T a b p q).range.mkQ.restrictScalars R).comp
+        (_root_.DirectSum.lmap f) := by
+    apply _root_.DirectSum.linearMap_ext R
+    intro i
+    apply LinearMap.ext
+    intro x
+    simp only [comp_apply, mkQ_lof, restrictScalars_apply, _root_.DirectSum.lmap_lof, h]
+    erw [mkQ_lof T a b p q]
+  exact DFunLike.congr_fun he z
+
+end
+
 variable (f : ∀ i, H i →ₗ[R] M)
     (hf : ∀ e x, f (s e) (l e x) = f (t e) (r e x))
 
@@ -136,6 +165,50 @@ theorem injective_lift_iff_ker_eq_range :
 
 theorem range_lift : (lift H s t l r f hf).range = ⨆ i, (f i).range := by
   rw [lift, Submodule.range_liftQ, range_toModule]
+
+section
+
+open Submodule
+
+variable {H s t l r} {H' : V → Type*} [∀ i, AddCommGroup (H' i)] [∀ i, Module R (H' i)]
+    {K' : E → Type*} [∀ i, AddCommGroup (K' i)] [∀ i, Module R (K' i)]
+    {l' : ∀ i, K' i →ₗ[R] H' (s i)} {r' : ∀ i, K' i →ₗ[R] H' (t i)}
+
+local notation "ι'" => vertex H' s t l' r'
+
+/-- The vertexwise inverse descends if each target left leg lifts to the
+source left leg and the opposite vertices embed in the target gluing. -/
+theorem bijective_of_comap_range_le (g : Gluing H s t l r →ₗ[R] Gluing H' s t l' r')
+    (f : ∀ i, H i ≃ₗ[R] H' i) (hg : ∀ i x, g (ι i x) = ι' i (f i x))
+    (hi : ∀ e, Function.Injective (ι' (t e)))
+    (hl : ∀ e, (range (l' e)).comap (f (s e)).toLinearMap ≤ range (l e)) :
+    Function.Bijective g := by
+  let m := fun i ↦ (ι i).comp (f i).symm.toLinearMap
+  have hm (e) (x) : m (s e) (l' e x) = m (t e) (r' e x) := by
+    have hu : (f (s e)).symm (l' e x) ∈ (range (l' e)).comap (f (s e)).toLinearMap := by
+      rw [mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
+      exact mem_range_self _ _
+    obtain ⟨y, hy⟩ := hl e hu
+    have h : ι (s e) (l e y) = ι (t e) (r e y) := vertex_left_eq_vertex_right H s t l r e y
+    have hr : r e y = (f (t e)).symm (r' e x) := by
+      apply (f (t e)).injective
+      apply hi e
+      rw [LinearEquiv.apply_symm_apply, ← hg, ← h, hg, hy, LinearEquiv.apply_symm_apply]
+      exact vertex_left_eq_vertex_right H' s t l' r' e x
+    simp only [m, comp_apply, LinearEquiv.coe_toLinearMap, ← hy, ← hr, h]
+  let d := lift H' s t l' r' m hm
+  have hd : d.comp g = LinearMap.id := by
+    apply hom_ext H s t l r
+    intro i x
+    simp [d, m, hg]
+  have hd' : g.comp d = LinearMap.id := by
+    apply hom_ext H' s t l' r'
+    intro i x
+    simp [d, m, hg]
+  exact Function.bijective_iff_has_inverse.mpr
+    ⟨d, DFunLike.congr_fun hd, DFunLike.congr_fun hd'⟩
+
+end
 
 end Gluing
 
