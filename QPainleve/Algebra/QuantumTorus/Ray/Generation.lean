@@ -50,7 +50,7 @@ theorem map₂_top_inf_opposite_eq_iSup (r s : ℤ) :
   rw [a.map₂_top_eq_iSup_monomial]
   refine iSup_congr fun m ↦ ?_
   have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)
-  rw [map_inf _ ((hu.map a).isSMulRegular M), a.map_eq_self_of_isUnit ht hu,
+  erw [map_inf _ ((hu.map a).isSMulRegular M), a.toMonoidHom.map_eq_self_of_isUnit ht hu,
     ← smul_inf_opposite he he' m r s]
   rfl
 
@@ -116,7 +116,7 @@ theorem map₂_top_inf_opposite_eq_top [IsModularLattice (Submodule R M)]
     have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (j • m))
     have hshift : a (of (ofAdd (j • m))) • (P (r + 1) ⊔ Q s) = ⊤ := by
       rw [hcover]
-      exact a.map_eq_self_of_isUnit ht' hu
+      exact a.toMonoidHom.map_eq_self_of_isUnit ht' hu
     rw [smul_sup', (isRayEquivariant_def _ _ _).mp he,
       (isRayEquivariant_def _ _ _).mp he'] at hshift
     simpa [hm, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hshift

@@ -78,7 +78,7 @@ theorem exists_ray_shift (m : Dual ℤ N) :
   have hu := TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom hu.unit)
   exact ⟨e, fun i n ↦ (isRayEquivariant_def _ _ _).mp (heq i) m n,
-    fun _ hs ↦ a.map_eq_self_of_isUnit hs hu⟩
+    fun _ hs ↦ a.toMonoidHom.map_eq_self_of_isUnit hs hu⟩
 
 include heq hs in
 /-- Monomials restrict to simultaneous shifts on the induced filtrations of

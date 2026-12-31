@@ -19,16 +19,18 @@ public section
 open scoped Pointwise
 open Submodule
 
+/-- A unit acts onto every submodule invariant under the monoid action. -/
+theorem MonoidHom.map_eq_self_of_isUnit {R A M : Type*} [Semiring R] [Monoid A]
+    [AddCommMonoid M] [Module R M] (a : A →* Module.End R M)
+    {U : Submodule R M} (hU : ∀ c, U ∈ (a c).invtSubmodule)
+    {c : A} (hc : IsUnit c) : U.map (a c) = U := by
+  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a hc.unit)
+  exact (Submodule.map_equiv_eq_iff_mapsTo e U U).mpr ⟨hU _, hU _⟩
+
 namespace AlgHom
 
 variable {R A M : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M] (a : A →ₐ[R] Module.End R M)
-
-/-- A unit acts onto every submodule invariant under the algebra action. -/
-theorem map_eq_self_of_isUnit {U : Submodule R M} (hU : ∀ c, U ∈ (a c).invtSubmodule)
-    {c : A} (hc : IsUnit c) : U.map (a c) = U := by
-  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom hc.unit)
-  exact (Submodule.map_equiv_eq_iff_mapsTo e U U).mpr ⟨hU _, hU _⟩
 
 /-- The image of the action on the full algebra and a submodule is the least
 invariant submodule containing it. -/

@@ -178,7 +178,7 @@ theorem _root_.AlgHom.map₂_top_eq_iSup_monomial {M : Type*} [AddCommMonoid M] 
     (a : OrientedTorus o hN q →ₐ[R] Module.End R M) (U : Submodule R M) :
     Submodule.map₂ a.toLinearMap ⊤ U = ⨆ m : Dual ℤ N, U.map (a (of (ofAdd m))) := by
   let b := (TwistedMonoidAlgebra.basis R _ (orientedFactor o hN q)).reindex Multiplicative.toAdd
-  rw [← b.span_eq, Submodule.map₂_span_range_eq_iSup]
+  rw [← b.span_eq, a.toLinearMap.map₂_span_range_eq_iSup]
   simp [b, TwistedMonoidAlgebra.basis_apply]
 
 /-- Some pair of monomials commutes up to exactly the given unit, in
