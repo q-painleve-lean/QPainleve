@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar
+import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
 public import QPainleve.AlgebraicGeometry.LineBundle.ScalarOrbit.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic

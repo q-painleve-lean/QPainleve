@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.CommonLine
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.ScalarOrbit
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar.Orbit
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Basic
 
 /-! # The common line and the relative scalar quotient of ordered diagrams -/

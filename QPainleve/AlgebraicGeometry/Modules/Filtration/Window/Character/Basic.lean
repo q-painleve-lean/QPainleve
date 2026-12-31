@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Scalar.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
