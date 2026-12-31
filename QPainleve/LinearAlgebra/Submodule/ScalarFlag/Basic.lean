@@ -10,6 +10,7 @@ public import QPainleve.RingTheory.Pure.Subquotient
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
 import TauCeti.LinearAlgebra.Submodule.Filtration
+import TauCeti.RingTheory.LocalProperties.Fiber
 
 /-!
 # Increasing flags with scalar action on the successive quotients
@@ -52,6 +53,17 @@ theorem eq_of_rank_eq_zero {i : Fin n} (hi : d i = 0) : F i.succ = F i.castSucc 
   have := H.projective i
   exact eq_of_rankAtStalk_subquotient_eq_zero (H.monotone (Fin.castSucc_le_succ i))
     (funext fun p ↦ (H.rank i p).trans hi)
+
+/-- The action of scalars on a positive-rank step is faithful over the
+entire base, even in the presence of nilpotents. -/
+theorem faithfulSMul_subquotient {i : Fin n} (hi : d i ≠ 0) :
+    FaithfulSMul R ((F i.succ).Subquotient (F i.castSucc)) := by
+  have := H.finite i
+  have := H.projective i
+  apply Module.faithfulSMul_of_forall_finrank_residueField_pos
+  intro p
+  rw [← Module.rankAtStalk_eq, H.rank]
+  exact Nat.pos_of_ne_zero hi
 
 /-- Every stage is between the specified endpoints. -/
 theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=
