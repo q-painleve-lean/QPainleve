@@ -1,0 +1,121 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
+public import QPainleve.RingTheory.Finiteness.Ideal.Pi
+import TauCeti.RingTheory.RingHom.FaithfullyFlat
+
+/-! # Local equations on test algebras
+
+A condition on test algebras may be defined by an ideal only after extending
+the base ring. Two such presentations agree on any common extension by
+testing on quotient rings, including nonreduced ones. A finite flat family
+then gives equations over the base for the simultaneous test on its members.
+-/
+
+public section
+
+open scoped TensorProduct
+open Algebra.TensorProduct
+
+universe u
+
+namespace Ideal
+
+variable {R : Type u} [CommRing R] {A B : Type u} [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B]
+
+/-- On algebras over `A`, the ideal `I` cuts out a condition on the underlying
+`R`-algebra. The test ranges over every possible structure map out of `A`. -/
+def CutsOutOn (I : Ideal A) (P : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop) : Prop :=
+  ∀ ⦃T : Type u⦄ [CommRing T] [Algebra R T] (f : A →ₐ[R] T), P T ↔ I ≤ RingHom.ker f.toRingHom
+
+namespace CutsOutOn
+
+variable {P : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {I J : Ideal A}
+
+/-- It suffices to test on scalar towers. -/
+theorem of_isScalarTower (h : ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T]
+    [IsScalarTower R A T], P T ↔ I ≤ RingHom.ker (algebraMap A T)) : I.CutsOutOn P := by
+  intro T _ _ f
+  let : Algebra A T := f.toRingHom.toAlgebra
+  have : IsScalarTower R A T := .of_algebraMap_eq fun r ↦ (f.commutes r).symm
+  exact h T
+
+/-- The criterion can be evaluated at any structure map. -/
+theorem iff_le_ker (h : I.CutsOutOn P) {T : Type u} [CommRing T] [Algebra R T]
+    (f : A →ₐ[R] T) : P T ↔ I ≤ RingHom.ker f.toRingHom :=
+  h f
+
+/-- On the base itself there is only one possible structure map. -/
+theorem self_iff {L : Ideal R} :
+    L.CutsOutOn P ↔ ∀ (T : Type u) [CommRing T] [Algebra R T],
+      P T ↔ L ≤ RingHom.ker (algebraMap R T) := by
+  refine ⟨fun h T _ _ ↦ h (Algebra.ofId R T), ?_⟩
+  intro h T _ _ f
+  rw [h T, show f.toRingHom = algebraMap R T from RingHom.ext fun r ↦ f.commutes r]
+
+/-- The extension of a defining ideal cuts out the same condition. -/
+theorem map (h : I.CutsOutOn P) (f : A →ₐ[R] B) :
+    (I.map f.toRingHom).CutsOutOn P := by
+  intro T _ _ g
+  rw [h (g.comp f), map_le_iff_le_comap, RingHom.comap_ker]
+  rfl
+
+/-- A quotient algebra satisfies the condition exactly when its kernel
+contains the given ideal. -/
+theorem le_iff (h : I.CutsOutOn P) (K : Ideal A) : I ≤ K ↔ P (A ⧸ K) := by
+  rw [h (Ideal.Quotient.mkₐ R K)]
+  change I ≤ K ↔ I ≤ RingHom.ker (Ideal.Quotient.mk K)
+  rw [Ideal.mk_ker]
+
+/-- Conditions on all test algebras determine the defining ideal uniquely. -/
+theorem unique (h : I.CutsOutOn P) (h' : J.CutsOutOn P) : I = J :=
+  le_antisymm ((h.le_iff _).mpr ((h'.le_iff _).mp le_rfl))
+    ((h'.le_iff _).mpr ((h.le_iff _).mp le_rfl))
+
+variable {ι : Type*} [Finite ι] {C : ι → Type u}
+    [∀ i, CommRing (C i)] [∀ i, Algebra R (C i)] {K : ∀ i, Ideal (C i)}
+
+/-- Local equations of the same condition agree on the overlaps. Hence the
+intersection of their contractions recovers the equations at each flat member. -/
+theorem map_iInf_comap_eq (h : ∀ i, (K i).CutsOutOn P) (i : ι) [Module.Flat R (C i)] :
+    (⨅ j, (K j).comap (algebraMap R (C j))).map (algebraMap R (C i)) = K i := by
+  apply map_iInf_comap_eq_of_map_includeLeft_le K i
+  intro j
+  let f : C i →ₐ[R] C i ⊗[R] C j := includeLeft
+  let g : C j →ₐ[R] C i ⊗[R] C j := includeRight
+  have he := ((h i).map f).unique ((h j).map g)
+  exact he.le
+
+/-- The simultaneous test after base change to the family is defined by a
+single ideal. It is finitely generated exactly when all the local ones are. -/
+theorem exists_ideal_forall_tensorProduct
+    [Module.FaithfullyFlat R (∀ i, C i)] (h : ∀ i, (K i).CutsOutOn P) :
+    ∃ L : Ideal R, (∀ i, L.map (algebraMap R (C i)) = K i) ∧
+      (L.FG ↔ ∀ i, (K i).FG) ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],
+        L ≤ RingHom.ker (algebraMap R T) ↔ ∀ i, P (T ⊗[R] C i) := by
+  have hf : (RingHom.pi fun i ↦ algebraMap R (C i)).FaithfullyFlat :=
+    RingHom.faithfullyFlat_algebraMap_iff.mpr (inferInstance : Module.FaithfullyFlat R (∀ i, C i))
+  have (i : ι) : Module.Flat R (C i) :=
+    RingHom.flat_algebraMap_iff.mp (((TauCeti.faithfullyFlat_pi_iff _).mp hf).1 i)
+  let L := ⨅ j, (K j).comap (algebraMap R (C j))
+  have hl (i : ι) : L.map (algebraMap R (C i)) = K i := map_iInf_comap_eq h i
+  refine ⟨L, hl, ?_, ?_⟩
+  · rw [fg_iff_forall_map_of_faithfullyFlat_pi C]
+    simp only [hl]
+  intro T _ _
+  rw [le_ker_algebraMap_iff_forall_tensorProduct C]
+  refine forall_congr' fun i ↦ ?_
+  let f : C i →ₐ[R] T ⊗[R] C i := includeRight
+  rw [h i f, ← hl i, map_le_iff_le_comap, RingHom.comap_ker]
+  rw [show f.toRingHom.comp (algebraMap R (C i)) = algebraMap R (T ⊗[R] C i) from
+    AlgHom.comp_algebraMap f]
+
+end CutsOutOn
+
+end Ideal
