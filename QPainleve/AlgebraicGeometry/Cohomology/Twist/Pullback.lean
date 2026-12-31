@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Pullback
-public import QPainleve.AlgebraicGeometry.Cohomology.Twist.BaseChange
+public import QPainleve.AlgebraicGeometry.Cohomology.Twist.Action
 
 /-! # Action of arbitrary morphisms on the base changes of twisted cohomology -/
 

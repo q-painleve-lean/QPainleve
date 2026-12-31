@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.Twist.Detection
+public import QPainleve.AlgebraicGeometry.Cohomology.Twist.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Epimorphism
 
 /-! # Detecting isomorphisms of bundles from the action on twisted sections -/
