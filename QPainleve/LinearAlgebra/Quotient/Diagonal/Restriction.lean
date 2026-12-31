@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.LinearMap.Index
-public import QPainleve.LinearAlgebra.Submodule.EndPreserving
+public import TauCeti.LinearAlgebra.End.Preserving
+import TauCeti.LinearAlgebra.Submodule.Quotient
+import QPainleve.LinearAlgebra.Submodule.EndPreserving
 
 /-! # Divisibility of the diagonal index by an acting division algebra -/
 
@@ -29,6 +31,13 @@ theorem finrank_dvd_index_pi_mkQ (E : Subalgebra K (Module.End K M))
   | inr h =>
     let := DivisionRing.ofIsUnitOrEqZero he
     let f := LinearMap.pi fun i ↦ ((P i).ofEndPreserving (hp i)).mkQ
-    exact ⟨f.index, f.index_restrictScalars K⟩
+    let e := LinearEquiv.piCongrRight fun i ↦
+      (P i).quotEquivOfEqRestrictScalars ((P i).ofEndPreserving (hp i))
+        (Submodule.restrictScalars_ofEndPreserving (hp i)).symm
+    refine ⟨f.index, ?_⟩
+    rw [← index_equiv_comp _ e, ← f.index_restrictScalars K]
+    congr 1
+    ext x i
+    simp [e, f]
 
 end Subalgebra

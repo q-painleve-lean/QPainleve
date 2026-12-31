@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.EndPreserving
+public import TauCeti.LinearAlgebra.End.Preserving
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Finite
+import QPainleve.LinearAlgebra.Submodule.EndPreserving
 
 /-! # Dimensions of subquotients invariant under a division algebra -/
 
@@ -28,7 +29,15 @@ theorem finrank_dvd_finrank_subquotient {K M : Type*} [Field K] [AddCommGroup M]
   | inl h => simp [finrank_zero_of_subsingleton]
   | inr h =>
     let := DivisionRing.ofIsUnitOrEqZero he
-    exact Module.finrank_dvd_finrank_right K E
-      ((P.ofEndPreserving hp).Subquotient (Q.ofEndPreserving hq))
+    suffices ∀ U V : Submodule E M, finrank K E ∣
+        finrank K ((U.restrictScalars K).Subquotient (V.restrictScalars K)) by
+      rw [← Submodule.restrictScalars_ofEndPreserving hp,
+        ← Submodule.restrictScalars_ofEndPreserving hq]
+      exact this (P.ofEndPreserving hp) (Q.ofEndPreserving hq)
+    intro U V
+    let e : (U.restrictScalars K).Subquotient (V.restrictScalars K) ≃ₗ[K] U.Subquotient V :=
+      Submodule.Quotient.restrictScalarsEquiv K (V.comap U.subtype)
+    rw [e.finrank_eq]
+    exact Module.finrank_dvd_finrank_right K E (U.Subquotient V)
 
 end Subalgebra

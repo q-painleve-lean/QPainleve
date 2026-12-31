@@ -15,18 +15,18 @@ namespace Submodule
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
-/-- View an invariant submodule over the acting algebra. The carrier
-and additive structure are unchanged, including in quotient constructions. -/
-@[expose] def ofEndPreserving (P : Submodule R M) {E : Subalgebra R (Module.End R M)}
+/-- View an invariant submodule over the acting algebra. Restricting scalars
+recovers the original submodule. -/
+def ofEndPreserving (P : Submodule R M) {E : Subalgebra R (Module.End R M)}
     (h : E ≤ P.endPreserving R) : Submodule E M where
   __ := P.toAddSubmonoid
   smul_mem' a _ hx := (Submodule.mem_endPreserving R).mp (h a.property) _ hx
 
 variable {P : Submodule R M} {E : Subalgebra R (Module.End R M)} (h : E ≤ P.endPreserving R)
 
-@[simp] theorem mem_ofEndPreserving {x : M} : x ∈ P.ofEndPreserving h ↔ x ∈ P := Iff.rfl
+@[simp] theorem mem_ofEndPreserving {x : M} : x ∈ P.ofEndPreserving h ↔ x ∈ P := (Iff.rfl)
 
 @[simp] theorem restrictScalars_ofEndPreserving :
-    (P.ofEndPreserving h).restrictScalars R = P := rfl
+    (P.ofEndPreserving h).restrictScalars R = P := (rfl)
 
 end Submodule
