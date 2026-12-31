@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
 
@@ -81,6 +82,38 @@ noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Modu
     (x : P) : (mapEquivOfKerLe P f h).symm
       (Quotient.mk (⟨f x, mem_map_of_mem x.property⟩ : P.map f)) = Quotient.mk x := by
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]
+
+namespace Subquotient
+
+variable {N : Type*} [AddCommGroup N] [Module R N] {P Q : Submodule R N}
+    (f : M →ₗ[R] N) (h : Q ≤ P) (hp : P ≤ Q ⊔ f.range)
+
+/-- Taking preimages preserves a subquotient when the range of the map
+fills the numerator modulo the denominator. The map need not be injective. -/
+noncomputable def comapEquivOfLeSup :
+    (P.comap f).Subquotient (Q.comap f) ≃ₗ[R] P.Subquotient Q :=
+  (mapEquivOfKerLe (P.comap f) f (LinearMap.ker_le_comap (p := Q) f)).trans <|
+    (subquotientEquivOfEq _ _ _ _ ((map_comap_eq f Q).trans (inf_comm _ _))
+      ((map_comap_eq f P).trans (inf_comm _ _))).trans <|
+      infSubquotientEquivOfLeSup h hp
+
+@[simp] theorem comapEquivOfLeSup_mk (x : P.comap f) :
+    comapEquivOfLeSup f h hp (Quotient.mk x) = Quotient.mk (⟨f x, x.property⟩ : P) := by
+  rw [comapEquivOfLeSup, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    mapEquivOfKerLe_mk, subquotientEquivOfEq_mk, infSubquotientEquivOfLeSup_apply_mk]
+  rfl
+
+@[simp] theorem comapEquivOfLeSup_symm_mk (x : M) (hx : f x ∈ P) :
+    (comapEquivOfLeSup f h hp).symm (Quotient.mk (⟨f x, hx⟩ : P)) =
+      Quotient.mk (⟨x, hx⟩ : P.comap f) := by
+  rw [LinearEquiv.symm_apply_eq, comapEquivOfLeSup_mk]
+
+@[simp] theorem coe_comapEquivOfLeSup :
+    (comapEquivOfLeSup f h hp).toLinearMap = map f le_rfl le_rfl := by
+  ext x
+  simp
+
+end Subquotient
 
 end Submodule
 
