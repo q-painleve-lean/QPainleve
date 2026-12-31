@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Pure.Basic
+import QPainleve.RingTheory.Flat.Quotient
 
 /-! # Pure linear maps and submodules -/
 
@@ -63,5 +64,13 @@ theorem isPure_iInf_of_surjective_pi_mkQ [Module.Flat R (∀ i, M ⧸ P i)] :
   refine isPure_of_exact_of_flat (injective_subtype _) ?_ hs
   rw [LinearMap.exact_iff, ker_pi, range_subtype]
   exact iInf_congr fun _ ↦ ker_mkQ _
+
+/-- Flatness of the two quotients makes the intersection a pure submodule
+when the two submodules span. -/
+theorem isPure_inf_of_sup_eq_top {U V : Submodule R M} (h : U ⊔ V = ⊤)
+    [Module.Flat R (M ⧸ U)] [Module.Flat R (M ⧸ V)] :
+    (U ⊓ V).subtype.IsPure := by
+  have := flat_quotient_inf_of_sup_eq_top (R := R) h
+  exact isPure_subtype_restrictScalars_of_flat_quotient (U ⊓ V)
 
 end Submodule

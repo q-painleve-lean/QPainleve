@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TauCeti.Algebra.DirectSum.Module
+import Mathlib.Algebra.Exact.Basic
 import TauCeti.LinearAlgebra.Submodule.EqOn
 
 /-!
@@ -126,6 +127,12 @@ def lift : W →ₗ[R] M :=
     lift H s t l r f hf (ι i x) = f i x := by
   change (toModule R V M f) (lof R V H i x) = _
   rw [toModule_lof]
+
+/-- A lift is injective exactly when the edge relations generate the kernel
+of the induced map on the direct sum. -/
+theorem injective_lift_iff_ker_eq_range :
+    Function.Injective (lift H s t l r f hf) ↔ ker (toModule R V M f) = (δ).range := by
+  rw [← ker_eq_bot, lift, ker_eq_bot_range_liftQ_iff]
 
 theorem range_lift : (lift H s t l r f hf).range = ⨆ i, (f i).range := by
   rw [lift, Submodule.range_liftQ, range_toModule]

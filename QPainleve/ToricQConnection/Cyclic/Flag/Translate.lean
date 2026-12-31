@@ -54,10 +54,8 @@ theorem translate (i j : ℤ) :
 
 /-- The turn fixes all intermediate lattices, even without imposing
 unit hypotheses on the boundary values. -/
-theorem turn (l : Fin (r + 1)) : (G) • C l = C l := by
-  have he := h.cyclic.turn_parameter (smulOfUnit_commute p z)
-    (smulOfUnit_commute p F) h.relation (smulOfUnit_smul p _)
-  exact h.flag.map_eq_self_of_map_last (map_le_iff_le_comap.mp he.le) h.cyclic.turn l
+theorem turn (l : Fin (r + 1)) : (G) • C l = C l :=
+  h.flag.map_eq_self_of_map_last h.cyclic.turn l
 
 /-- The translates of each flag step are determined by the degree alone. -/
 theorem translate_eq (i j : ℤ) (l : Fin (r + 1)) :
