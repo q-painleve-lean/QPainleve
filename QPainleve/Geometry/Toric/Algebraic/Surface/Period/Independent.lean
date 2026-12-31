@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Independent
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.RootPowers
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.Independent
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.RootPowers
 
 /-!
 # Independent centres for a toric period

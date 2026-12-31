@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Transport
 public import QPainleve.Algebra.Cluster.ChargeKernel.Family
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
 
 /-!
 # The elementary mutation of marked parameters

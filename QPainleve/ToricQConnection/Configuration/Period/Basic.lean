@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Configuration.Evaluation
 public import Mathlib.CategoryTheory.Bicategory.Grothendieck
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
-import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Period
+import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.Period
 
 /-!
 # The period character of an unpointed toric configuration

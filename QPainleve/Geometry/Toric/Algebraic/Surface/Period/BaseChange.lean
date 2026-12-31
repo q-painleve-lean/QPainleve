@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Localization
 import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant

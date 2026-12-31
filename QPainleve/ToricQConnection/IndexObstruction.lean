@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.RootPowers
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.RootPowers
 
 /-!
 # Index obstruction to a proper submodule

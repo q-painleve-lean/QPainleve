@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Localization
 public import Mathlib.RingTheory.AlgebraicIndependent.Defs
-import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.BaseChange
+import QPainleve.Geometry.Toric.Algebraic.Surface.Period.BaseChange
 import QPainleve.RingTheory.AlgebraicIndependent.Uncountable
 import TauCeti.Algebra.MvPolynomial.Laurent.Polynomial
 

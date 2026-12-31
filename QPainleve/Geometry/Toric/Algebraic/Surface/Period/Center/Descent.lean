@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Period
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.Period
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Localization
 
 /-!
 # Affine descent along the admissible period map

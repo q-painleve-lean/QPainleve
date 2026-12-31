@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
 import QPainleve.Algebra.Ring.Units
 
 /-!

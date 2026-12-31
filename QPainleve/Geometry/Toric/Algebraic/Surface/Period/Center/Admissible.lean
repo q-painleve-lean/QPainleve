@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Noncollision
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.SameRay
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.SameRay
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Localization
 
 /-!
 # Separation of the admissible center families

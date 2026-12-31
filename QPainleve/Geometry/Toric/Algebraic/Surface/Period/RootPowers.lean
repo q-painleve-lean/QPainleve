@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Transport
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Map
 import QPainleve.Algebra.Ring.Units
 import TauCeti.LinearAlgebra.QuadraticForm.Basic
@@ -121,6 +122,8 @@ theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowe
   rw [div_inv_eq_mul]
   exact h.isUnit_mul_sub_zpow hij hv (n - m)
 
+section Nontrivial
+
 variable [Nontrivial R]
 
 /-- At every nontrivial point a unit difference excludes equality of periods. -/
@@ -163,5 +166,20 @@ theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b v t q)
     t i * t j ≠ q ^ n := by
   intro he
   exact (h.isUnit_mul_sub_zpow hij hv n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
+
+end Nontrivial
+
+/-- The root exclusion condition is invariant under every integral charge
+coordinate change, including the reflection used by duality. -/
+theorem avoidsRootPowers_comp_linearEquiv_iff {N' : Type*} [AddCommGroup N']
+    (b : Module.Basis (Fin 2) ℤ N) (v : ι → N)
+    (e : N ≃ₗ[ℤ] N') (c : Module.Basis (Fin 2) ℤ N')
+    {R : Type*} [CommRing R] (t : ι → Rˣ) (q : Rˣ) :
+    AvoidsRootPowers c (e ∘ v) t q ↔ AvoidsRootPowers b v t q := by
+  have hs : Function.Surjective (relationNormEquiv b v e c) :=
+    (relationNormEquiv b v e c).toEquiv.surjective
+  rw [avoidsRootPowers_iff, avoidsRootPowers_iff, hs.forall]
+  simp only [QuadraticMap.IsometryEquiv.map_app, periodMap_apply, toAdd_ofAdd,
+    relationNormEquiv_apply]
 
 end QPainleve.Toric

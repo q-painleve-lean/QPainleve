@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Shift
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
 
 /-!
 # Integral shifts of toric centers
@@ -107,3 +108,22 @@ theorem map_shiftCenters {G G' F : Type*} [Group G] [DivisionMonoid G']
   simp only [Function.comp_apply, shiftCenters_apply, map_mul, map_zpow]
 
 end TauCeti.SplitTorus
+
+namespace QPainleve.CharacterTorus.Period
+
+open TauCeti.SplitTorus
+
+variable {N I R : Type*} [AddCommGroup N] [Fintype I] [CommRing R] {v : I → N}
+    {d : (Fintype.linearCombination ℤ v).ker} {roots : Set (Fintype.linearCombination ℤ v).ker}
+    {h : I → ℤ}
+
+/-- An integral shift orthogonal to the normal class preserves the exclusions over every ring. -/
+theorem admissible_shiftCenters_iff (hd : h ⬝ᵥ d.val = 0) (t : I → Rˣ) :
+    Admissible d roots (periodMap v (shiftCenters (periodMap v t (ofAdd d)) h t)) ↔
+      Admissible d roots (periodMap v t) := by
+  rw [admissible_iff_isUnit_sub, admissible_iff_isUnit_sub,
+    periodMap_shiftCenters_of_orthogonal _ _ _ _ _ hd]
+  exact and_congr_right fun _ ↦ forall_congr' fun x ↦ forall_congr' fun _ ↦
+    period_avoidance_shift_iff _ _ _ _ _
+
+end QPainleve.CharacterTorus.Period

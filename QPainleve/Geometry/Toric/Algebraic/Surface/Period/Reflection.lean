@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Reflection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Period.Localization
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.PeriodLocalization
 
 /-!
 # Lifting a reflection of relations to the torus of labelled centers

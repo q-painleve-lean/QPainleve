@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import Mathlib.GroupTheory.GroupAction.SubMulAction
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.TorusLocalization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Localization
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
 public import TauCeti.CategoryTheory.Monoidal.Cartesian.Mod
 
