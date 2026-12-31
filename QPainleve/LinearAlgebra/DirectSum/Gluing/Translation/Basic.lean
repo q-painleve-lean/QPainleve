@@ -83,6 +83,16 @@ theorem liftEquivariant_translate (i : G) (z : W) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, translate_vertex, liftEquivariant_vertex,
     liftEquivariant_vertex, ofAdd_add, map_mul, mul_apply_eq_comp]
 
+/-- An equivariant map agreeing with `f` at vertex zero is its equivariant lift. -/
+theorem liftEquivariant_unique (g : W →ₗ[R] M)
+    (hg : ∀ i z, g (translate d l r i z) = T (ofAdd i) (g z))
+    (h₀ : ∀ x, g (ι 0 x) = f x) :
+    g = liftEquivariant d l r T f hf := by
+  apply hom_ext
+  intro i x
+  rw [liftEquivariant_vertex]
+  simpa only [translate_vertex, add_zero, h₀] using hg i (ι 0 x)
+
 end Monoid
 
 section Group

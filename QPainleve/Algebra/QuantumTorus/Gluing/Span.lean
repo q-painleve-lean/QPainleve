@@ -50,10 +50,10 @@ local notation "p" => gluingOperators q l r U hu hv
 /-- Each power of the shift transports all spans, including the two half-lines. -/
 theorem map_gluingOperators_F_zpow_vertexSpan (a : ℤ) (S : Set ℤ) :
     (P S).map ((p).F ^ a).val = P ((a + ·) '' S) := by
-  have he : ((p).F ^ a).val = translate (1 : ℤ) l r a := by
-    apply DirectSum.Gluing.hom_ext
-    intro i x
-    rw [gluingOperators_F_zpow, translate_vertex, add_comm]
-  rw [he, map_translate_vertexSpan]
+  have hF : (p).F = translation (1 : ℤ) l r (Multiplicative.ofAdd 1) :=
+    Units.ext ((gluingOperators_F_val q l r U hu hv).trans
+      (translation_apply _ _ _ (Multiplicative.ofAdd 1)).symm)
+  rw [hF, ← map_zpow, translation_apply, toAdd_zpow,
+    toAdd_ofAdd, zsmul_eq_mul, mul_one, Int.cast_id, map_translate_vertexSpan]
 
 end QPainleve.IntegralTorus
