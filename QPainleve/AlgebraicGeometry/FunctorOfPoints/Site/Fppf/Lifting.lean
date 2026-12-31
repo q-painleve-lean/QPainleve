@@ -1,0 +1,137 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
+import TauCeti.CategoryTheory.Limits.Types.Products
+import TauCeti.CategoryTheory.Sites.Grothendieck
+import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
+
+/-! # Lifting sections over a single fppf algebra
+
+A covering sieve need not contain the map to a product of the algebras
+of a covering family. For equalities and lifts the required closure under
+products follows from preservation of finite products by the presheaves.
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v
+
+namespace TauCeti.CommAlgCat
+
+variable {R : Type u} [CommRing R] {F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v}
+    {G : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v} (p : F ⟶ G)
+
+variable {A : CommAlgCat.{u} R}
+
+/-- When membership in a sieve can be checked on the factors of a finite
+product, including the empty product, it covers precisely when it contains
+one faithfully flat algebra of finite presentation. -/
+theorem mem_fppfTopologyAlgebraic_iff_exists_of_pi {S : Sieve (op A)}
+    (hs : ∀ {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+      (g : A ⟶ C) (π : ∀ i, C ⟶ B i), Function.Bijective (fun (x : C) i ↦ (π i).hom x) →
+        (∀ i, S (g ≫ π i).op) → S g.op) :
+    S ∈ fppfTopologyAlgebraic R (op A) ↔
+      ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
+        f.hom.toRingHom.FinitePresentation ∧ S f.op := by
+  constructor
+  · intro h
+    obtain ⟨n, B, f, hf, hp, hx⟩ := mem_fppfTopologyAlgebraic_iff.mp h
+    let C : CommAlgCat.{u} R := .of R (∀ i, B i)
+    let g : A ⟶ C := CommAlgCat.ofHom (AlgHom.pi fun i ↦ (f i).hom)
+    let π (i : Fin n) : C ⟶ B i := CommAlgCat.ofHom (Pi.evalAlgHom R (fun j ↦ B j) i)
+    refine ⟨C, g, hf, ?_, hs g π Function.bijective_id hx⟩
+    let (i : Fin n) : Algebra A (B i) := (f i).hom.toRingHom.toAlgebra
+    have (i : Fin n) : Algebra.FinitePresentation A (B i) := hp i
+    exact Algebra.FinitePresentation.pi (R := A) (fun i ↦ B i)
+  · rintro ⟨B, f, hf, hp, hx⟩
+    exact (fppfTopologyAlgebraic R).superset_covering
+      ((Sieve.generate_le_iff _ _).mpr ((Presieve.singleton_le_iff _).mpr hx))
+      (generate_singleton_op_mem_fppfTopologyAlgebraic f hf hp)
+
+private theorem iInf_apply_iff {ι : Type*} (S : ι → Sieve (op A)) {B : CommAlgCat.{u} R}
+    (f : A ⟶ B) : (⨅ i, S i) f.op ↔ ∀ i, S i f.op := by
+  simp [iInf]
+
+/-- Finitely many covering sieves stable under finite product decompositions
+contain a common faithfully flat algebra of finite presentation. -/
+theorem exists_forall_of_mem_fppfTopologyAlgebraic_of_pi {ι : Type*} [_root_.Finite ι]
+    {S : ι → Sieve (op A)} (h : ∀ i, S i ∈ fppfTopologyAlgebraic R (op A))
+    (hs : ∀ i, ∀ {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+      (g : A ⟶ C) (π : ∀ j, C ⟶ B j), Function.Bijective (fun (x : C) j ↦ (π j).hom x) →
+        (∀ j, S i (g ≫ π j).op) → S i g.op) :
+    ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
+      f.hom.toRingHom.FinitePresentation ∧ ∀ i, S i f.op := by
+  have hc := (fppfTopologyAlgebraic R).iInf_mem h
+  obtain ⟨B, f, hf, hp, hS⟩ := (mem_fppfTopologyAlgebraic_iff_exists_of_pi
+    (S := ⨅ i, S i) (fun g π hπ hg ↦ (iInf_apply_iff S g).mpr fun i ↦
+      hs i g π hπ fun j ↦ (iInf_apply_iff S _).mp (hg j) i)).mp hc
+  exact ⟨B, f, hf, hp, (iInf_apply_iff S _).mp hS⟩
+
+variable [PreservesFiniteProducts F]
+
+/-- Equality can be checked locally by changing to one faithfully flat
+algebra of finite presentation. -/
+theorem equalizerSieve_mem_fppfTopologyAlgebraic_iff (x y : F.obj (op (op A))) :
+    Presheaf.equalizerSieve (F := F) (X := op (op A)) x y ∈ fppfTopologyAlgebraic R (op A) ↔
+      ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
+        f.hom.toRingHom.FinitePresentation ∧ F.map f.op.op x = F.map f.op.op y := by
+  refine mem_fppfTopologyAlgebraic_iff_exists_of_pi (S :=
+    Presheaf.equalizerSieve (F := F) (X := op (op A)) x y) ?_
+  intro n B C g π hπ he
+  apply ((opOp _ ⋙ F).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ).injective
+  funext i
+  exact ((opOp _ ⋙ F).map_comp_apply g (π i) x).symm.trans
+    ((he i).trans ((opOp _ ⋙ F).map_comp_apply g (π i) y))
+
+variable [PreservesFiniteProducts G]
+
+private theorem imageSieve_of_pi (y : G.obj (op (op A)))
+    {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+    (g : A ⟶ C) (π : ∀ i, C ⟶ B i) (hπ : Function.Bijective (fun (x : C) i ↦ (π i).hom x))
+    (hx : ∀ i, Presheaf.imageSieve p y (g ≫ π i).op) : Presheaf.imageSieve p y g.op := by
+  have hu := (opOp _ ⋙ F).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ
+  have hv := (opOp _ ⋙ G).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ
+  simp only [Presheaf.imageSieve_apply] at hx
+  choose z hz using hx
+  obtain ⟨x, he⟩ := hu.surjective z
+  refine ⟨x, hv.injective ?_⟩
+  funext i
+  change G.map (π i).op.op (p.app _ x) = G.map (π i).op.op (G.map g.op.op y)
+  rw [← NatTrans.naturality_apply, ← G.map_comp_apply]
+  exact (congrArg (p.app (op (op (B i)))) (congrFun he i)).trans (hz i)
+
+/-- A section lifts fppf locally precisely when it lifts over one faithfully
+flat algebra of finite presentation. -/
+theorem imageSieve_mem_fppfTopologyAlgebraic_iff (y : G.obj (op (op A))) :
+    Presheaf.imageSieve p y ∈ fppfTopologyAlgebraic R (op A) ↔
+      ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
+        f.hom.toRingHom.FinitePresentation ∧
+        ∃ x, p.app (op (op B)) x = G.map f.op.op y := by
+  exact mem_fppfTopologyAlgebraic_iff_exists_of_pi (S := Presheaf.imageSieve p y)
+    (imageSieve_of_pi p y)
+
+/-- A finite family of sections of a locally surjective map admits lifts
+over one common faithfully flat algebra of finite presentation. -/
+theorem exists_lifts_of_isLocallySurjective_fppfTopologyAlgebraic
+    [Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) p]
+    {ι : Type*} [_root_.Finite ι] (y : ι → G.obj (op (op A))) :
+    ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
+      f.hom.toRingHom.FinitePresentation ∧
+      ∃ x : ι → F.obj (op (op B)), ∀ i, p.app _ (x i) = G.map f.op.op (y i) := by
+  obtain ⟨B, f, hf, hp, hx⟩ := exists_forall_of_mem_fppfTopologyAlgebraic_of_pi
+    (S := fun i ↦ Presheaf.imageSieve p (y i))
+    (fun i ↦ Presheaf.imageSieve_mem _ p (y i)) (fun i ↦ imageSieve_of_pi p (y i))
+  simp only [Presheaf.imageSieve_apply] at hx
+  exact ⟨B, f, hf, hp, Classical.axiomOfChoice hx⟩
+
+end TauCeti.CommAlgCat
