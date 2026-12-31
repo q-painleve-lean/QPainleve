@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Moduli.Ordered.Scalar.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Total
+public import TauCeti.CategoryTheory.Bicategory.Functor.TwoFiberProduct.RightEquiv
 public import TauCeti.CategoryTheory.Sites.Descent.Stackification.OfPseudofunctor.Universal
 
 /-! # Relative scalar rigidification of the stable ordered family
@@ -54,8 +55,9 @@ local notation "J" => fppfTopology.over (Spec (CommRingCat.of k))
 local notation "Q" => stableScalarFamily k o v d roots s r
 local notation "π" => stableFamilyScalarProjection k o v d roots s r
 
--- Fix the universe of the local bijectivity criterion on slices of the big site.
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
+/-- Local bijectivity on fppf slices for presheaves valued in `Type 1`. -/
+local instance wEqualsLocallyBijective_fppfOver (U : S) :
+    ((J).over U).WEqualsLocallyBijective (Type 1) :=
   GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
 
 /-- The fppf stack associated to the relative scalar quotient of stable families. -/
@@ -84,6 +86,12 @@ local notation "q" => toStableRigidification k o v d roots s r
 abbrev stableRigidificationProjection : M ⟶ Ω :=
   stackificationOfPseudofunctorLift.{1, 1, 2} J (stableScalarFamilyProjection k o v d roots s r)
 
+/-- The pullback of the scalar rigidification over the same parameters. -/
+abbrev stableRigidificationOver {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}}
+    (α : T ⟶ Ω) : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2} :=
+  TauCeti.Stack.twoFiberProduct.{2, 1, 0, 1} α
+    (stableRigidificationProjection k o v d roots s r)
+
 /-- The map to the rigidification is over the configuration stack. -/
 def toStableRigidificationCompProjectionIso :
     q ≫ stableRigidificationProjection k o v d roots s r ≅ stableProjection k o v d roots s r :=
@@ -91,6 +99,14 @@ def toStableRigidificationCompProjectionIso :
     Bicategory.whiskerLeftIso π (toStackificationOfPseudofunctorCompLiftIso.{1, 1, 2} J
       (stableScalarFamilyProjection k o v d roots s r)) ≪≫
     stableFamilyScalarProjectionCompIso k o v d roots s r
+
+/-- Apply the rigidification to the ordered module, transporting the given
+identification along its compatibility with the configuration projection. -/
+abbrev toRelativeStableRigidification {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}}
+    (α : T ⟶ Ω) : stableFamilyOver k o v d roots s r α ⟶
+      stableRigidificationOver k o v d roots s r α :=
+  twoFiberProduct.mapRight.{2, 1, 0, 1} α (q)
+    (toStableRigidificationCompProjectionIso k o v d roots s r).symm
 
 /-- Two arrows identified after stackification already have the same image
 in the configuration stack. In particular a nontrivial configuration

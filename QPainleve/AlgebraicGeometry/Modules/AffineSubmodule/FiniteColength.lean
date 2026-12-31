@@ -46,14 +46,18 @@ theorem stalkSupport_quotient_ofFiniteColength :
   rwa [ofFiniteColength_submodule, Set.inter_eq_self_of_subset_right
     (stalkSupport_quotient_ofFiniteColength_subset U S hS)] at e
 
+/-- The quotient support stays inside the prescribed chart after closure. -/
+theorem closure_stalkSupport_quotient_ofFiniteColength_subset :
+    closure (ofFiniteColength U S hS).quotient.stalkSupport ⊆ U.val := by
+  rw [stalkSupport_quotient_ofFiniteColength,
+    (U.property.isClosed_image_support_of_isFiniteLength hS).closure_eq]
+  exact (Set.image_subset_range _ _).trans U.property.range_fromSpec.le
+
 /-- A subsheaf is contained in the modification exactly when its sections
 on the chart are contained in the chosen lattice. -/
 theorem forall_submodule_le_ofFiniteColength_iff (D : M.AffineSubmoduleData) :
     (∀ W, D.submodule W ≤ (ofFiniteColength U S hS).submodule W) ↔ D.submodule U ≤ S := by
-  have hc : closure (ofFiniteColength U S hS).quotient.stalkSupport ⊆ U.val := by
-    rw [stalkSupport_quotient_ofFiniteColength,
-      (U.property.isClosed_image_support_of_isFiniteLength hS).closure_eq]
-    exact (Set.image_subset_range _ _).trans U.property.range_fromSpec.le
-  rw [D.forall_submodule_le_iff_of_closure_stalkSupport_subset _ U hc, ofFiniteColength_submodule]
+  rw [D.forall_submodule_le_iff_of_closure_stalkSupport_subset _ U
+    (closure_stalkSupport_quotient_ofFiniteColength_subset U S hS), ofFiniteColength_submodule]
 
 end AlgebraicGeometry.Scheme.Modules.AffineSubmoduleData

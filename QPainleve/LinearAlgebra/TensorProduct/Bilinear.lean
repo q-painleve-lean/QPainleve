@@ -116,6 +116,18 @@ variable {A : Type*} [AddCommGroup A] [Module R A]
   let : AddCommGroup (B ⊗[R] M →ₗ[B] B ⊗[R] A) := inferInstance
   rw [← zero_sub f, baseChange₂_sub, baseChange₂_zero, zero_sub]
 
+/-- The extended difference of the two composites vanishes at a parameter
+exactly when the corresponding square of extended maps commutes. -/
+theorem baseChange₂_compr₂_sub_compl₁₂_apply_eq_zero_iff
+    {M' : Type*} [AddCommMonoid M'] [Module R M']
+    (b : L →ₗ[R] M →ₗ[R] N) (c : L →ₗ[R] M' →ₗ[R] A) (F : M →ₗ[R] M') (G : N →ₗ[R] A)
+    (z : B ⊗[R] L) :
+    (b.compr₂ G - c.compl₁₂ LinearMap.id F).baseChange₂ B z = 0 ↔
+      (G.baseChange B).comp (b.baseChange₂ B z) = (c.baseChange₂ B z).comp (F.baseChange B) := by
+  simp only [baseChange₂_sub, baseChange₂_compr₂, baseChange₂_compl₁₂, baseChange_id]
+  let : AddCommGroup (B ⊗[R] M →ₗ[B] B ⊗[R] A) := inferInstance
+  apply sub_eq_zero
+
 end Sub
 
 end LinearMap
