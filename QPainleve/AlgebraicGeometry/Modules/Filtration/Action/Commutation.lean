@@ -42,7 +42,7 @@ theorem weightAction_operator_of_mul_comm (r : Γ(Y, ⊤))
     (L ⊗ W.X).globalSectionsSmul r ≫ L ◁ operator W c ≫ weightAction W j =
       weightAction W j ≫ operator W c := by
   rw [whiskerLeft_operator_comp_weightAction, weightAction_comp_operator, h]
-  unfold weightAction
+  simp only [Mod.weightAction_def]
   simp only [comp_whiskerRight, Category.assoc, globalSectionsSmul_whiskerRight,
     globalSectionsSmul_naturality_assoc]
   rw [← Category.assoc ((λ_ L).inv ▷ W.X), ← comp_whiskerRight,

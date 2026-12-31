@@ -52,12 +52,18 @@ def actionImage {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) : Subobject W.
 theorem actionImage_def {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
     actionImage W j U = imageSubobject ((j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X)) := by rfl
 
+/-- Compute the action image by first tensoring the inclusion and then acting. -/
+theorem actionImage_eq_imageSubobject_weightAction {L : Y.Modules} (j : L ⟶ A)
+    (U : Subobject W.X) :
+    actionImage W j U = imageSubobject (L ◁ U.arrow ≫ weightAction W j) := by
+  rw [actionImage_def, tensorHom_def', Category.assoc, Mod.weightAction_def]
+
 /-- The action factors through the translated stage. -/
 theorem factors_weightAction {L : Y.Modules} (j : L ⟶ A) {V V' : Subobject W.X}
     (hv : actionImage W j V = V') :
     V'.Factors (L ◁ V.arrow ≫ weightAction W j) :=
   (imageSubobject_le_iff_factors _ _).mp (by
-    rw [← hv, actionImage_def, tensorHom_def', Category.assoc])
+    rw [← hv, actionImage_eq_imageSubobject_weightAction])
 
 local notation "F" => pullback f
 local notation "W'" => Functor.obj (Functor.mapMod (pullback f) A) W

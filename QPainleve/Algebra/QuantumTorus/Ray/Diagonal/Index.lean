@@ -35,18 +35,20 @@ variable (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
     (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {b : ι → ℤ} (hb : Module.Finite R (intersectionStep F b))
 
-include heq ha he hf hinj hprim hb
+include heq ha he hf hinj hprim
 
 include hs in
 /-- Moving a bound by one subtracts the dimension of the initial grade on
 the submodule at that ray. This formula includes arbitrary signed moves. -/
-theorem diagonalIndex_of_rayEquivariant [Fintype ι] (c : ι → ℤ) :
+theorem diagonalIndex_of_rayEquivariant [Fintype ι]
+    (hk : Module.Finite R (ker (filtrationDiagonal (fun i n ↦ (F i n).comap S.subtype) b)))
+    (c : ι → ℤ) :
     diagonalIndex (fun i ↦ F i (c i)) S = diagonalIndex (fun i ↦ F i (b i)) S -
       ∑ i, (c i - b i) *
         (finrank R (((F i 0).comap S.subtype).Subquotient ((F i 1).comap S.subtype)) : ℤ) := by
   let G i n := (F i n).comap S.subtype
-  obtain ⟨hk, hq⟩ := finite_defects_comap_of_rayEquivariant
-    heq hs ha he (fun _ ↦ inferInstance) hinj hprim (b := b) inferInstance b
+  have hq := finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant
+    heq hs ha he (fun _ ↦ inferInstance) hinj hprim b
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def G, ← filtrationDiagonal_def G]
   refine index_filtrationDiagonal_of_lattice_shifts (F := G) (v := v)
     (fun i _ _ h ↦ comap_mono (ha i h))
@@ -54,6 +56,8 @@ theorem diagonalIndex_of_rayEquivariant [Fintype ι] (c : ι → ℤ) :
   intro i
   have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
   infer_instance
+
+include hb
 
 include hs in
 /-- The diagonal on the quotient by an invariant submodule also has finite

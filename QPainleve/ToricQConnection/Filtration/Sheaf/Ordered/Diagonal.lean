@@ -128,14 +128,14 @@ theorem finite_ker_comap_of_finite_ker [Finite I]
 /-- The degree-zero grades of the restricted filtrations give the signed
 change in the subspace index between any two cuts. -/
 theorem diagonalIndex_comap_of_finite_ker [Fintype I]
-    {l : I → ℤ} (h : Module.Finite K (LinearMap.ker (filtrationDiagonal (Fₛ X) l)))
+    {l : I → ℤ} (hk : Module.Finite K (LinearMap.ker (filtrationDiagonal
+      (fun i k ↦ ((Fₛ X) i k).comap S.subtype) l)))
     (c : I → ℤ) :
     diagonalIndex (fun i ↦ (Fₛ X) i (c i)) S = diagonalIndex (fun i ↦ (Fₛ X) i (l i)) S -
       ∑ i, (c i - l i) *
         (Module.finrank K ((((Fₛ X) i 0).comap S.subtype).Subquotient
           (((Fₛ X) i 1).comap S.subtype)) : ℤ) := by
   let P := fun i k ↦ ((Fₛ X) i k).comap S.subtype
-  have hk := X.finite_ker_comap_of_finite_ker hp h S l
   have hq := X.finite_cokernel_comap hinj hp hs l
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def P, ← filtrationDiagonal_def P]
   refine index_filtrationDiagonal_of_lattice_shifts (F := P) (v := v)

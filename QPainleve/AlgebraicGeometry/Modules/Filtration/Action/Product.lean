@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
-import QPainleve.CategoryTheory.Monoidal.Mod.WeightAction
 import TauCeti.CategoryTheory.Subobject.Basic
 
 /-! # Products of homogeneous families act on subobjects -/
@@ -34,15 +33,14 @@ variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
 theorem actionImage_mul {K : Y.Modules} (k : K ⟶ A) (U : Subobject W.X) :
     actionImage W ((j ⊗ₘ k) ≫ MonObj.mul (X := A)) U =
       actionImage W j (actionImage W k U) := by
-  rw [actionImage_def, actionImage_def, actionImage_def, tensorHom_def', Category.assoc]
-  conv_rhs =>
-    rw [tensorHom_def' j, Category.assoc, tensorHom_def' k, Category.assoc]
+  rw [actionImage_eq_imageSubobject_weightAction, actionImage_eq_imageSubobject_weightAction,
+    actionImage_eq_imageSubobject_weightAction]
   erw [← Subobject.exists_obj_imageSubobject
       ((tensorLeft L).map (imageSubobject (K ◁ U.arrow ≫ weightAction W k)).arrow)
       (weightAction W j),
     Functor.imageSubobject_map_imageSubobject_arrow, Subobject.exists_obj_imageSubobject]
   change imageSubobject _ = imageSubobject (L ◁ (K ◁ U.arrow ≫ weightAction W k) ≫ weightAction W j)
-  unfold weightAction
+  rw [Mod.weightAction_def, Mod.weightAction_def, Mod.weightAction_def]
   rw [ModObj.tensorHom_mul_smul, associator_naturality_right_assoc,
     imageSubobject_comp_eq_of_epi]
   simp only [whiskerLeft_comp, Category.assoc]
@@ -57,8 +55,7 @@ theorem actionImage_section (c : 𝟙_ Y.Modules ⟶ A) (U : Subobject W.X) :
 /-- The unit of the algebra fixes each subobject. -/
 @[simp] theorem actionImage_one (U : Subobject W.X) :
     actionImage W (MonObj.one (X := A)) U = U := by
-  rw [actionImage_section, operator_def]
-  rw [ModObj.one_smul_self A W.X, Iso.inv_hom_id]
+  rw [actionImage_section, Mod.operator_one]
   exact Subobject.exists_id U
 
 end Filtration.Action

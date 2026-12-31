@@ -38,8 +38,10 @@ local notation "A" => Mon.X (twistedTotal ((W) P) a)
 /-- Every character line acts invertibly on every module over the
 integral torus algebra, independently of any boundary conditions. -/
 theorem isIso_weightAction (Z : Mod Y.Modules A) (m : Dual ℤ N) :
-    IsIso (Mod.weightAction Z (ι m)) :=
-  (Scheme.Modules.twist ((W) P) a).isIso_ιTotalMon_smul Z (add_neg_cancel m) (neg_add_cancel m)
+    IsIso (Mod.weightAction Z (ι m)) := by
+  rw [Mod.weightAction_def]
+  exact (Scheme.Modules.twist ((W) P) a).isIso_ιTotalMon_smul Z
+    (add_neg_cancel m) (neg_add_cancel m)
 
 /-- The operator of any boundary section multiplies by the same power of `q`
 across the entire weight line, even in the absence of a local frame. -/

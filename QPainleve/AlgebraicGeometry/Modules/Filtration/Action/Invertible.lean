@@ -36,7 +36,7 @@ variable [IsIso (weightAction W j)]
 theorem actionImage_eq_mapIso (U : Subobject W.X) [Mono ((tensorLeft L).map U.arrow)] :
     actionImage W j U = mapIsoToOrderIso (asIso (weightAction W j))
       (Subobject.mk ((tensorLeft L).map U.arrow)) := by
-  rw [actionImage_def, mapIsoToOrderIso_apply, map_mk, tensorHom_def', Category.assoc]
+  rw [actionImage_eq_imageSubobject_weightAction, mapIsoToOrderIso_apply, map_mk]
   exact imageSubobject_mono ((tensorLeft L).map U.arrow ≫ weightAction W j)
 
 variable [SheafOfModules.isInvertible Y L]

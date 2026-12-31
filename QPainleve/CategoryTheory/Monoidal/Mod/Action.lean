@@ -25,8 +25,11 @@ variable {C : Type*} [Category* C] [MonoidalCategory C]
     {A : C} [MonObj A] (W : Mod C A)
 
 /-- The action of a family of sections before taking any image. -/
-abbrev weightAction {L : C} (j : L ⟶ A) : L ⊗ W.X ⟶ W.X :=
+def weightAction {L : C} (j : L ⟶ A) : L ⊗ W.X ⟶ W.X :=
   j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X)
+
+theorem weightAction_def {L : C} (j : L ⟶ A) :
+    weightAction W j = j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X) := by rfl
 
 /-- The endomorphism defined by an algebra section acting on the module. -/
 def operator (c : 𝟙_ C ⟶ A) : W.X ⟶ W.X :=
@@ -60,14 +63,14 @@ local notation "mul" => MonObj.mul (X := A)
 theorem weightAction_comp_operator :
     weightAction W j ≫ operator W c =
       (λ_ L).inv ▷ W.X ≫ weightAction W ((c ⊗ₘ j) ≫ mul) := by
-  rw [operator_def, weightAction, weightAction, ModObj.tensorHom_mul_smul,
+  rw [operator_def, weightAction_def, weightAction_def, ModObj.tensorHom_mul_smul,
     ← Category.assoc ((λ_ L).inv ▷ W.X), ← leftUnitor_tensor_inv,
     leftUnitor_inv_naturality_assoc]
 
 theorem whiskerLeft_operator_comp_weightAction :
     L ◁ operator W c ≫ weightAction W j =
       (ρ_ L).inv ▷ W.X ≫ weightAction W ((j ⊗ₘ c) ≫ mul) := by
-  rw [operator_def, weightAction, weightAction, ModObj.tensorHom_mul_smul,
+  rw [operator_def, weightAction_def, weightAction_def, ModObj.tensorHom_mul_smul,
     triangle_assoc_comp_right_inv_assoc, whiskerLeft_comp, Category.assoc]
 
 end
@@ -76,17 +79,14 @@ end
 invertibility of its action. -/
 theorem isIso_weightAction_precomp {L B : C} (j : L ⟶ A) (e : B ≅ L)
     [IsIso (weightAction W j)] : IsIso (weightAction W (e.hom ≫ j)) := by
-  unfold weightAction
-  rw [comp_whiskerRight, Category.assoc]
-  change IsIso (e.hom ▷ W.X ≫ weightAction W j)
+  rw [weightAction_def, comp_whiskerRight, Category.assoc, ← weightAction_def]
   infer_instance
 
 /-- Trivializing a weight with invertible action gives an invertible operator. -/
 theorem isIso_operator_of_weight {L : C} (j : L ⟶ A) (e : 𝟙_ C ≅ L)
     [IsIso (weightAction W j)] : IsIso (operator W (e.hom ≫ j)) := by
   have := isIso_weightAction_precomp W j e
-  rw [operator_def]
-  change IsIso ((λ_ W.X).inv ≫ weightAction W (e.hom ≫ j))
+  rw [operator_def, ← weightAction_def]
   infer_instance
 
 variable (c d : 𝟙_ C ⟶ A)
@@ -98,18 +98,18 @@ variable (c d : 𝟙_ C ⟶ A)
 theorem operator_comp_operator :
     operator W d ≫ operator W c =
       operator W ((λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul) := by
-  rw [operator_def W d]
-  change ((λ_ W.X).inv ≫ weightAction W d) ≫ operator W c = _
+  rw [operator_def W d, ← weightAction_def]
   rw [Category.assoc, weightAction_comp_operator, operator_def]
-  unfold weightAction
-  simp only [comp_whiskerRight, Category.assoc]
+  simp only [weightAction_def, comp_whiskerRight, Category.assoc]
+
+/-- The regular action on a section is left multiplication by the acting section. -/
+theorem comp_operator_regular :
+    d ≫ operator (Mod.regular A) c = (λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul := by
+  rw [operator_def, tensorHom_def', Category.assoc, ← Category.assoc ((λ_ (𝟙_ C)).inv),
+    ← leftUnitor_inv_naturality, Category.assoc]
+  rfl
 
 local notation "reg" c:arg => (Iso.inv (λ_ A) ≫ c ▷ A ≫ MonObj.mul (X := A))
-
-private theorem comp_regular :
-    d ≫ reg c = (λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul := by
-  rw [tensorHom_def', Category.assoc, ← Category.assoc ((λ_ (𝟙_ C)).inv),
-    ← leftUnitor_inv_naturality, Category.assoc]
 
 variable [IsIso (operator (Mod.regular A) c)]
 
@@ -118,6 +118,11 @@ inverts the action of the section on every module. -/
 theorem exists_inverse_section :
     ∃ d : 𝟙_ C ⟶ A, ∀ W : Mod C A,
       operator W d ≫ operator W c = 𝟙 W.X ∧ operator W c ≫ operator W d = 𝟙 W.X := by
+  have comp_regular (c d : 𝟙_ C ⟶ A) :
+      d ≫ reg c = (λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul := by
+    have h := comp_operator_regular c d
+    rw [operator_def] at h
+    exact h
   have hc : IsIso (reg c) := by
     have h := ‹IsIso (operator (Mod.regular A) c)›
     rw [operator_def] at h
