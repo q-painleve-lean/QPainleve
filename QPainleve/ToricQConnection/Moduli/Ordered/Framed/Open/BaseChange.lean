@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Moduli.Ordered.Framed.Open
 public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Over
 public import QPainleve.CategoryTheory.Sites.Descent.LocalImage
+public import QPainleve.CategoryTheory.Sites.Sieves
 
 /-! # The universal property of the surjective open on the framed base -/
 
@@ -44,6 +45,7 @@ theorem framedStableEpiAtZeroOpen_eq_of_iso {U : Over B} {M N : (P).obj (O U)}
   rw [← test M f, ← test N f, (η).localImageSieve_eq_of_iso e]
 
 /-- The same open represents simultaneous lifting after arbitrary base change. -/
+@[simp]
 theorem framedStableEpiAtZeroOpen_map {U V : Over B} (f : V ⟶ U) (M : (P).obj (O U)) :
     W (((P).map f.op.toLoc).toFunctor.obj M) = f.left.left ⁻¹ᵁ W M := by
   apply Scheme.Opens.ext_over_over (D := V)
