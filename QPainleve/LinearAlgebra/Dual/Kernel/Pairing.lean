@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.Projective
 public import QPainleve.RingTheory.LocalProperties.Fiber.Pairing
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 
 /-! # Evaluation on a line of solutions of a linear system -/
 

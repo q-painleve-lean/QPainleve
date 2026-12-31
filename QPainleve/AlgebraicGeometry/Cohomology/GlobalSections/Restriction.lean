@@ -52,4 +52,20 @@ theorem cohomologyZeroRestriction_injective_iff {A : X.Opens} (a : W ≃ₗ[R] �
     a.symm.injective.of_comp_iff,
     Function.Injective.of_comp_iff' _ (cohomologyZeroEquiv M).bijective]
 
+variable {N : X.Modules} {W' : Type*} [AddCommGroup W'] [Module R W']
+    {A : X.Opens} (e : W ≃ₗ[R] Γ(M, A)) (e' : W' ≃ₗ[R] Γ(N, A)) (f : M ⟶ N)
+    (l : W → W') (hl : ∀ w, e' (l w) = f.app A (e w))
+
+include hl in
+/-- The restriction of a global section commutes with a map of coefficient
+sheaves written in coordinates on the open. -/
+theorem cohomologyZeroRestriction_naturality (x : Cohomology M 0) :
+    l (cohomologyZeroRestriction e x) =
+      cohomologyZeroRestriction e' (cohomologyMapBaseLinear R X f 0 x) := by
+  apply e'.injective
+  rw [hl, cohomologyZeroRestriction_apply, LinearEquiv.apply_symm_apply,
+    cohomologyZeroRestriction_apply, LinearEquiv.apply_symm_apply,
+    cohomologyMapBaseLinear_apply, cohomologyZeroEquiv_naturality]
+  exact PresheafOfModules.naturality_apply f.val A.leTop.op (cohomologyZeroEquiv M x)
+
 end TauCeti.AlgebraicGeometry

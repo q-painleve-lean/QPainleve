@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 public import Mathlib.RingTheory.PicardGroup
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Line
 import QPainleve.RingTheory.PicardGroup.Generator
