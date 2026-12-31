@@ -31,7 +31,7 @@ theorem filteredCentralizer_def (A : Λ → Module.End R M) (P : ι → Submodul
 
 variable {A : Λ → Module.End R M} {P : ι → Submodule R M}
 
-theorem mem_filteredCentralizer_iff {f : Module.End R M} :
+@[simp] theorem mem_filteredCentralizer_iff {f : Module.End R M} :
     f ∈ filteredCentralizer A P ↔
       (∀ l, f ∘ₗ A l = A l ∘ₗ f) ∧ ∀ i, (P i).map f ≤ P i := by
   rw [filteredCentralizer, Algebra.mem_inf, Subalgebra.mem_centralizer_iff,

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Rigidity
-public import QPainleve.LinearAlgebra.End.FilteredCentralizer
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Restriction
 import QPainleve.LinearAlgebra.Quotient.Subquotient.DivisionAlgebra
 
@@ -124,15 +123,9 @@ theorem rank_le_one_of_filteredCentralizer_eq_bot
   | inr h =>
     obtain ⟨x, hx⟩ := exists_ne (0 : V)
     have hne := (map_ne_zero_iff φ hφ).mpr hx
-    have : Nontrivial M := by
-      by_contra! h
-      exact hne (Subsingleton.elim _ _)
-    obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq hi hj
-      ha hex hs hf hd hu hne (hc x) (hm x)
     refine ⟨x, fun y ↦ ?_⟩
-    obtain ⟨c, hcy, _⟩ := (φ x).existsUnique_eq_smul_of_filteredCentralizer_eq_bot hb.1 (hc x)
-      he (φ y) (hc y) (by rw [range_eq_top.mpr hb.2]; exact le_top)
-      (fun i ↦ (hm y i).trans (hstep i 0).ge)
+    obtain ⟨c, hcy, _⟩ := hp.existsUnique_eq_smul_of_filteredCentralizer_eq_bot hq hi hj he
+      ha hex hs hf hd hu hne (hc x) (hm x) (φ y) (hc y) (hm y)
     exact ⟨c, hφ (by rw [map_smul, hcy])⟩
 
 omit ht in
