@@ -20,7 +20,7 @@ arrow `Y` moves them by `σ`. The two backtracks act by `f` and `σ f`.
 We construct the ring by letting both arrows act on the free module on
 reduced paths, indexed by signed length. Evaluation at the empty path gives
 the basis coordinates. Intertwining these actions with left multiplication
-in any ring satisfying the relations gives the universal property. This
+in any semiring satisfying the relations gives the universal property. This
 works even if `f` becomes a zero divisor after specialization.
 -/
 
@@ -162,10 +162,9 @@ theorem induction_on {P : TwistedLoop σ f → Prop} (p : TwistedLoop σ f)
     | neg _ _ hp => exact hneg _ hp
   exact aux _ (show ↥(operators σ f) from p).property
 
-variable {R : Type*} [Ring R]
-
 /-- Homomorphisms are determined by the vertex map and the two arrows. -/
-@[ext] theorem ringHom_ext {g h : TwistedLoop σ f →+* R}
+@[ext] theorem ringHom_ext {R : Type*} [NonAssocSemiring R]
+    {g h : TwistedLoop σ f →+* R}
     (hc : ∀ a, g (C σ f a) = h (C σ f a))
     (hx : g (X σ f) = h (X σ f)) (hy : g (Y σ f) = h (Y σ f)) : g = h := by
   ext p
@@ -175,6 +174,10 @@ variable {R : Type*} [Ring R]
   | y => exact hy
   | add _ _ hp hq => rw [map_add, map_add, hp, hq]
   | mul _ _ hp hq => rw [map_mul, map_mul, hp, hq]
+
+section Words
+
+variable {R : Type*} [Monoid R]
 
 private def word (x y : R) (i : ℤ) := x ^ i.toNat * y ^ (-i).toNat
 
@@ -189,20 +192,19 @@ private theorem mul_word_forward (x y : R) (i : ℤ) :
       show (i + 1).toNat = i.toNat + 1 by omega, pow_succ']
     simp
 
+private theorem word_neg (x y : R) (i : ℤ) : word x y (-i) = word y x i := by
+  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg i <;> simp [word]
+
 private theorem mul_word_backward (x y : R) (i : ℤ) :
     y * word x y i = (if 0 < i then y * x else 1) * word x y (i - 1) := by
-  unfold word
-  by_cases h : 0 < i
-  · rw [ite_eq_left h, show (-i).toNat = 0 by omega, show (-(i - 1)).toNat = 0 by omega,
-      show i.toNat = (i - 1).toNat + 1 by omega, pow_succ']
-    simp [mul_assoc]
-  · rw [ite_eq_right h, show i.toNat = 0 by omega, show (i - 1).toNat = 0 by omega,
-      show (-(i - 1)).toNat = (-i).toNat + 1 by omega, pow_succ']
-    simp
+  simpa only [word_neg, neg_lt_zero, show -i + 1 = -(i - 1) by omega] using
+    mul_word_forward y x (-i)
+
+end Words
 
 section Lift
 
-variable (g : L →+* R) (x y : R)
+variable {R : Type*} [Semiring R] (g : L →+* R) (x y : R)
   (hx : ∀ a, x * g a = g (σ.symm a) * x) (hy : ∀ a, y * g a = g (σ a) * y)
   (hxy : x * y = g f) (hyx : y * x = g (σ f))
 
@@ -370,13 +372,30 @@ theorem basis_apply (i : ℤ) :
   exact (act_word_empty σ f i).symm
 
 @[simp] theorem basis_natCast (n : ℕ) : basis σ f n = X σ f ^ n := by
-  rw [basis_apply, show (-(n : ℤ)).toNat = 0 by omega, Int.toNat_natCast, pow_zero, mul_one]
+  simp [basis_apply]
 
 @[simp] theorem basis_neg_natCast (n : ℕ) : basis σ f (-(n : ℤ)) = Y σ f ^ n := by
-  rw [basis_apply, show (-(n : ℤ)).toNat = 0 by omega, neg_neg, Int.toNat_natCast, pow_zero,
-    one_mul]
+  simp [basis_apply]
 
 @[simp] theorem basis_zero : basis σ f 0 = 1 := by simp [basis_apply]
+
+@[simp] theorem basis_one : basis σ f 1 = X σ f := by
+  simpa only [pow_one, Nat.cast_one] using basis_natCast σ f 1
+
+@[simp] theorem basis_neg_one : basis σ f (-1) = Y σ f := by
+  simpa only [pow_one, Nat.cast_one] using basis_neg_natCast σ f 1
+
+@[simp] theorem basis_ofNat (n : ℕ) [n.AtLeastTwo] :
+    basis σ f (ofNat(n) : ℤ) = X σ f ^ OfNat.ofNat n := by
+  rw [← Nat.cast_ofNat (R := ℤ) (n := n), basis_natCast]
+
+@[simp] theorem basis_neg_ofNat (n : ℕ) [n.AtLeastTwo] :
+    basis σ f (-ofNat(n) : ℤ) = Y σ f ^ OfNat.ofNat n := by
+  rw [← Nat.cast_ofNat (R := ℤ) (n := n), basis_neg_natCast]
+
+@[simp] theorem basis_negSucc (n : ℕ) :
+    basis σ f (Int.negSucc n) = Y σ f ^ (n + 1) := by
+  simpa only [Int.negSucc_eq, Nat.cast_add, Nat.cast_one] using basis_neg_natCast σ f (n + 1)
 
 /-- Prepending the forward arrow cancels a return arrow precisely in
 negative degree, with coefficient at the target. -/
@@ -402,7 +421,7 @@ theorem Y_mul_basis (i : ℤ) :
   rw [← ha, map_smul, Module.Basis.repr_self, smul_single, smul_eq_mul, mul_one]
 
 @[simp] theorem repr_one : (basis σ f).repr 1 = single 0 1 := by
-  simpa only [map_one] using repr_C σ f 1
+  rw [← basis_zero, Module.Basis.repr_self]
 
 @[simp] theorem repr_X_pow (n : ℕ) :
     (basis σ f).repr (X σ f ^ n) = single (n : ℤ) 1 := by
@@ -413,10 +432,10 @@ theorem Y_mul_basis (i : ℤ) :
   rw [← basis_neg_natCast, Module.Basis.repr_self]
 
 @[simp] theorem repr_X : (basis σ f).repr (X σ f) = single 1 1 := by
-  simpa only [pow_one, Nat.cast_one] using repr_X_pow σ f 1
+  rw [← basis_one, Module.Basis.repr_self]
 
 @[simp] theorem repr_Y : (basis σ f).repr (Y σ f) = single (-1) 1 := by
-  simpa only [pow_one, Nat.cast_one] using repr_Y_pow σ f 1
+  rw [← basis_neg_one, Module.Basis.repr_self]
 
 /-- The vertex coefficients embed even when the backtrack vanishes. -/
 theorem C_injective : Function.Injective (C σ f) := by
@@ -459,7 +478,7 @@ private theorem pow_mul_pow (x y : TwistedLoop σ f) (φ : L ≃+* L) (c : L)
     | succ n =>
       rw [pow_succ, pow_succ' y, mul_assoc, ← mul_assoc x y, hxy, ← mul_assoc, (move m c).eq,
         mul_assoc, ih, smul_eq_C_mul, ← mul_assoc, ← map_mul,
-        show min (m + 1) (n + 1) = min m n + 1 by omega, Finset.prod_range_succ',
+        Nat.succ_min_succ, Finset.prod_range_succ',
         smul_eq_C_mul, Nat.succ_sub_succ_eq_sub, Nat.succ_sub_succ_eq_sub, mul_comm (φ^[m] c)]
       simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Nat.sub_sub, Nat.add_comm 1]
 
@@ -469,8 +488,7 @@ theorem X_pow_mul_Y_pow (m n : ℕ) :
     X σ f ^ m * Y σ f ^ n =
       (∏ k ∈ Finset.range (min m n), σ.symm^[m - 1 - k] f) • basis σ f (m - n : ℤ) := by
   rw [pow_mul_pow σ f _ _ _ _ (X_mul_C σ f) (X_mul_Y σ f), basis_apply,
-    show ((m : ℤ) - n).toNat = m - n by omega,
-    show (-((m : ℤ) - n)).toNat = n - m by omega]
+    Int.toNat_sub, neg_sub, Int.toNat_sub]
 
 /-- In the reverse order each pair contributes `σ f`, transported through
 the remaining return arrows. -/
@@ -478,8 +496,7 @@ theorem Y_pow_mul_X_pow (m n : ℕ) :
     Y σ f ^ m * X σ f ^ n =
       (∏ k ∈ Finset.range (min m n), σ^[m - 1 - k] (σ f)) • basis σ f (n - m : ℤ) := by
   rw [pow_mul_pow σ f _ _ _ _ (Y_mul_C σ f) (Y_mul_X σ f), basis_apply,
-    show ((n : ℤ) - m).toNat = n - m by omega,
-    show (-((n : ℤ) - m)).toNat = m - n by omega]
+    Int.toNat_sub, neg_sub, Int.toNat_sub]
   rcases le_total m n with h | h
   · simp [Nat.sub_eq_zero_of_le h]
   · simp [Nat.sub_eq_zero_of_le h]
@@ -494,10 +511,10 @@ The backtrack specializes by the same coefficient map. -/
 def map (h : ∀ a, g (σ a) = τ (g a)) (hf : g f = f') : TwistedLoop σ f →+* TwistedLoop τ f' :=
   lift ((C τ f').comp g) (X τ f') (Y τ f')
     (fun a ↦ by
-      have ha : τ.symm (g a) = g (σ.symm a) := by
-        apply τ.injective
-        rw [← h, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
-      rw [RingHom.comp_apply, X_mul_C, ha, RingHom.comp_apply])
+      have hinv : Function.Semiconj g σ.symm τ.symm :=
+        Function.Semiconj.inverses_right (ga := σ) (gb := τ) h
+          σ.apply_symm_apply τ.symm_apply_apply
+      rw [RingHom.comp_apply, X_mul_C, ← hinv a, RingHom.comp_apply])
     (fun a ↦ by rw [RingHom.comp_apply, Y_mul_C, RingHom.comp_apply, h])
     (by rw [X_mul_Y, RingHom.comp_apply, hf]) (by rw [Y_mul_X, RingHom.comp_apply, h, hf])
 
@@ -539,8 +556,9 @@ reduced path basis, without any regularity or flatness condition. -/
 @[simp] theorem map_comp_map {L'' : Type*} [CommRing L''] {υ : L'' ≃+* L''} {f'' : L''}
     (g' : L' →+* L'') (h' : ∀ a, g' (τ a) = υ (g' a)) (hf' : g' f' = f'') :
     (map g' h' hf').comp (map g h hf) =
-      map (σ := σ) (τ := υ) (g'.comp g) (fun a ↦ by
-        rw [RingHom.comp_apply, h, h', RingHom.comp_apply]) ((congrArg g' hf).trans hf') := by
+      map (σ := σ) (τ := υ) (g'.comp g)
+        (fun a ↦ Function.Semiconj.trans (fab := g) (fbc := g') (gb := τ) h h' a)
+        ((congrArg g' hf).trans hf') := by
   apply ringHom_ext <;> simp
 
 /-- Inclusion of the coefficient ring gives an inclusion on reduced paths. -/
