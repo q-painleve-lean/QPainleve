@@ -9,7 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import TauCeti.LinearAlgebra.End.Basic
+import QPainleve.LinearAlgebra.End.FilteredCentralizer
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -111,21 +111,13 @@ theorem existsUnique_eq_smul
     (g : M →ₗ[K] N) (hg : ∀ l, g ∘ₗ A l = B l ∘ₗ g)
     (hu : ∀ i, (P i 0).map g ≤ Q i 0) : ∃! c : K, g = c • f := by
   obtain ⟨hb, hstep⟩ := hp.bijective_of_shifts hq hi he ha hex hs hf hd ht hne hc hm
-  let e := LinearEquiv.ofBijective f hb
-  let u := e.symm.toLinearMap ∘ₗ g
-  have heq : f ∘ₗ u = g := by
-    ext x
-    exact e.apply_symm_apply (g x)
-  have hc' (l : Λ) : u ∘ₗ A l = A l ∘ₗ u := by
-    apply (LinearMap.cancel_left hb.1).mp
-    rw [← LinearMap.comp_assoc, heq, ← LinearMap.comp_assoc, hc,
-      LinearMap.comp_assoc, heq, hg]
-  have hm' (i : ι) : (P i 0).map u ≤ P i 0 := by
-    rw [← map_le_map_iff_of_injective hb.1, ← Submodule.map_comp, heq, hstep]
-    exact hu i
-  obtain ⟨c, h⟩ := hp.exists_eq_smul_id hi ha hex hs hf
-    (fun i n ↦ (ht i n).imp fun _ h' ↦ h'.1) u hc' hm'
-  have hgf : g = c • f := by rw [← heq, h, comp_smul]; rfl
-  exact ⟨c, hgf, fun d hd' ↦ smul_left_injective K hne (hd'.symm.trans hgf)⟩
+  have : Nontrivial M := by
+    by_contra! h
+    exact hne (Subsingleton.elim _ _)
+  refine f.existsUnique_eq_smul_of_filteredCentralizer_eq_bot hb.1 hc
+    (P := fun i ↦ P i 0) ?_ g hg (by rw [range_eq_top.mpr hb.2]; exact le_top)
+    (fun i ↦ (hu i).trans (hstep i 0).ge)
+  exact Module.End.filteredCentralizer_eq_bot_iff.mpr
+    (hp.exists_eq_smul_id hi ha hex hs hf (fun i n ↦ (ht i n).imp fun _ h' ↦ h'.1))
 
 end Submodule.IsIndexStable
