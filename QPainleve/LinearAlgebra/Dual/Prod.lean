@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Prod.Pi
 
 /-! # The dual of a column of linear maps -/
