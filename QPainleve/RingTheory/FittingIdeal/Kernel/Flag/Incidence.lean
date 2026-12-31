@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Category.CommAlgCat.Kernel.Incidence
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Column
-import QPainleve.LinearAlgebra.Dual.FinitePresentation
 
 /-!
 # The closed incidence locus for maps defined only on solutions
@@ -20,7 +19,7 @@ generators, the ideal is characterized on all test algebras.
 
 public section
 
-open CategoryTheory Module TensorProduct TauCeti
+open CategoryTheory Module TensorProduct
 
 universe u v
 
@@ -37,7 +36,7 @@ variable {M N : ι → Type*}
 
 /-- If all closed-fibre solution spaces have dimension at most one, the
 locus where the solution module is a line and carries every source step
-into its target is cut out by a unique finitely generated ideal.
+into its target is cut out by a unique ideal, which is finitely generated.
 All tests are on the actual kernel after extending scalars. -/
 theorem existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_map_le
     (hd : ∀ (I : Ideal R) [I.IsMaximal],
@@ -53,30 +52,13 @@ theorem existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_map_le
     (hs : ∀ i (S : CommAlgCat.{max u v} R) (s : S) (x : ker (d.baseChange S)),
       ∀ m ∈ U i, (V i).mkQ.baseChange S (F i S (s • x) (1 ⊗ₜ[R] m)) =
         s • (V i).mkQ.baseChange S (F i S x (1 ⊗ₜ[R] m))) :
-    ∃! I : Ideal R, I.FG ∧ ∀ (S : CommAlgCat.{max u v} R),
+    let cutsOut (I : Ideal R) := ∀ S : CommAlgCat.{max u v} R,
       I ≤ RingHom.ker (algebraMap R S) ↔ Module.Invertible S (ker (d.baseChange S)) ∧
         ∀ x : ker (d.baseChange S), ∀ i,
-          ((U i).baseChange S).map (F i S x) ≤ (V i).baseChange S := by
+          ((U i).baseChange S).map (F i S x) ≤ (V i).baseChange S
+    ∃ I : Ideal R, I.FG ∧ cutsOut I ∧ ∀ J : Ideal R, cutsOut J → J = I := by
   obtain ⟨k, a, ha⟩ := d.exists_baseChange_apply_eq_zero_iff_forall_map_le U V hu F hn hs
-  have := (d.prod a).finitePresentation_coker_dualMap
-  let I := fittingIdeal R (Dual R P ⧸ range (d.prod a).dualMap) 0
-  have hI (S : CommAlgCat.{max u v} R) :
-      I ≤ RingHom.ker (algebraMap R S) ↔ Module.Invertible S (ker (d.baseChange S)) ∧
-        ∀ x : ker (d.baseChange S), ∀ i,
-          ((U i).baseChange S).map (F i S x) ≤ (V i).baseChange S := by
-    rw [fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible_and_ker_le d a S (by
-      rw [← map_fittingIdeal_coker_dualMap_eq_top_iff,
-        (d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd, Ideal.map_top])]
-    refine and_congr_right fun _ ↦ ⟨fun h x ↦ (ha S x).mp (h x.property), ?_⟩
-    exact fun h x hx ↦ (ha S ⟨x, hx⟩).mpr (h ⟨x, hx⟩)
-  refine ⟨I, ⟨fittingIdeal_fg 0, hI⟩, fun J hJ ↦ ?_⟩
-  apply eq_of_forall_ge_iff
-  intro K
-  let S := CommAlgCat.of R (ULift.{v} (R ⧸ K))
-  have he : RingHom.ker (algebraMap R S) = K := by
-    ext x
-    rw [RingHom.mem_ker, ← Ideal.Quotient.eq_zero_iff_mem]
-    exact ULift.ext_iff
-  exact he ▸ (hJ.2 S).trans (hI S).symm
+  exact d.existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_of_baseChange_eq_zero a hd
+    (fun S x ↦ ∀ i, ((U i).baseChange S).map (F i S x) ≤ (V i).baseChange S) ha
 
 end LinearMap

@@ -120,6 +120,25 @@ coordinates on all scalar multiples of the extended linear forms. -/
       s ⊗ₜ[R] Submodule.Quotient.mk φ by rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one],
     map_smul, ← kerBaseChangeEquivLinearPoints_apply, LinearEquiv.apply_symm_apply, smul_eq_mul]
 
+/-- Evaluation of a tensor on a solution factors through the dual cokernel.
+This identity also applies when the coefficient module is not projective. -/
+theorem dualTensorHom_baseChange_apply_of_mem_ker
+    {P : Type*} [AddCommMonoid P] [Module R P] (x : ker (d.baseChange S))
+    (t : Dual R M ⊗[R] P) :
+    (dualTensorHom R M P t).baseChange S x.val =
+      (d.kerBaseChangeEquivLinearPoints S x).rTensor P ((range d.dualMap).mkQ.rTensor P t) := by
+  induction t using TensorProduct.inductionOn with
+  | add y z hy hz => simp only [map_add, baseChange_add, LinearMap.add_apply, hy, hz]
+  | tmul φ p =>
+    rw [dualTensorHom_tmul_eq_smulRight, rTensor_tmul, rTensor_tmul,
+      Submodule.mkQ_apply, kerBaseChangeEquivLinearPoints_apply_mk]
+    generalize x.val = y
+    induction y using TensorProduct.inductionOn with
+    | add a b ha hb => rw [map_add, map_add, TensorProduct.add_tmul, ha, hb]
+    | tmul s m =>
+      rw [baseChange_tmul, smulRight_apply, TauCeti.Module.Dual.baseChangeEvaluation_tmul,
+        one_mul, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_comm]
+
 /-- The dimension of a solution space over a field can be computed
 using the fibre of the original dual cokernel. -/
 theorem finrank_ker_baseChange_eq_finrank_coker_dualMap

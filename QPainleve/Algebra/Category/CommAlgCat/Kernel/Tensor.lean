@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Category.CommAlgCat.Kernel.LinearPoints
 import QPainleve.Algebra.Category.CommAlgCat.LinearPoints.Tensor
-import QPainleve.LinearAlgebra.Dual.Kernel.Factorization
 
 /-!
 # Lifting tensor-valued operations on solutions
@@ -41,7 +40,6 @@ theorem exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
       F S (s • x) = s • F S x) :
     ∃ a : P →ₗ[R] W, ∀ (S : CommAlgCat.{max u v} R) (x : ker (d.baseChange S)),
       a.baseChange S x.val = F S x := by
-  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup R
   let G (S : CommAlgCat.{max u v} R) (x : C →ₗ[R] S) :=
     F S ((d.kerBaseChangeEquivLinearPoints S).symm x)
   obtain ⟨t, ht, _⟩ := QPainleve.existsUnique_rTensor_eq_of_smul G (by
