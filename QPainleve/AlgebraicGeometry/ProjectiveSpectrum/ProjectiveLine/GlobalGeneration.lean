@@ -44,10 +44,7 @@ theorem exists_nonzero_twisting_hom (M : (P).Modules)
     (coord k) (coord_mem k) (iSup_basicOpen_coord_eq_top k) M).exists
   let L : InvertibleSheaf P := ⟨𝒪(n), inferInstance⟩
   let F := tensorRight L.obj
-  have : F.IsEquivalence := by
-    change (tensorRight L.obj).IsEquivalence
-    rw [← InvertibleSheaf.tensorRightDualEquivalence_inverse]
-    infer_instance
+  have : F.IsEquivalence := inferInstance
   let : MonoidalPreadditive (P).Modules := TauCeti.SheafOfModules.monoidalPreadditive (P).sheaf
   let e := twistingSheafTensorIsoUnit k (neg_add_cancel (n : ℤ))
   by_contra! hn

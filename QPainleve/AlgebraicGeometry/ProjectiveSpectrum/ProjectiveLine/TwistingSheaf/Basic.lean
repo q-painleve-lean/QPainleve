@@ -26,13 +26,6 @@ local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 local notation "tensorIso" =>
   Proj.twistingSheaf.tensorObjIso (coord R) (coord_mem R) (iSup_basicOpen_coord_eq_top R)
 
-/-- Tensoring on the right by any integer twist is an equivalence. -/
-scoped instance tensorRightTwistingSheafIsEquivalence (n : ℤ) :
-    (tensorRight (𝒪(n))).IsEquivalence := by
-  let L : InvertibleSheaf (projectiveLine R) := ⟨𝒪(n), inferInstance⟩
-  change (tensorRight L.obj).IsEquivalence
-  infer_instance
-
 /-- Twisting preserves local freeness and finiteness for any integer twist. -/
 theorem isFiniteLocallyFree_tensor_twistingSheaf
     {M : (projectiveLine R).Modules} (hM : isFiniteLocallyFree (projectiveLine R) M) (n : ℤ) :
