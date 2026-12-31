@@ -60,15 +60,13 @@ isomorphisms after arbitrary change of base. It suffices to compare the
 ranks at points in the image of the new scheme. -/
 theorem isIso_iff_surjective_pullbackTwistedCohomologyMap_zero
     [(tensorRight ((G).obj L)).ReflectsEpimorphisms]
-    (σ : (F.obj ⊗ L : X.Modules).GeneratingSections)
+    (σ : ((G).obj F.obj ⊗ (G).obj L : Y.Modules).GeneratingSections)
     (hr : ∀ y : Y, E.rank (g y) ≤ F.rank (g y)) (f : (G).obj E.obj ⟶ (G).obj F.obj) :
     IsIso f ↔ Function.Surjective (pullbackTwistedCohomologyMap H L 0 hF f) := by
   rw [surjective_pullbackTwistedCohomologyMap_iff H L 0 hF hE]
   apply isIso_iff_surjective_twistedCohomologyMap_zero S ((G).obj L)
     ⟨_, isFiniteLocallyFree_pullback g E.property⟩
-    ⟨_, isFiniteLocallyFree_pullback g F.property⟩
-    (SheafOfModules.GeneratingSections.equivOfIso (Functor.Monoidal.μIso G F.obj L).symm
-      (g.generatingSectionsPullback σ))
+    ⟨_, isFiniteLocallyFree_pullback g F.property⟩ σ
   intro y
   simpa only [FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply] using hr y
 

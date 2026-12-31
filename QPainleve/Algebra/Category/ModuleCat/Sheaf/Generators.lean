@@ -35,4 +35,22 @@ theorem epi_of_mem_range (σ : N.GeneratingSections) (f : M ⟶ N)
     rw [π, freeHomEquiv_symm_comp, funext hx]
   exact epi_of_epi_fac he
 
+/-- Each mapped generator corresponds to the image of its map from the unit,
+precomposed with the chosen unit isomorphism. -/
+theorem map_s_apply {D : Type*} [Category* D] {K : GrothendieckTopology D}
+    {S : Sheaf K RingCat.{u}} [HasSheafify K AddCommGrpCat.{u}]
+    [K.WEqualsLocallyBijective AddCommGrpCat.{u}] (σ : M.GeneratingSections)
+    (F : SheafOfModules.{u} R ⥤ SheafOfModules.{u} S)
+    [Limits.PreservesColimitsOfSize.{u, u} F] (η : unit S ≅ F.obj (unit R)) (i : σ.I) :
+    (σ.map F η).s i =
+      unitHomEquiv (F.obj M) (η.hom ≫ F.map ((unitHomEquiv M).symm (σ.s i))) := by
+  apply (unitHomEquiv _).symm_apply_eq.mp
+  change (unitHomEquiv _).symm (freeHomEquiv _ (σ.mapFreeHom F η) i) = _
+  rw [unitHomEquiv_symm_freeHomEquiv_apply, mapFreeHom, ιFree_mapFreeIso_hom_assoc,
+    ← F.map_comp]
+  refine congrArg (fun f ↦ η.hom ≫ F.map f) ?_
+  exact (unitHomEquiv_symm_freeHomEquiv_apply σ.π i).symm.trans
+    (congrArg (fun s ↦ (unitHomEquiv M).symm (s i))
+      ((freeHomEquiv M).apply_symm_apply σ.s))
+
 end SheafOfModules.GeneratingSections

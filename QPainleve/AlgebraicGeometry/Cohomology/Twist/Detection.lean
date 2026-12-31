@@ -44,14 +44,16 @@ theorem injective_pullbackTwistedCohomologyMap_zero
   rw [cancel_epi, cancel_mono] at ht
   exact (tensorRight ((G).obj L)).map_injective ht
 
-/-- If the twisted target is globally generated before base change,
+/-- If the twisted target is globally generated after base change,
 surjectivity on the extended modules implies surjectivity of sheaves. -/
 theorem epi_of_surjective_pullbackTwistedCohomologyMap_zero
     [(tensorRight ((G).obj L)).ReflectsEpimorphisms]
-    (f : (G).obj M ⟶ (G).obj N) (σ : (N ⊗ L : X.Modules).GeneratingSections)
+    (f : (G).obj M ⟶ (G).obj N)
+    (σ : ((G).obj N ⊗ (G).obj L : Y.Modules).GeneratingSections)
     (h : Function.Surjective (pullbackTwistedCohomologyMap H L 0 hN f)) : Epi f := by
   rw [pullbackTwistedCohomologyMap_apply] at h
-  have he := epi_of_surjective_pullbackCohomologyMap_zero H hN _ σ h
+  have he := epi_of_surjective_pullbackCohomologyMap_zero H hN _
+    (SheafOfModules.GeneratingSections.equivOfIso (Functor.Monoidal.μIso G N L) σ) h
   simp only [epi_comp_iff_of_epi, epi_comp_iff_of_isIso] at he
   exact (tensorRight ((G).obj L)).epi_of_epi_map he
 
