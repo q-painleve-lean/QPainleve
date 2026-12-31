@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.LinearCombination.FiberOrder
 public import QPainleve.ToricQConnection.Moduli.Ordered.Detection
 public import QPainleve.ToricQConnection.Moduli.Ordered.Framed.Inclusion
-public import QPainleve.CategoryTheory.Sites.Descent.EssentialImage
 
 /-! # Fppf locality of the stable locus over the framed base
 
@@ -46,7 +45,6 @@ local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ 
 local notation "J" => GrothendieckTopology.over (fppfTopology.over (Spec (CommRingCat.of k))) B
 
 local notation "η" => framedStableToOrdered k o v d s
-local notation "P" => framedOrdered k o v d s
 
 /-- Inside the ordered groupoid, only the two index conditions remain. -/
 @[simp↓] theorem framedStableToOrdered_essImage_iff (U : Over B)
@@ -66,13 +64,5 @@ the root walls. This does not require the ambient problem to be a stack. -/
 theorem isLocal_essImageObjectProperty_framedStableToOrdered (hv : ∀ i, IsPrimitive (v i)) :
     (η).essImageObjectProperty.IsLocal J :=
   rayDiagram_isLocal_stableToOrdered_of_section k o v d ∅ s (r) (fun _ ↦ s.first) hv F rfl
-
-/-- Descent for the framed stable groupoids reduces to descent before
-the two index conditions are imposed. -/
-theorem framedStable_isStack_of_ordered (hv : ∀ i, IsPrimitive (v i)) [(P).IsStack J] :
-    (framedStable k o v d s).IsStack J :=
-  (η).isStack_of_isLocal_essImage J
-    (fun U ↦ (D).fullyFaithfulStableToOrdered (wt) (rk) ((F).obj U))
-    (isLocal_essImageObjectProperty_framedStableToOrdered k o v d s hv)
 
 end QPainleve.ToricQConnection.configurationStack

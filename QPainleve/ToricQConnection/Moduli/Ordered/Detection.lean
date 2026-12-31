@@ -42,12 +42,6 @@ local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ 
 local notation "A" => integralAlgebra k o v d roots
 local notation "S" => baseScheme k o v d roots
 
-/-- Each marked ray has at least one occurrence, with invertible eigenvalue in any normalization. -/
-theorem rayDiagram_exists_isUnit_eigenvalue (X : ∫ᶜ Ω) (ρ : Set.range v) :
-    ∃ l, IsUnit ((D a).eigenvalue X ρ l) :=
-  ⟨⟨0, (Function.occCount_pos v ρ.val).mpr ρ.property⟩,
-    rayDiagram_eigenvalue_isUnit k o v d roots s a X ρ _⟩
-
 private theorem grade_on_ray (hv : ∀ i, IsPrimitive (v i))
     (X : ∫ᶜ Ω) (M : (D a).Fibre (wt) (rk) X) (ρ : Set.range v) (m : ℤ) :
     isVectorBundleOfRank X.base.left (∑ l, r (s ρ l).val) (Ordered.grade M ρ m) := by

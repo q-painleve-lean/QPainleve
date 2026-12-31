@@ -67,6 +67,7 @@ theorem orderedOver_isStack_of_section :
   · intro X Y f _
     exact (Mon.forget _).map_isIso (algebraAtMap A ((P).map f))
   · intro X ρ
+    simp only [OrderedDiagram.precomp_eigenvalue]
     exact rayDiagram_exists_isUnit_eigenvalue k o v d roots s _ ((P).obj X) ρ
 
 variable [Fintype (Set.range v)]

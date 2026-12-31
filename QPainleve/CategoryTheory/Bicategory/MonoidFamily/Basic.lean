@@ -295,7 +295,7 @@ section Precomposition
 variable {C D : Type*} [Category* C] [Category* D]
 variable {F : LocallyDiscrete B ⥤ᵖ Cat}
     [∀ X, MonoidalCategory (F.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.Monoidal]
+    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
 
 variable {S : C ⥤ B} (A : MonoidFamily (S.toPseudofunctor.comp F)) (P : D ⥤ C)
 

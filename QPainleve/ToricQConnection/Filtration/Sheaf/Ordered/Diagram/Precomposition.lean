@@ -25,7 +25,7 @@ variable {C D : Type*} [Category* C] [Category* D] {S : C ⥤ Scheme.{u}}
     (E : OrderedDiagram A n M) (P : D ⥤ C)
 
 /-- Restrict all generators, boundary operators and ordered eigenvalues along a functor. -/
-@[expose, simps L j sectionMap eigenvalue] def precomp : OrderedDiagram (S := P ⋙ S)
+def precomp : OrderedDiagram (S := P ⋙ S)
     (A.precomp (S := S.op) (F := modulesPseudofunctor) P.op) n M where
   L X := E.L (P.obj X)
   j X := E.j (P.obj X)
@@ -33,6 +33,19 @@ variable {C D : Type*} [Category* C] [Category* D] {S : C ⥤ Scheme.{u}}
   eigenvalue X := E.eigenvalue (P.obj X)
   map_image f := E.map_image (P.map f)
   map_ray f := E.map_ray (P.map f)
+
+@[simp] theorem precomp_L (X : D) (m : M) :
+    (E.precomp P).L X m = E.L (P.obj X) m := by rfl
+
+@[simp] theorem precomp_j (X : D) (m : M) :
+    (E.precomp P).j X m = eqToHom (E.precomp_L P X m) ≫ E.j (P.obj X) m := by
+  exact (Category.id_comp (E.j (P.obj X) m)).symm
+
+@[simp] theorem precomp_sectionMap (X : D) (i : I) :
+    (E.precomp P).sectionMap X i = E.sectionMap (P.obj X) i := by rfl
+
+@[simp] theorem precomp_eigenvalue (X : D) (i : I) (l : Fin (n i)) :
+    (E.precomp P).eigenvalue X i l = E.eigenvalue (P.obj X) i l := by rfl
 
 open CategoryTheory.Limits
 
