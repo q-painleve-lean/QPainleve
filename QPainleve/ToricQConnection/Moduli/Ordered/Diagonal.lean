@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Moduli.Ordered.Diagram
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagonal
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
-import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Action
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
 
 /-! # Diagonal defects at field-valued configurations -/
@@ -21,6 +20,7 @@ open AlgebraicGeometry.Scheme.Modules.Filtration RayDiagram
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
 open Function (FiberOrder occCount)
 open TauCeti TauCeti.AlgebraicGeometry
+open CategoryTheory.Sheaf.MulActionSheaf
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -28,7 +28,6 @@ variable (k : Type) [CommRing k] {I N : Type} [Fintype I] [AddCommGroup N]
     [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) (v : I → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
-local notation "Ω" => configurationStack k o v d roots
 local notation "wt" => fun (m : Module.Dual ℤ N) (ρ : Set.range v) ↦ m ρ.val
 
 variable (s : FiberOrder v) (r : I → ℕ)
@@ -37,33 +36,7 @@ variable (s : FiberOrder v) (r : I → ℕ)
 local notation "D" => rayDiagram k o v d roots s
 local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ r (Subtype.val (s ρ l))
 
-open CategoryTheory.Sheaf.MulActionSheaf QPainleve.IntegralTorus
-
-local notation "χ" => diagonalizableWeightEvaluation fppfTopology k (configurationCharacters N)
 local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
-
-private theorem rayDiagram_isIso_weightAction (Z : ∫ᶜ Ω)
-    (W : CategoryTheory.Mod Z.base.left.Modules (integralAlgebraObject k o v d roots Z))
-    (m : Module.Dual ℤ N) : IsIso (Action.weightAction W ((D a).j Z m)) := by
-  let : Module.Free ℤ N := Module.Free.of_basis bN
-  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
-    (Over.iteratedSliceBackward Z.base) Z.fiber.left
-  have hi : IsIso (Action.weightAction W (inclusion k o v d roots Z m)) :=
-    isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
-      fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
-      (normalPeriod k o v d roots Z.fiber) P W m
-  rw [rayDiagram_j]
-  exact Action.isIso_weightAction_precomp W (inclusion k o v d roots Z m)
-    (eqToIso (rayDiagram_L k o v d roots s a Z m))
-
-private theorem rayDiagram_invertible (Z : ∫ᶜ Ω) (m : Module.Dual ℤ N) :
-    SheafOfModules.isInvertible Z.base.left ((D a).L Z m) := by
-  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
-    (Over.iteratedSliceBackward Z.base) Z.fiber.left
-  rw [rayDiagram_L]
-  change SheafOfModules.isInvertible _ (((χ).overScheme Z.base).weightLine
-    fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology (ofAdd m) P)
-  infer_instance
 
 variable [Fintype (Set.range v)] {K : Type} [Field K]
     (f : Spec (.of K) ⟶ Spec (.of k))

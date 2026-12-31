@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Evaluati
 public import QPainleve.ToricQConnection.Configuration.Ray.Order
 public import QPainleve.ToricQConnection.Configuration.Total.Algebra
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Basic
+import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Action
 
 /-! # The ordered diagram over the configuration stack -/
 
@@ -74,6 +75,41 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
     (D a).j X m = eqToHom (rayDiagram_L k o v d roots s a X m) ≫ j X m := by
   simp [rayDiagram]
   rfl
+
+section
+
+open TauCeti TauCeti.AlgebraicGeometry
+open CategoryTheory.Sheaf.MulActionSheaf QPainleve.IntegralTorus
+
+local notation "χ" => diagonalizableWeightEvaluation fppfTopology k (configurationCharacters N)
+local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
+
+/-- Every weight acts invertibly on each module over the configuration algebra. -/
+theorem rayDiagram_isIso_weightAction (Z : ∫ᶜ (configurationStack k o v d roots))
+    (W : CategoryTheory.Mod Z.base.left.Modules (integralAlgebraObject k o v d roots Z))
+    (m : Module.Dual ℤ N) : IsIso (Action.weightAction W ((D a).j Z m)) := by
+  let : Module.Free ℤ N := Module.Free.of_basis bN
+  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
+    (Over.iteratedSliceBackward Z.base) Z.fiber.left
+  have hi : IsIso (Action.weightAction W (inclusion k o v d roots Z m)) :=
+    isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
+      fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
+      (normalPeriod k o v d roots Z.fiber) P W m
+  rw [rayDiagram_j]
+  exact CategoryTheory.Mod.isIso_weightAction_precomp W (inclusion k o v d roots Z m)
+    (eqToIso (rayDiagram_L k o v d roots s a Z m))
+
+/-- Each weight of the configuration diagram is a line bundle. -/
+theorem rayDiagram_invertible (Z : ∫ᶜ (configurationStack k o v d roots)) (m : Module.Dual ℤ N) :
+    SheafOfModules.isInvertible Z.base.left ((D a).L Z m) := by
+  let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
+    (Over.iteratedSliceBackward Z.base) Z.fiber.left
+  rw [rayDiagram_L]
+  change SheafOfModules.isInvertible _ (((χ).overScheme Z.base).weightLine
+    fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology (ofAdd m) P)
+  infer_instance
+
+end
 
 @[simp] theorem rayDiagram_sectionMap (ρ : Set.range v) :
     (D a).sectionMap X ρ = 𝒞 X (a X ρ).val := by rfl

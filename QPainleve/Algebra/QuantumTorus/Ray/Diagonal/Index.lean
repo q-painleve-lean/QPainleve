@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
-import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!
 # Diagonal indices of torus submodules
@@ -48,19 +47,13 @@ theorem diagonalIndex_of_rayEquivariant [Fintype ι] (c : ι → ℤ) :
   let G i n := (F i n).comap S.subtype
   obtain ⟨hk, hq⟩ := finite_defects_comap_of_rayEquivariant
     heq hs ha he (fun _ ↦ inferInstance) hinj hprim (b := b) inferInstance b
-  rw [ker_filtrationDiagonal] at hk
-  have hg (i) (n) := nonempty_gradeEquiv_of_lattice_shifts (F := G i)
-    (fun m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i) (hprim i) n
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def G, ← filtrationDiagonal_def G]
-  refine index_filtrationDiagonal_weighted (F := G)
-    (fun i _ _ h ↦ comap_mono (ha i h)) ?_ ?_ hk hq c
-  · intro i n
-    obtain ⟨e⟩ := hg i n
-    have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
-    exact Module.Finite.of_surjective e.toLinearMap e.surjective
-  · intro i n
-    obtain ⟨e⟩ := hg i n
-    exact e.finrank_eq.symm
+  refine index_filtrationDiagonal_of_lattice_shifts (F := G) (v := v)
+    (fun i _ _ h ↦ comap_mono (ha i h))
+    (fun i m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i) hprim ?_ hk hq c
+  intro i
+  have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
+  infer_instance
 
 include hs in
 /-- The diagonal on the quotient by an invariant submodule also has finite

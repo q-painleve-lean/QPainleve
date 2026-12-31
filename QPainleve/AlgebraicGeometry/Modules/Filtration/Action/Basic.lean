@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange
+public import QPainleve.CategoryTheory.Monoidal.Mod.Action
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
 public import TauCeti.CategoryTheory.Subobject.FactorThru
 import TauCeti.CategoryTheory.Subobject.Limits
@@ -40,22 +41,13 @@ theorem factors_scalar_smul {M : Y.Modules} {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V 
 
 namespace Action
 
+export CategoryTheory.Mod (weightAction operator operator_def)
+
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
-
-/-- The action of a family of sections before taking any image. -/
-abbrev weightAction {L : Y.Modules} (j : L ⟶ A) : L ⊗ W.X ⟶ W.X :=
-  j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X)
-
-/-- The endomorphism defined by an algebra section acting on the module. -/
-def operator (c : 𝟙_ Y.Modules ⟶ A) : W.X ⟶ W.X :=
-  (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X)
 
 /-- The submodule image of the action of a family of algebra elements on a step. -/
 def actionImage {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) : Subobject W.X :=
   imageSubobject ((j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X))
-
-theorem operator_def (c : 𝟙_ Y.Modules ⟶ A) :
-    operator W c = (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X) := by rfl
 
 theorem actionImage_def {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
     actionImage W j U = imageSubobject ((j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X)) := by rfl
@@ -73,12 +65,11 @@ local notation "W'" => Functor.obj (Functor.mapMod (pullback f) A) W
 /-- The pullback of a section acts by the pullback of its endomorphism. -/
 theorem operator_map (c : 𝟙_ Y.Modules ⟶ A) :
     operator W' (ε F ≫ (F).map c) = (F).map (operator W c) := by
-  erw [operator, Functor.mapMod_obj_smul]
+  erw [operator_def, operator_def, Functor.mapMod_obj_smul]
   change (λ_ ((F).obj W.X)).inv ≫ (ε F ≫ (F).map c) ▷ (F).obj W.X ≫
     μ F A W.X ≫ (F).map (ModObj.smul (M := A) (X := W.X)) = _
   rw [comp_whiskerRight, Category.assoc, μ_natural_left_assoc, left_unitality_inv_assoc,
     ← Functor.map_comp, ← Functor.map_comp]
-  rfl
 
 /-- Pullback commutes with the image of the homogeneous action. Tensoring the
 epimorphism onto the new step with the pulled back weight sheaf is still epic. -/
@@ -111,7 +102,7 @@ variable {B : Y.Modules} [MonObj B] (a : B ⟶ A) [IsMonHom a]
 /-- Restricting scalars evaluates the section through the algebra map. -/
 theorem operator_restrict (b : 𝟙_ Y.Modules ⟶ B) :
     operator ((Mod.comap a).obj W) b = operator W (b ≫ a) := by
-  unfold operator
+  rw [operator_def, operator_def]
   rw [comp_whiskerRight, Category.assoc]
   rfl
 
@@ -144,7 +135,7 @@ end
 /-- Rescaling a section rescales its action. -/
 theorem operator_smul (c : 𝟙_ Y.Modules ⟶ A) (r : Γ(Y, ⊤)) :
     operator W (globalSectionsSmul _ r ≫ c) = W.X.globalSectionsSmul r ≫ operator W c := by
-  rw [operator, operator, comp_whiskerRight, globalSectionsSmul_whiskerRight,
+  rw [operator_def, operator_def, comp_whiskerRight, globalSectionsSmul_whiskerRight,
     globalSectionsSmul_naturality_assoc, Category.assoc]
 
 /-- A scalar relation on a step scales by the same coefficient. -/
@@ -179,7 +170,7 @@ theorem actionImage_iso {B : Y.Modules} (j : B ⟶ A) (V : Subobject W.X) :
     operator W c ≫ b.hom = b.hom ≫ operator Z c := by
   have hb : ModObj.smul (M := A) (X := W.X) ≫ b.hom =
       A ◁ b.hom ≫ ModObj.smul (M := A) (X := Z.X) := b.isModHom.smul_hom
-  rw [operator, operator, Category.assoc, Category.assoc, hb,
+  rw [operator_def, operator_def, Category.assoc, Category.assoc, hb,
     ← whisker_exchange_assoc, leftUnitor_inv_naturality_assoc]
 
 theorem scalar_iso {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject W.X}

@@ -33,10 +33,19 @@ local notation "F" => fun i n ↦
 variable (ha : ∀ i, Antitone (P i))
 
 include ha in
-private theorem antitone_sections (i : I) : Antitone ((F) i) := by
+/-- Global sections preserve decreasing filtrations over a field. -/
+theorem antitone_sections (i : I) : Antitone ((F) i) := by
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   simpa only [Function.comp_def, Equivalence.subobjectOrderIsoSubmodule_apply] using!
     ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M).monotone.comp_antitone (ha i)
+
+/-- Global sections preserve exhaustive filtrations over a field. -/
+theorem iSup_sections_eq_top (hex : ∀ i, ⨆ n, P i n = ⊤) (i : I) :
+    ⨆ n, (F) i n = ⊤ := by
+  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
+  simpa only [OrderIso.map_iSup, OrderIso.map_top,
+    Equivalence.subobjectOrderIsoSubmodule_apply] using!
+    congrArg ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M) (hex i)
 
 variable [Fintype I] (c : I → ℤ)
     (hg : ∀ i n, n < max 0 (c i) → isVectorBundleOfRank (Spec (.of K)) (d i)
@@ -83,14 +92,10 @@ theorem hasDiagonalIndex_iff_section_index (hex : ∀ i, ⨆ n, P i n = ⊤) :
   refine ⟨fun h ↦ h.section_index ha c hg, ?_⟩
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   have hF := antitone_sections ha
-  have ht (i : I) : ⨆ n, (F) i n = ⊤ := by
-    simpa only [OrderIso.map_iSup, OrderIso.map_top,
-      Equivalence.subobjectOrderIsoSubmodule_apply] using!
-      congrArg ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M) (hex i)
   have hd i n (hn : n < c i) := (isVectorBundleOfRank_interval_iff _ _).mp
     (hg i n (hn.trans_le (le_max_right _ _)))
-  rw [Submodule.index_filtrationDiagonal_iff hF ht c (fun i n hn ↦ (hd i n hn).1)
-    (d := d) (fun i n hn ↦ (hd i n hn).2)]
+  rw [Submodule.index_filtrationDiagonal_iff hF (iSup_sections_eq_top hex) c
+    (fun i n hn ↦ (hd i n hn).1) (d := d) (fun i n hn ↦ (hd i n hn).2)]
   simp only [Submodule.filtrationDiagonal_def]
   rintro ⟨n, -, hs, hf, he⟩
   refine hasDiagonalIndex_iff.mpr ⟨n, _, ?_, he⟩

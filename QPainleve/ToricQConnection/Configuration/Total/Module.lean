@@ -38,7 +38,8 @@ local notation "E" => rayEvaluation k o v d roots
 /-- The normalized boundary operator on the reindexed module. -/
 @[simp] theorem operator_boundarySection_reindex
     (W : CategoryTheory.Mod Y.base.left.Modules (𝓑 Y)) (i : I) :
-    Action.operator (A := 𝓑 X) ((R f.op.toLoc).obj W) (𝒞 X i) =
+    Action.operator (show CategoryTheory.Mod X.base.left.Modules (𝓑 X) from
+      (R f.op.toLoc).obj W) (𝒞 X i) =
       (pullback f.base.left).map (Action.operator W (𝒞 Y i)) := by
   let a := (𝒜).map f.op.toLoc
   let ha : IsMonHom (N := (pullback f.base.left).obj (𝓑 Y)) (M := 𝓑 X) a.hom :=

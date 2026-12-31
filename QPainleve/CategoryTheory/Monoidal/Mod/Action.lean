@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Commutation
+public import QPainleve.CategoryTheory.Monoidal.Mod.WeightAction
 
 /-!
 # Invertibility detected on the regular module
@@ -17,15 +17,48 @@ every left module. The algebra need not be commutative.
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory MonoidalCategory
 
-namespace AlgebraicGeometry.Scheme.Modules.Filtration.Action
+namespace CategoryTheory.Mod
 
-variable {Y : Scheme.{u}} {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
+variable {C : Type*} [Category* C] [MonoidalCategory C]
+    {A : C} [MonObj A] (W : Mod C A)
+
+/-- The action of a family of sections before taking any image. -/
+abbrev weightAction {L : C} (j : L ⟶ A) : L ⊗ W.X ⟶ W.X :=
+  j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X)
+
+/-- The endomorphism defined by an algebra section acting on the module. -/
+def operator (c : 𝟙_ C ⟶ A) : W.X ⟶ W.X :=
+  (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X)
+
+theorem operator_def (c : 𝟙_ C ⟶ A) :
+    operator W c = (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X) := by rfl
+
+section
+
+variable {L : C} (j : L ⟶ A) (c : 𝟙_ C ⟶ A)
+
+local notation "mul" => MonObj.mul (X := A)
+
+theorem weightAction_comp_operator :
+    weightAction W j ≫ operator W c =
+      (λ_ L).inv ▷ W.X ≫ weightAction W ((c ⊗ₘ j) ≫ mul) := by
+  rw [operator_def, weightAction, weightAction, ModObj.tensorHom_mul_smul,
+    ← Category.assoc ((λ_ L).inv ▷ W.X), ← leftUnitor_tensor_inv,
+    leftUnitor_inv_naturality_assoc]
+
+theorem whiskerLeft_operator_comp_weightAction :
+    L ◁ operator W c ≫ weightAction W j =
+      (ρ_ L).inv ▷ W.X ≫ weightAction W ((j ⊗ₘ c) ≫ mul) := by
+  rw [operator_def, weightAction, weightAction, ModObj.tensorHom_mul_smul,
+    triangle_assoc_comp_right_inv_assoc, whiskerLeft_comp, Category.assoc]
+
+end
 
 /-- Changing the parametrization of a weight by an isomorphism preserves
 invertibility of its action. -/
-theorem isIso_weightAction_precomp {L B : Y.Modules} (j : L ⟶ A) (e : B ≅ L)
+theorem isIso_weightAction_precomp {L B : C} (j : L ⟶ A) (e : B ≅ L)
     [IsIso (weightAction W j)] : IsIso (weightAction W (e.hom ≫ j)) := by
   unfold weightAction
   rw [comp_whiskerRight, Category.assoc]
@@ -33,14 +66,14 @@ theorem isIso_weightAction_precomp {L B : Y.Modules} (j : L ⟶ A) (e : B ≅ L)
   infer_instance
 
 /-- Trivializing a weight with invertible action gives an invertible operator. -/
-theorem isIso_operator_of_weight {L : Y.Modules} (j : L ⟶ A) (e : 𝟙_ Y.Modules ≅ L)
+theorem isIso_operator_of_weight {L : C} (j : L ⟶ A) (e : 𝟙_ C ≅ L)
     [IsIso (weightAction W j)] : IsIso (operator W (e.hom ≫ j)) := by
   have := isIso_weightAction_precomp W j e
   rw [operator_def]
   change IsIso ((λ_ W.X).inv ≫ weightAction W (e.hom ≫ j))
   infer_instance
 
-variable (c d : 𝟙_ Y.Modules ⟶ A)
+variable (c d : 𝟙_ C ⟶ A)
 
 @[simp] theorem operator_one : operator W MonObj.one = 𝟙 W.X := by
   rw [operator_def, ModObj.one_smul_self, Iso.inv_hom_id]
@@ -48,7 +81,7 @@ variable (c d : 𝟙_ Y.Modules ⟶ A)
 /-- Successive operators act by the product of their sections in reverse order. -/
 theorem operator_comp_operator :
     operator W d ≫ operator W c =
-      operator W ((λ_ (𝟙_ Y.Modules)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul) := by
+      operator W ((λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul) := by
   rw [operator_def W d]
   change ((λ_ W.X).inv ≫ weightAction W d) ≫ operator W c = _
   rw [Category.assoc, weightAction_comp_operator, operator_def]
@@ -58,8 +91,8 @@ theorem operator_comp_operator :
 local notation "reg" c:arg => (Iso.inv (λ_ A) ≫ c ▷ A ≫ MonObj.mul (X := A))
 
 private theorem comp_regular :
-    d ≫ reg c = (λ_ (𝟙_ Y.Modules)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul := by
-  rw [tensorHom_def', Category.assoc, ← Category.assoc ((λ_ (𝟙_ Y.Modules)).inv),
+    d ≫ reg c = (λ_ (𝟙_ C)).inv ≫ (c ⊗ₘ d) ≫ MonObj.mul := by
+  rw [tensorHom_def', Category.assoc, ← Category.assoc ((λ_ (𝟙_ C)).inv),
     ← leftUnitor_inv_naturality, Category.assoc]
 
 variable [IsIso (operator (Mod.regular A) c)]
@@ -67,7 +100,7 @@ variable [IsIso (operator (Mod.regular A) c)]
 /-- Acting by the inverse image of the unit under left multiplication
 inverts the action of the section on every module. -/
 theorem exists_inverse_section :
-    ∃ d : 𝟙_ Y.Modules ⟶ A, ∀ W : Mod Y.Modules A,
+    ∃ d : 𝟙_ C ⟶ A, ∀ W : Mod C A,
       operator W d ≫ operator W c = 𝟙 W.X ∧ operator W c ≫ operator W d = 𝟙 W.X := by
   have hc : IsIso (reg c) := by
     have h := ‹IsIso (operator (Mod.regular A) c)›
@@ -93,4 +126,4 @@ theorem isIso_operator_of_regular : IsIso (operator W c) := by
   obtain ⟨d, hd⟩ := exists_inverse_section c
   exact ⟨operator W d, (hd W).2, (hd W).1⟩
 
-end AlgebraicGeometry.Scheme.Modules.Filtration.Action
+end CategoryTheory.Mod

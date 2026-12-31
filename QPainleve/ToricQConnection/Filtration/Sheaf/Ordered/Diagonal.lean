@@ -8,20 +8,13 @@ module
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Unit
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Shift
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import TauCeti.Algebra.Module.Primitive.Basic
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
-import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Product
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
-import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Criterion
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
-import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
-import QPainleve.Algebra.Category.ModuleCat.Subobject
-import TauCeti.Algebra.Module.Submodule.Map
-import TauCeti.Algebra.Category.ModuleCat.Equivalence
-import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 
 /-! # Diagonal defects of invariant subspaces of ordered modules over a field
@@ -49,7 +42,6 @@ open Action RayDiagram
 
 variable {K : Type u} [Field K]
 
-local notation "Y" => Spec (CommRingCat.of K)
 local notation "G" => moduleSpecΓFunctor (R := CommRingCat.of K)
 
 variable {A : (Spec (.of K)).Modules} [MonObj A]
@@ -65,65 +57,7 @@ local notation "Fₛ" X:arg => fun i k ↦
   LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map G
     (Subobject.arrow (filtration (ObjectProperty.FullSubcategory.obj X) i k))))
 
-/-- Each weight line gives a simultaneous shift preserving every invariant
-subspace. Only the regular action is required to be invertible. -/
-theorem exists_shift (X : Ordered j w b t d) (m : D)
-    [SheafOfModules.isInvertible (Y) (L m)] [IsIso (weightAction (Mod.regular A) (j m))] :
-    ∃ T : (G).obj X.obj.W.X ≃ₗ[K] (G).obj X.obj.W.X,
-      (∀ i k, ((Fₛ X) i k).map T.toLinearMap = (Fₛ X) i (k + w m i)) ∧
-      ∀ S : Submodule K ((G).obj X.obj.W.X),
-        (∀ a, S ∈ Module.End.invtSubmodule ((G).map (operator X.obj.W a)).hom) →
-          S.map T.toLinearMap = S := by
-  let B : InvertibleSheaf (Y) := ⟨L m, inferInstance⟩
-  obtain ⟨f⟩ := (InvertibleSheaf.nonempty_iso_trivial_iff_free B).mpr (by infer_instance)
-  let e : 𝟙_ (Y).Modules ≅ L m :=
-    ((SheafOfModules.isInvertible _).ι.mapIso f ≪≫ InvertibleSheaf.trivialObjIsoUnit _).symm
-  let c := e.hom ≫ j m
-  have : IsIso (operator (Mod.regular A) c) := isIso_operator_of_weight _ (j m) e
-  have : IsIso (operator X.obj.W c) := isIso_operator_of_regular _ c
-  obtain ⟨z, hz⟩ := exists_inverse_section c
-  let a := asIso (operator X.obj.W c)
-  let T := ((G).mapIso a).toLinearEquiv
-  refine ⟨T, ?_, ?_⟩
-  · intro i k
-    have h : Subobject.mapIsoToOrderIso a (filtration X.obj i k) =
-        filtration X.obj i (k + w m i) := by
-      rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-        ← X.property.homogeneous]
-      change (Subobject.exists (operator X.obj.W c)).obj _ = _
-      rw [← actionImage_section]
-      exact actionImage_congr _ (imageSubobject_comp_eq_of_epi e.hom (j m)) _
-    dsimp only
-    rw [← h, CategoryTheory.Functor.range_map_mapIsoToOrderIso]
-    rfl
-  · intro S hs
-    refine le_antisymm (Submodule.map_le_iff_le_comap.mpr (hs c)) ?_
-    intro x hx
-    refine ⟨_, hs z hx, ?_⟩
-    change ((G).map (operator X.obj.W z) ≫ (G).map (operator X.obj.W c)) x = x
-    rw [← CategoryTheory.Functor.map_comp, (hz X.obj.W).1, CategoryTheory.Functor.map_id]
-    rfl
-
-/-- A single shift works simultaneously on all rays of the induced filtration. -/
-theorem exists_shift_of_invariant (X : Ordered j w b t d)
-    {S : Submodule K ((G).obj X.obj.W.X)}
-    (hs : ∀ a, S ∈ Module.End.invtSubmodule ((G).map (operator X.obj.W a)).hom)
-    (m : D) [SheafOfModules.isInvertible (Y) (L m)]
-    [IsIso (weightAction (Mod.regular A) (j m))] :
-    ∃ T : S ≃ₗ[K] S, ∀ i k, (((Fₛ X) i k).comap S.subtype).map T.toLinearMap =
-      ((Fₛ X) i (k + w m i)).comap S.subtype := by
-  obtain ⟨T, ht, hS⟩ := X.exists_shift m
-  exact ⟨T.ofSubmodules S S (hS S hs), fun i k ↦
-    T.map_comap_subtype_ofSubmodules (hS S hs) (ht i k)⟩
-
 open Submodule
-
-private theorem antitone_sections (X : Ordered j w b t d) (i : I) :
-    Antitone ((Fₛ X) i) := by
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  let E := (G).asEquivalence.symm.subobjectOrderIsoSubmodule X.obj.W.X
-  simpa only [E, Function.comp_def, Equivalence.subobjectOrderIsoSubmodule_apply] using!
-    E.monotone.comp_antitone (X.property.steps.antitone i)
 
 private theorem finite_grade_sections (X : Ordered j w b t d) (i : I) :
     Module.Finite K (((Fₛ X) i 0).Subquotient ((Fₛ X) i 1)) :=
@@ -153,19 +87,16 @@ without any bound on the ambient kernel. -/
 theorem finite_cokernel_comap [Finite I] (c : I → ℤ) :
     Module.Finite K ((∀ i, S ⧸ ((Fₛ X) i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ X) i k).comap S.subtype) c)) := by
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  let E := (G).asEquivalence.symm.subobjectOrderIsoSubmodule X.obj.W.X
   let P := fun i k ↦ ((Fₛ X) i k).comap S.subtype
+  have ha := antitone_sections X.property.steps.antitone
   have he (i : I) : ⨆ k, P i k = ⊤ := by
-    have hu : ⨆ k, (Fₛ X) i k = ⊤ := by
-      simpa only [E, OrderIso.map_iSup, OrderIso.map_top,
-        Equivalence.subobjectOrderIsoSubmodule_apply] using!
-        congrArg E (X.property.steps.iSup_eq_top i)
     unfold P
-    rw [← comap_iSup_of_directed S.subtype (X.antitone_sections i).directed_le, hu, comap_top]
+    rw [← comap_iSup_of_directed S.subtype (ha i).directed_le,
+      iSup_sections_eq_top X.property.steps.iSup_eq_top i, comap_top]
   exact finite_cokernel_filtrationDiagonal_of_lattice_shifts_of_noetherian_grades
-    (F := P) (fun i _ _ h ↦ comap_mono (X.antitone_sections i h)) he
-    (fun m ↦ X.exists_shift_of_invariant hs m) (X.isNoetherian_grade_comap S) hinj
+    (F := P) (fun i _ _ h ↦ comap_mono (ha i h)) he
+    (fun m ↦ exists_shift_of_invariant X.obj.W (ι m) (X.property.homogeneous m) hs)
+    (X.isNoetherian_grade_comap S) hinj
     (fun i ↦ isPrimitive_def.mp (hp i)) c
 
 omit hinj hs [Module.Projective ℤ N] in
@@ -179,8 +110,9 @@ theorem finite_ker_comap_of_finite_ker [Finite I]
   have hk : Module.Finite K (LinearMap.ker (filtrationDiagonal (Fₛ X) c)) := by
     rw [ker_filtrationDiagonal] at h ⊢
     suffices IsNoetherian K (intersectionStep (Fₛ X) c) by infer_instance
-    refine isNoetherian_intersectionStep_of_lattice_shifts X.antitone_sections
-      (fun i m ↦ (X.exists_shift m).imp fun _ h ↦ h.1 i)
+    refine isNoetherian_intersectionStep_of_lattice_shifts
+      (antitone_sections X.property.steps.antitone)
+      (fun i m ↦ (exists_shift X.obj.W (ι m) (X.property.homogeneous m)).imp fun _ h ↦ h.1 i)
       ?_ (fun i ↦ isPrimitive_def.mp (hp i)) (b := l) (by infer_instance) c
     intro i
     have := X.finite_grade_sections i
@@ -200,20 +132,15 @@ theorem diagonalIndex_comap_of_finite_ker [Fintype I]
   let P := fun i k ↦ ((Fₛ X) i k).comap S.subtype
   have hk := X.finite_ker_comap_of_finite_ker hp h S l
   have hq := X.finite_cokernel_comap hinj hp hs l
-  rw [ker_filtrationDiagonal] at hk
-  have hg (i : I) (k : ℤ) := nonempty_gradeEquiv_of_lattice_shifts (F := P i)
-    (fun m ↦ (X.exists_shift_of_invariant hs m).imp fun _ h ↦ h i)
-    (isPrimitive_def.mp (hp i)) k
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def P, ← filtrationDiagonal_def P]
-  refine index_filtrationDiagonal_weighted (F := P)
-    (fun i _ _ h ↦ comap_mono (X.antitone_sections i h)) ?_ ?_ hk hq c
-  · intro i k
-    obtain ⟨e⟩ := hg i k
-    have := X.isNoetherian_grade_comap S i
-    exact Module.Finite.equiv e
-  · intro i k
-    obtain ⟨e⟩ := hg i k
-    exact e.finrank_eq.symm
+  refine index_filtrationDiagonal_of_lattice_shifts (F := P) (v := v)
+    (fun i _ _ h ↦ comap_mono (antitone_sections X.property.steps.antitone i h))
+    (fun i m ↦ (exists_shift_of_invariant X.obj.W (ι m)
+      (X.property.homogeneous m) hs).imp fun _ h ↦ h i)
+    (fun i ↦ isPrimitive_def.mp (hp i)) ?_ hk hq c
+  intro i
+  have := X.isNoetherian_grade_comap S i
+  infer_instance
 
 /-- An ambient index witness gives finite defects on every invariant
 subspace. This holds for arbitrary index and requires no stability. -/
