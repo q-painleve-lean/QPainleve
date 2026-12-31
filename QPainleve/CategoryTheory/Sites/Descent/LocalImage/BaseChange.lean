@@ -12,7 +12,7 @@ public import TauCeti.CategoryTheory.Sites.Descent.LocalImage
 
 public section
 
-open CategoryTheory Bicategory Opposite
+open CategoryTheory Bicategory Opposite Pseudofunctor.StrongTrans
 open scoped CategoryTheory.Pseudofunctor.StrongTrans
 
 universe v' u' v u
@@ -32,14 +32,6 @@ theorem isLocal_essImageObjectProperty_fst (h : β.essImageObjectProperty.IsLoca
   rw [localImageSieve_fst]
   exact (β.isLocal_essImage_iff_isClosed_localImageSieve J).mp h _
 
-/-- Locality of the first map gives locality of the second projection. -/
-theorem isLocal_essImageObjectProperty_snd (h : α.essImageObjectProperty.IsLocal J) :
-    (snd α β).essImageObjectProperty.IsLocal J := by
-  rw [(snd α β).isLocal_essImage_iff_isClosed_localImageSieve]
-  intro U x
-  rw [localImageSieve_snd]
-  exact (α.isLocal_essImage_iff_isClosed_localImageSieve J).mp h _
-
 /-- Pulling a fully faithful family with local image back to a stack
 gives a stack, even if the common target is not a prestack. -/
 theorem isStack_of_isLocal_essImage_right [F.IsStack J]
@@ -49,13 +41,14 @@ theorem isStack_of_isLocal_essImage_right [F.IsStack J]
   (fst α β).isStack_of_isLocal_essImage J (fun _ ↦ .ofFullyFaithful _)
     (isLocal_essImageObjectProperty_fst α β J h)
 
-/-- Pulling the first fully faithful family with local image back to
-the stack on the right gives a stack. -/
-theorem isStack_of_isLocal_essImage_left [G.IsStack J]
-    [∀ i, (α.app i).toFunctor.Full] [∀ i, (α.app i).toFunctor.Faithful]
-    (h : α.essImageObjectProperty.IsLocal J) :
-    (twoFiberProduct α β).IsStack J :=
-  (snd α β).isStack_of_isLocal_essImage J (fun _ ↦ .ofFullyFaithful _)
-    (isLocal_essImageObjectProperty_snd α β J h)
+/-- Local essential surjectivity can be tested after pullback along a
+locally essentially surjective family. -/
+theorem isLocallyEssSurj_fst_iff [α.IsLocallyEssSurj J] :
+    (fst α β).IsLocallyEssSurj J ↔ β.IsLocallyEssSurj J := by
+  constructor
+  · intro h
+    exact isLocallyEssSurj_of_isLocallyEssSurj_fac (twoFiberProduct.iso α β).symm
+  · intro h
+    infer_instance
 
 end TauCeti.Stack.twoFiberProduct

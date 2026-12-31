@@ -5,12 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
 public import QPainleve.CategoryTheory.Sites.Descent.EssentialImage
 public import QPainleve.CategoryTheory.Sites.Descent.LocalImage
 import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Equivalence
 import QPainleve.CategoryTheory.Sites.Sieves.Closed
-import TauCeti.CategoryTheory.Sites.Subcanonical
 
 /-! # Descent via closed local-image sieves -/
 
@@ -71,22 +69,6 @@ theorem isLocal_essImage_iff_forall_isSheaf_localImageSieve [J.Subcanonical] :
   exact forall_congr' fun _ ↦ forall_congr' fun _ ↦
     J.isClosed_iff_isSheaf_functor _
       (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)
-
-/-- On a subcanonical site, an essential image represented over each test
-by a monomorphism is local. A covering representative is an isomorphism. -/
-theorem isLocal_essImage_of_mono [J.Subcanonical]
-    (h : ∀ {U : C} (x : G.obj (.mk (op U))), ∃ (V : C) (i : V ⟶ U), Mono i ∧
-      η.localImageSieve x = Sieve.generateSingleton i) :
-    η.essImageObjectProperty.IsLocal J := by
-  rw [η.isLocal_essImage_iff_mem_essImage_of_localImageSieve_mem J]
-  intro U x hx
-  obtain ⟨V, i, hi, he⟩ := h x
-  rw [he, ← Sieve.generateSingleton_eq] at hx
-  have := J.effectiveEpi_of_generate_singleton_mem i hx
-  have := isIso_of_mono_of_strongEpi i
-  apply (η.id_mem_localImageSieve_iff x).mp
-  rw [he]
-  exact ⟨inv i, IsIso.inv_hom_id i⟩
 
 /-- Inside a stack, a fully faithful family is a stack if and only if its
 local-image sieves are closed. -/

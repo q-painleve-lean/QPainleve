@@ -23,23 +23,6 @@ variable {C : Type u} [Category.{v} C]
     {F G : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v, max v w}} (η : F ⟶ G)
     (J : GrothendieckTopology C)
 
-/-- It suffices to check locality of the image after base change to the
-representable attached to each object of the target family. -/
-theorem isLocal_essImage_iff_forall_isLocal_fst_yonedaPullbackObj :
-    η.essImageObjectProperty.IsLocal J ↔
-      ∀ {U : C} (x : G.obj (.mk (op U))),
-        (twoFiberProduct.fst (yonedaPullbackObj G U x) η).essImageObjectProperty.IsLocal J := by
-  refine ⟨fun h _ _ ↦ twoFiberProduct.isLocal_essImageObjectProperty_fst _ _ J h, ?_⟩
-  intro h
-  rw [η.isLocal_essImage_iff_isClosed_localImageSieve]
-  intro U x
-  let t := (ofPresheaf.objEquiv.{w} (P := yoneda.obj U) (op U)).symm (𝟙 U)
-  let p := twoFiberProduct.fst (yonedaPullbackObj G U x) η
-  have hc := (p.isLocal_essImage_iff_isClosed_localImageSieve J).mp (h x) t
-  dsimp only [p] at hc
-  rw [twoFiberProduct.localImageSieve_fst] at hc
-  exact (congrArg J.IsClosed (η.localImageSieve_eq_of_iso ((yonedaCounitIso G U).app x))).mp hc
-
 variable [∀ i, (η.app i).toFunctor.Full] [∀ i, (η.app i).toFunctor.Faithful]
 
 /-- On any site, descent of lifts along a test family is the sheaf condition
