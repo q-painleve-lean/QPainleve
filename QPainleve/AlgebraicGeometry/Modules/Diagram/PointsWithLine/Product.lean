@@ -28,12 +28,13 @@ local notation "π" => Over.forget (Over.mk f)
 local notation "H" => Pseudofunctor.core
   (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn (π ⋙ Over.forget S)))
 
+local instance (i : LocallyDiscrete (Over S)ᵒᵖ) : IsGroupoid ((pointsWithLine f).obj i) :=
+  inferInstanceAs (IsGroupoid (sigmaOver.Obj (H) i.as.unop))
+
 -- The map and naturality formulas below use definitionally equal endpoints.
 /-- The second projection, retaining invertibility and forgetting just the point. -/
 @[expose] def pointsWithLineToLines :
     pointsWithLine f ⟶ (linesOn (Over.forget S)).fullsubcategory.core :=
-  have : ∀ i, IsGroupoid ((pointsWithLine f).obj i) := fun i ↦
-    inferInstanceAs (IsGroupoid (sigmaOver.Obj (H) i.as.unop))
   ((linesOn (Over.forget S)).lift
     (pointsWithLineForgetPoint f ≫ (overDiagram (Over.forget S)).coreInclusion)
     (fun _ p ↦ p.fiber.of.property)).toCore
@@ -93,10 +94,13 @@ instance isEquivalence_fst_prod'_pointsWithLineToLines :
     ((pointsWithLineToLines f).app i).toFunctor ⋙
       (SheafOfModules.isInvertible i.as.unop.left).ι.core =
         ((pointsWithLineForgetPoint f).app i).toFunctor := by
-  refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
-  intro p q e
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  apply Core.hom_ext
-  rfl
+  let : Groupoid ((pointsWithLine f).obj i) := Groupoid.ofIsGroupoid
+  unfold pointsWithLineToLines
+  rw [StrongTrans.toCore_app_toFunctor]
+  erw [← Core.functorToCore_comp_right]
+  change Core.functorToCore
+    (((pointsWithLineForgetPoint f).app i).toFunctor ⋙ Core.inclusion (Modules i.as.unop.left)) = _
+  erw [Core.functorToCore_comp_left (Core.inclusion (Modules i.as.unop.left)),
+    Core.functorToCore_inclusion, CategoryTheory.Functor.comp_id]
 
 end AlgebraicGeometry.Scheme.Modules
