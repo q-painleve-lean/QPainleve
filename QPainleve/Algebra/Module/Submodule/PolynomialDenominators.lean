@@ -46,6 +46,16 @@ theorem HasPolynomialDenominators.mono (h : P.HasPolynomialDenominators T) (hle 
   obtain ⟨p, hp, hx⟩ := h x
   exact ⟨p, hp, hle hx⟩
 
+/-- Polynomial denominators pull back along an intertwining linear map. -/
+theorem HasPolynomialDenominators.comap {N : Type*} [AddCommMonoid N] [Module R N]
+    (hp : P.HasPolynomialDenominators T) {g : N →ₗ[R] M} {D : End R N}
+    (h : T ∘ₗ g = g ∘ₗ D) : (P.comap g).HasPolynomialDenominators D := by
+  intro z
+  obtain ⟨p, hu, hz⟩ := hp (g z)
+  refine ⟨p, hu, ?_⟩
+  rw [mem_comap, ← LinearMap.comp_apply, ← End.aeval_comp_of_comp_eq h]
+  exact hz
+
 /-- Two denominators can be multiplied to clear an intersection.
 Only the first submodule needs to be invariant. -/
 theorem HasPolynomialDenominators.inf (hp : P.HasPolynomialDenominators T)
