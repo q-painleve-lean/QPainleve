@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Elimination
-import QPainleve.LinearAlgebra.Exact.Composition
+import QPainleve.LinearAlgebra.Exact.Finiteness
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Residue
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
