@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
-# Scalar extension of a cyclic submodule
+# Scalar extension of linear maps and cyclic submodules
 -/
 
 public section
@@ -35,3 +35,15 @@ theorem baseChange_eval_smul {R M A S : Type*} [CommSemiring R] [AddCommMonoid M
     Algebra.algebraMap_eq_smul_one]
 
 end LinearMap
+
+namespace TensorProduct.AlgebraTensorModule
+
+/-- Base change is definitionally left tensoring with the scalar algebra.
+The `rfl` proof lets `simp only [baseChange_eq_lTensor]` rewrite linear maps
+even in dependent arguments. -/
+theorem baseChange_eq_lTensor {R : Type*} (A : Type*)
+    [CommSemiring R] [Semiring A] [Algebra R A] {M N : Type*}
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :
+    f.baseChange A = lTensor A A f := rfl
+
+end TensorProduct.AlgebraTensorModule
