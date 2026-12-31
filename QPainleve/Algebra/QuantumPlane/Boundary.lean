@@ -41,6 +41,12 @@ def toNode : QuantumPlane q →ₐ[R] NodeAlgebra R 0 :=
 @[simp] theorem toNode_x : toNode q (x q) = coord 0 0 := lift_x _
 @[simp] theorem toNode_y : toNode q (y q) = coord 0 1 := lift_y _
 
+@[simp] theorem toNode_basis_zero_left (k : ℕ) :
+    toNode q (basis q (0, k)) = coord 0 0 ^ k := by simp [basis_apply]
+
+@[simp] theorem toNode_basis_zero_right (j : ℕ) :
+    toNode q (basis q (j, 0)) = coord 0 1 ^ j := by simp [basis_apply]
+
 @[simp] theorem toNode_basis_succ_succ (j k : ℕ) :
     toNode q (basis q (j + 1, k + 1)) = 0 := by
   rw [basis_apply, map_mul, map_pow, map_pow, toNode_y, toNode_x, mul_comm,
@@ -66,14 +72,22 @@ def liftAxes : NodeAlgebra R 0 →ₗ[R] QuantumPlane q :=
     liftAxes q (coord 0 1 ^ n) = y q ^ n := by
   rw [← Z_natCast, liftAxes_Z, ite_eq_right (by omega), Int.natAbs_natCast]
 
+@[simp] theorem liftAxes_one : liftAxes q 1 = 1 := by
+  simpa only [pow_zero] using liftAxes_coord_zero_pow q 0
+
+@[simp] theorem liftAxes_coord_zero : liftAxes q (coord 0 0) = x q := by
+  simpa only [pow_one] using liftAxes_coord_zero_pow q 1
+
+@[simp] theorem liftAxes_coord_one : liftAxes q (coord 0 1) = y q := by
+  simpa only [pow_one] using liftAxes_coord_one_pow q 1
+
 @[simp] theorem toNode_liftAxes (a : NodeAlgebra R 0) : toNode q (liftAxes q a) = a := by
-  suffices (toNode q).toLinearMap.comp (liftAxes q) = LinearMap.id from
-    DFunLike.congr_fun this a
-  apply (slabBasis (0 : R)).ext
-  intro n
-  rw [LinearMap.comp_apply, LinearMap.id_apply, slabBasis_apply, liftAxes_Z,
-    AlgHom.toLinearMap_apply, Z_def]
-  split <;> simp
+  induction a using NodeAlgebra.induction_linear with
+  | zero => simp
+  | add _ _ h₁ h₂ => simp only [map_add, h₁, h₂]
+  | smul_Z b n =>
+    rw [map_smul, map_smul, liftAxes_Z, Z_def]
+    split <;> simp
 
 theorem toNode_surjective : Function.Surjective (toNode q) :=
   Function.RightInverse.surjective (toNode_liftAxes q)
@@ -125,6 +139,21 @@ def divXY : A →ₗ[R] A :=
     divXY q (B (j + 1, k + 1)) = ((q⁻¹ : Rˣ) : R) ^ (k + 1) • B (j, k) := by
   rw [divXY, Module.Basis.constr_basis]
 
+@[simp] theorem divXY_x_pow (k : ℕ) : divXY q (x (q : R) ^ k) = 0 := by
+  simpa only [basis_apply, pow_zero, one_mul] using divXY_basis_zero_left q k
+
+@[simp] theorem divXY_y_pow (j : ℕ) : divXY q (y (q : R) ^ j) = 0 := by
+  simpa only [basis_apply, pow_zero, mul_one] using divXY_basis_zero_right q j
+
+@[simp] theorem divXY_one : divXY q 1 = 0 := by
+  simpa only [pow_zero] using divXY_x_pow q 0
+
+@[simp] theorem divXY_x : divXY q (x (q : R)) = 0 := by
+  simpa only [pow_one] using divXY_x_pow q 1
+
+@[simp] theorem divXY_y : divXY q (y (q : R)) = 0 := by
+  simpa only [pow_one] using divXY_y_pow q 1
+
 @[simp] theorem divXY_mul_xy (a : A) : divXY q (a * (D)) = a := by
   suffices (divXY q).comp (LinearMap.mulRight R (D)) = LinearMap.id from
     DFunLike.congr_fun this a
@@ -133,6 +162,9 @@ def divXY : A →ₗ[R] A :=
   rw [LinearMap.comp_apply, LinearMap.mulRight_apply, basis_mul_xy, map_smul,
     divXY_basis_succ_succ]
   simp only [smul_smul, ← mul_pow, Units.mul_inv, one_pow, one_smul, LinearMap.id_apply]
+
+@[simp] theorem divXY_xy : divXY q (D) = 1 := by
+  simpa only [one_mul] using divXY_mul_xy q 1
 
 /-- The pure and mixed monomials give complementary summands over the base. -/
 theorem liftAxes_add_divXY (a : A) :
@@ -145,8 +177,8 @@ theorem liftAxes_add_divXY (a : A) :
   simp only [LinearMap.add_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
     LinearMap.mulRight_apply, LinearMap.id_apply]
   match j, k with
-  | 0, k => rw [divXY_basis_zero_left, basis_apply]; simp
-  | j + 1, 0 => rw [divXY_basis_zero_right, basis_apply]; simp
+  | 0, k => simp [basis_apply]
+  | j + 1, 0 => simp [basis_apply]
   | j + 1, k + 1 =>
     rw [divXY_basis_succ_succ, smul_mul_assoc, basis_mul_xy, smul_smul, ← mul_pow,
       Units.inv_mul, one_pow, one_smul, add_eq_right]

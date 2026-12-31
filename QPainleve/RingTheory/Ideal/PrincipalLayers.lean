@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import TauCeti.LinearAlgebra.Quotient.SpanSingleton
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Successive layers of a two-sided principal left ideal
@@ -53,17 +52,14 @@ def principalLayer : A ⧸ I →ₗ[A] A ⧸ (I ^ (n + 1)) :=
 /-- No additional relation appears in a layer if the generator is right regular. -/
 theorem principalLayer_injective (ha : IsRightRegular a) :
     Function.Injective (principalLayer a n) := by
-  rw [principalLayer, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
-  refine Function.Injective.comp (LinearEquiv.injective _) ?_
-  have h (b : A) : (Submodule.span A {a * a ^ n}).mkQ (b * a ^ n) =
-      Submodule.quotSpanSingletonMulRight a (a ^ n) ((I).mkQ b) :=
-    (Submodule.quotSpanSingletonMulRight_mk _ _ _).symm
-  have he := Submodule.mapQ_eq_of_mkQ_apply_eq (f := mulRight A (a ^ n)) h
-  rw [← he (Submodule.le_comap_of_mkQ_apply_eq (f := mulRight A (a ^ n)) h),
-    Submodule.mapQ_injective_iff]
-  intro b hb
-  obtain ⟨c, hc⟩ := mem_span_singleton'.mp hb
-  exact mem_span_singleton'.mpr ⟨c, ha.pow n ((mul_assoc c a (a ^ n)).trans hc)⟩
+  rw [injective_iff_map_eq_zero]
+  intro b
+  obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
+  rw [principalLayer_mk, Ideal.Quotient.eq_zero_iff_mem, Ideal.Quotient.eq_zero_iff_mem,
+    span_singleton_pow, pow_succ']
+  simpa only [Set.image_singleton, toSpanSingleton_apply, smul_eq_mul] using
+    (Submodule.apply_mem_span_image_iff_mem_span (f := toSpanSingleton A A (a ^ n))
+      (s := {a}) (x := b) (ha.pow n)).mp
 
 /-- Exactness at the higher quotient holds without regularity. -/
 theorem exact_principalLayer_factor :
