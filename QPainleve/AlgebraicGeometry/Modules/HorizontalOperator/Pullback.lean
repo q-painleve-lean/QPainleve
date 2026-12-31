@@ -35,11 +35,12 @@ variable {X Y Z : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {υ : Z ⟶ Z}
 
 include hq
 
-/-- The horizontal operator intertwines the two restrictions of module maps. -/
-theorem modulesPullHom_horizontalOperator :
-    modulesPullHom (horizontalOperator R hp a b g) q r r w w =
-      horizontalOperator S hr a b (modulesPullHom g q r r w w) := by
-  rw [horizontalOperator_apply, horizontalOperator_apply, modulesPullHom_sub]
+/-- The additive horizontal operator intertwines the two restrictions of module maps. -/
+theorem modulesPullHom_horizontalOperatorAddMonoidHom :
+    modulesPullHom (horizontalOperatorAddMonoidHom hp a b g) q r r w w =
+      horizontalOperatorAddMonoidHom hr a b (modulesPullHom g q r r w w) := by
+  rw [horizontalOperatorAddMonoidHom_apply,
+    horizontalOperatorAddMonoidHom_apply, modulesPullHom_sub]
   congr 1
   · have hv := (pullHom_pullHomMapObj (F := modulesPseudofunctor) σ g τ p p hp.w hp.w
       q r r w w).trans
@@ -57,15 +58,57 @@ theorem modulesPullHom_horizontalOperator :
     exact congrArg (· ≫ (pullback r).map b) he
 
 /-- A map becomes a solution just when its defect vanishes after pullback. -/
-theorem modulesPullHom_mem_ker_horizontalOperator_iff :
-    modulesPullHom g q r r w w ∈ LinearMap.ker (horizontalOperator S hr a b) ↔
-      (pullback q).map (horizontalOperator R hp a b g) = 0 := by
-  rw [LinearMap.mem_ker, ← modulesPullHom_horizontalOperator R S hp hr hq w,
+theorem isClearedHorizontal_modulesPullHom_iff :
+    IsClearedHorizontal hr a b (modulesPullHom g q r r w w) ↔
+      (pullback q).map (horizontalOperatorAddMonoidHom hp a b g) = 0 := by
+  rw [← horizontalOperatorAddMonoidHom_eq_zero_iff,
+    ← modulesPullHom_horizontalOperatorAddMonoidHom hp hr hq w,
     modulesPullHom_eq_iff]
   conv_rhs =>
     rw [← cancel_mono ((pullbackComp q p).hom.app ((pullback σ).obj N) ≫
       (pullbackCongr w).hom.app ((pullback σ).obj N))]
   simp only [Limits.comp_zero, Limits.zero_comp]
+
+/-- Equivariant pullback preserves the cleared equation without any affine base. -/
+theorem IsClearedHorizontal.modulesPullHom
+    {hp : CommSq τ p p σ} {a : M ⊗ L ⟶ (pullback σ).obj M}
+    {b : N ⊗ L ⟶ (pullback σ).obj N} {g : (pullback p).obj M ⟶ (pullback p).obj N}
+    (hg : IsClearedHorizontal hp a b g) :
+    IsClearedHorizontal hr a b (modulesPullHom g q r r w w) := by
+  rw [isClearedHorizontal_modulesPullHom_iff hp hr hq w,
+    (horizontalOperatorAddMonoidHom_eq_zero_iff ..).mpr hg, Functor.map_zero]
+
+omit hq in
+/-- Jointly faithful equivariant pullbacks detect the cleared equation. -/
+theorem isClearedHorizontal_iff_of_jointlyFaithful {ι : Type*}
+    {W : ι → Scheme.{u}} {v : ∀ i, W i ⟶ W i}
+    {f : ∀ i, W i ⟶ Y} {k : ∀ i, W i ⟶ X}
+    (hf : ∀ i, CommSq (v i) (f i) (f i) τ) (hk : ∀ i, CommSq (v i) (k i) (k i) σ)
+    (hw : ∀ i, f i ≫ p = k i) (h : JointlyFaithful fun i ↦ pullback (f i)) :
+    IsClearedHorizontal hp a b g ↔ ∀ i,
+      IsClearedHorizontal (hk i) a b (modulesPullHom g (f i) (k i) (k i) (hw i) (hw i)) := by
+  refine ⟨fun hg i ↦ hg.modulesPullHom (hk i) (hf i) (hw i), fun hg ↦ ?_⟩
+  apply (horizontalOperatorAddMonoidHom_eq_zero_iff ..).mp
+  refine h.map_injective fun i ↦ ?_
+  rw [Functor.map_zero]
+  exact (isClearedHorizontal_modulesPullHom_iff hp _ (hf i) (hw i) a b g).mp (hg i)
+
+/-- The horizontal operator intertwines the two restrictions of module maps. -/
+theorem modulesPullHom_horizontalOperator :
+    modulesPullHom (horizontalOperator R hp a b g) q r r w w =
+      horizontalOperator S hr a b (modulesPullHom g q r r w w) := by
+  have he := modulesPullHom_horizontalOperatorAddMonoidHom hp hr hq w a b g
+  rw [← horizontalOperator_toAddMonoidHom R hp, ← horizontalOperator_toAddMonoidHom S hr] at he
+  exact he
+
+/-- A map becomes a solution just when its defect vanishes after pullback. -/
+theorem modulesPullHom_mem_ker_horizontalOperator_iff :
+    modulesPullHom g q r r w w ∈ LinearMap.ker (horizontalOperator S hr a b) ↔
+      (pullback q).map (horizontalOperator R hp a b g) = 0 := by
+  rw [mem_ker_horizontalOperator_iff]
+  have he := isClearedHorizontal_modulesPullHom_iff hp hr hq w a b g
+  rw [← horizontalOperator_toAddMonoidHom R hp] at he
+  exact he
 
 omit hq in
 /-- Membership in the kernel can be tested on a jointly faithful family
@@ -80,10 +123,7 @@ theorem mem_ker_horizontalOperator_iff_of_jointlyFaithful {ι : Type*}
     g ∈ LinearMap.ker (horizontalOperator R hp a b) ↔ ∀ i,
       modulesPullHom g (f i) (k i) (k i) (hw i) (hw i) ∈
         LinearMap.ker (horizontalOperator (T i) (hk i) a b) := by
-  rw [LinearMap.mem_ker]
-  refine ⟨fun hg i ↦ ?_, fun hg ↦ h.map_injective fun i ↦ ?_⟩
-  · rw [modulesPullHom_mem_ker_horizontalOperator_iff R _ hp _ (hf i), hg, Functor.map_zero]
-  · rw [Functor.map_zero]
-    exact (modulesPullHom_mem_ker_horizontalOperator_iff R _ hp _ (hf i) (hw i) a b g).mp (hg i)
+  simp only [mem_ker_horizontalOperator_iff]
+  exact isClearedHorizontal_iff_of_jointlyFaithful hp a b g hf hk hw h
 
 end AlgebraicGeometry.Scheme.Modules

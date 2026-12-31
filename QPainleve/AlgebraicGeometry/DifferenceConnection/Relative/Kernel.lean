@@ -46,42 +46,43 @@ kernel of the comparison operator. -/
 def homEquivKer :
     ((pullback p e I).obj E ⟶ (pullback p e I).obj F) ≃ LinearMap.ker (L) :=
   Equiv.ofBijective
-    (fun h ↦ ⟨underlyingMap p e E F h, (mem_ker_horizontalOperator_iff ..).mpr
-      (isClearedHorizontal_underlyingMap p e E F a b ha hb h)⟩)
-    ⟨fun _ _ h ↦ underlyingMap_injective p e E F (congrArg Subtype.val h), by
+    (fun h ↦ ⟨toModuleHom p e E F h, (mem_ker_horizontalOperator_iff ..).mpr
+      (isClearedHorizontal_toModuleHom p e E F a b ha hb h)⟩)
+    ⟨fun _ _ h ↦ toModuleHom_injective p e E F (congrArg Subtype.val h), by
       intro g
       obtain ⟨h, hg, _⟩ := existsUnique_of_isClearedHorizontal p e E F a b hD ha hb
         ((mem_ker_horizontalOperator_iff ..).mp g.property)
       exact ⟨h, Subtype.ext hg⟩⟩
 
-@[simp] theorem homEquivKer_apply (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
-    (homEquivKer p e E F a b R hD ha hb h).val = underlyingMap p e E F h := by rfl
+@[simp] theorem homEquivKer_apply_val (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
+    (homEquivKer p e E F a b R hD ha hb h).val = toModuleHom p e E F h := by rfl
 
-@[simp] theorem underlyingMap_homEquivKer_symm (g : LinearMap.ker (L)) :
-    underlyingMap p e E F ((homEquivKer p e E F a b R hD ha hb).symm g) = g.val :=
+@[simp] theorem toModuleHom_homEquivKer_symm (g : LinearMap.ker (L)) :
+    toModuleHom p e E F ((homEquivKer p e E F a b R hD ha hb).symm g) = g.val :=
   congrArg Subtype.val ((homEquivKer p e E F a b R hD ha hb).apply_symm_apply g)
 
 /-- An isomorphism corresponds to a solution invertible as a module map. -/
 def isoEquivKer :
     ((pullback p e I).obj E ≅ (pullback p e I).obj F) ≃ {g : LinearMap.ker (L) // IsIso g.val} where
   toFun i := ⟨homEquivKer p e E F a b R hD ha hb i.hom,
-    (isIso_underlyingMap_iff ..).mpr i.isIso_hom⟩
+    (isIso_toModuleHom_iff ..).mpr i.isIso_hom⟩
   invFun g := by
     let h := (homEquivKer p e E F a b R hD ha hb).symm g.val
-    have : IsIso h := (isIso_underlyingMap_iff ..).mp (by
+    have : IsIso h := (isIso_toModuleHom_iff ..).mp (by
       dsimp only [h]
-      rw [underlyingMap_homEquivKer_symm]
+      rw [toModuleHom_homEquivKer_symm]
       exact g.property)
     exact asIso h
   left_inv i := Iso.ext ((homEquivKer p e E F a b R hD ha hb).symm_apply_apply i.hom)
   right_inv g := Subtype.ext ((homEquivKer p e E F a b R hD ha hb).apply_symm_apply g.val)
 
-@[simp] theorem isoEquivKer_apply (i : (pullback p e I).obj E ≅ (pullback p e I).obj F) :
-    (isoEquivKer p e E F a b R hD ha hb i).val.val = underlyingMap p e E F i.hom := by rfl
+@[simp] theorem isoEquivKer_apply_val (i : (pullback p e I).obj E ≅ (pullback p e I).obj F) :
+    (isoEquivKer p e E F a b R hD ha hb i).val = homEquivKer p e E F a b R hD ha hb i.hom :=
+  by rfl
 
-@[simp] theorem underlyingMap_isoEquivKer_symm
-    (g : {g : LinearMap.ker (L) // IsIso g.val}) :
-    underlyingMap p e E F ((isoEquivKer p e E F a b R hD ha hb).symm g).hom = g.val.val :=
-  underlyingMap_homEquivKer_symm p e E F a b R hD ha hb g.val
+@[simp] theorem isoEquivKer_symm_hom (g : {g : LinearMap.ker (L) // IsIso g.val}) :
+    ((isoEquivKer p e E F a b R hD ha hb).symm g).hom =
+      (homEquivKer p e E F a b R hD ha hb).symm g.val :=
+  by rfl
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

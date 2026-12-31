@@ -53,7 +53,7 @@ private theorem pullback_map_cleared_eq_iff :
           (K).map g ≫ (c).inv.app F ≫ (T).map ψ ≫ (c).hom.app F' := by
   rw [Functor.map_comp, Functor.map_comp, pullback_map_pullback_map_eq_comp_of_eq_comp sq _ _ _ ha,
     pullback_map_pullback_map_eq_comp_of_eq_comp sq _ _ _ hb, ← Functor.map_comp_assoc,
-    I.twist_comp_pullback_map_tensorSheafι, Functor.map_comp]
+    I.δ_comp_whiskerRight_comp_μ_comp_pullback_map_tensorSheafι, Functor.map_comp]
   simp only [Category.assoc]
 
 /-- A cleared equation implies the original square on restriction if the

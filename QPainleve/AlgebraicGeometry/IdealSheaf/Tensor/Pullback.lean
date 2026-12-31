@@ -25,7 +25,7 @@ variable {X Y : Scheme.{u}} {p : Y ⟶ X} {M N : X.Modules}
 /-- Twisting a map on the new base by a pulled-back ideal commutes with
 the inclusions of the twists. The map need not descend to the original base. -/
 @[reassoc]
-theorem twist_comp_pullback_map_tensorSheafι (I : X.IdealSheafData)
+theorem δ_comp_whiskerRight_comp_μ_comp_pullback_map_tensorSheafι (I : X.IdealSheafData)
     (g : (pullback p).obj M ⟶ (pullback p).obj N) :
     (δ (pullback p) M I.sheaf ≫ (g ▷ (pullback p).obj I.sheaf) ≫
       μ (pullback p) N I.sheaf) ≫ (pullback p).map (I.tensorSheafι N) =
