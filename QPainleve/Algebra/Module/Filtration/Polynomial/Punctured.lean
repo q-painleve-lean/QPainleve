@@ -77,12 +77,13 @@ theorem projective_iInf_positiveStep_iff_projective_localization_of_diagonal :
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
   exact (E).projective_iff_projective_localization_X B hpur
 
-variable [Algebra R B] [IsScalarTower R R[X] B] [IsScalarTower R B M]
+variable [Algebra R B] [IsScalarTower R R[X] B]
 
 /-- Geometric torsion is detected by coordinate eigenvectors on the
 punctured line. Its absence is equivalent to projectivity of the lattice. -/
 theorem projective_iInf_positiveStep_iff_no_geometricFiber_eigenvectors_of_diagonal :
     Projective R[X] ↥E ↔
+      letI : IsScalarTower R B M := .to₁₃₄ R R[X] B M
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K], ∀ (t : K) (x : K ⊗[R] M),
         (Algebra.lsmul R R M (algebraMap R[X] B X)).baseChange K x = t • x → x = 0 := by
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a

@@ -65,7 +65,7 @@ theorem antitone_positiveStep (i : Pos) : Antitone (positiveStep ha hs i) :=
   fun _ _ h ↦ ha i i.prop h
 
 /-- Passing to polynomial steps preserves and reflects exhaustivity. -/
-theorem iSup_positiveStep_eq_top_iff (i : Pos) :
+@[simp] theorem iSup_positiveStep_eq_top_iff (i : Pos) :
     (⨆ n, positiveStep ha hs i n) = ⊤ ↔ (⨆ n, F i n) = ⊤ := by
   rw [← restrictScalars_eq_top_iff R, restrictScalars_iSup]
   rfl
