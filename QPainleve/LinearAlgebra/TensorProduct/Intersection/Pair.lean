@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
 public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
-public import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import QPainleve.RingTheory.Pure.Subquotient
 import TauCeti.LinearAlgebra.LinearMap.DomRestrict
 import TauCeti.LinearAlgebra.Submodule.Transversality
@@ -73,13 +72,6 @@ namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {P Q : Submodule R M}
     (h : P ⊔ Q = ⊤)
-
-include h in
-/-- Extension of scalars preserves the intersection of two submodules that span. -/
-theorem baseChange_inf_of_sup_eq_top (S : Type*) [Ring S] [Algebra R S] :
-    (P ⊓ Q).baseChange S = P.baseChange S ⊓ Q.baseChange S := by
-  rw [← ker_baseChange_mkQ_prod_mkQ, ker_baseChange_of_surjective S _
-    ((surjective_prod_mkQ_iff P Q).mpr h), ker_prod, ker_mkQ, ker_mkQ]
 
 variable [Module.Flat R (M ⧸ Q)]
 
