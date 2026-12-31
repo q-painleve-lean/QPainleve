@@ -14,7 +14,7 @@ public section
 
 open Module TauCeti Submodule
 
-namespace LinearMap.KernelLine
+namespace LinearMap
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [Module.Finite R M] [Projective R M] [Projective R N]
@@ -34,7 +34,8 @@ theorem invertible_ker_baseChange_iff_existsUnique_normalized :
     exact hc
   have hd := (d.fittingIdeal_coker_dualMap_eq_top_iff 1).mp
     (fittingIdeal_eq_top_of_surjective hs (CommSemiring.finrank_self R).le)
-  rw [existsUnique_normalized_iff d c hc, d.invertible_ker_baseChange_iff_annihilator_le_ker hd]
+  rw [KernelLine.existsUnique_normalized_iff d c hc,
+    d.invertible_ker_baseChange_iff_annihilator_le_ker hd]
 
 /-- Over a local base a single coordinate, chosen on the closed fibre,
 tests invertibility simultaneously for all test algebras. -/
@@ -45,6 +46,6 @@ theorem exists_coordinate_invertible_ker_baseChange_iff [IsLocalRing R]
       Module.Invertible S (ker (d.baseChange S)) ↔
         ∃! x : ker (d.rTensor S), tensorEquivDualHom R M S x.val c = 1 := by
   obtain ⟨c, hc⟩ := d.exists_generator_dualCokernel hd
-  exact ⟨c, fun S _ _ ↦ invertible_ker_baseChange_iff_existsUnique_normalized d c hc S⟩
+  exact ⟨c, fun S _ _ ↦ d.invertible_ker_baseChange_iff_existsUnique_normalized c hc S⟩
 
-end LinearMap.KernelLine
+end LinearMap

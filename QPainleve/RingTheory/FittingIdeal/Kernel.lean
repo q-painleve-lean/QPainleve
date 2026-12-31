@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.Projective
 public import QPainleve.RingTheory.FittingIdeal.Invertible
+import QPainleve.RingTheory.FittingIdeal.Rank
 
 /-!
 # A closed condition for the kernel of a system to be a line
