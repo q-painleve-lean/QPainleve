@@ -66,10 +66,10 @@ private theorem restrict_mem (g : A) : g.val.comp (ι 0) ∈ C := by
   constructor
   · intro x
     have e := hX (ι 0 x)
-    simpa only [LinearMap.comp_apply, gluingOperators_X, neg_zero, zpow_zero,
+    simpa only [LinearMap.comp_apply, gluingOperators_X_vertex, neg_zero, zpow_zero,
       Units.val_one, one_smul] using e
   · intro y
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, ← hF (ι 0 (r y)), gluingOperators_F]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, ← hF (ι 0 (r y)), gluingOperators_F_vertex]
     exact congrArg g.val (vertex_left_eq_vertex_right V id (· + 1) L D 0 y)
 
 /-- Evaluation at the zeroth vertex identifies the entire module of quantum

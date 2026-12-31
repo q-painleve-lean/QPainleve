@@ -62,12 +62,13 @@ theorem existsUnique_gluingIntertwiner (f : H →ₗ[R] H') (k : K →ₗ[R] K')
     · intro y
       have ha : l' (k y) = f (l y) := DFunLike.congr_fun hl y
       have hb : r' (k y) = f (r y) := DFunLike.congr_fun hr y
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, gluingOperators_F, ← ha, ← hb]
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, gluingOperators_F_vertex, ← ha, ← hb]
       exact vertex_left_eq_vertex_right V' id (· + 1) L' D' 0 (k y)
   let g := e.symm ⟨_, hf⟩
   have he (i : ℤ) (x : H) : g.val (ι i x) = ι' i (f x) := by
     dsimp only [g, e]
-    rw [gluingIntertwinerEquiv_symm_vertex, LinearMap.comp_apply, gluingOperators_F_zpow, zero_add]
+    rw [gluingIntertwinerEquiv_symm_vertex, LinearMap.comp_apply,
+      gluingOperators_F_zpow_vertex, zero_add]
   refine ⟨g, ⟨he, fun S ↦ map_vertexSpan_le g.val S fun i _ x ↦ ⟨f x, (he i x).symm⟩⟩, ?_⟩
   rintro b ⟨hb, -⟩
   exact Subtype.ext (DirectSum.Gluing.hom_ext V id (· + 1) L D
@@ -97,12 +98,12 @@ theorem existsUnique_vertexMaps_of_map_Iic_le_of_map_Ici_le (hl : Function.Injec
   have hx : Function.Semiconj f U.val U'.val := by
     intro x
     apply hi 0
-    simpa only [gluingIntertwinerEquiv_apply, hf, gluingOperators_X, neg_zero,
+    simpa only [gluingIntertwinerEquiv_apply, hf, gluingOperators_X_vertex, neg_zero,
       zpow_zero, Units.val_one, one_smul] using hX x
   have hfg : ι' 0 ∘ₗ (f ∘ₗ l) = ι' (0 + 1) ∘ₗ (f ∘ₗ r) := by
     apply LinearMap.ext
     intro y
-    simpa only [LinearMap.comp_apply, gluingIntertwinerEquiv_apply, hf, gluingOperators_F]
+    simpa only [LinearMap.comp_apply, gluingIntertwinerEquiv_apply, hf, gluingOperators_F_vertex]
       using hF y
   obtain ⟨k, ⟨h₁, h₂⟩, hk⟩ :=
     (existsUnique_comp_eq_iff_vertex_comp_eq V' L' D' 0 (hi 0) (hi 1)
@@ -115,8 +116,8 @@ theorem existsUnique_vertexMaps_of_map_Iic_le_of_map_Ici_le (hl : Function.Injec
   have hall (i : ℤ) (x : H) : g.val (ι i x) = ι' i (f x) := by
     have e := gluingIntertwinerEquiv_symm_vertex q l r U hu hv (p')
       (gluingIntertwinerEquiv q l r U hu hv (p') g) i x
-    rwa [LinearEquiv.symm_apply_apply, gluingIntertwinerEquiv_apply, hf, gluingOperators_F_zpow,
-      zero_add] at e
+    rwa [LinearEquiv.symm_apply_apply, gluingIntertwinerEquiv_apply, hf,
+      gluingOperators_F_zpow_vertex, zero_add] at e
   refine ⟨(f, k), ⟨hall, hx, hy, h₁, h₂⟩, ?_⟩
   rintro ⟨f', k'⟩ ⟨hf', -, -, h₁', h₂'⟩
   have hff : f' = f := LinearMap.ext fun x ↦ hi 0 ((hf' 0 x).symm.trans (hf x))

@@ -118,16 +118,16 @@ theorem gluingOperators_F_val : (p).F.val = translate (1 : ℤ) l r 1 :=
 /-- The first operator acts by the descended coordinate. -/
 theorem gluingOperators_X_val : (p).X.val = gluingCoordinate q l r U.val hu hv := by rfl
 
-@[simp] theorem gluingOperators_F (i : ℤ) (x : H) :
+@[simp] theorem gluingOperators_F_vertex (i : ℤ) (x : H) :
     (p).F.val (ι i x) = ι (i + 1) x := by
   rw [gluingOperators_F_val, translate_vertex, add_comm]
 
-@[simp] theorem gluingOperators_X (i : ℤ) (x : H) :
+@[simp] theorem gluingOperators_X_vertex (i : ℤ) (x : H) :
     (p).X.val (ι i x) = ((q ^ (-i) : Rˣ) : R) • ι i (U.val x) :=
   gluingCoordinate_vertex q l r U.val hu hv i x
 
 /-- Integer powers of the coordinate act on each vertex by the corresponding twisted power. -/
-@[simp] theorem gluingOperators_X_zpow (j i : ℤ) (x : H) :
+@[simp] theorem gluingOperators_X_zpow_vertex (j i : ℤ) (x : H) :
     ((p).X ^ j).val (ι i x) = (((q ^ (-i)) ^ j : Rˣ) : R) • ι i ((U ^ j).val x) := by
   have hc : Commute (Units.map (algebraMap R (End R H)) (q ^ (-i))) U :=
     Commute.units_of_val (Algebra.commute_algebraMap_left _ _)
@@ -135,13 +135,13 @@ theorem gluingOperators_X_val : (p).X.val = gluingCoordinate q l r U.val hu hv :
     (a := Units.map (algebraMap R (End R H)) (q ^ (-i)) * U) (b := (p).X)
     (fun y ↦ by
       change ι i ((↑(q ^ (-i)) : R) • U.val y) = (p).X.val (ι i y)
-      rw [map_smul, gluingOperators_X]) j x
+      rw [map_smul, gluingOperators_X_vertex]) j x
   rw [hc.mul_zpow, ← map_zpow] at h
   change ι i ((↑((q ^ (-i)) ^ j) : R) • (U ^ j).val x) = _ at h
   rw [map_smul] at h
   exact h.symm
 
-@[simp] theorem gluingOperators_F_zpow (j i : ℤ) (x : H) :
+@[simp] theorem gluingOperators_F_zpow_vertex (j i : ℤ) (x : H) :
     ((p).F ^ j).val (ι i x) = ι (i + j) x := by
   change (translation (1 : ℤ) l r (ofAdd 1) ^ j).val (ι i x) = _
   rw [translation_zpow_vertex, zsmul_eq_mul, mul_one, Int.cast_id, add_comm]

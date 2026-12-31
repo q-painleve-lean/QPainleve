@@ -55,7 +55,8 @@ theorem existsUnique_semiconj_gluingOperators (f : H →ₗ[R] M)
   · suffices g.comp (p).X.val = T.X.val.comp g from fun z ↦ DFunLike.congr_fun this z
     apply DirectSum.Gluing.hom_ext
     intro i x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, gluingOperators_X, map_smul, hg, hx x, hg]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, gluingOperators_X_vertex,
+      map_smul, hg, hx x, hg]
     exact (T.X_F_zpow i (f x)).symm
   · rintro u ⟨h₀, hF, -⟩
     apply DirectSum.Gluing.hom_ext
