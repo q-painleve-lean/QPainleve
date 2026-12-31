@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.Filtration.Orbit.Saturation
 public import QPainleve.Algebra.Polynomial.Laurent.Finite
 public import QPainleve.Algebra.Polynomial.Laurent.Span
 public import QPainleve.ToricQConnection.Filtration.Opposite.Rational
-import TauCeti.Algebra.Polynomial.Laurent.Noetherian
 
 /-!
 # Principal parts on the rational subspace of a vertical cut
@@ -17,8 +16,8 @@ import TauCeti.Algebra.Polynomial.Laurent.Noetherian
 A rational subspace determines a Laurent submodule at any pair of vertical
 bounds by taking the full preimage there. Every Laurent submodule with
 that rational span gives the same principal parts at nonvertical rows.
-When the cut is finite over the Laurent ring, the difference on the cut
-is a finite-dimensional quotient.
+When the preimage in the cut is finitely generated over the Laurent ring,
+the difference on the cut is a finite-dimensional quotient.
 -/
 
 public section
@@ -125,16 +124,12 @@ theorem map_mkQ_eq_map_mkQ_inf_comap_of_opposite {i : ι} (hi : x (v i) ≠ 0)
   rw [hx]
   exact (isRayEquivariant_def _ _ _).mp (he i) x
 
-/-- For a finitely generated cut the finite-site loss is finite exactly
-when the rational span of S contains the chosen subspace. Neither the
-ambient module nor S needs to be finitely generated. -/
+/-- If the preimage of V in the cut is finitely generated over the Laurent ring,
+the finite-site loss is finite exactly when the rational span of S contains V. -/
 theorem finiteDimensional_subquotient_inf_comap_iff_of_opposite
-    [Module.Finite K[T;T⁻¹] ↥(H)] :
+    [Module.Finite K[T;T⁻¹] ↥(U)] :
     FiniteDimensional K (((U).restrictScalars K).Subquotient (S.restrictScalars K)) ↔
       V ≤ span L (f '' S) := by
-  have : Module.Finite K[T;T⁻¹] ↥(U) :=
-    Module.Finite.of_injective (Submodule.inclusion (inf_le_left : (U) ≤ (H)))
-      (Submodule.inclusion_injective _)
   rw [finiteDimensional_subquotient_iff_finite_and_span_image_le _ _ f L,
     span_image_inf_comap_of_opposite ha he hx f hu r s hex hf V,
     and_iff_right (inferInstanceAs (Module.Finite K[T;T⁻¹] ((U).Subquotient S)))]

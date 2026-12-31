@@ -29,10 +29,8 @@ theorem restrictScalars_span_laurent_eq_iff (P : Submodule R M) :
   · intro h
     let U := span R[T;T⁻¹] (P : Set M)
     rw [← h]
-    refine le_antisymm (map_le_iff_le_comap.mpr fun x hx ↦ U.smul_mem _ hx) ?_
-    intro x hx
-    refine ⟨T (-1) • x, U.smul_mem _ hx, ?_⟩
-    rw [Algebra.lsmul_apply, ← mul_smul, ← T_add, add_neg_cancel, T_zero, one_smul]
+    exact congrArg (Submodule.restrictScalars R)
+      (Submodule.smul_eq_self_of_isUnit (N := U) (isUnit_T 1))
   intro h
   have ht : span R (Set.range (T : ℤ → R[T;T⁻¹])) = ⊤ :=
     (AddMonoidAlgebra.basis ℤ R).span_eq
