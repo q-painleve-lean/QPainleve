@@ -9,7 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
-import TauCeti.LinearAlgebra.Submodule.Filtration
+import QPainleve.LinearAlgebra.Submodule.Filtration
 import TauCeti.RingTheory.LocalProperties.Fiber
 
 /-!
@@ -75,6 +75,15 @@ theorem invariant (hQ : Q ≤ Q.comap T) (j : Fin (n + 1)) : F j ≤ (F j).comap
   | zero => rwa [H.first]
   | succ i =>
     exact T.le_comap_of_scalar (H.monotone (Fin.castSucc_le_succ i)) (c i) (H.scalar i)
+
+/-- If the top endpoint is invariant, so is every stage, including the bottom. -/
+theorem invariant_of_last (hP : P ≤ P.comap T) (j : Fin (n + 1)) :
+    F j ≤ (F j).comap T := by
+  apply H.invariant _ j
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst n
+    rwa [← H.first, show (0 : Fin 1) = Fin.last 0 from rfl, H.last]
+  · exact Q.first_le_comap_of_scalar H.first H.monotone H.scalar hn
 
 /-- The induced action on each graded piece is the specified scalar. -/
 theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :
