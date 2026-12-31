@@ -47,6 +47,8 @@ def comparisonMap : comparison e ⟶ comparison d where
       ← cancel_mono (t i ◁ (contractIso (d i).hom (d j).counit (d k).inv).hom)]
     simp only [Category.assoc, whiskerLeft_inv_hom, Category.comp_id,
       hom_inv_whiskerRight_assoc]
-    exact (comparisonSquare_contract (p i) (p j) (p k)).symm
+    simp only [comparisonSquare_hom, contractIso_hom_eq_contract]
+    exact ((e j).adj.hcomp_contract (d j).adj (p i).inv (p j)
+      (mateEquiv (e k).adj (d k).adj (p k).hom)).symm
 
 end CategoryTheory.Bicategory.Equivalence

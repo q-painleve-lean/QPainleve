@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+public import QPainleve.CategoryTheory.Bicategory.Contraction
+public import TauCeti.CategoryTheory.Bicategory.Adjunction.Mate
 
-/-! # Vertical pasting of invertible squares -/
+/-! # Pasting squares and contracting mates -/
 
 public section
 
@@ -18,7 +19,7 @@ variable {B : Type*} [Bicategory B] {a b c d e f : B}
     {l : a ⟶ b} {m : c ⟶ d} {n : e ⟶ f}
     (p : t ≫ m ≅ l ≫ h) (q : u ≫ n ≅ m ≫ k)
 
-/-- Vertical pasting of invertible squares, with the same orientation as
+/-- Pasting squares and contracting mates, with the same orientation as
 `leftAdjointSquare.vcomp`. -/
 def vcompIso : (t ≫ u) ≫ n ≅ l ≫ h ≫ k :=
   α_ _ _ _ ≪≫ whiskerLeftIso t q ≪≫ (α_ _ _ _).symm ≪≫
@@ -31,3 +32,57 @@ def vcompIso : (t ≫ u) ≫ n ≅ l ≫ h ≫ k :=
   simp [vcompIso, rightAdjointSquare.vcomp]
 
 end CategoryTheory.Bicategory.leftAdjointSquare
+
+namespace CategoryTheory.Bicategory.Adjunction
+
+variable {B : Type*} [Bicategory B] {a b c d i j w z : B}
+    {l : c ⟶ w} {r : w ⟶ c} {l' : d ⟶ z} {r' : z ⟶ d}
+    {u : c ⟶ d} {h : w ⟶ z} (adj : l ⊣ r) (adj' : l' ⊣ r')
+
+/-- An invertible square and its mate cancel past the counits of two adjunctions. -/
+theorem mateEquiv_contract (q : u ≫ l' ≅ l ≫ h) :
+    r ◁ q.inv ≫ (α_ r u l').inv ≫ (mateEquiv adj adj' q.hom) ▷ l' ≫
+      (α_ h r' l').hom ≫ h ◁ adj'.counit =
+    (α_ r l h).inv ≫ adj.counit ▷ h ≫ (λ_ h).hom ≫ (ρ_ h).inv := by
+  rw [adj.mateEquiv_counit adj' q.hom]
+  simp
+
+/-- Contracting the middle adjunction commutes with pasting the two outer squares.
+Only the middle square needs to be invertible. -/
+theorem hcomp_contract {F : a ⟶ w} {F' : b ⟶ z} {G : w ⟶ i} {G' : z ⟶ j}
+    {t : a ⟶ b} {v : i ⟶ j} (P : F ≫ h ⟶ t ≫ F') (q : u ≫ l' ≅ l ≫ h)
+    (S : G ≫ v ⟶ h ≫ G') :
+    (α_ (F ≫ r) (l ≫ G) v).hom ≫
+      (F ≫ r) ◁ rightAdjointSquare.hcomp S q.inv ≫ (α_ _ _ _).inv ≫
+      rightAdjointSquare.hcomp (mateEquiv adj adj' q.hom) P ▷ (l' ≫ G') ≫
+      (α_ _ _ _).hom ≫ t ◁ contract F' adj'.counit G' =
+    contract F adj.counit G ▷ v ≫ rightAdjointSquare.hcomp S P := by
+  calc
+    _ = 𝟙 _ ⊗≫
+        (F ≫ r ≫ l) ◁ S ⊗≫
+        F ◁ r ◁ q.inv ▷ G' ⊗≫
+        F ◁ (mateEquiv adj adj' q.hom) ▷ (l' ≫ G') ⊗≫
+        (P ▷ (r' ≫ l') ≫ (t ≫ F') ◁ adj'.counit) ▷ G' ⊗≫
+        𝟙 _ := by
+      simp only [rightAdjointSquare.hcomp, contract_def]
+      bicategory
+    _ = 𝟙 _ ⊗≫
+        (F ≫ r ≫ l) ◁ S ⊗≫
+        F ◁ (r ◁ q.inv ≫ (α_ r u l').inv ≫
+          (mateEquiv adj adj' q.hom) ▷ l' ≫ (α_ h r' l').hom ≫
+          h ◁ adj'.counit) ▷ G' ⊗≫
+        P ▷ G' ⊗≫ 𝟙 _ := by
+      rw [← whisker_exchange]
+      bicategory
+    _ = 𝟙 _ ⊗≫
+        F ◁ ((r ≫ l) ◁ S ≫
+          adj.counit ▷ (h ≫ G')) ⊗≫
+        P ▷ G' ⊗≫ 𝟙 _ := by
+      rw [adj.mateEquiv_contract adj' q]
+      bicategory
+    _ = _ := by
+      rw [whisker_exchange]
+      simp only [rightAdjointSquare.hcomp, contract_def]
+      bicategory
+
+end CategoryTheory.Bicategory.Adjunction

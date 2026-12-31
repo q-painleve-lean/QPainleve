@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Bicategory.Equivalence.Contraction
+public import QPainleve.CategoryTheory.Bicategory.Contraction
 public import TauCeti.CategoryTheory.Bicategory.Adjunction.Basic
 
 /-! # Comparisons of equivalent presentations of a common object
