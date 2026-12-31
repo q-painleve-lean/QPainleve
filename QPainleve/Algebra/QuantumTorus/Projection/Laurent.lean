@@ -60,6 +60,12 @@ local notation "E" => projectionLaurentEquiv o h q hw
   change (E n (T k) : A) = (inc) (T k) * _
   rw [projectionLaurentEquiv_T, coe_projectionBasis, laurentEval_T]
 
+@[simp] theorem laurentEval_projectionLaurentEquiv_symm {n : ℤ} (a : G n) :
+    (inc) ((E n).symm a) = (a : A) * ↑((Y) ^ (-n)) := by
+  obtain ⟨p, rfl⟩ := (E n).surjective a
+  rw [LinearEquiv.symm_apply_apply, coe_projectionLaurentEquiv, zpow_neg,
+    mul_assoc, Units.mul_inv, mul_one]
+
 /-- Every homogeneous element has a unique Laurent coefficient. -/
 theorem mem_projectionGrade_iff_existsUnique (n : ℤ) (a : A) :
     a ∈ G n ↔ ∃! p : R[T;T⁻¹], (inc) p * ↑((Y) ^ n) = a := by
@@ -98,6 +104,15 @@ theorem projectionLaurentEquiv_mul (i j : ℤ) (p r : R[T;T⁻¹]) :
     map_mul, zpow_add, Units.val_mul, mul_assoc, ← mul_assoc (↑((Y) ^ i) : A),
     mul_laurentEval_of_mem_projectionGrade o h q (zpow_F_mem_projectionGrade o h q hw i),
     mul_assoc, mul_assoc]
+
+/-- The product of ordered basis elements picks up the commutation factor
+from the shift of the first element and the Laurent exponent of the second. -/
+theorem projectionBasis_mul (i j k l : ℤ) :
+    (projectionBasis o h q hw i k : A) * (projectionBasis o h q hw j l : A) =
+      ((q ^ (i * l) : Rˣ) : R) • (projectionBasis o h q hw (i + j) (k + l) : A) := by
+  rw [← projectionLaurentEquiv_T, ← projectionLaurentEquiv_T,
+    ← projectionLaurentEquiv_T, projectionLaurentEquiv_mul, rescale_T, ← zpow_mul,
+    mul_left_comm, ← T_add, ← smul_eq_C_mul, map_smul, Submodule.coe_smul_of_tower]
 
 variable (hx : IsPrimitive x)
 

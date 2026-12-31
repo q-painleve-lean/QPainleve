@@ -74,7 +74,8 @@ local notation "eL" => projectionLeftEquiv o h q hw
 local notation "eD" => projectionRightEquiv o h q hw
 
 /-- In coordinates the middle scalars multiply before crossing the first shift. -/
-theorem projectionTensorMul_tmul_equiv (i j : ℤ) (p r : R[T;T⁻¹]) :
+@[simp] theorem projectionTensorMul_projectionRightEquiv_tmul_projectionLeftEquiv
+    (i j : ℤ) (p r : R[T;T⁻¹]) :
     μ i j (eD i p ⊗ₜ[R[T;T⁻¹]] eL j r) =
       eL (i + j) (rescaleEquiv (q ^ i) (p * r)) := by
   apply Subtype.ext
@@ -98,7 +99,7 @@ theorem projectionTensorMul_bijective (i j : ℤ) : Function.Bijective (μ i j) 
         ((σ i).toSemilinearMap.comp u.toLinearMap) := by
     apply TensorProduct.ext'
     intro p r
-    exact projectionTensorMul_tmul_equiv o h q hw i j p r
+    exact projectionTensorMul_projectionRightEquiv_tmul_projectionLeftEquiv o h q hw i j p r
   apply (Function.Bijective.of_comp_iff _ e.bijective).mp
   change Function.Bijective ((μ i j).comp e.toLinearMap)
   rw [he]
@@ -118,6 +119,14 @@ def projectionTensorMulEquiv (i j : ℤ) :
     (projectionTensorMulEquiv o h q hx i j).symm (eL (i + j) p) =
       eD i 1 ⊗ₜ[R[T;T⁻¹]] eL j ((rescaleEquiv (q ^ i)).symm p) := by
   rw [LinearEquiv.symm_apply_eq, projectionTensorMulEquiv_apply,
-    projectionTensorMul_tmul_equiv, one_mul, AlgEquiv.apply_symm_apply]
+    projectionTensorMul_projectionRightEquiv_tmul_projectionLeftEquiv, one_mul,
+    AlgEquiv.apply_symm_apply]
+
+/-- The inverse multiplication map on an arbitrary homogeneous element in left coordinates. -/
+theorem projectionTensorMulEquiv_symm_apply (i j : ℤ) (a : L (i + j)) :
+    (projectionTensorMulEquiv o h q hx i j).symm a =
+      eD i 1 ⊗ₜ[R[T;T⁻¹]] eL j ((rescaleEquiv (q ^ i)).symm ((eL (i + j)).symm a)) := by
+  obtain ⟨p, rfl⟩ := (eL (i + j)).surjective a
+  rw [projectionTensorMulEquiv_symm_projectionLeftEquiv, LinearEquiv.symm_apply_apply]
 
 end Orientation

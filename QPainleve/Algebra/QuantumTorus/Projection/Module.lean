@@ -100,21 +100,31 @@ def projectionRightEquiv (n : ℤ) : R[T;T⁻¹] ≃ₗ[R[T;T⁻¹]] D n where
 local notation "eL" => projectionLeftEquiv o h q hw
 local notation "eD" => projectionRightEquiv o h q hw
 
+theorem coe_projectionLeftEquiv_eq_projectionLaurentEquiv (n : ℤ) (p : R[T;T⁻¹]) :
+    (eL n p : A) = (E n p : A) := by rfl
+
+theorem coe_projectionRightEquiv_eq_projectionLaurentEquiv_rescaleEquiv (n : ℤ) (p : R[T;T⁻¹]) :
+    (eD n p : A) = E n (rescaleEquiv (q ^ n) p) := by rfl
+
 @[simp] theorem coe_projectionLeftEquiv (n : ℤ) (p : R[T;T⁻¹]) :
-    (eL n p : A) = (inc) p * ↑((Y) ^ n) :=
-  coe_projectionLaurentEquiv o h q hw n p
+    (eL n p : A) = (inc) p * ↑((Y) ^ n) := by
+  rw [coe_projectionLeftEquiv_eq_projectionLaurentEquiv, coe_projectionLaurentEquiv]
 
 @[simp] theorem coe_projectionRightEquiv (n : ℤ) (p : R[T;T⁻¹]) :
     (eD n p : A) = (↑((Y) ^ n) : A) * (inc) p := by
   rw [mul_laurentEval_of_mem_projectionGrade o h q (zpow_F_mem_projectionGrade o h q hw n),
     ← rescaleEquiv_apply]
-  exact coe_projectionLaurentEquiv o h q hw n (rescaleEquiv (q ^ n) p)
+  rw [coe_projectionRightEquiv_eq_projectionLaurentEquiv_rescaleEquiv, coe_projectionLaurentEquiv]
+
+/-- The right coordinates in degree zero are independent of the chosen complement. -/
+theorem projectionRightEquiv_zero_eq {w' : N} (hw' : x w' = 1) :
+    eD 0 = projectionRightEquiv o h q hw' 0 := by
+  refine LinearEquiv.ext fun p ↦ Subtype.ext ?_
+  simp
 
 @[simp] theorem laurentEval_projectionLeftEquiv_symm {n : ℤ} (a : L n) :
-    (inc) ((eL n).symm a) = (a : A) * ↑((Y) ^ (-n)) := by
-  obtain ⟨p, rfl⟩ := (eL n).surjective a
-  rw [LinearEquiv.symm_apply_apply, coe_projectionLeftEquiv, zpow_neg,
-    mul_assoc, Units.mul_inv, mul_one]
+    (inc) ((eL n).symm a) = (a : A) * ↑((Y) ^ (-n)) :=
+  laurentEval_projectionLaurentEquiv_symm o h q hw a
 
 @[simp] theorem laurentEval_projectionRightEquiv_symm {n : ℤ} (a : D n) :
     (inc) ((eD n).symm a) = (↑((Y) ^ (-n)) : A) * a := by

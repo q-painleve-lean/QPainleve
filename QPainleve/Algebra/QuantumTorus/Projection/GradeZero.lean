@@ -74,6 +74,34 @@ variable (hx : IsPrimitive x)
 @[simp] theorem coe_projectionGradeZeroEquiv (p : R[T;T⁻¹]) :
     (projectionGradeZeroEquiv o h q hx p : A) = (inc) p := by rfl
 
+local notation "E" => projectionGradeZeroEquiv o h q hx
+local notation "X₀" => projectionXZero o h q x
+
+@[simp] theorem projectionGradeZeroEquiv_T (k : ℤ) :
+    E (T k) = ↑((X₀) ^ k) :=
+  AlgHom.apply_laurentPolynomial_T_of_apply_T_one (φ := (E).toAlgHom) (u := X₀)
+    (Subtype.ext (laurentEval_T_one (X))) k
+
+@[simp] theorem projectionGradeZeroEquiv_symm_coe_zpow_projectionXZero (k : ℤ) :
+    (E).symm ↑((X₀) ^ k) = T k :=
+  (AlgEquiv.symm_apply_eq _).mpr (projectionGradeZeroEquiv_T o h q hx k).symm
+
+@[simp] theorem projectionGradeZeroEquiv_symm_projectionXZero :
+    (E).symm ↑(X₀) = T 1 := by
+  simpa only [zpow_one] using projectionGradeZeroEquiv_symm_coe_zpow_projectionXZero o h q hx 1
+
+@[simp] theorem projectionGradeZeroEquiv_symm_coe_inv_projectionXZero :
+    (E).symm ↑((X₀)⁻¹) = T (-1) := by
+  simpa only [zpow_neg_one] using
+    projectionGradeZeroEquiv_symm_coe_zpow_projectionXZero o h q hx (-1)
+
+/-- The chart in degree zero agrees with the canonical algebra coordinates. -/
+theorem projectionLaurentEquiv_zero {w : N} (hw : x w = 1) (p : R[T;T⁻¹]) :
+    projectionLaurentEquiv o h q hw 0 p = E p := by
+  apply Subtype.ext
+  rw [coe_projectionLaurentEquiv, coe_projectionGradeZeroEquiv, zpow_zero,
+    Units.val_one, mul_one]
+
 @[simp] theorem laurentEval_projectionGradeZeroEquiv_symm (a : G 0) :
     (inc) ((projectionGradeZeroEquiv o h q hx).symm a) = (a : A) := by
   rw [← coe_projectionGradeZeroEquiv o h q hx, AlgEquiv.apply_symm_apply]

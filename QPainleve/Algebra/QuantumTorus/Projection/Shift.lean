@@ -50,6 +50,12 @@ local notation "act" => projectionShiftAction o h q x
 theorem projectionShiftAction_apply (n : ℤ) (p : R[T;T⁻¹]) (a : S n) :
     act H n p a = (rescaleEquiv (q ^ n)).symm p • a := by rfl
 
+/-- The monomial of exponent `k` acts in degree `n` with the factor `q ^ (-(n * k))`. -/
+theorem projectionShiftAction_T_apply (n k : ℤ) (a : S n) :
+    act H n (T k) a = (C ((q ^ (-(n * k)) : Rˣ) : R) * T k) • a := by
+  rw [projectionShiftAction_apply, rescaleEquiv_symm_apply, rescale_T, inv_zpow,
+    ← zpow_mul, zpow_neg]
+
 /-- On a pure tensor the residual action multiplies the first factor on the left. -/
 theorem projectionShiftAction_tmul {n : ℤ} (p : R[T;T⁻¹]) {a a' : D n}
     (ha' : (a' : A) = (inc) p * a) (b : H) :
@@ -131,7 +137,15 @@ theorem projectionShiftTransport_def (i j : ℤ) :
     F H hw i j ((E H hw i).symm b) = (E H hw j).symm b :=
   congrArg (E H hw j).symm ((E H hw i).apply_symm_apply b)
 
-@[simp] theorem projectionShiftTransport_tmul (i j : ℤ) (p : R[T;T⁻¹]) (b : H) :
+/-- Transport a pure tensor by moving its right Laurent coordinate to the second factor. -/
+theorem projectionShiftTransport_tmul (i j : ℤ) (a : D i) (b : H) :
+    F H hw i j (a ⊗ₜ[R[T;T⁻¹]] b) =
+      eD j 1 ⊗ₜ[R[T;T⁻¹]] ((eD i).symm a • b) := by
+  rw [projectionShiftTransport_def, LinearEquiv.trans_apply, projectionShiftEquiv_tmul,
+    projectionShiftEquiv_symm_apply]
+
+@[simp] theorem projectionShiftTransport_projectionRightEquiv_tmul (i j : ℤ)
+    (p : R[T;T⁻¹]) (b : H) :
     F H hw i j (eD i p ⊗ₜ[R[T;T⁻¹]] b) = eD j p ⊗ₜ[R[T;T⁻¹]] b := by
   apply (E H hw j).injective
   simp only [projectionShiftEquiv_projectionShiftTransport, projectionShiftEquiv_tmul,
