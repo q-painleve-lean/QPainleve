@@ -17,22 +17,26 @@ variable {R : Type*} [Monoid R]
 
 /-- A nonnegative index takes powers of the first element. A negative index
 takes powers of the second, with no inverse or commutativity assumption. -/
-@[expose] def signedPow (x y : R) (i : ℤ) : R := x ^ i.toNat * y ^ (-i).toNat
+def signedPow (x y : R) (i : ℤ) : R := x ^ i.toNat * y ^ (-i).toNat
+
+/-- Evaluate at an arbitrary integer without choosing its sign. -/
+theorem signedPow_def (x y : R) (i : ℤ) :
+    signedPow x y i = x ^ i.toNat * y ^ (-i).toNat := by rfl
 
 @[simp] theorem signedPow_zero (x y : R) : signedPow x y 0 = 1 := by
-  simp [signedPow]
+  simp [signedPow_def]
 
 @[simp] theorem signedPow_natCast (x y : R) (n : ℕ) : signedPow x y n = x ^ n := by
-  simp [signedPow]
+  simp [signedPow_def]
 
 @[simp] theorem signedPow_neg_natCast (x y : R) (n : ℕ) :
     signedPow x y (-(n : ℤ)) = y ^ n := by
-  simp [signedPow]
+  simp [signedPow_def]
 
 /-- Prepending the first element creates a mixed product only at negative indices. -/
 theorem mul_signedPow_left (x y : R) (i : ℤ) :
     x * signedPow x y i = (if i < 0 then x * y else 1) * signedPow x y (i + 1) := by
-  unfold signedPow
+  rw [signedPow_def, signedPow_def]
   by_cases h : i < 0
   · rw [ite_eq_left h, show i.toNat = 0 by omega, show (i + 1).toNat = 0 by omega,
       show (-i).toNat = (-(i + 1)).toNat + 1 by omega, pow_succ']

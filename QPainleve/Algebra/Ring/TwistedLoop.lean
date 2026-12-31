@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Ring.Aut
 public import Mathlib.Algebra.Ring.Subring.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
-import QPainleve.Algebra.Group.SignedPow
+public import QPainleve.Algebra.Group.SignedPow
 import TauCeti.Algebra.Group.Semiconj
 import TauCeti.LinearAlgebra.Basis.Semilinear
 
@@ -333,20 +333,25 @@ def basis : Module.Basis ℤ L (TwistedLoop σ f) := Module.Basis.ofRepr (repr �
 
 instance : Module.Free L (TwistedLoop σ f) := .of_basis (basis σ f)
 
-/-- A reduced path is a power of one arrow, determined by signed length. -/
-theorem basis_apply (i : ℤ) :
-    basis σ f i = X σ f ^ i.toNat * Y σ f ^ (-i).toNat := by
+/-- The basis path at a signed index takes the corresponding power of the two arrows. -/
+theorem basis_eq_signedPow (i : ℤ) :
+    basis σ f i = signedPow (X σ f) (Y σ f) i := by
   apply (basis σ f).repr.injective
   rw [Module.Basis.repr_self]
   exact (act_signedPow_empty σ f i).symm
 
+/-- A reduced path is a power of one arrow, determined by signed length. -/
+theorem basis_apply (i : ℤ) :
+    basis σ f i = X σ f ^ i.toNat * Y σ f ^ (-i).toNat := by
+  rw [basis_eq_signedPow, Int.signedPow_def]
+
 @[simp] theorem basis_natCast (n : ℕ) : basis σ f n = X σ f ^ n := by
-  simp [basis_apply]
+  simp [basis_eq_signedPow]
 
 @[simp] theorem basis_neg_natCast (n : ℕ) : basis σ f (-(n : ℤ)) = Y σ f ^ n := by
-  simp [basis_apply]
+  simp [basis_eq_signedPow]
 
-@[simp] theorem basis_zero : basis σ f 0 = 1 := by simp [basis_apply]
+@[simp] theorem basis_zero : basis σ f 0 = 1 := by simp [basis_eq_signedPow]
 
 @[simp] theorem basis_one : basis σ f 1 = X σ f := by
   simpa only [pow_one, Nat.cast_one] using basis_natCast σ f 1
@@ -370,18 +375,14 @@ theorem basis_apply (i : ℤ) :
 negative degree, with coefficient at the target. -/
 theorem X_mul_basis (i : ℤ) :
     X σ f * basis σ f i = (if i < 0 then f else 1) • basis σ f (i + 1) := by
-  rw [basis_apply, basis_apply, smul_eq_C_mul]
-  change X σ f * signedPow (X σ f) (Y σ f) i = _ * signedPow (X σ f) (Y σ f) (i + 1)
-  rw [mul_signedPow_left, X_mul_Y]
+  rw [basis_eq_signedPow, basis_eq_signedPow, smul_eq_C_mul, mul_signedPow_left, X_mul_Y]
   split <;> simp
 
 /-- Prepending the return arrow cancels a forward arrow precisely in
 positive degree, with coefficient at the twisted source. -/
 theorem Y_mul_basis (i : ℤ) :
     Y σ f * basis σ f i = (if 0 < i then σ f else 1) • basis σ f (i - 1) := by
-  rw [basis_apply, basis_apply, smul_eq_C_mul]
-  change Y σ f * signedPow (X σ f) (Y σ f) i = _ * signedPow (X σ f) (Y σ f) (i - 1)
-  rw [mul_signedPow_right, Y_mul_X]
+  rw [basis_eq_signedPow, basis_eq_signedPow, smul_eq_C_mul, mul_signedPow_right, Y_mul_X]
   split <;> simp
 
 /-- The vertex coefficients are supported at the empty path. -/
