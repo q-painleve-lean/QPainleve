@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 
 /-! # Naturality and presentations of the second isomorphism theorem -/
 
@@ -13,24 +14,37 @@ public section
 
 namespace Submodule
 
-variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {P Q S : Submodule R M} (h : Q ≤ P) (hs : P ≤ Q ⊔ S)
 
 local notation "e" => infSubquotientEquivOfLeSup h hs
 
-/-- A map of pairs of submodules commutes with the intersection comparison
+/-- A semilinear map of pairs of submodules commutes with the intersection comparison
 if it also takes the restricted pair to the restricted pair. -/
-theorem infSubquotientEquivOfLeSup_map {P' Q' S' : Submodule R N}
+theorem infSubquotientEquivOfLeSup_mapₛₗ {T N : Type*} [Ring T] [AddCommGroup N] [Module T N]
+    {σ : R →+* T} {P' Q' S' : Submodule T N}
+    (h' : Q' ≤ P') (hs' : P' ≤ Q' ⊔ S') (f : M →ₛₗ[σ] N)
+    (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
+    (hp' : P ⊓ S ≤ (P' ⊓ S').comap f) (hq' : Q ⊓ S ≤ (Q' ⊓ S').comap f)
+    (x : (P ⊓ S).Subquotient (Q ⊓ S)) :
+    infSubquotientEquivOfLeSup h' hs' (Subquotient.mapₛₗ f hp' hq' x) =
+      Subquotient.mapₛₗ f hp hq (e x) := by
+  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
+  rw [Subquotient.mapₛₗ_mk, infSubquotientEquivOfLeSup_apply_mk,
+    infSubquotientEquivOfLeSup_apply_mk, Subquotient.mapₛₗ_mk]
+  rfl
+
+/-- The linear specialization for `Subquotient.map`. -/
+theorem infSubquotientEquivOfLeSup_map {N : Type*} [AddCommGroup N] [Module R N]
+    {P' Q' S' : Submodule R N}
     (h' : Q' ≤ P') (hs' : P' ≤ Q' ⊔ S') (f : M →ₗ[R] N)
     (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
     (hp' : P ⊓ S ≤ (P' ⊓ S').comap f) (hq' : Q ⊓ S ≤ (Q' ⊓ S').comap f)
     (x : (P ⊓ S).Subquotient (Q ⊓ S)) :
     infSubquotientEquivOfLeSup h' hs' (Subquotient.map f hp' hq' x) =
       Subquotient.map f hp hq (e x) := by
-  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-  rw [Subquotient.map_mk, infSubquotientEquivOfLeSup_apply_mk,
-    infSubquotientEquivOfLeSup_apply_mk, Subquotient.map_mk]
-  rfl
+  simpa only [Subquotient.mapₛₗ_eq_map] using
+    infSubquotientEquivOfLeSup_mapₛₗ h hs h' hs' f hp hq hp' hq' x
 
 variable {H K : Submodule R M} (hH : H = P ⊓ S) (hK : K = Q ⊓ S)
 
