@@ -13,6 +13,7 @@ import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
 import QPainleve.LinearAlgebra.TensorProduct.Basic
 import QPainleve.RingTheory.Pure.Basic
+import TauCeti.RingTheory.LocalProperties.Fiber
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.Algebra.Module.Submodule.Map
 
@@ -98,9 +99,8 @@ include hd in
 identifies the stages it carries into one another. This applies over the
 test algebra itself, including when it has nilpotents. -/
 theorem map_baseChange₂_eq_of_surjective_eval_of_le
-    {X Y : Type*} [AddCommMonoid X] [Module R X] [AddCommGroup Y] [Module R Y]
-    (a : M →ₗ[R] X →ₗ[R] Y) [Module.Finite S (S ⊗[R] Y)]
-    [FaithfulSMul S (S ⊗[R] Y)]
+    {X Y : Type*} [AddCommMonoid X] [Module S X] [AddCommGroup Y] [Module S Y]
+    (a : S ⊗[R] M →ₗ[S] X →ₗ[S] Y) [Module.Finite S Y] [FaithfulSMul S Y]
     [Module.Finite S (Q.baseChange S)]
     (hi : ∀ (m : Ideal S) [m.IsMaximal],
       Injective ((Q.baseChange S).subtype.lTensor m.ResidueField))
@@ -108,10 +108,10 @@ theorem map_baseChange₂_eq_of_surjective_eval_of_le
       [IsScalarTower R S K], ∀ x ∈ ker (d.baseChange K), x ≠ 0 →
         Injective ((b.baseChange₂ K x).domRestrict (P.baseChange K)) ∧
         finrank K (Q.baseChange K) ≤ finrank K (P.baseChange K))
-    {x : S ⊗[R] M} (hx : x ∈ L) (hs : Surjective (a.baseChange₂ S x))
+    {x : S ⊗[R] M} (hx : x ∈ L) (hs : Surjective (a x))
     (hle : (P.baseChange S).map (b.baseChange₂ S x) ≤ Q.baseChange S) :
     (P.baseChange S).map (b.baseChange₂ S x) = Q.baseChange S := by
-  have h := d.fittingIdeal_coker_dualMap_le_ker_of_surjective_apply S S (a.baseChange₂ S) hx hs
+  have h := d.fittingIdeal_coker_dualMap_le_ker_of_surjective_apply S S a hx hs
   have := d.invertible_ker_baseChange_of_geometric S hd h
   let y : L := ⟨x, hx⟩
   have hg : span S {y} = ⊤ := by
@@ -119,15 +119,13 @@ theorem map_baseChange₂_eq_of_surjective_eval_of_le
     refine surjective_of_lTensor_residueField_maximal (R := S) (M := S) (N := ↥L)
       (toSpanSingleton S ↥L y) ?_
     intro m _
-    have ht : Nontrivial (m.ResidueField ⊗[S] (S ⊗[R] Y)) := by
-      apply (mem_support_iff_nontrivial_residueField_tensorProduct
-        (M := S ⊗[R] Y) (⟨m, inferInstance⟩ : PrimeSpectrum S)).mp
-      rw [mem_support_iff_of_finite, annihilator_eq_bot.mpr inferInstance]
-      exact bot_le
+    have ht : Nontrivial (m.ResidueField ⊗[S] Y) :=
+      Module.nontrivial_of_finrank_pos (Module.finrank_residueField_pos_of_faithfulSMul
+        (M := Y) (⟨m, inferInstance⟩ : PrimeSpectrum S))
     have hn : (1 : m.ResidueField) ⊗ₜ[S] y ≠ 0 := by
       intro hz
       apply ne_zero_of_surjective (baseChange_surjective m.ResidueField hs)
-      have he := congrArg (((a.baseChange₂ S).comp (L).subtype).baseChange₂ m.ResidueField) hz
+      have he := congrArg ((a.comp (L).subtype).baseChange₂ m.ResidueField) hz
       rw [baseChange₂_tmul, one_smul, map_zero] at he
       exact he
     change Surjective ((toSpanSingleton S ↥L y).baseChange m.ResidueField)
