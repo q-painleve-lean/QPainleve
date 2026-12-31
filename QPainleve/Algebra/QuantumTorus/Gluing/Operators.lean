@@ -142,10 +142,15 @@ theorem gluingOperators_X_val : (p).X.val = gluingCoordinate q l r U.val hu hv :
   rw [map_smul] at h
   exact h.symm
 
+/-- Every integer power of the shift translates by its exponent. -/
+theorem gluingOperators_F_zpow_val (j : ℤ) :
+    ((p).F ^ j).val = translate (1 : ℤ) l r j := by
+  change (translation (1 : ℤ) l r (ofAdd 1) ^ j).val = _
+  rw [← map_zpow, translation_apply, toAdd_zpow, toAdd_ofAdd, zsmul_eq_mul, mul_one, Int.cast_id]
+
 @[simp] theorem gluingOperators_F_zpow_vertex (j i : ℤ) (x : H) :
     ((p).F ^ j).val (ι i x) = ι (i + j) x := by
-  change (translation (1 : ℤ) l r (ofAdd 1) ^ j).val (ι i x) = _
-  rw [translation_zpow_vertex, zsmul_eq_mul, mul_one, Int.cast_id, add_comm]
+  rw [gluingOperators_F_zpow_val, translate_vertex, add_comm]
 
 end
 

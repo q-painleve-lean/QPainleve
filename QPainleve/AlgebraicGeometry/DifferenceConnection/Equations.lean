@@ -9,7 +9,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Sections
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Regular
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Intertwiner
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel

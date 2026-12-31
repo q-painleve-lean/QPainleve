@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
 
 /-! # The finite jet spaces for cyclic flag tests

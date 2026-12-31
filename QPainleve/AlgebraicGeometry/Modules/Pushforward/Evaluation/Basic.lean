@@ -52,9 +52,9 @@ theorem epi_counit_of_epi_fibers (M : X.Modules) [M.IsFiniteType] [M.IsQuasicohe
     (he : ∀ s : S, Epi ((pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)).counit.app
       ((pullback (f.fiberι s)).obj M))) :
     Epi ((pullbackPushforwardAdjunction f).counit.app M) :=
-  Hom.epi_of_forall_epi_pullback_of_jointlySurjective
+  Hom.epi_of_forall_epi_pullback_of_specializes
     (N := M) (M := (pullback f).obj ((pushforward f).obj M))
-    _ f.fiberι (fun x ↦ ⟨f x, f.asFiber x, f.fiberι_asFiber x⟩) fun s ↦ by
+    _ f.fiberι (fun x ↦ ⟨f x, f.asFiber x, by rw [f.fiberι_asFiber]⟩) fun s ↦ by
       let w : CommSq (f.fiberι s) (f.fiberToSpecResidueField s) f (S.fromSpecResidueField s) :=
         (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq
       have : Epi ((pushforwardBaseChange w).app M) := hb s
