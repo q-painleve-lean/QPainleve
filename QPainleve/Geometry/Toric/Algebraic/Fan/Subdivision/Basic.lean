@@ -11,6 +11,11 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 # Basic lemmas for fan subdivisions
 
 Preservation of nonemptiness of cones under subdivisions of fans.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.IsSubdivision.nonempty_cones_of_nonempty`: a subdivision of a nonempty fan
+  is nonempty.
 -/
 
 public section

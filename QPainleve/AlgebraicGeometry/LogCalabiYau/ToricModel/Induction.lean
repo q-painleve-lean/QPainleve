@@ -5,17 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.FieldTheory.IsSepClosed
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
+import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Blowup
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Reduction

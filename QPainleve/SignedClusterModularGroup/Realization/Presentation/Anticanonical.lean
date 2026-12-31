@@ -24,6 +24,14 @@ lattice. The moving family retains the original pair as its reference fiber.
 
 The construction combines `IdealSheafData.hasToricPresentation_of_anticanonical_cycle` with
 `exists_picardGroupEquivs_of_toric_presentation`.
+
+## Main declarations
+
+* `QPainleve.SignedClusterModularGroup.exists_picardGroupEquivs_of_anticanonical_cycle`:
+  toric seed and Picard cluster modular group identification for a primitive nef square-zero
+  anticanonical cycle.
+* `QPainleve.CyclePair.exists_picardGroupEquivs`: `CyclePair` formulation (with primitivity
+  automatic from `D² = 0`).
 -/
 
 public section
@@ -46,6 +54,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {n : ℕ} [NeZero n]
 
 local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
+
 /-- A numbered primitive nef square-zero anticanonical cycle on a smooth projective
 rational surface admits a toric seed on `Fin (12 - n)`. Its signed and
 unsigned opposite cluster modular groups identify with the signed boundary

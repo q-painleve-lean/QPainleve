@@ -5,17 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Birational.Birational
-public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
 import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.ZeroComplexityTower

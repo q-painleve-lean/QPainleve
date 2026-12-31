@@ -17,6 +17,13 @@ Two regular fans in a rank-two lattice with the same support admit a regular com
 subdivision, proved via Tau Ceti's rank-two star-subdivision factorization. In particular,
 two complete regular surface fans admit a regular common subdivision after transporting
 along a fan equivalence.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.exists_regular_common_subdivision`: regular common subdivision of two
+  regular rank-two fans with matching support.
+* `TauCeti.Toric.FanEquiv.exists_common_regular_subdivision_of_complete`: regular common
+  subdivision of two complete regular surface fans along a fan equivalence.
 -/
 
 public section

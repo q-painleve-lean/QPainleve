@@ -229,6 +229,10 @@ def reindexRightEquiv :
 @[simp]
 theorem reindexRightEquiv_apply_val : (reindexRightEquiv e).val = e.val := (rfl)
 
+@[simp]
+theorem reindexRightEquiv_symm_apply_val (f : SignedTorelliPairIso A (B.reindex act) G 1) :
+    ((reindexRightEquiv (A := A) (B := B) (G := G) (act := act)).symm f).val = f.val := (rfl)
+
 end SignedTorelliPairIso
 
 end SurfacePair
@@ -261,6 +265,22 @@ def signedTorelliPairIsoReindexEquiv
     (act : DihedralGroup n) :
     P.SignedTorelliPairIso Q G act ≃ P.SignedTorelliPairIso (Q.reindex act) G 1 :=
   SurfacePair.SignedTorelliPairIso.reindexRightEquiv
+
+@[simp]
+theorem signedTorelliPairIsoReindexEquiv_apply_val
+    (G : (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface))
+    (act : DihedralGroup n) (e : P.SignedTorelliPairIso Q G act) :
+    (P.signedTorelliPairIsoReindexEquiv Q G act e).val = e.val :=
+  (rfl)
+
+@[simp]
+theorem signedTorelliPairIsoReindexEquiv_symm_apply_val
+    (G : (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface))
+    (act : DihedralGroup n) (e : P.SignedTorelliPairIso (Q.reindex act) G 1) :
+    ((P.signedTorelliPairIsoReindexEquiv Q G act).symm e).val = e.val :=
+  (rfl)
 
 /-- **Dihedral reduction on existence.** A Picard isometry realizes a dihedral action `act`
 between `P` and `Q` iff it realizes the identity action `1` between `P` and `Q.reindex act`. -/

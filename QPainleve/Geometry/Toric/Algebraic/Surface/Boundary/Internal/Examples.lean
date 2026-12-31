@@ -405,14 +405,15 @@ theorem period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints [NeZero (2 : F
   let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-  exact Pc.period_eq_or_eq_inv_of_pairIso_of_span_neg_two e
+  exact Pc.period_eq_or_eq_inv_of_pairIso_of_cyclic e
     (fun y ↦ ⟨(Tc.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0,
       Tc.boundaryOrthogonalEquivRelation.injective (by
         rw [map_zsmul, LinearEquiv.apply_symm_apply]
         exact eq_smul_projectivePlaneThreePointsCharge b hi
           (Tc.boundaryOrthogonalEquivRelation y))⟩)
-    (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c)
-    (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi d)
+    (by rw [intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c]; norm_num)
+    ((intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi d).trans
+      (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c).symm)
 
 /-- **Moduli distinction for `ℙ²` blown up at three boundary points.** Two three-point internal
 blow-ups of `ℙ²` whose periods on `(1, 1, 1)` are neither equal nor mutually inverse are not
@@ -672,14 +673,15 @@ theorem period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints [NeZero (
   let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-  exact Pc.period_eq_or_eq_inv_of_pairIso_of_span_neg_two e
+  exact Pc.period_eq_or_eq_inv_of_pairIso_of_cyclic e
     (fun y ↦ ⟨(Tc.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0,
       Tc.boundaryOrthogonalEquivRelation.injective (by
         rw [map_zsmul, LinearEquiv.apply_symm_apply]
         exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi
           (Tc.boundaryOrthogonalEquivRelation y))⟩)
-    (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c)
-    (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi d)
+    (by rw [intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c]; norm_num)
+    ((intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi d).trans
+      (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c).symm)
 
 /-- **Moduli distinction for `𝔽_0 = ℙ¹ × ℙ¹` blown up at two opposite boundary points.** Two
 choices of parameters whose periods on `(1, 1)` are neither equal nor mutually inverse yield

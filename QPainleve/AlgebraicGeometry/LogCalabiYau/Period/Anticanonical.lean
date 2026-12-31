@@ -30,8 +30,8 @@ Reversing the numbering inverts it.
 * `QPainleve.CyclePair.period`: the oriented period character of a `CyclePair` (Looijenga pair).
 * `QPainleve.CyclePair.isRootFree_of_period_ne_one`,
   `QPainleve.CyclePair.isRootFree_of_span_neg_two`,
-  `QPainleve.CyclePair.period_eq_or_eq_inv_of_pairIso_of_span_neg_two`, and
-  `QPainleve.CyclePair.isEmpty_pairIso_of_period_ne_of_span_neg_two`: root-freeness and
+  `QPainleve.CyclePair.period_eq_or_eq_inv_of_pairIso_of_cyclic`, and
+  `QPainleve.CyclePair.isEmpty_pairIso_of_period_ne_of_cyclic`: root-freeness and
   pair-isomorphism obstruction criteria from the period character.
 -/
 
@@ -328,28 +328,35 @@ theorem isRootFree_of_span_neg_two {α : P.boundaryOrthogonal}
   · simpa using hper
   · simpa using inv_ne_one.mpr hper
 
-/-- **Period invariance up to inversion for rank-one `(-2)`-generated pairs.** If `P` has cyclic
-`D^⊥ = ℤ · α` with `α² = -2` and `β ∈ Q.boundaryOrthogonal` also has `β² = -2`, then any surface
-pair isomorphism `P.pair ≅ Q.pair` forces `φ_P(α) = φ_Q(β)` or `φ_P(α) = φ_Q(β)⁻¹`. -/
-theorem period_eq_or_eq_inv_of_pairIso_of_span_neg_two {Q : CyclePair k₀ n}
+/-- **Period invariance up to inversion for cyclic non-isotropic `D^⊥`.** If `P` has cyclic
+`D^⊥ = ℤ · α` with `α² ≠ 0` and `β ∈ Q.boundaryOrthogonal` has the same self-intersection
+`β² = α²`, then any surface-pair isomorphism `P.pair ≅ Q.pair` forces `φ_P(α) = φ_Q(β)` or
+`φ_P(α) = φ_Q(β)⁻¹`. -/
+theorem period_eq_or_eq_inv_of_pairIso_of_cyclic {Q : CyclePair k₀ n}
     (e : P.pair ≅ Q.pair) {α : P.boundaryOrthogonal} {β : Q.boundaryOrthogonal}
     (hgen : ∀ y : P.boundaryOrthogonal, ∃ m : ℤ, y = m • α)
-    (hαsq : Chow.intersectionBilinForm k₀ P.surface α.val α.val = -2)
-    (hβsq : Chow.intersectionBilinForm k₀ Q.surface β.val β.val = -2) :
+    (hαne : Chow.intersectionBilinForm k₀ P.surface α.val α.val ≠ 0)
+    (hsq : Chow.intersectionBilinForm k₀ Q.surface β.val β.val =
+      Chow.intersectionBilinForm k₀ P.surface α.val α.val) :
     P.period (Multiplicative.ofAdd α) = Q.period (Multiplicative.ofAdd β) ∨
       P.period (Multiplicative.ofAdd α) = (Q.period (Multiplicative.ofAdd β))⁻¹ := by
   let φ := P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry Q.toNumberedSurfacePair e
   obtain ⟨m, hmEq⟩ := hgen (φ β)
-  have hφsq : Chow.intersectionBilinForm k₀ P.surface (φ β).val (φ β).val = -2 :=
-    (φ.map_app β β).trans hβsq
-  have hsq : m * m * (-2) = -2 := by
+  have hφsq : Chow.intersectionBilinForm k₀ P.surface (φ β).val (φ β).val =
+      Chow.intersectionBilinForm k₀ P.surface α.val α.val :=
+    (φ.map_app β β).trans hsq
+  have hmul : (m * m) * Chow.intersectionBilinForm k₀ P.surface α.val α.val =
+      1 * Chow.intersectionBilinForm k₀ P.surface α.val α.val := by
     rw [hmEq, Submodule.coe_smul_of_tower, LinearMap.BilinForm.smul_left,
-      LinearMap.BilinForm.smul_right, hαsq] at hφsq
+      LinearMap.BilinForm.smul_right] at hφsq
     simpa [smul_eq_mul, mul_assoc] using hφsq
-  have hm : m = 1 ∨ m = -1 := mul_self_eq_one_iff.mp (by omega)
-  have hper := P.period_pairIsoBoundaryOrthogonalIsometry e β
-  rw [show P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry
-      Q.toNumberedSurfacePair e β = m • α from hmEq, ofAdd_zsmul, map_zpow] at hper
+  have hm : m = 1 ∨ m = -1 := mul_self_eq_one_iff.mp (mul_right_cancel₀ hαne hmul)
+  have hper : P.period (Multiplicative.ofAdd (φ β)) =
+      Q.period (Multiplicative.ofAdd β) ^
+        (DihedralGroup.cycleOrientationSign
+          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) :=
+    P.period_pairIsoBoundaryOrthogonalIsometry e β
+  rw [hmEq, ofAdd_zsmul, map_zpow] at hper
   rcases hm with rfl | rfl <;>
     rcases Int.units_eq_one_or (DihedralGroup.cycleOrientationSign
       ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle)) with hs | hs
@@ -358,17 +365,18 @@ theorem period_eq_or_eq_inv_of_pairIso_of_span_neg_two {Q : CyclePair k₀ n}
   · right; simpa [hs] using congrArg Inv.inv hper
   · left; simpa [hs] using congrArg Inv.inv hper
 
-/-- **Moduli distinction for rank-one `(-2)`-generated pairs.** If `D^⊥ = ℤ · α` with `α² = -2` on
-`P` and `β² = -2` on `Q` have periods that are neither equal nor mutually inverse, then `P` and `Q`
-are not isomorphic as surface pairs. -/
-theorem isEmpty_pairIso_of_period_ne_of_span_neg_two {Q : CyclePair k₀ n}
+/-- **Moduli distinction for cyclic non-isotropic `D^⊥`.** If `D^⊥ = ℤ · α` with `α² ≠ 0` on `P`
+and `β ∈ Q.boundaryOrthogonal` has `β² = α²` with periods neither equal nor mutually inverse, then
+`P` and `Q` are not isomorphic as surface pairs. -/
+theorem isEmpty_pairIso_of_period_ne_of_cyclic {Q : CyclePair k₀ n}
     {α : P.boundaryOrthogonal} {β : Q.boundaryOrthogonal}
     (hgen : ∀ y : P.boundaryOrthogonal, ∃ m : ℤ, y = m • α)
-    (hαsq : Chow.intersectionBilinForm k₀ P.surface α.val α.val = -2)
-    (hβsq : Chow.intersectionBilinForm k₀ Q.surface β.val β.val = -2)
+    (hαne : Chow.intersectionBilinForm k₀ P.surface α.val α.val ≠ 0)
+    (hsq : Chow.intersectionBilinForm k₀ Q.surface β.val β.val =
+      Chow.intersectionBilinForm k₀ P.surface α.val α.val)
     (hne : P.period (Multiplicative.ofAdd α) ≠ Q.period (Multiplicative.ofAdd β) ∧
       P.period (Multiplicative.ofAdd α) ≠ (Q.period (Multiplicative.ofAdd β))⁻¹) :
     IsEmpty (P.pair ≅ Q.pair) :=
-  ⟨fun e ↦ (P.period_eq_or_eq_inv_of_pairIso_of_span_neg_two e hgen hαsq hβsq).elim hne.1 hne.2⟩
+  ⟨fun e ↦ (P.period_eq_or_eq_inv_of_pairIso_of_cyclic e hgen hαne hsq).elim hne.1 hne.2⟩
 
 end QPainleve.CyclePair

@@ -132,6 +132,7 @@ theorem rotate_zero : P.rotate 0 = P := by
 theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
   simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
 
+/-- Reversing the boundary cycle is the dihedral reindexing by `sr 0`. -/
 theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
   rw [reindex_sr, neg_zero, rotate_zero]
 
@@ -146,12 +147,15 @@ theorem boundaryOrthogonal_rotate (a : ZMod n) :
 theorem boundaryOrthogonal_reindex (g : DihedralGroup n) :
     (P.reindex g).boundaryOrthogonal = P.boundaryOrthogonal := (rfl)
 
+@[simp]
 theorem boundaryLineBundleClass_reverse :
     P.reverse.boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
+@[simp]
 theorem boundaryLineBundleClass_rotate (a : ZMod n) :
     (P.rotate a).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
+@[simp]
 theorem boundaryLineBundleClass_reindex (g : DihedralGroup n) :
     (P.reindex g).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
@@ -359,6 +363,7 @@ def ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S] [SmoothOfRelativeDimension 
   cycle := A
   anticanonical := hD.mk_canonicalBundle.symm
 
+@[simp]
 theorem ofIsLogCalabiYauPair_surface {X : Scheme.{u}} [X.Over S]
     [SmoothOfRelativeDimension 2 (X ↘ S)] [Scheme.IsRationalOver (X ↘ S)]
     {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
@@ -366,6 +371,16 @@ theorem ofIsLogCalabiYauPair_surface {X : Scheme.{u}} [X.Over S]
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) :
     (ofIsLogCalabiYauPair hD A).surface = X :=
+  (rfl)
+
+@[simp]
+theorem ofIsLogCalabiYauPair_boundaryIdeal {X : Scheme.{u}} [X.Over S]
+    [SmoothOfRelativeDimension 2 (X ↘ S)] [Scheme.IsRationalOver (X ↘ S)]
+    {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) :
+    (ofIsLogCalabiYauPair hD A).boundaryIdeal = D :=
   (rfl)
 
 @[simp]
@@ -420,6 +435,7 @@ theorem rotate_zero : P.rotate 0 = P := by
 theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
   simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
 
+/-- Reversing a cycle pair is the dihedral reindexing by `sr 0`. -/
 theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
   rw [reindex_sr, neg_zero, rotate_zero]
 

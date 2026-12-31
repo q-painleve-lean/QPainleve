@@ -20,6 +20,15 @@ In a given rank-two lattice basis `b`, swapping the basis vectors relates Tau Ce
 See [Vakil, *Complex Algebraic Surfaces*, Class 17, §2][Vakil] for the role of
 the Hirzebruch surfaces in the classification of minimal rational surfaces.
 
+## Main declarations
+
+* `TauCeti.Toric.Fan.primitiveGenerator_hirzebruchRay` and
+  `TauCeti.Toric.Fan.hirzebruchRayEquiv`: primitive generators and enumeration of the four rays
+  of Tau Ceti's `Fan.hirzebruch`.
+* `TauCeti.Toric.Fan.hirzebruch_range_primitiveGenerator` and
+  `TauCeti.Toric.Fan.existsUnique_hirzebruch_fan`: existence and uniqueness of the complete
+  regular fan with Hirzebruch rays `{b 0, b 1, -b 0, n • b 0 - b 1}`.
+
 [Vakil]: https://math.stanford.edu/~vakil/02-245/sclass17A.pdf
 -/
 

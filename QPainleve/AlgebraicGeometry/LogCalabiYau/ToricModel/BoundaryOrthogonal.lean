@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Lattice
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.BoundaryOrthogonal
@@ -430,5 +428,24 @@ def negBoundaryOrthogonalLatticeIsometryOrderedForm
               (P.integralForm_boundaryOrthogonalLatticeCarrierEquiv p q).symm).trans
               (TauCeti.IntegralLattice.integralForm_neg_apply
                 P.boundaryOrthogonalLattice _ _).symm)))
+
+/-- Evaluating `negBoundaryOrthogonalLatticeIsometryOrderedForm` on a carrier element agrees with
+`boundaryOrthogonalEquivRelation`. -/
+@[simp]
+theorem negBoundaryOrthogonalLatticeIsometryOrderedForm_apply
+    (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
+    {m : ℕ} [NeZero m] (u : ZMod m ≃ T.fan.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : T.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (i₀ : ZMod m)
+    (hs : Monotone ((TauCeti.zmodTorsorClockwiseEquiv i₀).symm ∘ u.symm ∘ T.rays))
+    (x : P.boundaryOrthogonal) :
+    P.negBoundaryOrthogonalLatticeIsometryOrderedForm T u hu i₀ hs
+        (P.boundaryOrthogonalLatticeCarrierEquiv x) =
+      LinearMap.BilinForm.orderedFormLatticeCarrierEquiv b.det.toMultilinearMap.toBilinMap
+        (b.det.isAlt_toBilinMap : LinearMap.BilinForm.IsAlt _)
+        (Fan.Ray.primitiveGenerator (Phi := T.fan) ∘ T.rays)
+        (T.boundaryOrthogonalEquivRelation x) := by
+  simp [negBoundaryOrthogonalLatticeIsometryOrderedForm]
 
 end QPainleve.CyclePair

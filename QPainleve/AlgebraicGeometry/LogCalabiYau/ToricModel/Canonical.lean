@@ -7,10 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -102,7 +102,7 @@ theorem SurfacePair.boundaryLineBundleClass_eq_canonical_inv_of_hasToricPresenta
 /-- Any numbered surface pair over a separably closed perfect field that admits a toric
 presentation is automatically a log Calabi–Yau `CyclePair` (rational with anticanonical
 boundary). -/
-noncomputable def NumberedSurfacePair.toCyclePairOfHasToricPresentation [IsSepClosed K]
+noncomputable abbrev NumberedSurfacePair.toCyclePairOfHasToricPresentation [IsSepClosed K]
     {n : ℕ} [NeZero n] (P : NumberedSurfacePair K n) (h : P.HasToricPresentation b i) :
     CyclePair K n where
   toNumberedSurfacePair := P

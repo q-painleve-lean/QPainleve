@@ -95,6 +95,7 @@ theorem rotate_zero : M.rotate 0 = M := by
 theorem rotate_rotate (a b : ZMod n) : (M.rotate a).rotate b = M.rotate (a + b) := by
   simpa only [← reindex_r, DihedralGroup.r_mul_r] using M.reindex_reindex (.r a) (.r b)
 
+/-- Reversing a marked pair is the dihedral reindexing by `sr 0`. -/
 theorem reverse_eq_reindex : M.reverse = M.reindex (.sr 0) := by
   rw [reindex_sr, neg_zero, rotate_zero]
 

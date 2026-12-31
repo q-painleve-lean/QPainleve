@@ -130,6 +130,9 @@ theorem ofIsLogCalabiYauPair_boundaryIdeal {X : Scheme.{u}} [X.Over S]
     (ofIsLogCalabiYauPair hD).boundaryIdeal = D :=
   (rfl)
 
+/-- The `SurfacePair` built from a two-dimensional `IsLogCalabiYauPair` satisfies
+`SurfacePair.IsLogCalabiYau`. -/
+@[simp]
 theorem isLogCalabiYau_ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S]
     [SmoothOfRelativeDimension 2 (X ↘ S)] {D : X.IdealSheafData}
     (hD : D.IsLogCalabiYauPair k 2) :
