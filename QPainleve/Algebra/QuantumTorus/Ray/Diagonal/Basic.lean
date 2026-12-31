@@ -9,7 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
 import TauCeti.LinearAlgebra.LinearMap.Ker
-import QPainleve.Algebra.Module.Submodule.Directed.Basic
+import QPainleve.Algebra.Module.Filtration.Diagonal.Comap
 
 /-!
 # Induced diagonals on torus submodules
@@ -64,14 +64,8 @@ every cut. The ambient module need not have finite diagonal kernel. -/
 theorem finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant [Finite ι] (c : ι → ℤ) :
     Module.Finite R ((∀ i, S ⧸ (F i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i n ↦ (F i n).comap S.subtype) c)) := by
-  refine finite_cokernel_filtrationDiagonal_of_lattice_shifts
-    (F := fun i n ↦ (F i n).comap S.subtype)
-    (fun i _ _ h ↦ comap_mono (ha i h)) ?_ (exists_ray_shift_on_submodule heq hs) ?_ hinj hprim c
-  · intro i
-    rw [← comap_iSup_of_directed S.subtype (ha i).directed_le, he, comap_top]
-  · intro i
-    have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
-    infer_instance
+  exact finite_cokernel_filtrationDiagonal_comap_of_lattice_shifts ha he
+    (exists_ray_shift_on_submodule heq hs) hf hinj hprim c
 
 include hs in
 /-- Both defects on every invariant submodule are finite at every cut.

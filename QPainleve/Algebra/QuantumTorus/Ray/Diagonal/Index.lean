@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import QPainleve.Algebra.Module.Filtration.Diagonal.Comap
 
 /-!
 # Diagonal indices of torus submodules
@@ -46,16 +46,11 @@ theorem diagonalIndex_of_rayEquivariant [Fintype ι]
     diagonalIndex (fun i ↦ F i (c i)) S = diagonalIndex (fun i ↦ F i (b i)) S -
       ∑ i, (c i - b i) *
         (finrank R (((F i 0).comap S.subtype).Subquotient ((F i 1).comap S.subtype)) : ℤ) := by
-  let G i n := (F i n).comap S.subtype
-  have hq := finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant
-    heq hs ha he (fun _ ↦ inferInstance) hinj hprim b
-  rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def G, ← filtrationDiagonal_def G]
-  refine index_filtrationDiagonal_of_lattice_shifts (F := G) (v := v)
-    (fun i _ _ h ↦ comap_mono (ha i h))
-    (fun i m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i) hprim ?_ hk hq c
-  intro i
-  have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
-  infer_instance
+  exact diagonalIndex_comap_of_lattice_shifts ha
+    (fun i m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i)
+    (fun i ↦ by have := hf i; infer_instance) hprim hk
+    (finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant
+      heq hs ha he (fun i ↦ by have := hf i; infer_instance) hinj hprim b) c
 
 include hb
 

@@ -66,16 +66,6 @@ theorem exists_equiv_actionImage (e : 𝟙_ Y.Modules ≅ L) :
     rw [← CategoryTheory.Functor.map_comp, (hz W).1, CategoryTheory.Functor.map_id]
     rfl
 
-/-- The same transport restricts to any invariant submodule. -/
-theorem exists_equiv_actionImage_of_invariant (e : 𝟙_ Y.Modules ≅ L)
-    {S : Submodule R (G.obj W.X)}
-    (hs : ∀ a, S ∈ Module.End.invtSubmodule (G.map (operator W a)).hom) :
-    ∃ T : S ≃ₗ[R] S, ∀ U : Subobject W.X,
-      ((V U).comap S.subtype).map T.toLinearMap = (V (actionImage W j U)).comap S.subtype := by
-  obtain ⟨T, ht, hS⟩ := exists_equiv_actionImage G W j e
-  exact ⟨T.ofSubmodules S S (hS S hs), fun U ↦
-    T.map_comap_subtype_ofSubmodules (hS S hs) (ht U)⟩
-
 end
 
 variable {K : Type u} [CommRing K] [IsLocalRing K] {I : Type*}
@@ -117,12 +107,8 @@ theorem exists_shift_of_invariant
     [IsIso (weightAction (Mod.regular A) j)] :
     ∃ T : S ≃ₗ[K] S, ∀ i k, (((Fₛ) i k).comap S.subtype).map T.toLinearMap =
       ((Fₛ) i (k + w i)).comap S.subtype := by
-  obtain ⟨e⟩ := nonempty_iso_unit_of_isInvertible L
-  obtain ⟨T, ht⟩ := exists_equiv_actionImage_of_invariant (G) W j e.symm hs
-  refine ⟨T, ?_⟩
-  intro i k
-  dsimp only
-  rw [← h i k]
-  exact ht (F i k)
+  obtain ⟨T, ht, hS⟩ := exists_shift W j h
+  exact ⟨T.ofSubmodules S S (hS S hs), fun i k ↦
+    T.map_comap_subtype_ofSubmodules (hS S hs) (ht i k)⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Action

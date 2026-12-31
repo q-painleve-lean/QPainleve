@@ -11,10 +11,9 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Shift
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import TauCeti.Algebra.Module.Primitive.Basic
 import QPainleve.Algebra.Category.ModuleCat.Subobject
-import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import QPainleve.Algebra.Module.Filtration.Diagonal.Comap
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
-import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 
 /-! # Diagonal defects of invariant subspaces of homogeneous filtrations over a field
@@ -64,13 +63,6 @@ variable
       ((LinearMap.range ((moduleSpecΓFunctor (R := .of K)).map (P i 0).arrow).hom).Subquotient
         (LinearMap.range ((moduleSpecΓFunctor (R := .of K)).map (P i 1).arrow).hom)))
 
-include hfin in
-private theorem isNoetherian_grade_comap
-    (S : Submodule K ((G).obj W.X)) (i : I) :
-    IsNoetherian K ((((Fₛ) i 0).comap S.subtype).Subquotient (((Fₛ) i 1).comap S.subtype)) := by
-  have := hfin i
-  exact Subquotient.isNoetherian_comap (A := K) ((Fₛ) i 0) ((Fₛ) i 1) S.subtype
-
 variable
     [∀ m, SheafOfModules.isInvertible (Spec (.of K)) (U m)]
     [∀ m, IsIso (weightAction (Mod.regular A) (ι m))]
@@ -86,18 +78,11 @@ without any bound on the ambient kernel. -/
 theorem finite_cokernel_comap [Finite I] (c : I → ℤ) :
     Module.Finite K ((∀ i, S ⧸ ((Fₛ) i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ) i k).comap S.subtype) c)) := by
-  let Q := fun i k ↦ ((Fₛ) i k).comap S.subtype
-  have ha : ∀ i, Antitone ((Fₛ) i) :=
-    fun i ↦ ((G).monotone_range_map_arrow W.X).comp_antitone (haP i)
-  have he (i : I) : ⨆ k, Q i k = ⊤ := by
-    unfold Q
-    rw [← comap_iSup_of_directed S.subtype (ha i).directed_le,
-      iSup_sections_eq_top (hex i), comap_top]
-  exact finite_cokernel_filtrationDiagonal_of_lattice_shifts_of_noetherian_grades
-    (F := Q) (fun i _ _ h ↦ comap_mono (ha i h)) he
+  exact finite_cokernel_filtrationDiagonal_comap_of_lattice_shifts (F := Fₛ) (v := v)
+    (fun i ↦ ((G).monotone_range_map_arrow W.X).comp_antitone (haP i))
+    (fun i ↦ iSup_sections_eq_top (hex i))
     (fun m ↦ exists_shift_of_invariant W (ι m) (hw m) hs)
-    (isNoetherian_grade_comap W P hfin S) hinj
-    (fun i ↦ isPrimitive_def.mp (hp i)) c
+    (fun i ↦ by have := hfin i; infer_instance) hinj (fun i ↦ isPrimitive_def.mp (hp i)) c
 
 omit hex hinj hs [Module.Projective ℤ N] in
 /-- A single finite ambient kernel bounds the kernels at all cuts on
@@ -131,18 +116,11 @@ theorem diagonalIndex_comap_of_finite_ker [Fintype I]
       ∑ i, (c i - l i) *
         (Module.finrank K ((((Fₛ) i 0).comap S.subtype).Subquotient
           (((Fₛ) i 1).comap S.subtype)) : ℤ) := by
-  let Q := fun i k ↦ ((Fₛ) i k).comap S.subtype
-  have hq := finite_cokernel_comap W P haP hex hw hfin hinj hp hs l
-  rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def Q, ← filtrationDiagonal_def Q]
-  refine index_filtrationDiagonal_of_lattice_shifts (F := Q) (v := v)
-    (fun i _ _ h ↦ comap_mono
-      ((G).monotone_range_map_arrow W.X (haP i h)))
-    (fun i m ↦ (exists_shift_of_invariant W (ι m)
-      (hw m) hs).imp fun _ h ↦ h i)
-    (fun i ↦ isPrimitive_def.mp (hp i)) ?_ hk hq c
-  intro i
-  have := isNoetherian_grade_comap W P hfin S i
-  infer_instance
+  exact diagonalIndex_comap_of_lattice_shifts (F := Fₛ) (v := v)
+    (fun i ↦ ((G).monotone_range_map_arrow W.X).comp_antitone (haP i))
+    (fun i m ↦ (exists_shift_of_invariant W (ι m) (hw m) hs).imp fun _ h ↦ h i)
+    (fun i ↦ by have := hfin i; infer_instance) (fun i ↦ isPrimitive_def.mp (hp i)) hk
+    (finite_cokernel_comap W P haP hex hw hfin hinj hp hs l) c
 
 /-- An ambient index witness gives finite defects on every invariant
 subspace. This holds for arbitrary index and requires no stability. -/

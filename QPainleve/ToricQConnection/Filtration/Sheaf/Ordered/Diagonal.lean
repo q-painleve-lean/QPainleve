@@ -60,27 +60,6 @@ variable {N : Type*} [AddCommGroup N] [Module.Projective ℤ N]
 
 include hinj hp hs
 
-/-- The diagonal cokernel of an invariant subspace is finite-dimensional
-without any bound on the ambient kernel. -/
-theorem finite_cokernel_comap [Finite I] (c : I → ℤ) :
-    Module.Finite K ((∀ i, S ⧸ ((Fₛ X) i (c i)).comap S.subtype) ⧸
-      LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ X) i k).comap S.subtype) c)) :=
-  Action.finite_cokernel_comap X.obj.W (filtration X.obj)
-    X.property.steps.antitone X.property.steps.iSup_eq_top X.property.homogeneous
-    X.finite_grade_sections hinj hp hs c
-
-omit hinj hs [Module.Projective ℤ N] in
-/-- A single finite ambient kernel bounds the kernels at all cuts on
-arbitrary subspaces, even for repeated directions. -/
-theorem finite_ker_comap_of_finite_ker [Finite I]
-    {l : I → ℤ} (h : Module.Finite K (LinearMap.ker (filtrationDiagonal (Fₛ X) l)))
-    (S : Submodule K ((G).obj X.obj.W.X)) (c : I → ℤ) :
-    Module.Finite K (LinearMap.ker (filtrationDiagonal
-      (fun i k ↦ ((Fₛ X) i k).comap S.subtype) c)) :=
-  Action.finite_ker_comap_of_finite_ker X.obj.W (filtration X.obj)
-    X.property.steps.antitone X.property.homogeneous
-    X.finite_grade_sections hp h S c
-
 /-- The degree-zero grades of the restricted filtrations give the signed
 change in the subspace index between any two cuts. -/
 theorem diagonalIndex_comap_of_finite_ker [Fintype I]
