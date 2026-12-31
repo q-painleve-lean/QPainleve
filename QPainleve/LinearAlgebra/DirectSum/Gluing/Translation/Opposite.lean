@@ -113,18 +113,35 @@ theorem map_assembleOrbit_vertexSpan_Iic_of_opposite (i : ℤ) :
 
 /-- Recover the ambient module by gluing integer copies of the intersection at zero. -/
 def orbitEquivOfOpposite : W ≃ₗ[R] M :=
-  LinearEquiv.ofBijective (π)
-    ((bijective_assembleOrbit_iff_of_opposite hP hQ hp hq).mpr ⟨hs, he, he'⟩)
+  oppositeEquivOfCopies hp hq (covers hP hQ hs) he he' V L D
+    (fun i ↦ (toLinearEquiv (F ^ i)).ofSubmodules H (P i ⊓ Q i) (matching hP hQ i))
+    (by
+      intro i x
+      change F ^ i • (l x).val = F ^ (i + 1) • (r x).val
+      rw [← assembleOrbit_vertex, ← assembleOrbit_vertex]
+      exact congrArg (π) (vertex_left_eq_vertex_right V _root_.id (· + 1) L D i x))
+    (by
+      intro i y hy
+      change y ∈ P (i + 1) ⊓ Q i at hy
+      rw [← map_assembleOrbit_range_edge_of_opposite hP hQ hp hq] at hy
+      obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hy
+      refine ⟨x, ?_⟩
+      rw [edge_apply]
+      exact (assembleOrbit_vertex H F i (l x)).symm)
 
 local notation "e" => orbitEquivOfOpposite hP hQ hp hq hs he he'
 
-@[simp] theorem orbitEquivOfOpposite_toLinearMap : (e).toLinearMap = π := by rfl
-
 @[simp] theorem orbitEquivOfOpposite_vertex (i : ℤ) (x : H) :
-    e (ι i x) = F ^ i • x.val :=
-  assembleOrbit_vertex H F i x
+    e (ι i x) = F ^ i • x.val := by
+  unfold orbitEquivOfOpposite
+  exact oppositeEquivOfCopies_vertex hp hq (covers hP hQ hs) he he' V L D _ _ _ i x
 
-@[simp] theorem orbitEquivOfOpposite_symm_smul (i : ℤ) (x : H) :
+@[simp] theorem orbitEquivOfOpposite_toLinearMap : (e).toLinearMap = π := by
+  apply hom_ext
+  intro i x
+  rw [LinearEquiv.coe_toLinearMap, orbitEquivOfOpposite_vertex, assembleOrbit_vertex]
+
+@[simp] theorem orbitEquivOfOpposite_symm_zpow_smul (i : ℤ) (x : H) :
     (e).symm (F ^ i • x.val) = ι i x :=
   (e).symm_apply_eq.mpr (orbitEquivOfOpposite_vertex hP hQ hp hq hs he he' i x).symm
 

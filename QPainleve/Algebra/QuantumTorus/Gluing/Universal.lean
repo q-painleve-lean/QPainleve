@@ -60,12 +60,7 @@ theorem existsUnique_semiconj_gluingOperators (f : H →ₗ[R] M)
       map_smul, hg, hx x, hg]
     exact (T.X_F_zpow i (f x)).symm
   · rintro u ⟨h₀, hF, -⟩
-    apply DirectSum.Gluing.hom_ext
-    intro j x
     rw [gluingOperators_F_val] at hF
-    have e := apply_vertex_of_semiconj_translate (1 : ℤ) l r 1 T.F (g := u) hF j 0 x
-    rw [zsmul_eq_mul, mul_one, Int.cast_id, add_zero, h₀] at e
-    rw [hg]
-    exact e
+    exact eq_liftEquivariant_of_semiconj 1 l r T.F f he u hF h₀
 
 end Units

@@ -51,10 +51,8 @@ theorem sup_eq_top_of_shift {a b : ℤ} (hs : P a ⊔ Q b = ⊤) (i : ℤ) :
     P (a + i) ⊔ Q (b + i) = ⊤ := by
   have ht (j : ℤ) : F • (P (a + j) ⊔ Q (b + j)) = P (a + (j + 1)) ⊔ Q (b + (j + 1)) := by
     rw [← add_assoc, ← add_assoc, ← hP (a + j), ← hQ (b + j)]
-    exact Submodule.map_sup _ _ F.toLinearMap
-  have e : F ^ i • (⊤ : Submodule R M) = ⊤ :=
-    (Submodule.map_top (F ^ i).toLinearMap).trans (LinearEquiv.range _)
-  simpa [hs, e] using
+    exact Submodule.smul_sup' F _ _
+  simpa [hs, _root_.smul_top] using
     (TauCeti.zpow_smul_eq_add_zsmul (c := fun j ↦ P (a + j) ⊔ Q (b + j)) ht i 0).symm
 
 end Shift

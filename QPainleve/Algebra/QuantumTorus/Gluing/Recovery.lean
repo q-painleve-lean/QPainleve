@@ -35,15 +35,6 @@ local notation "F" => p.F
 local notation "K" => H ⊓ F • H
 local notation "r" => shiftBack H F
 
-include hX in
-/-- The coordinate preserves the common submodule of two consecutive translates. -/
-theorem X_smul_inf_F_smul : p.X • (K) = K := by
-  have he : F • p.X • H = p.X • F • H := by
-    simpa only [zpow_one] using p.zpow_smul_comm 1 1 H
-  have hi : p.X • (K) = p.X • H ⊓ p.X • F • H :=
-    map_inf p.X.val (MulAction.injective p.X)
-  rw [hi, ← he, hX]
-
 local notation "U" => ofLinearEquiv (LinearEquiv.ofSubmodules (toLinearEquiv p.X) H H hX)
 local notation "Y" => ofLinearEquiv
   (LinearEquiv.ofSubmodules (toLinearEquiv p.X) (K) (K) (p.X_smul_inf_F_smul hX))

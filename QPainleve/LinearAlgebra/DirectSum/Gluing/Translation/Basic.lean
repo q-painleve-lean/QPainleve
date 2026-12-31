@@ -131,4 +131,20 @@ theorem apply_vertex_of_semiconj_translate {M A : Type*} [Group A] [MulAction A 
 
 end Group
 
+/-- Over the integers, intertwining translation by one suffices to determine
+the equivariant lift from its restriction to vertex zero. -/
+theorem eq_liftEquivariant_of_semiconj (step : ℤ) (l r : K →ₗ[R] H)
+    {M : Type*} [AddCommGroup M] [Module R M] (F : (Module.End R M)ˣ)
+    (f : H →ₗ[R] M) (hf : ∀ x, f (l x) = (F ^ step).val (f (r x)))
+    (g : Gluing (fun _ : ℤ ↦ H) id (· + step) (fun _ ↦ l) (fun _ ↦ r) →ₗ[R] M)
+    (hg : Function.Semiconj g (translate step l r 1) F.val)
+    (h₀ : ∀ x, g (vertex (fun _ : ℤ ↦ H) id (· + step) (fun _ ↦ l) (fun _ ↦ r) 0 x) = f x) :
+    g = liftEquivariant step l r ((Units.coeHom (Module.End R M)).comp (zpowersHom _ F)) f hf := by
+  apply hom_ext
+  intro i x
+  have e := apply_vertex_of_semiconj_translate step l r 1 F (g := g) hg i 0 x
+  rw [zsmul_eq_mul, mul_one, Int.cast_id, add_zero, h₀] at e
+  exact e.trans (liftEquivariant_vertex step l r
+    ((Units.coeHom (Module.End R M)).comp (zpowersHom _ F)) f hf i x).symm
+
 end QPainleve.DirectSum.Gluing
