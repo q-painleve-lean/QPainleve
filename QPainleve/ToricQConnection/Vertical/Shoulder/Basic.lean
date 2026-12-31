@@ -102,7 +102,10 @@ step implies stability of their intersection, the valley. -/
 theorem valley_le_comap_of_negativeShoulder : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X :=
   fun _ hx ↦ ⟨(hH ⟨hx.1, hQ hx.2⟩).1, h₀ hx.2⟩
 
-local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
+local notation "h₁" =>
+  Eq.subst (motive := fun L : Submodule R M ↦ L ≤ L.comap X)
+    (Iff.mpr (OrderIso.symm_apply_eq (orderIsoMapComap F) (x := Q₁) (y := Q₀)) hf'.symm)
+    (comap_le_comap_of_twist (F := F.toLinearMap) (X := X) h₀ rel)
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 /-- Returning a class by the inverse translator multiplies the action
@@ -128,14 +131,6 @@ theorem negativeGradeToShoulder_map_eq_smul (x : Q₀.Subquotient Q₁) :
       (Subquotient.map X h₀ h₁) := fun y ↦ by
     rw [map_smul, map_negativeGradeToShoulder_symm_eq_smul hQ hs hf hf' h₀ hH rel]
   exact h.inverse_left (g).symm.left_inv (g).symm.right_inv x
-
-/-- The forward translator scales the action by the inverse unit. -/
-theorem map_negativeGradeToShoulder_eq_inv_smul {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
-    (x : Q₀.Subquotient Q₁) :
-    Subquotient.map X hH hK (g x) =
-      (↑u⁻¹ : R) • g (Subquotient.map X h₀ (le_comap_of_map_eq_of_twist hf' h₀ hu) x) :=
-  (smul_eq_iff_eq_inv_smul u).mp
-    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ hH hu x).symm
 
 end Negative
 
@@ -197,7 +192,10 @@ variable (h₀ : Q₀ ≤ Q₀.comap X)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
 
-local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
+local notation "h₁" =>
+  Eq.subst (motive := fun L : Submodule R M ↦ L ≤ L.comap X)
+    (Iff.mpr (OrderIso.symm_apply_eq (orderIsoMapComap F) (x := Q₁) (y := Q₀)) hf'.symm)
+    (comap_le_comap_of_twist (F := F.toLinearMap) (X := X) h₀ rel)
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 /-- Negative flags of values `q ξᵢ` on the initial grade correspond

@@ -60,7 +60,10 @@ variable (hQ : Q₀ ≤ Qm) (hs : Qm ≤ P₁ ⊔ Q₀)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
 
-local notation "h₁" => le_comap_of_map_eq_of_twist hf' h₀ rel
+local notation "h₁" =>
+  Eq.subst (motive := fun L : Submodule R M ↦ L ≤ L.comap X)
+    (Iff.mpr (OrderIso.symm_apply_eq (orderIsoMapComap F) (x := Q₁) (y := Q₀)) hf'.symm)
+    (comap_le_comap_of_twist (F := F.toLinearMap) (X := X) h₀ rel)
 local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 local notation "v" => (fun i ↦ (q : R) * c i)
