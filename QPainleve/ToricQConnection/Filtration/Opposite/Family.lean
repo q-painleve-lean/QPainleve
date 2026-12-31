@@ -80,15 +80,18 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
       m • (⊤ : Submodule R K) ≠ ⊤ ∧
         Surjective (LinearMap.pi fun i : I ↦ ((P i (l i)).baseChange K).mkQ) by
     obtain ⟨n, hn⟩ := H.exists_forall_of_fixed_fibers (l := l) (b := b)
-      (fun i j _ _ ↦ ha i (by omega)) (fun i _ ↦ top_unique <| (hx i).ge.trans <|
+      (d := fun i _ ↦ d i) (fun i j _ _ ↦ ha i (by omega))
+      (fun i _ ↦ top_unique <| (hx i).ge.trans <|
         iSup_le fun j ↦ le_iSup₂_of_le (min j (c i)) (min_le_right _ _) (ha i (min_le_left _ _)))
-      (fun i j _ _ ↦ Hf i j) (fun i j _ _ ↦ Hp i j) (fun i j _ _ ↦ Hd i j) hr hh
+      (fun i j _ _ ↦ Hf i j) (fun i j _ _ ↦ Hp i j) (fun i j _ _ ↦ Hd i j) hh
     refine ⟨n, fun a h₀ h₁ ↦ ?_⟩
     obtain ⟨w, hw, hw'⟩ := hn a h₀ h₁
     have hf' i := hflat i (a i)
-    exact ⟨w, hw, hw', fun S _ _ ↦ hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0)
-      (fun i _ _ hj ↦ ha i hj) h₀ S
-      ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)⟩
+    refine ⟨w, hw, hw'.trans (HasDiagonalRank.index_eq_of_constant_grades
+      (c := c) (d := d) hr a), fun S _ _ ↦ ?_⟩
+    obtain ⟨hrank, hlift⟩ := hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0) h₀ S
+      ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)
+    exact ⟨hrank, fun z hz ↦ hlift (fun i ↦ P i (z i)) (fun i ↦ ha i (hz i))⟩
   intro m hm
   let K := AlgebraicClosure m.ResidueField
   refine ⟨K, inferInstance, inferInstance, ?_, ?_⟩
@@ -96,9 +99,10 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
     rw [IsScalarTower.algebraMap_eq R m.ResidueField K, RingHom.ker_comp_of_injective _
       (algebraMap m.ResidueField K).injective, Ideal.ker_algebraMap_residueField]
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
-  obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0
+  obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0 (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) hr K
+    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
+  rw [HasDiagonalRank.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
   have hG (i) : Antitone (G i) := fun _ _ h ↦ baseChange_mono K (ha i h)
@@ -150,9 +154,10 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
   have hfi (i : I) := hflat i (l i)
   obtain ⟨hfin, hidx⟩ := finite_iff_and_index_pi_mkQ_baseChange_comap_subtype
     (fun i ↦ P i (l i)) (fun i ↦ b i = 0) K hs' ht
-  obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l
+  obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l (d := fun i _ ↦ d i)
     (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) hr K
+    (fun i ↦ hflat i _) (fun i j _ ↦ Hf i j) (fun i j _ ↦ Hp i j) (fun i j _ ↦ Hd i j) K
+  rw [HasDiagonalRank.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
   rw [← ker_filtrationDiagonal] at hk
   rw [filtrationDiagonal_def] at hk hq hd'
   obtain ⟨hk', hq'⟩ := hfin.mp ⟨hk, hq⟩

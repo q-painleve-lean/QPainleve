@@ -56,7 +56,7 @@ theorem surjective_pi_mkQ_iff_subtype :
 
 /-- In a diagonal with unconstrained rows, deleting those rows
 does not change solvability. -/
-theorem surjective_pi_mkQ_ite_top_iff [DecidablePred p] :
+@[simp] theorem surjective_pi_mkQ_ite_top_iff [DecidablePred p] :
     Surjective (LinearMap.pi fun i ↦ (if p i then P i else ⊤).mkQ) ↔ Surjective A := by
   let U i := if p i then P i else ⊤
   have he : (fun i : Subtype p ↦ U i.val) = fun i ↦ P i.val := by
@@ -73,15 +73,30 @@ theorem surjective_pi_mkQ_ite_top_iff [DecidablePred p] :
 /-- If the selected equations are solvable and every remaining quotient
 is reached from their intersection, taking the induced diagonal there
 preserves the full obstruction module. -/
-theorem nonempty_cokernelPiMkQEquivSubtype (ha : Surjective A)
+noncomputable def cokernelPiMkQEquivSubtype (ha : Surjective A)
     (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) :
-    Nonempty (((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ≃ₗ[R]
-      ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E)) := by
-  have hc := nonempty_quotientRangePiEquivSubtype (fun i ↦ (P i).mkQ) p ha
-  rw [ker_pi, iInf_congr fun i : Subtype p ↦ ker_mkQ (P i.val)] at hc
-  obtain ⟨e, he⟩ := exists_pi_mkQ_comap_equiv B (H).subtype (by simpa using ht)
-  exact ⟨hc.some.trans (cokerEquivOfComp (f := E) (g := (LinearMap.pi fun i : J ↦
-    (P i.val).mkQ) ∘ₗ (H).subtype) (LinearEquiv.refl R _) e he.symm).symm⟩
+    ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ≃ₗ[R]
+      ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E) :=
+  quotientRangePiEquivSubtype (fun i ↦ (P i).mkQ) p ha ≪≫ₗ
+    (quotEquivOfEq _ _ (by rw [ker_pi, iInf_congr fun i : Subtype p ↦ ker_mkQ (P i.val)])).symm ≪≫ₗ
+    (cokerEquivOfComp (f := E) (g := (LinearMap.pi fun i : J ↦ (P i.val).mkQ) ∘ₗ (H).subtype)
+      (LinearEquiv.refl R _) _
+      (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ B (H).subtype
+        (by simpa using ht))).symm
+
+open scoped Classical in
+/-- A residual class extends by zero on the selected coordinates and
+by the quotient comparisons on the remaining ones. -/
+@[simp] theorem cokernelPiMkQEquivSubtype_symm_mk (ha : Surjective A)
+    (ht : ∀ i : J, (H) ⊔ P i.val = ⊤) (y : ∀ i : J, ↥(H) ⧸ (Q) i) :
+    (cokernelPiMkQEquivSubtype P p ha ht).symm (Quotient.mk y) =
+      Quotient.mk ((LinearEquiv.piEquivPiSubtypeProd R p (fun i ↦ M ⧸ P i)).symm
+        (0, fun i : J ↦ quotientComapEquivOfSupEqTop (H).subtype (P i.val)
+          (by simpa using ht i) (y i))) := by
+  simp only [cokernelPiMkQEquivSubtype, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm]
+  erw [cokerEquivOfComp_mk, quotEquivOfEq_mk]
+  rw [quotientRangePiEquivSubtype_symm_mk]
+  rfl
 
 /-- Eliminating a solvable group of rows preserves both defects and hence
 the index if the remaining principal parts can be reached one at a time. -/
@@ -91,7 +106,7 @@ theorem finite_iff_and_index_pi_mkQ_comap_subtype (ha : Surjective A)
       Module.Finite R (ker E) ∧
         Module.Finite R ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E)) ∧
       (D).index = (E).index := by
-  obtain ⟨e⟩ := nonempty_cokernelPiMkQEquivSubtype P p ha ht
+  let e := cokernelPiMkQEquivSubtype P p ha ht
   rw [index_eq_finrank_sub, index_eq_finrank_sub, e.finrank_eq, Module.Finite.equiv_iff e,
     ker_pi, iInf_congr fun i ↦ ker_mkQ (P i), ker_pi, iInf_congr fun i ↦ ker_mkQ ((Q) i),
     ← map_subtype_iInf_comap_compl P p, ← (equivSubtypeMap _ _).finrank_eq,

@@ -45,14 +45,15 @@ theorem finite_iff_and_index_pi_mkQ_baseChange_comap_subtype [Finite I]
         Module.Finite S ((∀ i : J, (S ⊗[R] ↥H) ⧸ ((Residual) i).baseChange S) ⧸
           LinearMap.range E)) ∧
       (D).index = (E).index := by
-  obtain ⟨e, ⟨-, h⟩, -⟩ := existsUnique_iInfEquiv_of_surjective_pi_mkQ S hs
+  let e := iInfEquivOfSurjectivePiMkQ S hs
   have hh (i : J) : (U) ⊔ (P i.val).baseChange S = ⊤ := by
     rw [← baseChange_iInf_of_surjective_pi_mkQ S _ hs, ← baseChange_sup, ht i, baseChange_top]
   obtain ⟨hf, hi⟩ := finite_iff_and_index_pi_mkQ_comap_subtype
     (fun i ↦ (P i).baseChange S) p (surjective_pi_mkQ_baseChange S _ hs) hh
   obtain ⟨hf', hi'⟩ := finite_iff_and_index_pi_mkQ_of_equiv
     (fun i : J ↦ ((P i.val).baseChange S).comap (U).subtype) e
-    (Q := fun i ↦ ((Residual) i).baseChange S) (fun i ↦ (h _ (ht i)).symm)
+    (Q := fun i ↦ ((Residual) i).baseChange S)
+    fun i ↦ (comap_iInfEquivOfSurjectivePiMkQ_of_sup_eq_top S hs (ht i)).symm
   exact ⟨hf.trans hf'.symm, hi.trans hi'.symm⟩
 
 end Submodule

@@ -10,7 +10,7 @@ public import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.SnakeLemma
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
-import QPainleve.LinearAlgebra.Pi.Basic
+import QPainleve.LinearAlgebra.Pi.Subtype
 import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!

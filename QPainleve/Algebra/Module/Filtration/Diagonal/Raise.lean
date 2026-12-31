@@ -73,6 +73,53 @@ theorem of_ge (H : HasDiagonalRank (fun i ↦ F i (l i)) r)
 /-- At a surjective cut the signed index determines the rank, with no
 ordering required between the two bounds. Only the intervening grades
 enter the hypotheses. -/
+theorem of_surjective_eq_sum [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (c i)) r)
+    (ha : ∀ i j, min (l i) (c i) ≤ j → j < max (l i) (c i) → F i (j + 1) ≤ F i j)
+    (hs : Function.Surjective (filtrationDiagonal F l))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)), Module.Finite R
+      ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)), Projective R
+      ((F i j).Subquotient (F i (j + 1))))
+    (d : ι → ℤ → ℕ) (hd : ∀ i, ∀ j ∈ Set.Ico (min (l i) (c i)) (max (l i) (c i)),
+      ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j) :
+    ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i)) s ∧
+      (s : ℤ) = (r : ℤ) +
+        ↑(∑ i, ∑ j : Set.Ico (min (l i) (c i)) (c i), d i j) -
+        ↑(∑ i, ∑ j : Set.Ico (min (l i) (c i)) (l i), d i j) := by
+  have hc (i) : Set.Ico ((l ⊓ c) i) (c i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
+    Set.Ico_subset_Ico le_rfl (le_max_right _ _)
+  have hl (i) : Set.Ico ((l ⊓ c) i) (l i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
+    Set.Ico_subset_Ico le_rfl (le_max_left _ _)
+  have ht := H.of_le (l := l ⊓ c) (fun i j hj hk ↦
+      ha i j hj (hc i ⟨hj, hk⟩).2)
+    inf_le_right (fun i j hj ↦ hf i j (hc i hj)) (fun i j hj ↦ hp i j (hc i hj))
+    d (fun i j hj ↦ hd i j (hc i hj))
+  have hm := ht.of_ge (c := l) (fun i j hj hk ↦
+      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left hs
+    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
+    d (fun i j hj ↦ hd i j (hl i hj))
+  have hback := hm.of_le (l := l ⊓ c) (fun i j hj hk ↦
+      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left
+    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
+    d (fun i j hj ↦ hd i j (hl i hj))
+  refine ⟨_, hm, ?_⟩
+  have heq := congrArg (Nat.cast : ℕ → ℤ) (hback.unique ht)
+  rw [Nat.cast_add, Nat.cast_add] at heq
+  exact eq_sub_of_add_eq heq
+
+/-- For constant ranks on each row, the signed sum of the intervening
+grades recovers the weighted formula at the new cut. -/
+theorem index_eq_of_constant_grades {e : ℤ} {d : ι → ℕ}
+    (he : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) (l : ι → ℤ) :
+    (r : ℤ) + ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (c i), d i) -
+      ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (l i), d i) =
+      e - ∑ i, l i * (d i : ℤ) := by
+  rw [sub_eq_iff_eq_add, he]
+  simpa using
+    (Finset.interval_index d (show l ⊓ c ≤ c from inf_le_right) e).trans
+      (Finset.interval_index d (show l ⊓ c ≤ l from inf_le_left) e).symm
+
+/-- At a surjective cut the weighted index determines the rank for constant grades. -/
 theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (c i)) r)
     (ha : ∀ i j, min (l i) (c i) ≤ j → j < max (l i) (c i) → F i (j + 1) ≤ F i j)
     (hs : Function.Surjective (filtrationDiagonal F l))
@@ -85,25 +132,7 @@ theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (
     {e : ℤ} (he : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) :
     ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i)) s ∧
       (s : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
-  have hc (i) : Set.Ico ((l ⊓ c) i) (c i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
-    Set.Ico_subset_Ico le_rfl (le_max_right _ _)
-  have hl (i) : Set.Ico ((l ⊓ c) i) (l i) ⊆ Set.Ico (min (l i) (c i)) (max (l i) (c i)) :=
-    Set.Ico_subset_Ico le_rfl (le_max_left _ _)
-  obtain ⟨t, ht, he'⟩ := H.lower_index (l := l ⊓ c) (fun i j hj hk ↦
-      ha i j hj (hc i ⟨hj, hk⟩).2)
-    inf_le_right (fun i j hj ↦ hf i j (hc i hj)) (fun i j hj ↦ hp i j (hc i hj))
-    d (fun i j hj ↦ hd i j (hc i hj)) he
-  have hm := ht.of_ge (c := l) (fun i j hj hk ↦
-      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left hs
-    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
-    (fun i _ ↦ d i) (fun i j hj ↦ hd i j (hl i hj))
-  have hback := hm.lower (l := l ⊓ c) (fun i j hj hk ↦
-      ha i j hj (hl i ⟨hj, hk⟩).2) inf_le_left
-    (fun i j hj ↦ hf i j (hl i hj)) (fun i j hj ↦ hp i j (hl i hj))
-    d (fun i j hj ↦ hd i j (hl i hj))
-  refine ⟨_, hm, ?_⟩
-  have heq := congrArg (Nat.cast : ℕ → ℤ) (ht.unique hback)
-  rw [Nat.cast_add, he', ← Finset.interval_index d (show l ⊓ c ≤ l from inf_le_left)] at heq
-  exact (add_right_cancel heq).symm
+  obtain ⟨s, hs, hsum⟩ := H.of_surjective_eq_sum ha hs hf hp (fun i _ ↦ d i) hd
+  exact ⟨s, hs, hsum.trans (index_eq_of_constant_grades (c := c) (d := d) he l)⟩
 
 end Submodule.HasDiagonalRank

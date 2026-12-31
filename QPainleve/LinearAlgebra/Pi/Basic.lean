@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.Data.Set.Function
 
@@ -14,17 +14,6 @@ import QPainleve.Data.Set.Function
 -/
 
 public section
-
-/-- Splitting a family of maps along a predicate amounts to taking the
-product of the two maps indexed by the complementary subtypes. -/
-theorem LinearMap.piEquivPiSubtypeProd_comp_pi {ι R M : Type*} [Semiring R]
-    [AddCommMonoid M] [Module R M] {N : ι → Type*}
-    [∀ i, AddCommMonoid (N i)] [∀ i, Module R (N i)]
-    (f : ∀ i, M →ₗ[R] N i) (p : ι → Prop) [DecidablePred p] :
-    (LinearEquiv.piEquivPiSubtypeProd R p N).toLinearMap ∘ₗ LinearMap.pi f =
-      (LinearMap.pi fun i : Subtype p ↦ f i.val).prod
-        (LinearMap.pi fun i : {i // ¬p i} ↦ f i.val) :=
-  LinearMap.ext fun x ↦ LinearEquiv.piEquivPiSubtypeProd_apply R p N (LinearMap.pi f x)
 
 namespace LinearEquiv
 

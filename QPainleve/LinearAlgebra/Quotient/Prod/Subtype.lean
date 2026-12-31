@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
-public import QPainleve.LinearAlgebra.Pi.Basic
+public import QPainleve.LinearAlgebra.Pi.Subtype
 
 /-! # Eliminating a subfamily of linear equations -/
 
@@ -22,16 +22,6 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 local notation "F" => LinearMap.pi (fun i : Subtype p ↦ f i.val)
 local notation "G" => LinearMap.pi (fun i : {i // ¬p i} ↦ f i.val)
 
-/-- Solve the selected equations first, then solve the others on the
-common kernel. No finiteness of the index set is required. -/
-theorem surjective_pi_iff_subtype :
-    Function.Surjective (LinearMap.pi f) ↔
-      Function.Surjective F ∧ Function.Surjective ((G) ∘ₗ (F).ker.subtype) := by
-  classical
-  refine Iff.trans ?_ (surjective_prod_iff (f := F) (g := G))
-  rw [← piEquivPiSubtypeProd_comp_pi]
-  exact (EquivLike.comp_surjective _ (LinearEquiv.piEquivPiSubtypeProd R p N)).symm
-
 /-- A finite cokernel for the whole family suffices to test
 solvability on a subfamily by finite-module criteria. -/
 theorem finite_quotient_range_pi_subtype
@@ -44,12 +34,22 @@ theorem finite_quotient_range_pi_subtype
 
 /-- If the selected equations can always be solved, the residual
 equations on their common kernel have the same cokernel as the full system. -/
-theorem nonempty_quotientRangePiEquivSubtype (h : Function.Surjective F) :
-    Nonempty (((∀ i, N i) ⧸ range (LinearMap.pi f)) ≃ₗ[R]
-      ((∀ i : {i // ¬p i}, N i.val) ⧸ range ((G) ∘ₗ (F).ker.subtype))) := by
+noncomputable def quotientRangePiEquivSubtype (h : Function.Surjective F) :
+    ((∀ i, N i) ⧸ range (LinearMap.pi f)) ≃ₗ[R]
+      ((∀ i : {i // ¬p i}, N i.val) ⧸ range ((G) ∘ₗ (F).ker.subtype)) := by
   classical
-  exact ⟨(cokerEquivOfComp (f := LinearMap.pi f) (g := (F).prod (G))
+  exact (cokerEquivOfComp (f := LinearMap.pi f) (g := (F).prod (G))
     (LinearEquiv.refl R M) _ (piEquivPiSubtypeProd_comp_pi f p)).trans
-      (quotientRangeProdEquiv _ _ h).symm⟩
+      (quotientRangeProdEquiv _ _ h).symm
+
+open scoped Classical in
+/-- The inverse inserts zeros on the selected coordinates. -/
+@[simp] theorem quotientRangePiEquivSubtype_symm_mk (h : Function.Surjective F)
+    (y : ∀ i : {i // ¬p i}, N i.val) :
+    (quotientRangePiEquivSubtype f p h).symm (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk ((LinearEquiv.piEquivPiSubtypeProd R p N).symm (0, y)) := by
+  simp only [quotientRangePiEquivSubtype, LinearEquiv.symm_trans_apply,
+    LinearEquiv.symm_symm, quotientRangeProdEquiv_apply_mk]
+  exact cokerEquivOfComp_symm_mk _ _ _ _
 
 end LinearMap
