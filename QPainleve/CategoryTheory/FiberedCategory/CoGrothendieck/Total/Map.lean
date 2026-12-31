@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Map
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Tower
 
 /-! # Maps of total families over the original base -/
@@ -45,6 +46,25 @@ def totalFamilyMap : totalFamily F G ⟶ totalFamily F H :=
 
 @[simp] theorem totalFamilyMap_app (U : LocallyDiscrete Sᵒᵖ) :
     (totalFamilyMap F η).app U = ((towerMap F η).fiberFunctor U.as.unop).toCatHom := by rfl
+
+instance [∀ i, (η.app i).toFunctor.Full] (U : LocallyDiscrete Sᵒᵖ) :
+    ((totalFamilyMap F η).app U).toFunctor.Full := by
+  rw [totalFamilyMap_app]
+  exact Fiber.full_mapSquare (F := map η) (p := towerForget F G) (q := towerForget F H)
+    (f := 𝟭 S) rfl U.as.unop
+
+instance [∀ i, (η.app i).toFunctor.EssSurj] (U : LocallyDiscrete Sᵒᵖ) :
+    ((totalFamilyMap F η).app U).toFunctor.EssSurj where
+  mem_essImage Y := by
+    rw [totalFamilyMap_app]
+    change Fiber (towerForget F H) U.as.unop at Y
+    obtain ⟨⟨A, y⟩, h⟩ := Y
+    obtain ⟨⟨V⟩⟩ := U
+    change A.base = V at h
+    subst V
+    let L := (η.app ⟨op A⟩).toFunctor
+    exact ⟨(totalInclusion F G A).obj (L.objPreimage y),
+      ⟨(totalInclusion F H A).mapIso (L.objObjPreimageIso y)⟩⟩
 
 @[simp] theorem totalFamilyMap_naturality {X Y : LocallyDiscrete Sᵒᵖ} (f : X ⟶ Y) :
     (totalFamilyMap F η).naturality f =

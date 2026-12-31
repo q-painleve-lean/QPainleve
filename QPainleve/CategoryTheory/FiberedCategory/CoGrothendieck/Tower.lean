@@ -89,6 +89,23 @@ variable (y : G.obj ⟨op (⟨V, x⟩ : ∫ᶜ F)⟩)
 abbrev totalPair : Fiber (towerForget F G) V :=
   Fiber.mk (p := towerForget F G) (a := ⟨⟨V, x⟩, y⟩) rfl
 
+-- The underlying objects must compute definitionally for the map formula below.
+/-- Vary the dependent datum while keeping the parameter fixed. -/
+@[expose] def totalInclusion (A : ∫ᶜ F) :
+    G.obj ⟨op A⟩ ⥤ Fiber (towerForget F G) A.base :=
+  Fiber.inducedFunctor (F := ι G A) (by
+    rw [towerForget, ← Functor.assoc, comp_const]
+    rfl)
+
+variable {G} in
+@[simp] theorem totalInclusion_obj (A : ∫ᶜ F) (X : G.obj ⟨op A⟩) :
+    (totalInclusion F G A).obj X = totalPair F A.fiber G X := by rfl
+
+variable {G} in
+@[simp] theorem fiberInclusion_map_totalInclusion_map (A : ∫ᶜ F)
+    {X Y : G.obj ⟨op A⟩} (f : X ⟶ Y) :
+    fiberInclusion.map ((totalInclusion F G A).map f) = (ι G A).map f := by rfl
+
 /-- The projection of a pair recovers its parameter. -/
 @[simp] theorem totalPair_configuration :
     fiberInclusion.obj ((Fiber.projection (forget G) (forget F) V).obj (totalPair F x G y)) =
