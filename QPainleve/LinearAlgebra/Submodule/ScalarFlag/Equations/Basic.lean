@@ -39,6 +39,15 @@ theorem scalarFlagIdeal_def :
       ⨆ i : Fin n, ((F i.succ).map (T - c i • LinearMap.id)).inclusionIdeal (F i.castSucc) := by
   rfl
 
+/-- A chain with no successive pairs imposes no scalar equations. -/
+@[simp] theorem scalarFlagIdeal_empty (c : Fin 0 → R) (F : Fin 1 → Submodule R M) :
+    scalarFlagIdeal T c F = ⊥ := by
+  rw [scalarFlagIdeal_def, iSup_of_empty]
+
+/-- The zero operator with all scalars zero satisfies the equations on any chain. -/
+@[simp] theorem scalarFlagIdeal_zero_zero : scalarFlagIdeal 0 0 F = ⊥ := by
+  simp [scalarFlagIdeal_def]
+
 /-- Test the ideal against an arbitrary ideal of coefficients by applying
 linear functionals that vanish on the preceding stage. -/
 theorem scalarFlagIdeal_le_iff_forall {I : Ideal R} :
