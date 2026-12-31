@@ -182,13 +182,13 @@ theorem gluingRefinementHomEquiv_map_le (z : pairs) (a : ℤ) :
   have ha : Function.Semiconj g.val ((p).F ^ a).val ((p').F ^ a).val :=
     TauCeti.apply_zpow_smul (a := (p).F) (b := (p').F) (f := g.val) hf a
   rw [gluingOperators_F_zpow_val, gluingOperators_F_zpow_val] at ha
-  have h := map_translate_vertexSpan_sup_map_le_iff 1 l r 1 l' r' g.val a ha
+  have h := map_translate_vertexSpan_sup_map_le_iff 1 l r 1 l' r' g.val a ha 0 0
   constructor
   · intro i
-    simpa only [Set.image_const_add_Ici] using
-      (h (Ici 1) (F i) (F' i)).mpr ((e z).property.1 i)
+    simpa only [add_zero, Set.image_const_add_Ici] using
+      (h (Ici 1) (Ici 1) (F i) (F' i)).mpr ((e z).property.1 i)
   · intro j
-    simpa only [Set.image_const_add_Iic, sub_eq_add_neg] using
-      (h (Iic (-1)) (G j) (G' j)).mpr ((e z).property.2 j)
+    simpa only [add_zero, Set.image_const_add_Iic, sub_eq_add_neg] using
+      (h (Iic (-1)) (Iic (-1)) (G j) (G' j)).mpr ((e z).property.2 j)
 
 end Units
