@@ -111,6 +111,19 @@ def tensorEquiv : M ⊗[R] W ≃ₗ[S] G :=
 
 local notation "φ" => tensorEquiv S M H s t l r
 
+/-- The forward map is the tensor lift of the vertex maps into the extended gluing. -/
+theorem tensorEquiv_toLinearMap_def :
+    (φ).toLinearMap = AlgebraTensorModule.lift
+      (lift H s t l r (fun i ↦ ((AlgebraTensorModule.mk R S M (H i)).compr₂ (v i)).flip)
+        (fun e x ↦ LinearMap.ext fun m ↦ vertex_left_eq_vertex_right T s t L D e
+          (m ⊗ₜ[R] x))).flip := (rfl)
+
+/-- The inverse is the gluing lift of the tensor extensions of the original vertex maps. -/
+theorem tensorEquiv_symm_toLinearMap_def :
+    (φ).symm.toLinearMap = lift T s t L D (fun i ↦ AlgebraTensorModule.lTensor S M (ι i))
+      (lTensor_left_eq_lTensor_right S M H s t l r (ι)
+        (vertex_left_eq_vertex_right H s t l r)) := (rfl)
+
 /-- On a representative, tensor every component with the same element. -/
 @[simp] theorem tensorEquiv_tmul_mk (m : M) (z : ⨁ i, H i) :
     φ (m ⊗ₜ[R] (Submodule.Quotient.mk z : W)) =
