@@ -88,6 +88,12 @@ label is chosen as reference on the ray. -/
   rw [rayDiagram_eigenvalue, rayScalar_eq_relativeUnit]
   exact Units.isUnit _
 
+/-- Each marked ray has at least one occurrence, with invertible eigenvalue in any normalization. -/
+theorem rayDiagram_exists_isUnit_eigenvalue (ρ : Set.range v) :
+    ∃ l, IsUnit ((D a).eigenvalue X ρ l) :=
+  ⟨⟨0, (Function.occCount_pos v ρ.val).mpr ρ.property⟩,
+    rayDiagram_eigenvalue_isUnit k o v d roots s a X ρ _⟩
+
 /-- The subobject of each weight is independent of every reference. -/
 theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →
     ∀ ρ : Set.range v, {i // v i = ρ.val}) (m : Module.Dual ℤ N) :

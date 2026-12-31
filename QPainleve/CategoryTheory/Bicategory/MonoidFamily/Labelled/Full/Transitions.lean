@@ -62,4 +62,34 @@ by the corresponding comparison of the underlying pseudofunctor. -/
   have h := A.labelled_mapComp_inv_app_iso f g M.obj
   exact (congrArg (fun t ↦ t.hom.hom) h).trans (A.modules_mapComp_inv_app_hom f g M.obj.W)
 
+/-- The unit formula also holds with a specified representative of the identity. -/
+@[simp↓] theorem labelled_fullsubcategory_mapId'_hom (f : X ⟶ X) (h : f = 𝟙 X) (V : P.Obj X) :
+    ((P.fullsubcategory.mapId' f h).hom.toNatTrans.app V).hom.iso.hom.hom =
+      (F.mapId' f h).hom.toNatTrans.app V.obj.W.X := by
+  subst f
+  rw [mapId'_eq_mapId, mapId'_eq_mapId, A.labelled_fullsubcategory_mapId_hom P]
+
+/-- The composite formula also holds with a specified representative of the composite. -/
+@[simp↓] theorem labelled_fullsubcategory_mapComp'_hom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+    (h : f ≫ g = k) (V : P.Obj X) :
+    ((P.fullsubcategory.mapComp' f g k h).hom.toNatTrans.app V).hom.iso.hom.hom =
+      (F.mapComp' f g k h).hom.toNatTrans.app V.obj.W.X := by
+  subst k
+  rw [mapComp'_eq_mapComp, mapComp'_eq_mapComp, A.labelled_fullsubcategory_mapComp_hom P]
+
+/-- The inverse unit formula also holds with a specified representative of the identity. -/
+@[simp↓] theorem labelled_fullsubcategory_mapId'_inv (f : X ⟶ X) (h : f = 𝟙 X) (V : P.Obj X) :
+    ((P.fullsubcategory.mapId' f h).inv.toNatTrans.app V).hom.iso.hom.hom =
+      (F.mapId' f h).inv.toNatTrans.app V.obj.W.X := by
+  subst f
+  rw [mapId'_eq_mapId, mapId'_eq_mapId, A.labelled_fullsubcategory_mapId_inv P]
+
+/-- The inverse composite formula also holds with a specified representative of the composite. -/
+@[simp↓] theorem labelled_fullsubcategory_mapComp'_inv (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+    (h : f ≫ g = k) (V : P.Obj X) :
+    ((P.fullsubcategory.mapComp' f g k h).inv.toNatTrans.app V).hom.iso.hom.hom =
+      (F.mapComp' f g k h).inv.toNatTrans.app V.obj.W.X := by
+  subst k
+  rw [mapComp'_eq_mapComp, mapComp'_eq_mapComp, A.labelled_fullsubcategory_mapComp_inv P]
+
 end CategoryTheory.Pseudofunctor.MonoidFamily
