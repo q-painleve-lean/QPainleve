@@ -22,11 +22,12 @@ open scoped LaurentPolynomial Polynomial
 
 universe u
 
-variable {R P Q M M' N Z : Type*} [CommRing R] [AddCommMonoid P] [Module R P]
+variable {R P Q M M' N L Z : Type*} [CommRing R] [AddCommMonoid P] [Module R P]
     [AddCommMonoid Q] [Module R Q] [AddCommMonoid M] [Module R M]
     [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
     [AddCommMonoid M'] [Module R M'] [SMul R[T;T⁻¹] M']
-    [AddCommMonoid N] [Module R N] [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N]
+    [AddCommMonoid N] [Module R N] [SMul R[T;T⁻¹] N]
+    [AddCommMonoid L] [Module R L] [Module R[T;T⁻¹] L] [IsScalarTower R R[T;T⁻¹] L]
     [AddCommGroup Z] [Module R Z] [Module R[T;T⁻¹] Z] [IsScalarTower R R[T;T⁻¹] Z]
 
 local notation "X₁" => (T 1 : R[T;T⁻¹])
@@ -36,9 +37,9 @@ coordinate and its rescaling. If the pole polynomial has unit content,
 localization stays injective after arbitrary base change. Thus one finite
 list of equations cuts out horizontal maps over all test algebras. -/
 theorem Polynomial.exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
-    [Module.Finite R P] [Module.Finite R[T;T⁻¹] M] [Module.Projective R[T;T⁻¹] N]
+    [Module.Finite R P] [Module.Finite R[T;T⁻¹] M] [Module.Projective R[T;T⁻¹] L]
     (p : R[X]) (hp : p.contentIdeal = ⊤)
-    (j : N →ₗ[R[T;T⁻¹]] Z) [IsLocalizedModule (Submonoid.powers p.toLaurent) j]
+    (j : L →ₗ[R[T;T⁻¹]] Z) [IsLocalizedModule (Submonoid.powers p.toLaurent) j]
     (d : P →ₗ[R] Q) (b : P →ₗ[R] M →ₗ[R] N) (c : P →ₗ[R] M' →ₗ[R] Z)
     (F : M →ₗ[R] M') (G : N →ₗ[R] Z) (q : Rˣ)
     (hb : ∀ v x, b v (X₁ • x) = X₁ • b v x)
@@ -49,8 +50,8 @@ theorem Polynomial.exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
       (z : S ⊗[R] P), (d.prod δ).baseChange S z = 0 ↔
         d.baseChange S z = 0 ∧
         (G.baseChange S).comp (b.baseChange₂ S z) = (c.baseChange₂ S z).comp (F.baseChange S) := by
-  let : AddCommGroup N := Module.addCommMonoidToAddCommGroup R
-  have : Module.Projective R N := Module.Projective.trans R R[T;T⁻¹] N
+  let : AddCommGroup L := Module.addCommMonoidToAddCommGroup R
+  have : Module.Projective R L := Module.Projective.trans R R[T;T⁻¹] L
   have hj : (j.restrictScalars R).IsPure := by
     rw [IsLocalizedModule.isPure_away_iff p.toLaurent j]
     apply LinearMap.IsPure.lsmul_of_flat

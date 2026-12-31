@@ -50,18 +50,21 @@ theorem exists_baseChange_apply_eq_zero_iff_of_semilinear
 
 end
 
-variable {R A B P M N Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
-    [CommSemiring B] [Algebra R B] [AddCommMonoid P] [Module R P] [AddCommMonoid M] [Module R M]
-    [Module A M] [IsScalarTower R A M] [AddCommGroup N] [Module R N] [Module B N]
-    [IsScalarTower R B N] [AddCommGroup Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
+section
 
-/-- A common denominator can be cancelled in a test over any base algebra
-when the lattice embeds purely in its localization over the base ring. -/
+variable {R B P M N Z : Type*} [CommSemiring R] [CommSemiring B] [Algebra R B]
+    [AddCommMonoid P] [Module R P] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module R N] [Module B N] [IsScalarTower R B N]
+    [AddCommMonoid Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
+
+/-- A common denominator can be cancelled in a test over a base algebra
+when the lattice map stays injective after this base change. -/
 theorem baseChange₂_apply_eq_zero_iff_of_isLocalizedModule
     (f : P →ₗ[R] M →ₗ[R] Z) {T : Submonoid B} {j : N →ₗ[B] Z} [IsLocalizedModule T j]
-    (hj : (j.restrictScalars R).IsPure) {g : P →ₗ[R] M →ₗ[R] N}
+    {S : Type*} [CommSemiring S] [Algebra R S]
+    (hj : Function.Injective ((j.restrictScalars R).baseChange S)) {g : P →ₗ[R] M →ₗ[R] N}
     {t : T} (he : g.compr₂ (j.restrictScalars R) = f.compr₂ (Algebra.lsmul R R Z (t : B)))
-    {S : Type*} [CommRing S] [Algebra R S] (z : S ⊗[R] P) :
+    (z : S ⊗[R] P) :
     g.baseChange₂ S z = 0 ↔ f.baseChange₂ S z = 0 := by
   let D := Algebra.lsmul R R Z (t : B)
   have hd : IsUnit D := by
@@ -71,11 +74,17 @@ theorem baseChange₂_apply_eq_zero_iff_of_isLocalizedModule
     simp [D, Algebra.algebraMap_eq_smul_one]
   have hi : Function.Injective (D.baseChange S) :=
     ((Module.End.isUnit_iff _).mp (hd.map (Module.End.baseChangeHom R S Z))).injective
-  have hj' : Function.Injective ((j.restrictScalars R).baseChange S) := hj.lTensor_injective S
   have h := congrArg (LinearMap.baseChange₂ S) he
   rw [baseChange₂_compr₂, baseChange₂_compr₂] at h
-  rw [← LinearMap.cancel_left hi, ← LinearMap.cancel_left hj', comp_zero, comp_zero]
+  rw [← LinearMap.cancel_left hi, ← LinearMap.cancel_left hj, comp_zero, comp_zero]
   exact iff_of_eq (congrArg (· = 0) (LinearMap.congr_fun h z))
+
+end
+
+variable {R A B P M N Z : Type*} [CommRing R] [Semiring A] [Algebra R A]
+    [CommSemiring B] [Algebra R B] [AddCommMonoid P] [Module R P] [AddCommMonoid M] [Module R M]
+    [Module A M] [IsScalarTower R A M] [AddCommGroup N] [Module R N] [Module B N]
+    [IsScalarTower R B N] [AddCommGroup Z] [Module R Z] [Module B Z] [IsScalarTower R B Z]
 
 /-- A family with poles has finite equations as soon as the underlying
 lattice is projective over the base and remains embedded after tensoring.
@@ -91,6 +100,6 @@ theorem exists_baseChange_apply_eq_zero_iff_of_isLocalizedModule
     IsLocalizedModule.exists_compr₂_eq_lsmul_of_semilinear T j h hj.injective
   obtain ⟨n, d, hd⟩ := g.exists_baseChange_apply_eq_zero_iff_of_semilinear (σ := σ) hg
   exact ⟨n, d, fun S _ _ z ↦ (hd S z).trans (f.baseChange₂_apply_eq_zero_iff_of_isLocalizedModule
-    (t := t) hj he z)⟩
+    (t := t) (hj.lTensor_injective S) he z)⟩
 
 end LinearMap

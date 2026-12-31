@@ -26,22 +26,6 @@ variable {R : Type*} [CommSemiring R] (S : Type*) [CommSemiring S] [Algebra R S]
     [AddCommMonoid N] [Module R N]
     [AddCommMonoid P] [Module R P]
 
-/-- Extending an action restricted along an algebra homomorphism
-agrees with restricting the extended action. -/
-theorem baseChangeAction_comp (ρ : B →ₐ[R] Module.End R N) (σ : A →ₐ[R] B) :
-    baseChangeAction R S (ρ.comp σ) = (baseChangeAction R S ρ).comp
-      (Algebra.TensorProduct.map (AlgHom.id S S) σ) := by
-  refine Algebra.TensorProduct.ext' fun s a ↦ AlgebraTensorModule.ext fun t n ↦ ?_
-  simp only [AlgHom.comp_apply, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
-    baseChangeAction_tmul]
-
-/-- The extension of the representation of an algebra on a module
-is the central action on the extended module. -/
-@[simp] theorem baseChangeAction_lsmul :
-    baseChangeAction R S (Algebra.lsmul R R M (A := A)) = lsmul R S A M := by
-  refine Algebra.TensorProduct.ext' fun s a ↦ ?_
-  rw [baseChangeAction_tmul_eq_smul, lsmul_tmul]
-
 variable [Module B N] [IsScalarTower R B N]
 
 /-- Scalar extension carries a semilinear map to one semilinear along
