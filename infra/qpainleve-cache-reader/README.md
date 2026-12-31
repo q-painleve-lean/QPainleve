@@ -29,6 +29,34 @@ nightly verification. On a divergence disable readers and publication.
 4. To stop, unset the two GitHub/host flags and set ENABLED=false. Retain
    the bucket, ledger and catalog. Inspect any in-flight run separately.
 
+## Interrupted uploads
+
+Transient HTTP errors on archive creation get at most one retry per object
+and eight per job, reserved within the daily PUT limit. Both attempts use
+conditional creation. Control writes and uncertain transports are never retried.
+
+Keep the publisher and budget jobs in the same concurrency group, with
+one writer and a publisher timeout of at most 30 minutes. After 45 minutes
+from the ledger's R2 Last-Modified timestamp, the next successful main CI
+publication can recover an `incremental:` reservation. An earlier run stops
+without writing. There is no background timer.
+
+For an older, untyped reservation, first use the budget workflow's `inspect`
+operation. Confirm the failed job was publishing a bundle, all writers
+have exited and there is no inventory or initialization in progress. Set
+the repository variable `QPAINLEVE_R2_RECOVER_ACTIVE` to that exact active
+ID. Remove it after the first recovery. Never change the ledger by hand.
+
+Recovery charges up to 100 listing pages, one multipart listing and two
+conditional ledger writes. It retains all previous byte reservations and
+checks the inventory against the committed catalog. Pending multipart
+uploads, missing or resized catalog entries and unaccounted bytes require
+inspection. An archive outside the catalog is reused only after checking
+its content against the current bundle. Check the new revision map on the
+public reader and confirm `active` is null with `inspect` after publication.
+
+## Budget
+
 The guard reserves up to 8,000,000,000 cumulative bytes and 20,000 PUTs
 per UTC day. Each request causes at most one R2 read. Budget inspections,
 other writers and other buckets are outside this guard. Review aggregate

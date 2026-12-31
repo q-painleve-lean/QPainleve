@@ -46,4 +46,5 @@ if __name__ == '__main__':
     objects = bundle_objects(Path(sys.argv[1]), Path('candidate/lean-toolchain').read_text().strip(),
                              os.environ['CI_SHA'])
     client = S3(os.environ['QPAINLEVE_R2_BUCKET_ENDPOINT'], os.environ['QPAINLEVE_R2_KEY'].strip())
-    publish_incremental(client, objects)
+    # Only this serialized, time-bounded workflow may recover an abandoned run.
+    publish_incremental(client, objects, recover=os.environ.get('QPAINLEVE_R2_RECOVER_ACTIVE', ''))

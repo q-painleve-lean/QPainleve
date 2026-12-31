@@ -260,7 +260,16 @@ class IncrementalTests(unittest.TestCase):
         original = self.client.request
         def request(method, key='', data=None, headers=None, query=None):
             result = original(method, key, data, headers, query)
+            if query and 'list-type' in query:
+                listing = ''.join(f'<Contents><Key>{k}</Key><Size>{len(v)}</Size></Contents>'
+                                  for k,v in {STATE_KEY: b'ledger', **self.store}.items())
+                return 200, ('<ListBucketResult>' + listing +
+                             '<IsTruncated>false</IsTruncated></ListBucketResult>').encode(), {}
+            if query:
+                return result
             if key != STATE_KEY and method == 'PUT':
+                if key in self.store and headers.get('If-None-Match') == '*':
+                    return 412, b'', {}
                 self.store[key] = data.read_bytes() if isinstance(data, Path) else data
             if key != STATE_KEY and method == 'GET':
                 return 200, self.store.get(key, b''), {}
@@ -295,6 +304,127 @@ class IncrementalTests(unittest.TestCase):
             publish_incremental(self.client, self.objects)
         self.assertIsNotNone(self.client.state['active'])
         self.assertNotIn('catalog', self.client.state)
+
+    def interrupt(self):
+        self.client.fail_key = self.mapkey
+        with self.assertRaisesRegex(Stop, 'unknown transport'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.client.fail_key = None
+        self.client.calls.clear()
+        self.assertNotIn(self.mapkey, self.store)
+
+    def test_interrupted_publication_recovers_and_verifies_orphan(self):
+        self.interrupt()
+        prior = self.client.state.copy()
+        with self.assertRaisesRegex(Stop, 'too recent'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.assertEqual(self.client.calls, [('GET', STATE_KEY)])
+        self.client.modified -= dt.timedelta(hours=1)
+        publish_incremental(self.client, self.objects, recover='')
+        self.assertIn(('GET', self.key), self.client.calls)
+        self.assertEqual(self.client.calls[-2:], [('PUT', self.mapkey), ('PUT', STATE_KEY)])
+        self.assertIsNone(self.client.state['active'])
+        self.assertEqual(self.client.state['reserved_bytes'],
+                         2 * prior['reserved_bytes'] - STATE_ALLOWANCE)
+        self.assertGreater(self.client.state['class_a'], 2 * prior['class_a'])
+
+    def test_legacy_recovery_requires_matching_inspected_lock(self):
+        self.interrupt()
+        self.client.state['active'] = 'a' * 32
+        self.client.modified -= dt.timedelta(hours=1)
+        for expected in [None, '', 'b' * 32]:
+            with self.assertRaises(Stop):
+                publish_incremental(self.client, self.objects, recover=expected)
+        self.assertFalse(any(m == 'PUT' for m,k in self.client.calls))
+        publish_incremental(self.client, self.objects, recover='a' * 32)
+        self.assertIsNone(self.client.state['active'])
+
+    def test_recovery_conflict_prevents_listing(self):
+        self.interrupt()
+        self.client.modified -= dt.timedelta(hours=1)
+        self.client.conflict = True
+        with self.assertRaisesRegex(Stop, 'HTTP 412'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.assertEqual(self.client.calls, [('GET', STATE_KEY), ('PUT', STATE_KEY)])
+
+    def test_recovery_rejects_missing_committed_artifact(self):
+        publish_incremental(self.client, self.objects, recover='')
+        self.client.state['active'] = 'incremental:' + 'c'*32
+        self.client.modified -= dt.timedelta(hours=1)
+        self.store.pop(self.key)
+        self.client.calls.clear()
+        with self.assertRaisesRegex(Stop, 'inventory disagrees'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.assertIsNotNone(self.client.state['active'])
+        self.assertNotIn(('PUT', self.mapkey), self.client.calls)
+
+    def test_recovery_stops_on_unaccounted_bytes(self):
+        self.interrupt()
+        self.client.modified -= dt.timedelta(hours=1)
+        self.store['unexpected'] = b'unknown' * 100
+        with self.assertRaisesRegex(Stop, 'unaccounted'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.assertIsNotNone(self.client.state['active'])
+        self.assertNotIn(self.mapkey, self.store)
+
+    def test_different_orphan_cannot_be_overwritten(self):
+        self.interrupt()
+        self.client.modified -= dt.timedelta(hours=1)
+        self.store[self.key] = b'changed'
+        with self.assertRaisesRegex(Stop, 'cannot verify existing'):
+            publish_incremental(self.client, self.objects, recover='')
+        self.assertEqual(self.store[self.key], b'changed')
+        self.assertNotIn(self.mapkey, self.store)
+
+    @patch('qpainleve_r2_publish.time.sleep')
+    def test_transient_error_retries_once_with_reserved_put(self, sleep):
+        original = self.client.request
+        tries = []
+        def fail_once(method, key='', data=None, headers=None, query=None):
+            if method == 'PUT' and key == self.key:
+                tries.append(headers.get('If-None-Match'))
+                if len(tries) == 1:
+                    return 503, b'', {}
+            return original(method, key, data, headers, query)
+        self.client.request = fail_once
+        publish_incremental(self.client, self.objects, recover='')
+        self.assertEqual(tries, ['*', '*'])
+        sleep.assert_called_once()
+        self.assertEqual(self.client.state['class_a'], 6)
+        self.assertIsNone(self.client.state['active'])
+
+    @patch('qpainleve_r2_publish.time.sleep')
+    def test_exact_daily_limit_forbids_retries(self, sleep):
+        self.client.state.update(day=TODAY, class_a=A_LIMIT - 5)
+        original = self.client.request
+        def fail(method, key='', *args, **kwargs):
+            if key == self.key and method == 'PUT':
+                return 429, b'', {}
+            return original(method, key, *args, **kwargs)
+        self.client.request = fail
+        with self.assertRaisesRegex(Stop, 'HTTP 429'):
+            publish_incremental(self.client, self.objects, recover='')
+        sleep.assert_not_called()
+        self.assertEqual(self.client.state['class_a'], A_LIMIT)
+        self.assertNotIn(self.mapkey, self.store)
+
+    @patch('qpainleve_r2_publish.time.sleep')
+    def test_failed_put_reports_status_and_request_id_without_body(self, sleep):
+        original = self.client.request
+        def fail(method, key='', *args, **kwargs):
+            if key == self.key and method == 'PUT':
+                return 503, b'<Code>SlowDown</Code>private', {'cf-ray': 'abc-123'}
+            return original(method, key, *args, **kwargs)
+        self.client.request = fail
+        with self.assertRaisesRegex(Stop, 'HTTP 503 .*SlowDown.*abc-123') as raised:
+            publish_incremental(self.client, self.objects, recover='')
+        sleep.assert_called_once()
+        self.assertNotIn('private', str(raised.exception))
+        self.assertNotIn(self.mapkey, self.store)
+        self.client.request = original
+        self.client.modified -= dt.timedelta(hours=1)
+        publish_incremental(self.client, self.objects, recover='')
+        self.assertIn(self.mapkey, self.store)
 
     def test_new_artifact_only_and_budget_refusal(self):
         publish_incremental(self.client, self.objects)
