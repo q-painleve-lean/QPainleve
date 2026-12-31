@@ -28,6 +28,26 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] {L : X.Modules}
   [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
 
+/-- Restriction to a principal open inside a quasi-compact open is injective
+exactly when the defining function acts regularly on sections. -/
+theorem injective_map_basicOpen_iff_isSMulRegular {U : X.Opens} (hU : IsCompact (U : Set X))
+    (r : Γ(X, U)) {V : X.Opens} (h : V ≤ U) (hV : V = X.basicOpen r) :
+    Function.Injective (M.presheaf.map (homOfLE h).op) ↔ IsSMulRegular Γ(M, U) r := by
+  subst V
+  constructor
+  · intro hi x y he
+    apply hi
+    have hu : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le r)).op r) :=
+      X.toRingedSpace.isUnit_res_basicOpen r
+    apply hu.smul_left_cancel.mp
+    change r • x = r • y at he
+    rw [← M.map_smul, ← M.map_smul, he]
+  · intro hr
+    refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
+    obtain ⟨n, hn⟩ := M.exists_pow_smul_eq_zero_of_isCompact hU r x
+      (by rw [basicOpenRestrict_apply]; exact hx)
+    exact (hr.pow n) (hn.trans (smul_zero _).symm)
+
 /-- Restriction to a principal open is an isomorphism on sections of a
 quasi-coherent module if the defining function already acts bijectively. -/
 theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens} (hU : IsAffineOpen U)
