@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.Semilinear.Equiv
-import QPainleve.Algebra.Module.Equiv.Semilinear
+public import QPainleve.Algebra.Module.Equiv.Semilinear
 import TauCeti.Algebra.Module.Equiv.RestrictScalars.OfAlgEquiv
 
 /-!
