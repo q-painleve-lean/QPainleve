@@ -10,7 +10,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.Algebra.Module.Projective
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Projective
 import TauCeti.Algebra.Module.Submodule.Pointwise
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Projective
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Projective
 
 /-!
 # Projective principal parts over a localization
