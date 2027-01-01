@@ -23,17 +23,6 @@ open LinearMap TensorProduct
 
 namespace Submodule
 
-/-- An intersection formula for tensor images over the original ring
-also computes the intersection of the extended submodules. -/
-theorem baseChange_eq_iInf_of_range_lTensor_eq_iInf {ι : Sort*} {R W S : Type*}
-    [CommSemiring R] [AddCommMonoid W] [Module R W] [Semiring S] [Algebra R S]
-    {Q : Submodule R W} {P : ι → Submodule R W}
-    (h : range (Q.subtype.lTensor S) = ⨅ i, range ((P i).subtype.lTensor S)) :
-    Q.baseChange S = ⨅ i, (P i).baseChange S := by
-  ext x
-  simpa only [Submodule.baseChange, mem_iInf, mem_range, LinearMap.baseChange_eq_lTensor] using
-    SetLike.ext_iff.mp h x
-
 variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W] [Finite ι]
     (V : Type*) [AddCommMonoid V] [Module R V] {P : ι → Submodule R W}
 

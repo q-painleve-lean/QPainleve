@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-!

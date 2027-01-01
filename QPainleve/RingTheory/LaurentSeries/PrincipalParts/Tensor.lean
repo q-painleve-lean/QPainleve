@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 public import QPainleve.RingTheory.Pure.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
 
