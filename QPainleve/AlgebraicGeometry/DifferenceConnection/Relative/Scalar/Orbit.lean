@@ -51,6 +51,13 @@ variable {I}
     (baseScalarAction I p hp).scalarSubgroup E = (baseAut E p hp).range := by
   rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_baseScalarAction]
 
+/-- The orbit projection identifies multiplication by a base unit with the identity. -/
+@[simp] theorem functor_map_baseAction_units (E : C) (c : Γ(S, ⊤)ˣ) :
+    (CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit).map
+      (baseAction E p hp (c : Γ(S, ⊤))).asHom = 𝟙 _ := by
+  rw [← baseAut_hom, ← baseScalarAction_hom_app]
+  exact MonoidHom.functor_map_scalarOrbit _ c E
+
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))]
 
 /-- Over an affine base use units of the given ring as the acting group. -/
@@ -82,6 +89,13 @@ def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
 @[simp] theorem scalarSubgroup_scalarAction (E : C) :
     (scalarAction R σ I).scalarSubgroup E = (scalarAut E R).range := by
   rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_scalarAction]
+
+/-- On an affine base the orbit projection kills multiplication by any unit of the ring. -/
+@[simp] theorem functor_map_scalarHom_units (E : C) (c : Rˣ) :
+    (CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit).map
+      (scalarHom E (c : R)) = 𝟙 _ := by
+  rw [← scalarAction_hom_app]
+  exact MonoidHom.functor_map_scalarOrbit _ c E
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
 their underlying maps differ by multiplication by a base unit. -/

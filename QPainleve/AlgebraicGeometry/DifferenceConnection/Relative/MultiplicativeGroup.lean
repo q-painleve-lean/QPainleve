@@ -26,14 +26,14 @@ namespace TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 variable {X Y S : Scheme.{u}} {σ : X ⟶ X} {I : X.IdealSheafData}
     (E : RelativeDifferenceConnection σ I)
 
-/-- After pulling back a connection, the action of a unit on the new base
+/-- After pulling back a connection, the action of a function on the new base
 is scalar multiplication on the pullback of the original module. -/
-@[simp] theorem toModuleHom_baseAut {τ : Y ⟶ Y} (k : Y ⟶ X) (e : k ≫ σ = τ ≫ k)
-    (b : Y ⟶ S) (hb : τ ≫ b = b) (c : Γ(S, ⊤)ˣ) :
-    toModuleHom k e E E (baseAut ((pullback k e I).obj E) b hb c).asIso.hom =
+@[simp] theorem toModuleHom_baseAction {τ : Y ⟶ Y} (k : Y ⟶ X) (e : k ≫ σ = τ ≫ k)
+    (b : Y ⟶ S) (hb : τ ≫ b = b) (c : Γ(S, ⊤)) :
+    toModuleHom k e E E (baseAction ((pullback k e I).obj E) b hb c).asHom =
       globalSectionsSmul ((Scheme.Modules.pullback k).obj E.sheaf.obj) (b.appTop c) := by
   rw [toModuleHom_def]
-  erw [FiniteLocallyFreeSheaf.toModuleHom_def, baseAut_apply]
+  erw [FiniteLocallyFreeSheaf.toModuleHom_def, baseAction_apply]
   erw [globalSectionsSmul_naturality, ← Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.id_comp]
 
@@ -48,7 +48,7 @@ theorem toModuleHom_baseAut_eq_relativeScalarAut
     (e : k ≫ σ = τ ≫ k) (h : τ ≫ π = π) (c : Γ(T.left, ⊤)ˣ) :
     toModuleHom k e E E (baseAut ((pullback k e I).obj E) π h c).asIso.hom =
       (p.relativeScalarAut E.sheaf.obj T c).asIso.hom := by
-  rw [toModuleHom_baseAut, Scheme.Hom.relativeScalarAut_apply_hom]
+  rw [baseAut_hom, toModuleHom_baseAction, Scheme.Hom.relativeScalarAut_apply_hom]
 
 /-- Every test point of the multiplicative group acts on the module family
 by a unique horizontal automorphism. -/

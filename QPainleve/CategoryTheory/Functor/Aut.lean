@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Endomorphism
-public import Mathlib.CategoryTheory.Products.Basic
 
 /-! # Monoid actions by natural automorphisms -/
 
