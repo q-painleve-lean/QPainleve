@@ -68,7 +68,13 @@ def transverseLatticesBaseChange :
     rw [← baseChange_iSup, hex, baseChange_top]
   have hflat (i j) := (he i).flat_quotient (ha i) (hex i) (isPrimitive_def.mp (hu i)) j
   have hflatD (i) := hflat i (d i)
-  have hd := finite_projective_intersectionStep_baseChange S hD
+  have hd : Function.Surjective (filtrationDiagonal G d) ∧
+      Module.Finite S (intersectionStep G d) ∧ Projective S (intersectionStep G d) := by
+    have hfin : Module.Finite R (intersectionStep P d) := inferInstance
+    have hproj : Projective R (intersectionStep P d) := inferInstance
+    rw [intersectionStep_def] at hfin hproj ⊢
+    rw [filtrationDiagonal_def] at hD ⊢
+    exact finite_projective_iInf_baseChange S (fun i ↦ P i (d i)) hD
   have := hd.2.1
   have := hd.2.2
   have hi i : Function.Injective ((P i 0).subtype.lTensor S) :=
