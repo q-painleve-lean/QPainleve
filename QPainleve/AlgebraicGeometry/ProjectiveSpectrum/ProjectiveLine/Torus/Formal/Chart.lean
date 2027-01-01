@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
+import TauCeti.LinearAlgebra.TensorProduct.Tower
+import TauCeti.RingTheory.Flat.IsBaseChange
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Formal extension criterion for morphisms on the torus -/
@@ -76,6 +78,28 @@ theorem isBaseChange_torusExpansion : letI := laurentModuleAt R M i
     IsBaseChange R⸨X⸩ (torusExpansion R M i) :=
   letI := laurentModuleAt R M i
   TensorProduct.isBaseChange _ _ _
+
+/-- Expansion at one end already separates torus sections of a flat Laurent module.
+There is no requirement of faithful flatness for the Laurent series algebra. -/
+theorem injective_torusExpansion
+    (h : letI := laurentModuleAt R M i
+         Module.Flat R[T;T⁻¹] Γ(M, U)) :
+    Function.Injective (torusExpansion R M i) := by
+  let := laurentModuleAt R M i
+  have : FaithfulSMul R[T;T⁻¹] R⸨X⸩ := by
+    rw [faithfulSMul_iff_algebraMap_injective]
+    simpa only [funext algebraMap_eq_toLaurentSeries] using
+      (toLaurentSeries_injective (R := R))
+  exact (isBaseChange_torusExpansion R M i).injective_of_flat
+
+/-- Semilinear maps on a punctured disc are determined by expansions from the torus. -/
+theorem torusExpansion_ext {M : (projectiveLine R).Modules}
+    {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
+    {σ : R⸨X⸩ →+* S} {g h : torusExpansionModule R M i →ₛₗ[σ] V}
+    (he : ∀ x, g (torusExpansion R M i x) = h (torusExpansion R M i x)) : g = h := by
+  let := laurentModuleAt R M i
+  apply LinearMap.ext_one_tmul
+  simpa only [torusExpansion_apply] using he
 
 /-- The submodule generated over the formal disc by regular sections. -/
 def formalChart : Submodule R⟦X⟧ (torusExpansionModule R M i) :=

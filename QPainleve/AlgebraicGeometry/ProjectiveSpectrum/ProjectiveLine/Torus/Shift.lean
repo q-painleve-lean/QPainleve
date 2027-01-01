@@ -132,4 +132,47 @@ def qShiftTorusLinearization :
   simpa only [qShiftTorusLinearization_symm_apply] using
     DFunLike.congr_fun ((qShiftTorusLinearization R q).symm_apply_apply f) x
 
+/-- Commutation with the linearizations on the shifted sheaves is equivalent
+to intertwining the two semilinear operators on ordinary Laurent sections. -/
+theorem comp_qShiftTorusLinearization_eq_iff
+    {M' N' : (projectiveLine R).Modules}
+    (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (g : Γ(M', U) →ₛₗ[τ] Γ(N', U))
+    (φ : M ⟶ M') (v : Γ(N, U) →ₗ[Γ(P, U)] Γ(N', U)) :
+    v.comp (qShiftTorusLinearization R q f) =
+        (qShiftTorusLinearization R q g).comp (((pullback shift).map φ).appₗ U) ↔
+      ∀ x, v (f x) = g (φ.appₗ U x) := by
+  rw [LinearMap.ext_iff, (bijective_qShiftTorusSections R q M).surjective.forall]
+  simp only [LinearMap.comp_apply, qShiftTorusLinearization_apply, Hom.appₗ_apply,
+    qShiftTorusSections_naturality]
+
+variable (i : Fin 2)
+
+local notation "pᵢ" => ite (i = 0) q q⁻¹
+
+/-- The pullback rescales the torus coordinate of chart `i` by its local multiplier. -/
+theorem qShiftTorusSections_smul_torusCoordinateAlgEquiv
+    (M : (projectiveLine R).Modules) (a : R[T;T⁻¹]) (x : Γ(M, U)) :
+    qShiftTorusSections R q M (torusCoordinateAlgEquiv R i a • x) =
+      torusCoordinateAlgEquiv R i (rescale R pᵢ a) • qShiftTorusSections R q M x := by
+  rw [qShiftTorusSections_apply, map_smulₛₗ, qShiftTorusSections_apply]
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · rw [qShift_appLE_torusCoordinateAlgEquiv_zero, ite_eq_left rfl]
+  · rw [qShift_appLE_torusCoordinateAlgEquiv_one, ite_eq_right one_ne_zero]
+
+/-- View the same section map as semilinear for the local Laurent action. -/
+def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    Γ(M, U) →ₛₗ[((rescaleEquiv pᵢ).toRingEquiv : R[T;T⁻¹] →+* R[T;T⁻¹])] Γ(N, U) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  refine { toFun := fun x ↦ f x, map_add' := map_add f, map_smul' := fun a x ↦ ?_ }
+  change f (a • x) = rescaleEquiv pᵢ a • f x
+  rw [laurentModuleAt_smul R M i, laurentModuleAt_smul R N i, rescaleEquiv_apply,
+    ← qShiftTorusLinearization_apply R q f, qShiftTorusSections_smul_torusCoordinateAlgEquiv,
+    _root_.map_smul, qShiftTorusLinearization_apply]
+
+@[simp] theorem semilinearTorusMapAt_apply (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (x : Γ(M, U)) :
+    semilinearTorusMapAt R q i f x = f x := by rfl
+
 end TauCeti.AlgebraicGeometry.projectiveLine
