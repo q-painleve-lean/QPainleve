@@ -95,4 +95,15 @@ theorem range_sup_restrictScalars_eq_top_of_span_eq_top
     (L := L) (by simp [hL]) (x := x) (by rw [hf]; exact hx)
   exact mem_sup.mpr ⟨f w, ⟨w, rfl⟩, x - f w, hw, add_sub_cancel ..⟩
 
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- Translating the lattice by a linear equivalence preserving the expansion image
+still allows every principal part to be realized. -/
+theorem smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+    (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
+    {e : M ≃ₗ[R] M} (he : e • f.range = f.range) :
+    e • L.restrictScalars R ⊔ f.range = ⊤ := by
+  rw [sup_comm, ← he, ← Submodule.smul_sup',
+    range_sup_restrictScalars_eq_top_of_span_eq_top hz hf hL]
+  exact (Submodule.map_eq_top_iff (e := e)).mpr rfl
+
 end LinearMap

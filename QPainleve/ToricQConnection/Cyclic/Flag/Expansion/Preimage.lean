@@ -64,8 +64,14 @@ theorem expansionStep_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.expansio
     D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
   rw [expansionStep, expansionStep, lattice_first]
 
+/-- The last step is the preimage of the full ray bound in any cyclic parameter. -/
+theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
+    D.expansionStep f k (Fin.last r) =
+      ((coordinate R M ^ u * F ^ v) ^ k • L.toSubmodule.restrictScalars R).comap f := by
+  rw [expansionStep_eq_comap, D.restrictScalars_lattice hb, D.stage_last]
+
 /-- All refinements are exhaustive, even for an arbitrary expansion. -/
-theorem iSup_expansionStep (j : Fin (r + 1)) :
+@[simp] theorem iSup_expansionStep (j : Fin (r + 1)) :
     ⨆ k : ℤ, D.expansionStep f k j = ⊤ := by
   apply top_unique
   intro w _
@@ -78,7 +84,7 @@ theorem iSup_expansionStep (j : Fin (r + 1)) :
   exact hi (mem_span_singleton_self _)
 
 /-- Deep cuts detect exactly the kernel of the individual projection. -/
-theorem iInf_expansionStep (j : Fin (r + 1)) :
+@[simp] theorem iInf_expansionStep (j : Fin (r + 1)) :
     ⨅ k : ℤ, D.expansionStep f k j = LinearMap.ker f := by
   have hc := IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
     lat(0,j)

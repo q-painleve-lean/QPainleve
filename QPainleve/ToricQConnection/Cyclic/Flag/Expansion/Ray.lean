@@ -80,8 +80,7 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
     characterCoordinates_boundary hb, hx, hy]
   rw [show (zeroEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).val =
     D.expansionStep f n from funext (zeroEquiv_apply _ _ _ _ _ _ _ _ _)] at he
-  rw [expansionStep_eq_comap, expansionStep_eq_comap, D.restrictScalars_lattice hc.cyclic.bezout,
-    D.restrictScalars_lattice hc.cyclic.bezout, D.stage_last]
+  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
@@ -101,8 +100,7 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
     characterCoordinates_boundary hb, hx, hy]
   rw [show (inftyEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).val =
     D.expansionStep f (n + m) from funext (inftyEquiv_apply _ _ _ _ _ _ _ _ _)] at he
-  rw [expansionStep_eq_comap, expansionStep_eq_comap, D.restrictScalars_lattice hc.cyclic.bezout,
-    D.restrictScalars_lattice hc.cyclic.bezout, D.stage_last]
+  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 
 end QPainleve.ToricQConnection.CyclicEndFlag

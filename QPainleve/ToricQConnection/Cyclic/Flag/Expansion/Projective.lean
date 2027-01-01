@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import QPainleve.Algebra.QuantumTorus.PrincipalParts
 
 /-!
 # Recovering the projective cyclic flag from a Laurent refinement
@@ -44,17 +44,6 @@ local notation "z" => coordinate R M
 local notation "P" => L.toSubmodule.restrictScalars R
 local notation "T" => (z ^ u * F ^ v)
 
-private theorem le_sup_range_of_span_eq_top {A : Operators q (Module.End R M)}
-    (hf : f ∈ B.intertwiners A) (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (b c : ℤ) :
-    P ≤ (toLinearEquiv A.X ^ b * toLinearEquiv A.F ^ c) • P ⊔ f.range := by
-  let e := toLinearEquiv A.X ^ b * toLinearEquiv A.F ^ c
-  have he : e • f.range = f.range := by
-    simpa only [zpow_one] using ordered_zpow_smul_range hf b c 1
-  have h := LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hsp L.span_eq_top
-  rw [sup_comm, ← he, ← Submodule.smul_sup', h]
-  exact le_top.trans ((Submodule.map_eq_top_iff (e := e)).mpr rfl).ge
-
 variable (hm : 0 < m) (c : HasCyclicStep (coordinate R M) F m a u v
     (L.toSubmodule.restrictScalars R)) (hsp : span R⸨X⸩ (Set.range f) = ⊤)
 
@@ -77,7 +66,7 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
   have hc : HasCyclicStep (toLinearEquiv (A).X) (toLinearEquiv (A).F) m a u v P := by
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one] using c
   let e := zeroExpansionEquiv t d hf hc
-    (le_sup_range_of_span_eq_top hf (zero_range hF hf) hsp u v) n
+    (le_sup_range_of_span_eq_top hf (zero_range hF hf) hsp L.span_eq_top u v) n
   refine (stageEquiv hm hF t d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
@@ -126,7 +115,7 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
   have hc : HasCyclicStep (toLinearEquiv (A).X)⁻¹ (toLinearEquiv (A).F) m a u v P := by
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
       using c
-  have hd := le_sup_range_of_span_eq_top (L := L) hf (infty_range hF hf) hsp (-u) v
+  have hd := le_sup_range_of_span_eq_top hf (infty_range hF hf) hsp L.span_eq_top (-u) v
   rw [zpow_neg, ← inv_zpow] at hd
   let e := inftyExpansionEquiv t d hf hc hd n
   refine (stageEquiv hm hF _ d c.bezout).trans

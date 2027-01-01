@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Character
 public import QPainleve.Algebra.QuantumTorus.Laurent.Shift
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
-import QPainleve.Algebra.Group.Commute
+import QPainleve.Algebra.Group.Action.Pow
 
 /-!
 # Quantum torus actions on Laurent series modules
@@ -35,33 +35,44 @@ local notation "z" => coordinate R M
 /-- Regard the rescaled operator as the second generator of the quantum
 torus, with first generator the prescribed power of the local parameter. -/
 def ofRescale (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
-    (hp : p ^ s = q) : Operators q (Module.End R M) where
-  X := ofLinearEquiv (z ^ s)
-  F := ofLinearEquiv F
-  relation := by
-    have h := Commute.zpow_mul_zpow_of_mul_eq (smulOfUnit_commute p z)
-      (smulOfUnit_commute p F) (mul_coordinate hF) 1 s
-    rw [zpow_one, one_mul, smulOfUnit_zpow, hp] at h
-    exact (generalLinearEquiv R M).injective (by rw [map_mul, map_mul, map_mul]; exact h)
+    (hp : p ^ s = q) : Operators q (Module.End R M) := by
+  let G : M →ₛₗ[(rescale p : R⸨X⸩ →+* R⸨X⸩)] M :=
+    { toFun := F, map_add' := map_add F, map_smul' := hF }
+  refine ofSemilinear ((unitX : R⸨X⸩ˣ) ^ s).val ?_ ?_
+    G F.bijective
+    (MulAction.bijective ((unitX : R⸨X⸩ˣ) ^ s))
+  · change rescale p ((unitX : R⸨X⸩ˣ) ^ s).val = _
+    rw [rescale_val_unitX_zpow, hp, ← PowerSeries.algebraMap_eq,
+      ← IsScalarTower.algebraMap_apply, mul_comm]
+  · intro r
+    rw [algebraMap_eq_C]
+    exact rescale_C p r
 
 variable (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) (hp : p ^ s = q)
 
-@[simp] theorem toLinearEquiv_ofRescale_X :
-    toLinearEquiv (ofRescale hF hp).X = z ^ s := by rfl
-
-@[simp] theorem toLinearEquiv_ofRescale_F :
-    toLinearEquiv (ofRescale hF hp).F = F := by rfl
-
 @[simp] theorem ofRescale_X_apply (x : M) :
-    (ofRescale hF hp).X.val x = (unitX : R⸨X⸩ˣ) ^ s • x :=
-  coordinate_zpow_apply s x
+    (ofRescale hF hp).X.val x = (unitX : R⸨X⸩ˣ) ^ s • x := by
+  erw [ofRescale, ofSemilinear_X_apply]
+  rfl
 
 @[simp] theorem ofRescale_F_apply (x : M) :
-    (ofRescale hF hp).F.val x = F x := by rfl
+    (ofRescale hF hp).F.val x = F x := by
+  erw [ofRescale, ofSemilinear_F_apply]
+  rfl
+
+@[simp] theorem toLinearEquiv_ofRescale_X :
+    toLinearEquiv (ofRescale hF hp).X = z ^ s := by
+  ext x
+  exact (ofRescale_X_apply hF hp x).trans (coordinate_zpow_apply s x).symm
+
+@[simp] theorem toLinearEquiv_ofRescale_F :
+    toLinearEquiv (ofRescale hF hp).F = F := by
+  ext x
+  exact ofRescale_F_apply hF hp x
 
 /-- The normalized boundary character acts with the global multiplier
 and the signed local exponent. -/
-theorem ofRescale_lift_Z_apply (i j : ℤ) (x : M) :
+@[simp↓] theorem ofRescale_lift_Z_apply (i j : ℤ) (x : M) :
     (ofRescale hF hp).lift (Z q (i, j)) x =
       (↑(q ^ weight (i, j)) : R) • (unitX : R⸨X⸩ˣ) ^ (s * i) • (F ^ j) x := by
   rw [← characterAction_apply, characterAction_eq_ordered, toLinearEquiv_ofRescale_X,
@@ -89,13 +100,10 @@ theorem mem_intertwiners_ofLaurentShift_ofRescale_iff
     f ∈ (ofLaurentShift hg).intertwiners (ofRescale hF hp) ↔
       (∀ w, f (g w) = F (f w)) ∧
       (∀ a : R[T;T⁻¹], ∀ w, f (a • w) = TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s) a • f w) := by
-  simp only [mem_intertwiners_ofRescale_iff, ofLaurentShift_F_apply, ofLaurentShift_X]
-  apply and_congr_right
-  intro _
-  refine ⟨TauCeti.map_smul_eq_laurentEval_smul _ f, fun h w ↦ ?_⟩
-  specialize h (LaurentPolynomial.T 1) w
-  rw [TauCeti.laurentEval_T_one] at h
-  exact h
+  rw [mem_intertwiners_ofLaurentShift_iff_of_X hg
+    (TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s))
+    (fun y ↦ by rw [TauCeti.laurentEval_T_one]; exact ofRescale_X_apply hF hp y), and_comm]
+  simp only [Function.Semiconj, ofRescale_F_apply]
 
 variable {hF hp B} {f : W →ₗ[R] M}
 
@@ -104,7 +112,8 @@ coordinate, even if it has a kernel on the source. -/
 theorem unitX_zpow_smul_range_of_mem_intertwiners
     (hf : f ∈ B.intertwiners (ofRescale hF hp)) (i : ℤ) :
     (unitX : R⸨X⸩ˣ) ^ (s * i) • Set.range f = Set.range f := by
-  exact unitX_zpow_smul_range (toLinearEquiv B.X)
+  rw [zpow_mul]
+  exact MulAction.zpow_smul_range (toLinearEquiv B.X).surjective
     ((mem_intertwiners_ofRescale_iff hF hp B f).mp hf).2 i
 
 end QPainleve.IntegralTorus.Operators

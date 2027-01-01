@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
+public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
