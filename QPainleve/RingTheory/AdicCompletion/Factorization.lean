@@ -41,12 +41,6 @@ theorem Submodule.eq_bot_of_restrictScalars_le_isHausdorff {P : Submodule S N}
 
 namespace LinearMap
 
-/-- A linear map into an adically separated bound is zero if the defining
-ideal extends to the unit ideal. -/
-theorem eq_zero_of_range_subset_isHausdorff {V : Type*} [AddCommMonoid V] [Module S V]
-    {b : V →ₗ[S] N} (h : Set.range b ⊆ K) : b = 0 :=
-  range_eq_bot.mp (Submodule.eq_bot_of_restrictScalars_le_isHausdorff hI hK h)
-
 variable {V M : Type*} [AddCommGroup V] [Module S V] [AddCommGroup M] [Module S M]
     {π : V →ₗ[S] M} {b : V →ₗ[S] N}
 
