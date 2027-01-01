@@ -61,12 +61,12 @@ private theorem parameter_eq : algebraMap (Polynomial R) R⟦X⟧ p = t := by
 is the corresponding quotient in the formal chart. -/
 def formalJetEquiv (n : ℕ) : (L.chart i ⧸ V(n)) ≃ₗ[Polynomial R] (F ⧸ W(n)) :=
   (L.isBaseChange_formalExpansion i).jetEquiv
-    (glueingPair_powerSeries_X R).quotientMap_bijective parameter_eq n
+    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n)
 
 @[simp] theorem formalJetEquiv_mk (n : ℕ) (x : L.chart i) :
     L.formalJetEquiv i n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (j x) :=
   (L.isBaseChange_formalExpansion i).jetEquiv_mk
-    (glueingPair_powerSeries_X R).quotientMap_bijective parameter_eq n x
+    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) x
 
 @[simp] theorem formalJetEquiv_symm_mk (n : ℕ) (x : L.chart i) :
     (L.formalJetEquiv i n).symm (Submodule.Quotient.mk (j x)) = Submodule.Quotient.mk x :=
@@ -78,7 +78,7 @@ theorem formalJetEquiv_factor {m n : ℕ} (h : m ≤ n) (x : L.chart i ⧸ V(n))
     L.formalJetEquiv i m (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow p h)) x) =
       factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow t h)) (L.formalJetEquiv i n x) :=
   (L.isBaseChange_formalExpansion i).jetEquiv_factor
-    (glueingPair_powerSeries_X R).quotientMap_bijective parameter_eq h x
+    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) h x
 
 /-- Jets of extended submodules, including every step in a flag,
 are the images under the same comparison. -/
@@ -86,15 +86,15 @@ theorem map_formalJetEquiv_map_mkQ (n : ℕ) (P : Submodule (Polynomial R) (L.ch
     (P.map V(n).mkQ).map (L.formalJetEquiv i n).toLinearMap =
       ((Submodule.span R⟦X⟧ (j '' P)).map W(n).mkQ).restrictScalars (Polynomial R) :=
   (L.isBaseChange_formalExpansion i).map_jetEquiv_map_mkQ
-    (glueingPair_powerSeries_X R).quotientMap_bijective parameter_eq n P
+    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) P
 
 /-- A formal section admits a polynomial approximation to every order. -/
 theorem exists_formalExpansion_sub_mem (n : ℕ) (y : F) :
     ∃ x : L.chart i, j x - y ∈ W(n) := by
-  have hf := L.isBaseChange_formalExpansion i
-  rw [← hf.span_image_pow_smul_top parameter_eq n]
-  exact hf.exists_sub_mem_span_image (glueingPair_powerSeries_X R).quotientMap_bijective
-    (Submodule.isTorsion'_quotient_of_pow_smul_top_le le_rfl) y
+  obtain ⟨a, ha⟩ := (L.formalJetEquiv i n).surjective (Submodule.Quotient.mk y)
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ a
+  rw [formalJetEquiv_mk] at ha
+  exact ⟨x, (Submodule.Quotient.eq _).mp ha⟩
 
 /-- Formal expansion detects membership in a polynomial condition
 with parameter-power-torsion quotient. -/
@@ -112,6 +112,6 @@ theorem span_formalExpansion_comap {Q : Submodule R⟦X⟧ F}
     Submodule.span R⟦X⟧ (j '' ((Q.restrictScalars (Polynomial R)).comap j)) = Q := by
   rw [← parameter_eq] at ht
   exact (L.isBaseChange_formalExpansion i).span_image_comap_eq_of_isTorsion'
-    (glueingPair_powerSeries_X R).quotientMap_bijective ht
+    (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) ht
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

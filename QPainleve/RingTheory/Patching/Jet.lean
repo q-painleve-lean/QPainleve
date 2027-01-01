@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
+public import QPainleve.RingTheory.Patching.Truncation
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -32,22 +33,9 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R} {w : S}
 
-namespace Submodule
-
-/-- A condition containing one power of the parameter has power-torsion quotient. -/
-theorem isTorsion'_quotient_of_pow_smul_top_le {P : Submodule R M} {n : ℕ}
-    (h : z ^ n • (⊤ : Submodule R M) ≤ P) :
-    Module.IsTorsion' (M ⧸ P) (Submonoid.powers z) :=
-  (isTorsion'_quotient_iff _ _).mpr fun x ↦
-    ⟨z ^ n, ⟨n, rfl⟩, h ((mem_smul_pointwise_iff_exists _ _ _).mpr ⟨x, mem_top, rfl⟩)⟩
-
-end Submodule
-
 namespace IsBaseChange
 
 variable (hf : IsBaseChange S f)
-    (hq : ∀ n : ℕ, Function.Bijective (Ideal.quotientMap
-      ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (hw : algebraMap R S z = w)
 
 local notation "V(" n ")" => ((z ^ n) • (⊤ : Submodule R M))
@@ -59,50 +47,59 @@ theorem span_image_pow_smul_top (n : ℕ) :
     span S (f '' (V(n) : Submodule R M)) = W(n) := by
   rw [hf.span_image_smul_top, map_pow, hw]
 
-include hf hq hw in
+variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
+    ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
+
+include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
-theorem comap_pow_smul_top (n : ℕ) :
+theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
   rw [← hf.span_image_pow_smul_top hw n]
-  exact hf.comap_span_image_eq_of_isTorsion' hq (isTorsion'_quotient_of_pow_smul_top_le le_rfl)
+  exact hf.comap_span_image_eq_of_isTorsionBySet hq
+    ((Module.isTorsionBySet_span_singleton_iff _).mpr
+      (Module.isTorsionBy_quotient_element_smul M _))
 
-/-- The two modules have canonically isomorphic finite jets. We allow
-the target parameter to be specified independently of its presentation. -/
-def jetEquiv (n : ℕ) : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.torsionQuotientEquiv hq (isTorsion'_quotient_of_pow_smul_top_le le_rfl)
-    (hf.span_image_pow_smul_top hw n)
+/-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
+def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
+  hf.quotientEquivOfIsTorsionBySet (hf.span_image_pow_smul_top hw n) hq
+    ((Module.isTorsionBySet_span_singleton_iff _).mpr
+      (Module.isTorsionBy_quotient_element_smul M _))
 
-@[simp] theorem jetEquiv_mk (n : ℕ) (x : M) :
-    hf.jetEquiv hq hw n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
-  hf.torsionQuotientEquiv_mk hq _ _ x
+@[simp] theorem jetEquiv_mk (x : M) :
+    hf.jetEquiv hw hq (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
+  hf.quotientEquivOfIsTorsionBySet_mk _ hq _ x
 
-@[simp] theorem jetEquiv_symm_mk (n : ℕ) (x : M) :
-    (hf.jetEquiv hq hw n).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
-  (hf.jetEquiv hq hw n).symm_apply_eq.mpr (by simp)
+@[simp] theorem jetEquiv_symm_mk (x : M) :
+    (hf.jetEquiv hw hq).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
+  (hf.jetEquiv hw hq).symm_apply_eq.mpr (by simp)
 
 /-- Comparison commutes with truncating jets. -/
-theorem jetEquiv_factor {m n : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
-    hf.jetEquiv hq hw m (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow z h)) x) =
-      factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow w h)) (hf.jetEquiv hq hw n x) :=
-  hf.torsionQuotientEquiv_factor hq (isTorsion'_quotient_of_pow_smul_top_le le_rfl)
-    (hf.span_image_pow_smul_top hw n) (isTorsion'_quotient_of_pow_smul_top_le le_rfl)
-    (hf.span_image_pow_smul_top hw m) _ _ x
+theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
+    hf.jetEquiv hw (Ideal.quotientMap_bijective_of_le
+        (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow z h)) hq)
+        (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow z h)) x) =
+      factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow w h)) (hf.jetEquiv hw hq x) := by
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  rw [jetEquiv_mk]
+  exact hf.jetEquiv_mk hw _ x
 
 /-- Original and extended conditions cut out the very same submodule
 of jets. No bound on `P` is necessary, since taking jets adds the
 order-`n` vanishing condition to the kernel. -/
-theorem map_jetEquiv_map_mkQ (n : ℕ) (P : Submodule R M) :
-    (P.map V(n).mkQ).map (hf.jetEquiv hq hw n).toLinearMap =
+theorem map_jetEquiv_map_mkQ (P : Submodule R M) :
+    (P.map V(n).mkQ).map (hf.jetEquiv hw hq).toLinearMap =
       ((span S (f '' P)).map W(n).mkQ).restrictScalars R := by
-  let e := hf.jetEquiv hq hw n
+  let e := hf.jetEquiv hw hq
   have he : span S (f '' (V(n) ⊔ P : Submodule R M)) =
       W(n) ⊔ span S (f '' P) := by
     rw [← hf.span_image_pow_smul_top hw n]
     simp only [hf.span_image_eq_map_baseChange, baseChange_sup, Submodule.map_sup]
   have hc : ((W(n) ⊔ span S (f '' P)).restrictScalars R).comap f = V(n) ⊔ P := by
     rw [← he]
-    exact hf.comap_span_image_eq_of_isTorsion' hq
-      (isTorsion'_quotient_of_pow_smul_top_le (n := n) le_sup_left)
+    apply hf.comap_span_image_eq_of_isTorsionBySet hq
+    apply (Module.isTorsionBySet_span_singleton_iff _).mpr
+    exact (Module.isTorsionBy_quotient_iff _ _).mpr fun x ↦
+      mem_sup_left (Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top)
   ext y
   obtain ⟨a, rfl⟩ := e.surjective y
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ a
@@ -110,7 +107,7 @@ theorem map_jetEquiv_map_mkQ (n : ℕ) (P : Submodule R M) :
     e (Submodule.Quotient.mk x) ∈ (span S (f '' P)).map W(n).mkQ
   rw [mem_map_equiv, LinearEquiv.symm_apply_apply,
     show e (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (f x) from hf.jetEquiv_mk hq hw n x]
+      Submodule.Quotient.mk (f x) from hf.jetEquiv_mk hw hq x]
   change x ∈ (P.map V(n).mkQ).comap V(n).mkQ ↔
     f x ∈ ((span S (f '' P)).map W(n).mkQ).comap W(n).mkQ
   rw [comap_map_mkQ, comap_map_mkQ, ← hc]
