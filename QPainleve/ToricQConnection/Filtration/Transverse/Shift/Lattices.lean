@@ -73,37 +73,4 @@ theorem image_T_smul_projectionShift_transverseLattices_chart (j : Fin 2) (k : �
     Set.image_image]
   exact Set.image_congr' rfl fun z ↦ (projectionShift_add_smul a hy k z).symm
 
-/-- Weighted forward containment at one end, for any two cuts. -/
-theorem mapsTo_image_projectionShift_transverseLattices_chart_iff
-    (b : ι → ℤ) (j : Fin 2) (k : ℤ) :
-    letI := act
-    Set.MapsTo (fun z ↦ (T k : R[T;T⁻¹]) • z) (F '' (L(c).chart j : Set M)) (L(b).chart j) ↔
-      ∀ i, (if j = 0 then 0 < x (v i) else x (v i) < 0) →
-        P i (c i + (y + k • x) (v i)) ≤ P i (b i) := by
-  let := act
-  rw [Set.mapsTo_iff_image_subset, image_T_smul_projectionShift_transverseLattices_chart,
-    SetLike.coe_subset_coe, transverseLattices_chart_le_iff]
-
-open scoped Pointwise in
-/-- Weighted reverse containment at one end. Moving the weight to the other
-side negates its exponent and reverses the order of the row comparison. -/
-theorem mapsTo_transverseLattices_chart_image_projectionShift_iff
-    (b : ι → ℤ) (j : Fin 2) (k : ℤ) :
-    letI := act
-    Set.MapsTo (fun z ↦ (T k : R[T;T⁻¹]) • z) (L(b).chart j) (F '' (L(c).chart j : Set M)) ↔
-      ∀ i, (if j = 0 then 0 < x (v i) else x (v i) < 0) →
-        P i (b i) ≤ P i (c i + (y + (-k) • x) (v i)) := by
-  let := act
-  let u : R[T;T⁻¹]ˣ := ⟨T k, T (-k), by rw [← T_add, add_neg_cancel, T_zero],
-    by rw [← T_add, neg_add_cancel, T_zero]⟩
-  have hw : u • (L(b).chart j : Set M) ⊆ F '' (L(c).chart j : Set M) ↔
-      (L(b).chart j : Set M) ⊆ u⁻¹ • (F '' (L(c).chart j : Set M)) :=
-    Set.smul_set_subset_iff_subset_inv_smul_set
-  rw [Set.mapsTo_iff_image_subset]
-  refine hw.trans ?_
-  change (L(b).chart j : Set M) ⊆
-    (fun z ↦ (T (-k) : R[T;T⁻¹]) • z) '' (F '' (L(c).chart j : Set M)) ↔ _
-  rw [image_T_smul_projectionShift_transverseLattices_chart,
-    SetLike.coe_subset_coe, transverseLattices_chart_le_iff]
-
 end QPainleve.IntegralTorus

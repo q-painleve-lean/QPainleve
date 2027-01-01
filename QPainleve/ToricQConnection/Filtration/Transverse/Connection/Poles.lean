@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.ConnectionPoles
-import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
+import QPainleve.ToricQConnection.Filtration.Transverse.ChartOrder
 
 /-!
 # Exact pole orders of the transverse difference connection
