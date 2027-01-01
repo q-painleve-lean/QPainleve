@@ -119,7 +119,8 @@ variable (hL : span R⸨X⸩ (L : Set A) = LinearMap.range π)
 include hL
 
 omit [IsScalarTower R⟦X⟧ R⸨X⸩ A] in
-private theorem span_eq_span_projected :
+/-- The projected Laurent sections span precisely the span of the given bound. -/
+theorem span_eq_span_projected :
     letI := laurentModuleAt R M i
     letI := laur(A)
     letI := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
@@ -131,6 +132,16 @@ private theorem span_eq_span_projected :
     (isBaseChange_torusExpansion R M i).span_range_eq_top π
   rw [← LinearMap.coe_range, Submodule.span_eq] at h
   exact hL.trans h
+
+/-- The projected expansion identifies every finite jet, including order zero. -/
+theorem bijective_quotSMulTop_map_torusLatticeMap (n : ℕ) :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(↥L)
+    Function.Bijective (QuotSMulTop.map ((Polynomial.X : R[X]) ^ n)
+      (torusLatticeMap R i π L)) := by
+  torusExpansionInstances R M i A
+  exact LinearMap.bijective_quotSMulTop_map_laurentPreimage (j)
+    (span_eq_span_projected R i hL) n
 
 /-- The comparison of completions does not require the lattice itself to be complete. -/
 theorem bijective_adicCompletion_map_torusLatticeMap :
@@ -174,21 +185,22 @@ theorem torusLatticeCompletionEquiv_map {N : (projectiveLine R).Modules} {B : Ty
     [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B] [IsScalarTower R⟦X⟧ R⸨X⸩ B]
     {ρ : torusExpansionModule R N i →ₗ[R⸨X⸩] B} {K : Submodule R⟦X⟧ B}
     [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K]
-    (hK : span R⸨X⸩ (K : Set B) = LinearMap.range ρ)
-    (b : A →ₗ[R⸨X⸩] B) (hb : Set.MapsTo b L K) :
+    (hK : span R⸨X⸩ (K : Set B) = LinearMap.range ρ) :
     letI := torusPolynomialModuleAt R M i
     letI := torusPolynomialModuleAt R N i
-    ∀ (u : torusLatticePreimage R i π L →ₗ[R[X]] torusLatticePreimage R i ρ K),
-      (∀ y, ρ (torusExpansion R N i (u y)) = b (π (torusExpansion R M i y))) →
-      ∀ x, (torusLatticeCompletionEquiv R i hK (AdicCompletion.map I u x) : B) =
+    letI := act(↥L)
+    letI := act(↥K)
+    ∀ (b : L →ₗ[R[X]] K)
+      (u : torusLatticePreimage R i π L →ₗ[R[X]] torusLatticePreimage R i ρ K),
+      (∀ y, torusLatticeMap R i ρ K (u y) = b (torusLatticeMap R i π L y)) →
+      ∀ x, torusLatticeCompletionEquiv R i hK (AdicCompletion.map I u x) =
         b (torusLatticeCompletionEquiv R i hL x) := by
   torusExpansionInstances R M i A
   torusExpansionInstances R N i B
-  intro u he x
-  let d : L.restrictScalars R[X] →ₗ[R[X]] K.restrictScalars R[X] :=
-    (b.restrictScalars R⟦X⟧ |>.restrictScalars R[X]).restrict (fun _ hx ↦ hb hx)
-  exact congrArg Subtype.val (LinearMap.laurentCompletionEquiv_map (j)
-    (span_eq_span_projected R i hL) (span_eq_span_projected R i hK) u d he x)
+  intro b u he x
+  exact LinearMap.laurentCompletionEquiv_map (j)
+    (span_eq_span_projected R i hL) (span_eq_span_projected R i hK) u b
+    (fun y ↦ congrArg Subtype.val (he y)) x
 
 /-- Completion preserves the inclusion of two bounds. Its image is
 exactly the smaller lattice inside the recovered larger one. -/
@@ -202,15 +214,17 @@ theorem bijOn_adicCompletion_map_inclusion_torusLatticePreimage
   let f := AdicCompletion.map I (inclusion (torusLatticePreimage_mono R i π h))
   let e := torusLatticeCompletionEquiv R i hL
   let d := torusLatticeCompletionEquiv R i hK
-  have he (x) : (d (f x) : A) = e x :=
-    torusLatticeCompletionEquiv_map R i hL hK LinearMap.id (fun _ hx ↦ h hx)
+  let := act(↥L)
+  let := act(↥K)
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥L
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥K
+  have he (x) : d (f x) = inclusion h (e x) :=
+    torusLatticeCompletionEquiv_map R i hL hK ((inclusion h).restrictScalars R[X])
       (inclusion (torusLatticePreimage_mono R i π h)) (fun _ ↦ rfl) x
-  refine ⟨fun x _ ↦ show (d (f x) : A) ∈ L from (he x).symm ▸ (e x).property, ?_, ?_⟩
-  · intro x _ y _ hxy
-    apply e.injective
-    exact Subtype.ext ((he x).symm.trans ((congrArg (fun z ↦ (d z : A)) hxy).trans (he y)))
-  · intro y hy
-    obtain ⟨x, hx⟩ := e.surjective ⟨d y, hy⟩
-    exact ⟨x, Set.mem_univ _, d.injective (Subtype.ext ((he x).trans (congrArg Subtype.val hx)))⟩
+  have hb := (d.symm.injective.bijOn_image).comp
+    (((inclusion_injective h).bijOn_image).comp e.bijective.bijOn_univ)
+  rw [Set.image_univ, ← LinearMap.coe_range, Submodule.range_inclusion,
+    show ⇑d.symm = ⇑d.toEquiv.symm from rfl, Equiv.image_symm_eq_preimage] at hb
+  exact hb.congr fun x _ ↦ d.symm_apply_eq.mpr (he x).symm
 
 end TauCeti.AlgebraicGeometry.projectiveLine

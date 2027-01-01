@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Completion
-import TauCeti.LinearAlgebra.Pi
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Joint
 
 /-!
 # Simultaneously completing the bounds at one end
@@ -62,6 +62,8 @@ theorem torusLatticePreimage_pi_le (a : ι) :
 variable {π L} [Finite ι]
     (hL : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) = LinearMap.range (LinearMap.pi π))
 
+attribute [local instance] QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries
+
 include hL
 
 /-- When the bounds span the joint image, the actual maps
@@ -71,35 +73,32 @@ theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
     Function.Bijective (fun x : AdicCompletion I (J) ↦
       fun a ↦ AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x) := by
   let := torusPolynomialModuleAt R M i
-  classical
-  let := Fintype.ofFinite ι
-  let (a : ι) := Module.compHom ↥(L a) (algebraMap R[X] R⟦X⟧)
-  let := Module.compHom ↥(Submodule.pi Set.univ L) (algebraMap R[X] R⟦X⟧)
-  have (a : ι) := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥(L a)
-  have := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥(Submodule.pi Set.univ L)
-  let g := fun a ↦ AdicCompletion.map I (torusLatticeMap R i (π a) (L a))
-  have hg (a : ι) : Function.Bijective (g a) := by
-    apply bijective_adicCompletion_map_torusLatticeMap
-    let e : (∀ a, A a) →ₗ[R⸨X⸩] A a := LinearMap.proj a
-    have he : e '' (Submodule.pi Set.univ L : Set (∀ a, A a)) = (L a : Set (A a)) := by
-      rw [coe_pi]
-      exact Set.eval_image_univ_pi (i := a) ⟨0, fun j _ ↦ (L j).zero_mem⟩
-    rw [← he, ← Submodule.map_span, hL, ← LinearMap.range_comp]
+  let := laurentModuleAt R M i
+  have := isScalarTower_torusPolynomialModuleAt R M i
+  let (a : ι) := Module.compHom (A a) (algebraMap R[T;T⁻¹] R⸨X⸩)
+  let (a : ι) := Module.compHom (A a) (algebraMap R[X] R⟦X⟧)
+  have (a : ι) := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ (A a)
+  have (a : ι) := IsScalarTower.of_compHom R[X] R⟦X⟧ (A a)
+  let f := fun a ↦ ((π a).restrictScalars R[T;T⁻¹]).comp (torusExpansion R M i)
+  have hs : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) =
+      span R⸨X⸩ (Set.range (LinearMap.pi f)) := span_eq_span_projected R i hL
+  let split (P : Submodule R[X] Γ(M, U)) (Q : ι → Submodule R[X] Γ(M, U)) :=
+    ∀ h : ∀ a, P ≤ Q a, Function.Bijective (fun x : AdicCompletion I P ↦
+      fun a ↦ AdicCompletion.map I (inclusion (h a)) x)
+  suffices split (J) (fun a ↦ C(a)) from this (torusLatticePreimage_pi_le R i π L)
+  have hJ : J = ((Submodule.pi Set.univ L).restrictScalars R[X]).comap
+      ((LinearMap.pi f).restrictScalars R[X]) := by
+    ext x
+    rw [mem_torusLatticePreimage]
     rfl
-  have hb := bijective_adicCompletion_map_torusLatticeMap R i hL
-  let e : Submodule.pi Set.univ L ≃ₗ[R[X]] ∀ a, L a :=
-    (Submodule.piEquiv L).restrictScalars R[X]
-  let d := AdicCompletion.piEquivOfFintype I (fun a ↦ ↥(L a))
-  apply ((Function.Bijective.piMap hg).of_comp_iff' _).mp
-  convert d.bijective.comp ((AdicCompletion.congr I e).bijective.comp hb) using 1
-  funext x a
-  change g a (AdicCompletion.map I _ x) = d (AdicCompletion.congr I e
-    (AdicCompletion.map I (torusLatticeMap R i (LinearMap.pi π) (Submodule.pi Set.univ L)) x)) a
-  simp only [g, d, AdicCompletion.piEquivOfFintype_apply, AdicCompletion.pi,
-    LinearMap.pi_apply, AdicCompletion.congr_apply, AdicCompletion.map_comp_apply]
-  congr 2
-  ext y
-  simp [e, coe_piEquiv_apply]
+  have hC : (fun a ↦ C(a)) = fun a ↦ ((L a).restrictScalars R[X]).comap
+      ((f a).restrictScalars R[X]) := by
+    funext a
+    ext x
+    rw [mem_torusLatticePreimage]
+    rfl
+  rw [hJ, hC]
+  exact fun _ ↦ LinearMap.bijective_pi_adicCompletion_map_inclusion_laurentPreimage f hs
 
 omit hL in
 /-- The completed intersection splits into the product of the completed bounds. -/

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
 import Mathlib.Algebra.Module.PointwisePi
 import TauCeti.LinearAlgebra.Pi
+import TauCeti.RingTheory.Ideal.Operations.LinearEquiv
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -183,20 +184,14 @@ theorem bijOn_adicCompletion_map_inclusion_add_period (k : ι → ℤ) (j : ∀ 
     ∀ a, (e x : ∀ a, A a) a ∈ ((D a).lattice (k a + m a) (j a)).toSubmodule
   let := Module.compHom (∀ a, A a) (algebraMap R[X] R⟦X⟧)
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ (∀ a, A a)
-  let g := ((prod(k,j)).restrictScalars R[X]).subtype.comp e.toLinearMap
-  have hg : Function.Injective g := Subtype.val_injective.comp e.injective
-  rw [← Submodule.comap_map_eq_of_injective hg ((Polynomial.X : R[X]) •
-    (⊤ : Submodule R[X] (AdicCompletion I cut(k,j)))), mem_comap,
-    Submodule.map_pointwise_smul, Submodule.map_top]
-  rw [show LinearMap.range g = (prod(k,j)).restrictScalars R[X] by
-    unfold g
-    erw [LinearEquiv.range_comp, Submodule.range_subtype]]
+  rw [← Submodule.ideal_span_singleton_smul, ← e.apply_mem_smul_top_iff]
+  refine (Submodule.mem_smul_top_iff I ((prod(k,j)).restrictScalars R[X]) (e x)).trans ?_
+  rw [Submodule.ideal_span_singleton_smul]
   rw [← SetLike.mem_coe, Submodule.coe_pointwise_smul]
-  change g x ∈ (algebraMap R[X] R⟦X⟧ Polynomial.X) •
+  change (e x : ∀ a, A a) ∈ (algebraMap R[X] R⟦X⟧ Polynomial.X) •
     Set.pi Set.univ (fun a ↦ (lat(k,j) a : Set (A a))) ↔ _
   rw [PowerSeries.algebraMap_apply', Polynomial.coe_X, PowerSeries.map_X, smul_univ_pi]
   simp only [Set.mem_pi, Set.mem_univ, forall_const, Pi.smul_apply, lattice_add_period,
     ← Submodule.coe_pointwise_smul, SetLike.mem_coe]
-  rfl
 
 end QPainleve.ToricQConnection.CyclicEndFlag
