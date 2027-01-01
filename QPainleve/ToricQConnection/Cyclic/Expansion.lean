@@ -9,6 +9,8 @@ public import QPainleve.ToricQConnection.Cyclic.Step
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import QPainleve.RingTheory.Nakayama.Action
+import TauCeti.RingTheory.PowerSeries.Jacobson
 
 /-! # First-quotient approximation for a cyclic step -/
 
@@ -49,6 +51,28 @@ theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
   rw [sup_comm, ← hz, ← Submodule.smul_sup', he]
   intro x _
   exact ⟨_, mem_top, smul_inv_smul _ _⟩
+
+/-- Approximation on the first cyclic quotient forces spanning on the punctured
+factor. Only forward stability under the cyclic step is needed. -/
+theorem HasCyclicStep.span_range_eq_top {U : Submodule R⟦X⟧ M}
+    (c : HasCyclicStep z F m a u v (U.restrictScalars R))
+    (hF : F * z = smulOfUnit p * z * F) (hfg : U.FG) (hU : span R⸨X⸩ (U : Set M) = ⊤)
+    (ht : T • f.range ≤ f.range)
+    (hd : U.restrictScalars R ≤ T • U.restrictScalars R ⊔ f.range) :
+    span R⸨X⸩ (Set.range f) = ⊤ := by
+  have hp : T ^ m • U.restrictScalars R ≤ (Ring.jacobson R⟦X⟧ • U).restrictScalars R := by
+    rw [c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F) hF (smulOfUnit_smul p _)]
+    intro x hx
+    rw [← SetLike.mem_coe, Submodule.coe_coordinate_smul] at hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    change (unitX : R⸨X⸩ˣ) • y ∈ Ring.jacobson R⟦X⟧ • U
+    rw [Units.smul_def, val_unitX, ← PowerSeries.coe_X, ← LaurentSeries.coe_algebraMap,
+      IsScalarTower.algebraMap_smul]
+    exact smul_mem_smul (PowerSeries.mem_jacobson_iff.mpr (by simp)) hy
+  have hl := hfg.le_span_of_le_smul_sup hd ht hp
+  have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)
+  rw [span_span_of_tower, hU, LinearMap.coe_range] at h
+  exact top_unique h
 
 end
 

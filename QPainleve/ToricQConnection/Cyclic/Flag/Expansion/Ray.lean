@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
 import QPainleve.ToricQConnection.Cyclic.Expansion
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
@@ -48,8 +49,9 @@ local notation "β" => o.intersectionForm w
 equivariant row for the oriented action. The index origin is arbitrary. -/
 theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W]
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M} (D : CyclicEndFlag p F m a t d L)
-    {s : ℤ} (hp : p ^ s = q) (hx : b.repr w 0 = m * s) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    {s : ℤ} (hx : b.repr w 0 = m * s) (hy : b.repr w 1 = a)
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M ^ s) • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
     (l : ℤ) (j : Fin (r + 1)) :
     IsRayEquivariant α(B) w (fun k ↦ D.expansionStep f (k + l) j) := by
   rw [isRayEquivariant_def]
@@ -58,12 +60,6 @@ theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W
     ← degree_characterCoordinates b w χ, hx, hy,
     degree_apply]
   obtain ⟨x, y⟩ := characterCoordinates b χ
-  have hi := (B.mem_intertwiners_iff _ f).mp hf
-  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M ^ s) • f w := by
-    rw [← Operators.toLinearEquiv_ofRescale_X D.semilinear hp]
-    exact hi.2 w
-  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
-    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
   change (D.expansionStep f (k + l) j).map (B.lift (Z q (x, y))) =
     D.expansionStep f (k + (x * (m * s) + y * a) + l) j
   rw [D.map_character_expansionStep hX hY]

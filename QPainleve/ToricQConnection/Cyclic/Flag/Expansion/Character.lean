@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
+public import QPainleve.Algebra.QuantumTorus.Character
 import QPainleve.Algebra.Group.Action.Pow
 
 /-!

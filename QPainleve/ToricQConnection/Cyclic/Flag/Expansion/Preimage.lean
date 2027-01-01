@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -22,7 +22,6 @@ public noncomputable section
 
 open scoped LaurentSeries PowerSeries Pointwise
 open TauCeti TauCeti.LaurentSeries QPainleve.LaurentSeries Submodule
-open QPainleve.IntegralTorus LinearMap.GeneralLinearGroup
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
@@ -127,5 +126,26 @@ theorem lattice_symm_of_expansionStep (hz : z • Set.range f = Set.range f)
   have h := (e.symm C).span_image_expansionStep hz hsp k j
   rw [← he, e.apply_symm_apply] at h
   exact h.symm
+
+variable {V : Type*} [AddCommGroup V] [Module R V] {g : V →ₗ[R] M}
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range g = Set.range g)
+    (hf : span R⸨X⸩ (Set.range g) = ⊤)
+
+include hz hf
+
+/-- All principal parts, also at intermediate flag positions, form
+a projective coefficient module. -/
+theorem projective_quotient_expansionStep (k : ℤ) (j : Fin (r + 1)) :
+    Module.Projective R (V ⧸ D.expansionStep g k j) := by
+  rw [expansionStep_eq_comap]
+  exact LinearMap.projective_quotient_comap_restrictScalars hz hf (D.lattice k j).span_eq_top
+
+/-- The submodule cut out by any single flag bound stays embedded
+after tensoring with an arbitrary module. -/
+theorem isPure_expansionStep (k : ℤ) (j : Fin (r + 1)) :
+    (D.expansionStep g k j).subtype.IsPure := by
+  have := D.projective_quotient_expansionStep hz hf k j
+  exact LinearMap.isPure_of_exact_of_flat (D.expansionStep g k j).subtype_injective
+    (LinearMap.exact_subtype_mkQ _) (D.expansionStep g k j).mkQ_surjective
 
 end QPainleve.ToricQConnection.CyclicEndFlag

@@ -8,8 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
 import TauCeti.Algebra.Module.Equiv.Basic
-import QPainleve.RingTheory.Nakayama.Action
-import TauCeti.RingTheory.PowerSeries.Jacobson
+import QPainleve.ToricQConnection.Cyclic.Expansion
 
 /-!
 # Recovering a cyclic end flag from the torus
@@ -52,25 +51,11 @@ local notation "Y" => toLinearEquiv B.F
 
 local notation "X" => toLinearEquiv B.X
 
-private theorem span_range_eq_top_of_step
-    (c : HasCyclicStep z F m a u v P) (hF : F * z = smulOfUnit p * z * F)
-    (hz : z • f.range = f.range) (hy : F • f.range = f.range)
-    (hd : P ≤ T • P ⊔ f.range) : span R⸨X⸩ (Set.range f) = ⊤ := by
+private theorem step_smul_range_le
+    (hz : z • f.range = f.range) (hy : F • f.range = f.range) : T • f.range ≤ f.range := by
   let S := MulAction.stabilizer (M ≃ₗ[R] M) f.range
   have hs : T ∈ S := S.mul_mem (S.zpow_mem hz u) (S.zpow_mem hy v)
-  have hp : T ^ m • P ≤ (Ring.jacobson R⟦X⟧ • L.toSubmodule).restrictScalars R := by
-    rw [c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F) hF (smulOfUnit_smul p _)]
-    intro x hx
-    rw [← SetLike.mem_coe, Submodule.coe_coordinate_smul] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (unitX : R⸨X⸩ˣ) • y ∈ Ring.jacobson R⟦X⟧ • L.toSubmodule
-    rw [Units.smul_def, val_unitX, ← PowerSeries.coe_X, ← LaurentSeries.coe_algebraMap,
-      IsScalarTower.algebraMap_smul]
-    exact smul_mem_smul (PowerSeries.mem_jacobson_iff.mpr (by simp)) hy
-  have hl := L.fg.le_span_of_le_smul_sup hd (show T • f.range = f.range from hs).le hp
-  have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)
-  rw [span_span_of_tower, L.span_eq_top, LinearMap.coe_range] at h
-  exact top_unique h
+  exact (show T • f.range = f.range from hs).le
 
 section Zero
 
@@ -111,8 +96,9 @@ def zeroEquiv (hm : 0 < m)
       toLinearEquiv_ofLinearEquiv]
 
 @[simp] theorem zeroEquiv_apply (n : ℤ)
-    (D : CyclicEndFlag q F m a t d L) (j) :
-    (zeroEquiv t d hm hF c hX hY hd n D).val j = D.expansionStep f n j := by
+    (D : CyclicEndFlag q F m a t d L) :
+    (zeroEquiv t d hm hF c hX hY hd n D).val = D.expansionStep f n := by
+  funext j
   rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
     ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [zeroEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
@@ -136,11 +122,11 @@ def zeroEquiv (hm : 0 < m)
     (((zeroEquiv t d hm hF c hX hY hd n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
-  have hf := span_range_eq_top_of_step c (mul_coordinate hF) hz
-    ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
+  have hf := c.span_range_eq_top (mul_coordinate hF) L.fg L.span_eq_top
+    (step_smul_range_le hz ((toLinearEquiv B.F).map_range_of_intertwine F f f hY)) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf n
     (zeroEquiv t d hm hF c hX hY hd n)
-    (fun D ↦ funext (zeroEquiv_apply t d hm hF c hX hY hd n D)) C j
+    (zeroEquiv_apply t d hm hF c hX hY hd n) C j
 
 variable {t d}
 
@@ -154,7 +140,7 @@ theorem isScalarFlag_zero_expansionStep (D : CyclicEndFlag q F m a t d L)
       (D.expansionStep f n) := by
   obtain ⟨u, v, h⟩ := D.flag
   rw [h.flag.first] at hd
-  have he := funext (zeroEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D)
+  have he := zeroEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
   have hc := (zeroEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
   rw [he] at hc
   rw [expansionStep_eq_comap, expansionStep_eq_comap,
@@ -183,7 +169,9 @@ def inftyEquiv (hm : 0 < m)
     CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
-  let A := Operators.ofLinearEquivs (LinearEquiv.mul_inv_of_mul_eq_smulOfUnit (mul_coordinate hF))
+  have h := LinearEquiv.mul_inv_of_mul_eq_smulOfUnit (mul_coordinate hF)
+  rw [inv_inv q] at h
+  let A := Operators.ofLinearEquivs h
   have hi : f ∈ B.intertwiners A := by
     rw [B.mem_intertwiners_iff, show A.X = ofLinearEquiv z⁻¹ from Operators.ofLinearEquivs_X _,
       show A.F = ofLinearEquiv F from Operators.ofLinearEquivs_F _]
@@ -203,8 +191,9 @@ def inftyEquiv (hm : 0 < m)
       toLinearEquiv_ofLinearEquiv, inv_inv]
 
 @[simp] theorem inftyEquiv_apply (n : ℤ)
-    (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) (j) :
-    (inftyEquiv t d hm hF c hX hY hd n D).val j = D.expansionStep f (n + m) j := by
+    (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) :
+    (inftyEquiv t d hm hF c hX hY hd n D).val = D.expansionStep f (n + m) := by
+  funext j
   rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
     ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [inftyEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
@@ -229,11 +218,11 @@ def inftyEquiv (hm : 0 < m)
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
       (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
-  have hf := span_range_eq_top_of_step c (mul_coordinate hF) hz
-    ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
+  have hf := c.span_range_eq_top (mul_coordinate hF) L.fg L.span_eq_top
+    (step_smul_range_le hz ((toLinearEquiv B.F).map_range_of_intertwine F f f hY)) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf (n + m)
     (inftyEquiv t d hm hF c hX hY hd n)
-    (fun D ↦ funext (inftyEquiv_apply t d hm hF c hX hY hd n D)) C j
+    (inftyEquiv_apply t d hm hF c hX hY hd n) C j
 
 variable {t d}
 
@@ -247,7 +236,7 @@ theorem isScalarFlag_infty_expansionStep (D : CyclicEndFlag q⁻¹ F m a (fun i 
       (D.expansionStep f (n + m)) := by
   obtain ⟨u, v, h⟩ := D.flag
   rw [h.flag.first] at hd
-  have he := funext (inftyEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D)
+  have he := inftyEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
   have hc := (inftyEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
   rw [he] at hc
   rw [add_right_comm n 1 (m : ℤ), expansionStep_eq_comap, expansionStep_eq_comap,
