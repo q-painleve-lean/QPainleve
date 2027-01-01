@@ -59,6 +59,20 @@ theorem toSpanSubquotient_iff (hf : IsBaseChange S f) (P Q : Submodule R M)
   exact hu.subquotient_iff_inf_eq_span_image (f := f) (fun _ ↦ rfl)
     (toSpanSubquotient_mk S f P Q)
 
+/-- Compatibility of the intersection of the row denominators suffices,
+even for an infinite family with no independent lifting hypothesis. -/
+theorem toSpanSubquotient_iInf_of_span_image_iInf {ι : Sort*}
+    (hf : IsBaseChange S f)
+    (U V : ι → Submodule R M)
+    (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
+      ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
+    (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
+  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq]
+  exact span_image_iInf_inf_of_span_image_iInf U V hd he
+
 /-- For two finite families, simultaneous lifting modulo the pairwise
 intersections reduces scalar extension of the interval to extension of
 each pairwise intersection. The latter is automatic for comparable pairs. -/
@@ -69,8 +83,8 @@ theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBas
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq]
-  exact hf.span_image_iInf_inf_of_surjective_pi_mkQ U V hs he
+  exact hf.toSpanSubquotient_iInf_of_span_image_iInf U V
+    (hf.span_image_iInf_of_surjective_pi_mkQ _ hs) hi he
 
 open TensorProduct in
 /-- It also suffices to preserve injectivity on the individual numerators

@@ -8,13 +8,32 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-! # Simultaneous bounds in any realization of a scalar extension -/
 
 public section
 
 open Submodule LinearMap
+
+/-- If taking spans preserves the intersection of the pairwise bounds,
+rowwise compatibility implies compatibility of the simultaneous bounds. -/
+theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N : Type*}
+    [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N]
+    [Module S N] {f : M → N} (U V : ι → Submodule R M)
+    (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
+      ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
+      span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
+  refine le_antisymm ?_ (le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr
+    (iInf_mono fun _ ↦ inf_le_left)))) (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr
+      (iInf_mono fun _ ↦ inf_le_right)))))
+  rw [hd]
+  refine le_iInf fun i ↦ ?_
+  rw [← he i]
+  exact inf_le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
+    (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
 
 namespace IsBaseChange
 
@@ -67,13 +86,8 @@ theorem span_image_iInf_inf_of_surjective_pi_mkQ
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
       span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
-  let D i := U i ⊓ V i
-  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
-  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
-  rw [hf.span_image_iInf_of_surjective_pi_mkQ U hu,
-    hf.span_image_iInf_of_surjective_pi_mkQ V hv,
-    hf.span_image_iInf_of_surjective_pi_mkQ D hs, ← iInf_inf_eq]
-  exact iInf_congr he
+  exact span_image_iInf_inf_of_span_image_iInf U V
+    (hf.span_image_iInf_of_surjective_pi_mkQ _ hs) he
 
 /-- With flat diagonal cokernel, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
