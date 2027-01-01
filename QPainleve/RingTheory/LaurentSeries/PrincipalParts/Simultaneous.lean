@@ -10,6 +10,8 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Approximation
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
 import QPainleve.LinearAlgebra.Pi.Span
+import QPainleve.LinearAlgebra.Quotient.Pi.Preimage
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
 # Simultaneous principal parts of a Laurent expansion
@@ -107,3 +109,61 @@ def piSubquotientEquivOfSpanEqTop :
   Subquotient.piEquivOfLeSup_symm_apply ..
 
 end LinearMap
+
+namespace QPainleve.LaurentSeries
+
+variable {R ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {W : Type*} [AddCommGroup W] [Module R W] {f : W →ₗ[R] ∀ i, M i} [Finite ι]
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
+    (hf : span R⸨X⸩ (Set.range f) = ⊤)
+    {L : ∀ i, Submodule R⟦X⟧ (M i)} (hL : ∀ i, span R⸨X⸩ (L i : Set (M i)) = ⊤)
+
+local notation "step(" i ")" => Submodule.restrictScalars R (L i)
+local notation "row(" i ")" => Submodule.comap
+  (LinearMap.comp (LinearMap.proj i) f) step(i)
+local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ row(i))
+include hz hf
+
+omit [Finite ι] in
+/-- A spanning lattice and the projected expansion generate the entire factor. -/
+theorem range_proj_comp_sup_lattice (i : ι) (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) :
+    LinearMap.range ((LinearMap.proj i).comp f) ⊔ step(i) = ⊤ := by
+  let p := (LinearMap.proj i : (∀ a, M a) →ₗ[R⸨X⸩] M i)
+  have he : Set.range ((LinearMap.proj i).comp f) = p '' Set.range f := Set.range_comp p f
+  apply LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top _ _
+    hLi
+  · rw [he, ← Set.image_smul_comm p _ _ (fun x ↦ p.map_smul_of_tower _ x), hz]
+  · rw [he]
+    exact Submodule.span_image_eq_top_of_surjective hf (LinearMap.proj_surjective i)
+
+omit [Finite ι] in
+/-- The quotients by the individual tests are projective over the
+coefficient ring, including when principal parts have infinite rank. -/
+theorem projective_quotient_comap_lattice (i : ι)
+    (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) [Projective R⟦X⟧ (L i)] :
+    Projective R (W ⧸ row(i)) := by
+  have : Projective R (M i ⧸ step(i)) :=
+    projective_quotient_restrictScalars hLi
+  exact Projective.of_equiv (LinearMap.quotientComapEquivOfSupEqTop _ _
+    (range_proj_comp_sup_lattice hz hf i hLi)).symm
+
+include hL
+
+/-- All individual classes of sections lift to one common section. -/
+theorem surjective_pi_mkQ_comap_lattice : Function.Surjective Δ :=
+  LinearMap.surjective_pi_mkQ_comap (fun i ↦ (LinearMap.proj (R := R) (φ := M) i).comp f)
+    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf hL)
+
+variable [∀ i, Projective R⟦X⟧ (L i)] in
+/-- Representatives for tuples of individual classes may be chosen
+linearly, without choosing bases for the graded pieces. -/
+theorem exists_rightInverse_pi_mkQ_comap_lattice :
+    ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id := by
+  have (i : ι) := projective_quotient_comap_lattice hz hf i (hL i)
+  exact (Δ).exists_rightInverse_of_surjective
+    (LinearMap.range_eq_top.mpr (surjective_pi_mkQ_comap_lattice hz hf hL))
+
+end QPainleve.LaurentSeries

@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.ToricQConnection.Cyclic.Flag.PeriodRank
 import TauCeti.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Recovery
 import QPainleve.LinearAlgebra.Span.Preimage
@@ -61,8 +62,7 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
 theorem jointPreimage_eq_iInf
     (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     jointPreimage D f k j = ⨅ i, (step(i,k,j)).comap ((LinearMap.proj i).comp f) := by
-  rw [jointPreimage_def, ← Submodule.iInf_comap_proj, Submodule.comap_iInf]
-  rfl
+  rw [jointPreimage_def, Submodule.comap_pi_eq_iInf]
 
 section
 

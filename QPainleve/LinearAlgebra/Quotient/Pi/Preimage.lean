@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Pi.Comap
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-!
 # Separate and simultaneous quotient tests for preimages
@@ -15,9 +15,9 @@ quotient by a single test computes the corresponding local quotient.
 The resulting comparison identifies the two diagonal maps on the nose.
 -/
 
-public noncomputable section
+public section
 
-open Submodule Function
+open Function
 
 namespace LinearMap
 
@@ -38,35 +38,11 @@ theorem range_sup_eq_top_of_surjective_pi_mkQ_comp (i : ι) :
     range (g i) ⊔ Q i = ⊤ := by
   have h := (proj_surjective (R := R) (φ := fun a ↦ M a ⧸ Q a) i).comp hs
   change Surjective ((Q i).mkQ.comp (g i)) at h
-  rwa [← range_eq_top, range_comp,
-    LinearMap.map_eq_top_iff (range_eq_top.mpr (Q i).mkQ_surjective), ker_mkQ] at h
+  rwa [← range_eq_top, range_comp, Submodule.map_mkQ_eq_top, sup_comm] at h
 
 variable (h : ∀ i, range (g i) ⊔ Q i = ⊤)
 
 include h
-
-/-- Classes modulo the preimages are exactly tuples of local classes. -/
-def piQuotientComapEquiv (h : ∀ i, range (g i) ⊔ Q i = ⊤) :
-    (∀ i, W ⧸ P(i)) ≃ₗ[R] ∀ i, M i ⧸ Q i :=
-  LinearEquiv.piCongrRight fun i ↦
-    quotientComapEquivOfSupEqTop _ _ (h i)
-
-@[simp] theorem piQuotientComapEquiv_mk (w : ι → W) (i : ι) :
-    piQuotientComapEquiv g h (fun j ↦ Submodule.Quotient.mk (w j)) i =
-      Submodule.Quotient.mk (g i (w i)) :=
-  quotientComapEquivOfSupEqTop_mk _ _ (h i) _
-
-@[simp] theorem piQuotientComapEquiv_symm_mk (w : ι → W) :
-    (piQuotientComapEquiv g h).symm (fun i ↦ Submodule.Quotient.mk (g i (w i))) =
-      fun i ↦ Submodule.Quotient.mk (w i) := by
-  apply (piQuotientComapEquiv g h).symm_apply_eq.mpr
-  funext i
-  exact (piQuotientComapEquiv_mk g h w i).symm
-
-/-- The comparison sends the source diagonal to componentwise reduction. -/
-theorem piQuotientComapEquiv_comp_pi_mkQ :
-    (piQuotientComapEquiv g h).toLinearMap ∘ₗ d = Δ :=
-  piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ Q g h
 
 /-- When every separate reduction is surjective, simultaneous lifting
 can be tested using either the source or the target quotients. -/

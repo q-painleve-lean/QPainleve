@@ -7,11 +7,9 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 public import QPainleve.RingTheory.Pure.Basic
-import TauCeti.LinearAlgebra.Span.Basic
+import QPainleve.LinearAlgebra.Pi.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
-import QPainleve.LinearAlgebra.Quotient.Pi.Preimage
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
 
 /-!
@@ -42,57 +40,15 @@ variable {R ι : Type*} [CommRing R]
 local notation "step(" i ")" => Submodule.restrictScalars R (L i)
 local notation "row(" i ")" => Submodule.comap
   (LinearMap.comp (LinearMap.proj i) f) step(i)
-local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ row(i))
 local notation "C" => Submodule.comap f (Submodule.pi Set.univ (fun i ↦ step(i)))
 
-omit [Finite ι] [∀ i, Module R⸨X⸩ (M i)] [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] in
-private theorem comap_pi_eq_iInf :
-    C = ⨅ i, row(i) := by
-  rw [← Submodule.iInf_comap_proj, Submodule.comap_iInf]
-  rfl
-
 include hz hf hL
-
-omit [Finite ι] in
-private theorem range_proj_comp_sup_lattice (i : ι) :
-    LinearMap.range ((LinearMap.proj i).comp f) ⊔ step(i) = ⊤ := by
-  let p := (LinearMap.proj i : (∀ a, M a) →ₗ[R⸨X⸩] M i)
-  have he : Set.range ((LinearMap.proj i).comp f) = p '' Set.range f := Set.range_comp p f
-  apply LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top _ _
-    (hL i)
-  · rw [he, ← Set.image_smul_comm p _ _ (fun x ↦ p.map_smul_of_tower _ x), hz]
-  · rw [he]
-    exact Submodule.span_image_eq_top_of_surjective hf (LinearMap.proj_surjective i)
-
-omit [Finite ι] in
-/-- The quotients by the individual tests are projective over the
-coefficient ring, including when principal parts have infinite rank. -/
-theorem projective_quotient_comap_lattice (i : ι) [Projective R⟦X⟧ (L i)] :
-    Projective R (W ⧸ row(i)) := by
-  have : Projective R (M i ⧸ step(i)) :=
-    projective_quotient_restrictScalars (hL i)
-  exact Projective.of_equiv (LinearMap.quotientComapEquivOfSupEqTop _ _
-    (range_proj_comp_sup_lattice hz hf hL i)).symm
-
-/-- All individual classes of sections lift to one common section. -/
-theorem surjective_pi_mkQ_comap_lattice : Function.Surjective Δ :=
-  LinearMap.surjective_pi_mkQ_comap (fun i ↦ (LinearMap.proj (R := R) (φ := M) i).comp f)
-    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf hL)
-
-variable [∀ i, Projective R⟦X⟧ (L i)] in
-/-- Representatives for tuples of individual classes may be chosen
-linearly, without choosing bases for the graded pieces. -/
-theorem exists_rightInverse_pi_mkQ_comap_lattice :
-    ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id := by
-  have (i : ι) := projective_quotient_comap_lattice hz hf hL i
-  exact (Δ).exists_rightInverse_of_surjective
-    (LinearMap.range_eq_top.mpr (surjective_pi_mkQ_comap_lattice hz hf hL))
 
 variable [∀ i, Projective R⟦X⟧ (L i)] in
 /-- Tensoring with any coefficient module preserves the inclusion of
 the joint bound. -/
 theorem isPure_subtype_comap_pi_restrictScalars : (C).subtype.IsPure := by
-  have (i : ι) := projective_quotient_comap_lattice hz hf hL i
+  have (i : ι) := projective_quotient_comap_lattice hz hf i (hL i)
   rw [comap_pi_eq_iInf]
   exact isPure_iInf_of_surjective_pi_mkQ (surjective_pi_mkQ_comap_lattice hz hf hL)
 
@@ -106,22 +62,23 @@ theorem range_lTensor_comap_pi_restrictScalars (V : Type*) [AddCommMonoid V] [Mo
 
 variable (S : Type*) [Ring S] [Algebra R S]
 
-omit [Finite ι] in
+omit [Finite ι] hL in
 /-- The extended test on each row can be computed by extending its
 denominator and testing the extended expansion. -/
-theorem baseChange_comap_lattice (i : ι) :
+theorem baseChange_comap_lattice (i : ι)
+    (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) :
     (row(i)).baseChange S = ((step(i)).baseChange S).comap
       (((LinearMap.proj i).comp f).baseChange S) := by
   apply baseChange_comap_of_surjective_mkQ_comp
   rw [← LinearMap.range_eq_top, LinearMap.range_comp,
-    LinearMap.map_eq_top_iff (LinearMap.range_eq_top.mpr (mkQ_surjective _)), ker_mkQ]
-  exact range_proj_comp_sup_lattice hz hf hL i
+    Submodule.map_mkQ_eq_top, sup_comm]
+  exact range_proj_comp_sup_lattice hz hf i hLi
 
 /-- Scalar extension commutes with the intersection of the tests. -/
 theorem baseChange_comap_pi_restrictScalars :
-    (C).baseChange S = ⨅ i, (row(i)).baseChange S := by
-  rw [comap_pi_eq_iInf]
-  exact baseChange_iInf_of_surjective_pi_mkQ S _ (surjective_pi_mkQ_comap_lattice hz hf hL)
+    (C).baseChange S = ⨅ i, (row(i)).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_comap_pi_restrictScalars hz hf hL S)
 
 variable [∀ i, Projective R⟦X⟧ (L i)] in
 /-- The original intersection tensored with any algebra identifies with

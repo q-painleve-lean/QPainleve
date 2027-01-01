@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-! # Base change of simultaneous cyclic flag bounds -/
 
@@ -66,9 +67,8 @@ variable (S : Type*) [Ring S] [Algebra R S]
 
 /-- Scalar extension commutes with the intersection of the tests. -/
 theorem baseChange_jointPreimage :
-    (jointPreimage D f k j).baseChange S = ⨅ i, (row(i,k,j)).baseChange S := by
-  rw [jointPreimage_def]
-  exact baseChange_comap_pi_restrictScalars hz hf sp S
+    (jointPreimage D f k j).baseChange S = ⨅ i, (row(i,k,j)).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf (range_lTensor_jointPreimage D hz hf k j S)
 
 /-- The original intersection tensored with any algebra identifies with
 the recomputed intersection of the images, via the canonical tensor map. -/

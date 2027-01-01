@@ -121,10 +121,9 @@ theorem ker_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π)
   let := sectionsBaseModule R M U
   have hz := unitX_smul_range_torusExpansionComponents R i π
   have hf := (span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs)
-  rw [LinearMap.ker_pi, baseChange_jointPreimage D hz hf]
-  refine iInf_congr fun a ↦ ?_
-  rw [LinearMap.ker_comp, Submodule.ker_mkQ, QPainleve.LaurentSeries.baseChange_comap_lattice hz hf
-    (fun a ↦ ((D a).lattice (k a) (j a)).span_eq_top)]
+  rw [ker_pi_mkQ_comp_baseChange S _ (surjective_local_reduction D hz hf k j),
+    jointPreimage_eq_iInf]
+  simp only [LinearMap.ker_pi, LinearMap.ker_comp, Submodule.ker_mkQ]
 
 omit hp in
 /-- At each fixed index the individual classes still admit a common

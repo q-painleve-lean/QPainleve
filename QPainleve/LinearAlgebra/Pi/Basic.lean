@@ -33,6 +33,14 @@ end LinearEquiv
 
 namespace Submodule
 
+/-- A product constraint pulls back to the intersection of its coordinate tests. -/
+theorem comap_pi_eq_iInf {ι R W : Type*} [Semiring R] [AddCommMonoid W] [Module R W]
+    {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
+    (f : W →ₗ[R] ∀ i, M i) (P : ∀ i, Submodule R (M i)) :
+    (Submodule.pi Set.univ P).comap f = ⨅ i, (P i).comap ((LinearMap.proj i).comp f) := by
+  rw [← Submodule.iInf_comap_proj, Submodule.comap_iInf]
+  rfl
+
 /-- Finite products commute with increasing unions of submodules, including
 the empty product. -/
 theorem iSup_pi_of_monotone {ι R : Type*} [Finite ι] [Semiring R]

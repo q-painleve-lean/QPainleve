@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-!
 # Scalar extension of a finite diagonal of quotients
@@ -60,6 +61,15 @@ theorem surjective_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
   rw [← piQuotientBaseChange_comp_pi_mkQ_comp]
   exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
 
+/-- For jointly surjective quotient tests, extending their common kernel
+gives the kernel of the recomputed tests over any coefficient algebra. -/
+theorem ker_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) :
+    ker (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) =
+      (ker (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)).baseChange S := by
+  rw [← piQuotientBaseChange_comp_pi_mkQ_comp,
+    ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_surjective S _ hs]
+
 end
 
 variable [Finite ι] (P : ι → Submodule R M)
@@ -79,19 +89,16 @@ theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
 
 /-- The diagonal intersection commutes with base change when its cokernel is flat. -/
 theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  have he := congrArg ker (piQuotientBaseChange_comp S P)
-  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_flat_quotient_range S Δ] at he
-  simpa only [ker_pi, ker_mkQ] using he
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_flat_cokernel_pi_mkQ S)
 
 /-- For a surjective diagonal, extension of the intersection as an image
 commutes with recomputing the intersection. -/
 theorem baseChange_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  have : Module.Flat R ((∀ i, M ⧸ P i) ⧸ LinearMap.range Δ) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  exact baseChange_iInf_of_flat_cokernel_pi_mkQ S P
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_surjective_pi_mkQ S hs)
 
 /-- Fix the tensor base for quotients of the product of extended quotients. -/
 local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
