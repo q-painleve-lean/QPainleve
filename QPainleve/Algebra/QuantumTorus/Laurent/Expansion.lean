@@ -72,9 +72,9 @@ variable (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) (hp :
 
 /-- The normalized boundary character acts with the global multiplier
 and the signed local exponent. -/
-@[simp↓] theorem ofRescale_lift_Z_apply (i j : ℤ) (x : M) :
-    (ofRescale hF hp).lift (Z q (i, j)) x =
-      (↑(q ^ weight (i, j)) : R) • (unitX : R⸨X⸩ˣ) ^ (s * i) • (F ^ j) x := by
+@[simp↓] theorem ofRescale_lift_Z_apply (χ : ℤ × ℤ) (x : M) :
+    (ofRescale hF hp).lift (Z q χ) x =
+      (↑(q ^ weight χ) : R) • (unitX : R⸨X⸩ˣ) ^ (s * χ.1) • (F ^ χ.2) x := by
   rw [← characterAction_apply, characterAction_eq_ordered, toLinearEquiv_ofRescale_X,
     toLinearEquiv_ofRescale_F, ← zpow_mul, ← coordinate_zpow_apply]
   rfl
@@ -100,10 +100,11 @@ theorem mem_intertwiners_ofLaurentShift_ofRescale_iff
     f ∈ (ofLaurentShift hg).intertwiners (ofRescale hF hp) ↔
       (∀ w, f (g w) = F (f w)) ∧
       (∀ a : R[T;T⁻¹], ∀ w, f (a • w) = TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s) a • f w) := by
-  rw [mem_intertwiners_ofLaurentShift_iff_of_X hg
+  rw [mem_intertwiners_iff_of_laurent_X
     (TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s))
+    (fun x ↦ by rw [ofLaurentShift_X]; rfl)
     (fun y ↦ by rw [TauCeti.laurentEval_T_one]; exact ofRescale_X_apply hF hp y), and_comm]
-  simp only [Function.Semiconj, ofRescale_F_apply]
+  simp only [Function.Semiconj, ofLaurentShift_F_apply, ofRescale_F_apply]
 
 variable {hF hp B} {f : W →ₗ[R] M}
 

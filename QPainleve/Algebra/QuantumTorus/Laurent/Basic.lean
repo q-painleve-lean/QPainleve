@@ -72,6 +72,22 @@ variable (hf : Function.Bijective f)
 @[simp] theorem ofLaurentShift_F_apply (x : M) : (ofLaurentShift hf).F.val x = f x := by
   erw [ofLaurentShift, ofSemilinear_F_apply]
 
+@[simp] theorem ofLaurentShift_laurentShift :
+    ofLaurentShift (p.laurentShift_bijective hx) = p := by
+  apply Operators.ext
+  · exact Units.ext ((ofLaurentShift_X (p.laurentShift_bijective hx)).trans hx)
+  · apply Units.ext
+    apply LinearMap.ext
+    intro x
+    exact (ofLaurentShift_F_apply (p.laurentShift_bijective hx) x).trans (p.laurentShift_apply hx x)
+
+@[simp] theorem laurentShift_ofLaurentShift :
+    (ofLaurentShift hf).laurentShift (ofLaurentShift_X hf).symm = f := by
+  apply LinearMap.ext
+  intro x
+  exact ((ofLaurentShift hf).laurentShift_apply (ofLaurentShift_X hf).symm x).trans
+    (ofLaurentShift_F_apply hf x)
+
 /-- Operators with fixed Laurent coordinate correspond to bijective
 shifts, without any freeness assumption. -/
 def laurentShiftEquiv (q : Rˣ) (M : Type*) [AddCommMonoid M] [Module R M]
@@ -81,22 +97,8 @@ def laurentShiftEquiv (q : Rˣ) (M : Type*) [AddCommMonoid M] [Module R M]
     {g : M →ₛₗ[(rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])] M // Function.Bijective g} where
   toFun B := ⟨B.val.laurentShift B.property, B.val.laurentShift_bijective B.property⟩
   invFun g := ⟨ofLaurentShift g.property, (ofLaurentShift_X g.property).symm⟩
-  left_inv B := by
-    apply Subtype.ext
-    apply Operators.ext
-    · exact Units.ext ((ofLaurentShift_X (B.val.laurentShift_bijective B.property)).trans
-        B.property)
-    · apply Units.ext
-      apply LinearMap.ext
-      intro x
-      exact (ofLaurentShift_F_apply (B.val.laurentShift_bijective B.property) x).trans
-        (B.val.laurentShift_apply B.property x)
-  right_inv g := by
-    apply Subtype.ext
-    apply LinearMap.ext
-    intro x
-    exact ((ofLaurentShift g.property).laurentShift_apply
-      (ofLaurentShift_X g.property).symm x).trans (ofLaurentShift_F_apply g.property x)
+  left_inv B := Subtype.ext (B.val.ofLaurentShift_laurentShift B.property)
+  right_inv g := Subtype.ext (laurentShift_ofLaurentShift g.property)
 
 @[simp] theorem laurentShiftEquiv_apply
     (B : {B : Operators q (Module.End R M) //

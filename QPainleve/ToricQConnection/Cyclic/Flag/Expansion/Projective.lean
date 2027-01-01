@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
-import QPainleve.Algebra.QuantumTorus.PrincipalParts
+import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 
 /-!
 # Recovering the projective cyclic flag from a Laurent refinement
@@ -73,8 +73,9 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
     intro C
     simp only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one]
 
-@[simp] theorem zeroEquiv_apply (n : ℤ) (D : CyclicEndFlag q F m a t d L) (j) :
-    (zeroEquiv hm c hsp hF hf t d n D).val j = D.expansionStep f n j := by
+@[simp] theorem zeroEquiv_apply (n : ℤ) (D : CyclicEndFlag q F m a t d L) :
+    (zeroEquiv hm c hsp hF hf t d n D).val = D.expansionStep f n := by
+  funext j
   simp only [zeroEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
     zeroExpansionEquiv_apply, stageEquiv_apply, toLinearEquiv_ofRescale_X,
     toLinearEquiv_ofRescale_F, zpow_one, expansionStep_eq_comap,
@@ -125,8 +126,9 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
     simp only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
 @[simp] theorem inftyEquiv_apply (n : ℤ)
-    (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) (j) :
-    (inftyEquiv hm c hsp hF hf t d n D).val j = D.expansionStep f (n + m) j := by
+    (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) :
+    (inftyEquiv hm c hsp hF hf t d n D).val = D.expansionStep f (n + m) := by
+  funext j
   simp only [inftyEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
     inftyExpansionEquiv_apply, stageEquiv_apply, toLinearEquiv_ofRescale_X,
     toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv, expansionStep_eq_comap,

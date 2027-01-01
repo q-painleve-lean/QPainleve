@@ -30,14 +30,15 @@ variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- Testing the coordinate generator suffices for linearity through an arbitrary
 Laurent specialization, and the other generator tests horizontality. -/
-theorem mem_intertwiners_ofLaurentShift_iff_of_X
+theorem mem_intertwiners_iff_of_laurent_X
     {S : Type*} [Semiring S] [Algebra R S] [Module S N] [IsScalarTower R S N]
-    (φ : R[T;T⁻¹] →ₐ[R] S) {B : Operators q (Module.End R N)}
-    (hX : ∀ y, B.X.val y = φ (T 1) • y) (u : M →ₗ[R] N) :
-    u ∈ (ofLaurentShift hf).intertwiners B ↔
-      (∀ a : R[T;T⁻¹], ∀ x, u (a • x) = φ a • u x) ∧ Function.Semiconj u f B.F.val := by
-  rw [mem_intertwiners_iff, ofLaurentShift_X, and_comm]
-  simp only [Function.Semiconj, ofLaurentShift_F_apply, hX]
+    (φ : R[T;T⁻¹] →ₐ[R] S) {A : Operators q (Module.End R M)} {B : Operators q (Module.End R N)}
+    (hA : ∀ x, A.X.val x = (T 1 : R[T;T⁻¹]) • x)
+    (hB : ∀ y, B.X.val y = φ (T 1) • y) (u : M →ₗ[R] N) :
+    u ∈ A.intertwiners B ↔
+      (∀ a : R[T;T⁻¹], ∀ x, u (a • x) = φ a • u x) ∧ Function.Semiconj u A.F.val B.F.val := by
+  rw [mem_intertwiners_iff, and_comm]
+  simp only [Function.Semiconj, hA, hB]
   exact and_congr_left fun _ ↦
     ⟨fun h ↦ u.map_smul_of_map_T_one_smul φ h, fun h ↦ h (T 1)⟩
 
@@ -48,7 +49,8 @@ variable [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N]
 theorem mem_intertwiners_ofLaurentShift_iff (u : M →ₗ[R] N) :
     u ∈ (ofLaurentShift hf).intertwiners (ofLaurentShift hg) ↔
       (∀ a : R[T;T⁻¹], ∀ x, u (a • x) = a • u x) ∧ Function.Semiconj u f g := by
-  rw [mem_intertwiners_ofLaurentShift_iff_of_X hf (AlgHom.id _ _)
+  rw [mem_intertwiners_iff_of_laurent_X (AlgHom.id _ _)
+    (fun x ↦ by rw [ofLaurentShift_X]; rfl)
     (fun y ↦ by rw [ofLaurentShift_X]; rfl)]
   simp only [Function.Semiconj, ofLaurentShift_F_apply, AlgHom.id_apply]
 

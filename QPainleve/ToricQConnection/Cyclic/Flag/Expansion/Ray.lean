@@ -78,8 +78,7 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
   have he := (zeroEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [show (zeroEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).val =
-    D.expansionStep f n from funext (zeroEquiv_apply _ _ _ _ _ _ _ _ _)] at he
+  rw [zeroEquiv_apply] at he
   rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 
@@ -98,8 +97,7 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
   have he := (inftyEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [show (inftyEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).val =
-    D.expansionStep f (n + m) from funext (inftyEquiv_apply _ _ _ _ _ _ _ _ _)] at he
+  rw [inftyEquiv_apply] at he
   rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 

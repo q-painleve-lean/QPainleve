@@ -83,27 +83,40 @@ theorem span_image_preimage_eq_of_span_eq
     rw [he]; exact subset_span (Set.mem_range_self w)), ← he]
   exact inf_eq_right.mpr fun _ hx ↦ subset_span hx
 
-omit [IsScalarTower R R⸨X⸩ M] in
-/-- A spanning expansion realizes every principal part. -/
-theorem range_sup_restrictScalars_eq_top_of_span_eq_top
-    (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤) :
-    LinearMap.range f ⊔ L.restrictScalars R = ⊤ := by
-  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
-  apply top_unique
-  intro x hx
-  obtain ⟨w, hw⟩ := exists_sub_mem_of_mem_laurentSeries_span_range hz
-    (L := L) (by simp [hL]) (x := x) (by rw [hf]; exact hx)
-  exact mem_sup.mpr ⟨f w, ⟨w, rfl⟩, x - f w, hw, add_sub_cancel ..⟩
+/-- A translate of the Laurent span can be approximated modulo the translated lattice
+as soon as the translation preserves the expansion range in the forward direction. -/
+theorem smul_span_range_restrictScalars_le_sup_range
+    (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M))
+    {e : M ≃ₗ[R] M} (he : e • f.range ≤ f.range) :
+    e • (span R⸨X⸩ (Set.range f)).restrictScalars R ≤ e • L.restrictScalars R ⊔ f.range := by
+  refine le_trans (b := e • (L.restrictScalars R ⊔ f.range)) ?_ ?_
+  · apply Submodule.map_mono
+    intro x hx
+    obtain ⟨w, hw⟩ := exists_sub_mem_of_mem_laurentSeries_span_range hz hL hx
+    exact mem_sup.mpr ⟨x - f w, hw, f w, ⟨w, rfl⟩, sub_add_cancel ..⟩
+  · rw [Submodule.smul_sup']
+    exact sup_le_sup_left he _
 
 omit [IsScalarTower R R⸨X⸩ M] in
 /-- Translating the lattice by a linear equivalence preserving the expansion image
 still allows every principal part to be realized. -/
 theorem smul_restrictScalars_sup_range_eq_top_of_span_eq_top
     (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
-    {e : M ≃ₗ[R] M} (he : e • f.range = f.range) :
+    {e : M ≃ₗ[R] M} (he : e • f.range ≤ f.range) :
     e • L.restrictScalars R ⊔ f.range = ⊤ := by
-  rw [sup_comm, ← he, ← Submodule.smul_sup',
-    range_sup_restrictScalars_eq_top_of_span_eq_top hz hf hL]
-  exact (Submodule.map_eq_top_iff (e := e)).mpr rfl
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+  have h := smul_span_range_restrictScalars_le_sup_range hz (L := L) (by simp [hL]) he
+  rw [hf, restrictScalars_top, show e • (⊤ : Submodule R M) = ⊤ from
+    (Submodule.map_eq_top_iff (e := e)).mpr rfl] at h
+  exact top_unique h
+
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- A spanning expansion realizes every principal part. -/
+theorem range_sup_restrictScalars_eq_top_of_span_eq_top
+    (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤) :
+    LinearMap.range f ⊔ L.restrictScalars R = ⊤ := by
+  simpa only [one_smul, sup_comm] using
+    smul_restrictScalars_sup_range_eq_top_of_span_eq_top hz hf hL
+      (e := 1) (one_smul _ _).le
 
 end LinearMap
