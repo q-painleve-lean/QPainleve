@@ -33,19 +33,6 @@ open scoped TorusAtZero
 variable {M : (projectiveLine R).Modules}
     (hM : isFiniteLocallyFree (projectiveLine R) M) (i : Fin 2)
 
-private theorem tower_chart :
-    letI := chartPolynomialModule R Γ(M, U(R)) i
-    letI := laurentModuleAt R M i
-    IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(M, U(R)) := by
-  let := chartPolynomialModule R Γ(M, U(R)) i
-  let := laurentModuleAt R M i
-  apply IsScalarTower.of_algebraMap_smul
-  intro p x
-  change Polynomial.toLaurent p • x = p • x
-  rw [laurentModuleAt_smul R M i, chartPolynomialModule_smul,
-    ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
-    laurentModuleAt_smul R M 0, AlgEquiv.apply_symm_apply, restrict_affineCoordinateAlgEquiv]
-
 include hM in
 private theorem exists_lattice :
     ∃ L : ProjectiveLattice R⟦X⟧ R⸨X⸩ (torusExpansionModule R M i),
@@ -60,7 +47,7 @@ private theorem exists_lattice :
     simp only [P, K, PolynomialLattices.coe_ofBundle_chart]
     exact Set.image_id _
   let := laurentModuleAt R M i
-  have := tower_chart (M := M) i
+  have := isScalarTower_chartPolynomialModule_laurentModuleAt R M i
   have hi := IsLocalizedModule.isBaseChange (Submonoid.powers Polynomial.X) R[T;T⁻¹]
     P.subtype
   let L : ProjectiveLattice (Polynomial R) R[T;T⁻¹] Γ(M, U(R)) :=
