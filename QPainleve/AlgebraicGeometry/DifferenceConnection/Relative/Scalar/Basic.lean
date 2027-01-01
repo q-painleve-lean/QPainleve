@@ -70,23 +70,24 @@ theorem scalarHom_mul (r s : R) :
   rfl
 
 /-- The action of the units of the base ring on a relative difference connection. -/
-def scalarAut : Rˣ →* Aut E :=
+def scalarAut (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))] :
+    Rˣ →* Aut E :=
   (baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
     (Units.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
 
 /-- A unit acts through its image in the global sections of the affine base. -/
 theorem scalarAut_apply (c : Rˣ) :
-    scalarAut E c = baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over
+    scalarAut E R c = baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over
       (c.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom) := by rfl
 
 /-- The morphism of the automorphism induced by a unit is its scalar action. -/
-@[simp] theorem scalarAut_hom (c : Rˣ) : (scalarAut E c).asIso.hom = scalarHom E (c : R) := by
+@[simp] theorem scalarAut_hom (c : Rˣ) : (scalarAut E R c).asIso.hom = scalarHom E (c : R) := by
   rw [scalarAut_apply, baseAut_hom, scalarHom_def]
   rfl
 
 /-- The inverse automorphism acts by the inverse unit. -/
 @[simp] theorem scalarAut_inv (c : Rˣ) :
-    (scalarAut E c).asIso.inv = scalarHom E (↑c⁻¹ : R) := by
+    (scalarAut E R c).asIso.inv = scalarHom E (↑c⁻¹ : R) := by
   simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using scalarAut_hom E c⁻¹
 
 /-- Every horizontal morphism commutes with the action of the base ring. -/
@@ -111,11 +112,11 @@ theorem mapAut_scalarAut {τ : Y ⟶ Y} [τ.IsOver (Spec (.of S))]
     (p : Y ⟶ X) (e : p ≫ σ = τ ≫ p) (φ : R →+* S)
     (hp : p ≫ X ↘ Spec (.of R) = Y ↘ Spec (.of S) ≫ Spec.map (CommRingCat.ofHom φ))
     (c : Rˣ) :
-    (pullback p e I).mapAut E (scalarAut E c) =
-      scalarAut ((pullback p e I).obj E) (c.map φ.toMonoidHom) := by
+    (pullback p e I).mapAut E (scalarAut E R c) =
+      scalarAut ((pullback p e I).obj E) S (c.map φ.toMonoidHom) := by
   apply Aut.ext
   apply Iso.ext
-  change (pullback p e I).map (scalarAut E c).asIso.hom = _
+  change (pullback p e I).map (scalarAut E R c).asIso.hom = _
   rw [scalarAut_hom, scalarAut_hom]
   exact map_scalarHom E p e φ hp c
 

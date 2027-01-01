@@ -28,7 +28,7 @@ variable {X Y S : Scheme.{u}} {σ : X ⟶ X} {I : X.IdealSheafData}
 
 /-- After pulling back a connection, the action of a unit on the new base
 is scalar multiplication on the pullback of the original module. -/
-theorem toModuleHom_baseAut {τ : Y ⟶ Y} (k : Y ⟶ X) (e : k ≫ σ = τ ≫ k)
+@[simp] theorem toModuleHom_baseAut {τ : Y ⟶ Y} (k : Y ⟶ X) (e : k ≫ σ = τ ≫ k)
     (b : Y ⟶ S) (hb : τ ≫ b = b) (c : Γ(S, ⊤)ˣ) :
     toModuleHom k e E E (baseAut ((pullback k e I).obj E) b hb c).asIso.hom =
       globalSectionsSmul ((Scheme.Modules.pullback k).obj E.sheaf.obj) (b.appTop c) := by

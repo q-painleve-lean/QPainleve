@@ -44,16 +44,16 @@ cover. -/
 theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
     (hs : ∀ i, let D := pullback (p (A i)) (e (A i)) I
-      Function.Surjective (scalarAut (D.obj E) : (A i)ˣ →* Aut (D.obj E)))
+      Function.Surjective (scalarAut (D.obj E) (A i)))
     (hi : ∀ i (T : Type u) [CommRing T] [Algebra R T] (_ : A i →ₐ[R] T),
       let D := pullback (p T) (e T) I
-      Function.Injective (scalarAut (D.obj E) : Tˣ →* Aut (D.obj E))) :
-    Function.Bijective (scalarAut E : Rˣ →* Aut E) := by
+      Function.Injective (scalarAut (D.obj E) T)) :
+    Function.Bijective (scalarAut E R) := by
   rw [bijective_scalarAut_iff]
   intro j
   have he (T : Type u) [CommRing T] [Algebra R T] (c : Tˣ) :
       let D := pullback (p T) (e T) I
-      scalarAut (D.obj E) c = D.mapAut E (.of j) ↔
+      scalarAut (D.obj E) T c = D.mapAut E (.of j) ↔
         (c : T) • (Scheme.Modules.pullback (p T)).map (𝟙 E.sheaf.obj) =
           (Scheme.Modules.pullback (p T)).map j.hom.hom.hom.hom := by
     let D := pullback (p T) (e T) I
@@ -95,8 +95,8 @@ theorem bijective_scalarAut_of_isAffineOpen
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
       ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T],
       let D := pullback (p T) (e T) I
-      Function.Bijective (scalarAut (D.obj E) : Tˣ →* Aut (D.obj E))) :
-    Function.Bijective (scalarAut E : Rˣ →* Aut E) := by
+      Function.Bijective (scalarAut (D.obj E) T)) :
+    Function.Bijective (scalarAut E R) := by
   rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
   intro j
   apply existsUnique_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e

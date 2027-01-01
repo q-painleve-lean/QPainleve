@@ -73,14 +73,14 @@ def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
 
 /-- Evaluation at a connection recovers its action by units of the affine base ring. -/
 @[simp] theorem evaluation_mapAut_comp_scalarAction (E : C) :
-    (((evaluation C C).obj E).mapAut (𝟭 C)).comp (scalarAction R σ I) = scalarAut E := by
+    (((evaluation C C).obj E).mapAut (𝟭 C)).comp (scalarAction R σ I) = scalarAut E R := by
   rw [scalarAction, ← MonoidHom.comp_assoc, evaluation_mapAut_comp_baseScalarAction]
   ext c : 1
   exact (scalarAut_apply E c).symm
 
 /-- The affine scalar subgroup is the image of the units of the base ring. -/
 @[simp] theorem scalarSubgroup_scalarAction (E : C) :
-    (scalarAction R σ I).scalarSubgroup E = (scalarAut E : Rˣ →* Aut E).range := by
+    (scalarAction R σ I).scalarSubgroup E = (scalarAut E R).range := by
   rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_scalarAction]
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
@@ -99,7 +99,7 @@ exactly when every automorphism is scalar. Faithfulness of the scalar
 action is not required for this conclusion. -/
 theorem subsingleton_aut_scalarOrbit_iff (E : C) :
     let Q := CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit
-    Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E : Rˣ →* Aut E) := by
+    Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E R) := by
   dsimp only
   rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_scalarAction,
     MonoidHom.range_eq_top]

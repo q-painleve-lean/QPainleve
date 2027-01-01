@@ -39,19 +39,19 @@ theorem scalarHom_comp_eq_iff (i j : E ⟶ F) (c : R) :
 /-- Given a single isomorphism, the unit action accounts for all
 automorphisms uniquely iff every isomorphism to this target is a unique unit multiple of it. -/
 theorem bijective_scalarAut_iff_existsUnique (i : E ≅ F) :
-    Function.Bijective (scalarAut E : Rˣ →* Aut E) ↔
+    Function.Bijective (scalarAut E R) ↔
       ∀ j : E ≅ F, ∃! c : Rˣ, scalarHom E (c : R) ≫ i.hom = j.hom := by
   let e : Aut E ≃ (E ≅ F) := Aut.isoEquiv.trans (Iso.isoCongrRight i)
-  rw [← Equiv.comp_bijective (scalarAut E : Rˣ →* Aut E) e,
+  rw [← Equiv.comp_bijective (scalarAut E R) e,
     Function.bijective_iff_existsUnique]
   refine forall_congr' fun j ↦ existsUnique_congr fun c ↦ ?_
-  change ((Iso.refl E).symm ≪≫ (scalarAut E c).asIso ≪≫ i) = j ↔ _
+  change ((Iso.refl E).symm ≪≫ (scalarAut E R c).asIso ≪≫ i) = j ↔ _
   rw [Iso.refl_symm, Iso.refl_trans, Iso.ext_iff, Iso.trans_hom, scalarAut_hom]
 
 /-- The canonical map on units is bijective precisely when each
 automorphism acts on the bundle as a unique unit. -/
 theorem bijective_scalarAut_iff :
-    Function.Bijective (scalarAut E : Rˣ →* Aut E) ↔
+    Function.Bijective (scalarAut E R) ↔
       ∀ a : E ≅ E, ∃! c : Rˣ, (c : R) • 𝟙 E.sheaf.obj = a.hom.hom.hom.hom := by
   rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
   refine forall_congr' fun a ↦ existsUnique_congr fun c ↦ ?_
