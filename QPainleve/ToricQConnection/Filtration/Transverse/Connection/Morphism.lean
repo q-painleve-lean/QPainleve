@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 import QPainleve.Algebra.QuantumTorus.Projection.Intertwiner
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Morphism
 import TauCeti.Algebra.Algebra.Tower
-import Mathlib.Logic.Function.Conjugate
 
 /-!
 # Horizontal morphisms of transverse connections
@@ -110,6 +109,14 @@ theorem transverseMap_apply (φ : E ⟶ E') (m : M) :
   let := act(a,M)
   let := act(b,M')
   exact (L).laurentMap_apply K φ m
+
+@[simp] theorem transverseMap_gluedLaurentEquiv (φ : E ⟶ E') (z : Γ(E, U)) :
+    letI := act(a,M)
+    letI := act(b,M')
+    ρ φ ((L).gluedLaurentEquiv z) = (K).gluedLaurentEquiv (φ.app U z) := by
+  let := act(a,M)
+  let := act(b,M')
+  rw [transverseMap_apply, LinearEquiv.symm_apply_apply]
 
 theorem transverseMap_injective : Function.Injective ρ := by
   let := act(a,M)
@@ -242,10 +249,7 @@ theorem transverseMap_inv_eq_symm (φ : E ≅ E') (g : M ≃ₗ[R] M') (e : ρ �
   have h : (ρ' φ.inv).comp (ρ φ.hom) = LinearMap.id := by
     rw [← transverseMap_comp, Iso.hom_inv_id, transverseMap_id]
   rw [e] at h
-  ext z
-  obtain ⟨m, rfl⟩ := g.surjective z
-  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
-  exact DFunLike.congr_fun h m
+  simpa only [LinearMap.id_comp] using (g.eq_comp_toLinearMap_symm _ LinearMap.id).mpr h
 
 include hv in
 /-- A torus identification extends to a unique horizontal bundle isomorphism
@@ -267,33 +271,26 @@ theorem existsUnique_iso_transverseMap_eq_iff (g : M ≃ₗ[R] M') :
       ha' hex' hD' he' hf' hp' c' φ g e
     have hψ := (comp_transverseConnection_eq_iff ha' hex' hD' hq he' hu hf' hp' hx hb c'
       ha hex hD he hf hp c hy φ.inv).mpr (by rw [f]; exact inv hg)
-    refine ⟨hg, fun i n ↦ Set.image_eq_iff_surjOn_mapsTo.mpr ⟨?_, ?_⟩⟩
-    · have h := mapsTo_transverseMap ha' hex' hD' hq he' hu hf' hp' hx hb c'
-        ha hex hD he hf hp c hy hv φ.inv hψ i n
-      rw [f] at h
-      exact fun z hz ↦ ⟨g.symm z, h hz, g.apply_symm_apply z⟩
-    · have h := mapsTo_transverseMap ha hex hD hq he hu hf hp hx hb c
-        ha' hex' hD' he' hf' hp' c' hy hv φ.hom hφ i n
-      rwa [e, LinearEquiv.coe_toLinearMap] at h
+    have hForward := mapsTo_transverseMap ha hex hD hq he hu hf hp hx hb c
+      ha' hex' hD' he' hf' hp' c' hy hv φ.hom hφ
+    have hInverse := mapsTo_transverseMap ha' hex' hD' hq he' hu hf' hp' hx hb c'
+      ha hex hD he hf hp c hy hv φ.inv hψ
+    rw [e] at hForward
+    rw [f] at hInverse
+    exact ⟨hg, fun i n ↦ (g.toEquiv.bijOn' (hForward i n) (hInverse i n)).image_eq⟩
   · rintro ⟨hg, heq⟩
+    have hBij (i n) := g.toEquiv.image_eq_iff_bijOn.mp (heq i n)
     obtain ⟨φ, ⟨hφ, e⟩, huniq⟩ := (existsUnique_transverseMap_eq_iff ha hex hD hq he hu hf hp
       hx hb c ha' hex' hD' he' hf' hp' c' hy hv g.toLinearMap).mpr
-        ⟨hg, fun i n ↦ (Set.image_eq_iff_surjOn_mapsTo.mp (heq i n)).2⟩
+        ⟨hg, fun i n ↦ (hBij i n).mapsTo⟩
     obtain ⟨ψ, ⟨-, f⟩, -⟩ := (existsUnique_transverseMap_eq_iff ha' hex' hD' hq he' hu hf' hp'
-      hx hb c' ha hex hD he hf hp c hy hv g.symm.toLinearMap).mpr ⟨inv hg, by
-        intro i n
-        rw [← heq i n]
-        rintro _ ⟨z, hz, rfl⟩
-        simpa using hz⟩
+      hx hb c' ha hex hD he hf hp c hy hv g.symm.toLinearMap).mpr
+        ⟨inv hg, fun i n ↦ (g.toEquiv.bijOn_symm.mpr (hBij i n)).mapsTo⟩
     refine ⟨⟨φ, ψ, ?_, ?_⟩, ⟨hφ, e⟩, fun χ hχ ↦ Iso.ext (huniq χ.hom hχ)⟩
     · apply transverseMap_injective ha hex hD hq he hu hf hp hx hb c ha hex hD he hf hp c
-      rw [transverseMap_comp, e, f, transverseMap_id]
-      ext
-      simp
+      rw [transverseMap_comp, e, f, transverseMap_id, g.symm_comp]
     · apply transverseMap_injective ha' hex' hD' hq he' hu hf' hp' hx hb c'
         ha' hex' hD' he' hf' hp' c'
-      rw [transverseMap_comp, f, e, transverseMap_id]
-      ext
-      simp
+      rw [transverseMap_comp, f, e, transverseMap_id, g.comp_symm]
 
 end QPainleve.IntegralTorus

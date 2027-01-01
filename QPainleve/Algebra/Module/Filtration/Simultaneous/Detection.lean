@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Simultaneous.OrderedShifts
 public import Mathlib.Algebra.Module.Projective
 import QPainleve.LinearAlgebra.Dual.HalfSpace
-import Mathlib.Order.CompleteLattice.Finset
 
 /-! # Removing an auxiliary filtration bound in a containment test -/
 

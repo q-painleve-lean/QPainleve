@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Morphism
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+import TauCeti.Logic.Equiv.Basic
 
 /-!
 # Linearizing a semilinear map between glued polynomial lattices
@@ -176,12 +177,10 @@ theorem comp_gluedConnection_eq_iff (hf : Function.Bijective f) (hg : Function.B
     (((pullback (qShift R q).hom).map φ).appₗ U).comp (L.gluedConnection K f hf).toLinearMap =
       (L'.gluedConnection K' g hg).toLinearMap.comp (ψ.appₗ U) ↔
       ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
-  rw [← L.comp_gluedLinearization_eq_iff K f L' K' g φ ψ, LinearMap.ext_iff, LinearMap.ext_iff,
-    (L.gluedConnection K f hf).symm.surjective.forall]
-  refine forall_congr' fun z ↦ ?_
-  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← LinearEquiv.symm_apply_eq,
-    gluedConnection_symm_apply, gluedConnection_symm_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, eq_comm]
+  rw [← L.comp_gluedLinearization_eq_iff K f L' K' g φ ψ,
+    ← LinearMap.coe_injective.eq_iff, ← LinearMap.coe_injective.eq_iff]
+  exact eq_comm.trans ((Equiv.comp_eq_comp_iff_symm_comp_eq_comp_symm
+    (L.gluedConnection K f hf).toEquiv (L'.gluedConnection K' g hg).toEquiv
+    (ψ.appₗ U) (((pullback (qShift R q).hom).map φ).appₗ U)).trans eq_comm)
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
