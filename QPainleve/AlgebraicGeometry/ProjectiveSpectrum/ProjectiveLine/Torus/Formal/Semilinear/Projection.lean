@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import QPainleve.Logic.Predicate
-import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
+import TauCeti.Algebra.Module.Equiv.RestrictScalars.OfAlgEquiv
 
 /-!
 # Descent of the semilinear shift to punctured factors
@@ -114,21 +114,23 @@ theorem existsUnique_semiconj_of_torusExpansion
   obtain ⟨e, ⟨he, he'⟩, _⟩ := QPainleve.existsUnique_forall_of_subsingleton
     (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
       ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)
-  let F : A ≃ₗ[R] A := { e.toAddEquiv with
-    map_smul' := e.toLinearMap.map_smulₛₗ_of_tower_of_map_algebraMap
-      (τ := RingHom.id R) (fun c ↦ by
-        rw [TauCeti.LaurentSeries.algebraMap_eq_C]
-        exact TauCeti.LaurentSeries.rescale_C p c) }
-  have hF (c : R⸨X⸩) (x : A) : F (c • x) = TauCeti.LaurentSeries.rescale p c • F x :=
-    e.map_smulₛₗ c x
-  have hc : Function.Semiconj j g F :=
-    (comp_semilinearTorusExpansion_eq_iff R q i g e.toLinearMap π π).mp he.symm
+  let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
+  let F : A ≃ₗ[R] A := e.restrictScalarsOfAlgEquiv
+  have hFe : ⇑F = ⇑e := LinearEquiv.coe_restrictScalarsOfAlgEquiv e
+  have hF (c : R⸨X⸩) (x : A) : F (c • x) = TauCeti.LaurentSeries.rescale p c • F x := by
+    rw [hFe]
+    exact e.map_smulₛₗ c x
+  have hc : Function.Semiconj j g F := by
+    rw [Function.Semiconj, hFe]
+    exact (comp_semilinearTorusExpansion_eq_iff R q i g e.toLinearMap π π).mp he.symm
   refine ⟨F, ⟨hF, hc, ?_⟩, fun _ h ↦
     eq_of_comp_torusExpansion_eq R i (σ := ρ) hp h.1 hF
       (fun x ↦ (h.2.1 x).symm.trans (hc x))⟩
   intro n
   apply SetLike.coe_injective
   rw [coe_pointwise_smul, ← Set.image_smul]
+  change ⇑F '' (L n : Set A) = (L (n + a) : Set A)
+  rw [hFe]
   exact (he' n).image_eq
 
 end

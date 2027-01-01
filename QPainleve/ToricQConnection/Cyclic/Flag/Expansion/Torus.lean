@@ -10,7 +10,6 @@ public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import Mathlib.RingTheory.AdicCompletion.Completeness
-import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -87,13 +86,8 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
         ∃! D : CyclicEndFlag p F m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset)),
           D.expansionStep f (n + offset) = C ∧
             ∀ l, D.lattice (l + offset) (Fin.last r) = L l := by
-  have hg := (qShiftTorusConnectionEquiv R q M M α).property
-  have hsurj : Function.Surjective (π.comp (semilinearTorusExpansion R q i g(α))) := by
-    let := laurentModuleAt R M i
-    refine hp.comp ((semilinearTorusExpansion R q i g(α)).surjective_of_span_range_eq_top
-      (isBaseChange_torusExpansion R M i).span_range_eq_top fun y ↦ ?_)
-    obtain ⟨x, rfl⟩ := hg.surjective y
-    exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g(α) x⟩
+  have hsurj := hp.comp (bijective_semilinearTorusExpansion R q i
+    (qShiftTorusConnectionEquiv R q M M α).property).surjective
   have hs (l : ℤ) := (IsAdicComplete.of_finite_projective
     (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L l).toSubmodule).toIsHausdorff
   have step (k : ℤ) (hk : cut(k + 1) ≤ cut(k)) :=
