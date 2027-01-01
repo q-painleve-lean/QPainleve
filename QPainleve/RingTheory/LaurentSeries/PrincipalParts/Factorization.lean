@@ -59,9 +59,9 @@ theorem forall_mem_imp_of_expansion_iff_existsUnique :
     have H := QPainleve.mapsTo_preimage_iff_of_commutes
       (span_image_preimage_comap_of_span_eq_top (π := π) hz hf hL)
       (K := K) (a := f) (g := b) (b := b.restrictScalars R⟦X⟧) (fun _ ↦ rfl)
-    exact existsUnique_comp_eq_of_mapsTo_preimage
-      (congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm) hK hp L.zero_mem
-      (H.mp fun {w} hw ↦ h w hw)
+    refine existsUnique_comp_eq_of_mapsTo_preimage ?_ hK hp L.zero_mem (H.mp fun {w} hw ↦ h w hw)
+    rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top]
+    exact IsLocalization.Away.algebraMap_isUnit _
   · rintro ⟨c, ⟨rfl, hc⟩, _⟩ w hw
     exact hc hw
 
@@ -69,7 +69,7 @@ theorem forall_mem_imp_of_expansion_iff_existsUnique :
 isomorphism between the two punctured quotients carrying one lattice
 onto the other. The projections need not have chosen splittings. -/
 theorem forall_mem_iff_of_expansion_iff_existsUnique
-    (hb : Function.Surjective b) (hk : span R⸨X⸩ (K : Set N) = ⊤)
+    (hb : Function.Surjective b)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K) :
     (∀ w, π (f w) ∈ L ↔ b (f w) ∈ K) ↔
@@ -78,6 +78,11 @@ theorem forall_mem_iff_of_expansion_iff_existsUnique
   · intro h
     obtain ⟨c, ⟨hc, hc'⟩, _⟩ := (forall_mem_imp_of_expansion_iff_existsUnique
       hz hf hp hL hK (b := b)).mp fun w ↦ (h w).mp
+    have hk : span R⸨X⸩ (K : Set N) = ⊤ := by
+      have hs := Submodule.span_mono (R := R⸨X⸩) hc'.image_subset
+      rw [← Submodule.map_span, hL, Submodule.map_top, range_eq_top.mpr
+        (Function.Surjective.of_comp (hc.symm ▸ hb))] at hs
+      exact top_unique hs
     obtain ⟨d, ⟨hd, hd'⟩, _⟩ := (forall_mem_imp_of_expansion_iff_existsUnique
       hz hf hb hk hl (b := π)).mp fun w ↦ (h w).mpr
     let e : M ≃ₗ[R⸨X⸩] N := LinearEquiv.ofLinearMap c d

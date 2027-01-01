@@ -70,7 +70,7 @@ theorem forall_mem_imp_torusExpansion_iff_existsUnique
 /-- For an isomorphism, identifying the two inverse images on sections
 is equivalent to identifying the lattices by a unique induced isomorphism. -/
 theorem forall_mem_iff_torusExpansion_iff_existsUnique
-    (hr : Function.Surjective ρ) (hk : span R⸨X⸩ (K : Set B) = ⊤)
+    (hr : Function.Surjective ρ)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
     (g : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(N, U)) :
     (∀ x, π (torusExpansion R M i x) ∈ L ↔ ρ (torusExpansion R N i (g x)) ∈ K) ↔
@@ -87,7 +87,7 @@ theorem forall_mem_iff_torusExpansion_iff_existsUnique
   have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUnique
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL
-    (b := ρ.comp (torusExpansionMap R i g.toLinearMap)) (hr.comp hs) hk hl hK
+    (b := ρ.comp (torusExpansionMap R i g.toLinearMap)) (hr.comp hs) hl hK
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion, LinearEquiv.coe_toLinearMap] using h
 
