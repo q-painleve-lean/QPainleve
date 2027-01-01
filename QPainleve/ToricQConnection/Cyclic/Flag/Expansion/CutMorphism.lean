@@ -73,8 +73,8 @@ local notation "e(" D "," π "," k "," s ")" => PolynomialLattices.gluedSections
 
 variable (hs : ∀ i, Function.Injective fun j ↦ (a i j : ℚ) / m i j)
 
-local notation "blockMap(" f "," i ")" => LinearMap.comp (LinearEquiv.toLinearMap (ρ i))
-  (LinearMap.comp (torusExpansionMap R i f) (LinearEquiv.toLinearMap (LinearEquiv.symm (π i))))
+local notation "blockMap(" f "," i ")" =>
+  LinearEquiv.arrowCongr (π i) (ρ i) (torusExpansionMap R i f)
 
 variable {T : Type*} (k : T → ∀ i, ι i → ℤ) (s : T → ∀ i j, Fin (r i j + 1))
     (cover : ∀ i j l, l ≠ 0 ∨ l = Fin.last (r i j) → ∃ t, s t i j = l)
@@ -98,7 +98,7 @@ theorem forall_existsUnique_app_cutPolynomialLattices_iff_of_cover
     (φ := RingHom.id R⟦X⟧) rfl (fun _ _ _ ↦ algebraMap_smul _ _ _) (hs i) (hb i)
     (fun t ↦ k t i) (fun t ↦ s t i) (cover i)
   simpa only [Set.MapsTo, SetLike.mem_coe, mem_cutLattice, (π i).surjective.forall,
-    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h
+    LinearEquiv.arrowCongr_apply, LinearEquiv.symm_apply_apply] using h
 
 /-- Equality of bounds on each ray is detected on the same family
 of bundles, now using extension by isomorphisms. -/

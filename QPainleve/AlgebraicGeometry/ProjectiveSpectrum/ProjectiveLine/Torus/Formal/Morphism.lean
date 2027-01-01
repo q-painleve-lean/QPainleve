@@ -51,7 +51,7 @@ private theorem preimage_formalLatticeEquiv (i : Fin 2) :
     torusExpansion R M i ⁻¹' ((formalLatticeEquiv R M L i).toSubmodule : Set _) = L.chart i := by
   ext x
   simp only [Set.mem_preimage, SetLike.mem_coe, ProjectiveLattice.mem_toSubmodule,
-    ← mem_formalLatticeEquiv_symm_chart, Equiv.symm_apply_apply]
+    torusExpansion_mem_formalLatticeEquiv_iff]
 
 /-- Even at just one end, a test on the polynomial sections detects
 preservation of the entire formal lattice. -/
