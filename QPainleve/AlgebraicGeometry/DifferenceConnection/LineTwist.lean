@@ -35,8 +35,7 @@ theorem mapsTo_frobenius_genericFiberTensorOrderIso_iff
     (W : Submodule X.functionField ((genericFiber X).obj E.bundle).obj) :
     Set.MapsTo (L ⊗ E).toFrobeniusModule.obj.frobenius ((T) W) ((T) W) ↔
       Set.MapsTo E.toFrobeniusModule.obj.frobenius W W := by
-  let e := LinearEquiv.ofFinrankEq K ((G).obj L.bundle).obj
-    (by rw [Module.finrank_self, finrank_genericFiber, hL])
+  let e := genericFiberFrame hL
   have hv : e 1 ≠ 0 := by simp
   have hn : L.toFrobeniusModule.obj.frobenius (e 1) ≠ 0 :=
     (map_ne_zero_iff _ L.frobenius_bijective.injective).mpr hv

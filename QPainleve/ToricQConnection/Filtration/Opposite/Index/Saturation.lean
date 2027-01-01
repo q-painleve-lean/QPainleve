@@ -75,7 +75,7 @@ variable
         (homOfLE (inf_le_right : U ⊓ V ≤ V))))
     (hgen : ∀ y : (Function.extend v P (fun _ ↦ ⊤) u 0 ⊓
       Function.extend v P (fun _ ↦ ⊤) (-u) 0 : Submodule K M),
-      f y.val = E.sectionsToGenericFiber (U ⊓ V) (e y))
+      f y.val ∈ Z ↔ E.sectionsToGenericFiber (U ⊓ V) (e y) ∈ Z)
 
 local notation "D" => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] Z))
@@ -94,7 +94,7 @@ theorem diagonalIndex_inf_comap_eq_degree_add_finrank [Finite κ]
     (hinj : Set.InjOn v {i | x (v i) ≠ 0}) :
     diagonalIndex Q ((H) ⊓ (D)) = dZ :=
   (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu
-    hUV hU hV hinj hd Z e hl hr (fun y ↦ by rw [← hgen]; rfl)).2.2
+    hUV hU hV hinj hd Z e hl hr hgen).2.2
 
 include hx hn
 

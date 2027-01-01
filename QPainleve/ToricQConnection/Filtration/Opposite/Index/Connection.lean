@@ -76,11 +76,11 @@ variable
       (∀ i : {i // x (v i) ≠ 0}, x (v i.val) < 0 → y.val ∈ P i.val 0) ↔
       e y ∈ LinearMap.range (sectionsRestrictionLinear E.bundle.obj
         (homOfLE (inf_le_right : U ⊓ V ≤ V))))
-    (hgen : ∀ y : (Function.extend v P (fun _ ↦ ⊤) (o.transverse h x) 0 ⊓
-      Function.extend v P (fun _ ↦ ⊤) (-o.transverse h x) 0 : Submodule K M),
-      f y.val = E.bundle.sectionsToGenericFiber (U ⊓ V) (e y))
 
-include hx hv hg hl hr hgen
+local notation "Matches" W:arg y:arg =>
+  f (Subtype.val y) ∈ W ↔ E.bundle.sectionsToGenericFiber (U ⊓ V) (e y) ∈ W
+
+include hx hv hg hl hr
 
 local notation "D" W:arg => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] W))
@@ -93,7 +93,8 @@ theorem mapsTo_and_diagonalIndex_eq_degree_saturatedSubbundle_sub_sub
     (L : RationalDifferenceConnection σ)
     (hL : L.bundle.rank (genericPoint (P¹)) = 1)
     (hdL : FiniteLocallyFreeSheaf.degree K L.bundle = 1)
-    {S : Submodule K M} (hs : ∀ l, S ∈ (a l).invtSubmodule) :
+    {S : Submodule K M} (hs : ∀ l, S ∈ (a l).invtSubmodule)
+    (hgen : ∀ y : H, Matches (span (P¹).functionField (f '' S)) y) :
     let W := span (P¹).functionField (f '' S)
     let Z := genericFiberTensorOrderIso E.bundle hL W
     let d := FiniteLocallyFreeSheaf.degree K ((L ⊗ E).bundle.saturatedSubbundle Z hX)
@@ -128,7 +129,8 @@ theorem isGreatest_diagonalIndex_degree_saturatedSubbundle
     (hL : L.bundle.rank (genericPoint (P¹)) = 1)
     (hdL : FiniteLocallyFreeSheaf.degree K L.bundle = 1)
     (Z : Submodule (P¹).functionField ((genericFiber (P¹)).obj (L ⊗ E).bundle).obj)
-    (hZ : Set.MapsTo (L ⊗ E).toFrobeniusModule.obj.frobenius Z Z) :
+    (hZ : Set.MapsTo (L ⊗ E).toFrobeniusModule.obj.frobenius Z Z)
+    (hgen : ∀ y : H, Matches ((genericFiberTensorOrderIso E.bundle hL).symm Z) y) :
     let W := (genericFiberTensorOrderIso E.bundle hL).symm Z
     let S := {S : Submodule K M | (∀ l, S ∈ (a l).invtSubmodule) ∧
       span (P¹).functionField (f '' S) = W}
@@ -136,6 +138,7 @@ theorem isGreatest_diagonalIndex_degree_saturatedSubbundle
     IsGreatest (diagonalIndex A '' S) d ∧
       IsLeast {Y ∈ S | diagonalIndex A Y = d} (matchingIntersections (B z) (B (-z)) (D W)) := by
   obtain ⟨W, rfl⟩ := (genericFiberTensorOrderIso E.bundle hL).surjective Z
+  erw [OrderIso.symm_apply_apply] at hgen
   have hm : o.intersectionForm w z = 1 := by simp [hw]
   have hn (i : ι) := o.apply_ne_zero_of_ne_transverse_of_ne_neg_transverse h hw
     (v := v i) (fun _ ↦ isPrimitive_def.mpr (hp i))
@@ -158,7 +161,8 @@ theorem span_image_eq_iff_eq_comap_and_diagonalIndex_eq_degree_saturatedSubbundl
     (hL : L.bundle.rank (genericPoint (P¹)) = 1)
     (hdL : FiniteLocallyFreeSheaf.degree K L.bundle = 1)
     (Z : Submodule (P¹).functionField ((genericFiber (P¹)).obj (L ⊗ E).bundle).obj)
-    (hZ : Set.MapsTo (L ⊗ E).toFrobeniusModule.obj.frobenius Z Z) :
+    (hZ : Set.MapsTo (L ⊗ E).toFrobeniusModule.obj.frobenius Z Z)
+    (hgen : ∀ y : H, Matches ((genericFiberTensorOrderIso E.bundle hL).symm Z) y) :
     let W := (genericFiberTensorOrderIso E.bundle hL).symm Z
     let S := (D W)
     let d := LinearMap.pi fun i ↦ ((P i 0).comap S.subtype).mkQ
@@ -177,7 +181,7 @@ theorem span_image_eq_iff_eq_comap_and_diagonalIndex_eq_degree_saturatedSubbundl
       (hs : span (P¹).functionField (f '' T) = W) : (D W) = T :=
     comap_eq_of_span_image_eq_of_forall_ne_zero ha he hex hx f hi hs hp hf hv hk hw htr hq
   obtain ⟨S, ⟨hi, hs⟩, hd⟩ := (isGreatest_diagonalIndex_degree_saturatedSubbundle
-    ha he hex hp hf hw hUV hU hV hx f hv hg e hl hr hgen L hL hdL Z hZ).1.1
+    ha he hex hp hf hw hUV hU hV hx f hv hg e hl hr L hL hdL Z hZ hgen).1.1
   dsimp only
   rw [ht S hi hs]
   have hf' := finite_defects_comap_of_rayEquivariant he hi ha hex
@@ -194,7 +198,9 @@ identification and the two extension tests are required only for the ambient bun
 theorem isIndexStable_and_diagonalIndex_eq_one_iff_hasNonpositiveInvariantDegrees
     (L : RationalDifferenceConnection σ)
     (hL : L.bundle.rank (genericPoint (P¹)) = 1)
-    (hdL : FiniteLocallyFreeSheaf.degree K L.bundle = 1) :
+    (hdL : FiniteLocallyFreeSheaf.degree K L.bundle = 1)
+    (hgen : ∀ W : Submodule (P¹).functionField ((genericFiber (P¹)).obj E.bundle).obj,
+      W.comap E.toFrobeniusModule.obj.frobenius = W → ∀ y : H, Matches W y) :
     IsIndexStable (fun l ↦ a l) A ∧ diagonalIndex A ⊤ = 1 ↔
       B z 1 ⊔ B (-z) 0 = ⊤ ∧ FiniteLocallyFreeSheaf.degree K (L ⊗ E).bundle = 1 ∧
         (L ⊗ E).HasNonpositiveInvariantDegrees K hX := by
@@ -209,7 +215,7 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_hasNonpositiveInvariantDegree
     have hw' := (forall_mem_invtSubmodule_comap_iff hw (r := (isUnit_T 1).unit)
       hx K[T;T⁻¹]⁰ f hg W).mpr hW
     exact diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hz hUV hU hV
-      f W hw' e hl hr hgen hv.injOn
+      f W hw' e hl hr (hgen W hW) hv.injOn
   have htop : diagonalIndex Q (H) = FiniteLocallyFreeSheaf.degree K (L ⊗ E).bundle := by
     rw [RationalDifferenceConnection.tensorObj_bundle, degree_tensor K hX, hL, hdL,
       Nat.cast_one, one_mul, mul_one, add_comm]

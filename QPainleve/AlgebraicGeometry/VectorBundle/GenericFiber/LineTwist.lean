@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
+import TauCeti.LinearAlgebra.Dimension.FinrankOne
 
 /-! # Generic subspaces under a line twist -/
 
@@ -49,28 +50,45 @@ theorem genericFiberTensorEquiv_naturality (e : K ≃ₗ[K] ((G).obj L).obj)
 
 variable (hL : L.rank (genericPoint X) = 1)
 
+/-- A choice of frame for the generic fiber of a line bundle. -/
+def genericFiberFrame (hL : L.rank (genericPoint X) = 1) : K ≃ₗ[K] ((G).obj L).obj :=
+  LinearEquiv.ofFinrankEq K _ (by rw [Module.finrank_self, finrank_genericFiber, hL])
+
 /-- Twisting by a line induces an order isomorphism of generic subspaces.
 Its value is characterized by tensoring with any nonzero vector of the generic line. -/
 def genericFiberTensorOrderIso (E : FiniteLocallyFreeSheaf X) (hL : L.rank (genericPoint X) = 1) :
     Submodule K ((G).obj E).obj ≃o Submodule K ((G).obj (L ⊗ E)).obj :=
-  Submodule.orderIsoMapComap (genericFiberTensorEquiv
-    (LinearEquiv.ofFinrankEq K _ (by rw [Module.finrank_self, finrank_genericFiber, hL])) E)
+  Submodule.orderIsoMapComap (genericFiberTensorEquiv (genericFiberFrame hL) E)
 
 variable (W : Submodule X.functionField ((genericFiber X).obj E).obj)
 
 /-- A pure tensor with nonzero first factor belongs to the twisted subspace
-exactly when the second factor belongs to the original subspace. -/
-theorem μ_tmul_mem_genericFiberTensorOrderIso_iff {v : ((G).obj L).obj} (hv : v ≠ 0)
+exactly when the second factor belongs to the original subspace. Simplify before
+expanding the monoidal comparison on the generic fiber. -/
+@[simp↓] theorem μ_tmul_mem_genericFiberTensorOrderIso_iff {v : ((G).obj L).obj} (hv : v ≠ 0)
     (w : ((G).obj E).obj) :
     (μ (G) L E).hom.hom (v ⊗ₜ[K] w) ∈ genericFiberTensorOrderIso E hL W ↔ w ∈ W := by
-  let e := LinearEquiv.ofFinrankEq K ((G).obj L).obj
-    (by rw [Module.finrank_self, finrank_genericFiber, hL])
-  obtain ⟨c, hc⟩ := e.surjective v
-  have hn : c ≠ 0 := by rintro rfl; simp [← hc] at hv
-  have he : v = c • e 1 := by rw [← hc, ← map_smul, smul_eq_mul, mul_one]
-  rw [he, ← TensorProduct.smul_tmul', map_smul, Submodule.smul_mem_iff _ hn]
+  let e := genericFiberFrame hL
+  obtain ⟨c, hc⟩ := TauCeti.exists_units_smul_eq_of_finrank_eq_one
+    (by rw [finrank_genericFiber, hL]) hv (show e 1 ≠ 0 by simp)
+  rw [← hc, Units.smul_def, ← TensorProduct.smul_tmul', map_smul,
+    Submodule.smul_mem_iff _ c.ne_zero]
   change genericFiberTensorEquiv e E w ∈ W.map (genericFiberTensorEquiv e E).toLinearMap ↔ _
   rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
+
+/-- Membership in the inverse image can be tested using any nonzero vector of the line. -/
+theorem mem_genericFiberTensorOrderIso_symm_iff
+    (Z : Submodule K ((G).obj (L ⊗ E)).obj) {v : ((G).obj L).obj} (hv : v ≠ 0)
+    (w : ((G).obj E).obj) :
+    w ∈ (genericFiberTensorOrderIso E hL).symm Z ↔ (μ (G) L E).hom.hom (v ⊗ₜ[K] w) ∈ Z := by
+  rw [← μ_tmul_mem_genericFiberTensorOrderIso_iff hL _ hv, OrderIso.apply_symm_apply]
+
+/-- Without a specified vector, simplify inverse membership using the chosen frame. -/
+@[simp] theorem mem_genericFiberTensorOrderIso_symm
+    (Z : Submodule K ((G).obj (L ⊗ E)).obj) (w : ((G).obj E).obj) :
+    w ∈ (genericFiberTensorOrderIso E hL).symm Z ↔
+      (μ (G) L E).hom.hom (genericFiberFrame hL 1 ⊗ₜ[K] w) ∈ Z :=
+  mem_genericFiberTensorOrderIso_symm_iff hL Z (by simp) w
 
 /-- All frames realize the same subspace correspondence. -/
 theorem genericFiberTensorOrderIso_apply (e : K ≃ₗ[K] ((G).obj L).obj) :
@@ -84,8 +102,7 @@ theorem genericFiberTensorOrderIso_apply (e : K ≃ₗ[K] ((G).obj L).obj) :
 /-- Tensoring by a line preserves the dimension of every generic subspace. -/
 @[simp] theorem finrank_genericFiberTensorOrderIso :
     Module.finrank K (genericFiberTensorOrderIso E hL W) = Module.finrank K W := by
-  let e := LinearEquiv.ofFinrankEq K ((G).obj L).obj
-    (by rw [Module.finrank_self, finrank_genericFiber, hL])
+  let e := genericFiberFrame hL
   rw [genericFiberTensorOrderIso_apply hL W e]
   exact LinearEquiv.finrank_map_eq _ _
 
@@ -93,8 +110,7 @@ theorem genericFiberTensorOrderIso_apply (e : K ≃ₗ[K] ((G).obj L).obj) :
 theorem genericFiberTensorOrderIso_range (f : F ⟶ E) :
     genericFiberTensorOrderIso E hL (LinearMap.range ((G).map f).hom.hom) =
       LinearMap.range ((G).map (L ◁ f)).hom.hom := by
-  let e := LinearEquiv.ofFinrankEq K ((G).obj L).obj
-    (by rw [Module.finrank_self, finrank_genericFiber, hL])
+  let e := genericFiberFrame hL
   have hn : (genericFiberTensorEquiv e E).toLinearMap.comp ((G).map f).hom.hom =
       ((G).map (L ◁ f)).hom.hom.comp (genericFiberTensorEquiv e F).toLinearMap :=
     LinearMap.ext (genericFiberTensorEquiv_naturality e f)
