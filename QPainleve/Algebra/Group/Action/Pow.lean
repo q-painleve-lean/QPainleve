@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Group.Action.Pow
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
+import Mathlib.GroupTheory.GroupAction.Defs
 
 /-! # Equivariant transport of ordered powers -/
 
@@ -23,3 +25,16 @@ theorem apply_ordered_smul (hz : ∀ x, f (z • x) = z' • f x)
   rw [mul_smul, TauCeti.apply_zpow_smul hz, TauCeti.apply_zpow_smul hf, mul_smul]
 
 end MulAction
+
+open scoped Pointwise
+
+/-- An equivariant surjection onto its image makes that image stable under
+all integral powers of the acting element. -/
+theorem MulAction.zpow_smul_range {G M W : Type*} [Group G] [MulAction G M]
+    {g : G} {f : W → M} {e : W → W} (he : Function.Surjective e)
+    (hf : ∀ w, f (e w) = g • f w) (i : ℤ) :
+    g ^ i • Set.range f = Set.range f := by
+  have h : g ∈ MulAction.stabilizer _ (Set.range f) := by
+    rw [MulAction.mem_stabilizer_iff, ← Set.range_smul, ← funext hf]
+    exact he.range_comp f
+  exact (MulAction.stabilizer _ (Set.range f)).zpow_mem h i
