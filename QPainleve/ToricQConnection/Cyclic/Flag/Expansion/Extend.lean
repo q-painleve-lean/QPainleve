@@ -38,7 +38,7 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra R⸨X
     [∀ i, IsScalarTower S S⟦X⟧ (N i)]
     [∀ i, IsScalarTower R⟦X⟧ S⟦X⟧ (N i)] [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (N i)]
     [∀ i, Module R⸨X⸩ (N i)]
-    [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (N i)] [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)]
     {W W' : Type*} [AddCommMonoid W']
     [Module R W'] [Module S W'] [IsScalarTower R S W']
     {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {G : ∀ i, N i ≃ₗ[S] N i}
@@ -53,7 +53,10 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra R⸨X
       rescale (Units.map (algebraMap R S : R →* S) (p l)) c • G l x)
     (hF : ∀ l x, f l (F l x) = G l (f l x))
 
-attribute [local instance] ProjectiveLattice.coefficientTower
+local notation "T" => Submonoid.powers (PowerSeries.X : R⟦X⟧)
+
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
+  ProjectiveLattice.coefficientTower
 
 local notation "E₀" => (fun l ↦ extendCoefficients (hf l) (hG l) (hF l) (D l))
 local notation "g" => (fun l ↦ LinearMap.restrictScalars R⟦X⟧ (f l))
@@ -69,18 +72,16 @@ No spanning condition or finiteness of the set of rays is needed
 to define the map. -/
 def jointPreimageCoefficientsMap :
     jointPreimage D j k s →ₗ[R] jointPreimage E₀ j' k s :=
-  (i.comp (jointPreimage D j k s).subtype).codRestrict
-    ((jointPreimage E₀ j' k s).restrictScalars R) fun w ↦ by
+  i.restrict (p := jointPreimage D j k s) (q := (jointPreimage E₀ j' k s).restrictScalars R)
+    fun w hw ↦ by
     refine (mem_jointPreimage E₀ j').mpr fun l ↦ ?_
     change j' (i w) l ∈ ((D l).extendCoefficients (hf l) (hG l) (hF l)).lattice (k l) (s l)
     rw [h, lattice_extendCoefficients]
-    exact ProjectiveLattice.apply_mem_extendCoefficients (hf l) _
-      ((mem_jointPreimage D j).mp w.property l)
+    exact ProjectiveLattice.apply_mem_baseChange T (hf l) ((mem_jointPreimage D j).mp hw l)
 
 @[simp] theorem jointPreimageCoefficientsMap_apply (w : jointPreimage D j k s) :
-    (jointPreimageCoefficientsMap D hf hG hF h k s w : W') = i w := by
-  rw [jointPreimageCoefficientsMap]
-  rfl
+    (jointPreimageCoefficientsMap D hf hG hF h k s w : W') = i w :=
+  LinearMap.coe_restrict_apply ..
 
 end
 
@@ -96,13 +97,11 @@ include hi hz hj
 /-- Extending coefficients commutes with imposing all bounds at once. -/
 theorem isBaseChange_jointPreimageCoefficientsMap :
     IsBaseChange S (jointPreimageCoefficientsMap D hf hG hF h k s) := by
-  have (l : ι) : IsScalarTower R⟦X⟧ R⸨X⸩ (N l) :=
-    .to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
   refine isBaseChange_jointPreimage D E₀ (f := g) hi (fun l ↦ ?_) h hz hj hF k s s
     (fun l ↦ ?_) (jointPreimageCoefficientsMap_apply D hf hG hF h k s)
   · exact (LinearMap.isBaseChange_restrictScalars_powerSeries_iff _).mpr (hf l)
   · rw [stage_extendCoefficients]
-    exact (ProjectiveLattice.toSubmodule_extendCoefficients (hf l) ((D l).stage (s l))).symm
+    exact (ProjectiveLattice.toSubmodule_baseChange T (hf l) ((D l).stage (s l))).symm
 
 include h in
 /-- A family is the extended family if and only if a covering collection
@@ -111,20 +110,18 @@ stage only has to occur in one test, at any degree and in any combination
 with the other rays. -/
 theorem eq_extendCoefficients_iff_jointPreimage
     (E : ∀ l, CyclicEndFlag (Units.map (algebraMap R S : R →* S) (p l)) (G l) (m l) (a l)
-      (fun b ↦ algebraMap R S (t l b)) (d l) ((L l).extendCoefficients (hf l)))
+      (fun b ↦ algebraMap R S (t l b)) (d l) ((L l).baseChange S⟦X⟧ T (hf l)))
     {A : Type*} (deg : A → ι → ℤ) (pos : A → ∀ l, Fin (r l + 1))
     (cover : ∀ l b, b ≠ 0 → b ≠ Fin.last (r l) → ∃ a, pos a l = b) :
     E = E₀ ↔ ∀ a, jointPreimage E j' (deg a) (pos a) =
       span S (i '' jointPreimage D j (deg a) (pos a)) := by
-  have (l : ι) : IsScalarTower R⟦X⟧ R⸨X⸩ (N l) :=
-    .to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
   have he (a : A) := jointPreimage_eq_span_image_iff D E (f := g) hi
     (fun l ↦ (LinearMap.isBaseChange_restrictScalars_powerSeries_iff _).mpr (hf l))
     h hz hj hF (deg a) (pos a) (pos a)
   simp_rw [he]
   refine ⟨fun hE a l ↦ ?_, fun hE ↦ ?_⟩
   · rw [hE, stage_extendCoefficients]
-    exact (ProjectiveLattice.toSubmodule_extendCoefficients (hf l)
+    exact (ProjectiveLattice.toSubmodule_baseChange T (hf l)
       ((D l).stage (pos a l))).symm
   · funext l
     apply CyclicEndFlag.ext_of_interior
@@ -132,7 +129,7 @@ theorem eq_extendCoefficients_iff_jointPreimage
     obtain ⟨a, rfl⟩ := cover l b hzero hlast
     apply ProjectiveLattice.toSubmodule_injective
     rw [stage_extendCoefficients]
-    exact (hE a l).symm.trans (ProjectiveLattice.toSubmodule_extendCoefficients (hf l)
+    exact (hE a l).symm.trans (ProjectiveLattice.toSubmodule_baseChange T (hf l)
       ((D l).stage (pos a l))).symm
 
 end QPainleve.ToricQConnection.CyclicEndFlag

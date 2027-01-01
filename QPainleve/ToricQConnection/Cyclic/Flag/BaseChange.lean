@@ -8,6 +8,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
+public import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.LaurentSeries.BaseChange
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.RingTheory.LaurentSeries.Lattice.ScalarFlag
@@ -36,13 +37,16 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    [IsScalarTower R⸨X⸩ S⸨X⸩ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
     {p : Rˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[S] N}
     {m r : ℕ} {a u v : ℤ} {t : Fin r → R} {d : Fin r → ℕ}
     {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
 
-attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+local notation "T" => Submonoid.powers (PowerSeries.X : R⟦X⟧)
+
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
+  QPainleve.LaurentSeries.isScalarTower_of_powerSeries
   ProjectiveLattice.coefficientTower
 
 local notation "Z" => coordinate R M
@@ -51,7 +55,7 @@ local notation "q" => Units.map (algebraMap R S : R →* S) p
 local notation "small(" K ")" => Submodule.restrictScalars R (ProjectiveLattice.toSubmodule K)
 local notation "large(" K ")" =>
   Submodule.restrictScalars S (ProjectiveLattice.toSubmodule
-    (ProjectiveLattice.extendCoefficients hf K))
+    (ProjectiveLattice.baseChange S⟦X⟧ T hf K))
 
 variable (hG : ∀ c : S⸨X⸩, ∀ x, G (c • x) = rescale (Units.map (algebraMap R S : R →* S) p) c • G x)
     (hF : ∀ x, f (F x) = G (f x))
@@ -65,7 +69,6 @@ theorem HasCyclicFlag.extendCoefficients
     (h : HasCyclicFlag p Z F m a u v t d small(L) (fun j ↦ small(K j))) :
     HasCyclicFlag q Y G m a u v (fun i ↦ algebraMap R S (t i)) d
       large(L) (fun j ↦ large(K j)) := by
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   let H (U : Submodule R M) := (span S⟦X⟧ (f '' U)).restrictScalars S
   have hm : Monotone H := fun _ _ h _ hx ↦ span_mono (Set.image_mono h) hx
   have hc (U : Submodule R M) : H (Z • U) = Y • H U :=
@@ -74,7 +77,7 @@ theorem HasCyclicFlag.extendCoefficients
   have hg (U : Submodule R M) : H (F • U) = G • H U :=
     span_image_smul_rescale (F := F) (G := G) (b := f) hG hF U
   have he (K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) : H small(K) = large(K) := by
-    rw [ProjectiveLattice.toSubmodule_extendCoefficients]
+    rw [ProjectiveLattice.toSubmodule_baseChange]
     rfl
   refine ⟨mul_coordinate hG, he L ▸ h.cyclic.transport hm hc hg, ?_⟩
   have hinv (j : Fin (r + 1)) :
@@ -87,17 +90,19 @@ theorem HasCyclicFlag.extendCoefficients
   have hg' (x : M) : f (F • x) = G • f x := hF x
   have ht := MulAction.apply_ordered_smul hz hg' (-a) (m : ℤ)
   have hk :
-      large(K 0) ≤ large(K 0).comap (Y ^ (-a) * G ^ (m : ℤ)).toLinearMap := by
+      H small(K 0) ≤ (H small(K 0)).comap (Y ^ (-a) * G ^ (m : ℤ)).toLinearMap := by
     apply map_le_iff_le_comap.mp
-    change (Y ^ (-a) * G ^ (m : ℤ)) • large(K 0) ≤ large(K 0)
-    rw [← he, ← MulAction.apply_ordered_smul hc hg]
+    change (Y ^ (-a) * G ^ (m : ℤ)) • H small(K 0) ≤ H small(K 0)
+    rw [← MulAction.apply_ordered_smul hc hg]
     exact hm (hinv 0)
-  have hs := ProjectiveLattice.isScalarFlag_extendCoefficients hf (K := K) h.flag ht (fun _ ↦ hk)
+  have hs := ProjectiveLattice.isScalarFlag_span hf (K := K) h.flag ht (fun _ ↦ hk)
   rw [← he, ← MulAction.apply_ordered_smul hc hg]
   convert hs using 1
-  funext i
-  rw [map_mul, ← map_zpow]
-  rfl
+  · funext i
+    rw [map_mul, ← map_zpow]
+    rfl
+  · funext j
+    exact (he (K j)).symm
 
 namespace CyclicEndFlag
 
@@ -106,44 +111,42 @@ variable (D : CyclicEndFlag p F m a t d L)
 /-- Extend the ordered flag along a change of coefficients of the
 punctured module, with its compatible target operator. -/
 def extendCoefficients :
-    CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.extendCoefficients hf) where
+    CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.baseChange S⟦X⟧ T hf) where
   m_pos := D.m_pos
   semilinear := hG
-  stage j := (D.stage j).extendCoefficients hf
+  stage j := (D.stage j).baseChange S⟦X⟧ T hf
   flag := by
     obtain ⟨u, v, h⟩ := D.flag
     exact ⟨u, v, h.extendCoefficients hf hG hF⟩
 
 @[simp] theorem stage_extendCoefficients (j : Fin (r + 1)) :
-    (D.extendCoefficients hf hG hF).stage j = (D.stage j).extendCoefficients hf := by
+    (D.extendCoefficients hf hG hF).stage j = (D.stage j).baseChange S⟦X⟧ T hf := by
   unfold extendCoefficients
   rfl
 
 /-- At every integral translate the new lattice is the scalar extension
 of the old one, even for an intermediate step of the ordered flag. -/
 @[simp] theorem lattice_extendCoefficients (k : ℤ) (j : Fin (r + 1)) :
-    (D.extendCoefficients hf hG hF).lattice k j = (D.lattice k j).extendCoefficients hf := by
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    (D.extendCoefficients hf hG hF).lattice k j = (D.lattice k j).baseChange S⟦X⟧ T hf := by
   have he := (D.span_image_lattice_eq_iff (D.extendCoefficients hf hG hF)
     (b := f) ((f.restrictScalars R⟦X⟧).map_unitX_smul (S := S)) hF k j j).mpr
-    (ProjectiveLattice.toSubmodule_extendCoefficients hf (D.stage j)).symm
+    (ProjectiveLattice.toSubmodule_baseChange T hf (D.stage j)).symm
   apply ProjectiveLattice.toSubmodule_injective
-  rw [ProjectiveLattice.toSubmodule_extendCoefficients, he]
+  rw [ProjectiveLattice.toSubmodule_baseChange, he]
 
 /-- Generation at any one translate of each interior stage characterizes the
 extended flag. The test degrees can be different at different stages. -/
 theorem eq_extendCoefficients_iff
-    (E : CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.extendCoefficients hf))
+    (E : CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.baseChange S⟦X⟧ T hf))
     (k : Fin (r + 1) → ℤ) :
     E = D.extendCoefficients hf hG hF ↔ ∀ j, j ≠ 0 → j ≠ Fin.last r →
       span S⟦X⟧ (f '' (D.lattice (k j) j : Set M)) = (E.lattice (k j) j).toSubmodule := by
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   refine ⟨fun he j _ _ ↦ ?_, fun he ↦ ?_⟩
-  · rw [he, lattice_extendCoefficients, ProjectiveLattice.toSubmodule_extendCoefficients]
+  · rw [he, lattice_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
   · apply CyclicEndFlag.ext_of_interior
     intro j hzero hlast
     apply ProjectiveLattice.toSubmodule_injective
-    rw [stage_extendCoefficients, ProjectiveLattice.toSubmodule_extendCoefficients]
+    rw [stage_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
     exact ((D.span_image_lattice_eq_iff E (b := f)
       ((f.restrictScalars R⟦X⟧).map_unitX_smul (S := S)) hF (k j) j j).mp (he j hzero hlast)).symm
 

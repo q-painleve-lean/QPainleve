@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
+import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-! # Scalar actions on intervals of formal lattices after coefficient extension -/
@@ -32,19 +33,21 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 attribute [local instance] coefficientTower
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
-local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))
+local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
+
+include hf
 
 /-- The scalar identity descends to the extended interval. The target
 operator need only be linear over the coefficients and preserve the
 extended lower lattice. -/
-theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
+theorem scalar_span {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (h : K ≤ L) {c : S}
-    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ K.extendCoefficients hf)
+    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
     (hK : large(K) ≤ large(K).comap T') :
-    ∀ x ∈ L.extendCoefficients hf, T' x - c • x ∈ K.extendCoefficients hf := by
+    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
   let g : Module.End S N := T' - c • LinearMap.id
   change large(L) ≤ large(K).comap g
-  rw [← sup_span_image_eq_extendCoefficients hf h]
+  rw [← sup_span_image_eq_restrictScalars_span hf h]
   refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
     (span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦ ?_)
   exact hc x hx
@@ -55,7 +58,7 @@ variable [Module R M] [IsScalarTower R R⟦X⟧ M] {T : Module.End R M}
 flatness assumptions. The two endpoints are transported by taking
 power series spans of their images. For a nonempty flag only the
 bottom stage needs to be invariant in advance. -/
-theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
+theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
     {Q P : Submodule R M} {K : Fin (r + 1) → ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (h : IsScalarFlag T c d Q P (fun j ↦ small(K j)))
     (ht : ∀ x, f (T x) = T' (f x))
@@ -65,16 +68,16 @@ theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r �
       (fun j ↦ large(K j)) := by
   have hle : Monotone K := fun _ _ hij _ hx ↦ h.monotone hij hx
   have hm : Monotone (fun j ↦ large(K j)) :=
-    fun _ _ hij _ hx ↦ extendCoefficients_mono hf (hle hij) hx
+    fun _ _ hij ↦ span_mono (Set.image_mono (hle hij))
   have pieces (i : Fin r) := by
     have := h.finite i
     have := h.projective i
-    exact finite_projective_rankAtStalk_extendCoefficients hf (hle (Fin.castSucc_le_succ i))
+    exact finite_projective_rankAtStalk_subquotient_span hf (hle (Fin.castSucc_le_succ i))
   refine ⟨?_, ?_, hm,
     fun i ↦ (pieces i).1, fun i ↦ (pieces i).2.1, fun i x ↦ ?_, fun i ↦ ?_⟩
-  · rw [← h.first, toSubmodule_extendCoefficients]
+  · rw [← h.first]
     rfl
-  · rw [← h.last, toSubmodule_extendCoefficients]
+  · rw [← h.last]
     rfl
   · exact ((pieces i).2.2 x).trans (h.rank i _)
   · let := Module.compHom N (algebraMap R S)
@@ -82,13 +85,13 @@ theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r �
     have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
     have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
     have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-    have step (b : Fin r) := scalar_extendCoefficients hf (T' := T') (c := algebraMap R S (c b))
+    have step (b : Fin r) := scalar_span hf (T' := T') (c := algebraMap R S (c b))
       (hle (Fin.castSucc_le_succ b)) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
           ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul (c b) x
         rw [← ht, ← he, ← map_sub]
-        exact (K b.castSucc).apply_mem_extendCoefficients hf (h.scalar b x hx))
+        exact subset_span ⟨_, h.scalar b x hx, rfl⟩)
     have stable (j : Fin (r + 1)) : large(K j) ≤ large(K j).comap T' := by
       induction j using Fin.induction with
       | zero => exact hK (Fin.pos i)
