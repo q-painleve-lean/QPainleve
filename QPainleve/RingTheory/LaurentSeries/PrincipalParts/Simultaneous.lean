@@ -111,6 +111,27 @@ end LinearMap
 
 namespace QPainleve.LaurentSeries
 
+section
+
+variable {R W M : Type*} [CommRing R] [AddCommGroup W] [Module R W]
+    [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M]
+    {g : W →ₗ[R] M} {L : Submodule R⟦X⟧ M}
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range g = Set.range g)
+    (hg : span R⸨X⸩ (Set.range g) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
+
+include hz hg hL
+
+/-- The quotient by a single lattice test is projective, even when the
+expansion has a kernel or the principal parts have infinite rank. -/
+theorem projective_quotient_comap_lattice [Projective R⟦X⟧ L] :
+    Projective R (W ⧸ (L.restrictScalars R).comap g) := by
+  have := projective_quotient_restrictScalars hL
+  exact Projective.of_equiv (LinearMap.quotientComapEquivOfSupEqTop _ _
+    (LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hg hL)).symm
+
+end
+
 variable {R ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
@@ -124,32 +145,7 @@ local notation "step(" i ")" => Submodule.restrictScalars R (L i)
 local notation "row(" i ")" => Submodule.comap
   (LinearMap.comp (LinearMap.proj i) f) step(i)
 local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ row(i))
-include hz hf
-
-omit [Finite ι] in
-/-- A spanning lattice and the projected expansion generate the entire factor. -/
-theorem range_proj_comp_sup_lattice (i : ι) (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) :
-    LinearMap.range ((LinearMap.proj i).comp f) ⊔ step(i) = ⊤ := by
-  let p := (LinearMap.proj i : (∀ a, M a) →ₗ[R⸨X⸩] M i)
-  have he : Set.range ((LinearMap.proj i).comp f) = p '' Set.range f := Set.range_comp p f
-  apply LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top _ _
-    hLi
-  · rw [he, ← Set.image_smul_comm p _ _ (fun x ↦ p.map_smul_of_tower _ x), hz]
-  · rw [he]
-    exact Submodule.span_image_eq_top_of_surjective hf (LinearMap.proj_surjective i)
-
-omit [Finite ι] in
-/-- The quotients by the individual tests are projective over the
-coefficient ring, including when principal parts have infinite rank. -/
-theorem projective_quotient_comap_lattice (i : ι)
-    (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) [Projective R⟦X⟧ (L i)] :
-    Projective R (W ⧸ row(i)) := by
-  have : Projective R (M i ⧸ step(i)) :=
-    projective_quotient_restrictScalars hLi
-  exact Projective.of_equiv (LinearMap.quotientComapEquivOfSupEqTop _ _
-    (range_proj_comp_sup_lattice hz hf i hLi)).symm
-
-include hL
+include hz hf hL
 
 /-- All individual classes of sections lift to one common section. -/
 theorem surjective_pi_mkQ_comap_lattice : Function.Surjective Δ :=
@@ -161,7 +157,13 @@ variable [∀ i, Projective R⟦X⟧ (L i)] in
 linearly, without choosing bases for the graded pieces. -/
 theorem exists_rightInverse_pi_mkQ_comap_lattice :
     ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id := by
-  have (i : ι) := projective_quotient_comap_lattice hz hf i (hL i)
+  have (i : ι) : Projective R (W ⧸ row(i)) := by
+    let p := (LinearMap.proj i : (∀ a, M a) →ₗ[R⸨X⸩] M i)
+    have he : Set.range ((LinearMap.proj i).comp f) = p '' Set.range f := Set.range_comp p f
+    apply projective_quotient_comap_lattice _ _ (hL i)
+    · rw [he, ← Set.image_smul_comm p _ _ (fun x ↦ p.map_smul_of_tower _ x), hz]
+    · rw [he]
+      exact Submodule.span_image_eq_top_of_surjective hf (LinearMap.proj_surjective i)
   exact (Δ).exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr (surjective_pi_mkQ_comap_lattice hz hf hL))
 

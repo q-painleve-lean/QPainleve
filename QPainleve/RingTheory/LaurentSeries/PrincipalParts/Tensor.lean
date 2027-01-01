@@ -28,6 +28,28 @@ open TauCeti TauCeti.LaurentSeries Submodule Module
 
 namespace QPainleve.LaurentSeries
 
+section
+
+variable {R W M : Type*} [CommRing R] [AddCommGroup W] [Module R W]
+    [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M]
+    {g : W →ₗ[R] M} {L : Submodule R⟦X⟧ M}
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range g = Set.range g)
+    (hg : span R⸨X⸩ (Set.range g) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
+
+include hz hg hL
+
+/-- Extending a lattice test amounts to extending its denominator and
+testing the extended expansion. -/
+theorem baseChange_comap_lattice (S : Type*) [Ring S] [Algebra R S] :
+    ((L.restrictScalars R).comap g).baseChange S =
+      ((L.restrictScalars R).baseChange S).comap (g.baseChange S) := by
+  apply baseChange_comap_of_surjective_mkQ_comp
+  rw [← LinearMap.range_eq_top, LinearMap.range_comp, Submodule.map_mkQ_eq_top, sup_comm]
+  exact LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hg hL
+
+end
+
 variable {R ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
@@ -48,9 +70,8 @@ variable [∀ i, Projective R⟦X⟧ (L i)] in
 /-- Tensoring with any coefficient module preserves the inclusion of
 the joint bound. -/
 theorem isPure_subtype_comap_pi_restrictScalars : (C).subtype.IsPure := by
-  have (i : ι) := projective_quotient_comap_lattice hz hf i (hL i)
-  rw [comap_pi_eq_iInf]
-  exact isPure_iInf_of_surjective_pi_mkQ (surjective_pi_mkQ_comap_lattice hz hf hL)
+  have := LinearMap.projective_quotient_comap_pi_restrictScalars hz hf hL
+  exact isPure_subtype_restrictScalars_of_flat_quotient (R := R) (C)
 
 /-- Tensoring the simultaneous bound gives exactly the simultaneous
 bounds in the tensor product, with arbitrary module coefficients. -/
@@ -59,19 +80,6 @@ theorem range_lTensor_comap_pi_restrictScalars (V : Type*) [AddCommMonoid V] [Mo
       ⨅ i, LinearMap.range ((row(i)).subtype.lTensor V) := by
   rw [comap_pi_eq_iInf]
   exact range_lTensor_iInf_of_surjective_pi_mkQ V (surjective_pi_mkQ_comap_lattice hz hf hL)
-
-variable (S : Type*) [Ring S] [Algebra R S] in
-omit [Finite ι] hL in
-/-- The extended test on each row can be computed by extending its
-denominator and testing the extended expansion. -/
-theorem baseChange_comap_lattice (i : ι)
-    (hLi : span R⸨X⸩ (L i : Set (M i)) = ⊤) :
-    (row(i)).baseChange S = ((step(i)).baseChange S).comap
-      (((LinearMap.proj i).comp f).baseChange S) := by
-  apply baseChange_comap_of_surjective_mkQ_comp
-  rw [← LinearMap.range_eq_top, LinearMap.range_comp,
-    Submodule.map_mkQ_eq_top, sup_comm]
-  exact range_proj_comp_sup_lattice hz hf i hLi
 
 variable (S : Type*) [Semiring S] [Algebra R S]
 

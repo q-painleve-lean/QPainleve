@@ -78,12 +78,9 @@ theorem iInf_range_lTensor_jointPreimage_eq_bot
     have hu := (D a).lattice_right_monotone (k t a) (Fin.le_last (j t a))
       ((mem_jointPreimage D (expn)).mp hx a)
     have hv := (D a).lattice_left_antitone (Fin.last (r a)) ht hu
-    have he := (D a).translate_eq 0 (Fin.last (r a)) n 0
-    rw [lattice_zero, stage_last, zpow_zero, mul_one, mul_zero, add_zero, zero_add,
-      smul_restrictScalars_of_forall (coordinate R (A a) ^ n) ((unitX : R⸨X⸩ˣ) ^ n)
-        (coordinate_zpow_apply n)] at he
-    exact (show (expn) x a ∈ ((unitX : R⸨X⸩ˣ) ^ n • (L a).toSubmodule).restrictScalars R
-      from he.symm ▸ hv)
+    have he := (D a).lattice_add_mul_period 0 n (Fin.last (r a))
+    rw [zero_add, lattice_zero, stage_last] at he
+    exact he ▸ hv
   have he := iInf_iInf_range_lTensor_eq_bot_of_torusExpansion R i hm hp
     (L := fun a ↦ (L a).toSubmodule) (fun a ↦ Module.Finite.iff_fg.mp inferInstance)
     (K := fun _ ↦ κ) (fun _ t ↦ cut((k t),(j t))) hc V
