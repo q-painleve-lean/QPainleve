@@ -48,12 +48,9 @@ theorem homSpace_def (X Y : RayModule.{u, w} o h q v) :
     LinearMap.ext_iff, mem_compatibleMaps]
   rfl
 
-private def homSpaceEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ homSpace X Y where
-  toFun f := ⟨f.linear, (mem_homSpace_iff _).mpr ⟨f.intertwine, f.mapsTo⟩⟩
-  invFun f := ⟨f.val, ((mem_homSpace_iff _).mp f.property).1,
-    ((mem_homSpace_iff _).mp f.property).2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+private def homSpaceEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ homSpace X Y :=
+  (X.homEquiv Y 0).trans (Equiv.subtypeEquivRight fun f ↦ by
+    simp only [Pi.zero_apply, zero_add, mem_homSpace_iff])
 
 @[no_expose] instance : Preadditive (RayModule.{u, w} o h q v) where
   homGroup X Y := (homSpaceEquiv X Y).addCommGroup
