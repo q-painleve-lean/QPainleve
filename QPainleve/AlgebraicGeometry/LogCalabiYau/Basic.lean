@@ -161,8 +161,8 @@ the source boundary ideal lifts to a unique isomorphism of pairs. -/
 theorem existsUnique_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
     (hover : g.hom ≫ (N.surface ↘ S) = M.surface ↘ S)
     (hker : N.boundaryIdeal.comap g.hom = M.boundaryIdeal) :
-    ∃! e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom := by
-  exact IsClosedImmersion.existsUnique_arrowIso_of_comap_ker M.pair N.pair g hover
+    ∃! e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom :=
+  IsClosedImmersion.existsUnique_arrowIso_of_comap_ker M.pair N.pair g hover
     (by simpa only [pair_hom_left_ker] using hker)
 
 /-- The boundary isomorphism underlying an isomorphism of surface pairs. -/

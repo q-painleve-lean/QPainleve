@@ -249,9 +249,11 @@ theorem intersectionBilinForm_projectivePlaneThreePointsCharge_self
   let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
   have hmono : Monotone ((TauCeti.zmodTorsorClockwiseEquiv (0 : ZMod 3)).symm ∘
       (Fan.projectivePlaneCyclicRays b hi).symm ∘ projectivePlaneClockwiseRays b hi) := by
-    convert monotone_id (α := Fin 3) using 1
-    ext j
-    simp only [projectivePlaneClockwiseRays, Function.comp_apply, Equiv.symm_apply_apply, id_eq]
+    have hid : ((TauCeti.zmodTorsorClockwiseEquiv (0 : ZMod 3)).symm ∘
+        (Fan.projectivePlaneCyclicRays b hi).symm ∘ projectivePlaneClockwiseRays b hi) = id :=
+      funext fun j ↦ by
+        simp only [projectivePlaneClockwiseRays, Function.comp_apply, Equiv.symm_apply_apply, id_eq]
+    exact hid ▸ monotone_id
   have hord := T.orderedForm_boundaryOrthogonalEquivRelation (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) 0 hmono α α
   rw [LinearEquiv.apply_symm_apply] at hord

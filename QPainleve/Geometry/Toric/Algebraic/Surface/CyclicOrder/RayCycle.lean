@@ -188,8 +188,9 @@ theorem intersectionBilinForm_rayCycleClassGroupEquivPicard (k : Type u) [Field 
   have hexp : Toric.divisorClass c.ray a = ∑ j : ZMod n, a j • c.rayDivisorClass j := by
     conv_lhs => rw [← Finset.univ_sum_single a, map_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [show (Pi.single j (a j) : ZMod n → ℤ) = a j • Pi.single j 1 by
-      ext l; simp [Pi.single_apply], map_zsmul, RayCycle.rayDivisorClass_eq_divisorClass_single]
+    have hsingle : (Pi.single j (a j) : ZMod n → ℤ) = a j • Pi.single j 1 := by
+      rw [← Pi.single_smul, smul_eq_mul, mul_one]
+    rw [hsingle, map_zsmul, RayCycle.rayDivisorClass_eq_divisorClass_single]
   rw [RayCycle.classIntersectionForm_divisorClass, RayCycle.divisorIntersectionForm_apply,
     hexp, map_sum, map_sum, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_

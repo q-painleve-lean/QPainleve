@@ -61,8 +61,8 @@ theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S
   let : A.1.Over S := ⟨A.2.toTower.toBase ≫ (Φ.finiteFanScheme K) ↘ S⟩
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ S) :=
     hΦ.smoothOfRelativeDimension_finiteFanScheme K b
-  let : SmoothOfRelativeDimension 2 (A.1 ↘ S) := by
-    exact (Fan.isClosedPointTower_internalBlowupTower K b rays c).smoothOfRelativeDimension _
+  let : SmoothOfRelativeDimension 2 (A.1 ↘ S) :=
+    (Fan.isClosedPointTower_internalBlowupTower K b rays c).smoothOfRelativeDimension _
   have hStructure : A.1 ↘ S = A.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec K) :=
     congrArg (A.2.toTower.toBase ≫ ·) (Φ.finiteFanScheme_over K)
   have he' : e.hom ≫ T.toBase ≫ X ↘ S = A.1 ↘ S := he.trans hStructure.symm

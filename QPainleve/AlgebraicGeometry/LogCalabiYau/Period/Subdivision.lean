@@ -102,8 +102,8 @@ theorem finprod_branchRatioHom_nodalConductorBranchMap (a : Γ(B[Y], ⊤)ˣ) :
       by_contra hn
       exact hz (by rw [hr, hcollapse z hn, div_self'])
     _ = ∏ᶠ z : N[Y], r (keep z) := finprod_mem_range keep.injective
-    _ = ∏ᶠ z : N[Y], Y.branchRatioHom (k := k) nodal[Y] orderY a z := by
-      exact finprod_congr fun z ↦ by rw [hr, hkeep, hkeep, branchRatioHom_apply]
+    _ = ∏ᶠ z : N[Y], Y.branchRatioHom (k := k) nodal[Y] orderY a z :=
+      finprod_congr fun z ↦ by rw [hr, hkeep, hkeep, branchRatioHom_apply]
 
 end BranchRatios
 

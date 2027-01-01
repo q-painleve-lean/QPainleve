@@ -141,10 +141,7 @@ theorem map_span_strictBoundaryClass_eq_range_markedBoundaryMap
           (c.strictBoundaryClass (u.symm ∘ s) l) =
         (Φ.rayChartDivisorToPicard k hΦ (Pi.single (u l) 1),
           fun j ↦ if s j = u l then -1 else 0) := by
-    rw [show (Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu).toLinearEquiv
-        (c.strictBoundaryClass (u.symm ∘ s) l) =
-        Φ.rayCycleBlowupPicardIsometry k hΦ hc b u hu
-          (c.strictBoundaryClass (u.symm ∘ s) l) from rfl,
+    rw [LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv,
       Φ.rayCycleBlowupPicardIsometry_strictBoundaryClass k hΦ hc b u hu s l,
       markedBoundaryMap_apply]
     exact Prod.ext rfl (funext fun a ↦ by simp [Pi.single_apply, apply_ite])

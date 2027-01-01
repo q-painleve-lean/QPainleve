@@ -25,8 +25,9 @@ even in lengths one and two.
 * `QPainleve.NumberedSurfacePair.signedTorelliPairIsoReindexEquiv`: dihedral reduction identifying
   a signed Torelli isomorphism realizing `act` with an orientation-preserving one into
   `Q.reindex act`.
-* `QPainleve.NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry`: functorial isometry on
-  `D^⊥` induced by a pair isomorphism.
+* `QPainleve.NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry` and
+  `QPainleve.NumberedSurfacePair.finrank_boundaryOrthogonal_eq_of_pairIso`: functorial isometry
+  and rank invariance on `D^⊥` induced by a pair isomorphism.
 -/
 
 public noncomputable section
@@ -349,6 +350,11 @@ theorem pairIsoBoundaryOrthogonalIsometry_symm (e : P.pair ≅ Q.pair) :
   exact (BilinForm.IsometryEquiv.symm_apply_apply
     (P.pairIsoBoundaryOrthogonalIsometry Q e) _).symm.trans
     (congrArg (P.pairIsoBoundaryOrthogonalIsometry Q e).symm h.symm)
+
+/-- The rank of the boundary orthogonal complement `D^⊥` is invariant under pair isomorphisms. -/
+theorem finrank_boundaryOrthogonal_eq_of_pairIso (e : P.pair ≅ Q.pair) :
+    Module.finrank ℤ P.boundaryOrthogonal = Module.finrank ℤ Q.boundaryOrthogonal :=
+  (P.pairIsoBoundaryOrthogonalIsometry Q e).toLinearEquiv.finrank_eq.symm
 
 end NumberedSurfacePair
 

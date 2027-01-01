@@ -50,12 +50,13 @@ theorem primitiveGenerator_hirzebruchRay (b : Basis (Fin 2) ℤ N) (k : ℤ)
   · rw [hirzebruchRay_toCone_val, hirzebruchCone_def]
     exact PointedCone.subset_hull
       ⟨hirzebruchGenerator b k j, ⟨j, Set.mem_singleton j, rfl⟩, rfl⟩
-  · fin_cases j
-    · simpa only [Fin.zero_eta, hirzebruchGenerator_zero] using b.isPrimitive 0
-    · simpa only [Fin.mk_one, hirzebruchGenerator_one] using b.isPrimitive 1
-    · simpa only [Fin.reduceFinMk, hirzebruchGenerator_two] using (b.isPrimitive 1).neg
-    · rw [show ((fun l ↦ l) ⟨3, by decide⟩ : Fin 4) = 3 from rfl,
-        hirzebruchGenerator_three, isPrimitive_def]
+  · have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 :=
+      (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) j
+    rcases hj with rfl | rfl | rfl | rfl
+    · simpa only [hirzebruchGenerator_zero] using b.isPrimitive 0
+    · simpa only [hirzebruchGenerator_one] using b.isPrimitive 1
+    · simpa only [hirzebruchGenerator_two] using (b.isPrimitive 1).neg
+    · rw [hirzebruchGenerator_three, isPrimitive_def]
       refine ⟨-(b.coord 0), ?_⟩
       simp [Basis.coord_apply]
 

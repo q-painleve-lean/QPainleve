@@ -361,8 +361,8 @@ theorem finrank_picard_ofInternalBlowup_add_two (hΦ : Φ.IsRegular) (hc : Φ.Is
     Module.Finite.equiv e₁
   have hpic : Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme F))) + 2 = n :=
     finrank_picard_ofToricFan_add_two F hΦ hc b u hu
-  rw [show (ofInternalBlowup F hΦ hc b u hu s c).surface = (Φ.internalBlowupTower F b s c).1
-    from rfl, ← e₂.finrank_eq, Module.finrank_prod, Module.finrank_pi, Fintype.card_fin,
+  rw [ofInternalBlowup_toSurfacePair, SurfacePair.ofInternalBlowup_surface,
+    ← e₂.finrank_eq, Module.finrank_prod, Module.finrank_pi, Fintype.card_fin,
     add_right_comm, hpic]
 
 /-- The Picard rank of an `r`-point internal blow-up of a complete regular toric surface with `n`

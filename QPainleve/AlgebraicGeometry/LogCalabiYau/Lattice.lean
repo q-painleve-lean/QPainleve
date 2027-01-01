@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Action
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.PicardLattice
 public import TauCeti.LinearAlgebra.IntegralLattice.Even
 public import TauCeti.LinearAlgebra.IntegralLattice.Orthogonal.Isotropic.Quotient
@@ -56,7 +57,9 @@ unimodularity, and nef square-zero cycle invariants (following Looijenga and Fri
   `QPainleve.CyclePair.finrank_picardLattice_of_isNefSquareZero`: the unimodular Picard integral
   lattice of a `CyclePair` and its signature.
 * `QPainleve.CyclePair.boundaryOrthogonalLattice`,
-  `QPainleve.CyclePair.boundaryOrthogonalLatticeCarrierEquiv`, and
+  `QPainleve.CyclePair.boundaryOrthogonalLatticeCarrierEquiv`,
+  `QPainleve.CyclePair.pairIsoBoundaryOrthogonalLatticeIsometry`,
+  `QPainleve.CyclePair.signature_boundaryOrthogonalLattice_eq_of_pairIso`, and
   `QPainleve.CyclePair.isEven_boundaryOrthogonalLattice`: the even integral lattice `D^⊥`.
 * `QPainleve.CyclePair.isPrimitive_boundaryLineBundleClass_of_square_lt_eight` and
   `QPainleve.CyclePair.isPrimitive_boundaryLineBundleClass_of_isNefSquareZero`: automatic
@@ -317,6 +320,40 @@ theorem isEven_boundaryOrthogonalLattice : P.boundaryOrthogonalLattice.IsEven :=
     (fun x ↦ P.integralForm_boundaryOrthogonalLatticeCarrierEquiv x x)]
   intro x
   exact P.even_self_intersection_of_mem_boundaryOrthogonal x.property
+
+/-- A surface-pair isomorphism `P.pair ≅ Q.pair` induces an integral-lattice isometry
+`Q.boundaryOrthogonalLattice ≃ P.boundaryOrthogonalLattice` via Picard pullback. -/
+def pairIsoBoundaryOrthogonalLatticeIsometry {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
+    Q.boundaryOrthogonalLattice.Isometry P.boundaryOrthogonalLattice :=
+  let φ := P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry Q.toNumberedSurfacePair e
+  TauCeti.IntegralLattice.Isometry.ofCarrierEquiv (L := Q.boundaryOrthogonalLattice)
+    ((Q.boundaryOrthogonalLatticeCarrierEquiv.symm.trans φ.toLinearEquiv).trans
+      P.boundaryOrthogonalLatticeCarrierEquiv)
+    fun x y ↦ by
+      obtain ⟨a, rfl⟩ := Q.boundaryOrthogonalLatticeCarrierEquiv.surjective x
+      obtain ⟨b, rfl⟩ := Q.boundaryOrthogonalLatticeCarrierEquiv.surjective y
+      simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+        P.integralForm_boundaryOrthogonalLatticeCarrierEquiv,
+        Q.integralForm_boundaryOrthogonalLatticeCarrierEquiv]
+      exact φ.map_app b a
+
+/-- Evaluating `pairIsoBoundaryOrthogonalLatticeIsometry` on a carrier element agrees with
+`NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry`. -/
+@[simp]
+theorem pairIsoBoundaryOrthogonalLatticeIsometry_apply {Q : CyclePair k n} (e : P.pair ≅ Q.pair)
+    (a : Q.boundaryOrthogonal) :
+    P.pairIsoBoundaryOrthogonalLatticeIsometry e (Q.boundaryOrthogonalLatticeCarrierEquiv a) =
+      P.boundaryOrthogonalLatticeCarrierEquiv
+        (P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry
+          Q.toNumberedSurfacePair e a) := by
+  simp [pairIsoBoundaryOrthogonalLatticeIsometry]
+
+/-- The signature of `P.boundaryOrthogonalLattice` is invariant under surface-pair
+isomorphisms. -/
+theorem signature_boundaryOrthogonalLattice_eq_of_pairIso {Q : CyclePair k n}
+    (e : P.pair ≅ Q.pair) :
+    P.boundaryOrthogonalLattice.signature = Q.boundaryOrthogonalLattice.signature :=
+  (P.pairIsoBoundaryOrthogonalLatticeIsometry e).signature_eq.symm
 
 /-- Package a nef square-zero `CyclePair` with primitive boundary class as a
 `TauCeti.IntegralLattice.SquareZeroCycle` inside `P.picardLattice`. -/
