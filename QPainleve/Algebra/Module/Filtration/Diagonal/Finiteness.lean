@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
+import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
 
 /-! # Finiteness of diagonal kernels and cokernels -/
@@ -67,6 +68,21 @@ theorem finite_cokernel_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} 
     Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   rw [filtrationDiagonal_def] at hq ⊢
   exact finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hq
+
+include ha in
+/-- A finite diagonal cokernel at one cut stays finite at any other cut.
+Only the grades between each old bound and a strictly tighter new bound
+need to be finite. -/
+theorem finite_cokernel_filtrationDiagonal_of_grades [Finite ι] {b c : ι → ℤ}
+    (hb : Module.Finite K ((∀ i, M ⧸ F i (b i)) ⧸ LinearMap.range (filtrationDiagonal F b)))
+    (hf : ∀ i n, b i ≤ n → n < c i → Module.Finite K ((F i n).Subquotient (F i (n + 1)))) :
+    Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
+  have he : b ≤ b ⊔ c := le_sup_left
+  have := finite_cokernel_filtrationDiagonal_of_le ha he (fun i ↦
+    finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega)) (he i)
+      (fun n hn hnc ↦ hf i n hn (by change n < max (b i) (c i) at hnc; omega))) hb
+  exact Module.Finite.of_surjective _ (surjective_filtrationDiagonalCokernelMap ha
+    (show c ≤ b ⊔ c from le_sup_right))
 
 include ha in
 /-- Moving to looser bounds preserves finite generation of the kernel

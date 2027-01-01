@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.RayModule
 
 /-!
@@ -30,44 +29,31 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {R : Type u} [CommRing R]
 
 /-- The linear space of intertwiners preserving every filtration step. -/
 def homSpace (X Y : RayModule.{u, w} o h q v) :
-    Submodule R (X.carrier →ₗ[R] Y.carrier) where
-  carrier := {f | (∀ z, Function.Semiconj f (X.action z) (Y.action z)) ∧
-    ∀ i n, Set.MapsTo f (X.step i n) (Y.step i n)}
-  zero_mem' := ⟨fun z x ↦ (map_zero (Y.action z)).symm,
-    fun i n _ _ ↦ (Y.step i n).zero_mem⟩
-  add_mem' := by
-    rintro f g ⟨hf, h⟩ ⟨hg, k⟩
-    exact ⟨fun z x ↦ by simp only [LinearMap.add_apply, map_add, hf z x, hg z x],
-      fun i n _ hx ↦ (Y.step i n).add_mem (h i n hx) (k i n hx)⟩
-  smul_mem' := by
-    rintro r f ⟨hf, h⟩
-    exact ⟨fun z x ↦ by simp only [LinearMap.smul_apply, map_smul, hf z x],
-      fun i n _ hx ↦ (Y.step i n).smul_mem r (h i n hx)⟩
+    Submodule R (X.carrier →ₗ[R] Y.carrier) :=
+  (⨅ z, (LinearMap.lcomp R Y.carrier (X.action z)).eqLocus
+    (LinearMap.compRight R (Y.action z))) ⊓
+  ⨅ i, ⨅ n, (X.step i n).compatibleMaps (Y.step i n)
 
 theorem mem_homSpace_iff (f : X.carrier →ₗ[R] Y.carrier) :
     f ∈ homSpace X Y ↔ (∀ z, Function.Semiconj f (X.action z) (Y.action z)) ∧
-      ∀ i n, Set.MapsTo f (X.step i n) (Y.step i n) := by rfl
+      ∀ i n, Set.MapsTo f (X.step i n) (Y.step i n) := by
+  simp only [homSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_eqLocus,
+    LinearMap.ext_iff, mem_compatibleMaps]
+  rfl
 
-/-- View categorical morphisms as elements of the linear space of intertwiners. -/
-def homSpaceEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ homSpace X Y where
+private def homSpaceEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ homSpace X Y where
   toFun f := ⟨f.linear, (mem_homSpace_iff _).mpr ⟨f.intertwine, f.mapsTo⟩⟩
   invFun f := ⟨f.val, ((mem_homSpace_iff _).mp f.property).1,
     ((mem_homSpace_iff _).mp f.property).2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-@[simp] theorem homSpaceEquiv_apply (f : X ⟶ Y) :
-    (homSpaceEquiv X Y f).val = f.linear := by rfl
-
-@[simp] theorem homSpaceEquiv_symm_apply (f : homSpace X Y) :
-    ((homSpaceEquiv X Y).symm f).linear = f.val := by rfl
-
-instance : Preadditive (RayModule.{u, w} o h q v) where
+@[no_expose] instance : Preadditive (RayModule.{u, w} o h q v) where
   homGroup X Y := (homSpaceEquiv X Y).addCommGroup
   add_comp _ _ _ _ _ _ := by exact hom_ext (LinearMap.comp_add _ _ _)
   comp_add _ _ _ _ _ _ := by exact hom_ext rfl
 
-instance : Linear R (RayModule.{u, w} o h q v) where
+@[no_expose] instance : Linear R (RayModule.{u, w} o h q v) where
   homModule X Y := (homSpaceEquiv X Y).addEquiv.module R
   smul_comp _ _ _ _ _ _ := by exact hom_ext (LinearMap.comp_smul _ _ _)
   comp_smul _ _ _ _ _ _ := by exact hom_ext rfl
@@ -120,12 +106,7 @@ theorem isIso_iff (f : X ⟶ Y) :
       { linear := e.symm.toLinearMap
         intertwine := fun z ↦
           (f.intertwine z).inverse_left e.symm_apply_apply e.apply_symm_apply
-        mapsTo := fun i n ↦ by
-          rintro y hy
-          rw [← hm] at hy
-          obtain ⟨x, hx, rfl⟩ := hy
-          change e.symm (e x) ∈ X.step i n
-          rwa [e.symm_apply_apply] }
+        mapsTo := fun i n ↦ ((map_equiv_eq_iff_mapsTo e _ _).mp (hm i n)).2 }
     exact ⟨g, hom_ext (LinearMap.ext e.symm_apply_apply),
       hom_ext (LinearMap.ext e.apply_symm_apply)⟩
 

@@ -5,14 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.RayModule.Linear
 public import QPainleve.LinearAlgebra.End.FilteredCentralizer
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
-import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
 import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
 import QPainleve.Algebra.Module.Filtration.Diagonal.DivisionAlgebra
-import QPainleve.Algebra.Module.Filtration.Grade.Interval
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.QuantumTorus.WeightAction.Separation
 
@@ -54,7 +51,9 @@ theorem nonempty_gradeEquiv {i : ι} (hi : IsPrimitive (v i)) (n : ℤ) :
 theorem finite_grade {i : ι} (hi : IsPrimitive (v i)) (n : ℤ) :
     Module.Finite R ((X.step i n).Subquotient (X.step i (n + 1))) := by
   have := X.finite i
-  exact Module.Finite.equiv (X.nonempty_gradeEquiv hi n).some
+  exact finite_grade_of_lattice_shifts
+    (fun m ↦ (exists_ray_shift X.equivariant m).imp fun _ h ↦ h.1 i)
+    (isPrimitive_def.mp hi) n
 
 /-- The diagonal cokernel is finite at every cut. No separation of the
 directions is required since a surjective cut is part of the ray condition. -/
@@ -62,13 +61,8 @@ theorem finite_cokernel [Finite ι] (hu : ∀ i, IsPrimitive (v i)) (c : ι → 
     Module.Finite R ((∀ i, X.carrier ⧸ X.step i (c i)) ⧸
       LinearMap.range (filtrationDiagonal X.step c)) := by
   obtain ⟨b, hb, _⟩ := X.exists_cut
-  have he : b ≤ b ⊔ c := le_sup_left
-  have hf := finite_cokernel_filtrationDiagonal_of_le X.antitone he (fun i ↦
-    finite_filtrationInterval (F := X.step i) (fun j _ _ ↦ X.antitone i (by omega)) (he i)
-      (fun j _ _ ↦ X.finite_grade (hu i) j))
-    (by rw [LinearMap.range_eq_top.mpr hb]; infer_instance)
-  exact Module.Finite.of_surjective _ (surjective_filtrationDiagonalCokernelMap X.antitone
-    (show c ≤ b ⊔ c from le_sup_right))
+  exact finite_cokernel_filtrationDiagonal_of_grades X.antitone (b := b)
+    (by rw [LinearMap.range_eq_top.mpr hb]; infer_instance) (fun i n _ _ ↦ X.finite_grade (hu i) n)
 
 end
 
