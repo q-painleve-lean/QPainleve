@@ -24,18 +24,19 @@ variable {R S M N : Type*} [CommRing R] [CommRing S]
     [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     {p : Rˣ} {q : Sˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[S] N}
-    {m r : ℕ} {a : ℤ} {t : Fin r → R} {d : Fin r → ℕ} {t' : Fin r → S} {d' : Fin r → ℕ}
+    {m r r' : ℕ} {a : ℤ} {t : Fin r → R} {d : Fin r → ℕ}
+    {t' : Fin r' → S} {d' : Fin r' → ℕ}
     {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M} {L' : ProjectiveLattice S⟦X⟧ S⸨X⸩ N}
     (D : CyclicEndFlag p F m a t d L) (E : CyclicEndFlag q G m a t' d' L')
 
-/-- Generation of a stage over the target power series ring can be tested
-at any one degree. The coefficient rings can differ and only equivariance
-of the underlying function is used. -/
+/-- Generation at independently chosen stages of two flags can be tested at any
+one degree. The lengths and coefficient rings may differ. Only equivariance of
+the underlying function is used. -/
 theorem span_image_lattice_eq_iff {b : M → N}
     (hz : ∀ x, b ((unitX : R⸨X⸩ˣ) • x) = (unitX : S⸨X⸩ˣ) • b x)
-    (hf : ∀ x, b (F x) = G (b x)) (k : ℤ) (j : Fin (r + 1)) :
-    span S⟦X⟧ (b '' (D.lattice k j : Set M)) = (E.lattice k j).toSubmodule ↔
-      span S⟦X⟧ (b '' (D.stage j : Set M)) = (E.stage j).toSubmodule := by
+    (hf : ∀ x, b (F x) = G (b x)) (k : ℤ) (j : Fin (r + 1)) (j' : Fin (r' + 1)) :
+    span S⟦X⟧ (b '' (D.lattice k j : Set M)) = (E.lattice k j').toSubmodule ↔
+      span S⟦X⟧ (b '' (D.stage j : Set M)) = (E.stage j').toSubmodule := by
   have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ N
   let H (U : Set M) := (span S⟦X⟧ (b '' U) : Set N)
@@ -56,7 +57,7 @@ theorem span_image_lattice_eq_iff {b : M → N}
   conv_lhs => rw [← SetLike.coe_set_eq]
   conv_rhs => rw [← SetLike.coe_set_eq]
   change H ((D.lattice k j).toSubmodule.restrictScalars R) =
-    ((E.lattice k j).toSubmodule.restrictScalars S : Set N) ↔ H (D.stage j) = (E.stage j : Set N)
+    ((E.lattice k j').toSubmodule.restrictScalars S : Set N) ↔ H (D.stage j) = (E.stage j' : Set N)
   rw [D.restrictScalars_lattice h.cyclic.bezout, E.restrictScalars_lattice h.cyclic.bezout,
     coe_pointwise_smul, coe_pointwise_smul, e]
   exact (MulAction.injective ((coordinate S N ^ u * G ^ v) ^ k)).eq_iff

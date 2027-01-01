@@ -14,9 +14,9 @@ import QPainleve.ToricQConnection.Cyclic.Flag.Span
 
 At any degrees the preimage cut out by the transported flags is generated
 by sections satisfying the original conditions. The restricted map
-exhibits scalar extension. Conversely, if the new expansions also span
-and are stable under the coordinate, one joint bound detects generation
-at the corresponding stage in each factor.
+exhibits scalar extension. Conversely, one joint bound detects generation
+at each selected stage. The two flags may have different lengths and
+their stages can be chosen independently.
 -/
 
 public section
@@ -37,9 +37,9 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Finite ι]
     {W W' : Type*} [AddCommGroup W] [Module R W] [AddCommMonoid W']
     [Module R W'] [Module S W'] [IsScalarTower R S W']
     {p : ι → Rˣ} {q : ι → Sˣ} {F : ∀ i, M i ≃ₗ[R] M i} {G : ∀ i, N i ≃ₗ[S] N i}
-    {m r : ι → ℕ} {a : ι → ℤ}
+    {m r r' : ι → ℕ} {a : ι → ℤ}
     {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
-    {t' : ∀ i, Fin (r i) → S} {d' : ∀ i, Fin (r i) → ℕ}
+    {t' : ∀ i, Fin (r' i) → S} {d' : ∀ i, Fin (r' i) → ℕ}
     {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
     {L' : ∀ i, ProjectiveLattice S⟦X⟧ S⸨X⸩ (N i)}
     (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
@@ -51,16 +51,16 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Finite ι]
     (hz : (unitX : R⸨X⸩ˣ) • Set.range j = Set.range j)
     (hj : span R⸨X⸩ (Set.range j) = ⊤)
     (hF : ∀ l x, f l (F l x) = G l (f l x))
-    (k : ι → ℤ) (s : ∀ l, Fin (r l + 1))
+    (k : ι → ℤ) (s : ∀ l, Fin (r l + 1)) (s' : ∀ l, Fin (r' l + 1))
 
-local notation "lat(" D "," l ")" =>
+local notation "lat(" D "," s "," l ")" =>
   ProjectiveLattice.toSubmodule (lattice (D l) (k l) (s l))
-local notation "st(" D "," l ")" => ProjectiveLattice.toSubmodule (stage (D l) (s l))
+local notation "st(" D "," s "," l ")" => ProjectiveLattice.toSubmodule (stage (D l) (s l))
 
 omit [Finite ι] in
 include hF in
 private theorem span_image_translate_iff (l : ι) :
-    span S⟦X⟧ (f l '' lat(D,l)) = lat(E,l) ↔ span S⟦X⟧ (f l '' st(D,l)) = st(E,l) := by
+    span S⟦X⟧ (f l '' lat(D,s,l)) = lat(E,s',l) ↔ span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l) := by
   have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ (M l)
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ (N l)
   apply (D l).span_image_lattice_eq_iff (E l) _ (hF l)
@@ -73,36 +73,36 @@ include hi hf h hz hj hF
 /-- Extending each selected stage over power series extends the
 simultaneous cut over the coefficients, at all integer degrees. -/
 theorem jointPreimage_eq_span_image
-    (hs : ∀ l, span S⟦X⟧ (f l '' st(D,l)) = st(E,l)) :
-    jointPreimage E j' k s = span S (i '' jointPreimage D j k s) := by
+    (hs : ∀ l, span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l)) :
+    jointPreimage E j' k s' = span S (i '' jointPreimage D j k s) := by
   rw [jointPreimage_def, jointPreimage_def]
   exact hi.comap_pi_restrictScalars_eq_span_image hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
-    (fun l ↦ (span_image_translate_iff D E hF k s l).mpr (hs l))
+    (fun l ↦ (span_image_translate_iff D E hF k s s' l).mpr (hs l))
 
 /-- The coefficient comparison on the cut is an isomorphism after
 tensoring. Its ambient map is the comparison on all sections. -/
 theorem isBaseChange_jointPreimage
-    (hs : ∀ l, span S⟦X⟧ (f l '' st(D,l)) = st(E,l))
-    {g : jointPreimage D j k s →ₗ[R] jointPreimage E j' k s}
+    (hs : ∀ l, span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l))
+    {g : jointPreimage D j k s →ₗ[R] jointPreimage E j' k s'}
     (hg : ∀ w, (g w : W') = i w) : IsBaseChange S g := by
   revert hg g
   rw [jointPreimage_def, jointPreimage_def]
   intro g hg
   exact hi.restrict_comap_pi_of_projective hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
-    (fun l ↦ (span_image_translate_iff D E hF k s l).mpr (hs l)) hg
+    (fun l ↦ (span_image_translate_iff D E hF k s s' l).mpr (hs l)) hg
 
 /-- Testing a single joint cut detects coefficient extension of all
 selected stages, including intermediate steps. The source expansion
 suffices to check stability and spanning. -/
 theorem jointPreimage_eq_span_image_iff :
-    jointPreimage E j' k s = span S (i '' jointPreimage D j k s) ↔
-      ∀ l, span S⟦X⟧ (f l '' st(D,l)) = st(E,l) := by
+    jointPreimage E j' k s' = span S (i '' jointPreimage D j k s) ↔
+      ∀ l, span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l) := by
   rw [jointPreimage_def, jointPreimage_def]
   exact (hi.comap_pi_restrictScalars_eq_span_image_iff hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
-    (fun l ↦ ((E l).lattice (k l) (s l)).span_eq_top)).trans
-      (forall_congr' fun l ↦ span_image_translate_iff D E hF k s l)
+    (fun l ↦ ((E l).lattice (k l) (s' l)).span_eq_top)).trans
+      (forall_congr' fun l ↦ span_image_translate_iff D E hF k s s' l)
 
 end QPainleve.ToricQConnection.CyclicEndFlag
