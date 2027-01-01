@@ -11,7 +11,7 @@ import TauCeti.LinearAlgebra.Pi
 /-!
 # Simultaneously completing the bounds at one end
 
-For a finite family of factors covered by the punctured expansion,
+When the product of the bounds spans the joint image in finitely many factors,
 inclusion of the joint preimage into the individual preimages induces
 an isomorphism from its completion to the product of their completions.
 -/
@@ -59,12 +59,12 @@ theorem torusLatticePreimage_pi_le (a : ι) :
   rw [torusLatticePreimage_pi]
   exact iInf_le _ a
 
-variable {π L} [Finite ι] (hp : Function.Surjective (LinearMap.pi π))
-    (hL : ∀ a, span R⸨X⸩ (L a : Set (A a)) = ⊤)
+variable {π L} [Finite ι]
+    (hL : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) = LinearMap.range (LinearMap.pi π))
 
-include hp hL
+include hL
 
-/-- Under joint surjectivity on the punctured modules, the actual maps
+/-- When the bounds span the joint image, the actual maps
 induced by the inclusions split the completed intersection into its factors. -/
 theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
     letI := torusPolynomialModuleAt R M i
@@ -77,14 +77,16 @@ theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
   let := Module.compHom ↥(Submodule.pi Set.univ L) (algebraMap R[X] R⟦X⟧)
   have (a : ι) := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥(L a)
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ ↥(Submodule.pi Set.univ L)
-  have hs (a : ι) : Function.Surjective (π a) :=
-    (LinearMap.proj_surjective (R := R⸨X⸩) a).comp hp
   let g := fun a ↦ AdicCompletion.map I (torusLatticeMap R i (π a) (L a))
-  have hg (a : ι) : Function.Bijective (g a) :=
-    bijective_adicCompletion_map_torusLatticeMap R i
-      ((hL a).trans (LinearMap.range_eq_top.mpr (hs a)).symm)
-  have hb := bijective_adicCompletion_map_torusLatticeMap R i
-    ((Submodule.span_pi_eq_top hL).trans (LinearMap.range_eq_top.mpr hp).symm)
+  have hg (a : ι) : Function.Bijective (g a) := by
+    apply bijective_adicCompletion_map_torusLatticeMap
+    let e : (∀ a, A a) →ₗ[R⸨X⸩] A a := LinearMap.proj a
+    have he : e '' (Submodule.pi Set.univ L : Set (∀ a, A a)) = (L a : Set (A a)) := by
+      rw [coe_pi]
+      exact Set.eval_image_univ_pi (i := a) ⟨0, fun j _ ↦ (L j).zero_mem⟩
+    rw [← he, ← Submodule.map_span, hL, ← LinearMap.range_comp]
+    rfl
+  have hb := bijective_adicCompletion_map_torusLatticeMap R i hL
   let e : Submodule.pi Set.univ L ≃ₗ[R[X]] ∀ a, L a :=
     (Submodule.piEquiv L).restrictScalars R[X]
   let d := AdicCompletion.piEquivOfFintype I (fun a ↦ ↥(L a))
@@ -99,21 +101,21 @@ theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
   ext y
   simp [e, coe_piEquiv_apply]
 
-omit hp hL in
+omit hL in
 /-- The completed intersection splits into the product of the completed bounds. -/
-def torusLatticePreimageCompletionPiEquiv (hp : Function.Surjective (LinearMap.pi π))
-    (hL : ∀ a, span R⸨X⸩ (L a : Set (A a)) = ⊤) :
+def torusLatticePreimageCompletionPiEquiv
+    (hL : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) = LinearMap.range (LinearMap.pi π)) :
     letI := torusPolynomialModuleAt R M i
     AdicCompletion I (J) ≃ₗ[R[X]] ∀ a, AdicCompletion I C(a) := by
   let := torusPolynomialModuleAt R M i
   exact LinearEquiv.ofBijective
     (LinearMap.pi fun a ↦ (AdicCompletion.map I
       (inclusion (torusLatticePreimage_pi_le R i π L a))).restrictScalars R[X])
-    (bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage R i hp hL)
+    (bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage R i hL)
 
 @[simp] theorem torusLatticePreimageCompletionPiEquiv_apply :
     letI := torusPolynomialModuleAt R M i
-    ∀ x a, torusLatticePreimageCompletionPiEquiv R i hp hL x a =
+    ∀ x a, torusLatticePreimageCompletionPiEquiv R i hL x a =
       AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x := by
   intros
   rfl

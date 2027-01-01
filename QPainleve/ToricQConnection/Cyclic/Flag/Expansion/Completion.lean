@@ -96,6 +96,16 @@ def jointCompletionEquiv (hp : Function.Surjective π) (k : ι → ℤ) (j : ∀
 
 include hp
 
+/-- The comparison on a completed cyclic cut agrees on every point with
+the comparison for the product bound, so its naturality applies to maps of cuts. -/
+theorem jointCompletionEquiv_eq_torusLatticeCompletionEquiv
+    (k : ι → ℤ) (j : ∀ a, Fin (r a + 1))
+    [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) prod(k,j)]
+    (hL : span R⸨X⸩ (prod(k,j) : Set (∀ a, A a)) = LinearMap.range π) :
+    letI := torusPolynomialModuleAt R M i
+    letI := Module.compHom ↥prod(k,j) (algebraMap R[X] R⟦X⟧)
+    jointCompletionEquiv R i D hp k j = torusLatticeCompletionEquiv R i hL := by rfl
+
 @[simp] theorem jointCompletionEquiv_of (k : ι → ℤ) (j : ∀ a, Fin (r a + 1)) (x : cut(k,j)) :
     letI := torusPolynomialModuleAt R M i
     (jointCompletionEquiv R i D hp k j (AdicCompletion.of _ _ x) : ∀ a, A a) =
@@ -178,11 +188,9 @@ theorem bijOn_adicCompletion_map_inclusion_add_period (k : ι → ℤ) (j : ∀ 
   rw [← Submodule.comap_map_eq_of_injective hg ((Polynomial.X : R[X]) •
     (⊤ : Submodule R[X] (AdicCompletion I cut(k,j)))), mem_comap,
     Submodule.map_pointwise_smul, Submodule.map_top]
-  have hr : LinearMap.range g = (prod(k,j)).restrictScalars R[X] := by
-    ext y
-    exact ⟨fun ⟨z, hz⟩ ↦ hz ▸ (e z).property, fun hy ↦
-      ⟨e.symm ⟨y, hy⟩, congrArg Subtype.val (e.apply_symm_apply ⟨y, hy⟩)⟩⟩
-  rw [hr]
+  rw [show LinearMap.range g = (prod(k,j)).restrictScalars R[X] by
+    unfold g
+    erw [LinearEquiv.range_comp, Submodule.range_subtype]]
   rw [← SetLike.mem_coe, Submodule.coe_pointwise_smul]
   change g x ∈ (algebraMap R[X] R⟦X⟧ Polynomial.X) •
     Set.pi Set.univ (fun a ↦ (lat(k,j) a : Set (A a))) ↔ _
