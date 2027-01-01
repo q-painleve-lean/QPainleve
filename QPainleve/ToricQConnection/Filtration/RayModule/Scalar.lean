@@ -63,6 +63,10 @@ def scalarEndEquiv : K ≃ₐ[K] CategoryTheory.End X :=
 
 local notation "E" => scalarEndEquiv hq hu hX hi
 
+@[simp] theorem scalarEndEquiv_asHom (r : K) : ((E) r).asHom = r • 𝟙 X := by
+  rw [show (E) r = algebraMap K (CategoryTheory.End X) r from (E).commutes r,
+    CategoryTheory.End.algebraMap_asHom]
+
 /-- Trivialize the Hom space using a specified isomorphism. Stability
 and index one need only be known for its source. -/
 def scalarHomEquiv (e : X ≅ Y) : K ≃ₗ[K] (X ⟶ Y) :=
