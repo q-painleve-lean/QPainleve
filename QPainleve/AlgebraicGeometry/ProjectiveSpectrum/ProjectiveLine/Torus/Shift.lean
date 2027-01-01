@@ -30,9 +30,7 @@ local notation "U" => D(0) ⊓ D(1)
 
 attribute [local instance] Scheme.algebraOfOver
 
-/-- Use the Laurent coordinate at zero for the shift action. -/
-local instance shiftTorusModule (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
-  laurentModuleAt R N 0
+open scoped TorusAtZero
 
 variable (q : Rˣ) (M : (projectiveLine R).Modules)
 local notation "shift" => Iso.hom (qShift R q)

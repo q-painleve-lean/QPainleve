@@ -18,7 +18,7 @@ zero and infinity involve `X^(-a)` and `X^b` respectively. The tests refer to th
 images of sections of the original sheaves. Pullback and twisting enter only on
 the geometric side of the equivalences.
 
-Use `letI := laurentModuleAt R M 0` for Laurent scalars on the torus sections of `M`.
+Use `open scoped TorusAtZero` for Laurent scalars on torus sections.
 -/
 
 public noncomputable section
@@ -39,9 +39,7 @@ local notation "U" => D(0) ⊓ D(1)
 
 attribute [local instance] Scheme.algebraOfOver
 
-/-- Use the Laurent coordinate at zero for the extension criterion. -/
-local instance extensionTorusModule (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
-  laurentModuleAt R N 0
+open scoped TorusAtZero
 
 variable (q : Rˣ) {M N : (projectiveLine R).Modules}
 local notation "σ" => Iso.hom (qShift R q)

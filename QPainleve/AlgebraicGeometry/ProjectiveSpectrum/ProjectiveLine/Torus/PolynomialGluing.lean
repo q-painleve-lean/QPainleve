@@ -91,9 +91,7 @@ local notation "U" => D(0) ⊓ D(1)
 
 attribute [local instance] Scheme.algebraOfOver
 
-/-- Use the Laurent coordinate at zero for the gluing comparison. -/
-local instance gluedTorusModule (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
-  laurentModuleAt R N 0
+open scoped TorusAtZero
 
 private abbrev inverseTorusCoordinate := (torusCoordinateAlgEquiv R 0).symm.toRingEquiv
 

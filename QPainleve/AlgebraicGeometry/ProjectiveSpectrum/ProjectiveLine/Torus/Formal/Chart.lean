@@ -48,7 +48,7 @@ def torusExpansion : letI := laurentModuleAt R M i
 open TauCeti.LaurentSeries in
 /-- The parameter of the chosen chart becomes the local variable
 in the Laurent expansion, including for negative powers. -/
-theorem torusExpansion_T_smul (n : ℤ) (x : Γ(M, U)) :
+@[simp] theorem torusExpansion_T_smul (n : ℤ) (x : Γ(M, U)) :
     torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x) =
       (unitX : R⸨X⸩ˣ) ^ n • torusExpansion R M i x := by
   let := laurentModuleAt R M i

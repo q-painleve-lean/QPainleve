@@ -40,6 +40,14 @@ theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
     p • x = torusCoordinateAlgEquiv R i p • x := by rfl
 
+namespace TorusAtZero
+
+/-- Opt into the Laurent action in the coordinate at zero. -/
+scoped instance moduleAtZero (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
+  laurentModuleAt R N 0
+
+end TorusAtZero
+
 /-- Laurent multiplication extends the structural action of the base. -/
 theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
     letI := laurentModuleAt R M i
