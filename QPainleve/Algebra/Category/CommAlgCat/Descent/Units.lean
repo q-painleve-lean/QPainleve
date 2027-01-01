@@ -33,9 +33,13 @@ theorem existsUnique_algebraMap_eq_of_compatible [Finite ι] [Module.FaithfullyF
     CommAlgCat.ofHom (Algebra.ofId R (A i))
   have hf := generate_ofArrows_mem_fpqcTopology f
     (RingHom.faithfullyFlat_algebraMap_iff.mpr (inferInstance : Module.FaithfullyFlat R (∀ i, A i)))
-  have he := (isSheaf_iff_isSheaf_of_type _ _).mp (isSheaf_forget_fpqcTopology R) _ hf
-  rw [← Presieve.isSheafFor_iff_generate, Presieve.isSheafFor_arrows_iff] at he
-  exact he a fun i j Z g l _ ↦ h i j Z.unop g.unop.hom l.unop.hom
+  obtain ⟨g, hg, hu⟩ := (isSheaf_forget_fpqcTopology R).existsUnique_amalgamation_ofArrows
+    (fun i ↦ (f i).op) hf (fun i ↦ homOfElement (a i))
+    (fun {Z i j} k l _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦
+      h i j Z.unop k.unop.hom l.unop.hom)
+  refine ⟨g PUnit.unit, fun i ↦ ConcreteCategory.congr_hom (hg i) PUnit.unit, fun c hc ↦ ?_⟩
+  exact ConcreteCategory.congr_hom
+    (hu (homOfElement c) fun i ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ hc i) PUnit.unit
 
 /-- Compatible units glue to a unit. Faithful flatness detects invertibility. -/
 theorem existsUnique_unitsMap_eq_of_compatible [Finite ι] [Module.FaithfullyFlat R (∀ i, A i)]
