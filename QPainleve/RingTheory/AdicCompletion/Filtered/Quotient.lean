@@ -22,7 +22,7 @@ public noncomputable section
 
 open AdicCompletion Submodule
 
-namespace AdicCompletion
+namespace Ideal.FG
 
 variable {R T N : Type*} [Semiring R] [CommRing T] [SMul R T]
     [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]
@@ -44,7 +44,7 @@ theorem range_of_sup_eq_top_of_pow_smul_top_le :
   rw [restrictScalars_sup, restrictScalars_top, ← LinearMap.range_restrictScalars] at hd
   exact top_le_iff.mp (hd.ge.trans (sup_le_sup_left hc _))
 
-end AdicCompletion
+end Ideal.FG
 
 namespace LinearMap
 
@@ -94,7 +94,7 @@ def quotientRangeMapFilteredEquiv : (N ⧸ range f) ≃ₗ[R] (AdicCompletion J 
   (quotEquivOfEq _ _ (show range f = (Q).comap j by
     ext y
     exact (f.of_mem_range_mapFiltered_iff hf h y).symm)).trans
-      ((j).quotientComapEquivOfSupEqTop _ (range_of_sup_eq_top_of_pow_smul_top_le hJ hc))
+      ((j).quotientComapEquivOfSupEqTop _ (hJ.range_of_sup_eq_top_of_pow_smul_top_le hc))
 
 local notation "E" => quotientRangeMapFilteredEquiv f hf hJ h hc
 
@@ -107,7 +107,7 @@ theorem quotientRangeMapFilteredEquiv_symm_mk_of_val_eq {x : AdicCompletion J N}
     (hy : x.val n = Submodule.Quotient.mk y) :
     (E).symm (Submodule.Quotient.mk x) = Submodule.Quotient.mk y := by
   rw [LinearEquiv.symm_apply_eq, quotientRangeMapFilteredEquiv_mk, Submodule.Quotient.eq]
-  exact sub_of_mem_of_val_eq hJ hc hy
+  exact hJ.sub_of_mem_of_val_eq hc hy
 
 @[simp] theorem quotientRangeMapFilteredEquiv_symm_mk_of (y : N) :
     (E).symm (Submodule.Quotient.mk (of J N y)) = Submodule.Quotient.mk y :=

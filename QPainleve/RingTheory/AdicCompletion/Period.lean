@@ -80,14 +80,15 @@ include hz hf hp in
 parameter composed with an automorphism. -/
 theorem exists_equiv_mapFiltered_pow_eq_smul :
     ∃ e : W ≃ₗ[R] W, (F) ^ m = (DistribSMul.toLinearMap R W z).comp e.toLinearMap := by
-  obtain ⟨e, he, hc⟩ := Module.End.exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul h hz hf hp
+  obtain ⟨e, he, hc⟩ :=
+    Module.End.exists_equiv_pow_eq_smul_of_range_pow_eq_range_distribSMulToLinearMap h hz hf hp
   rw [← Units.val_pow_eq_pow_val] at hc
   exact ⟨_, mapFiltered_pow_eq_comp_equivFiltered (Function.mem_pow_smul_top_of_rescale h)
     (Equiv.mem_pow_smul_top_iff_of_rescale (e := e.toEquiv) hc) he⟩
 
 include hz hf hp in
 /-- The full period image on the completion is the parameter image. -/
-theorem range_mapFiltered_pow_eq_range_lsmul :
+theorem range_mapFiltered_pow_eq_range_distribSMulToLinearMap :
     LinearMap.range ((F) ^ m) = LinearMap.range (DistribSMul.toLinearMap R W z) := by
   obtain ⟨e, he⟩ := exists_equiv_mapFiltered_pow_eq_smul h hz hf hp
   rw [he, LinearEquiv.range_comp]

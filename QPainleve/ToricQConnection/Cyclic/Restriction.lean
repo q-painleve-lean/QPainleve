@@ -142,7 +142,7 @@ theorem parameterMap_pow_eq_comp :
 
 include h ht in
 /-- A period of the restricted parameter has precisely the coordinate image. -/
-theorem range_parameterMap_pow_eq_range_lsmul :
+theorem range_parameterMap_pow_eq_range_distribSMulToLinearMap :
     LinearMap.range (c.parameterMap ^ m) = LinearMap.range (DistribSMul.toLinearMap R L t) := by
   rw [c.parameterMap_pow_eq_comp h ht, LinearEquiv.range_comp]
 
@@ -159,7 +159,7 @@ theorem smul_top_le_range_parameterMap (hm : 0 < m) :
     (Ideal.span {t} ^ 1 • ⊤ : Submodule S L).restrictScalars R ≤
       LinearMap.range c.parameterMap := by
   rw [pow_one]
-  exact Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
-    (c.range_parameterMap_pow_eq_range_lsmul h ht).ge hm
+  exact Module.End.smul_top_le_range_of_range_distribSMulToLinearMap_le_range_pow
+    (c.range_parameterMap_pow_eq_range_distribSMulToLinearMap h ht).ge hm
 
 end QPainleve.ToricQConnection.HasCyclicStep

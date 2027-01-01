@@ -41,13 +41,6 @@ local notation "filtered" =>
 local notation "G" => completedTurn c h ht
 local notation "Q" => LinearMap.range (completedParameter c h ht)
 
-/-- Representatives from the original lattice fill the completion
-modulo the first parameter image. -/
-theorem range_of_sup_range_completedParameter_eq_top (hm : 0 < m) :
-    LinearMap.range ((of I L).restrictScalars R) ⊔ Q = ⊤ := by
-  exact range_of_sup_eq_top_of_pow_smul_top_le (Submodule.fg_span_singleton t)
-    (c.smul_top_le_range_completedParameter h ht hm)
-
 /-- The completed parameter detects exactly the original first step. -/
 theorem of_mem_range_completedParameter_iff (hm : 0 < m) (x : L) :
     of I L x ∈ Q ↔ x.val ∈ (z ^ u * F ^ v) • L := by
@@ -164,7 +157,8 @@ theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quoti
     π x = Submodule.Quotient.mk y := by
   apply (E).injective
   rw [completedQuotientEquiv_firstReduction, completedQuotientEquiv_mk, Submodule.Quotient.eq]
-  exact sub_of_mem_of_val_eq (Submodule.fg_span_singleton t)
+  have hI : (I).FG := Submodule.fg_span_singleton t
+  exact hI.sub_of_mem_of_val_eq
     (c.smul_top_le_range_completedParameter h ht hm) hy
 
 theorem surjective_firstReduction : Function.Surjective π :=

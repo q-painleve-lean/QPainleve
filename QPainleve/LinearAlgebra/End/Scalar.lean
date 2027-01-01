@@ -42,7 +42,7 @@ end LinearMap
 
 /-- If the image of a positive power contains the image of scalar multiplication, the
 corresponding ideal multiple is contained in the original range. -/
-theorem Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
+theorem Module.End.smul_top_le_range_of_range_distribSMulToLinearMap_le_range_pow
     {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
     [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
     {z : S} {f : Module.End R M} {m : ℕ}

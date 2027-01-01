@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Ideal.Operations
+import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.Module.LinearMap.Factor
 
 /-! # Linear maps rescaling the parameter and their periods -/
@@ -14,23 +15,6 @@ import QPainleve.Algebra.Module.LinearMap.Factor
 public section
 
 open Submodule
-
-section
-
-variable {R S M N : Type*} [Monoid R] [Monoid S]
-    [MulAction S M] [MulAction R N] [MulAction S N] [SMulCommClass S R N]
-    {z : S} {c : R} {f : M → N} (h : ∀ x, f (z • x) = c • z • f x)
-
-include h
-
-theorem Function.map_pow_smul_of_rescale (n : ℕ) (x : M) :
-    f (z ^ n • x) = c ^ n • z ^ n • f x := by
-  have hs : Function.Semiconj f (z • ·) ((c • ·) ∘ (z • ·)) := h
-  have hc : Function.Commute (fun x : N ↦ c • x) (z • ·) := fun x ↦
-    (smul_comm z c x).symm
-  simpa only [hc.comp_iterate, smul_iterate, Function.comp_apply] using hs.iterate_right n x
-
-end
 
 section
 
@@ -90,7 +74,7 @@ variable (hp : LinearMap.range (f ^ m) = LinearMap.range (DistribSMul.toLinearMa
 include h hz hf hp in
 /-- Dividing one period by the parameter gives an automorphism rescaling
 the parameter by the corresponding power of the scalar. -/
-theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul :
+theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_distribSMulToLinearMap :
     ∃ e : M ≃ₗ[R] M, (∀ x, (f ^ m) x = z • e x) ∧
       ∀ x, e (z • x) = (c ^ m) • z • e x := by
   have hi : Function.Injective (f ^ m) := by

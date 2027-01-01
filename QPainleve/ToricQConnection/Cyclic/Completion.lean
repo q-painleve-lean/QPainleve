@@ -11,7 +11,6 @@ public import QPainleve.RingTheory.AdicCompletion.Rescale
 import QPainleve.RingTheory.AdicCompletion.Period
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import QPainleve.LinearAlgebra.End.Scalar
-import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.Algebra.Group.Action.Basic
 
 /-!
@@ -170,10 +169,10 @@ theorem injective_completedParameter (hm : 0 < m) :
     (Function.Injective.of_comp (show Function.Injective (Subtype.val ∘ (t • ·) : L → M) by
       rw [show (Subtype.val ∘ (t • ·) : L → M) = z ∘ Subtype.val from funext ht]
       exact z.injective.comp Subtype.val_injective))
-    c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht) hm
+    c.injective_parameterMap (c.range_parameterMap_pow_eq_range_distribSMulToLinearMap h ht) hm
 
 /-- A full period on the completion has precisely the coordinate image. -/
-theorem range_completedParameter_pow_eq_range_lsmul :
+theorem range_completedParameter_pow_eq_range_distribSMulToLinearMap :
     LinearMap.range ((T) ^ m) = LinearMap.range (DistribSMul.toLinearMap R W t) := by
   rw [c.completedParameter_pow_eq_comp h ht, LinearEquiv.range_comp]
 
@@ -181,14 +180,7 @@ theorem range_completedParameter_pow_eq_range_lsmul :
 theorem smul_top_le_range_completedParameter (hm : 0 < m) :
     ((I) ^ 1 • ⊤ : Submodule S W).restrictScalars R ≤ LinearMap.range T := by
   rw [pow_one]
-  exact Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
-    (c.range_completedParameter_pow_eq_range_lsmul h ht).ge hm
-
-theorem smul_mem_range_completedParameter (hm : 0 < m) (x : W) :
-    t • x ∈ LinearMap.range T := by
-  apply c.smul_top_le_range_completedParameter h ht hm
-  rw [pow_one]
-  change t • x ∈ ((I) • ⊤ : Submodule S W)
-  exact (mem_span_singleton_smul_top_iff).mpr ⟨x, rfl⟩
+  exact Module.End.smul_top_le_range_of_range_distribSMulToLinearMap_le_range_pow
+    (c.range_completedParameter_pow_eq_range_distribSMulToLinearMap h ht).ge hm
 
 end QPainleve.ToricQConnection.HasCyclicStep

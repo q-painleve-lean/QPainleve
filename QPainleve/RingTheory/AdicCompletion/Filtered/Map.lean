@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.AdicCompletion.Functoriality
 import QPainleve.RingTheory.AdicCompletion.Coefficients
-import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.GroupTheory.Perm.Basic
 
 /-!
