@@ -5,13 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Intertwiner
 import QPainleve.Logic.Predicate
-import TauCeti.LinearAlgebra.Span.AddMonoidHom
-import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -68,19 +66,10 @@ private theorem semiconj_of_comp_eq
       ρ (torusExpansion R N i (g (shift x))) = G (ρ (torusExpansion R N i (g x))))
     {c : A →ₗ[R⸨X⸩] B} (hc : c.comp π = ρ.comp (torusExpansionMap R i g)) :
     Function.Semiconj c F G := by
-  have he (x : Γ(M, U)) : c (π (torusExpansion R M i x)) = ρ (torusExpansion R N i (g x)) := by
-    rw [← LinearMap.comp_apply, hc, LinearMap.comp_apply, torusExpansionMap_torusExpansion]
-  let := laurentModuleAt R M i
-  have hs : span R⸨X⸩ (π '' Set.range (torusExpansion R M i)) = ⊤ := by
-    exact Submodule.span_image_eq_top_of_surjective
-      (isBaseChange_torusExpansion R M i).span_range_eq_top hp
-  intro y
-  refine DFunLike.congr_fun (AddMonoidHom.ext_of_span_eq_top hs
-    (f := c.toAddMonoidHom.comp F.toLinearMap.toAddMonoidHom)
-    (g := G.toLinearMap.toAddMonoidHom.comp c.toAddMonoidHom) ?_) y
-  rintro t _ ⟨_, ⟨x, rfl⟩, rfl⟩
-  change c (F (t • π (torusExpansion R M i x))) = G (c (t • π (torusExpansion R M i x)))
-  rw [D.semilinear, c.map_smul, c.map_smul, E.semilinear, ← hF, he, hG, he]
+  let σ : R⸨X⸩ →+* R⸨X⸩ := (rescale p).toRingEquiv
+  let f : A →ₛₗ[σ] A := { toFun := F, map_add' := map_add F, map_smul' := D.semilinear }
+  let g' : B →ₛₗ[σ] B := { toFun := G, map_add' := map_add G, map_smul' := E.semilinear }
+  exact (semiconj_iff_of_comp_torusExpansionMap R i hp f g' hF hc).mpr hG
 
 /-- On any ray the map is forced by the filtration on torus sections.
 Testing a single degree per flag position suffices for all translates. -/
