@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import Mathlib.RingTheory.PowerSeries.Trunc
 import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.PowerSeries.BaseChange
@@ -30,6 +31,8 @@ open scoped PowerSeries LaurentSeries TensorProduct
 open Module Submodule
 
 namespace TauCeti.ProjectiveLattice
+
+section
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
@@ -83,35 +86,49 @@ theorem isBaseChange_toSpanSubquotient [IsScalarTower R⟦X⟧ R⸨X⸩ N]
   erw [Submodule.subquotientEquivOfEq_mk]
   exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
 
-local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
+end
 
-omit [Module R M] [IsScalarTower R R⟦X⟧ M] in
-include hf h in
+section
+
+variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommMonoid N] [Module S N] [Module S⟦X⟧ N] [IsScalarTower S S⟦X⟧ N]
+    [Module R⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
+
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
+
 /-- Modulo the extended lower lattice, coefficient-linear combinations
 of the original upper lattice suffice. This need not hold with the
 lower lattice omitted. -/
-theorem sup_span_image_eq_restrictScalars_span :
-    large(K) ⊔ span S (f '' L) = large(L) := by
-  let := Module.compHom M (algebraMap R R⟦X⟧)
-  have := IsScalarTower.of_compHom R R⟦X⟧ M
-  let P := large(L)
-  let Q := large(K)
-  let W := span S (f '' L)
-  have he : Q ≤ P := span_mono (Set.image_mono h)
-  have hw : W ≤ P := Submodule.span_le_restrictScalars S S⟦X⟧ (f '' L)
-  let := Module.compHom N (algebraMap R S)
-  have := IsScalarTower.of_compHom R S N
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  have ha : (W.comap P.subtype).map (Q.comap P.subtype).mkQ = ⊤ := by
-    refine top_unique ((isBaseChange_toSpanSubquotient hf h).span_range_eq_top.ge.trans
-      (span_le.mpr ?_))
-    rintro _ ⟨y, rfl⟩
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    refine ⟨⟨f y, subset_span ⟨y, y.property, rfl⟩⟩, subset_span ⟨y, y.property, rfl⟩, ?_⟩
-    exact (toSpanSubquotient_mk S⟦X⟧ (f.restrictScalars R⟦X⟧) L.toSubmodule K.toSubmodule y).symm
-  have hs := congrArg (fun U ↦ (U.comap (Q.comap P.subtype).mkQ).map P.subtype) ha
-  rwa [Submodule.map_subtype_comap_mkQ_map_mkQ_comap_subtype Q W P,
-    Submodule.comap_top, Submodule.map_subtype_top,
-    inf_eq_right.mpr he, inf_eq_right.mpr hw] at hs
+theorem sup_span_image_eq_restrictScalars_span {f : M →ₗ[R⟦X⟧] N}
+    {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M} (h : K ≤ L) :
+    (span S⟦X⟧ (f '' (K : Set M))).restrictScalars S ⊔ span S (f '' (L : Set M)) =
+      (span S⟦X⟧ (f '' (L : Set M))).restrictScalars S := by
+  refine le_antisymm
+    (sup_le (span_mono (Set.image_mono h)) (Submodule.span_le_restrictScalars S S⟦X⟧ (f '' L))) ?_
+  obtain ⟨_, ⟨n, rfl⟩, hLK⟩ := exists_smul_mem (Submonoid.powers (PowerSeries.X : R⟦X⟧)) L K
+  intro y hy
+  obtain ⟨c, hc, rfl⟩ := Submodule.mem_span_set.mp hy
+  refine sum_mem fun z hz ↦ ?_
+  obtain ⟨x, hx, rfl⟩ := hc hz
+  dsimp only
+  rw [PowerSeries.eq_shift_mul_X_pow_add_trunc n (c (f x)), add_smul]
+  refine add_mem (mem_sup_left ?_) (mem_sup_right ?_)
+  · rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
+      IsScalarTower.algebraMap_smul, ← map_smul]
+    exact (span S⟦X⟧ (f '' (K : Set M))).smul_mem _ (subset_span ⟨_, hLK x hx, rfl⟩)
+  · have htr : (((c (f x)).trunc n : Polynomial S) : S⟦X⟧) =
+        ∑ i ∈ Finset.range n,
+          PowerSeries.C (PowerSeries.coeff i (c (f x))) * PowerSeries.X ^ i := by
+      ext j
+      simp [Polynomial.coeff_coe, PowerSeries.coeff_trunc, PowerSeries.coeff_X_pow]
+    rw [htr, Finset.sum_smul]
+    refine sum_mem fun i _ ↦ ?_
+    rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
+      IsScalarTower.algebraMap_smul, ← map_smul, ← PowerSeries.algebraMap_eq,
+      IsScalarTower.algebraMap_smul]
+    exact (span S (f '' (L : Set M))).smul_mem _ (subset_span ⟨_, L.toSubmodule.smul_mem _ hx, rfl⟩)
+
+end
 
 end TauCeti.ProjectiveLattice

@@ -7,10 +7,10 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.LinearAlgebra.Dimension.BaseChange
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
+import TauCeti.RingTheory.PowerSeries.Operator
 import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
 
 /-! # Scalar actions on intervals of formal lattices after coefficient extension -/
@@ -21,6 +21,34 @@ open scoped PowerSeries LaurentSeries
 open Submodule TauCeti
 
 namespace TauCeti.ProjectiveLattice
+
+section
+
+variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [IsScalarTower S S⟦X⟧ N]
+    [Module R⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
+    {f : M →ₗ[R⟦X⟧] N} {T' : Module.End S N}
+
+local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
+
+/-- The scalar identity descends to the extended interval. The target
+operator need only be linear over the coefficients and preserve the
+extended lower lattice. -/
+theorem scalar_span {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
+    (h : K ≤ L) {c : S}
+    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
+    (hK : large(K) ≤ large(K).comap T') :
+    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
+  let g : Module.End S N := T' - c • LinearMap.id
+  change large(L) ≤ large(K).comap g
+  rw [← sup_span_image_eq_restrictScalars_span (f := f) h]
+  refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
+    (Submodule.span_image_le_iff.mpr hc)
+
+end
+
+section
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
@@ -39,20 +67,6 @@ local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
 
 include hf
-
-/-- The scalar identity descends to the extended interval. The target
-operator need only be linear over the coefficients and preserve the
-extended lower lattice. -/
-theorem scalar_span {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (h : K ≤ L) {c : S}
-    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
-    (hK : large(K) ≤ large(K).comap T') :
-    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
-  let g : Module.End S N := T' - c • LinearMap.id
-  change large(L) ≤ large(K).comap g
-  rw [← sup_span_image_eq_restrictScalars_span hf h]
-  refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
-    (Submodule.span_image_le_iff.mpr hc)
 
 variable [Module R M] [IsScalarTower R R⟦X⟧ M] {T : Module.End R M}
 
@@ -93,12 +107,12 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
     have : Module.Projective R ((K i.succ).toSubmodule.Subquotient (K i.castSucc).toSubmodule) :=
       h.projective i
     exact (Module.rankAtStalk_isBaseChange (hb i) x).trans (h.rank i _)
-  · have step (b : Fin r) := scalar_span hf (T' := T') (c := algebraMap R S (c b))
-      (hle (Fin.castSucc_le_succ b)) (by
+  · have step (b : Fin r) := scalar_span (f := f.restrictScalars R⟦X⟧) (T' := T')
+      (c := algebraMap R S (c b)) (hle (Fin.castSucc_le_succ b)) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
           ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul (c b) x
-        rw [← ht, ← he, ← map_sub]
+        rw [LinearMap.restrictScalars_apply, ← ht, ← he, ← map_sub]
         exact subset_span ⟨_, h.scalar b x hx, rfl⟩)
     have stable (j : Fin (r + 1)) : large(K j) ≤ large(K j).comap T' := by
       induction j using Fin.induction with
@@ -107,5 +121,7 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
         exact T'.le_comap_of_scalar
           (hm (Fin.castSucc_le_succ b)) (algebraMap R S (c b)) (step b ih)
     exact step i (stable i.castSucc)
+
+end
 
 end TauCeti.ProjectiveLattice
