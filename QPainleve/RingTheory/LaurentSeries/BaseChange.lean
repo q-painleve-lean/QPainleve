@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.LinearAlgebra.Span.Basic
+import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.RingTheory.PowerSeries.Basic
 

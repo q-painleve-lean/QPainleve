@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Span.Basic
 
-/-! # Generating sets and images under scalar actions -/
+/-! # Generating sets and tests on generators -/
 
 public section
 
@@ -21,64 +21,7 @@ theorem nonempty_sdiff_zero_of_span_eq_top {R M : Type*} [Semiring R] [AddCommMo
   rw [← span_sdiff_singleton_zero (s := s), he, span_empty] at h
   exact bot_ne_top h
 
-/-- An additive map carrying every source scalar action to a target scalar
-action preserves the span of the image when the source set is enlarged to its span. -/
-theorem span_image_span_of_map_smul {R S M N : Type*}
-    [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
-    (f : M →+ N)
-    (hf : ∀ r : R, ∃ t : S, ∀ x, f (r • x) = t • f x) (s : Set M) :
-    span S (f '' (span R s : Set M)) = span S (f '' s) := by
-  refine le_antisymm ?_ (span_mono (Set.image_mono subset_span))
-  refine span_le.mpr (Set.image_subset_iff.mpr fun x hx ↦ ?_)
-  change f x ∈ span S (f '' s)
-  induction hx using span_induction with
-  | mem x hx => exact subset_span ⟨x, hx, rfl⟩
-  | zero => simp
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul r x _ hx =>
-    obtain ⟨t, ht⟩ := hf r
-    rw [ht]
-    exact Submodule.smul_mem _ _ hx
-
-/-- Two scalar towers through a common monoid identify the action on the image. -/
-theorem _root_.LinearMap.map_smul_eq_smul_one_smul_of_tower {R A S B M N : Type*}
-    [Semiring A] [Monoid S] [Monoid B]
-    [SMul R A] [SMul R S] [SMul R B] [MulAction A B] [MulAction S B]
-    [IsScalarTower R A B] [IsScalarTower R S B]
-    [AddCommMonoid M] [SMul R M] [Module A M] [IsScalarTower R A M]
-    [AddCommMonoid N] [Module A N] [MulAction S N] [MulAction B N]
-    [IsScalarTower A B N] [IsScalarTower S B N]
-    (f : M →ₗ[A] N) (r : R) (x : M) : f (r • x) = (r • (1 : S)) • f x := by
-  rw [← smul_one_smul A r x, map_smul, ← smul_one_smul B (r • (1 : A)),
-    ← smul_one_smul B (r • (1 : S)), smul_one_smul A, smul_one_smul S]
-
-/-- Along two scalar towers through a common monoid, passing to the
-source span does not enlarge the target span of the image. No action
-of the source scalars on the target module is required. -/
-theorem span_image_span_of_tower {R A S B M N : Type*}
-    [Semiring R] [Semiring A] [Semiring S] [Monoid B]
-    [SMul R A] [SMul R S] [SMul R B] [MulAction A B] [MulAction S B]
-    [IsScalarTower R A B] [IsScalarTower R S B]
-    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
-    [AddCommMonoid N] [Module A N] [Module S N] [MulAction B N]
-    [IsScalarTower A B N] [IsScalarTower S B N]
-    (f : M →ₗ[A] N) (s : Set M) :
-    span S (f '' (span R s : Set M)) = span S (f '' s) :=
-  span_image_span_of_map_smul f.toAddMonoidHom
-    (fun r ↦ ⟨r • (1 : S), f.map_smul_eq_smul_one_smul_of_tower (B := B) r⟩) s
-
 end Submodule
-
-open scoped Pointwise
-
-/-- An intertwining function carries a scaled set to an image whose span
-is the corresponding translate. No additive structure on the source is needed. -/
-theorem Function.Semiconj.span_image_smul {M N A B : Type*} [SMul A M] [Monoid B]
-    [AddCommMonoid N] [DistribMulAction B N] {f : M → N} {u : A} {v : B}
-    (h : Function.Semiconj f (u • ·) (v • ·)) (S : Type*) [Semiring S] [Module S N]
-    [SMulCommClass B S N] (s : Set M) :
-    Submodule.span S (f '' (u • s)) = v • Submodule.span S (f '' s) := by
-  rw [← Set.image_smul, Set.image_comm h, Set.image_smul, Submodule.span_smul]
 
 /-- A square with semilinear horizontal arrows and linear vertical arrows can be
 checked on generating families. Only the upper left family needs to span. -/

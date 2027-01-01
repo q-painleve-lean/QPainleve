@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Finiteness.Basic
-public import QPainleve.LinearAlgebra.Span.Basic
+public import QPainleve.LinearAlgebra.Span.Image
+import QPainleve.Algebra.Module.LinearMap.ScalarTower
 
 /-! # Finite generation of image spans in a square of scalar extensions -/
 

@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.Semilinear.Equiv
-import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
+import QPainleve.Algebra.Module.Equiv.Semilinear
+import TauCeti.Algebra.Module.Equiv.RestrictScalars.OfAlgEquiv
 
 /-!
 # Changing coefficients of semilinear operators
@@ -35,31 +36,31 @@ variable {S A B M N : Type*} [CommSemiring S]
     {E : Type*} [EquivLike E M M] [AddEquivClass E M M] {F : E}
     (hF : ∀ a : A, ∀ x, F (a • x) = σ a • F x)
 
-local notation "φ" => (σ : A →+* A)
-local notation "ψ" => (τ : B →+* B)
+local notation "σ₀" => (σ : A →+* A)
+local notation "τ₀" => (τ : B →+* B)
 
-/-- Package an operator on a module over the coefficients as an
-equivalence semilinear for the larger algebra. -/
-private def asSemilinear : M ≃ₛₗ[φ] M :=
-  { AddEquivClass.toAddEquiv F with map_smul' := hF }
-
-private def extended : N ≃ₛₗ[ψ] N :=
-  hi.semilinearEquiv hi (σ := φ) (τ := ψ) h (asSemilinear hF)
+private def extended : N ≃ₛₗ[τ₀] N :=
+  hi.semilinearEquiv hi (σ := σ₀) (τ := τ₀) h (AddEquiv.toSemilinearEquiv (σ := σ₀) F hF)
 
 /-- Scalar extension in the coefficient-linear presentation. -/
 def semilinearOperator : N ≃ₗ[S] N :=
-  { (hi.extended h hF).toAddEquiv with
-    map_smul' := (hi.extended h hF).toLinearMap.map_smulₛₗ_of_tower_of_map_algebraMap
-      (τ := RingHom.id S) hτ }
+  LinearEquiv.restrictScalarsOfAlgEquiv (φ := AlgEquiv.ofCommutes τ hτ) (hi.extended h hF)
+
+private theorem coe_semilinearOperator :
+    ⇑(hi.semilinearOperator hτ h hF) = hi.extended h hF := by
+  rw [semilinearOperator, LinearEquiv.coe_restrictScalarsOfAlgEquiv]
 
 /-- Semilinearity is preserved. -/
 theorem semilinearOperator_smul (b : B) (x : N) :
-    hi.semilinearOperator hτ h hF (b • x) = τ b • hi.semilinearOperator hτ h hF x :=
-  (hi.extended h hF).map_smulₛₗ b x
+    hi.semilinearOperator hτ h hF (b • x) = τ b • hi.semilinearOperator hτ h hF x := by
+  rw [coe_semilinearOperator, LinearEquiv.map_smulₛₗ]
+  rfl
 
 @[simp] theorem semilinearOperator_apply (x : M) :
     hi.semilinearOperator hτ h hF (i x) = i (F x) := by
-  exact hi.semilinearEquiv_apply hi (σ := φ) (τ := ψ) h (asSemilinear hF) x
+  rw [coe_semilinearOperator, extended]
+  simpa only [AddEquiv.coe_toSemilinearEquiv (σ := σ₀) F hF] using
+    hi.semilinearEquiv_apply hi (σ := σ₀) (τ := τ₀) h (AddEquiv.toSemilinearEquiv (σ := σ₀) F hF) x
 
 @[simp] theorem semilinearOperator_symm_apply (x : M) :
     (hi.semilinearOperator hτ h hF).symm (i x) = i (EquivLike.inv F x) := by
@@ -69,8 +70,9 @@ theorem semilinearOperator_smul (b : B) (x : N) :
 /-- The inverse operator is semilinear for the inverse automorphism. -/
 theorem semilinearOperator_symm_smul (b : B) (x : N) :
     (hi.semilinearOperator hτ h hF).symm (b • x) =
-      τ.symm b • (hi.semilinearOperator hτ h hF).symm x :=
-  (hi.extended h hF).symm.map_smulₛₗ b x
+      τ.symm b • (hi.semilinearOperator hτ h hF).symm x := by
+  rw [LinearEquiv.symm_apply_eq, semilinearOperator_smul, τ.apply_symm_apply,
+    LinearEquiv.apply_symm_apply]
 
 /-- Among semilinear operators the extension is characterized by the
 intertwining condition on the original module. -/
@@ -78,11 +80,15 @@ theorem eq_semilinearOperator_iff {G : N ≃ₗ[S] N}
     (hG : ∀ b : B, ∀ y, G (b • y) = τ b • G y) :
     G = hi.semilinearOperator hτ h hF ↔ ∀ x, G (i x) = i (F x) := by
   refine ⟨fun he x ↦ by rw [he, semilinearOperator_apply], fun he ↦ ?_⟩
-  have he' : asSemilinear hG = hi.extended h hF := by
-    exact (hi.eq_semilinearEquiv_iff hi (σ := φ) (τ := ψ) h
-      (asSemilinear hF) (asSemilinear hG)).mpr he
-  have h₁ := LinearEquiv.congr_fun he'
-  exact LinearEquiv.ext h₁
+  have he' : AddEquiv.toSemilinearEquiv (σ := τ₀) G hG = hi.extended h hF := by
+    apply (hi.eq_semilinearEquiv_iff hi (σ := σ₀) (τ := τ₀) h
+      (AddEquiv.toSemilinearEquiv (σ := σ₀) F hF)
+      (AddEquiv.toSemilinearEquiv (σ := τ₀) G hG)).mpr
+    simpa only [AddEquiv.coe_toSemilinearEquiv (σ := σ₀) F hF,
+      AddEquiv.coe_toSemilinearEquiv (σ := τ₀) G hG] using he
+  apply LinearEquiv.ext
+  simpa only [coe_semilinearOperator, AddEquiv.coe_toSemilinearEquiv (σ := τ₀) G hG] using
+    LinearEquiv.congr_fun he'
 
 section Maps
 
@@ -100,18 +106,12 @@ the source need not be linear. -/
 theorem semiconj_semilinearOperator_iff {b : M → M'} {u : N →ₗ[B] N'}
     (hu : ∀ x, u (i x) = j (b x)) :
     (∀ y, u (hi.semilinearOperator hτ h hF y) = hj.semilinearOperator hτ h hG (u y)) ↔
-      ∀ x, j (b (F x)) = j (G (b x)) :=
-  hi.comp_semilinearEquiv_eq_iff_on_generators hi (σ := φ) (τ := ψ) h (asSemilinear hF)
-    hj hj (asSemilinear hG) (b := b) (c := b) hu hu
-
-/-- A linear map becomes horizontal exactly when the two composites
-agree after applying the target comparison map. This test also works
-for a specialization that kills a nonzero difference. -/
-theorem semiconj_lift_semilinearOperator_iff (b : M →ₗ[A] M') :
-    (∀ y, hi.lift (j.comp b) (hi.semilinearOperator hτ h hF y) =
-      hj.semilinearOperator hτ h hG (hi.lift (j.comp b) y)) ↔
       ∀ x, j (b (F x)) = j (G (b x)) := by
-  exact hi.semiconj_semilinearOperator_iff hτ h hF hj hG (b := b) (hi.lift_eq (j.comp b))
+  simpa only [coe_semilinearOperator, extended, AddEquiv.coe_toSemilinearEquiv (σ := σ₀) F hF,
+    AddEquiv.coe_toSemilinearEquiv (σ := σ₀) G hG] using
+    hi.comp_semilinearEquiv_eq_iff_on_generators hi (σ := σ₀) (τ := τ₀) h
+      (AddEquiv.toSemilinearEquiv (σ := σ₀) F hF) hj hj
+      (AddEquiv.toSemilinearEquiv (σ := σ₀) G hG) (b := b) (c := b) hu hu
 
 end Maps
 
