@@ -11,6 +11,7 @@ import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-!
 # Universal simultaneous cuts on Laurent sections
@@ -65,6 +66,24 @@ local notation "row(" i ")" => Submodule.comap
 local notation "C" => Submodule.comap f (Submodule.pi Set.univ (fun i ↦ step(i)))
 
 include hz hf hL
+
+local notation "tests(" S ")" => LinearMap.pi fun i ↦
+  Submodule.mkQ (Submodule.baseChange S step(i)) ∘ₗ
+    LinearMap.baseChange S (LinearMap.comp (LinearMap.proj i) f)
+
+/-- Simultaneous principal parts still have a common representative after
+an arbitrary change of coefficients. -/
+theorem surjective_pi_mkQ_comp_proj_baseChange (S : Type*) [Ring S] [Algebra R S] :
+    Function.Surjective (tests(S)) :=
+  Submodule.surjective_pi_mkQ_comp_baseChange S _
+    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf hL)
+
+/-- The common kernel of the extended tests is the extended preimage. -/
+theorem ker_pi_mkQ_comp_proj_baseChange (S : Type*) [Ring S] [Algebra R S] :
+    LinearMap.ker (tests(S)) = (C).baseChange S := by
+  rw [ker_pi_mkQ_comp_baseChange S _
+    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf hL), Submodule.comap_pi_eq_iInf]
+  simp only [LinearMap.ker_pi, LinearMap.ker_comp, Submodule.ker_mkQ]
 
 variable [∀ i, Projective R⟦X⟧ (L i)] in
 /-- Tensoring with any coefficient module preserves the inclusion of

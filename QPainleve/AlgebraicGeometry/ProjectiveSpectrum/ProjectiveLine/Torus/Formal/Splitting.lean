@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
-import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Separation
 import TauCeti.LinearAlgebra.Span.Basic
 
@@ -39,14 +38,13 @@ local notation "U" => D(0) ⊓ D(1)
 attribute [local instance] Scheme.algebraOfOver
 
 variable {M : (projectiveLine R).Modules} (i : Fin 2)
-    {ι : Type*} {A : ι → Type*} [∀ a, AddCommGroup (A a)] [∀ a, Module R (A a)]
-    [∀ a, Module R⸨X⸩ (A a)] [∀ a, IsScalarTower R R⸨X⸩ (A a)]
-    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] ∀ a, A a)
+    {N : Type*} [AddCommGroup N] [Module R N] [Module R⸨X⸩ N] [IsScalarTower R R⸨X⸩ N]
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] N)
 
 /-- Coefficient-linear expansion of torus sections into formal factors. -/
 def torusExpansionComponents :
     letI := sectionsBaseModule R M U
-    Γ(M, U) →ₗ[R] ∀ a, A a := by
+    Γ(M, U) →ₗ[R] N := by
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
@@ -55,20 +53,15 @@ def torusExpansionComponents :
 @[simp] theorem torusExpansionComponents_apply (x : Γ(M, U)) :
     torusExpansionComponents R i π x = π (torusExpansion R M i x) := by rfl
 
-local notation "act" => fun a ↦ Module.compHom (A a) (algebraMap R[T;T⁻¹] R⸨X⸩)
-local notation "J" => LinearMap.comp (LinearMap.restrictScalars R[T;T⁻¹] π)
-  (torusExpansion R M i)
-
 /-- The coefficient image is stable under the local variable in both directions. -/
 @[simp] theorem unitX_smul_range_torusExpansionComponents :
     (unitX : R⸨X⸩ˣ) • Set.range (torusExpansionComponents R i π) =
       Set.range (torusExpansionComponents R i π) := by
   let := laurentModuleAt R M i
-  let : ∀ a, Module R[T;T⁻¹] (A a) := act
-  have (a : ι) := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ (A a)
-  have (a : ι) := IsScalarTower.to₁₂₄ R R[T;T⁻¹] R⸨X⸩ (A a)
-  exact ((LinearMap.range (J)).restrictScalars R
-    |>.exists_restrictScalars_laurentPolynomial_iff).mp ⟨_, rfl⟩
+  rw [show Set.range (torusExpansionComponents R i π) = π '' Set.range (torusExpansion R M i)
+    from Set.range_comp π (torusExpansion R M i),
+    ← Set.image_smul_comm π _ _ (fun x ↦ π.map_smul_of_tower _ x),
+    unitX_smul_range_torusExpansion]
 
 /-- The Laurent series span of the components is exactly the image
 of the punctured module, also for a proper image. -/
@@ -80,7 +73,14 @@ of the punctured module, also for a proper image. -/
       (isBaseChange_torusExpansion R M i).span_range_eq_top π]
   rfl
 
-variable {π}
+variable
+    {ι : Type*} {A : ι → Type*} [∀ a, AddCommGroup (A a)] [∀ a, Module R (A a)]
+    [∀ a, Module R⸨X⸩ (A a)] [∀ a, IsScalarTower R R⸨X⸩ (A a)]
+    {π : torusExpansionModule R M i →ₗ[R⸨X⸩] ∀ a, A a}
+
+local notation "act" => fun a ↦ Module.compHom (A a) (algebraMap R[T;T⁻¹] R⸨X⸩)
+local notation "J" => LinearMap.comp (LinearMap.restrictScalars R[T;T⁻¹] π)
+  (torusExpansion R M i)
 
 variable [Finite ι] [∀ a, Module R⟦X⟧ (A a)] [∀ a, IsScalarTower R⟦X⟧ R⸨X⸩ (A a)]
     {L : ∀ a, Submodule R⟦X⟧ (A a)} {K : ι → Type*}

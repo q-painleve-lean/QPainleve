@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
 public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.BaseChange

@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
-public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-!
 # Scalar extension of a finite diagonal of quotients
