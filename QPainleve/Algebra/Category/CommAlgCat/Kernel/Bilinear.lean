@@ -20,13 +20,14 @@ namespace LinearMap
 
 /-- Operators on the solutions of a linear system come from a single bilinear
 map on all variables if they are natural in the test algebra and homogeneous
-of degree one in the solution. No additivity in the solution is required. -/
+of degree one in the solution. Neither additivity in the solution
+nor finiteness or projectivity of the target is required. -/
 theorem exists_baseChange₂_eq_of_kerBaseChangeFunctor_smul
     {R : Type u} [CommRing R] {P W : Type v} {Q V : Type*}
     [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
-    [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
+    [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W]
     [Module.Finite R P] [Projective R P] [Projective R Q] [Projective R V]
-    [Module.Finite R W] [Projective R W] (d : P →ₗ[R] Q)
+    (d : P →ₗ[R] Q)
     (y : ∀ S : CommAlgCat.{max u v} R, ker (d.baseChange S) → S ⊗[R] V →ₗ[S] S ⊗[R] W)
     (hn : ∀ {S T : CommAlgCat.{max u v} R} (f : S ⟶ T) (x : ker (d.baseChange S)) (v : V),
       y T (d.kerBaseChangeFunctor.map f x) (1 ⊗ₜ[R] v) =
