@@ -35,7 +35,8 @@ local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
 include hspan hw in
 private theorem span_image_pow_smul_top (n : ℕ) :
     span S (f '' (V(n) : Set M)) = W(n) := by
-  have he := (g).span_image_smul (z ^ n) ⊤
+  have he := Function.Semiconj.span_image_smul (f := ⇑(g)) (u := z ^ n)
+    (v := algebraMap R S (z ^ n)) (fun x ↦ (g).map_smulₛₗ _ x) S (⊤ : Submodule R M)
   rwa [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw,
     show (↑(⊤ : Submodule R M) : Set M) = Set.univ from rfl, Set.image_univ, hspan] at he
 

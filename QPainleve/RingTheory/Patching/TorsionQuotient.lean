@@ -138,25 +138,13 @@ private theorem exists_sub_mem_span_image_aux {I : Ideal R}
 
 end IsBaseChange
 
-private theorem primaryComponent_quotient_comap_restrictScalars {I : Ideal R}
-    (ht : (I.map (algebraMap R S)).primaryComponent (N ⧸ Q) = ⊤) :
-    I.primaryComponent (M ⧸ (Q.restrictScalars R).comap f) = ⊤ := by
-  let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
-    (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
-  have hQ : Q.comap g = (Q.restrictScalars R).comap f := by ext x; simp [g]
-  rw [← hQ]
-  exact g.primaryComponent_quotient_comap ht
+local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
+  (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
 
-private theorem primaryComponent_quotient_span_image_of_algebra {I : Ideal R}
-    (hspan : span S (Set.range f) = ⊤) (hp : I.primaryComponent (M ⧸ P) = ⊤) :
-    (I.map (algebraMap R S)).primaryComponent (N ⧸ span S (f '' P)) = ⊤ := by
-  let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
-    (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
-  have hsp : span S (g '' P) = span S (f '' P) := by
-    simp only [g, LinearMap.coe_toSemilinearMapOfCompHom]
-  rw [← hsp]
-  exact g.primaryComponent_quotient_span_image
-    (by simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom] using hspan) hp
+private theorem comap_toSemilinearMapOfCompHom (Q : Submodule S N) :
+    Q.comap g = (Q.restrictScalars R).comap f := by
+  ext x
+  simp
 
 namespace LinearMap
 
@@ -188,8 +176,9 @@ theorem span_image_comap_eq_of_primaryComponent_eq_top {I : Ideal R}
   let A := (Q.restrictScalars R).comap f
   have h : span S (f '' A) ≤ Q := span_le.mpr (Set.image_preimage_subset _ _)
   refine le_antisymm h fun y hy ↦ ?_
-  obtain ⟨x, hx⟩ := f.exists_sub_mem_span_image hspan hI
-    (primaryComponent_quotient_comap_restrictScalars ht) y
+  have ht' := (g).primaryComponent_quotient_comap ht
+  rw [comap_toSemilinearMapOfCompHom] at ht'
+  obtain ⟨x, hx⟩ := f.exists_sub_mem_span_image hspan hI ht' y
   have hm : x ∈ A := (Q.sub_mem_iff_left hy).mp (h hx)
   exact ((span S (f '' A)).sub_mem_iff_right (subset_span ⟨x, hm, rfl⟩)).mp hx
 
@@ -216,9 +205,17 @@ def primaryComponentSubmoduleOrderIso {I : Ideal R}
     {A : Submodule R M // I.primaryComponent (M ⧸ A) = ⊤} ≃o
     {B : Submodule S N // (I.map (algebraMap R S)).primaryComponent (N ⧸ B) = ⊤} where
   toFun A := ⟨span S (f '' A.val),
-    primaryComponent_quotient_span_image_of_algebra hf.span_range_eq_top A.property⟩
+    by
+      have hspan : span S (Set.range g) = ⊤ := by
+        simpa only [LinearMap.coe_toSemilinearMapOfCompHom] using hf.span_range_eq_top
+      have he : span S (g '' A.val) = span S (f '' A.val) := by
+        simp only [LinearMap.coe_toSemilinearMapOfCompHom]
+      rw [← he]
+      exact (g).primaryComponent_quotient_span_image hspan A.property⟩
   invFun B := ⟨(B.val.restrictScalars R).comap f,
-    primaryComponent_quotient_comap_restrictScalars B.property⟩
+    by
+      rw [← comap_toSemilinearMapOfCompHom]
+      exact (g).primaryComponent_quotient_comap B.property⟩
   left_inv A := Subtype.ext (hf.comap_span_image_eq_of_primaryComponent_eq_top hI A.property)
   right_inv B := Subtype.ext (f.span_image_comap_eq_of_primaryComponent_eq_top
     hf.span_range_eq_top (pow_one I ▸ (hI 1).2) B.property)

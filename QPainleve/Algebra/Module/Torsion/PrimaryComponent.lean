@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
+import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # Separation of one primary component -/
 
@@ -47,16 +48,13 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] {σ : R →+* S}
 /-- A semilinear map carries the `I`-primary component into the `(I.map σ)`-primary component. -/
 theorem primaryComponent_le_comap (I : Ideal R) (f : M →ₛₗ[σ] N) :
     I.primaryComponent M ≤ ((I.map σ).primaryComponent N).comap f := by
+  let := σ.toAlgebra
+  let := Module.compHom N σ
+  let := IsScalarTower.of_compHom R S N
   intro x hx
-  obtain ⟨n, hn⟩ := (I.primaryComponent_mem M x).mp hx
-  refine ((I.map σ).primaryComponent_mem N (f x)).mpr ⟨n, (mem_torsionBySet_iff _ _).mpr ?_⟩
-  intro ⟨a, ha⟩
-  have htor : (I.map σ) ^ n ≤ Ideal.torsionOf S N (f x) := by
-    rw [← Ideal.map_pow, Ideal.map_le_iff_le_comap]
-    intro r hr
-    change σ r • f x = 0
-    rw [← map_smulₛₗ, (mem_torsionBySet_iff _ _).mp hn ⟨r, hr⟩, map_zero]
-  exact (Ideal.mem_torsionOf_iff _ _).mp (htor ha)
+  apply (Ideal.mem_primaryComponent_map_iff (S := S) I).mpr
+  simpa only [coe_toLinearMapOfCompHom] using
+    (I.primaryComponent_map_mem (f.toLinearMapOfCompHom fun _ _ ↦ rfl) ⟨x, hx⟩)
 
 /-- For an injective semilinear map, the contraction of the `(I.map σ)`-primary component is
 precisely the `I`-primary component. -/
