@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.CoordinateChange
-public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
-import QPainleve.Algebra.Module.LocalizedModule.Span
+public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.AffineChart
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Image
+import all QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Coordinates
 
 /-!
 # The generic fiber in Laurent coordinates
@@ -39,8 +39,7 @@ local notation "F" => Scheme.functionField P
 local notation "V(" E ")" => ModuleCat.carrier (ObjectProperty.FullSubcategory.obj
   (Functor.obj (FiniteLocallyFreeSheaf.genericFiber P) E))
 local notation "e" => torusCoordinateAlgEquiv K 0
-local notation "aff" => IsAffineOpen.inf (isAffineOpen_basicOpen_coord K 0)
-  (isAffineOpen_basicOpen_coord K 1)
+local notation "j" => torusChart K 0
 
 attribute [local instance] Scheme.algebraOfOver
 
@@ -48,23 +47,16 @@ namespace TorusAtZero
 
 /-- The Laurent coordinate at zero as a rational function. -/
 scoped instance functionFieldAlgebra : Algebra K[T;T⁻¹] F :=
-  (((P).germToFunctionField U).hom.comp (e).toRingEquiv.toRingHom).toAlgebra
-
-theorem algebraMap_functionField_apply (p : K[T;T⁻¹]) :
-    algebraMap K[T;T⁻¹] F p = ((P).germToFunctionField U).hom (e p) := by rfl
+  (j).chartToFunctionField.toAlgebra
 
 /-- The pullback of a Laurent function along the geometric shift is rescaling. -/
 @[simp] theorem qShift_functionFieldMap_algebraMap (q : Kˣ) (p : K[T;T⁻¹]) :
     (qShift K q).hom.functionFieldMap (algebraMap K[T;T⁻¹] F p) =
-      algebraMap K[T;T⁻¹] F (rescale K q p) := by
-  rw [algebraMap_functionField_apply, algebraMap_functionField_apply,
-    ← qShift_appLE_torusCoordinateAlgEquiv_zero]
-  exact (ConcreteCategory.congr_hom ((qShift K q).hom.appLE_germToFunctionField U U
-    (qShift_preimage_inf_basicOpen_coord K q).ge) (e p)).symm
+      algebraMap K[T;T⁻¹] F (rescale K q p) :=
+  (j).functionFieldMap_chartToFunctionField j _ (torusChart_zero_comp_qShift K q) p
 
-scoped instance isFractionRing_functionField : IsFractionRing K[T;T⁻¹] F := by
-  have := functionField_isFractionRing_of_isAffineOpen P U aff
-  exact IsFractionRing.of_ringEquiv_left (e).toRingEquiv (fun _ ↦ rfl)
+scoped instance isFractionRing_functionField : IsFractionRing K[T;T⁻¹] F :=
+  (j).isFractionRing_chartToFunctionField
 
 /-- Laurent scalars on the generic fiber in the same coordinate. -/
 scoped instance genericFiberModule (E : FiniteLocallyFreeSheaf (projectiveLine K)) :
@@ -73,28 +65,48 @@ scoped instance genericFiberModule (E : FiniteLocallyFreeSheaf (projectiveLine K
 scoped instance genericFiberTower (E : FiniteLocallyFreeSheaf (projectiveLine K)) :
     IsScalarTower K[T;T⁻¹] F V(E) := IsScalarTower.of_compHom _ _ _
 
+-- Transport the affine chart and its section modules to the overlap used for gluing.
+private theorem chart_on_overlap (W : (P).Opens) [Nonempty W] (h : j ''ᵁ ⊤ = W) :
+    let a := (j).chartAlgEquivOfEq (torusChart_over K 0) h
+    (∀ p, algebraMap K[T;T⁻¹] F p = ((P).germToFunctionField W).hom (a p)) ∧
+      ∀ (E : FiniteLocallyFreeSheaf P) [Module K[T;T⁻¹] Γ(E.obj, W)],
+        (∀ (p : K[T;T⁻¹]) (x : Γ(E.obj, W)), p • x = a p • x) →
+        ∃ f : Γ(E.obj, W) →ₗ[K[T;T⁻¹]] V(E),
+          (∀ x, f x = E.sectionsToGenericFiber W x) ∧ IsLocalizedModule K[T;T⁻¹]⁰ f := by
+  subst W
+  have he : ((j).chartAlgEquivOfEq (torusChart_over K 0) rfl).toRingEquiv =
+      (j).chartRingEquiv := RingEquiv.ext fun p ↦ (j).chartAlgEquivOfEq_rfl _ p
+  refine ⟨fun p ↦ ?_, fun E m hm ↦ ?_⟩
+  · rw [Scheme.Hom.chartAlgEquivOfEq_rfl]
+    exact (j).chartToFunctionField_apply p
+  · have hm' : m = Module.compHom Γ(E.obj, j ''ᵁ ⊤) (j).chartRingEquiv.toRingHom := by
+      rw [← he]
+      exact Module.ext' _ _ hm
+    subst m
+    exact ⟨E.chartSectionsToGenericFiber j, E.chartSectionsToGenericFiber_apply j,
+      E.isLocalizedModule_chartSectionsToGenericFiber j⟩
+
+theorem algebraMap_functionField_apply (p : K[T;T⁻¹]) :
+    algebraMap K[T;T⁻¹] F p = ((P).germToFunctionField U).hom (e p) :=
+  (chart_on_overlap K U (image_torusChart_top K 0)).1 p
+
 end TorusAtZero
 
 open scoped TorusAtZero
 
 variable (E : FiniteLocallyFreeSheaf (projectiveLine K))
 
+local notation "H" => And.right (TorusAtZero.chart_on_overlap K U (image_torusChart_top K 0))
+  E (laurentModuleAt_smul K (ObjectProperty.FullSubcategory.obj E) 0)
+
 /-- Restriction to the generic point as a Laurent-linear map. -/
-def torusSectionsToGenericFiber : Γ(E.obj, U) →ₗ[K[T;T⁻¹]] V(E) where
-  toFun := E.sectionsToGenericFiber U
-  map_add' := map_add _
-  map_smul' p z := by
-    rw [laurentModuleAt_smul K E.obj 0, map_smulₛₗ]
-    rfl
+def torusSectionsToGenericFiber : Γ(E.obj, U) →ₗ[K[T;T⁻¹]] V(E) := (H).choose
 
 @[simp] theorem torusSectionsToGenericFiber_apply (z : Γ(E.obj, U)) :
-    torusSectionsToGenericFiber K E z = E.sectionsToGenericFiber U z := by rfl
+    torusSectionsToGenericFiber K E z = E.sectionsToGenericFiber U z := (H).choose_spec.1 z
 
 instance isLocalizedModule_torusSectionsToGenericFiber :
-    IsLocalizedModule K[T;T⁻¹]⁰ (torusSectionsToGenericFiber K E) :=
-  (LinearMap.isLocalizedModule_iff_span_range_eq_top (A := F) K[T;T⁻¹]⁰
-    (torusSectionsToGenericFiber K E) (E.sectionsToGenericFiber_injective U)).mpr
-      (E.span_range_sectionsToGenericFiber_eq_top U aff)
+    IsLocalizedModule K[T;T⁻¹]⁰ (torusSectionsToGenericFiber K E) := (H).choose_spec.2
 
 namespace PolynomialLattices
 
@@ -106,14 +118,17 @@ def toGenericFiber : M →ₗ[K[T;T⁻¹]] V(L.bundle) :=
   (torusSectionsToGenericFiber K L.bundle).comp L.gluedLaurentEquiv.symm.toLinearMap
 
 theorem toGenericFiber_apply (m : M) :
-    L.toGenericFiber m = L.bundle.sectionsToGenericFiber U (L.gluedLaurentEquiv.symm m) := by rfl
+    L.toGenericFiber m = L.bundle.sectionsToGenericFiber U (L.gluedLaurentEquiv.symm m) := by
+  rw [toGenericFiber, LinearMap.comp_apply, torusSectionsToGenericFiber_apply]
+  rfl
 
 @[simp] theorem toGenericFiber_gluedLaurentEquiv (z : Γ(L.bundle.obj, U)) :
     L.toGenericFiber (L.gluedLaurentEquiv z) = L.bundle.sectionsToGenericFiber U z := by
   rw [toGenericFiber_apply, LinearEquiv.symm_apply_apply]
 
-theorem injective_toGenericFiber : Function.Injective L.toGenericFiber :=
-  (L.bundle.sectionsToGenericFiber_injective U).comp L.gluedLaurentEquiv.symm.injective
+theorem injective_toGenericFiber : Function.Injective L.toGenericFiber := by
+  simp only [Function.Injective, toGenericFiber_apply]
+  exact (L.bundle.sectionsToGenericFiber_injective U).comp L.gluedLaurentEquiv.symm.injective
 
 instance isLocalizedModule_toGenericFiber : IsLocalizedModule K[T;T⁻¹]⁰ L.toGenericFiber :=
   (IsLocalizedModule.comp_iff_of_bijective_right K[T;T⁻¹]⁰ L.gluedLaurentEquiv.symm.toLinearMap

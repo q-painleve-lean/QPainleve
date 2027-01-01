@@ -8,7 +8,8 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.GenericFiber
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Saturated
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
-import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
+import QPainleve.ToricQConnection.Filtration.Opposite.Degree
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Reindex
 
 /-!
 # Index of invariant submodules of a transverse family
@@ -85,33 +86,40 @@ theorem finite_and_diagonalIndex_eq_degree_transverse :
         (𝒪₁ ⊴ₗ (E(c)).saturatedSubbundleι (e S).val hX)).hom.hom) hX) := by
   let := act
   have := tower
-  have hblock (p : ι → Prop) (m : Dual ℤ N) (hm : ∀ i, p i → 0 < m (v i)) :
-      Function.Surjective (LinearMap.pi fun i : Subtype p ↦
-        ((P i (c i)).comap S.val.subtype).mkQ) := by
-    refine surjective_pi_mkQ_comap_of_halfSpace (v := fun i : Subtype p ↦ v i)
-      (P := fun i ↦ P i.val) (fun i ↦ he i) (fun i ↦ ha i) (fun i ↦ hex i)
-      (hv.comp Subtype.val_injective) (fun i ↦ isPrimitive_def.mp (hu i))
-      (x := m) (fun i ↦ hm i i.property) S.property ?_ (fun i ↦ c i)
-    intro i
-    have := hf i
-    infer_instance
-  refine finite_and_diagonalIndex_eq_degree (e S).val (basicOpen_coord_sup_eq_top R)
-    (isAffineOpen_basicOpen_coord R 0) (isAffineOpen_basicOpen_coord R 1)
-    (L).gluedBaseEquiv.symm (S := S.val) ?_ A (fun i ↦ 0 < x (v i)) ?_ ?_
-    (hblock _ x (fun _ hi ↦ hi)) (hblock _ (-x) ?_)
-  · intro z
-    rw [PolynomialLattices.gluedBaseEquiv_symm_apply, ← PolynomialLattices.toGenericFiber_apply]
-    exact (mem_transverseInvariantOrderIso_iff ha hex hD hq he hu hf hx hb c hw S z).symm
-  · intro z
-    rw [← (L).mem_chart_iff_mem_range 0, ← SetLike.mem_coe (p := (L).chart 0),
-      coe_transverseLattices_chart, ite_eq_left rfl]
-    rfl
-  · intro z
-    rw [← (L).mem_chart_iff_mem_range 1, ← SetLike.mem_coe (p := (L).chart 1),
-      coe_transverseLattices_chart, ite_eq_right one_ne_zero]
-    simp only [Set.mem_ofPred_eq, not_lt, fun i ↦ le_iff_lt_or_eq (a := x (v i)) (b := 0), hb,
-      or_false]
-  · exact fun i hi ↦ neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hi) (hb i))
+  have ht := finite_and_diagonalIndex_inf_eq_degree_of_invariant
+    (E := E(c)) (P := P) (x := x) (v := v) («L» := (e S).val)
+    (H := ⊤) (D := S.val) hv.injOn (basicOpen_coord_sup_eq_top R)
+    (isAffineOpen_basicOpen_coord R 0) (isAffineOpen_basicOpen_coord R 1) S.property
+    (fun m _ ↦ by rw [comap_top]; exact hasPolynomialDenominators_top _)
+    (fun i _ ↦ ⟨he i, ha i, hex i, isPrimitive_def.mp (hu i), by
+      have := hf i
+      have := Subquotient.isNoetherian_comap (P i 0) (P i 1) S.val.subtype
+      exact IsNoetherian.finite _ _⟩)
+    (Submodule.topEquiv.trans (L).gluedBaseEquiv.symm) (by
+      intro y
+      rw [LinearEquiv.trans_apply, Submodule.topEquiv_apply,
+        PolynomialLattices.gluedBaseEquiv_symm_apply, ← PolynomialLattices.toGenericFiber_apply]
+      exact (mem_transverseInvariantOrderIso_iff ha hex hD hq he hu hf hx hb c hw S y.val).symm)
+    (fun i ↦ c i.val) (by
+      intro y _
+      rw [LinearEquiv.trans_apply, Submodule.topEquiv_apply, ← (L).mem_chart_iff_mem_range 0,
+        ← SetLike.mem_coe (p := (L).chart 0), coe_transverseLattices_chart, ite_eq_left rfl]
+      simp only [Set.mem_ofPred_eq, Subtype.forall]
+      exact forall_congr' fun i ↦ ⟨fun h ↦ h (hb i), fun h _ ↦ h⟩) (by
+      intro y _
+      rw [LinearEquiv.trans_apply, Submodule.topEquiv_apply, ← (L).mem_chart_iff_mem_range 1,
+        ← SetLike.mem_coe (p := (L).chart 1), coe_transverseLattices_chart,
+        ite_eq_right one_ne_zero]
+      simp only [Set.mem_ofPred_eq, Subtype.forall]
+      exact forall_congr' fun i ↦ ⟨fun h ↦ h (hb i), fun h _ ↦ h⟩)
+  dsimp only at ht
+  rw [top_inf_eq] at ht
+  obtain ⟨hk, hc, hdeg⟩ := ht
+  obtain ⟨hk', hc', hi⟩ := ker_eq_and_finite_cokernel_iff_and_diagonalIndex_of_injective
+    A (v := @Subtype.val ι (fun i ↦ x (v i) ≠ 0)) Subtype.val_injective S.val
+    (fun i hi ↦ (hi ⟨⟨i, hb i⟩, rfl⟩).elim)
+  rw [hk'] at hk
+  exact ⟨hk, hc'.mp hc, hi.symm.trans hdeg⟩
 
 include hv in
 /-- Before twisting, the Euler characteristic of the saturated subbundle

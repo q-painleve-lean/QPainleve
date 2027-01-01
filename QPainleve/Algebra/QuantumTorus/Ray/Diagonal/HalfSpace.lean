@@ -36,27 +36,6 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (hinj : Injective v) (hp : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {x : Dual ℤ N} (hx : ∀ i, 0 < x (v i))
 
-include he ha hex hinj hp hx in
-/-- Simultaneous approximation on an invariant submodule over a half-space.
-Only the initial ambient grades need to be Noetherian. -/
-theorem surjective_pi_mkQ_comap_of_halfSpace [Finite ι]
-    (hd : ∀ l, D ∈ (a l).invtSubmodule)
-    (hf : ∀ i, IsNoetherian R ((P i 0).Subquotient (P i 1))) (c : ι → ℤ) :
-    Surjective (LinearMap.pi fun i ↦ ((P i (c i)).comap D.subtype).mkQ) := by
-  let _ := Fintype.ofFinite ι
-  apply (surjective_pi_mkQ_iff_exists_sub_mem _).mpr
-  intro z
-  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace_of_noetherian_grades
-    (F := fun i n ↦ (P i n).comap D.subtype) Finset.univ
-    (fun m ↦ (exists_ray_shift_on_submodule he hd m).imp fun _ h i _ ↦ h i)
-    (fun i _ _ _ h ↦ comap_mono (ha i h))
-    (fun i _ ↦ by rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top])
-    (fun i _ ↦ by
-      have := hf i
-      exact Subquotient.isNoetherian_comap (P i 0) (P i 1) D.subtype)
-    hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
-  exact ⟨y, fun i ↦ hy i (Finset.mem_univ _)⟩
-
 /-- A surjective diagonal at one cut realizes arbitrary principal parts on
 any finite selection of rays strictly positive on one character. No primitivity
 or nonresonance is needed. -/
