@@ -9,6 +9,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
+import QPainleve.Logic.Predicate
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -54,16 +55,6 @@ variable {M N : (projectiveLine R).Modules} (i : Fin 2)
     (D : CyclicEndFlag p F m a t d L) (E : CyclicEndFlag p G m a t' d' K)
 
 local notation "J" => Fin (r + 1)
-
-private theorem existsUnique_forall_of_subsingleton {X Y : Type*} [Nonempty Y]
-    {Q : X → Prop} {T : X → Y → Prop}
-    (hu : ∀ x y, Q x → Q y → x = y) (h : ∀ j, ∃! x, Q x ∧ T x j) :
-    ∃! x, Q x ∧ ∀ j, T x j := by
-  obtain ⟨j⟩ := ‹Nonempty Y›
-  obtain ⟨x, ⟨hx, _⟩, _⟩ := h j
-  refine ⟨x, ⟨hx, fun l ↦ ?_⟩, fun y hy ↦ hu y x hy.1 hx⟩
-  obtain ⟨y, ⟨hy, ht⟩, _⟩ := h l
-  exact hu y x hy hx ▸ ht
 
 include hp D E
 
@@ -114,7 +105,7 @@ theorem forall_mem_imp_iff_existsUnique_map_lattice
   · intro h
     obtain ⟨c, ⟨hc, hm⟩, _⟩ := existsUnique_forall_of_subsingleton
       (fun _ _ h₁ h₂ ↦ (LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))
-      (fun j ↦ (ht j).mp (h j))
+      (fun j ↦ ((ht j).mp (h j)).exists)
     have h' := semiconj_of_comp_eq R i hp D E hF hG hc
     refine ⟨c, ⟨hc, h', fun n j ↦ ?_⟩,
       fun _ he ↦ (LinearMap.cancel_right hp).mp (he.1.trans hc.symm)⟩
@@ -150,16 +141,15 @@ theorem forall_mem_iff_existsUnique_equiv_lattice
   constructor
   · intro h
     obtain ⟨e, ⟨he, hm⟩, _⟩ := existsUnique_forall_of_subsingleton
-      (fun x y h₁ h₂ ↦ hu x y (h₁.trans h₂.symm)) (fun j ↦ (ht j).mp (h j))
+      (fun x y h₁ h₂ ↦ hu x y (h₁.trans h₂.symm)) (fun j ↦ ((ht j).mp (h j)).exists)
     have h' := semiconj_of_comp_eq R i hp D E hF hG he
     refine ⟨e, ⟨he, h', fun n j ↦ ?_⟩, fun x hx ↦ hu x e (hx.1.trans he.symm)⟩
     have hz (x : A) : e ((unitX : R⸨X⸩ˣ) • x) = (unitX : R⸨X⸩ˣ) • e x :=
       e.toLinearMap.map_smul_of_tower _ _
     have hz' (x : B) : e.symm ((unitX : R⸨X⸩ˣ) • x) = (unitX : R⸨X⸩ˣ) • e.symm x :=
       e.symm.toLinearMap.map_smul_of_tower _ _
-    have hi (x : B) : e.symm (G x) = F (e.symm x) := by
-      apply e.injective
-      rw [e.apply_symm_apply, show ∀ y, e (F y) = G (e y) from h', e.apply_symm_apply]
+    have hi : Function.Semiconj e.symm G F :=
+      Function.Semiconj.inverse_left h' e.symm_apply_apply e.apply_symm_apply
     apply e.toEquiv.bijOn'
     · exact (D.mapsTo_lattice_iff E hz h' n j).mpr
         ((D.mapsTo_lattice_iff E hz h' (k j) j).mp (hm j).mapsTo)

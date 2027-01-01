@@ -20,7 +20,7 @@ out mixing the factors, without presupposing a diagonal map.
 
 public noncomputable section
 
-open scoped PowerSeries LaurentSeries Pointwise
+open scoped PowerSeries LaurentSeries
 open AlgebraicGeometry CategoryTheory LaurentPolynomial Submodule
 open AlgebraicGeometry.Scheme.Modules
 
@@ -38,16 +38,6 @@ local notation "U" => D(0) ⊓ D(1)
 attribute [local instance] Scheme.algebraOfOver
 
 variable (M : (projectiveLine R).Modules) (i : Fin 2)
-
-open TauCeti.LaurentSeries
-
-/-- The image of torus sections is stable in both directions under
-the parameter of either chart. -/
-theorem unitX_smul_range_torusExpansion :
-    (unitX : R⸨X⸩ˣ) • Set.range (torusExpansion R M i) = Set.range (torusExpansion R M i) := by
-  let := laurentModuleAt R M i
-  exact ((LinearMap.range (torusExpansion R M i)).restrictScalars R
-    |>.exists_restrictScalars_laurentPolynomial_iff).mp ⟨_, rfl⟩
 
 variable {M} {N : (projectiveLine R).Modules}
     {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]

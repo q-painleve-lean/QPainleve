@@ -133,9 +133,8 @@ theorem forall_mem_iff_existsUnique_iso_extension [M.IsQuasicoherent] [N.IsQuasi
       simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         torusExpansionMap_torusExpansion] at he
       rw [← he]
-      refine ⟨fun hx ↦ hs.mapsTo hx, fun hx ↦ ?_⟩
-      obtain ⟨z, hz, hez⟩ := hs.surjOn hx
-      exact c.injective hez ▸ hz
+      change _ ∈ (L i j : Set (A i j)) ↔ c _ ∈ (K i j : Set (B i j))
+      rw [← hs.image_eq, c.injective.mem_set_image]
     obtain ⟨φ, hφ, hu⟩ := (existsUnique_iso_appₗ_inf_eq_iff_bijOn_chartRange R hm hn
       g.toLinearMap).mpr (fun i ↦ g.toEquiv.bijOn fun x ↦ (hg i x).symm)
     exact ⟨φ, ⟨hφ, by rw [hφ]; exact h⟩, fun ψ hψ ↦ hu ψ hψ.1⟩

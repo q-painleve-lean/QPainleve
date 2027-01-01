@@ -92,6 +92,6 @@ theorem forall_mem_iff_of_expansion_iff_existsUnique
     exact LinearEquiv.toLinearMap_injective ((cancel_right hp).mp (he.trans hc.symm))
   · rintro ⟨e, ⟨rfl, he⟩, _⟩ w
     change π (f w) ∈ (L : Set M) ↔ e (π (f w)) ∈ (K : Set N)
-    simp only [← he.image_eq, Set.mem_image, e.injective.eq_iff, exists_eq_right]
+    rw [← he.image_eq, e.injective.mem_set_image]
 
 end LinearMap
