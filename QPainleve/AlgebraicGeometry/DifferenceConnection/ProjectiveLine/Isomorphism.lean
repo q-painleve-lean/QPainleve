@@ -5,24 +5,22 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Fitting
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.Horizontal
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Family
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.Invariants
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
+import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Flagged
+import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Rigidity
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
-import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.AffineOpen
-import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Pullback
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
 import QPainleve.CategoryTheory.Linear.MapScalar
-import TauCeti.Algebra.Algebra.Hom
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 
 /-! # The isomorphism locus of two relative projective-line shift connections -/
 
 public section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.projectiveLine TauCeti.FunctorOfPoints
 open AlgebraicGeometry.Scheme.Modules
 
@@ -60,94 +58,43 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       ∀ i j : D(S).obj E ≅ D(S).obj F,
         ∃! c : Sˣ, (c : S) • i.hom.hom.hom.hom = j.hom.hom.hom.hom := by
   intro Iso
-  have hI := hrI.isEffectiveCartier
-  have hT (T : Type u) [CommRing T] [Algebra R T] :=
-    (hrI.comap_of_isPullback (isPullback_baseChangeProjection R T)).isEffectiveCartier
-  have := I.isAffineHom_support_compl_ι_of_locallyPrincipal hI.locallyPrincipal
-  have := hI.isSchemeTheoreticallyDominant_support_compl_ι
-  obtain ⟨n, ⟨a, ha, _⟩, ⟨b, hb, _⟩⟩ := ((E.eventually_existsUnique_clearsPoles_pow hI.fg_ideal).and
-    (F.eventually_existsUnique_clearsPoles_pow hI.fg_ideal)).exists
-  have hL := Scheme.isInvertible_le_isFiniteLocallyFree _ _
-    (TauCeti.isEffectiveCartier_pow hI n).isInvertible_sheaf
-  let i := (qShift R q).hom
-  let s := fun (S : Type u) [CommRing S] [Algebra R S] ↦
-    (qShift S (q.map (algebraMap R S))).hom
-  let Y : FiniteLocallyFreeSheaf (projectiveLine R) :=
-    ⟨(Scheme.Modules.pullback i).obj F.sheaf.obj, isFiniteLocallyFree_pullback i F.sheaf.property⟩
-  have ht (S T : Type u) [CommRing S] [Algebra R S] [CommRing T] [Algebra R T]
-      [Algebra S T] [IsScalarTower R S T] :
-      baseChangeProjection S T ≫ s S = s T ≫ baseChangeProjection S T := by
-    dsimp only [s]
-    rw [baseChangeProjection_comp_qShift]
-    exact congrArg (fun u ↦ (qShift T u).hom ≫ baseChangeProjection S T)
-      (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R S T) q)
-  let sq (S : Type u) [CommRing S] [Algebra R S] :
-      CommSq (s S) (baseChangeProjection R S) (baseChangeProjection R S) i :=
-    ⟨(baseChangeProjection_comp_qShift R S q).symm⟩
-  let L : FiniteLocallyFreeSheaf (projectiveLine R) := ⟨_, hL⟩
-  let op := fun (S : Type u) [CommRing S] [Algebra R S] ↦
-    horizontalOperator S (sq S) a b
-  have he (T : Type u) [CommRing T] [Algebra R T] :
-      Iso T ↔ ∃ g, op T g = 0 ∧ IsIso g := by
-    have := (I.comap (baseChangeProjection R T)).isAffineHom_support_compl_ι_of_locallyPrincipal
-      (hT T).locallyPrincipal
-    have := (hT T).isSchemeTheoreticallyDominant_support_compl_ι
-    simp only [Iso, qShiftPullback_def, op, horizontalOperator_eq_zero_iff]
-    exact nonempty_iso_iff_exists_isClearedHorizontal_and_isIso _
-      (baseChangeProjection_comp_qShift R T q) E F a b (by
-        have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n
-          (baseChangeProjection R T) E.sheaf.obj
-        infer_instance) ha hb
-  obtain ⟨J, ⟨hfg, hJ, hW, hS⟩, -⟩ :=
-    existsUnique_fg_cutsOutOn_isIso_of_hasNonpositiveInvariantDegrees
-      (B := E.sheaf ⊗ L) (C := Y) h hc (fun S _ _ g ↦ op S g) (by
-        intro S T _ _ _ _ _ _ g
-        exact modulesPullHom_horizontalOperator S T (sq S) (sq T)
-          (⟨(ht S T).symm⟩ : CommSq (s T) (baseChangeProjection S T)
-            (baseChangeProjection S T) (s S))
-          (baseChangeProjection_comp_baseChangeProjection R S T) a b g)
-      (fun S _ _ c g ↦ (op S).map_smul c g) hr hd hle (by
-        intro K _ _ _ g hg _
-        have := (hs.at K).nonempty
-        have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n
-          (baseChangeProjection R K) E.sheaf.obj
-        have hE := hs.toRational K
-        have hF := hs'.toRational K
-        rw [qShiftPullback_def] at hE hF
-        refine ⟨_, _, _, ?_, ?_, hE, hF, ?_⟩
-        · exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R K)).app E.sheaf
-        · exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R K)).app F.sheaf
-        · exact exists_toRational_of_isClearedHorizontal _
-            (baseChangeProjection_comp_qShift R K q) E F a b inferInstance ha hb
-            ((horizontalOperator_eq_zero_iff ..).mp hg))
-  have he' : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ g, op T g = 0 ∧ IsIso g := by
-    funext T _ _
-    exact propext (he T)
-  rw [← he'] at hJ hW
-  have he'' : FppfLocallyIsomorphic q E F = FppfLocally Iso := by
+  have hp (p : PrimeSpectrum R) : 0 < fiberRank F.sheaf p :=
+    (Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
+      (hd p).ne')).trans_le (hr p)
+  have hi (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
+      (f : D(K).obj E ⟶ D(K).obj F) : f ≠ 0 → IsIso f :=
+    (hs.at K).isIso_of_ne_zero (hs'.at K) (hr _) (hd _) (hle _) f
+  -- The empty family imposes no flag equations.
+  let X : PEmpty.{1} → Scheme.{u} := PEmpty.elim
+  have : ∀ i, (X i).Over (Spec (.of R)) := fun i ↦ i.elim
+  have : ∀ i, AlgebraicGeometry.IsFinite (X i ↘ Spec (.of R)) := fun i ↦ i.elim
+  let j : ∀ i, X i ⟶ projectiveLine R := fun i ↦ i.elim
+  have : ∀ i, (j i).IsOver (Spec (.of R)) := fun i ↦ i.elim
+  have H := existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero E F
+    (τ := fun T _ _ ↦ (qShift T (q.map (algebraMap R T))).hom)
+    (fun T _ _ ↦ baseChangeProjection_comp_qShift R T q) h hc hrI j (k := fun _ ↦ 0)
+    (fun i ↦ i.elim) (fun i ↦ i.elim) hp (by
+      intro K _ _ _
+      specialize hi K
+      rw [qShiftPullback_def] at hi
+      exact fun f _ ↦ hi f)
+  simp only [IsEmpty.forall_iff, exists_true_iff_nonempty, forall_true_left] at H
+  obtain ⟨J, ⟨hfg, hJ, hW, hS⟩, -⟩ := H
+  have he : FppfLocallyIsomorphic q E F = FppfLocally Iso := by
     funext T _ _
     exact propext (fppfLocallyIsomorphic_iff ..)
-  rw [← he''] at hJ
+  simp only [Iso, qShiftPullback_def] at he ⊢
+  rw [← he] at hJ
   refine ⟨J, ⟨hfg, hJ, hW, ?_⟩, fun I hI ↦ hI.2.1.unique hJ⟩
   intro S _ _
   obtain ⟨hz, hscalar⟩ := hS S
-  refine ⟨by rw [he']; exact hz, ?_⟩
+  refine ⟨hz, ?_⟩
   rw [qShiftPullback_def]
+  intro i j
+  refine (existsUnique_congr ?_).mp (hscalar i j)
+  intro c
   let p := baseChangeProjection R S
   have e := baseChangeProjection_comp_qShift R S q
-  let g := RelativeDifferenceConnection.toModuleHom p e E F
-  have H (i : (pullback p e I).obj E ≅ (pullback p e I).obj F) :
-      op S (g i.hom) = 0 ∧ IsIso (g i.hom) := by
-    have := (I.comap p).isAffineHom_support_compl_ι_of_locallyPrincipal (hT S).locallyPrincipal
-    have := (hT S).isSchemeTheoreticallyDominant_support_compl_ι
-    exact ⟨(horizontalOperator_eq_zero_iff ..).mpr
-      (isClearedHorizontal_toModuleHom p e E F a b ha hb i.hom),
-      (isIso_toModuleHom_iff ..).mpr i.isIso_hom⟩
-  intro i j
-  refine (existsUnique_congr ?_).mp
-    (hscalar _ _ (H i).1 (H j).1 (H i).2 (H j).2)
-  intro c
-  unfold g
   erw [RelativeDifferenceConnection.toModuleHom_def p e E F i.hom,
     RelativeDifferenceConnection.toModuleHom_def p e E F j.hom]
   erw [FiniteLocallyFreeSheaf.toModuleHom_def, FiniteLocallyFreeSheaf.toModuleHom_def,

@@ -94,13 +94,7 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
   have hD (T : Type u) [CommRing T] [Algebra R T] :
       Epi ((Scheme.Modules.pullback (Scheme.Opens.ι (I.comap (p(T))).support.compl)).map
         ((Scheme.Modules.pullback (p(T))).map ((I ^ n).tensorSheafι E.sheaf.obj))) := by
-    have hu := (I.comap_eq_top_iff _).mpr (Scheme.Opens.ι_preimage_self _)
-    have htop : (I ^ n).comap (Scheme.Opens.ι I.support.compl) = ⊤ := by
-      rw [Scheme.IdealSheafData.comap_pow, hu, ← Scheme.IdealSheafData.one_eq_top, one_pow]
-    let sq := (⟨Scheme.Hom.resLE_comp_ι (p(T)) (I.compl_support_comap (p(T))).le⟩ :
-      CommSq ((p(T)).resLE _ _ (I.compl_support_comap (p(T))).le) _ _ (p(T)))
-    have := (I ^ n).isIso_pullback_map_pullback_map_tensorSheafι_of_comap_eq_top
-      sq htop E.sheaf.obj
+    have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n (p(T)) E.sheaf.obj
     infer_instance
   let W : FiniteLocallyFreeSheaf (projectiveLine R) := ⟨(I ^ n).sheaf,
     Scheme.isInvertible_le_isFiniteLocallyFree _ _
