@@ -24,6 +24,15 @@ open LaurentPolynomial TauCeti
     (laurentEval_comp_toLaurentAlg (R := R)
       (laurentEvalEquiv.symm (AlgHom.id R R[T;T⁻¹]))).symm
 
+open scoped Polynomial in
+/-- The polynomial variable acts bijectively on every Laurent polynomial action. -/
+theorem LaurentPolynomial.bijective_X_smul {R : Type*} [CommSemiring R] (V : Type*)
+    [MulAction R[X] V] [MulAction R[T;T⁻¹] V] [IsScalarTower R[X] R[T;T⁻¹] V] :
+    Function.Bijective (fun x : V ↦ (Polynomial.X : R[X]) • x) := by
+  simp_rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹] (Polynomial.X : R[X]),
+    algebraMap_eq_toLaurent, Polynomial.toLaurent_X]
+  exact (isUnit_T 1).smul_bijective
+
 /-- Polynomial functional calculus in the action of the Laurent generator
 is the restriction of the Laurent action along the polynomial inclusion. -/
 @[simp] theorem Polynomial.aeval_lsmul_T_one {R M : Type*} [CommSemiring R] [AddCommMonoid M]
