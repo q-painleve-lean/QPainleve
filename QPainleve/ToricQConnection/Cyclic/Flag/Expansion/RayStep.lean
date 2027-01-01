@@ -37,20 +37,6 @@ local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ 
 
 variable (D : CyclicEndFlag p F m a t d L)
 
-local notation "Z" => coordinate R M
-
-/-- Full periods in either direction are powers of the local coordinate
-at every intermediate stage. -/
-theorem coe_lattice_mul_period (n : ℤ) (j : Fin (r + 1)) :
-    (D.lattice (m * n) j : Set M) = (unitX : R⸨X⸩ˣ) ^ n • (D.stage j : Set M) := by
-  have he := D.translate_eq 0 j n 0
-  rw [zpow_zero, mul_one, lattice_zero, mul_zero, add_zero, zero_add] at he
-  change ((D.lattice (m * n) j).toSubmodule.restrictScalars R : Set M) = _
-  rw [← he]
-  change (Z ^ n) '' (D.stage j : Set M) = _
-  rw [show ⇑(Z ^ n) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ n • x from funext (coordinate_zpow_apply n),
-    Set.image_smul]
-
 section
 
 variable [AddCommMonoid W] [Module R W] (f : W →ₗ[R] M)
@@ -69,15 +55,15 @@ theorem rayStep_def (k : ℤ) (j : Fin (r + 1)) :
   rw [rayStep]
   rfl
 
-@[simp] theorem rayStep_first (k : ℤ) :
+theorem rayStep_first (k : ℤ) :
     D.rayStep f k 0 = D.rayStep f (k + 1) (Fin.last r) := by
   rw [rayStep, rayStep, lattice_first]
 
-theorem monotone_rayStep (k : ℤ) : Monotone (D.rayStep f k) := by
+theorem rayStep_right_monotone (k : ℤ) : Monotone (D.rayStep f k) := by
   intro i j hij w hw
   exact (D.mem_rayStep f).mpr (D.lattice_right_monotone k hij ((D.mem_rayStep f).mp hw))
 
-theorem antitone_rayStep (j : Fin (r + 1)) : Antitone fun k ↦ D.rayStep f k j := by
+theorem rayStep_left_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.rayStep f k j := by
   intro k l hkl w hw
   exact (D.mem_rayStep f).mpr (D.lattice_left_antitone j hkl ((D.mem_rayStep f).mp hw))
 
@@ -89,8 +75,9 @@ theorem iSup_rayStep (j : Fin (r + 1)) : ⨆ k, D.rayStep f k j = ⊤ := by
     (Q := (D.stage j).toSubmodule) (z := unitX) (r := PowerSeries.X)
     (val_unitX.trans PowerSeries.coe_X.symm)
     (by rw [(D.stage j).span_eq_top]; exact Set.subset_univ _)
-  apply (le_iSup (fun k ↦ D.rayStep f k j) (m * n) : _ ≤ _)
-  rw [mem_rayStep, ← SetLike.mem_coe, coe_lattice_mul_period]
+  apply le_iSup (fun k ↦ D.rayStep f k j) (0 + m * n)
+  change f w ∈ (D.lattice (0 + m * n) j).toSubmodule
+  rw [lattice_add_mul_period, lattice_zero]
   exact hn (mem_span_singleton_self _)
 
 /-- A single projection can have a kernel. Testing all degrees
@@ -106,9 +93,8 @@ theorem iInf_rayStep (j : Fin (r + 1)) : ⨅ k, D.rayStep f k j = LinearMap.ker 
     (val_unitX.trans PowerSeries.coe_X.symm) hs.toIsHausdorff
   rw [← Submodule.mem_bot (R := R⟦X⟧), ← he, mem_iInf]
   intro n
-  have hw := (D.mem_rayStep f).mp (h (m * n))
-  rw [← SetLike.mem_coe, coe_lattice_mul_period] at hw
-  exact hw
+  rw [← D.lattice_zero j, ← D.lattice_add_mul_period 0 n j]
+  exact h (0 + m * n)
 
 variable {f} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
     (hf : span R⸨X⸩ (Set.range f) = ⊤)

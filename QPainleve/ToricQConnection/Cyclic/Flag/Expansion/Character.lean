@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.RayStep
 public import QPainleve.Algebra.QuantumTorus.Character
 import QPainleve.Algebra.Group.Action.Pow
 
@@ -68,7 +67,7 @@ theorem map_character_rayStep {e : ℤ}
   rw [MulAction.apply_ordered_smul hX hY, zpow_mul]
 
 /-- At zero the global coordinate is the local coordinate. -/
-theorem map_zero_rayStep
+theorem map_character_rayStep_zero
     (hX : ∀ w, f (X • w) = z • f w)
     (hY : ∀ w, f (Y • w) = F • f w)
     (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
@@ -79,7 +78,7 @@ theorem map_zero_rayStep
 
 /-- At infinity the global coordinate is the inverse local coordinate.
 The law is unchanged if the starting degree is displaced by one period. -/
-theorem map_infty_rayStep
+theorem map_character_rayStep_infty
     (hX : ∀ w, f (X • w) = z⁻¹ • f w)
     (hY : ∀ w, f (Y • w) = F • f w)
     (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :

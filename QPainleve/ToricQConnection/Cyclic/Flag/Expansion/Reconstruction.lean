@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.RayStep
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
 import TauCeti.Algebra.Module.Equiv.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
@@ -48,13 +47,6 @@ section
 
 variable [AddCommMonoid W] [Module R W] {f : W →ₗ[R] M}
 
-private theorem range_unitX (hz : z • f.range = f.range) :
-    (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
-  have he : z '' Set.range f = Set.range f :=
-    congrArg (fun U : Submodule R M ↦ (U : Set M)) hz
-  rwa [show ⇑z = fun x ↦ (unitX : R⸨X⸩ˣ) • x from funext coordinate_apply,
-    Set.image_smul] at he
-
 /-- Spanning the punctured factor already gives surjectivity on
 the first cyclic quotient, even for a noninjective expansion. -/
 theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
@@ -68,7 +60,7 @@ theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
     hF (smulOfUnit_smul p _), zpow_one] at h
   refine top_unique (le_trans ?_ (sup_le_sup_right h _))
   have he := LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top
-    (range_unitX hz) hf hU
+    ((coordinate_smul_range_eq_iff f).mp hz) hf hU
   rw [sup_comm, ← hz, ← Submodule.smul_sup', he]
   intro x _
   rw [mem_pointwise_smul_iff_inv_smul_mem]
@@ -82,18 +74,9 @@ variable [AddCommGroup W] [Module R W] {B : Operators q (Module.End R W)} {f : W
 
 local notation "Y" => toLinearEquiv B.F
 
-private def operators {x : M ≃ₗ[R] M} (h : F * x = smulOfUnit p * x * F) :
-    Operators p (Module.End R M) where
-  X := ofLinearEquiv x
-  F := ofLinearEquiv F
-  relation := by
-    apply (generalLinearEquiv R M).injective
-    rw [map_mul, map_mul, map_mul]
-    exact h
-
 private theorem inv_relation (h : F * z = smulOfUnit q⁻¹ * z * F) :
     F * z⁻¹ = smulOfUnit q * z⁻¹ * F := by
-  have he := (operators h).F_mul_inv_X
+  have he := (Operators.ofLinearEquivs h).F_mul_inv_X
   rw [inv_inv] at he
   exact he
 
@@ -122,13 +105,13 @@ def zeroRayEquiv (hm : 0 < m)
     CyclicEndFlag q F m a t d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C} := by
-  let A := operators (mul_coordinate hF)
+  let A := Operators.ofLinearEquivs (mul_coordinate hF)
   have hi : f ∈ B.intertwiners A := (B.mem_intertwiners_iff A f).mpr ⟨hY, hX⟩
   have hd : P ≤ T • P ⊔ f.range := by
     rw [c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top
       ((toLinearEquiv B.X).map_range_of_intertwine z f f hX) hf]
     exact le_top
-  exact (stageEquiv (L := L) t d hm hF c.bezout).trans
+  exact (stageEquiv (L := L) hm hF t d c.bezout).trans
     (Operators.zeroExpansionEquiv t d hi c hd n)
 
 @[simp] theorem zeroRayEquiv_apply (n : ℤ)
@@ -155,7 +138,7 @@ theorem lattice_zeroRayEquiv_symm (n : ℤ)
     (((zeroRayEquiv t d hm hF c hX hY hf n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
-  rw [← span_image_rayStep _ (range_unitX hz) hf,
+  rw [← span_image_rayStep _ ((coordinate_smul_range_eq_iff f).mp hz) hf,
     ← zeroRayEquiv_apply t d hm hF c hX hY hf, Equiv.apply_symm_apply]
 
 variable {t d}
@@ -197,12 +180,12 @@ def inftyRayEquiv (hm : 0 < m)
     CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
-  let A := operators (inv_relation (mul_coordinate hF))
+  let A := Operators.ofLinearEquivs (inv_relation (mul_coordinate hF))
   have hi : f ∈ B.intertwiners A := (B.mem_intertwiners_iff A f).mpr ⟨hY, hX⟩
   have hd : P ≤ T • P ⊔ f.range := by
     rw [c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top (range_stable_inv hX) hf]
     exact le_top
-  exact (stageEquiv (L := L) (fun i ↦ ↑(t i)⁻¹) d hm hF c.bezout).trans
+  exact (stageEquiv (L := L) hm hF (fun i ↦ ↑(t i)⁻¹) d c.bezout).trans
     (Operators.inftyExpansionEquiv t d hi c hd n)
 
 @[simp] theorem inftyRayEquiv_apply (n : ℤ)
@@ -228,7 +211,7 @@ theorem lattice_inftyRayEquiv_symm (n : ℤ)
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
     (((inftyRayEquiv t d hm hF c hX hY hf n).symm C).lattice (n + m) j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  rw [← span_image_rayStep _ (range_unitX (range_stable_inv hX)) hf,
+  rw [← span_image_rayStep _ ((coordinate_smul_range_eq_iff f).mp (range_stable_inv hX)) hf,
     ← inftyRayEquiv_apply t d hm hF c hX hY hf, Equiv.apply_symm_apply]
 
 variable {t d}
