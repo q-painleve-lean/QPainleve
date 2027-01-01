@@ -34,6 +34,24 @@ variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (D : CyclicEndFlag p F m a t d L)
 
+/-- The subquotient of two lattice positions has the prescribed jet rank,
+including rank zero for reversed positions in the same degree. -/
+theorem finite_projective_rankAtStalk_cyclicJet (k : ℤ) (n : ℕ) (i j : Fin (r + 1)) :
+    let U := (D.lattice k i).toSubmodule.restrictScalars R
+    let V := (D.lattice (k + n) j).toSubmodule.restrictScalars R
+    Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x = cyclicJetRank d n i j := by
+  obtain ⟨u, v, h⟩ := D.flag
+  dsimp only
+  cases n with
+  | zero =>
+    rw [Nat.cast_zero, add_zero, cyclicJetRank_zero]
+    exact (D.shift h.cyclic.bezout k).flag.finite_projective_rankAtStalk_subquotient j i
+  | succ n =>
+    rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega,
+      D.restrictScalars_lattice h.cyclic.bezout, D.restrictScalars_lattice h.cyclic.bezout]
+    exact (h.finite_projective_rankAtStalk_stage_subquotient k n i j).2
+
 /-- The jet between nested flag positions separated by `n` degrees is finite
 projective. In a stationary degree, inclusion suffices even for reversed indices,
 when the lattices coincide and the interval has rank zero. -/
@@ -44,18 +62,14 @@ theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (i
     D.lattice (k + n) j ≤ D.lattice k i ∧ Module.Finite R (U.Subquotient V) ∧
       Module.Projective R (U.Subquotient V) ∧
       ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x = cyclicJetRank d n i j := by
-  obtain ⟨u, v, h⟩ := D.flag
-  dsimp only
-  cases n with
-  | zero =>
-    rw [Nat.cast_zero, add_zero, cyclicJetRank_zero]
-    exact ⟨hj rfl, (D.shift h.cyclic.bezout k).flag.finite_projective_rankAtStalk_subquotient j i⟩
-  | succ n =>
-    rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega]
-    change (D.lattice (k + 1 + n) j).toSubmodule ≤ (D.lattice k i).toSubmodule ∧ _
-    rw [← Submodule.restrictScalars_le R, D.restrictScalars_lattice h.cyclic.bezout,
-      D.restrictScalars_lattice h.cyclic.bezout]
-    exact h.finite_projective_rankAtStalk_stage_subquotient k n i j
+  refine ⟨?_, D.finite_projective_rankAtStalk_cyclicJet k n i j⟩
+  by_cases hn : n = 0
+  · simpa only [hn, Nat.cast_zero, add_zero] using hj hn
+  calc
+    D.lattice (k + n) j ≤ D.lattice (k + 1) j := D.lattice_left_antitone j (by omega)
+    _ ≤ D.lattice (k + 1) (Fin.last r) := D.lattice_right_monotone _ (Fin.le_last j)
+    _ = D.lattice k 0 := (D.lattice_first k).symm
+    _ ≤ D.lattice k i := D.lattice_right_monotone _ (Fin.zero_le i)
 
 /-- Each complete period, starting from any step, has coefficient rank
 `m * ∑ i, d i`. The two partial flags at its ends are complementary. -/

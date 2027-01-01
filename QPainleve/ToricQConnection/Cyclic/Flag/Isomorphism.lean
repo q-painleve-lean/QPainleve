@@ -73,20 +73,7 @@ theorem map_lattice_eq_of_cyclicJetRank_le
     (hj : (D.lattice (k + n) j).toSubmodule.map f ≤ (B.lattice (l + n') j').toSubmodule)
     (hr : cyclicJetRank d n i j ≤ cyclicJetRank c n' i' j') :
     (D.lattice (k + n) j).toSubmodule.map f = (B.lattice (l + n') j').toSubmodule := by
-  have hsource :
-      let U := (D.lattice k i).toSubmodule.restrictScalars R
-      let V := (D.lattice (k + n) j).toSubmodule.restrictScalars R
-      Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
-        ∀ x : PrimeSpectrum R, Module.rankAtStalk (U.Subquotient V) x = cyclicJetRank d n i j := by
-    cases n with
-    | zero =>
-      obtain ⟨u, v, h⟩ := D.flag
-      dsimp only
-      rw [Nat.cast_zero, add_zero, cyclicJetRank_zero]
-      exact (D.shift h.cyclic.bezout k).flag.finite_projective_rankAtStalk_subquotient j i
-    | succ n =>
-      exact (D.finite_projective_rankAtStalk_lattice_subquotient k (n + 1) i j (by simp)).2
-  obtain ⟨hfin, hp, hU⟩ := hsource
+  obtain ⟨hfin, hp, hU⟩ := D.finite_projective_rankAtStalk_cyclicJet k n i j
   obtain ⟨hl, _, hq, hV⟩ :=
     B.finite_projective_rankAtStalk_lattice_subquotient l n' i' j' he
   refine le_antisymm hj ?_
