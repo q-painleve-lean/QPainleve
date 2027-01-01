@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Shift
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Approximation
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.OppositeShifts
 import QPainleve.Algebra.Group.Action.Pow

@@ -11,11 +11,11 @@ public import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Lifting
 
 /-!
-# Shifts and approximation at one cyclic end
+# Simultaneous approximation at one cyclic end
 
-All rows at an end are expansions of a common module of sections. Translation
-only uses the coordinate action. Simultaneous approximation uses the span
-of the joint expansion, even when individual projections have kernels.
+The intersection of the row bounds is the preimage of their product.
+The span of the joint expansion gives simultaneous lifts even when
+individual projections have kernels.
 -/
 
 public noncomputable section
