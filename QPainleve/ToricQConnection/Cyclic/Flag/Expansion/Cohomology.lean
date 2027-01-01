@@ -92,6 +92,25 @@ theorem exists_subsingleton_cohomology_one_of_expansionStep (c : ι → ℤ) :
 local notation "row(" s ")" => fun i n ↦ P(i,n,s i)
 
 include h₀ h₁ hm in
+/-- The intersection of the cyclic cuts is finite projective whenever
+the cuts are sufficiently loose and their two chart conditions are exact.
+This does not require the Laurent span at zero to split. -/
+theorem exists_finite_projective_intersectionStep_of_expansionStep
+    (c : ι → ℤ) :
+    ∃ n : ℕ, ∀ l : ι → ℤ, (∀ i, e i → l i ≤ c i - n) → (∀ i, ¬e i → l i ≤ c i) →
+      ∀ (s : ∀ i, Fin (r i + 1)) (K : PolynomialLattices R W),
+      (∀ x, (∀ i, e i → x ∈ P(i,l i,s i)) ↔ x ∈ K.chart 0) →
+      (∀ x, (∀ i, ¬e i → x ∈ P(i,l i,s i)) ↔ x ∈ K.chart 1) →
+      Module.Finite R (intersectionStep (row(s)) l) ∧
+      Module.Projective R (intersectionStep (row(s)) l) := by
+  obtain ⟨n, hn⟩ := exists_subsingleton_cohomology_one_of_expansionStep D e h₀ h₁ hm c
+  refine ⟨n, fun l h g s K hu hv ↦ ?_⟩
+  obtain ⟨hf, hp, _⟩ := hn l h g s K (fun x ↦ (hu x).mp) (fun x ↦ (hv x).mp)
+  let a := K.cohomologyZeroEquivKer (fun i ↦ P(i,l i,s i)) e hu hv
+  rw [← ker_filtrationDiagonal, filtrationDiagonal_def]
+  exact ⟨Module.Finite.equiv a, Module.Projective.of_equiv a⟩
+
+include h₀ h₁ hm in
 /-- The hypotheses on a starting cut for the transverse construction
 follow from expansion at the two ends. A single bound gives surjectivity
 and a finite projective intersection for every looser cut realized by
@@ -110,14 +129,10 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionS
         Module.Finite R (intersectionStep (row(s)) l) ∧
         Module.Projective R (intersectionStep (row(s)) l) := by
   obtain ⟨n, hn⟩ := exists_forall_surjective_filtrationDiagonal_expansionStep D e h₀ h₁ hp hm c
-  obtain ⟨k, hk⟩ := exists_subsingleton_cohomology_one_of_expansionStep D e h₀ h₁ hm c
+  obtain ⟨k, hk⟩ := exists_finite_projective_intersectionStep_of_expansionStep D e h₀ h₁ hm c
   refine ⟨max n k, fun l h g s K hu hv ↦ ⟨hn l (fun i hi ↦ ?_) g s, ?_⟩⟩
   · exact (h i hi).trans (sub_le_sub_left (Int.ofNat_le.mpr (le_max_left n k)) _)
-  obtain ⟨hf, hp', _⟩ := hk l (fun i hi ↦
-    (h i hi).trans (sub_le_sub_left (Int.ofNat_le.mpr (le_max_right n k)) _)) g s K
-    (fun x ↦ (hu x).mp) (fun x ↦ (hv x).mp)
-  let a := K.cohomologyZeroEquivKer (fun i ↦ P(i,l i,s i)) e hu hv
-  rw [← ker_filtrationDiagonal, filtrationDiagonal_def]
-  exact ⟨Module.Finite.equiv a, Module.Projective.of_equiv a⟩
+  exact hk l (fun i hi ↦
+    (h i hi).trans (sub_le_sub_left (Int.ofNat_le.mpr (le_max_right n k)) _)) g s K hu hv
 
 end QPainleve.ToricQConnection.CyclicEndFlag

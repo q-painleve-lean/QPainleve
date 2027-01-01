@@ -107,23 +107,23 @@ theorem exists_sup_intersectionStep_expansionStep_eq_top
       simp [b, add_assoc]] at H
     exact H.2.1
 
-include h₀ h₁ hp hs in
+include hp hs in
 /-- With split Laurent spans at both ends, simultaneous lifting at a fixed
 cut is equivalent to covering the module by the two intersections.
+Each joint range need only be stable under its own local parameter.
 Neither joint expansion has to span the full product. -/
 theorem surjective_filtrationDiagonal_expansionStep_iff
+    (hz : z • Set.range (π₀) = Set.range (π₀))
+    (hw : z • Set.range (π₁) = Set.range (π₁))
     (l : ι → ℤ) (s : ∀ i, Fin (r i + 1)) :
     Function.Surjective Δ(l,s) ↔
       intersectionStep (fun (i : I₀) k ↦ P(i.val,k,s i.val)) (fun i ↦ l i.val) ⊔
         intersectionStep (fun (i : I₁) k ↦ P(i.val,k,s i.val)) (fun i ↦ l i.val) = ⊤ := by
-  have hz : z • Set.range (π₀) = Set.range (π₀) := by
-    have h : ∀ x, π₀ (T x) = z • π₀ x := fun x ↦ funext fun i ↦ h₀ _ i.property x
-    simpa only [zpow_one] using MulAction.zpow_smul_range T.surjective h 1
   have hu := surjective_pi_mkQ_expansionStep (fun i : I₀ ↦ D i.val)
     (f := fun i ↦ f i.val) hz hp
     (fun i ↦ l i.val) (fun i ↦ s i.val)
   have hv := surjective_pi_mkQ_expansionStep (fun i : I₁ ↦ D i.val)
-    (f := fun i ↦ f i.val) (unitX_smul_range_negative e h₁) hs
+    (f := fun i ↦ f i.val) hw hs
     (fun i ↦ l i.val) (fun i ↦ s i.val)
   rw [filtrationDiagonal_def, LinearMap.surjective_pi_iff_subtype _ e, and_iff_right hu]
   refine (LinearMap.surjective_domRestrict_iff hv).trans ?_
@@ -146,7 +146,11 @@ theorem exists_forall_surjective_filtrationDiagonal_expansionStep (c : ι → �
     apply top_unique
     intro x _
     exact mem_pi.mpr fun _ _ ↦ ⟨x, mem_top, rfl⟩
-  have hn := (surjective_filtrationDiagonal_expansionStep_iff D e h₀ h₁ hp hs a (fun _ ↦ 0)).mpr
+  have hz : z • Set.range (π₀) = Set.range (π₀) := by
+    have h : ∀ x, π₀ (T x) = z • π₀ x := fun x ↦ funext fun i ↦ h₀ _ i.property x
+    simpa only [zpow_one] using MulAction.zpow_smul_range T.surjective h 1
+  have hn := (surjective_filtrationDiagonal_expansionStep_iff D e hp hs hz
+    (unitX_smul_range_negative e h₁) a (fun _ ↦ 0)).mpr
     (by
       have h (i : I₀) : e i.val := i.property
       have g (i : I₁) : ¬e i.val := i.property
