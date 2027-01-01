@@ -18,8 +18,10 @@ open Function Module Submodule TauCeti
 
 namespace QPainleve.IntegralTorus
 
+universe u
+
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R M : Type*} [CommRing R] {q : Rˣ}
+    {h : finrank ℤ N = 2} {R : Type*} {M : Type u} [CommRing R] {q : Rˣ}
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
     (hD : Surjective (filtrationDiagonal P d))
@@ -98,19 +100,23 @@ private theorem subsingleton_grade_of_le {F : ℤ → Submodule R M} (ha : Antit
 
 include heq hanti in
 omit [Finite κ] in
-private theorem finite_increasing_grade {c l : κ → ℤ}
+private theorem property_increasing_grade {c l : κ → ℤ}
+    (Q : ∀ X : Type u, [AddCommGroup X] → [Module R X] → Prop)
+    (hzero : ∀ X : Type u, [AddCommGroup X] → [Module R X] → [Subsingleton X] → Q X)
+    (hcongr : ∀ {X Y : Type u} [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y],
+      (X ≃ₗ[R] Y) → Q X → Q Y)
     (hu : ∀ i, ¬ P (e i) (c i) ≤ P (e i) (l i) → ∃ t : Dual ℤ N, t (w i) = 1)
-    (hfin : ∀ i, ¬ P (e i) (c i) ≤ P (e i) (l i) →
-      Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (hQ : ∀ i, ¬ P (e i) (c i) ≤ P (e i) (l i) →
+      Q ((P (e i) 0).Subquotient (P (e i) 1)))
     (i : κ) (j : ℤ) (hj : j ∈ Set.Ico (c i) (l i)) :
-    Module.Finite R ((P (e i) j).Subquotient (P (e i) (j + 1))) := by
+    Q ((P (e i) j).Subquotient (P (e i) (j + 1))) := by
   by_cases hij : P (e i) (c i) ≤ P (e i) (l i)
   · have := subsingleton_grade_of_le (hanti i) hij hj
-    infer_instance
-  have := hfin i hij
-  exact finite_grade_of_lattice_shifts
+    exact hzero _
+  obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P (e i))
     (fun t ↦ (exists_ray_shift (F := fun i ↦ P (e i)) heq t).imp fun _ h ↦ h.1 i)
     (hu i hij) j
+  exact hcongr E (hQ i hij)
 
 include hD hi heq hanti hm in
 /-- Finiteness only requires the corresponding property on nonzero row intervals. -/
@@ -124,7 +130,8 @@ theorem finite_intersectionStep_subquotient_of_positive_character
   exact finite_intersectionStep_subquotient
     (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl)) (fun i h ↦ hanti i h)
     (independentLifts_of_positive_character hD hi heq hanti m hm c l)
-    (finite_increasing_grade heq hanti hu hfin)
+    (property_increasing_grade heq hanti (fun X ↦ Module.Finite R X)
+      (fun _ ↦ inferInstance) (fun E h ↦ Module.Finite.equiv E) hu hfin)
 
 include hD hi heq hanti hm in
 /-- Projectivity only requires the corresponding property on nonzero row intervals. -/
@@ -135,17 +142,11 @@ theorem projective_intersectionStep_subquotient_of_positive_character
       Projective R ((P (e i) 0).Subquotient (P (e i) 1))) :
     let F i := P (e i)
     Projective R ((intersectionStep F c).Subquotient (intersectionStep F l)) := by
-  refine projective_intersectionStep_subquotient
+  exact projective_intersectionStep_subquotient
     (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl)) (fun i h ↦ hanti i h)
-    (independentLifts_of_positive_character hD hi heq hanti m hm c l) ?_
-  intro i j hj
-  by_cases hij : P (e i) (c i) ≤ P (e i) (l i)
-  · have := subsingleton_grade_of_le (hanti i) hij hj
-    infer_instance
-  have := hproj i hij
-  exact projective_grade_of_lattice_shifts
-    (fun t ↦ (exists_ray_shift (F := fun i ↦ P (e i)) heq t).imp fun _ h ↦ h.1 i)
-    (hu i hij) j
+    (independentLifts_of_positive_character hD hi heq hanti m hm c l)
+    (property_increasing_grade heq hanti (fun X ↦ Projective R X)
+      (fun _ ↦ inferInstance) (fun E h ↦ Projective.of_equiv E) hu hproj)
 
 include hD hi heq hanti hm in
 /-- The rank counts increasing steps. Primitivity identifies each crossed grade
@@ -166,17 +167,13 @@ theorem rankAtStalk_intersectionStep_subquotient_of_positive_character
   have hstep (i : κ) (j : ℤ) (_ : c i ≤ j) (_ : j < l i) :
       F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
   have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
-  have hfl i j (hj : j ∈ Set.Ico (c i) (l i)) :
-      Module.Flat R ((F i j).Subquotient (F i (j + 1))) := by
-    by_cases hij : F i (c i) ≤ F i (l i)
-    · have := subsingleton_grade_of_le (hanti i) hij hj
-      infer_instance
-    have := hflat i hij
-    obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (ht i) (hu i (hj.1.trans_lt hj.2)) j
-    exact Module.Flat.of_linearEquiv e.symm
+  have hu' (i : κ) (h : ¬ F i (c i) ≤ F i (l i)) :=
+    hu i (lt_of_not_ge fun h' ↦ h (hanti i h'))
   refine (rankAtStalk_intersectionStep_subquotient hstep (fun i h ↦ hanti i h) hl
-    (finite_increasing_grade heq hanti
-      (fun i h ↦ hu i (lt_of_not_ge fun h' ↦ h (hanti i h'))) hfin) hfl p).trans ?_
+    (property_increasing_grade heq hanti (fun X ↦ Module.Finite R X)
+      (fun _ ↦ inferInstance) (fun E h ↦ Module.Finite.equiv E) hu' hfin)
+    (property_increasing_grade heq hanti (fun X ↦ Module.Flat R X)
+      (fun _ ↦ inferInstance) (fun E h ↦ Module.Flat.of_linearEquiv E.symm) hu' hflat) p).trans ?_
   refine finsum_congr fun i ↦ ?_
   dsimp only [F]
   by_cases hlt : c i < l i
