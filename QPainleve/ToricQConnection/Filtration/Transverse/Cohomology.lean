@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
-import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
-import TauCeti.Algebra.Algebra.Tower
+public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
+public import TauCeti.Algebra.Algebra.Tower
 
 /-!
 # Cohomology for transverse projections
@@ -31,6 +30,48 @@ open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
 universe u
 
 namespace QPainleve.IntegralTorus
+
+section
+
+variable {ι : Type*} [Finite ι] {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {q : Rˣ}
+    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hD : Function.Surjective (filtrationDiagonal P d))
+    [Module.Finite R (intersectionStep P d)] [Module.Projective R (intersectionStep P d)]
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+
+variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    (hu : ∀ i, IsPrimitive (v i))
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    (hp : ∀ i, Module.Projective R ((P i 0).Subquotient (P i 1)))
+    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
+
+local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
+
+theorem forall_mem_iff_mem_transverseLattices_chart_zero (s : M) :
+    letI := act
+    (∀ i, 0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 0 := by
+  let := act
+  rw [← SetLike.mem_coe (p := (L).chart 0), coe_transverseLattices_chart,
+    ite_eq_left rfl]
+  rfl
+
+theorem forall_mem_iff_mem_transverseLattices_chart_one (s : M) :
+    letI := act
+    (∀ i, ¬0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 1 := by
+  let := act
+  rw [← SetLike.mem_coe (p := (L).chart 1), coe_transverseLattices_chart,
+    ite_eq_right one_ne_zero]
+  simp only [Set.mem_ofPred_eq, not_lt, fun i ↦ le_iff_lt_or_eq (a := x (v i)) (b := 0), hb,
+    or_false]
+
+end
 
 variable {ι : Type*} [Finite ι] {R M : Type u} [CommRing R]
     [AddCommGroup M] [Module R M] {q : Rˣ}
@@ -63,25 +104,10 @@ abbrev transverseBundle : FiniteLocallyFreeSheaf (projectiveLine R) :=
 local notation "E" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb c)
 
-private theorem test_zero (s : M) :
-    letI := act
-    (∀ i, 0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 0 := by
-  let := act
-  rw [← SetLike.mem_coe (p := (L).chart 0), coe_transverseLattices_chart,
-    ite_eq_left rfl]
-  rfl
-
-private theorem test_one (s : M) :
-    letI := act
-    (∀ i, ¬0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 1 := by
-  let := act
-  rw [← SetLike.mem_coe (p := (L).chart 1), coe_transverseLattices_chart,
-    ite_eq_right one_ne_zero]
-  simp only [Set.mem_ofPred_eq, not_lt, fun i ↦ le_iff_lt_or_eq (a := x (v i)) (b := 0), hb,
-    or_false]
-
-local notation "h₀" => test_zero ha hex hD hq he hu hf hp hx hb c
-local notation "h₁" => test_one ha hex hD hq he hu hf hp hx hb c
+local notation "h₀" =>
+  forall_mem_iff_mem_transverseLattices_chart_zero ha hex hD hq he hu hf hp hx hb c
+local notation "h₁" =>
+  forall_mem_iff_mem_transverseLattices_chart_one ha hex hD hq he hu hf hp hx hb c
 local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
 
 /-- Global sections are exactly the simultaneous lower bounds. -/
@@ -91,6 +117,13 @@ def cohomologyZeroEquivIntersectionStep :
   have := tower
   exact (L).cohomologyZeroEquivKer A pos h₀ h₁ ≪≫ₗ
     LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal])
+
+theorem cohomologyZeroEquivIntersectionStep_def :
+    letI := act
+    letI := tower
+    cohomologyZeroEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c =
+      (L).cohomologyZeroEquivKer A pos h₀ h₁ ≪≫ₗ
+        LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal]) := by rfl
 
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
@@ -129,6 +162,13 @@ def cokernelFiltrationDiagonalEquiv :
   have := tower
   exact (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
     (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv
+
+theorem cokernelFiltrationDiagonalEquiv_def :
+    letI := act
+    letI := tower
+    cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c =
+      (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
+        (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv := by rfl
 
 attribute [local instance] Scheme.algebraOfOver
 

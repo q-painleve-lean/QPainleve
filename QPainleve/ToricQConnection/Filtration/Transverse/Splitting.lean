@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Twist
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Detection
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Splitting
 
 /-! # Detecting the splitting of transverse bundles by intersections -/
 
@@ -48,9 +48,8 @@ local notation "c(" t ")" => transverseTwistCut (fun i ↦ x (v i)) c 0 t
 /-- All twists can be read by moving the negative rays alone. -/
 theorem finrank_cohomologyZero_transverseBundle_twist (t : ℤ) :
     finrank R (Cohomology (E ⊗ 𝒪(t)) 0) = finrank R (intersectionStep P c(t)) := by
-  have e := cohomologyZeroTwistEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c 0 t
-  rw [zero_add] at e
-  exact e.finrank_eq
+  exact PolynomialLattices.IsDiagonal.finrank_cohomologyZero_twist (projectionX_smul_step he hx)
+    (isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb) hb c t
 
 /-- For any given splitting, even over a nonreduced base, multiplicities
 are second differences of the dimensions of three intersections. -/
@@ -59,8 +58,8 @@ theorem card_degree_transverseBundle_of_split [Nontrivial R] {J : Type*} [Fintyp
     Fintype.card {j // w j = n} =
       finrank R (intersectionStep P c(-n)) + finrank R (intersectionStep P c(-n - 2)) -
         2 * finrank R (intersectionStep P c(-n - 1)) := by
-  rw [card_degree_eq_of_split w e]
-  simp only [finrank_cohomologyZero_transverseBundle_twist ha hex hD hq he hu hf hp hx hb c]
+  exact PolynomialLattices.IsDiagonal.card_degree_of_split (projectionX_smul_step he hx)
+    (isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb) hb c w n e
 
 end
 
@@ -91,9 +90,9 @@ theorem nonempty_iso_transverseBundle_iff_finrank_intersectionStep
     (V : FiniteLocallyFreeSheaf (projectiveLine R)) :
     Nonempty ((B).obj ≅ V.obj) ↔ ∀ t : ℤ,
       finrank R (intersectionStep P c(t)) = finrank R (Cohomology (V.obj ⊗ 𝒪(t)) 0) := by
-  rw [nonempty_iso_iff_finrank_twists_eq]
-  simp only [finrank_cohomologyZero_transverseBundle_twist ha hex hD hq he hu hf
-    (fun _ ↦ inferInstance) hx hb c]
+  exact PolynomialLattices.IsDiagonal.nonempty_iso_iff_finrank_intersectionStep
+    (projectionX_smul_step he hx)
+    (isDiagonal_transverseLattices ha hex hD hq he hu hf (fun _ ↦ inferInstance) hx hb) hb c V
 
 local notation "V" => transverseBundle ha hex hD hq he hu hf
   (fun _ ↦ Module.Projective.of_free) hx hb c(1)

@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Lattice
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Quotient
 
 /-! # Maps and two-sided twists of glued polynomial lattices -/
 
@@ -35,18 +36,24 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
+private def overlapMap : L.toTorusLattices.obj.overlap →ₗ[Γ(P, U)]
+    K.toTorusLattices.obj.overlap := by
+  let := Module.compHom M (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom
+  let := Module.compHom N (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom
+  have := LinearMap.CompatibleSMul.of_compHom (M := M) (N := N)
+    (σ := (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom)
+    L.toTorusLattices_overlap_smul K.toTorusLattices_overlap_smul
+  exact f.restrictScalars Γ(P, U)
+
 /-- Write a Laurent-linear map in the intrinsic coordinates of the overlap. -/
-def gluedTorusMap : Γ(E(L), U) →ₗ[Γ(P, U)] Γ(E(K), U) where
-  toFun x := K.gluedLaurentEquiv.symm (f (L.gluedLaurentEquiv x))
-  map_add' x y := by simp
-  map_smul' r x := by
-    obtain ⟨p, rfl⟩ := (torusCoordinateAlgEquiv R 0).surjective r
-    simp only [RingHom.id_apply, ← laurentModuleAt_smul]
-    erw [L.gluedLaurentEquiv.map_smul, f.map_smul, K.gluedLaurentEquiv.symm.map_smul]
+def gluedTorusMap : Γ(E(L), U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
+  (gluedTorusEquiv R K.toTorusLattices).symm.toLinearMap ∘ₗ L.overlapMap K f ∘ₗ
+    (gluedTorusEquiv R L.toTorusLattices).toLinearMap
 
 @[simp] theorem gluedLaurentEquiv_gluedTorusMap (x : Γ(E(L), U)) :
-    K.gluedLaurentEquiv (L.gluedTorusMap K f x) = f (L.gluedLaurentEquiv x) :=
-  K.gluedLaurentEquiv.apply_symm_apply _
+    K.gluedLaurentEquiv (L.gluedTorusMap K f x) = f (L.gluedLaurentEquiv x) := by
+  rw [gluedLaurentEquiv_apply, gluedLaurentEquiv_apply]
+  exact (gluedTorusEquiv R K.toTorusLattices).apply_symm_apply _
 
 @[simp] theorem gluedTorusMap_id :
     L.gluedTorusMap L LinearMap.id = LinearMap.id := by
@@ -78,23 +85,51 @@ theorem existsUnique_appₗ_eq_gluedTorusMap_iff :
 variable (hf : ∀ i, Set.MapsTo f (L.chart i : Set M) (K.chart i : Set N))
     (hg : ∀ i, Set.MapsTo g (K.chart i : Set N) (J.chart i : Set V))
 
+private def torusHom : L.toTorusLattices ⟶ K.toTorusLattices :=
+  ObjectProperty.homMk ⟨L.overlapMap K f, by
+    intro i
+    rw [range_toTorusLattices_res, range_toTorusLattices_res]
+    exact hf i⟩
+
 /-- The extension of a Laurent-linear map respecting the two lattices. -/
 def glueMap : E(L) ⟶ E(K) :=
-  ((L.existsUnique_appₗ_eq_gluedTorusMap_iff K f).mpr hf).choose
-
-@[simp] theorem glueMap_appₗ :
-    (L.glueMap K f hf).appₗ U = L.gluedTorusMap K f :=
-  ((L.existsUnique_appₗ_eq_gluedTorusMap_iff K f).mpr hf).choose_spec.1
+  ((torusLatticeEquivalence R).inverse.map (L.torusHom K f hf)).hom
 
 @[simp] theorem gluedLaurentEquiv_glueMap_app (x : Γ(E(L), U)) :
     K.gluedLaurentEquiv ((L.glueMap K f hf).app U x) = f (L.gluedLaurentEquiv x) := by
-  rw [← Hom.coe_appₗ, glueMap_appₗ, gluedLaurentEquiv_gluedTorusMap]
+  rw [gluedLaurentEquiv_apply, gluedLaurentEquiv_apply]
+  exact gluedTorusEquiv_naturality R L.toTorusLattices (L.torusHom K f hf) x
+
+@[simp] theorem glueMap_appₗ :
+    (L.glueMap K f hf).appₗ U = L.gluedTorusMap K f := by
+  ext x
+  apply K.gluedLaurentEquiv.injective
+  rw [Hom.coe_appₗ, gluedLaurentEquiv_glueMap_app, gluedLaurentEquiv_gluedTorusMap]
 
 theorem bijective_glueMap_app_iff :
     Function.Bijective ((L.glueMap K f hf).app U) ↔ Function.Bijective f := by
   rw [← K.gluedLaurentEquiv.bijective.of_comp_iff' (g := (L.glueMap K f hf).app U)]
   simp only [Function.comp_def, gluedLaurentEquiv_glueMap_app]
   exact L.gluedLaurentEquiv.bijective.of_comp_iff f
+
+open CategoryTheory.Limits Function AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules in
+/-- A glued map bijective on the torus has a relatively flat cokernel, with finite
+projective sections compatible with arbitrary base change and no first cohomology. -/
+theorem glueMap_shortExact_and_baseChange {R M N : Type u} [CommRing R]
+    [AddCommGroup M] [Module R[T;T⁻¹] M] [AddCommGroup N] [Module R[T;T⁻¹] N]
+    (L : PolynomialLattices R M) (K : PolynomialLattices R N) (f : M →ₗ[R[T;T⁻¹]] N)
+    (h : ∀ i, Set.MapsTo f (L.chart i : Set M) (K.chart i : Set N)) (hf : Bijective f) :
+    (ShortComplex.cokernelSequence (L.glueMap K f h)).ShortExact ∧
+      (cokernel (L.glueMap K f h)).IsFlatOver (projectiveLine R ↘ Spec (.of R)) ∧
+      Module.Finite R (Cohomology (cokernel (L.glueMap K f h)) 0) ∧
+      Module.Projective R (Cohomology (cokernel (L.glueMap K f h)) 0) ∧
+      Subsingleton (Cohomology (cokernel (L.glueMap K f h)) 1) ∧
+      ∀ (S : Type u) [CommRing S] [Algebra R S],
+        Bijective (cohomologyBaseChange (isPullback_baseChangeProjection R S).toCommSq
+          (cokernel (L.glueMap K f h)) 0) := by
+  apply shortExact_cokernelSequence_and_baseChange_of_bijective_app_inf R _
+    L.bundle.property K.bundle.property
+  exact (L.bijective_glueMap_app_iff K f h).mpr hf
 
 theorem eq_glueMap_iff (φ : E(L) ⟶ E(K)) :
     φ = L.glueMap K f hf ↔ φ.appₗ U = L.gluedTorusMap K f := by
@@ -104,18 +139,13 @@ theorem eq_glueMap_iff (φ : E(L) ⟶ E(K)) :
 
 @[simp] theorem glueMap_id :
     L.glueMap L LinearMap.id (fun _ _ h ↦ h) = 𝟙 E(L) := by
-  symm
-  erw [eq_glueMap_iff, gluedTorusMap_id]
-  ext x
-  rw [Hom.coe_appₗ, Hom.id_app, ConcreteCategory.id_apply, LinearMap.id_apply]
+  exact congrArg (fun φ ↦ φ.hom) ((torusLatticeEquivalence R).inverse.map_id L.toTorusLattices)
 
 @[simp] theorem glueMap_comp :
     L.glueMap K f hf ≫ K.glueMap J g hg =
       L.glueMap J (g ∘ₗ f) (fun i ↦ (hg i).comp (hf i)) := by
-  rw [eq_glueMap_iff]
-  ext x
-  rw [Hom.coe_appₗ, Hom.comp_app, ConcreteCategory.comp_apply, ← Hom.coe_appₗ,
-    ← Hom.coe_appₗ, glueMap_appₗ, glueMap_appₗ, ← gluedTorusMap_comp, LinearMap.comp_apply]
+  exact congrArg (fun φ ↦ φ.hom) ((torusLatticeEquivalence R).inverse.map_comp
+    (L.torusHom K f hf) (K.torusHom J g hg)).symm
 
 section Twist
 
@@ -186,6 +216,24 @@ def twistIso : E(L) ⊗ 𝒪(a + b) ≅ E(K) :=
       e.symm (K.gluedLaurentEquiv s) := by
   rw [LinearEquiv.eq_symm_apply, ← gluedLaurentEquiv_twistIso_hom_app L K e a b h₀ h₁,
     Iso.modules_inv_hom_id_app_apply]
+
+theorem eq_twistIso_iff (φ : E(L) ⊗ 𝒪(a + b) ≅ E(K)) :
+    φ = L.twistIso K e a b h₀ h₁ ↔
+      φ.hom.appₗ U = (L.gluedTorusMap K e.toLinearMap) ∘ₗ
+        (untwistOnTorus R E(L) a b).toLinearMap := by
+  refine ⟨fun h ↦ h ▸ L.twistIso_hom_appₗ K e a b h₀ h₁, fun h ↦ ?_⟩
+  exact ((L.existsUnique_iso_appₗ_eq_gluedTorusMap_untwist_iff K e a b).mpr ⟨h₀, h₁⟩).unique h
+    (L.twistIso_hom_appₗ K e a b h₀ h₁)
+
+@[simp] theorem twistIso_inv_appₗ :
+    (L.twistIso K e a b h₀ h₁).inv.appₗ U =
+      (untwistOnTorus R E(L) a b).symm.toLinearMap ∘ₗ K.gluedTorusMap L e.symm.toLinearMap := by
+  ext x
+  apply (untwistOnTorus R E(L) a b).injective
+  apply L.gluedLaurentEquiv.injective
+  rw [Hom.coe_appₗ, gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, gluedLaurentEquiv_gluedTorusMap]
+  rfl
 
 end Twist
 

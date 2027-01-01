@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Cokernel
 
 /-! # Transition maps of principal-part obstructions -/
 
@@ -17,54 +18,45 @@ open LinearMap
 
 variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {P : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (P i))
-    {c l k : ι → ℤ} (hl : l ≤ c) (hk : k ≤ l)
+    {c l : ι → ℤ} (hl : l ≤ c)
 
-/-- Lowering bounds coarsens the principal parts of a simultaneous
-obstruction. This works even for an infinite family. -/
+local notation "e(" r ")" =>
+  Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P r))
+
+/-- Lowering bounds coarsens the principal parts of a simultaneous obstruction. -/
 def filtrationDiagonalCokernelMap :
     ((∀ i, M ⧸ P i (c i)) ⧸ range (filtrationDiagonal P c)) →ₗ[R]
       ((∀ i, M ⧸ P i (l i)) ⧸ range (filtrationDiagonal P l)) :=
-  (quotEquivOfEq _ _ (congrArg LinearMap.range
-    (piMap_factor_comp_filtrationDiagonal P ha hl))).toLinearMap ∘ₗ
-      cokerToCokerComp (filtrationDiagonal P c) (piMap fun i ↦ factor (ha i (hl i)))
+  (e(l)).symm.toLinearMap ∘ₗ cokernelPiMap (A := fun i ↦ P i (c i))
+    (B := fun i ↦ P i (l i)) (fun i ↦ ha i (hl i)) ∘ₗ (e(c)).toLinearMap
+
+theorem filtrationDiagonalCokernelMap_def :
+    filtrationDiagonalCokernelMap ha hl =
+      (e(l)).symm.toLinearMap ∘ₗ cokernelPiMap (A := fun i ↦ P i (c i))
+        (B := fun i ↦ P i (l i)) (fun i ↦ ha i (hl i)) ∘ₗ (e(c)).toLinearMap := by rfl
 
 @[simp] theorem filtrationDiagonalCokernelMap_mk (y : ∀ i, M ⧸ P i (c i)) :
     filtrationDiagonalCokernelMap ha hl (Quotient.mk y) =
       Quotient.mk (fun i ↦ factor (ha i (hl i)) (y i)) := by
-  rw [filtrationDiagonalCokernelMap, LinearMap.comp_apply, cokerToCokerComp_mk,
-    LinearEquiv.coe_toLinearMap, quotEquivOfEq_mk]
-  rfl
+  simp only [filtrationDiagonalCokernelMap, comp_apply, LinearEquiv.coe_toLinearMap,
+    quotEquivOfEq_mk, cokernelPiMap_mk, LinearEquiv.symm_apply_eq]
 
 theorem surjective_filtrationDiagonalCokernelMap :
-    Function.Surjective (filtrationDiagonalCokernelMap ha hl) := by
-  intro z
-  obtain ⟨y, rfl⟩ := (range (filtrationDiagonal P l)).mkQ_surjective z
-  obtain ⟨x, rfl⟩ := (Function.Surjective.piMap fun i ↦ factor_surjective (ha i (hl i))) y
-  exact ⟨Quotient.mk x, filtrationDiagonalCokernelMap_mk ha hl x⟩
+    Function.Surjective (filtrationDiagonalCokernelMap ha hl) :=
+  (e(l)).symm.surjective.comp ((surjective_cokernelPiMap (A := fun i ↦ P i (c i))
+    (B := fun i ↦ P i (l i)) (fun i ↦ ha i (hl i))).comp (e(c)).surjective)
 
 @[simp] theorem filtrationDiagonalCokernelMap_refl :
     filtrationDiagonalCokernelMap ha (le_refl c) = LinearMap.id := by
-  apply LinearMap.ext
-  intro z
-  induction z using Submodule.Quotient.induction_on with
-  | _ y =>
-    rw [filtrationDiagonalCokernelMap_mk, LinearMap.id_apply]
-    congr 1
-    funext i
-    obtain ⟨x, hx⟩ := (P i (c i)).mkQ_surjective (y i)
-    rw [← hx, factor_mk]
+  apply linearMap_qext
+  ext y
+  simp
 
-@[simp] theorem filtrationDiagonalCokernelMap_comp :
+@[simp] theorem filtrationDiagonalCokernelMap_comp {k : ι → ℤ} (hk : k ≤ l) :
     filtrationDiagonalCokernelMap ha hk ∘ₗ filtrationDiagonalCokernelMap ha hl =
       filtrationDiagonalCokernelMap ha (hk.trans hl) := by
-  apply LinearMap.ext
-  intro z
-  induction z using Submodule.Quotient.induction_on with
-  | _ y =>
-    rw [LinearMap.comp_apply, filtrationDiagonalCokernelMap_mk,
-      filtrationDiagonalCokernelMap_mk, filtrationDiagonalCokernelMap_mk]
-    congr 1
-    funext i
-    exact factor_comp_apply _ _ _
+  apply linearMap_qext
+  ext y
+  simp [factor_comp_apply]
 
 end Submodule
