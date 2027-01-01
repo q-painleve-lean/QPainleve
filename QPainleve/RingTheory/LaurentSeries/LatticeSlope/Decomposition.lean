@@ -39,6 +39,23 @@ section
 
 variable {S : Type*} [CommRing S]
 
+include hf in
+/-- An individual off-slope block vanishes under a parameter-preserving change
+of coefficients. Neither product needs to be finite, and compatibility of the
+scalar actions is needed only at the selected target. -/
+theorem block_eq_zero [DecidableEq ι] {i : ι} {j : κ} {a b : ℚ}
+    {V : κ → Type*} [∀ j, AddCommGroup (V j)] [∀ j, Module S⟦X⟧ (V j)]
+    [∀ j, Module S⸨X⸩ (V j)] [∀ j, IsScalarTower S⟦X⟧ S⸨X⸩ (V j)]
+    [∀ j, Module R⸨X⸩ (V j)] {H : ∀ j, V j → V j}
+    {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
+    (hl : ∀ c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • (x : V j))
+    (hi : HasLatticeSlope R (F i) a) (hj : HasLatticeSlope S (H j) b)
+    (hinj : Injective (H j)) {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, V j)}
+    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ H j (y j)))
+    (hne : a ≠ b) :
+    proj j ∘ₗ f ∘ₗ single R⸨X⸩ M i = 0 :=
+  hi.eq_zero_of_ne_of_map_X hx hl hj hinj (h.block hf j i) hne
+
 include hs hf in
 /-- A horizontal comparison is diagonal if no source slope occurs at
 a different index on the target. Matching slopes on the diagonal are
@@ -60,22 +77,10 @@ theorem eq_piMap [Finite ι] [DecidableEq ι]
   by_cases hij : i = j
   · subst j
     simp [LinearMap.piMap]
-  · have he := (hs i).eq_zero_of_ne_of_map_X hx (hl j) (ht j) (hg j)
-      (h.block hf j i) (hsep i j hij)
+  · have he := block_eq_zero hf hx (hl j) (hs i) (ht j) (hg j) h (hsep i j hij)
     simpa [LinearMap.piMap, Ne.symm hij] using LinearMap.congr_fun he x
 
 end
-
-include hf in
-/-- An individual off-slope block of a horizontal map vanishes,
-with no finiteness assumptions on the indexing sets. -/
-theorem block_eq_zero [DecidableEq ι] {i : ι} {j : κ} {a b : ℚ}
-    (hi : HasLatticeSlope R (F i) a) (hj : HasLatticeSlope R (G j) b)
-    (hinj : Injective (G j)) {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
-    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)))
-    (hne : a ≠ b) :
-    proj j ∘ₗ f ∘ₗ single R⸨X⸩ M i = 0 :=
-  hi.eq_zero_of_ne hj hinj (h.block hf j i) hne
 
 section
 
@@ -98,7 +103,7 @@ theorem comp_restrictProj_of_map_X [Finite ι] {f : (∀ i, M i) →ₗ[R⸨X⸩
       restrictProj (M := V) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f := by
   classical
   refine (comp_restrictProj_eq_iff ..).mpr fun i j hij ↦
-    (hs i).eq_zero_of_ne_of_map_X hx (hφ j) (hV j) (hi j) (h.block hf j i)
+    block_eq_zero hf hx (hφ j) (hs i) (hV j) (hi j) h
       (fun he ↦ hij ?_)
   simp only [he]
 
