@@ -58,6 +58,29 @@ variable {I}
   rw [← baseAut_hom, ← baseScalarAction_hom_app]
   exact MonoidHom.functor_map_scalarOrbit _ c E
 
+/-- Over any base scheme, two maps have the same orbit if and only if their
+underlying module maps differ by multiplication by a global base unit. -/
+theorem functor_map_eq_iff_exists_base_units_smul_eq {E F : C} (f g : E ⟶ F) :
+    let Q := CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit
+    Q.map f = Q.map g ↔ ∃ c : Γ(S, ⊤)ˣ,
+      Scheme.Modules.globalSectionsSmul E.sheaf.obj (p.appTop c) ≫ f.hom.hom.hom =
+        g.hom.hom.hom := by
+  dsimp only
+  rw [CategoryTheory.Quotient.functor_map_eq_iff, MonoidHom.scalarOrbit_iff]
+  refine exists_congr fun c ↦ ?_
+  rw [baseScalarAction_hom_app, ← baseAut_naturality, ← baseAut_apply E p hp c]
+  exact ⟨fun h ↦ congrArg (fun k ↦ k.hom.hom.hom) h,
+    fun h ↦ hom_ext (ObjectProperty.hom_ext _ h)⟩
+
+/-- After quotienting by the global base units, the automorphism group is
+trivial exactly when those units account for every automorphism. -/
+theorem subsingleton_aut_baseScalarOrbit_iff (E : C) :
+    let Q := CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit
+    Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (baseAut E p hp) := by
+  dsimp only
+  rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_baseScalarAction,
+    MonoidHom.range_eq_top]
+
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))]
 
 /-- Over an affine base use units of the given ring as the acting group. -/
