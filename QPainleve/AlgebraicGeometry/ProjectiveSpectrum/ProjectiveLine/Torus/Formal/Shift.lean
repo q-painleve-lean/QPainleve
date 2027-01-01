@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
-import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!

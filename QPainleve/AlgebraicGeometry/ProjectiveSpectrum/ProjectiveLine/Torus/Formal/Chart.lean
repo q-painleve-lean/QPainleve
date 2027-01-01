@@ -10,7 +10,6 @@ public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.RingTheory.Flat.IsBaseChange
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Formal extension criterion for morphisms on the torus -/
 
