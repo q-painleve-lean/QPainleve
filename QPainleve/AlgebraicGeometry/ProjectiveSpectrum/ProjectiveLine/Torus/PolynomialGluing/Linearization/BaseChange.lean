@@ -14,8 +14,9 @@ import QPainleve.Algebra.Module.Equiv.Basic
 /-!
 # Base change of connections on glued bundles
 
-For a morphism out of a pullback, test horizontality on the original
-Laurent modules. For the canonical comparisons of glued bundles this
+The target comparison only needs to be defined on torus sections.
+Test horizontality on the original Laurent modules.
+For the canonical comparisons of glued bundles this
 reduces to a square with the two coefficient extension maps.
 -/
 
@@ -64,25 +65,27 @@ local notation "shift(" φ ")" => NatTrans.app (Iso.hom δ) E(L) ≫
 /-- For maps out of the pulled-back gluings, the square of linearizations
 is detected on the original Laurent modules. -/
 theorem comp_pullbackSectionsHom_gluedLinearization_eq_iff
-    (φ : B(E(L)) ⟶ E(L')) (ψ : B(E(K)) ⟶ E(K')) :
-    (ψ.appₗ U(S)).comp (bc (L.gluedLinearization K F)) =
+    (φ : B(E(L)) ⟶ E(L'))
+    (v : Γ(B(E(K)), U(S)) →ₗ[Γ(projectiveLine S, U(S))] Γ(E(K'), U(S))) :
+    v.comp (bc (L.gluedLinearization K F)) =
       (L'.gluedLinearization K' G).comp ((shift(φ)).appₗ U(S)) ↔
-      ∀ x, K'.gluedLaurentEquiv (ψ.app U(S) (K.pullbackLaurent S (F x))) =
+      ∀ x, K'.gluedLaurentEquiv (v (K.pullbackLaurent S (F x))) =
         G (L'.gluedLaurentEquiv (φ.app U(S) (L.pullbackLaurent S x))) := by
   rw [comp_pullbackSectionsHom_qShift_eq_iff, L.gluedLaurentEquiv.surjective.forall]
   refine forall_congr' fun z ↦ ?_
   rw [K.pullbackLaurent_apply S, L.pullbackLaurent_apply S, LinearEquiv.symm_apply_apply,
     ← LinearEquiv.eq_symm_apply, gluedLinearization_qShiftTorusSections,
-    gluedLinearization_qShiftTorusSections, Hom.appₗ_apply]
+    gluedLinearization_qShiftTorusSections]
 
 /-- Pulling back the inverse linearization gives the corresponding
 horizontal square for the connections. -/
 theorem comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff
     (hF : Function.Bijective F) (hG : Function.Bijective G)
-    (φ : B(E(L)) ⟶ E(L')) (ψ : B(E(K)) ⟶ E(K')) :
+    (φ : B(E(L)) ⟶ E(L'))
+    (v : Γ(B(E(K)), U(S)) →ₗ[Γ(projectiveLine S, U(S))] Γ(E(K'), U(S))) :
     ((shift(φ)).appₗ U(S)).comp (bce (L.gluedConnection K F hF)).toLinearMap =
-      (L'.gluedConnection K' G hG).toLinearMap.comp (ψ.appₗ U(S)) ↔
-      ∀ x, K'.gluedLaurentEquiv (ψ.app U(S) (K.pullbackLaurent S (F x))) =
+      (L'.gluedConnection K' G hG).toLinearMap.comp v ↔
+      ∀ x, K'.gluedLaurentEquiv (v (K.pullbackLaurent S (F x))) =
         G (L'.gluedLaurentEquiv (φ.app U(S) (L.pullbackLaurent S x))) := by
   rw [LinearEquiv.comp_toLinearMap_eq_toLinearMap_comp_iff,
     Scheme.Hom.pullbackSectionsLinearEquiv_symm, Scheme.Hom.pullbackSectionsLinearEquiv_toLinearMap,
@@ -108,7 +111,7 @@ theorem pullbackIso_comp_gluedLinearization_iff :
       (L'.gluedLinearization K' G).comp ((shift(φ)).appₗ U(S)) ↔
       G = hu.rescaleLift htu htv F := by
   rw [comp_pullbackSectionsHom_gluedLinearization_eq_iff, IsBaseChange.eq_rescaleLift_iff]
-  simp only [gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
+  simp only [Hom.appₗ_apply, gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
 
 /-- For bijective operators the same characterization holds for the
 connections, with the arrows reversed. -/
@@ -117,9 +120,7 @@ theorem pullbackIso_comp_gluedConnection_iff
     ((shift(φ)).appₗ U(S)).comp (bce (L.gluedConnection K F hF)).toLinearMap =
       (L'.gluedConnection K' G hG).toLinearMap.comp ((ψ).appₗ U(S)) ↔
       G = hu.rescaleLift htu htv F := by
-  rw [LinearEquiv.comp_toLinearMap_eq_toLinearMap_comp_iff,
-    Scheme.Hom.pullbackSectionsLinearEquiv_symm, Scheme.Hom.pullbackSectionsLinearEquiv_toLinearMap,
-    gluedConnection_symm_toLinearMap, gluedConnection_symm_toLinearMap,
-    pullbackIso_comp_gluedLinearization_iff]
+  rw [comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff, IsBaseChange.eq_rescaleLift_iff]
+  simp only [Hom.appₗ_apply, gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
