@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicGeometry.Modules.Linear
 
 /-! # Evaluation of scalar multiples of sheaf morphisms on sections -/
@@ -23,7 +22,7 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 /-- Scalar multiplication on sheaf morphisms gives scalar multiplication
 on sections over each open, through the structural action of the base. -/
-theorem Hom.smul_app_apply (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
+@[simp] theorem Hom.smul_app_apply (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
     letI := sectionsBaseModule R N U
     (r • φ).app U x = r • φ.app U x := by
   let := sectionsBaseModule R N U
