@@ -55,7 +55,7 @@ def scalarFlagEquiv (hk : I ^ k • (⊤ : Submodule A N) ≤ LinearMap.range f)
       exact h)
     hU (fun x _ ↦ he x) c d
 
-theorem scalarFlagEquiv_apply (L) (i) :
+@[simp] theorem scalarFlagEquiv_apply (L) (i) :
     (scalarFlagEquiv c d hk hU he L).val i = completedRange ⊔ (L.val i).map j := by
   erw [scalarFlagEquiv, LinearMap.scalarFlagSupMapEquiv_apply]
 
@@ -77,7 +77,7 @@ theorem mem_scalarFlagEquiv_iff_of_eval_eq (L) (i)
   simpa only [sub_add_cancel] using
     ((scalarFlagEquiv c d hk hU he L).val i).add_mem_iff_right (y := of I N y) hd
 
-@[simp] theorem of_mem_scalarFlagEquiv_iff (L) (i) (y : N) :
+@[simp↓] theorem of_mem_scalarFlagEquiv_iff (L) (i) (y : N) :
     of I N y ∈ (scalarFlagEquiv c d hk hU he L).val i ↔ y ∈ L.val i :=
   mem_scalarFlagEquiv_iff_of_eval_eq hk hU he c d L i (eval_of I N k y)
 
