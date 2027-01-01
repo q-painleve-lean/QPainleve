@@ -15,7 +15,7 @@ public section
 
 open Submodule
 
-variable {R S M N : Type*} [CommSemiring R] [CommSemiring S]
+variable {R S M N : Type*} [Semiring R] [CommSemiring S]
     [AddCommMonoid M] [Module R M] [Module S M]
     [AddCommMonoid N] [Module R N] [Module S N] [SMulCommClass S R N]
     {z : S} {c : R}
@@ -30,11 +30,10 @@ include h
 
 theorem map_pow_smul_of_rescale (n : ℕ) (x : M) :
     f (z ^ n • x) = c ^ n • z ^ n • f x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_smul, h, ih, smul_comm z (c ^ n), ← mul_smul, ← mul_smul,
-      pow_succ' c]
+  have hs : Function.Semiconj f (z • ·) ((c • ·) ∘ (z • ·)) := h
+  have hc : Function.Commute (fun x : N ↦ c • x) (z • ·) := fun x ↦
+    (smul_comm z c x).symm
+  simpa only [hc.comp_iterate, smul_iterate, Function.comp_apply] using hs.iterate_right n x
 
 /-- Parameter rescaling preserves all powers of the principal ideal. -/
 theorem mem_pow_smul_top_of_rescale (n : ℕ) (x : M)
@@ -69,19 +68,44 @@ variable {f : Module.End R M} {m : ℕ}
 include h in
 theorem pow_apply_smul_of_rescale (n : ℕ) (x : M) :
     (f ^ n) (z • x) = c ^ n • z • (f ^ n) x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, h, ← mul_smul, pow_succ c, mul_apply_eq_comp]
+  have hs (k : ℕ) : Function.Semiconj f (fun y ↦ c ^ k • z • y)
+      (fun y ↦ c ^ (k + 1) • z • y) := fun y ↦ by
+    dsimp only
+    rw [map_smul, h, ← mul_smul, pow_succ]
+  rw [FunLike.coe_pow_eq_iterate]
+  simpa using Function.Semiconj.iterate_left hs n 0 x
 
-variable [Algebra R S] [IsScalarTower R S M]
+/-- An automorphism on the right of a period factorization does not
+affect the image of the period. -/
+theorem range_pow_eq_range_of_apply {g : Module.End R M} (e : M ≃ₗ[R] M)
+    (he : ∀ x, (f ^ m) x = g (e x)) :
+    LinearMap.range (f ^ m) = LinearMap.range g := by
+  rw [show f ^ m = g.comp e.toLinearMap from LinearMap.ext he, LinearEquiv.range_comp]
+
+/-- An injective factorization of a positive period detects injectivity
+of the operator itself. -/
+theorem injective_of_pow_apply {g : Module.End R M} (e : M ≃ₗ[R] M)
+    (he : ∀ x, (f ^ m) x = g (e x)) (hg : Function.Injective g) (hm : 0 < m) :
+    Function.Injective f := by
+  apply Module.End.injective_of_iterate_injective hm.ne'
+  rw [show f ^ m = g.comp e.toLinearMap from LinearMap.ext he]
+  exact hg.comp e.injective
+
+end Module.End
+
+namespace Module.End
+
+variable {R S M : Type*} [CommSemiring R] [CommSemiring S]
+    [AddCommMonoid M] [Module R M] [Module S M] {z : S} {c : R}
+    {f : Module.End R M} {m : ℕ} (h : ∀ x, f (z • x) = c • z • f x)
+    [Algebra R S] [IsScalarTower R S M]
     (hz : IsSMulRegular M z) (hf : Function.Injective f)
     (hp : LinearMap.range (f ^ m) = LinearMap.range (Algebra.lsmul R R M z))
 
 include h hz hf hp in
 /-- Dividing one period by the parameter gives an automorphism rescaling
 the parameter by the corresponding power of the scalar. -/
-theorem exists_equiv_of_range_pow_eq_range_lsmul :
+theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul :
     ∃ e : M ≃ₗ[R] M, (∀ x, (f ^ m) x = z • e x) ∧
       ∀ x, e (z • x) = (c ^ m) • z • e x := by
   have hi : Function.Injective (f ^ m) := by

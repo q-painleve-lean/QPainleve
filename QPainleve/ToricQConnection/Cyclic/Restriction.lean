@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Step
 import TauCeti.Algebra.Group.Action.Pow
+import QPainleve.Algebra.Module.LinearMap.Rescale
 
 /-!
 # The two operators on a cyclic lattice
@@ -81,44 +82,26 @@ theorem turnEquiv_parameterMap (x : L) :
 variable {S : Type*} [CommRing S] [Algebra R S] [Module S L] [IsScalarTower R S L]
     {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
 
-include ht in
-omit [Algebra R S] [IsScalarTower R S L] in
-theorem isSMulRegular_of_coe_smul : IsSMulRegular L t :=
-  fun x y e ↦ Subtype.ext (z.injective ((ht x).symm.trans ((congrArg Subtype.val e).trans (ht y))))
-
 include h ht
-
-omit [Algebra R S] [IsScalarTower R S L] in
-private theorem ordered_smul_apply (i j : ℤ) (x : L) :
-    (z ^ i * F ^ j) (t • x).val = (↑(p ^ j) : R) • z ((z ^ i * F ^ j) x.val) := by
-  have he := (smulOfUnit_commute p z).ordered_comm (smulOfUnit_commute p F) h i j 1 0
-  rw [zpow_one, zpow_zero, mul_one, mul_one, zero_mul, sub_zero, smulOfUnit_zpow] at he
-  rw [ht]
-  exact DFunLike.congr_fun he x.val
 
 omit [Algebra R S] [IsScalarTower R S L] in
 theorem parameterMap_smul (x : L) :
     c.parameterMap (t • x) = (↑(p ^ v) : R) • t • c.parameterMap x := by
   apply Subtype.ext
-  rw [coe_parameterMap, ordered_smul_apply h ht, coe_smul, ht, coe_parameterMap]
+  rw [coe_parameterMap, ht, coe_smul, ht, coe_parameterMap]
+  have he := ordered_smul_variable (smulOfUnit_commute p z) (smulOfUnit_commute p F) h u v x.val
+  rw [smulOfUnit_zpow] at he
+  exact he
 
 omit [Algebra R S] [IsScalarTower R S L] in
 theorem turnEquiv_smul (x : L) :
     c.turnEquiv (t • x) = (↑(p ^ (m : ℤ)) : R) • t • c.turnEquiv x := by
   apply Subtype.ext
-  rw [coe_turnEquiv, ordered_smul_apply h ht, coe_smul, ht, coe_turnEquiv]
-
-/-- A period of the restricted parameter has precisely the coordinate image. -/
-theorem range_parameterMap_pow_eq :
-    LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by
-  ext x
-  rw [mem_range_parameterMap_pow_iff, c.period (smulOfUnit_commute p z)
-    (smulOfUnit_commute p F) h (smulOfUnit_smul p L)]
-  constructor
-  · rintro ⟨y, hy, e⟩
-    exact ⟨⟨y, hy⟩, Subtype.ext ((ht _).trans e)⟩
-  · rintro ⟨y, rfl⟩
-    exact ⟨y.val, y.property, (ht y).symm⟩
+  rw [coe_turnEquiv, ht, coe_smul, ht, coe_turnEquiv]
+  have he := ordered_smul_variable (smulOfUnit_commute p z) (smulOfUnit_commute p F) h
+    (-a) m x.val
+  rw [smulOfUnit_zpow] at he
+  exact he
 
 local notation "δ" => v * u * ((m : ℤ) * ((m : ℤ) - 1) / 2) +
   (m : ℤ) * a * (v * (v - 1) / 2)
@@ -135,5 +118,13 @@ theorem parameterMap_pow_apply (x : L) :
   apply Subtype.ext
   rw [coe_parameterMap_pow, Submodule.coe_smul, ht, hg]
   exact DFunLike.congr_fun he x.val
+
+/-- A period of the restricted parameter has precisely the coordinate image. -/
+theorem range_parameterMap_pow_eq :
+    LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by
+  apply Module.End.range_pow_eq_range_of_apply (smulOfUnit (p ^ δ) * c.turnEquiv ^ v)
+  intro x
+  rw [c.parameterMap_pow_apply h ht, Algebra.lsmul_apply, smul_comm (↑(p ^ δ) : R) t]
+  rfl
 
 end QPainleve.ToricQConnection.HasCyclicStep

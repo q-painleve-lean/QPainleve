@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
+public import QPainleve.ToricQConnection.Cyclic.Subquotient.Turn
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 
 /-! # Flags on the cyclic quotient and intermediate lattices -/
@@ -28,27 +29,6 @@ variable {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ} {L : Submodule 
 local notation "G" => z ^ (-a) * F ^ (m : ℤ)
 local notation "T" => z ^ u * F ^ v
 local notation "κ" => (a - 1) * ((m : ℤ) - 1) / 2
-
-/-- The raw turn acting on the cyclic quotient. -/
-def quotientTurn : Module.End R (L.Subquotient ((T) • L)) :=
-  Subquotient.map (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
-    (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
-      (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
-
-@[simp] theorem quotientTurn_mk (x : L) :
-    c.quotientTurn rel (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (⟨(G) x, map_le_iff_le_comap.mp c.turn.le x.property⟩ : L) :=
-  Subquotient.map_mk ..
-
-/-- The turn on the cyclic quotient is invertible, independently of
-whether the quotient is finite or projective. -/
-theorem quotientTurn_bijective : Function.Bijective (c.quotientTurn rel) := by
-  have he := c.turn_parameter (smulOfUnit_commute p z)
-    (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)
-  have heq : c.quotientTurn rel = (Subquotient.congr (G) c.turn he).toLinearMap :=
-    (Subquotient.coe_congr (G) c.turn he).symm
-  rw [heq]
-  exact (Subquotient.congr (G) c.turn he).bijective
 
 /-- Flags on the first quotient are equivalent to refinements of the
 cyclic lattice, including the normalization of all graded values. -/

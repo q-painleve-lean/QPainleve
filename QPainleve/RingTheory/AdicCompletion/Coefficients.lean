@@ -21,7 +21,7 @@ open Submodule
 
 namespace AdicCompletion
 
-variable {R S M ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S M ι : Type*} [Ring R] [CommRing S] [SMul R S]
   [AddCommGroup M] [Module S M] [Module R M] [IsScalarTower R S M]
   {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
   {I : Ideal S} {c : ∀ i, M →ₗ[R] V i} {J : ℕ → Set ι}
