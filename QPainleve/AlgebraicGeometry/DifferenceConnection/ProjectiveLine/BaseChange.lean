@@ -69,35 +69,86 @@ def qShiftPullbackIdEquiv (I : (projectiveLine R).IdealSheafData) :
       (I.comap (baseChangeProjection R R)) ≌ RelativeDifferenceConnection (qShift R q).hom I :=
   equivOfEqOfComplEq (by simp) (by rw [baseChangeProjection_self, Scheme.IdealSheafData.comap_id])
 
+@[simp] theorem qShiftPullbackIdEquiv_obj_sheaf
+    (M : RelativeDifferenceConnection (qShift R (q.map (algebraMap R R))).hom
+      (I.comap (baseChangeProjection R R))) :
+    ((qShiftPullbackIdEquiv q I).functor.obj M).sheaf = M.sheaf :=
+  equivOfEqOfComplEq_obj_sheaf _ _ M
+
 /-- Extension along the identity compares naturally with the original connection,
 including its horizontal morphisms. -/
 def qShiftPullbackId (I : (projectiveLine R).IdealSheafData) :
     qShiftPullback q R I ⋙ (qShiftPullbackIdEquiv q I).functor ≅ 𝟭 _ := by
-  rw [qShiftPullback_def]
   exact pullbackIdOfEq _ (baseChangeProjection_comp_qShift R R q) (by simp)
     (baseChangeProjection_self R) I
+
+@[simp] theorem qShiftPullbackId_hom_app_hom_hom :
+    ((qShiftPullbackId q I).hom.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, qShiftPullbackIdEquiv_obj_sheaf,
+        qShiftPullback_obj_sheaf, baseChangeProjection_self]) ≫
+        (FiniteLocallyFreeSheaf.pullbackId (projectiveLine R)).hom.app E.sheaf :=
+  pullbackIdOfEq_hom_app_hom_hom E _ (baseChangeProjection_comp_qShift R R q) (by simp)
+    (baseChangeProjection_self R)
+
+@[simp] theorem qShiftPullbackId_inv_app_hom_hom :
+    ((qShiftPullbackId q I).inv.app E).hom.hom =
+      (FiniteLocallyFreeSheaf.pullbackId (projectiveLine R)).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, qShiftPullbackIdEquiv_obj_sheaf,
+          qShiftPullback_obj_sheaf, baseChangeProjection_self]) :=
+  pullbackIdOfEq_inv_app_hom_hom E _ (baseChangeProjection_comp_qShift R R q) (by simp)
+    (baseChangeProjection_self R)
+
+private theorem qShift_hom_tower : (qShift T qAT).hom = (qShift T qT).hom :=
+  congrArg (fun u ↦ (qShift T u).hom)
+    (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R A T) q)
 
 /-- Identify the two target categories for a tower of coefficient extensions. -/
 def qShiftPullbackCompEquiv (I : (projectiveLine R).IdealSheafData) :
     RelativeDifferenceConnection (qShift T qAT).hom (Scheme.IdealSheafData.comap
       (I.comap (baseChangeProjection R A)) (baseChangeProjection A T)) ≌
       RelativeDifferenceConnection (qShift T qT).hom (I.comap (baseChangeProjection R T)) :=
-  equivOfEqOfComplEq (congrArg (fun u ↦ (qShift T u).hom)
-    (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R A T) q))
+  equivOfEqOfComplEq (qShift_hom_tower q A T)
     (by rw [← Scheme.IdealSheafData.comap_comp, baseChangeProjection_comp_baseChangeProjection])
+
+@[simp] theorem qShiftPullbackCompEquiv_obj_sheaf
+    (M : RelativeDifferenceConnection (qShift T qAT).hom
+      (Scheme.IdealSheafData.comap IA (baseChangeProjection A T))) :
+    ((qShiftPullbackCompEquiv q A T I).functor.obj M).sheaf = M.sheaf :=
+  equivOfEqOfComplEq_obj_sheaf _ _ M
 
 /-- A horizontal map pulled back through an intermediate algebra agrees naturally
 with its direct pullback after identifying the shifts and the poles. -/
 def qShiftPullbackComp (I : (projectiveLine R).IdealSheafData) :
     qShiftPullback q A I ⋙ qShiftPullback qA T (I.comap (baseChangeProjection R A)) ⋙
       (qShiftPullbackCompEquiv q A T I).functor ≅ qShiftPullback q T I := by
-  simp only [qShiftPullback_def]
   exact pullbackCompOfEq _ _ (baseChangeProjection_comp_qShift R A q)
-    (baseChangeProjection_comp_qShift A T qA)
-    (congrArg (fun u ↦ (qShift T u).hom)
-      (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R A T) q))
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
     (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
     I
+
+@[simp] theorem qShiftPullbackComp_hom_app_hom_hom :
+    ((qShiftPullbackComp q A T I).hom.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, qShiftPullbackCompEquiv_obj_sheaf,
+        qShiftPullback_obj_sheaf]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp (baseChangeProjection A T)
+          (baseChangeProjection R A)).hom.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, qShiftPullback_obj_sheaf,
+          baseChangeProjection_comp_baseChangeProjection]) :=
+  pullbackCompOfEq_hom_app_hom_hom E _ _ (baseChangeProjection_comp_qShift R A q)
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
+    (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
+
+@[simp] theorem qShiftPullbackComp_inv_app_hom_hom :
+    ((qShiftPullbackComp q A T I).inv.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, qShiftPullback_obj_sheaf,
+        baseChangeProjection_comp_baseChangeProjection]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp (baseChangeProjection A T)
+          (baseChangeProjection R A)).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, qShiftPullbackCompEquiv_obj_sheaf,
+          qShiftPullback_obj_sheaf]) :=
+  pullbackCompOfEq_inv_app_hom_hom E _ _ (baseChangeProjection_comp_qShift R A q)
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
+    (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
 
 /-- The comparison of the two presentations of the target does not change the bundle. -/
 @[simp] theorem qShiftPullbackCompEquiv_functor_comp_forget :
@@ -110,9 +161,32 @@ corresponding comparison of the two bundle-valued functors. -/
 def qShiftPullbackCompForget (I : (projectiveLine R).IdealSheafData) :
     qShiftPullback q A I ⋙ qShiftPullback qA T (I.comap (baseChangeProjection R A)) ⋙
       forget (qShift T qAT).hom _ ≅ qShiftPullback q T I ⋙ forget (qShift T qT).hom _ := by
-  refine eqToIso ?_ ≪≫ Functor.isoWhiskerRight (qShiftPullbackComp q A T I)
-    (forget (qShift T qT).hom _)
-  rw [Functor.assoc, Functor.assoc, qShiftPullbackCompEquiv_functor_comp_forget]
+  exact pullbackCompOfEqForget _ _ (baseChangeProjection_comp_qShift R A q)
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
+    (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
+    I
+
+@[simp] theorem qShiftPullbackCompForget_hom_app :
+    (qShiftPullbackCompForget q A T I).hom.app E =
+      eqToHom (by simp only [Functor.comp_obj, forget_obj, qShiftPullback_obj_sheaf]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp (baseChangeProjection A T)
+          (baseChangeProjection R A)).hom.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, forget_obj, qShiftPullback_obj_sheaf,
+          baseChangeProjection_comp_baseChangeProjection]) := by
+  exact pullbackCompOfEqForget_hom_app E _ _ (baseChangeProjection_comp_qShift R A q)
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
+    (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
+
+@[simp] theorem qShiftPullbackCompForget_inv_app :
+    (qShiftPullbackCompForget q A T I).inv.app E =
+      eqToHom (by simp only [Functor.comp_obj, forget_obj, qShiftPullback_obj_sheaf,
+        baseChangeProjection_comp_baseChangeProjection]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp (baseChangeProjection A T)
+          (baseChangeProjection R A)).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, forget_obj, qShiftPullback_obj_sheaf]) := by
+  exact pullbackCompOfEqForget_inv_app E _ _ (baseChangeProjection_comp_qShift R A q)
+    (baseChangeProjection_comp_qShift A T qA) (qShift_hom_tower q A T)
+    (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp_baseChangeProjection R A T)
 
 /-- The isomorphism test at the original coefficient ring detects exactly
 isomorphisms of the original connections. -/

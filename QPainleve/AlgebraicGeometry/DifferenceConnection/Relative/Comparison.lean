@@ -25,14 +25,25 @@ def equivOfEqOfComplEq {X : Scheme.{u}} {σ τ : X ⟶ X} {I J : X.IdealSheafDat
     (h : σ = τ) (e : I.support.compl = J.support.compl) :
     RelativeDifferenceConnection σ I ≌ RelativeDifferenceConnection τ J := by
   subst τ
-  exact enlargeEquivOfComplEq σ e
+  -- Keep the forward functor definitionally equal to enlargement so that
+  -- pullback comparisons specialize directly when the shifts agree.
+  exact (enlargeEquivOfComplEq σ e).changeFunctor
+    (eqToIso (enlargeEquivOfComplEq_functor σ e))
 
 /-- Changing the shift and pole presentation leaves the underlying bundle functor fixed. -/
 @[simp] theorem equivOfEqOfComplEq_functor_comp_forget {X : Scheme.{u}} {σ τ : X ⟶ X}
     {I J : X.IdealSheafData} (h : σ = τ) (e : I.support.compl = J.support.compl) :
     (equivOfEqOfComplEq h e).functor ⋙ forget τ J = forget σ I := by
   subst τ
-  simp only [equivOfEqOfComplEq, enlargeEquivOfComplEq_functor, enlarge_comp_forget]
+  simp only [equivOfEqOfComplEq, Equivalence.changeFunctor_functor, enlarge_comp_forget]
+
+/-- Re-expressing the shift and pole complement keeps the underlying bundle. -/
+@[simp] theorem equivOfEqOfComplEq_obj_sheaf {X : Scheme.{u}} {σ τ : X ⟶ X}
+    {I J : X.IdealSheafData} (h : σ = τ) (e : I.support.compl = J.support.compl)
+    (E : RelativeDifferenceConnection σ I) :
+    ((equivOfEqOfComplEq h e).functor.obj E).sheaf = E.sheaf := by
+  subst τ
+  simp only [equivOfEqOfComplEq, Equivalence.changeFunctor_functor, enlarge_obj_sheaf]
 
 /-- Identify pullback by a map equal to the identity with the identity functor,
 allowing for a different expression for the shift on the source. -/
@@ -41,7 +52,6 @@ def pullbackIdOfEq {X : Scheme.{u}} {σ τ : X ⟶ X} (p : X ⟶ X)
     pullback p hp I ⋙ (equivOfEqOfComplEq h (I := I.comap p) (J := I)
       (by rw [w, Scheme.IdealSheafData.comap_id])).functor ≅ 𝟭 _ := by
   subst τ p
-  simp only [equivOfEqOfComplEq, enlargeEquivOfComplEq_functor]
   exact pullbackId σ I
 
 /-- Compare horizontal morphisms through a factorization of the base change,
@@ -54,8 +64,80 @@ def pullbackCompOfEq {X Y Z : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {υ υ' 
       (equivOfEqOfComplEq h (I := (I.comap p).comap q) (J := I.comap r)
         (by rw [← w, Scheme.IdealSheafData.comap_comp])).functor ≅ pullback r hr I := by
   subst υ' r
-  simp only [equivOfEqOfComplEq, enlargeEquivOfComplEq_functor]
   exact pullbackComp p q hp hq I
+
+section
+
+variable {X Y Z : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {υ υ' : Z ⟶ Z}
+    {I : X.IdealSheafData} (E : RelativeDifferenceConnection σ I)
+
+@[simp] theorem pullbackIdOfEq_hom_app_hom_hom {τ : X ⟶ X} (p : X ⟶ X)
+    (hp : p ≫ σ = τ ≫ p) (h : τ = σ) (w : p = 𝟙 X) :
+    ((pullbackIdOfEq p hp h w I).hom.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, equivOfEqOfComplEq_obj_sheaf,
+        pullback_obj_sheaf, w]) ≫ (FiniteLocallyFreeSheaf.pullbackId X).hom.app E.sheaf := by
+  subst τ p
+  exact pullbackId_hom_app_hom_hom σ I hp E
+
+@[simp] theorem pullbackIdOfEq_inv_app_hom_hom {τ : X ⟶ X} (p : X ⟶ X)
+    (hp : p ≫ σ = τ ≫ p) (h : τ = σ) (w : p = 𝟙 X) :
+    ((pullbackIdOfEq p hp h w I).inv.app E).hom.hom =
+      (FiniteLocallyFreeSheaf.pullbackId X).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, equivOfEqOfComplEq_obj_sheaf,
+          pullback_obj_sheaf, w]) := by
+  subst τ p
+  exact pullbackId_inv_app_hom_hom σ I hp E
+
+variable (p : Y ⟶ X) (q : Z ⟶ Y) {r : Z ⟶ X}
+    (hp : p ≫ σ = τ ≫ p) (hq : q ≫ τ = υ ≫ q)
+    (h : υ = υ') (hr : r ≫ σ = υ' ≫ r) (w : q ≫ p = r)
+
+@[simp] theorem pullbackCompOfEq_hom_app_hom_hom :
+    ((pullbackCompOfEq p q hp hq h hr w I).hom.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, equivOfEqOfComplEq_obj_sheaf,
+        pullback_obj_sheaf]) ≫ (FiniteLocallyFreeSheaf.pullbackComp q p).hom.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, pullback_obj_sheaf, w]) := by
+  subst υ' r
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact pullbackComp_hom_app_hom_hom p q hp hq I E
+
+@[simp] theorem pullbackCompOfEq_inv_app_hom_hom :
+    ((pullbackCompOfEq p q hp hq h hr w I).inv.app E).hom.hom =
+      eqToHom (by simp only [Functor.comp_obj, pullback_obj_sheaf, w]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp q p).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, equivOfEqOfComplEq_obj_sheaf,
+          pullback_obj_sheaf]) := by
+  subst υ' r
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact pullbackComp_inv_app_hom_hom p q hp hq I E
+
+/-- The bundle comparison for a factorization, with no change of shift left
+in the source functor. -/
+def pullbackCompOfEqForget (I : X.IdealSheafData) :
+    pullback p hp I ⋙ pullback q hq (I.comap p) ⋙ forget υ _ ≅
+      pullback r hr I ⋙ forget υ' _ := by
+  subst υ' r
+  exact Functor.isoWhiskerRight (pullbackCompOfEq p q hp hq rfl hr rfl I) (forget υ _)
+
+@[simp] theorem pullbackCompOfEqForget_hom_app :
+    (pullbackCompOfEqForget p q hp hq h hr w I).hom.app E =
+      eqToHom (by simp only [Functor.comp_obj, forget_obj, pullback_obj_sheaf]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp q p).hom.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, forget_obj, pullback_obj_sheaf, w]) := by
+  subst υ' r
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact pullbackComp_hom_app_hom_hom p q hp hq I E
+
+@[simp] theorem pullbackCompOfEqForget_inv_app :
+    (pullbackCompOfEqForget p q hp hq h hr w I).inv.app E =
+      eqToHom (by simp only [Functor.comp_obj, forget_obj, pullback_obj_sheaf, w]) ≫
+        (FiniteLocallyFreeSheaf.pullbackComp q p).inv.app E.sheaf ≫
+        eqToHom (by simp only [Functor.comp_obj, forget_obj, pullback_obj_sheaf]) := by
+  subst υ' r
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact pullbackComp_inv_app_hom_hom p q hp hq I E
+
+end
 
 section
 
