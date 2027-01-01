@@ -43,17 +43,16 @@ theorem filtrationDiagonal_def (c : ι → ℤ) :
   rw [filtrationDiagonal_def, filtrationDiagonal_def]
   exact Subquotient.piMap_factor_comp_pi_mkQ _ _ (fun i ↦ ha i (h i))
 
-/-- A surjective diagonal at the maximum of two cuts gives independent lifts
-when each maximum step lies in both endpoint steps. This needs
-neither a finite family nor monotonicity away from the endpoints. -/
-theorem independentLifts_of_surjective_filtrationDiagonal_sup
-    {F : ι → ℤ → Submodule K M} {c l : ι → ℤ}
-    (he : ∀ i, F i ((c ⊔ l) i) ≤ F i (c i) ⊓ F i (l i))
-    (hs : Function.Surjective (filtrationDiagonal F (c ⊔ l))) :
+/-- A surjective diagonal at any common refinement gives independent lifts
+without finiteness or global monotonicity. -/
+theorem independentLifts_of_surjective_filtrationDiagonal
+    {F : ι → ℤ → Submodule K M} {c l d : ι → ℤ}
+    (he : ∀ i, F i (d i) ≤ F i (c i) ⊓ F i (l i))
+    (hs : Function.Surjective (filtrationDiagonal F d)) :
     Subquotient.IndependentLifts (fun i ↦ F i (c i)) (fun i ↦ F i (l i)) := by
   apply Subquotient.independentLifts_of_surjective_pi_mkQ_inf
   rw [filtrationDiagonal_def] at hs
-  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ F i ((c ⊔ l) i)) he hs
+  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ F i (d i)) he hs
 
 end
 

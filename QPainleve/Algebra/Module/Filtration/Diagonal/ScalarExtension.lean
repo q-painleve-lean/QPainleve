@@ -73,7 +73,7 @@ theorem toSpanSubquotient_intersectionStep_of_injective_rows
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
   rw [intersectionStep_def, intersectionStep_def]
   exact hf.toSpanSubquotient_iInf_of_injective_rows _ _
-    (independentLifts_of_surjective_filtrationDiagonal_sup (fun i ↦ (he i).le) hs) hi
+    (independentLifts_of_surjective_filtrationDiagonal (fun i ↦ (he i).le) hs) hi
     (span_image_inf_of_cut_sup he)
 
 /-- Only rows with nonzero intervals need flat principal parts at the first cut. -/
@@ -84,7 +84,7 @@ theorem toSpanSubquotient_intersectionStep
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
   rw [intersectionStep_def, intersectionStep_def]
   exact hf.toSpanSubquotient_iInf _ _
-    (independentLifts_of_surjective_filtrationDiagonal_sup (fun i ↦ (he i).le) hs) hflat
+    (independentLifts_of_surjective_filtrationDiagonal (fun i ↦ (he i).le) hs) hflat
     (span_image_inf_of_cut_sup he)
 
 end IsBaseChange

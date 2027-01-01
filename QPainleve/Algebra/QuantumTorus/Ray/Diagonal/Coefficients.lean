@@ -88,7 +88,7 @@ include hD hi heq hanti hm in
 /-- The diagonal at the common refinement supplies independent lifts for either cut. -/
 theorem independentLifts_of_positive_character (c l : κ → ℤ) :
     Subquotient.IndependentLifts (fun i ↦ P (e i) (c i)) (fun i ↦ P (e i) (l i)) := by
-  apply independentLifts_of_surjective_filtrationDiagonal_sup
+  apply independentLifts_of_surjective_filtrationDiagonal (d := c ⊔ l)
     (fun i ↦ ((hanti i).map_sup _ _).le)
   rw [filtrationDiagonal_def]
   exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)

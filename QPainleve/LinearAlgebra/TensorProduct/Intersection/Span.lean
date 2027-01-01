@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 
@@ -147,41 +147,65 @@ namespace Submodule
 
 open Module
 
-/-- Finite projectivity passes to the recomputed intersection whenever the
-intersection commutes with base change and its inclusion stays injective. -/
-theorem finite_projective_iInf_baseChange_of_eq {ι : Sort*} {R M : Type*}
-    [CommSemiring R] [AddCommMonoid M] [Module R M] (S : Type*) [Semiring S] [Algebra R S]
-    {P : ι → Submodule R M} (he : (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S)
+section
+
+variable {ι : Sort*} {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    (S : Type*) [Semiring S] [Algebra R S] {P : ι → Submodule R M}
+    (he : (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S)
+
+include he
+
+/-- Finite generation passes to the intersection as an image, even if tensoring
+does not preserve its inclusion. -/
+theorem finite_iInf_baseChange_of_eq [Module.Finite R (⨅ i, P i : Submodule R M)] :
+    Module.Finite S ↥(⨅ i, (P i).baseChange S) := by
+  rw [← he]
+  exact Module.Finite.range ((⨅ i, P i).subtype.baseChange S)
+
+/-- Projectivity passes to the intersection if its inclusion stays injective. -/
+theorem projective_iInf_baseChange_of_eq
     (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
-    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
-    Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) := by
-  let e := iInfEquivOfEq S he hi
-  exact ⟨Module.Finite.equiv e, Projective.of_equiv e⟩
+    [Projective R (⨅ i, P i : Submodule R M)] :
+    Projective S ↥(⨅ i, (P i).baseChange S) :=
+  Projective.of_equiv (iInfEquivOfEq S he hi)
+
+end
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (S : Type*) [Ring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
 
-attribute [local instance] Submodule.extendedGroup
+section
 
-/-- Independent lifts and a finite projective intersection persist after
-extension to any algebra preserving injectivity of the intersection. -/
-theorem finite_projective_iInf_baseChange_of_injective
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+variable [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))]
+
+/-- A flat diagonal cokernel suffices for finite generation after base change. -/
+theorem finite_iInf_baseChange_of_flat_cokernel_pi_mkQ
+    [Module.Finite R (⨅ i, P i : Submodule R M)] :
+    Module.Finite S ↥(⨅ i, (P i).baseChange S) :=
+  finite_iInf_baseChange_of_eq S (baseChange_iInf_of_flat_cokernel_pi_mkQ S P)
+
+/-- With flat diagonal cokernel, injectivity on the intersection preserves projectivity. -/
+theorem projective_iInf_baseChange_of_injective
     (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
-    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
-    Function.Surjective (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ) ∧
-      Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) := by
-  exact ⟨surjective_pi_mkQ_baseChange S P hs,
-    finite_projective_iInf_baseChange_of_eq S (baseChange_iInf_of_surjective_pi_mkQ S P hs) hi⟩
+    [Projective R (⨅ i, P i : Submodule R M)] :
+    Projective S ↥(⨅ i, (P i).baseChange S) :=
+  projective_iInf_baseChange_of_eq S (baseChange_iInf_of_flat_cokernel_pi_mkQ S P) hi
 
-/-- Flat principal parts make injectivity automatic for every coefficient algebra. -/
-theorem finite_projective_iInf_baseChange
+end
+
+/-- Independent lifts preserve finite generation of the intersection. -/
+theorem finite_iInf_baseChange
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
-    [Module.Flat R (∀ i, M ⧸ P i)]
-    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
-    Function.Surjective (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ) ∧
-      Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) :=
-  finite_projective_iInf_baseChange_of_injective S P hs
+    [Module.Finite R (⨅ i, P i : Submodule R M)] :
+    Module.Finite S ↥(⨅ i, (P i).baseChange S) :=
+  finite_iInf_baseChange_of_eq S (baseChange_iInf_of_surjective_pi_mkQ S P hs)
+
+/-- For a surjective diagonal, a flat target makes injectivity automatic. -/
+theorem projective_iInf_baseChange
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    [Module.Flat R (∀ i, M ⧸ P i)] [Projective R (⨅ i, P i : Submodule R M)] :
+    Projective S ↥(⨅ i, (P i).baseChange S) :=
+  projective_iInf_baseChange_of_eq S (baseChange_iInf_of_surjective_pi_mkQ S P hs)
     ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)
 
 end Submodule
