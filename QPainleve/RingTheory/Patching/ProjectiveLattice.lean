@@ -68,27 +68,28 @@ theorem ExactSquare.exists_projectiveLattice [Module.Finite K V] [Module.Project
   have : Module.Finite A E.sections := h.finite_sections hs
   have : Module.Projective A E.sections := h.projective_sections hs hc E
   have hg' : IsBaseChange K g := by
-    refine .of_equiv (LinearEquiv.ofBijective E.compareRight
-      (h.bijective_compareRight hs)) fun x ↦ ?_
-    change E.compareRight _ = _
-    rw [PatchingData.compareRight_tmul, one_smul]
-    rfl
+    have hu : liftBaseChange K g = E.compareRight := by
+      ext x
+      erw [PatchingData.compareRight_tmul]
+      rfl
+    rw [IsBaseChange.iff_liftBaseChange_bijective, hu]
+    exact h.bijective_compareRight hs
+  let p : E.sections →ₗ[A] L := fst A L V ∘ₗ E.sections.subtype
+  have hp : IsBaseChange B p := by
+    have hu : liftBaseChange B p = E.compareLeft := by
+      ext x
+      erw [PatchingData.compareLeft_tmul]
+      rfl
+    rw [IsBaseChange.iff_liftBaseChange_bijective, hu]
+    exact h.bijective_compareLeft hs
   let P : ProjectiveLattice A K V :=
     ⟨range g, Submodule.fg_range g, .of_equiv (LinearEquiv.ofInjective g hg), hg'.span_range_eq_top⟩
-  refine ⟨P, hm, le_antisymm (span_le.mpr ?_) ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (hm x).mp hx
-  intro w hw
-  obtain ⟨t, ht⟩ := (h.bijective_compareLeft (D := E) hs).surjective ⟨w, hw⟩
-  change (⟨w, hw⟩ : L).val ∈ span B (f '' P)
-  rw [← ht]
-  clear ht
-  induction t using TensorProduct.inductionOn with
-  | add x y hx hy => rw [map_add]; exact add_mem hx hy
-  | tmul b z =>
-    rw [PatchingData.compareLeft_tmul]
-    exact Submodule.smul_mem _ b (subset_span ⟨g z, mem_range_self g z,
-      ((he _).mp z.property).symm⟩)
+  have hi : f '' (P : Set V) = L.subtype '' Set.range p := by
+    change f '' Set.range g = _
+    rw [← Set.range_comp, ← Set.range_comp]
+    exact congrArg Set.range (funext fun x ↦ ((he _).mp x.property).symm)
+  refine ⟨P, hm, ?_⟩
+  rw [hi, ← Submodule.map_span, hp.span_range_eq_top, Submodule.map_top, range_subtype]
 
 namespace ExactSquare
 

@@ -107,12 +107,17 @@ local notation "E(" l "," v ")" =>
 
 /-- Inclusion of the actual polynomial charts detects every factor
 inclusion at that end, including when some of the ranks vanish. -/
-theorem cutPolynomialLattices_chart_le_iff
-    (l : ∀ i, ι i → ℤ) (v : ∀ i j, Fin (r i j + 1)) (i : Fin 2) :
-    (C(k,s)).chart i ≤ (C(l,v)).chart i ↔
-      ∀ j, (D i j).lattice (k i j) (s i j) ≤ (D i j).lattice (l i j) (v i j) := by
-  have he : cutLattice R D π k s i ≤ cutLattice R D π l v i ↔
-      ∀ j, (D i j).lattice (k i j) (s i j) ≤ (D i j).lattice (l i j) (v i j) := by
+@[simp] theorem cutPolynomialLattices_chart_le_iff
+    {L' : ∀ i j, ProjectiveLattice R⟦X⟧ R⸨X⸩ (A i j)}
+    {p' : ∀ i, ι i → Rˣ} {F' : ∀ i j, A i j ≃ₗ[R] A i j}
+    {m' r' : ∀ i, ι i → ℕ} {a' : ∀ i, ι i → ℤ}
+    {t' : ∀ i j, Fin (r' i j) → R} {d' : ∀ i j, Fin (r' i j) → ℕ}
+    (E : ∀ i j, CyclicEndFlag (p' i j) (F' i j) (m' i j) (a' i j) (t' i j) (d' i j) (L' i j))
+    (l : ∀ i, ι i → ℤ) (v : ∀ i j, Fin (r' i j + 1)) (i : Fin 2) :
+    (C(k,s)).chart i ≤ (cutPolynomialLattices R E π l v).chart i ↔
+      ∀ j, (D i j).lattice (k i j) (s i j) ≤ (E i j).lattice (l i j) (v i j) := by
+  have he : cutLattice R D π k s i ≤ cutLattice R E π l v i ↔
+      ∀ j, (D i j).lattice (k i j) (s i j) ≤ (E i j).lattice (l i j) (v i j) := by
     rw [cutLattice, cutLattice, ProjectiveLattice.map_le_map_iff, ProjectiveLattice.pi_le_pi_iff]
   rw [← he, cutPolynomialLattices, cutPolynomialLattices,
     formalLatticeEquiv_symm_chart_le_iff]

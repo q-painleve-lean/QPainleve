@@ -48,25 +48,6 @@ variable (M : (projectiveLine R).Modules)
 
 local notation "A(" i ")" => torusExpansionModule R M i
 
-/-- The signed polynomial action on the common module agrees with the
-polynomials in the local Laurent coordinate, also at infinity. -/
-theorem chartPolynomialModule_eq_torusPolynomialModuleAt (i : Fin 2) :
-    chartPolynomialModule R Γ(M, U(R)) i = torusPolynomialModuleAt R M i := by
-  apply Module.ext'
-  intro p x
-  rw [chartPolynomialModule_smul, torusPolynomialModuleAt_smul,
-    ← restrict_affineCoordinateAlgEquiv, laurentModuleAt_smul,
-    ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
-    AlgEquiv.apply_symm_apply]
-
-/-- The signed chart action factors through the corresponding Laurent action. -/
-theorem isScalarTower_chartPolynomialModule_laurentModuleAt (i : Fin 2) :
-    letI := chartPolynomialModule R Γ(M, U(R)) i
-    letI := laurentModuleAt R M i
-    IsScalarTower R[X] R[T;T⁻¹] Γ(M, U(R)) := by
-  rw [chartPolynomialModule_eq_torusPolynomialModuleAt]
-  exact isScalarTower_torusPolynomialModuleAt R M i
-
 variable [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
     [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
 
@@ -163,7 +144,7 @@ def formalLatticeEquiv : PolynomialLattices R Γ(M, U(R)) ≃
     mem_torusExpansionLatticeOrderIso_symm]
 
 /-- Algebraization preserves and reflects inclusions at each end separately. -/
-theorem formalLatticeEquiv_symm_chart_le_iff
+@[simp] theorem formalLatticeEquiv_symm_chart_le_iff
     (K J : ∀ i : Fin 2, ProjectiveLattice R⟦X⟧ R⸨X⸩ A(i)) (i : Fin 2) :
     ((formalLatticeEquiv R M).symm K).chart i ≤ ((formalLatticeEquiv R M).symm J).chart i ↔
       K i ≤ J i := by
