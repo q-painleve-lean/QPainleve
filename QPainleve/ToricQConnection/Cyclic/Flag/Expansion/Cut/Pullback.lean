@@ -197,11 +197,9 @@ theorem existsUnique_app_pullback_cutPolynomialLattices_iff
       (C₂).gluedLaurentEquiv (φ.app U(S) ((C).pullbackLaurent S x)) = f x) ↔
       ∀ i j, Set.MapsTo (c i j) ((D i j).lattice (k i j) (s i j))
         ((J i j).lattice (l i j) (v i j)) := by
-  choose g he hg using fun i ↦ exists_map_of_factors S π ρ i (c i) (u := f) (hc i)
-  rw [existsUnique_app_pullbackLaurent_iff_forall_mapsTo_formalLatticeEquiv S C C₂ ht g hg]
-  simp only [formalLatticeEquiv_cutPolynomialLattices]
+  rw [(C).existsUnique_app_pullbackLaurent_iff S ht C₂]
   exact forall_congr' fun i ↦
-    mapsTo_cutLattice_iff S π ρ D k s v J l i (g := g i) (c := fun j ↦ ⇑(c i j)) (he i)
+    mapsTo_cutPolynomialLattices_chart_iff S π ρ D k s v J l i (u := f) (hc i)
 
 end
 

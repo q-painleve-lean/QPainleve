@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi.Basic
 import TauCeti.LinearAlgebra.Span.Pi
-import TauCeti.LinearAlgebra.Submodule.Pi.Coordinate
 
 /-! # Spanning a finite product coordinate by coordinate -/
 
@@ -18,19 +18,7 @@ open LinearMap
 namespace Submodule
 
 variable {ι R : Type*} [Semiring R] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
-
-/-- Equality of product submodules is detected on the constrained coordinates. -/
-theorem pi_eq_pi_iff {I : Set ι} {P Q : ∀ i, Submodule R (M i)} :
-    pi I P = pi I Q ↔ ∀ i ∈ I, P i = Q i := by
-  classical
-  refine ⟨fun h i hi ↦ ?_, fun h ↦ ?_⟩
-  · rw [← comap_single_pi P hi, h, comap_single_pi Q hi]
-  · ext x
-    simp only [mem_pi]
-    exact forall_congr' fun i ↦ forall_congr' fun hi ↦ by rw [h i hi]
-
-variable [Finite ι]
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [Finite ι]
 
 /-- Products of sets containing zero span the product of their spans.
 The sets need not be submodules for the ambient scalar action. -/
