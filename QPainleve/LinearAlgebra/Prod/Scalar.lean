@@ -28,9 +28,7 @@ theorem range_coprod_smul_id :
 /-- Transposing the column gives the row of the dual map and the scalar. -/
 theorem range_dualMap_prod_smul_id :
     range (f.prod (c • id)).dualMap = range f.dualMap ⊔ (Ideal.span {c} : Ideal R) • ⊤ := by
-  rw [← range_comp_of_range_eq_top (f.prod (c • id)).dualMap
-    (dualProdDualEquivDual R N M).range, dualMap_prod_comp_dualProdDualEquivDual,
-    range_coprod, ← range_smul_id]
+  rw [range_dualMap_prod, ← range_smul_id]
   congr 2
   ext g x
   simp

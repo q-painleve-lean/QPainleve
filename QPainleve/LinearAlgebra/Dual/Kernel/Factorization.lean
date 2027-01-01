@@ -7,8 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.BaseChange
 import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import TauCeti.LinearAlgebra.Contraction
 
 /-!
 # Detecting factorization on solutions
@@ -47,22 +45,9 @@ private theorem rTensor_mkQ_eq_zero_of_forall_ker_baseChange_le
   let r := TrivSqZeroExt.sndHom R C
   have hr : r ∘ₗ i = id := rfl
   let x := (d.kerBaseChangeEquivLinearPoints S).symm i
-  have he (u : Dual R M ⊗[R] P) :
-      (dualTensorHom R M P u).baseChange S x.val =
-        i.rTensor P ((range d.dualMap).mkQ.rTensor P u) := by
-    induction u using TensorProduct.inductionOn with
-    | add u v hu hv => simp only [map_add, baseChange_add, LinearMap.add_apply, hu, hv]
-    | tmul φ p =>
-      have hp : (φ.smulRight p).baseChange S =
-          (Module.Dual.baseChange S φ).smulRight (1 ⊗ₜ[R] p) := by
-        ext m
-        simp [smul_tmul']
-      rw [dualTensorHom_tmul_eq_smulRight, hp, smulRight_apply,
-        ← Module.Dual.baseChangeEvaluation_one_tmul,
-        baseChangeEvaluation_kerBaseChangeEquivLinearPoints_symm, one_mul,
-        TensorProduct.smul_tmul', smul_eq_mul, mul_one, rTensor_tmul, rTensor_tmul]
-      rfl
-  have hz := (he t).symm.trans (mem_ker.mp (h S x.property))
+  have hz := mem_ker.mp (h S x.property)
+  rw [d.dualTensorHom_baseChange_apply_of_mem_ker S x t,
+    show d.kerBaseChangeEquivLinearPoints S x = i from LinearEquiv.apply_symm_apply _ _] at hz
   apply_fun r.rTensor P at hz
   rwa [← comp_apply, ← rTensor_comp, hr, rTensor_id, id_apply, map_zero] at hz
 

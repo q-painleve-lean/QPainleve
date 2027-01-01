@@ -86,11 +86,11 @@ end
 
 variable {R : Type u} [CommRing R] {M M' : Type v} {N N' : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    [AddCommGroup M'] [Module R M'] [AddCommMonoid N'] [Module R N']
+    [AddCommMonoid M'] [Module R M'] [AddCommMonoid N'] [Module R N']
     (d : M →ₗ[R] N) (d' : M' →ₗ[R] N')
     (τ σ : d.kerBaseChangeFunctor.{max u v} ⟶ d'.kerBaseChangeFunctor)
 variable [Module.Finite R M] [Projective R M] [Projective R N]
-    [Module.Finite R M'] [Projective R M']
+    [Projective R M']
     (hτ : ∀ (S : CommAlgCat.{max u v} R) (s : S) (x : ker (d.baseChange S)),
       τ.app S (s • x) = s • (show ker (d'.baseChange S) from τ.app S x))
     (hσ : ∀ (S : CommAlgCat.{max u v} R) (s : S) (x : ker (d.baseChange S)),
@@ -99,14 +99,15 @@ variable [Module.Finite R M] [Projective R M] [Projective R N]
 include hτ hσ in
 /-- Append a fixed finite set of linear equations for agreement of two
 scalar-compatible transformations on solutions over all test algebras.
+The target variables need only be projective, possibly of infinite rank.
 The target equations may take values in an arbitrary module. -/
 theorem exists_prod_baseChange_apply_eq_zero_iff_app_eq :
     ∃ (n : ℕ) (δ : M →ₗ[R] Fin n → R), ∀ (S : CommAlgCat.{max u v} R)
       (x : ker (d.baseChange S)), (d.prod δ).baseChange S x.val = 0 ↔ τ.app S x = σ.app S x := by
-  let : AddCommGroup N' := Module.addCommMonoidToAddCommGroup R
   obtain ⟨a, b, h, he⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' τ).mpr hτ
   obtain ⟨a', b', h', he'⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' σ).mpr hσ
   rw [← he, ← he']
+  let : AddCommGroup M' := Module.addCommMonoidToAddCommGroup R
   exact d.exists_prod_baseChange_apply_eq_zero_iff_kerBaseChangeFunctorMap_app_eq d' h h'
 
 include hτ hσ in

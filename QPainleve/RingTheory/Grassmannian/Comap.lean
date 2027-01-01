@@ -8,7 +8,7 @@ module
 public import TauCeti.RingTheory.Grassmannian.Basic
 import TauCeti.LinearAlgebra.LinearMap.Range
 
-/-! # Inverse images of Grassmannian points presented as ranges -/
+/-! # Grassmannian points under surjections -/
 
 public section
 
@@ -29,5 +29,19 @@ theorem eq_comap_of_comp_eq {R A B M N : Type*} [CommRing R]
   apply eq_of_le
   rw [toSubmodule_comap, hP, hQ]
   exact LinearMap.range_le_comap_range_of_comp_eq h
+
+variable {R : Type*} [CommRing R] {M N : Type*}
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] {k : ℕ}
+
+/-- A surjection carrying one Grassmannian step into another of the same
+corank maps it onto that step. -/
+theorem map_le_iff_map_eq_of_surjective (U : Grassmannian R M k) (V : Grassmannian R N k)
+    {f : M →ₗ[R] N} (hf : Function.Surjective f) :
+    U.toSubmodule.map f ≤ V.toSubmodule ↔ U.toSubmodule.map f = V.toSubmodule := by
+  refine ⟨fun h ↦ ?_, Eq.le⟩
+  have he : U = V.comap f hf := eq_of_le (by
+    rw [toSubmodule_comap]
+    exact Submodule.map_le_iff_le_comap.mp h)
+  rw [he, toSubmodule_comap, Submodule.map_comap_eq_of_surjective hf]
 
 end Module.Grassmannian

@@ -35,7 +35,6 @@ theorem exists_baseChange₂_eq_pullbackTwistedCohomologyMap
     (H : ∀ S, CommSq (g S) (Y S ↘ Spec (.of S)) (X ↘ Spec (.of R)) (Spec.algebraMap R S))
     (L : X.Modules) (i : ℕ)
     [Module.Projective R (Cohomology (M ⊗ L) i)]
-    [Module.Finite R (Cohomology (N ⊗ L) i)] [Module.Projective R (Cohomology (N ⊗ L) i)]
     (hN : ∀ S, Function.Bijective (cohomologyBaseChange (H S) (N ⊗ L) i))
     (e : ∀ S : CommAlgCat.{u} R, LinearMap.ker (d.baseChange S) →
       ((Scheme.Modules.pullback (g S)).obj M ⟶ (Scheme.Modules.pullback (g S)).obj N))
