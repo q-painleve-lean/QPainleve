@@ -69,6 +69,25 @@ theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W
 variable {W : Type*} [AddCommGroup W] [Module R W]
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M}
 
+private theorem generators_and_approximation (D : CyclicEndFlag p F m a t d L)
+    {s i : ℤ} (hp : p ^ s = q) (hi : s * i = 1)
+    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    (hsp : span R⸨X⸩ (Set.range f) = ⊤) :
+    (∀ w, f (toLinearEquiv B.X • w) = coordinate R M ^ s • f w) ∧
+    (∀ w, f (toLinearEquiv B.F • w) = F • f w) ∧
+    L.toSubmodule.restrictScalars R ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range := by
+  obtain ⟨hY, hX⟩ := (B.mem_intertwiners_iff _ f).mp hf
+  refine ⟨?_, fun w ↦ (hY w).trans (Operators.ofRescale_F_apply D.semilinear hp _), ?_⟩
+  · rw [← Operators.toLinearEquiv_ofRescale_X D.semilinear hp]
+    exact hX
+  have hz : coordinate R M • f.range = f.range := by
+    apply f.coordinate_smul_range_eq_iff.mpr
+    simpa only [hi, zpow_one] using Operators.unitX_zpow_smul_range_of_mem_intertwiners hf i
+  obtain ⟨u, v, hc⟩ := D.flag
+  rw [hc.flag.first, hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
+    L.span_eq_top hz hsp]
+  exact le_top
+
 /-- The boundary character on the positive ray acts by the prescribed
 graded scalars at every degree. No Bézout solution is needed as input. -/
 theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
@@ -78,27 +97,11 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  have hp := (zpow_one q)
-  have hi := (B.mem_intertwiners_iff _ f).mp hf
-  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M) • f w := by
-    have e := Operators.toLinearEquiv_ofRescale_X D.semilinear hp
-    rw [zpow_one] at e
-    rw [← e]
-    exact hi.2 w
-  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
-    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
-  have hz : coordinate R M • f.range = f.range := by
-    apply f.coordinate_smul_range_eq_iff.mpr
-    simpa only [neg_mul_neg, one_mul, zpow_one] using
-      Operators.unitX_zpow_smul_range_of_mem_intertwiners hf 1
-  have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
-    L.span_eq_top hz hsp
+  obtain ⟨hX, hY, hd⟩ := D.generators_and_approximation (i := 1) _ (by decide) hf hsp
+  rw [zpow_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  apply D.isScalarFlag_zero_expansionStep hX hY _ n
-  rw [hc.flag.first, hd]
-  exact le_top
+  exact D.isScalarFlag_zero_expansionStep hX hY hd n
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
 the inverse boundary character. Thus the original labels reappear. -/
@@ -111,27 +114,11 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  have hp := (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))
-  have hi := (B.mem_intertwiners_iff _ f).mp hf
-  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M)⁻¹ • f w := by
-    have e := Operators.toLinearEquiv_ofRescale_X D.semilinear hp
-    rw [zpow_neg_one] at e
-    rw [← e]
-    exact hi.2 w
-  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
-    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
-  have hz : coordinate R M • f.range = f.range := by
-    apply f.coordinate_smul_range_eq_iff.mpr
-    simpa only [neg_mul_neg, one_mul, zpow_one] using
-      Operators.unitX_zpow_smul_range_of_mem_intertwiners hf (-1)
-  have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
-    L.span_eq_top hz hsp
+  obtain ⟨hX, hY, hd⟩ := D.generators_and_approximation (i := (-1)) _ (by decide) hf hsp
+  rw [zpow_neg_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
   rw [add_right_comm n (m : ℤ) 1]
-  apply D.isScalarFlag_infty_expansionStep hX hY _ n
-  rw [hc.flag.first, hd]
-  exact le_top
+  exact D.isScalarFlag_infty_expansionStep hX hY hd n
 
 end QPainleve.ToricQConnection.CyclicEndFlag
