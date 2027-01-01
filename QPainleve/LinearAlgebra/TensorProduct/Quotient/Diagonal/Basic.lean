@@ -8,6 +8,8 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Range
+import QPainleve.RingTheory.Pure.Basic
 
 /-!
 # Scalar extension of a finite diagonal of quotients
@@ -61,12 +63,20 @@ theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
   rw [← piQuotientBaseChange_comp]
   exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
 
-/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
-theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
+/-- The diagonal range inclusion need only stay injective over the chosen ring. -/
+theorem baseChange_iInf_of_injective_lTensor_range_pi_mkQ
+    (hi : Function.Injective ((range Δ).subtype.lTensor S)) :
     (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
   have he := congrArg ker (piQuotientBaseChange_comp S P)
-  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_flat_quotient_range S Δ] at he
+  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _),
+    ker_baseChange_of_injective_lTensor_range S Δ hi] at he
   simpa only [ker_pi, ker_mkQ] using he
+
+/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
+theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_iInf_of_injective_lTensor_range_pi_mkQ S P
+    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R) (range Δ)).lTensor_injective S)
 
 /-- For a surjective diagonal, extension of the intersection as an image
 commutes with recomputing the intersection. -/
