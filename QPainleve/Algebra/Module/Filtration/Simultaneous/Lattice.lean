@@ -37,7 +37,7 @@ private theorem exists_ordered_shifts_of_halfSpace
   refine ⟨T.toLinearMap, fun n _ ↦ by rw [hT i hi, hm, add_zero], ?_⟩
   intro j hj hji hle n _
   rw [hT j hj]
-  exact ha j hj (add_le_add_right (Int.add_one_le_of_lt (hm' j hj hji hle)) _)
+  exact ha j hj (add_le_add_right (Int.add_one_le_of_lt ((hm' j hj hji).1 hle)) _)
 
 /-- Distinct primitive vectors in an open half-space admit simultaneous lifts
 of prescribed residues for filtrations with finite initial grades over an Orzech ring. -/
