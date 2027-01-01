@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Projection
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
 import QPainleve.Data.Set.Pair
 import TauCeti.LinearAlgebra.Pi
@@ -29,17 +30,18 @@ theorem restrictProj_eq_piMap (s : ι → Prop) [DecidablePred s] :
   ext x i
   by_cases hi : s i <;> simp [piMap, hi]
 
-/-- With injective labels, projection to a single label keeps exactly
-the corresponding coordinate. -/
-theorem restrictProj_apply_of_injective [DecidableEq ι] {s : ι → κ}
-    (hs : Function.Injective s) (j : ι) [DecidablePred fun i ↦ s i ∈ ({s j} : Set κ)]
-    (x : ∀ i, M i) :
-    restrictProj R (fun i ↦ s i ∈ ({s j} : Set κ)) x = Pi.single j (x j) := by
+/-- If the label at one coordinate occurs there alone, projection
+to that label keeps precisely that coordinate. -/
+theorem restrictProj_eq_single_comp_proj [DecidableEq ι] {s : ι → κ}
+    (j : ι) (hj : ∀ i, s i = s j → i = j) [DecidablePred fun i ↦ s i ∈ ({s j} : Set κ)] :
+    restrictProj (M := M) R (fun i ↦ s i ∈ ({s j} : Set κ)) = single R M j ∘ₗ proj j := by
+  apply LinearMap.ext
+  intro x
   funext i
   by_cases h : i = j
   · subst i
     simp
-  · simp [hs.eq_iff, h]
+  · simp [show s i ≠ s j from fun e ↦ h (hj i e), h]
 
 variable {s : ι → Prop} {i : ι}
 
@@ -71,6 +73,19 @@ variable {s : ι → Prop} {i : ι}
   intro x
   funext i
   by_cases hs : s i <;> by_cases ht : t i <;> simp [hs, ht]
+
+/-- Transporting a projection to selected factors gives a projection
+onto the corresponding summand in the ambient module. -/
+theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module K (M i)] [AddCommMonoid V] [Module K V]
+    (e : (∀ i, M i) ≃ₗ[K] V)
+    (p : ι → Prop) [DecidablePred p] :
+    IsProj (range (e.conj (restrictProj (M := M) K p)))
+      (e.conj (restrictProj (M := M) K p)) := by
+  apply (isProj_range_iff_isIdempotentElem _).mpr
+  change (e.conj _).comp (e.conj _) = _
+  rw [← LinearEquiv.conj_comp, restrictProj_comp]
+  simp only [and_self]
 
 /-- The selected coordinates are characterized by vanishing off the set. -/
 theorem range_restrictProj (s : ι → Prop) [DecidablePred s] :

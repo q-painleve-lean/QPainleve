@@ -93,10 +93,11 @@ theorem isBaseChange_mapsTo_iff_existsUnique
     have hG (i : ι) := (G i).injective
     have hD (i : ι) := (D i).hasLatticeSlope
     have hE (i : ι) := (E i).hasLatticeSlope
-    have he : B = piMap b := HasLatticeSlope.eq_piMap hx hD hF hE hG hs hB
+    have he : B = piMap b := HasLatticeSlope.eq_piMap hD hF hx hE hG
+      (fun _ _ hne ↦ hs.ne hne) hB
       (fun i a x ↦ by rw [← algebraMap_smul S⸨X⸩, hφ, algebraMap_smul])
     have hb (i : ι) : Semiconj (b i) (F i) (G i) := hB.block hF i i
-    have hc := (HasLatticeSlope.isBaseChange_iff hx hφ hD hF hE hG hs hB).mp hbc
+    have hc := IsBaseChange.of_piMap (S := S⸨X⸩) (g := b) (he ▸ hbc)
     have hm := (mapsTo_iff_of_components D E hx hφ hz hf (u := u) (g := g)
       (fun w i ↦ congrFun ((h w).trans (DFunLike.congr_fun he (f w))) i) hb).mp hu
     refine ⟨b, ⟨he, fun i ↦ ⟨hb i, hc i, hm i⟩⟩, ?_⟩
@@ -105,7 +106,8 @@ theorem isBaseChange_mapsTo_iff_existsUnique
     dsimp only [b]
     rw [he', proj_comp_piMap_comp_single_same]
   · rintro ⟨b, ⟨rfl, hb⟩, -⟩
-    exact ⟨fun x ↦ funext fun i ↦ (hb i).1 (x i), IsBaseChange.pi b (fun i ↦ (hb i).2.1),
+    exact ⟨fun x ↦ funext fun i ↦ (hb i).1 (x i), (IsBaseChange.piMap_iff b).mpr
+        (fun i ↦ (hb i).2.1),
       (mapsTo_iff_of_components D E hx hφ hz hf (g := g) (u := u) (b := b)
         (fun w i ↦ congrFun (h w) i) (fun i ↦ (hb i).1)).mpr fun i ↦ (hb i).2.2⟩
 

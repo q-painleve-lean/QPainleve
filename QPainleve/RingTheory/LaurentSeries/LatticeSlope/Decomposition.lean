@@ -35,6 +35,37 @@ variable {R : Type*} [CommRing R] {ι κ : Type*} {M : ι → Type*} {N : κ →
     (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (ht : ∀ j, HasLatticeSlope R (G j) (t j))
     (hf : ∀ i, F i 0 = 0) (hg : ∀ j, Injective (G j))
 
+section
+
+variable {S : Type*} [CommRing S]
+
+include hs hf in
+/-- A horizontal comparison is diagonal if no source slope occurs at
+a different index on the target. Matching slopes on the diagonal are
+not required. -/
+theorem eq_piMap [Finite ι] [DecidableEq ι]
+    {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
+    {V : ι → Type*} [∀ i, AddCommGroup (V i)]
+    [∀ i, Module S⟦X⟧ (V i)] [∀ i, Module S⸨X⸩ (V i)]
+    [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (V i)] [∀ i, Module R⸨X⸩ (V i)]
+    {H : ∀ i, V i → V i} {u : ι → ℚ}
+    (ht : ∀ i, HasLatticeSlope S (H i) (u i)) (hg : ∀ i, Injective (H i))
+    (hsep : ∀ i j, i ≠ j → s i ≠ u j) {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ i, V i)}
+    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y i ↦ H i (y i)))
+    (hl : ∀ i c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • (x : V i)) :
+    f = piMap fun i ↦ proj i ∘ₗ f ∘ₗ single R⸨X⸩ M i := by
+  apply LinearMap.pi_ext
+  intro i x
+  funext j
+  by_cases hij : i = j
+  · subst j
+    simp [LinearMap.piMap]
+  · have he := (hs i).eq_zero_of_ne_of_map_X hx (hl j) (ht j) (hg j)
+      (h.block hf j i) (hsep i j hij)
+    simpa [LinearMap.piMap, Ne.symm hij] using LinearMap.congr_fun he x
+
+end
+
 include hf in
 /-- An individual off-slope block of a horizontal map vanishes,
 with no finiteness assumptions on the indexing sets. -/
@@ -131,16 +162,11 @@ theorem range_single_eq [DecidableEq ι] [DecidableEq κ]
     range (e.toLinearMap ∘ₗ single R⸨X⸩ M i) = range (d.toLinearMap ∘ₗ single R⸨X⸩ N j) := by
   classical
   have h := congrArg LinearMap.range (conj_restrictProj_eq hs ht hf hg he hd {s i})
-  have hs' (k : ι) : s k ∈ ({s i} : Set ℚ) ↔ k = i := ⟨hi k, by rintro rfl; rfl⟩
-  have ht' (k : κ) : t k ∈ ({s i} : Set ℚ) ↔ k = j := by
-    rw [Set.mem_singleton_iff, hij]
-    exact ⟨hj k, by rintro rfl; rfl⟩
-  have hsi : {k | s k ∈ ({s i} : Set ℚ)}.Finite := by
-    simpa only [hs', Set.ofPred_eq_eq_singleton] using Set.finite_singleton i
-  have htj : {k | t k ∈ ({s i} : Set ℚ)}.Finite := by
-    simpa only [ht', Set.ofPred_eq_eq_singleton] using Set.finite_singleton j
   simp only [LinearEquiv.conj_apply, range_comp, LinearEquiv.range, Submodule.map_top] at h
-  rw [range_restrictProj_eq_iSup _ _ hsi, range_restrictProj_eq_iSup _ _ htj] at h
-  simpa only [range_comp, hs', ht', iSup_iSup_eq_left] using h
+  rw [restrictProj_eq_single_comp_proj _ _ i hi, hij,
+    restrictProj_eq_single_comp_proj _ _ j hj, range_comp_of_range_eq_top _
+      (range_eq_top.mpr (Function.surjective_eval i)), range_comp_of_range_eq_top _
+      (range_eq_top.mpr (Function.surjective_eval j))] at h
+  simpa only [range_comp] using h
 
 end QPainleve.LaurentSeries.HasLatticeSlope

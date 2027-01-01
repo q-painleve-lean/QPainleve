@@ -13,8 +13,7 @@ public import QPainleve.RingTheory.TensorProduct.Components
 
 A comparison of two decomposed operators may group equal slopes differently
 on the two sides. Restriction to a set of slopes gives a base change
-whenever the whole horizontal map does. For distinct slopes indexed in
-parallel, the converse holds as well.
+whenever the whole horizontal map does.
 -/
 
 public section
@@ -25,17 +24,6 @@ open Function LinearMap
 
 namespace QPainleve.LaurentSeries.HasLatticeSlope
 
-private theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module K (M i)] [AddCommMonoid V] [Module K V]
-    (e : (∀ i, M i) ≃ₗ[K] V)
-    (p : ι → Prop) [DecidablePred p] :
-    IsProj (range (e.conj (restrictProj (M := M) K p)))
-      (e.conj (restrictProj (M := M) K p)) := by
-  apply (isProj_range_iff_isIdempotentElem _).mpr
-  change (e.conj _).comp (e.conj _) = _
-  rw [← LinearEquiv.conj_comp, restrictProj_comp]
-  simp only [and_self]
-
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R⸨X⸩ S⸨X⸩]
     {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
     (hφ : ∀ c, algebraMap R⸨X⸩ S⸨X⸩ (algebraMap R⟦X⟧ R⸨X⸩ c) =
@@ -45,8 +33,6 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R⸨X⸩ S⸨X⸩]
     [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)]
     {F : ∀ i, M i → M i} {s : ι → ℚ}
     (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (hf : ∀ i, F i 0 = 0)
-
-section
 
 variable {N : κ → Type*} [∀ j, AddCommGroup (N j)]
     [∀ j, Module S⟦X⟧ (N j)] [∀ j, Module S⸨X⸩ (N j)]
@@ -76,41 +62,5 @@ theorem existsUnique_isBaseChange_range (hb : IsBaseChange S⸨X⸩ f) :
   have hp := isProj_conj_restrictProj e (fun i ↦ s i ∈ U)
   have hq := isProj_conj_restrictProj d (fun j ↦ t j ∈ U)
   exact hb.existsUnique_of_isProj hp hq hc
-
-end
-
-variable [Finite ι] [DecidableEq ι] {N : ι → Type*} [∀ i, AddCommGroup (N i)]
-    [∀ i, Module S⟦X⟧ (N i)] [∀ i, Module S⸨X⸩ (N i)]
-    [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (N i)] [∀ i, Module R⸨X⸩ (N i)]
-    {G : ∀ i, N i → N i}
-    (ht : ∀ i, HasLatticeSlope S (G i) (s i)) (hg : ∀ i, Injective (G i))
-    (hsep : Injective s) {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ i, N i)}
-    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y i ↦ G i (y i)))
-
-include hx hs hf ht hg hsep h
-
-omit [Algebra R⸨X⸩ S⸨X⸩] in
-/-- With one factor per slope the comparison is diagonal. -/
-theorem eq_piMap (hl : ∀ i c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • (x : N i)) :
-    f = piMap fun i ↦ proj i ∘ₗ f ∘ₗ single R⸨X⸩ M i := by
-  classical
-  apply LinearMap.ext
-  intro x
-  funext i
-  have hp := comp_restrictProj_of_map_X hs hf hx hl ht hg h {s i}
-  have hi := congrFun (LinearMap.congr_fun hp x) i
-  rw [LinearMap.comp_apply, restrictProj_apply_of_injective _ _ hsep, LinearMap.comp_apply,
-    TauCeti.restrictProj_apply,
-    ite_eq_left (Set.mem_singleton _)] at hi
-  exact hi.symm
-
-include hφ in
-/-- For distinct slopes the base-change property is equivalent to its
-restriction to each diagonal block. -/
-theorem isBaseChange_iff [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)] :
-    IsBaseChange S⸨X⸩ f ↔ ∀ i, IsBaseChange S⸨X⸩ (proj i ∘ₗ f ∘ₗ single R⸨X⸩ M i) := by
-  have he := eq_piMap hx hs hf ht hg hsep h (fun i c x ↦ by
-    rw [← algebraMap_smul S⸨X⸩, hφ, algebraMap_smul])
-  exact (congrArg (IsBaseChange S⸨X⸩) he).to_iff.trans (IsBaseChange.piMap_iff _)
 
 end QPainleve.LaurentSeries.HasLatticeSlope

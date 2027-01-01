@@ -161,7 +161,7 @@ theorem eq_pi_of_injective (hne : Injective s) :
   refine iSup_le fun j ↦ map_le_iff_le_comap.mpr ?_
   rintro _ ⟨x, hx, rfl⟩
   have hp := mapsTo_restrictProj hs hi hS {s j} hx
-  rw [restrictProj_apply_of_injective _ _ hne] at hp
+  rw [restrictProj_eq_single_comp_proj _ _ j (fun _ h ↦ hne h)] at hp
   exact hp
 
 end QPainleve.LaurentSeries.HasLatticeSlope

@@ -54,12 +54,12 @@ theorem of_isProj (hf : IsBaseChange S f) {P : Submodule R M} {Q : Submodule S N
     {p : M →ₗ[R] M} {q : N →ₗ[S] N} (hp : IsProj P p) (hq : IsProj Q q)
     (h : Function.Semiconj f p q) {u : P →ₗ[R] Q} (hu : ∀ a, (u a : N) = f a) :
     IsBaseChange S u := by
-  refine hf.of_retract (i := P.subtype) (p := p.codRestrict P hp.map_mem)
-    (j := Q.subtype) (q := q.codRestrict Q hq.map_mem)
-    (fun x ↦ Subtype.ext (hp.map_id x x.property))
-    (fun y ↦ Subtype.ext (hq.map_id y y.property)) (fun a ↦ (hu a).symm) ?_
+  refine hf.of_retract (i := P.subtype) (p := hp.codRestrict)
+    (j := Q.subtype) (q := hq.codRestrict)
+    hp.codRestrict_apply_cod hq.codRestrict_apply_cod (fun a ↦ (hu a).symm) ?_
   intro x
-  exact Subtype.ext ((h x).symm.trans (hu ⟨p x, hp.map_mem x⟩).symm)
+  apply Subtype.ext
+  rw [hq.codRestrict_apply, hu, hp.codRestrict_apply, h]
 
 /-- The restriction to compatible summands exists uniquely, and is a
 base change. Its underlying function is determined by the ambient one. -/
@@ -67,8 +67,10 @@ theorem existsUnique_of_isProj (hf : IsBaseChange S f) {P : Submodule R M} {Q : 
     {p : M →ₗ[R] M} {q : N →ₗ[S] N} (hp : IsProj P p) (hq : IsProj Q q)
     (h : Function.Semiconj f p q) :
     ∃! u : P →ₗ[R] Q, IsBaseChange S u ∧ ∀ x, (u x : N) = f x := by
-  let u := ((q.codRestrict Q hq.map_mem).restrictScalars R).comp (f.comp P.subtype)
-  have hu (x : P) : (u x : N) = f x := (h x).symm.trans (congrArg f (hp.map_id x x.property))
+  let u := (hq.codRestrict.restrictScalars R).comp (f.comp P.subtype)
+  have hu (x : P) : (u x : N) = f x := by
+    change (hq.codRestrict (f x) : N) = _
+    rw [hq.codRestrict_apply, ← h, hp.map_id x x.property]
   exact ⟨u, ⟨hf.of_isProj hp hq h hu, hu⟩,
     fun _ hg ↦ LinearMap.ext fun x ↦ Subtype.ext ((hg.2 x).trans (hu x).symm)⟩
 
