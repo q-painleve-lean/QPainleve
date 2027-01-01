@@ -25,11 +25,9 @@ theorem LinearMap.gc_span_image_comap (f : M →ₛₗ[σ] N) :
 
 open scoped Pointwise
 
-/-- A scalar multiple of the entire module extends to the corresponding
-multiple of the target module. -/
-theorem LinearMap.span_image_smul_top {R S M N : Type*} [CommSemiring R] [CommSemiring S]
+/-- Scalar multiplication commutes with extending a submodule along a semilinear map. -/
+theorem LinearMap.span_image_smul {R S M N : Type*} [CommSemiring R] [CommSemiring S]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N] {σ : R →+* S}
-    (f : M →ₛₗ[σ] N) (hf : span S (Set.range f) = ⊤) (z : R) :
-    span S (f '' (z • ⊤ : Submodule R M)) = σ z • (⊤ : Submodule S N) := by
-  rw [coe_pointwise_smul, show (↑(⊤ : Submodule R M) : Set M) = Set.univ from rfl,
-    image_smul_setₛₗ f, span_smul, Set.image_univ, hf]
+    (f : M →ₛₗ[σ] N) (z : R) (P : Submodule R M) :
+    span S (f '' (z • P : Submodule R M)) = σ z • span S (f '' P) := by
+  rw [coe_pointwise_smul, image_smul_setₛₗ f, span_smul]
