@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 import TauCeti.AlgebraicGeometry.AffineScheme.OpenImmersion
+import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 
 /-! # Flat algebras of finite presentation from an affine open cover -/
 
@@ -64,5 +65,19 @@ theorem flat_finitePresentation_forall_exists_mem_range {R : Type u} {ι : Type*
   refine ⟨i, ?_⟩
   change x ∈ Set.range (PrimeSpectrum.comap (Spec.preimage (hu i).fromSpec).hom)
   rwa [(hu i).range_comap_fromSpec]
+
+/-- Finitely many members of an affine open cover suffice for faithfully
+flat descent. The product is taken over their coordinate algebras. -/
+theorem exists_finset_faithfullyFlat_pi_of_isAffineOpen {R : Type u} {ι : Type*} [CommRing R]
+    {U : ι → (Spec (.of R)).Opens} (hu : ∀ i, IsAffineOpen (U i))
+    (hc : ∀ x : PrimeSpectrum R, ∃ i, x ∈ U i) :
+    let A (i : ι) : Type u := Γ(Spec (.of R), U i)
+    let (i : ι) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+    ∃ t : Finset ι, Module.FaithfullyFlat R (∀ i : t, A i) := by
+  intro A _
+  obtain ⟨hflat, hfp, h⟩ := flat_finitePresentation_forall_exists_mem_range hu hc
+  have (i : ι) : Module.Flat R (A i) := hflat i
+  have (i : ι) : Algebra.FinitePresentation R (A i) := hfp i
+  exact Module.FaithfullyFlat.exists_finset_pi A h
 
 end AlgebraicGeometry

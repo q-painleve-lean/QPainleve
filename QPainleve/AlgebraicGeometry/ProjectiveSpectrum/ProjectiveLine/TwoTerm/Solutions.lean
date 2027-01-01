@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fibe
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Geometric
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Local
+import QPainleve.LinearAlgebra.Span.Generator
 import QPainleve.RingTheory.FittingIdeal.Kernel.Generator
 import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Evaluation
@@ -68,6 +69,19 @@ structure IsIsoLocus
   exists_finset_iff :
     (∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧
       ∀ r ∈ s, ∃ x, IsIso (e (Localization.Away r) x)) ↔ I(d) ≤ RingHom.ker (algebraMap R S)
+
+/-- An invertible evaluated solution trivializes the whole kernel, including
+solutions whose evaluations are not invertible. -/
+theorem IsIsoLocus.bijective_toSpanSingleton
+    {d : P →ₗ[R] Q} [Module.Finite R (Dual R P ⧸ LinearMap.range d.dualMap)]
+    {e : ∀ (T : Type u) [CommRing T] [Algebra R T],
+      Sol(d,T) → ((G(T)).obj E.obj ⟶ (G(T)).obj F.obj)}
+    {S : Type u} [CommRing S] [Algebra R S] (h : IsIsoLocus (E := E) (F := F) d e S)
+    {x : Sol(d,S)} (hx : IsIso (e S x)) :
+    Function.Bijective (LinearMap.toSpanSingleton S Sol(d,S) x) := by
+  obtain ⟨hl, hg⟩ := (h.isIso_iff x).mp hx
+  have := h.invertible_ker hl
+  exact LinearMap.bijective_toSpanSingleton_iff.mpr hg
 
 variable [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
 

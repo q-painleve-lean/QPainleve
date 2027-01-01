@@ -63,29 +63,27 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     {k : α → ℕ} (L : ∀ i, Grassmannian R Γ((pullback (j i)).obj E.obj, ⊤) (k i))
     (M : ∀ i, Grassmannian R Γ((pullback (j i)).obj F.obj, ⊤) (k i))
     (hfg : ∀ i, (L i).toSubmodule.FG) :
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
-        let p := baseChangeProjection R T
-        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
-          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
-          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, A T f ∧ IsIso f ∧ Identifies T f
     ∃ J : Ideal R, J.FG ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
       (∀ q : PrimeSpectrum S, 0 < fiberRank F (PrimeSpectrum.comap (algebraMap R S) q)) →
       (∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
         [IsScalarTower R S K] f, A K f →
-        (∀ i, let p := baseChangeProjection R K
-          Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
-            (affineRestrictionStep (S := K) (p := p) (j i) E.obj (L i).toSubmodule)
-            (affineRestrictionStep (S := K) (p := p) (j i) F.obj (M i).toSubmodule)) →
-        f ≠ 0 → IsIso f) →
+        Preserves K f → f ≠ 0 → IsIso f) →
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      ∀ f g, A S f → A S g → IsIso f → IsIso g → Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • f = g := by
-  intro Identifies Iso
+      (∀ f g, A S f → A S g → IsIso f → IsIso g → Identifies S f → Identifies S g →
+        ∃! c : Sˣ, (c : S) • f = g) ∧
+      ∀ f g, A S f → A S g → IsIso f → Preserves S f → Preserves S g →
+        ∃! c : S, c • f = g := by
+  intro Preserves Identifies Iso
   obtain ⟨n, b, hb⟩ :=
     exists_baseChange_apply_eq_zero_iff_forall_mapsTo_affineRestrictionStep
       (E := E.obj) (F := F.obj) d (fun S _ _ ↦ e S) hnat
@@ -94,12 +92,6 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
   let δ := d.prod b
   let hk (S : Type u) [CommRing S] [Algebra R S] := d.ker_prod_baseChange_le b S
   let ev (S : Type u) [CommRing S] [Algebra R S] := (e S).comp (Submodule.inclusion (hk S))
-  let Preserves (T : Type u) [CommRing T] [Algebra R T]
-      (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) := ∀ i,
-        let p := baseChangeProjection R T
-        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
-          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule)
-          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule)
   let Good (T : Type u) [CommRing T] [Algebra R T]
       (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) := A T f ∧ Preserves T f
   have hr (T : Type u) [CommRing T] [Algebra R T]
@@ -115,8 +107,10 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     (fun T _ _ ↦ Good T) hr
   have flag (T : Type u) [CommRing T] [Algebra R T]
       (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) [IsIso f] :
-      Preserves T f ↔ Identifies T f :=
-    forall_congr' fun i ↦ mapsTo_affineRestrictionStep_iff_image_eq_of_isIso (j i)
+      Preserves T f ↔ Identifies T f := by
+    dsimp only [Preserves, Identifies]
+    rw [mapsToAffineRestrictionSteps_iff, mapsOntoAffineRestrictionSteps_iff]
+    exact forall_congr' fun i ↦ mapsTo_affineRestrictionStep_iff_image_eq_of_isIso (j i)
       (isPullback_baseChangeProjection R T) f (L i) (M i)
   have heq : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Good T f ∧ IsIso f := by
     funext T _ _
@@ -129,10 +123,12 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
   rw [heq]
   refine ⟨J, hfgJ, ?_⟩
   intro S _ _ hp hi
-  obtain ⟨hw, hz, hu⟩ := hJ S hp fun K _ _ _ _ _ f hf ↦ hi K f hf.1 hf.2
-  refine ⟨hw, hz, ?_⟩
-  intro f g hf hg hfi hgi hfl hgl
-  exact hu f g ⟨hf, (flag S f).mpr hfl⟩ ⟨hg, (flag S g).mpr hgl⟩ hfi hgi
+  obtain ⟨hw, hz, hu, hmul⟩ := hJ S hp fun K _ _ _ _ _ f hf ↦ hi K f hf.1 hf.2
+  refine ⟨hw, hz, ?_, ?_⟩
+  · intro f g hf hg hfi hgi hfl hgl
+    exact hu f g ⟨hf, (flag S f).mpr hfl⟩ ⟨hg, (flag S g).mpr hgl⟩ hfi hgi
+  · intro f g hf hg hfi hfl hgl
+    exact hmul f g ⟨hf, hfl⟩ ⟨hg, hgl⟩ hfi
 
 variable
     (h : PresentsPullbackHom U E F.obj d) (hc : ⨆ i, U i = ⊤)
@@ -162,29 +158,27 @@ include h hc hn hs hfg
 /-- For a homogeneous equation on bundle maps, impose the steps on its
 kernel and test invertibility only over the chosen algebra. -/
 theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
-        let p := baseChangeProjection R T
-        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
-          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
-          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f
     ∃ J : Ideal R, J.FG ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
       (∀ q : PrimeSpectrum S, 0 < fiberRank F (PrimeSpectrum.comap (algebraMap R S) q)) →
       (∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
         [IsScalarTower R S K] f, D K f = 0 →
-        (∀ i, let p := baseChangeProjection R K
-          Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
-            (affineRestrictionStep (S := K) (p := p) (j i) E.obj (L i).toSubmodule)
-            (affineRestrictionStep (S := K) (p := p) (j i) F.obj (M i).toSubmodule)) →
-        f ≠ 0 → IsIso f) →
+        Preserves K f → f ≠ 0 → IsIso f) →
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      ∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • f = g := by
-  intro Identifies Iso
+      (∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
+        ∃! c : Sˣ, (c : S) • f = g) ∧
+      ∀ f g, D S f = 0 → D S g = 0 → IsIso f → Preserves S f → Preserves S g →
+        ∃! c : S, c • f = g := by
+  intro Preserves Identifies Iso
   obtain ⟨m, a, e, he, hD, hnat⟩ :=
     exists_range_ker_prod_eq_of_presentsPullbackHom (B := B) (C := C) h hc D hn hs
   exact exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range (E := E) (F := F)
@@ -196,30 +190,31 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
 satisfying a homogeneous equation and identifying all prescribed steps on
 affine restrictions. Each source step is finitely generated, and the two
 steps in each pair have the same quotient rank. Any two solutions giving
-such isomorphisms differ by a unique scalar unit. -/
+such isomorphisms differ by a unique scalar unit. Every solution preserving
+the steps is a unique scalar multiple of any such isomorphism. -/
 theorem existsUnique_fg_cutsOutOn_isIso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] f, D K f = 0 →
-      (∀ i, let p := baseChangeProjection R K
-        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
-          (affineRestrictionStep (S := K) (p := p) (j i) E.obj (L i).toSubmodule)
-          (affineRestrictionStep (S := K) (p := p) (j i) F.obj (M i).toSubmodule)) →
+      MapsToAffineRestrictionSteps (S := K) j (baseChangeProjection R K)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) f →
       f ≠ 0 → IsIso f) :
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
-        let p := baseChangeProjection R T
-        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
-          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
-          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocally Iso) ∧ J.CutsOutOn (HasFppfWitness Iso) ∧
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
-        ∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
-          ∃! c : Sˣ, (c : S) • f = g := by
-  intro Identifies Iso
+        (∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
+          ∃! c : Sˣ, (c : S) • f = g) ∧
+        ∀ f g, D S f = 0 → D S g = 0 → IsIso f → Preserves S f → Preserves S g →
+          ∃! c : S, c • f = g := by
+  intro Preserves Identifies Iso
   obtain ⟨J, hfgJ, hJ⟩ := exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker
     (B := B) (C := C) h hc D hn hs j L M hfg
   have hL (S : Type u) [CommRing S] [Algebra R S] :=
