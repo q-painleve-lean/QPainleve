@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-! # The action of an integral torus operator pair on vectors and submodules -/
@@ -86,6 +87,31 @@ theorem mapsTo_lift_iff (P : Submodule R M) :
       exact fun _ hy ↦ (h m _).mpr (hu _ (hv _ hy))
     have ha : a ∈ (P.compatibleMaps P).comap p.lift.toLinearMap := hall.symm ▸ Submodule.mem_top
     exact ((Submodule.mem_compatibleMaps P P).mp ha) hx
+end Operators
+
+namespace Operators
+
+open LinearEquiv LinearMap.GeneralLinearGroup
+
+variable (B : Operators q (Module.End R M))
+
+local notation "X" => toLinearEquiv B.X
+local notation "F" => toLinearEquiv B.F
+
+/-- The commutation law on linear automorphisms in all signed degrees. -/
+theorem F_zpow_mul_X_zpow (i j : ℤ) :
+    (F) ^ i * (X) ^ j = smulOfUnit (q ^ (i * j)) * (X) ^ j * (F) ^ i := by
+  have he := congrArg (generalLinearEquiv R M) (B.zpow_comm i j)
+  rw [map_mul, map_zpow, map_zpow, map_mul, map_mul, map_zpow _ B.X,
+    map_zpow _ B.F] at he
+  exact he
+
+theorem F_mul_X : (F) * (X) = smulOfUnit q * (X) * (F) := by
+  simpa only [one_mul, zpow_one] using B.F_zpow_mul_X_zpow 1 1
+
+theorem F_mul_inv_X : (F) * (X)⁻¹ = smulOfUnit q⁻¹ * (X)⁻¹ * (F) := by
+  simpa only [one_mul, zpow_one, zpow_neg_one] using B.F_zpow_mul_X_zpow 1 (-1)
+
 end Operators
 
 end QPainleve.IntegralTorus

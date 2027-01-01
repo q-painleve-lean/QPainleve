@@ -34,15 +34,23 @@ def cyclicJetRank (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) : ℕ :=
   else (∑ l : Fin r with l.succ ≤ i, d l) + (n - 1) * (∑ l, d l) +
     ∑ l : Fin r with j ≤ l.castSucc, d l
 
+/-- The two endpoint contributions and the full intermediate degrees,
+with a separate interval count when both steps are in one degree. -/
+theorem cyclicJetRank_def (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) :
+    cyclicJetRank d n i j =
+      if n = 0 then ∑ l : Fin r with j ≤ l.castSucc ∧ l.succ ≤ i, d l
+      else (∑ l : Fin r with l.succ ≤ i, d l) + (n - 1) * (∑ l, d l) +
+        ∑ l : Fin r with j ≤ l.castSucc, d l := (rfl)
+
 @[simp] theorem cyclicJetRank_zero (d : Fin r → ℕ) (i j : Fin (r + 1)) :
     cyclicJetRank d 0 i j = ∑ l : Fin r with j ≤ l.castSucc ∧ l.succ ≤ i, d l := by
-  simp [cyclicJetRank]
+  simp [cyclicJetRank_def]
 
 @[simp] theorem cyclicJetRank_succ (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) :
     cyclicJetRank d (n + 1) i j =
       (∑ l : Fin r with l.succ ≤ i, d l) + n * (∑ l, d l) +
         ∑ l : Fin r with j ≤ l.castSucc, d l := by
-  simp [cyclicJetRank]
+  simp [cyclicJetRank_def]
 
 /-- At the same position in both flags only full degrees contribute. -/
 @[simp high] theorem cyclicJetRank_self (d : Fin r → ℕ) (n : ℕ) (i : Fin (r + 1)) :

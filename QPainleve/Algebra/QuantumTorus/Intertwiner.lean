@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 import TauCeti.LinearAlgebra.Submodule.EqOn
+import TauCeti.Algebra.Module.Equiv.Basic
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import QPainleve.Algebra.Group.Action.Pow
 
@@ -85,5 +86,21 @@ theorem mem_intertwiners_iff_semiconj_lift (f : M →ₗ[R] N) :
     f ∈ p.intertwiners r ↔ ∀ z, Function.Semiconj f (p.lift z) (r.lift z) := by
   rw [mem_intertwiners_iff, semiconj_lift_iff, and_comm]
   rfl
+
+open LinearMap.GeneralLinearGroup
+
+variable {p r} {f : M →ₗ[R] N}
+
+/-- Every ordered monomial and its integer powers preserve the expansion
+image, including in the inverse-coordinate chart. -/
+theorem ordered_zpow_smul_range (hf : f ∈ p.intertwiners r) (i j k : ℤ) :
+    (toLinearEquiv r.X ^ i * toLinearEquiv r.F ^ j) ^ k • f.range = f.range := by
+  obtain ⟨hF, hX⟩ := (p.mem_intertwiners_iff r f).mp hf
+  let S := MulAction.stabilizer (N ≃ₗ[R] N) f.range
+  have hx : toLinearEquiv r.X ∈ S :=
+    (toLinearEquiv p.X).map_range_of_intertwine (toLinearEquiv r.X) f f hX
+  have hy : toLinearEquiv r.F ∈ S :=
+    (toLinearEquiv p.F).map_range_of_intertwine (toLinearEquiv r.F) f f hF
+  exact S.zpow_mem (S.mul_mem (S.zpow_mem hx i) (S.zpow_mem hy j)) k
 
 end QPainleve.IntegralTorus.Operators

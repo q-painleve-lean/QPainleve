@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.Algebra.Algebra.Tower
+import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # The two polynomial lattices in Laurent sections -/
 
@@ -32,36 +33,59 @@ attribute [local instance] Scheme.algebraOfOver
 
 variable (M : (projectiveLine R).Modules)
 
-/-- Use the Laurent coordinate at zero for scalars on the torus. This module structure
-is opt-in, so changing coordinates does not change instance search for sections. -/
-@[instance_reducible] def laurentModule : Module R[T;T⁻¹] Γ(M, U) :=
-  Module.compHom Γ(M, U) (torusCoordinateAlgEquiv R 0).toRingEquiv.toRingHom
+/-- Laurent scalars on torus sections in the coordinate of the chosen chart. -/
+@[instance_reducible] def laurentModuleAt (i : Fin 2) : Module R[T;T⁻¹] Γ(M, U) :=
+  Module.compHom Γ(M, U) (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom
 
-attribute [local instance] laurentModule
+theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
+    letI := laurentModuleAt R M i
+    p • x = torusCoordinateAlgEquiv R i p • x := by rfl
 
-theorem laurentModule_smul (p : R[T;T⁻¹]) (x : Γ(M, U)) :
-    p • x = torusCoordinateAlgEquiv R 0 p • x := by rfl
+/-- A linear map on the overlap respects Laurent scalars in either chart. -/
+theorem compatibleSMul_laurentModuleAt (N : (projectiveLine R).Modules) (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    LinearMap.CompatibleSMul Γ(M, U) Γ(N, U) R[T;T⁻¹] Γ(P, U) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  exact LinearMap.CompatibleSMul.of_compHom
+    (σ := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom)
+    (laurentModuleAt_smul R M i) (laurentModuleAt_smul R N i)
+
+namespace TorusAtZero
+
+/-- Opt into the Laurent action in the coordinate at zero. -/
+scoped instance moduleAtZero (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
+  laurentModuleAt R N 0
+
+end TorusAtZero
 
 /-- Laurent multiplication extends the structural action of the base. -/
-theorem isScalarTower_laurentModule :
+theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
+    letI := laurentModuleAt R M i
     letI := sectionsBaseModule R M U
     IsScalarTower R R[T;T⁻¹] Γ(M, U) := by
+  let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_sectionsBaseModule R M U
-  exact (torusCoordinateAlgEquiv R 0).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
+  exact (torusCoordinateAlgEquiv R i).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
 
 /-- In particular, monomials act by powers of the transition unit. -/
 theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
+    letI := laurentModuleAt R M 0
     (T n : R[T;T⁻¹]) • x = (affineCoordinateUnit R (V := U) inf_le_left inf_le_right ^ n) • x := by
-  rw [laurentModule_smul, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
+  let := laurentModuleAt R M 0
+  rw [laurentModuleAt_smul R M 0, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
 
 /-- A bundle gives a finite projective module over the Laurent ring of the base. -/
-theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M) :
+theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)
+    (i : Fin 2 := 0) :
+    letI := laurentModuleAt R M i
     Module.Finite R[T;T⁻¹] Γ(M, U) ∧ Module.Projective R[T;T⁻¹] Γ(M, U) := by
   have := h.2
   obtain ⟨hf, hp⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp h) _
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
-  exact Module.finite_projective_compHom (torusCoordinateAlgEquiv R 0).toRingEquiv Γ(M, U)
+  exact Module.finite_projective_compHom (torusCoordinateAlgEquiv R i).toRingEquiv Γ(M, U)
 
 variable (i : Fin 2)
 

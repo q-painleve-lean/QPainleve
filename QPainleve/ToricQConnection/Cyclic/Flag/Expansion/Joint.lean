@@ -28,7 +28,7 @@ open TauCeti TauCeti.LaurentSeries Submodule Module
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
-variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W]
+variable {R ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
     [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
@@ -36,11 +36,14 @@ variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W]
     {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
     {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
     (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
-    (f : W →ₗ[R] ∀ i, M i)
 
 local notation "lat(" i "," k "," j ")" => ProjectiveLattice.toSubmodule
   (lattice (D i) (k i) (j i))
 local notation "step(" i "," k "," j ")" => Submodule.restrictScalars R lat(i,k,j)
+
+section
+
+variable {W : Type*} [AddCommMonoid W] [Module R W] (f : W →ₗ[R] ∀ i, M i)
 
 /-- Impose a possibly different degree and flag position on each ray. -/
 def jointPreimage (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) : Submodule R W :=
@@ -54,11 +57,34 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
 
+section
+
+variable {p' : ι → Rˣ} {F' : ∀ i, M i ≃ₗ[R] M i}
+    {m' r' : ι → ℕ} {a' : ι → ℤ}
+    {t' : ∀ i, Fin (r' i) → R} {d' : ∀ i, Fin (r' i) → ℕ}
+    {L' : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (E : ∀ i, CyclicEndFlag (p' i) (F' i) (m' i) (a' i) (t' i) (d' i) (L' i))
+    {l k : ι → ℤ} {s : ∀ i, Fin (r i + 1)} {j : ∀ i, Fin (r' i + 1)}
+
 /-- Pointwise inclusion suffices for arbitrary families and arbitrary expansions. -/
-theorem jointPreimage_mono {k l : ι → ℤ} {j s : ∀ i, Fin (r i + 1)}
-    (h : ∀ i, (D i).lattice (l i) (s i) ≤ (D i).lattice (k i) (j i)) :
-    jointPreimage D f l s ≤ jointPreimage D f k j :=
-  fun _ hw ↦ (mem_jointPreimage D f).mpr fun i ↦ h i ((mem_jointPreimage D f).mp hw i)
+theorem jointPreimage_mono
+    (h : ∀ i, (D i).lattice (l i) (s i) ≤ (E i).lattice (k i) (j i)) :
+    jointPreimage D f l s ≤ jointPreimage E f k j :=
+  fun _ hw ↦ (mem_jointPreimage E f).mpr fun i ↦ h i ((mem_jointPreimage D f).mp hw i)
+
+/-- A spanning expansion detects inclusion between bounds from different
+families, even when the flag lengths and the reference lattices differ. -/
+theorem jointPreimage_le_iff [Finite ι]
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
+    (hf : span R⸨X⸩ (Set.range f) = ⊤) :
+    jointPreimage D f l s ≤ jointPreimage E f k j ↔
+      ∀ i, (D i).lattice (l i) (s i) ≤ (E i).lattice (k i) (j i) := by
+  simp only [IsMemLE.le_iff_mem_imp_mem, mem_jointPreimage]
+  exact f.forall_mem_subset_iff hz (L := fun i ↦ lat(i,l,s))
+    (K := fun i ↦ ((E i).lattice (k i) (j i)).toSubmodule)
+    ((Submodule.span_pi_eq_top fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top).trans hf.symm)
+
+end
 
 variable [Finite ι] {f}
     (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
@@ -84,15 +110,15 @@ theorem ext_of_jointPreimage
   funext i
   apply CyclicEndFlag.ext
   funext b
-  apply ProjectiveLattice.toSubmodule_injective
   obtain ⟨j, hj⟩ := Function.surjective_eval (β := fun l ↦ Fin (r l + 1)) i b
   change j i = b at hj
-  have he := congrArg (fun U : Submodule R W ↦ span R⟦X⟧ ((fun w ↦ f w i) '' (U : Set W))) (h j)
-  simpa only [span_image_jointPreimage _ hz hf, Pi.zero_apply, lattice_zero, hj] using he
+  have he := le_antisymm ((jointPreimage_le_iff D f E hz hf).mp (h j).le i)
+    ((jointPreimage_le_iff E f D hz hf).mp (h j).ge i)
+  simpa only [Pi.zero_apply, lattice_zero, hj] using he
 
 section
 
-variable {S V : Type*} [CommRing S] [AddCommGroup V] [Module S V]
+variable {S V : Type*} [CommRing S] [AddCommMonoid V] [Module S V]
     {N : ι → Type*} [∀ i, AddCommGroup (N i)] [∀ i, Module S (N i)]
     [∀ i, Module S⟦X⟧ (N i)] [∀ i, Module S⸨X⸩ (N i)]
     [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (N i)] [∀ i, IsScalarTower S S⟦X⟧ (N i)]
@@ -136,16 +162,14 @@ theorem forall_mapsTo_jointPreimage_zero_iff
 
 end
 
-variable {k l : ι → ℤ} {j s : ∀ i, Fin (r i + 1)}
+end
 
-/-- Inclusion of joint bounds is equivalent to inclusion at each ray. -/
-theorem jointPreimage_le_iff :
-    jointPreimage D f l s ≤ jointPreimage D f k j ↔
-      ∀ i, (D i).lattice (l i) (s i) ≤ (D i).lattice (k i) (j i) := by
-  simp only [IsMemLE.le_iff_mem_imp_mem, mem_jointPreimage]
-  exact f.forall_mem_subset_iff hz (L := fun i ↦ lat(i,l,s)) (K := fun i ↦ lat(i,k,j))
-    ((Submodule.span_pi_eq_top fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top).trans hf.symm)
+variable {W : Type*} [AddCommGroup W] [Module R W] {f : W →ₗ[R] ∀ i, M i}
+    [Finite ι] (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
+    (hf : span R⸨X⸩ (Set.range f) = ⊤)
+    {k : ι → ℤ} {j s : ∀ i, Fin (r i + 1)}
 
+include hz hf in
 /-- Every joint interval with nonnegative degree displacements and
 nested flags in the stationary degrees is finite projective. Its rank
 is the sum of the crossed multiplicities, including partial degrees.
@@ -168,7 +192,7 @@ theorem finite_projective_rankAtStalk_jointSubquotient (n : ι → ℕ)
       (fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top) (S := fun i ↦ step(i,k,j)) h
   have (i : ι) : Module.Finite R (T i) := (H i).2.1
   have (i : ι) : Projective R (T i) := (H i).2.2.1
-  refine ⟨jointPreimage_mono D f h, Module.Finite.equiv e.symm,
+  refine ⟨jointPreimage_mono D f D h, Module.Finite.equiv e.symm,
     Projective.of_equiv e.symm, fun x ↦ ?_⟩
   rw [rankAtStalk_eq_of_equiv e, rankAtStalk_pi]
   exact finsum_congr fun i ↦ (H i).2.2.2 x

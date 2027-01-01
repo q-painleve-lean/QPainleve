@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.PolynomialSubmodule
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import QPainleve.RingTheory.LaurentSeries.Approximation
 
 /-! # Principal parts of a spanning Laurent expansion -/
@@ -21,7 +21,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X�
 
 namespace LinearMap
 
-variable [IsScalarTower R R⸨X⸩ M] {W : Type*} [AddCommGroup W] [Module R W]
+variable [IsScalarTower R R⸨X⸩ M] {W : Type*} [AddCommMonoid W] [Module R W]
     {f : W →ₗ[R] M} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
 
 include hz
@@ -29,6 +29,17 @@ include hz
 section
 
 local notation "act" => Module.compHom M (algebraMap R[T;T⁻¹] R⸨X⸩)
+
+omit [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M] in
+private theorem exists_laurentPolynomial_range
+    (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M)) :
+    letI := act
+    ∃ Q : Submodule R[T;T⁻¹] M, (Q : Set M) = Set.range f ∧
+      (Q : Set M) ⊆ span R⸨X⸩ (L : Set M) := by
+  let := act
+  obtain ⟨Q, he⟩ := (LinearMap.range f).exists_laurentPolynomial_of_unitX_smul_eq hz
+  rw [LinearMap.coe_range] at he
+  exact ⟨Q, he, he.subset.trans (Set.range_subset_iff.mpr hL)⟩
 
 omit [IsScalarTower R R⟦X⟧ M] in
 /-- Every series combination of expansions can be approximated modulo
@@ -38,9 +49,7 @@ theorem exists_sub_mem_of_mem_laurentSeries_span_range
     {x : M} (hx : x ∈ span R⸨X⸩ (Set.range f)) : ∃ w, x - f w ∈ L := by
   let := act
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ M
-  obtain ⟨Q, he⟩ := (LinearMap.range f).exists_laurentPolynomial_of_unitX_smul_eq hz
-  rw [LinearMap.coe_range] at he
-  have hb : (Q : Set M) ⊆ span R⸨X⸩ (L : Set M) := he.subset.trans (Set.range_subset_iff.mpr hL)
+  obtain ⟨Q, he, hb⟩ := exists_laurentPolynomial_range hz hL
   rw [← he] at hx
   obtain ⟨y, hy, hv⟩ := exists_sub_mem_of_mem_laurentSeries_span hb hx
   obtain ⟨w, rfl⟩ := he.subset hy
@@ -56,10 +65,9 @@ theorem span_image_preimage_eq_restrictScalars_inf
       (span R⸨X⸩ (Set.range f)).restrictScalars R⟦X⟧ ⊓ L := by
   let := act
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ M
-  obtain ⟨Q, he⟩ := (LinearMap.range f).exists_laurentPolynomial_of_unitX_smul_eq hz
-  rw [LinearMap.coe_range] at he
+  obtain ⟨Q, he, hb⟩ := exists_laurentPolynomial_range hz hL
   rw [Set.image_preimage_eq_inter_range, Set.inter_comm, ← he]
-  exact Q.span_inter_eq_restrictScalars_inf (he.subset.trans (Set.range_subset_iff.mpr hL))
+  exact Q.span_inter_eq_restrictScalars_inf hb
 
 end
 

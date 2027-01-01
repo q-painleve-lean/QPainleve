@@ -23,7 +23,7 @@ open Submodule TauCeti.LaurentSeries
 
 namespace LinearMap
 
-variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W]
+variable {R W ι : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
     [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
