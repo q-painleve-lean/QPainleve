@@ -113,15 +113,4 @@ def torusLatticePreimageCompletionPiEquiv
       AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x :=
   (torusLatticePreimageCompletionPiEquivWithApply R i hL).property
 
-include hL in
-/-- When the bounds span the joint image, the actual maps
-induced by the inclusions split the completed intersection into its factors. -/
-theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
-    letI := torusPolynomialModuleAt R M i
-    Function.Bijective (fun x : AdicCompletion I (J) ↦
-      fun a ↦ AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x) := by
-  let := torusPolynomialModuleAt R M i
-  simp only [← torusLatticePreimageCompletionPiEquiv_apply R i hL]
-  exact (torusLatticePreimageCompletionPiEquiv R i hL).bijective
-
 end TauCeti.AlgebraicGeometry.projectiveLine
