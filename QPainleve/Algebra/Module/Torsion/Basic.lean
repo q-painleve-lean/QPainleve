@@ -11,7 +11,9 @@ public import TauCeti.Algebra.Module.Torsion.Basic
 
 public section
 
-namespace Submodule
+open Submodule
+
+namespace LinearMap
 
 /-- Contraction preserves torsion of the quotient for the original submonoid. -/
 theorem isTorsion'_quotient_comap {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -25,4 +27,4 @@ theorem isTorsion'_quotient_comap {R S M N : Type*} [CommRing R] [CommRing S] [A
   change f (z • x) ∈ Q
   rwa [map_smul, ← IsScalarTower.algebraMap_smul S]
 
-end Submodule
+end LinearMap

@@ -72,12 +72,6 @@ theorem torusExpansion_mem_zpow_smul_map_subtype_iff (Q : Submodule R⟦X⟧ F) 
 variable {P : Submodule (Polynomial R) (L.chart i)}
     (hp : Module.IsTorsion' (L.chart i ⧸ P) (Submonoid.powers (Polynomial.X : Polynomial R)))
 
-include hp in
-private theorem comap_span_formalExpansion :
-    ((Submodule.span R⟦X⟧ (j '' P)).restrictScalars (Polynomial R)).comap j = P := by
-  ext x
-  exact L.formalExpansion_mem_span_iff i hp x
-
 local notation "extended" =>
   Submodule.map (Submodule.subtype F) (Submodule.span R⟦X⟧ (j '' P))
 

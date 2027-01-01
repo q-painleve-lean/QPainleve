@@ -8,7 +8,7 @@ module
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import QPainleve.RingTheory.Ideal.Quotient.Operations
-import QPainleve.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.LinearAlgebra.Span.Image
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -21,29 +21,36 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R} {w : S}
 
-namespace IsBaseChange
-
 variable (hf : IsBaseChange S f)
+    (hspan : span S (Set.range f) = ⊤)
     (hw : algebraMap R S z = w)
 
 local notation "V(" n ")" => ((z ^ n) • (⊤ : Submodule R M))
 local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
 
-include hf hw in
+namespace LinearMap
+
+variable (f)
+
+include hspan hw in
 /-- The order-`n` vanishing submodule extends to the order-`n` one. -/
 theorem span_image_pow_smul_top (n : ℕ) :
     span S (f '' (V(n) : Submodule R M)) = W(n) := by
-  rw [hf.span_image_smul_top, map_pow, hw]
+  rw [f.span_image_smul_top hspan, map_pow, hw]
 
-include hf hw in
+include hspan hw in
 /-- Surjectivity modulo the parameter yields representatives at every order. -/
 theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
     ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (n : ℕ) (y : N) : ∃ x, f x - y ∈ W(n) := by
-  rw [← hf.span_image_pow_smul_top hw n]
-  apply hf.exists_sub_mem_span_image hs
+  rw [← f.span_image_pow_smul_top hspan hw n]
+  apply f.exists_sub_mem_span_image hspan hs
   exact (isTorsion'_quotient_iff _ _).mpr fun x ↦
     ⟨z ^ n, ⟨n, rfl⟩, Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top⟩
+
+end LinearMap
+
+namespace IsBaseChange
 
 variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
     ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
@@ -52,14 +59,14 @@ include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
-  rw [← hf.span_image_pow_smul_top hw n]
+  rw [← f.span_image_pow_smul_top hf.span_range_eq_top hw n]
   exact hf.comap_span_image_eq_of_isTorsionBySet hq
     ((Module.isTorsionBySet_span_singleton_iff _).mpr
       (Module.isTorsionBy_quotient_element_smul M _))
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.quotientEquivOfIsTorsionBySet (hf.span_image_pow_smul_top hw n) hq
+  hf.quotientEquivOfIsTorsionBySet (f.span_image_pow_smul_top hf.span_range_eq_top hw n) hq
     ((Module.isTorsionBySet_span_singleton_iff _).mpr
       (Module.isTorsionBy_quotient_element_smul M _))
 

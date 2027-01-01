@@ -54,30 +54,6 @@ theorem of_comp_of_span_range_eq_top_of_flat [Module.Flat R M] [FaithfulSMul S K
 
 end IsBaseChange
 
-open Submodule
-open scoped Pointwise
-
-/-- Extending scalars commutes with scaling a submodule, even when the map
-does not exhibit a base change. -/
-theorem LinearMap.span_image_smul {R S M N : Type*} [CommSemiring R] [CommSemiring S]
-    [Algebra R S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    [Module S N] [IsScalarTower R S N] (f : M →ₗ[R] N) (z : R) (P : Submodule R M) :
-    span S (f '' (z • P : Submodule R M)) = algebraMap R S z • span S (f '' P) := by
-  rw [coe_pointwise_smul, ← span_smul]
-  congr 1
-  exact Set.image_comm (g := (z • ·)) (g' := (algebraMap R S z • ·))
-    (fun x ↦ by rw [map_smul, IsScalarTower.algebraMap_smul])
-
-/-- A scalar multiple of the entire module extends to the corresponding
-multiple of the target module. -/
-theorem IsBaseChange.span_image_smul_top {R S M N : Type*} [CommSemiring R] [CommSemiring S]
-    [Algebra R S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    [Module S N] [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f) (z : R) :
-    span S (f '' (z • (⊤ : Submodule R M) : Submodule R M)) =
-      algebraMap R S z • (⊤ : Submodule S N) := by
-  rw [f.span_image_smul, show (↑(⊤ : Submodule R M) : Set M) = Set.univ from rfl,
-    Set.image_univ, hf.span_range_eq_top]
-
 end
 
 open Function LinearMap

@@ -25,19 +25,20 @@ public noncomputable section
 open Submodule TensorProduct
 open scoped Pointwise
 
-namespace IsBaseChange
-
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R}
     {P : Submodule R M} {Q : Submodule S N}
     (hf : IsBaseChange S f)
+    (hspan : span S (Set.range f) = ⊤)
     (hq : ∀ n : ℕ, Function.Bijective (Ideal.quotientMap
       ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (hs : Function.Surjective (Ideal.quotientMap
       ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (hp : Module.IsTorsion' (M ⧸ P) (Submonoid.powers z))
     (he : span S (f '' P) = Q)
+
+namespace IsBaseChange
 
 section
 
@@ -105,20 +106,6 @@ theorem map_quotientEquivOfIsTorsionBySet_map_mkQ (A : Submodule R M) :
 
 end
 
-/-- Scalar extension leaves a power-torsion quotient unchanged, with the
-target submodule specified by any presentation of the extended span. -/
-def torsionQuotientEquiv : (M ⧸ P) ≃ₗ[R] (N ⧸ Q) :=
-  hf.quotientEquivOfBijective he (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp)
-
-@[simp] theorem torsionQuotientEquiv_mk (x : M) :
-    hf.torsionQuotientEquiv hq hp he (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) := by
-  exact hf.quotientEquivOfBijective_mk he _ x
-
-@[simp] theorem torsionQuotientEquiv_symm_mk (x : M) :
-    (hf.torsionQuotientEquiv hq hp he).symm (Submodule.Quotient.mk (f x)) =
-      Submodule.Quotient.mk x :=
-  hf.quotientEquivOfBijective_symm_mk he _ x
-
 include hf hq hp in
 /-- Contraction recovers every submodule with power-torsion quotient. -/
 theorem comap_span_image_eq_of_isTorsion' :
@@ -126,19 +113,10 @@ theorem comap_span_image_eq_of_isTorsion' :
   exact hf.comap_span_image_eq_of_injective
     (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp).1
 
-/-- Naturality for nested conditions, in particular the truncation maps
-between different orders of jets. -/
-theorem torsionQuotientEquiv_factor {P' : Submodule R M} {Q' : Submodule S N}
-    (hp' : Module.IsTorsion' (M ⧸ P') (Submonoid.powers z))
-    (he' : span S (f '' P') = Q') (h : P ≤ P') (k : Q ≤ Q') (x : M ⧸ P) :
-    hf.torsionQuotientEquiv hq hp' he' (factor h x) =
-      factor k (hf.torsionQuotientEquiv hq hp he x) := by
-  exact hf.quotientEquivOfBijective_factor he _ he' _ h k x
-
 include hf hs hp in
 /-- Surjectivity modulo the parameter suffices to find representatives
 in the original module modulo the extended submodule. -/
-theorem exists_sub_mem_span_image (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
+private theorem exists_sub_mem_span_image_aux (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
   have ht : (Ideal.span {z}).primaryComponent (M ⧸ P) = ⊤ :=
     eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
       ((isTorsion'_powers_iff z).mp hp m)
@@ -149,14 +127,52 @@ theorem exists_sub_mem_span_image (y : N) : ∃ x, f x - y ∈ span S (f '' P) :
   refine ⟨x, (Submodule.Quotient.eq _).mp ?_⟩
   simpa using ha
 
-include hf in
-/-- Extension preserves torsion of the quotient for any submonoid. -/
+end IsBaseChange
+
+namespace LinearMap
+
+variable (f)
+
+include hspan hs hp in
+/-- A spanning map gives representatives modulo any extended power-torsion
+condition if scalars lift modulo the parameter. -/
+theorem exists_sub_mem_span_image (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
+  have surj : Function.Surjective (f.liftBaseChange S) := by
+    rwa [← range_eq_top, range_liftBaseChange, LinearMap.coe_range]
+  obtain ⟨v, rfl⟩ := surj y
+  obtain ⟨x, hx⟩ := (TensorProduct.isBaseChange R M S).exists_sub_mem_span_image_aux hs hp v
+  refine ⟨x, ?_⟩
+  have hm := Submodule.mem_map_of_mem (f := f.liftBaseChange S) hx
+  simpa [Submodule.map_span, Set.image_image, Function.comp_def] using hm
+
+include hspan in
+/-- Extension along a spanning map preserves torsion of the quotient. -/
 theorem isTorsion'_quotient_span_image {T : Submonoid R}
     (ht : Module.IsTorsion' (M ⧸ P) T) :
-    Module.IsTorsion' (N ⧸ span S (f '' P)) (Algebra.algebraMapSubmonoid S T) :=
-  (hf.spanQuotientEquiv (P := P) rfl).isTorsion'_iff.mp (ht.baseChange S)
+    Module.IsTorsion' (N ⧸ span S (f '' P)) (Algebra.algebraMapSubmonoid S T) := by
+  refine (Submodule.isTorsion'_quotient_iff _ _).mpr fun y ↦ ?_
+  have hy : y ∈ span S (Set.range f) := by rw [hspan]; exact mem_top
+  induction hy using Submodule.span_induction with
+  | mem y hy =>
+    obtain ⟨x, rfl⟩ := hy
+    obtain ⟨r, hr, h⟩ := (Submodule.isTorsion'_quotient_iff _ _).mp ht x
+    refine ⟨algebraMap R S r, ⟨r, hr, rfl⟩, ?_⟩
+    rw [IsScalarTower.algebraMap_smul, ← map_smul]
+    exact subset_span ⟨_, h, rfl⟩
+  | zero => exact ⟨1, one_mem _, by simp⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨r, hr, hx⟩ := hx
+    obtain ⟨s, hs, hy⟩ := hy
+    refine ⟨r * s, mul_mem hr hs, ?_⟩
+    rw [smul_add, mul_smul, mul_smul, smul_comm r s x]
+    exact (span S _).add_mem ((span S _).smul_mem _ hx) ((span S _).smul_mem _ hy)
+  | smul a x _ hx =>
+    obtain ⟨r, hr, hx⟩ := hx
+    refine ⟨r, hr, ?_⟩
+    rw [smul_comm]
+    exact (span S _).smul_mem _ hx
 
-include hf hs in
+include hspan hs in
 /-- Submodules with power-torsion quotient are generated by the image
 of their contraction. -/
 theorem span_image_comap_eq_of_isTorsion'
@@ -166,9 +182,14 @@ theorem span_image_comap_eq_of_isTorsion'
   have h : span S (f '' A) ≤ Q := span_le.mpr (Set.image_preimage_subset _ _)
   refine le_antisymm h fun y hy ↦ ?_
   rw [← Submonoid.map_powers] at ht
-  obtain ⟨x, hx⟩ := hf.exists_sub_mem_span_image hs (isTorsion'_quotient_comap f ht) y
+  obtain ⟨x, hx⟩ := f.exists_sub_mem_span_image hspan hs
+    (f.isTorsion'_quotient_comap ht) y
   have hm : x ∈ A := (Q.sub_mem_iff_left hy).mp (h hx)
   exact ((span S (f '' A)).sub_mem_iff_right (subset_span ⟨x, hm, rfl⟩)).mp hx
+
+end LinearMap
+
+namespace IsBaseChange
 
 /-- Extension and contraction identify the two ordered sets of
 submodules with power-torsion quotient. In particular this transports
@@ -178,13 +199,13 @@ def torsionQuotientSubmoduleOrderIso :
     {B : Submodule S N // Module.IsTorsion' (N ⧸ B) (Submonoid.powers (algebraMap R S z))} where
   toFun A := ⟨span S (f '' A.val), by
     rw [← Submonoid.map_powers]
-    exact hf.isTorsion'_quotient_span_image A.property⟩
+    exact f.isTorsion'_quotient_span_image hf.span_range_eq_top A.property⟩
   invFun B := ⟨(B.val.restrictScalars R).comap f, by
-    apply isTorsion'_quotient_comap
+    apply f.isTorsion'_quotient_comap
     rw [Algebra.algebraMapSubmonoid, Submonoid.map_powers]
     exact B.property⟩
   left_inv A := Subtype.ext (hf.comap_span_image_eq_of_isTorsion' hq A.property)
-  right_inv B := Subtype.ext (hf.span_image_comap_eq_of_isTorsion'
+  right_inv B := Subtype.ext (f.span_image_comap_eq_of_isTorsion' hf.span_range_eq_top
     (pow_one z ▸ (hq 1).2) B.property)
   map_rel_iff' {A B} := by
     change span S (f '' A.val) ≤ span S (f '' B.val) ↔ A.val ≤ B.val

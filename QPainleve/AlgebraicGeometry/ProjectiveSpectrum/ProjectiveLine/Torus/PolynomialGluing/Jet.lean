@@ -79,8 +79,17 @@ theorem map_formalJetEquiv_map_mkQ (n : ℕ) (P : Submodule (Polynomial R) (L.ch
 /-- A formal section admits a polynomial approximation to every order. -/
 theorem exists_formalExpansion_sub_mem (n : ℕ) (y : F) :
     ∃ x : L.chart i, j x - y ∈ W(n) :=
-  (L.isBaseChange_formalExpansion i).exists_sub_mem_pow_smul_top parameter_eq
+  (j).exists_sub_mem_pow_smul_top (L.isBaseChange_formalExpansion i).span_range_eq_top
+    parameter_eq
     (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) n y
+
+/-- Contracting an extended polynomial condition with power-torsion quotient
+recovers the original submodule. -/
+theorem comap_span_formalExpansion {P : Submodule (Polynomial R) (L.chart i)}
+    (hp : Module.IsTorsion' (L.chart i ⧸ P) (Submonoid.powers p)) :
+    ((Submodule.span R⟦X⟧ (j '' P)).restrictScalars (Polynomial R)).comap j = P :=
+  (L.isBaseChange_formalExpansion i).comap_span_image_eq_of_isTorsion'
+    (glueingPair_powerSeries_X R).quotientMap_bijective hp
 
 /-- Formal expansion detects membership in a polynomial condition
 with parameter-power-torsion quotient. -/
@@ -88,8 +97,7 @@ theorem formalExpansion_mem_span_iff {P : Submodule (Polynomial R) (L.chart i)}
     (hp : Module.IsTorsion' (L.chart i ⧸ P) (Submonoid.powers p)) (x : L.chart i) :
     j x ∈ Submodule.span R⟦X⟧ (j '' P) ↔ x ∈ P := by
   change x ∈ ((Submodule.span R⟦X⟧ (j '' P)).restrictScalars (Polynomial R)).comap j ↔ _
-  rw [(L.isBaseChange_formalExpansion i).comap_span_image_eq_of_isTorsion'
-    (glueingPair_powerSeries_X R).quotientMap_bijective hp]
+  rw [L.comap_span_formalExpansion i hp]
 
 /-- Every formal condition with power-torsion quotient is recovered
 from the polynomial sections that satisfy it. -/
@@ -97,7 +105,7 @@ theorem span_formalExpansion_comap {Q : Submodule R⟦X⟧ F}
     (ht : Module.IsTorsion' (F ⧸ Q) (Submonoid.powers t)) :
     Submodule.span R⟦X⟧ (j '' ((Q.restrictScalars (Polynomial R)).comap j)) = Q := by
   rw [← parameter_eq] at ht
-  exact (L.isBaseChange_formalExpansion i).span_image_comap_eq_of_isTorsion'
+  exact (j).span_image_comap_eq_of_isTorsion' (L.isBaseChange_formalExpansion i).span_range_eq_top
     (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) ht
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
