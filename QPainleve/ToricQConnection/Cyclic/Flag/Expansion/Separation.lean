@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.JointSeparation
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Separation
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
 
 /-!
