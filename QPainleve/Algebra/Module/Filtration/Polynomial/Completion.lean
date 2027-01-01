@@ -11,6 +11,7 @@ public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import QPainleve.Order.Int
 import TauCeti.RingTheory.Length
+import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Map
 import TauCeti.RingTheory.AdicCompletion.Exactness
 
@@ -56,6 +57,25 @@ test, so the simplifier need not reconstruct an inequality of indices. -/
     (Int.le_add_toNat_sub_nsmul n l i.property)
   rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
     coe_subtype, mem_positiveStep]
+
+/-- Kernel of completion on a single cut of the row. The sequence of
+cuts obtained by adding whole periods is cofinal among all deeper cuts. -/
+theorem of_positiveStep_eq_zero_iff (n : ℤ)
+    (hsur : Function.Surjective fun x : M ↦ z • x) (x : P i n) :
+    of I _ x = 0 ↔ ∀ l, x.val ∈ F i l := by
+  constructor
+  · intro hx l
+    have hl := antitone_positiveStep ha hs i (le_max_left n l)
+    apply ha i i.prop (le_max_right n l)
+    rw [← of_mem_range_map_inclusion_positiveStep_iff ha hs i hl, hx]
+    exact Submodule.zero_mem _
+  · intro hx
+    rw [← LinearMap.mem_ker, ker_of_span_singleton, Submodule.mem_iInf]
+    intro k
+    have hx' := (mem_positiveStep ha hs (i := i)).mpr (hx (n + k • b i))
+    rw [← X_pow_smul_positiveStep ha hs hsur] at hx'
+    obtain ⟨y, hy, he⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx'
+    exact (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨⟨y, hy⟩, mem_top, Subtype.ext he⟩
 
 /-- Comparison of the original interval with the quotient of the
 completed step by the image of the deeper completed step. -/

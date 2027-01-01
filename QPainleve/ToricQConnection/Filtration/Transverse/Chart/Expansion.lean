@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Laurent
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Completion
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Transverse ray expansions on the punctured formal discs
@@ -57,7 +56,6 @@ local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
 local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
   (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
 
-local notation "row(" i ")" => rows i (c i)
 local notation "cut" => transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c
 local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
 local notation "E(" i "," n ")" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))

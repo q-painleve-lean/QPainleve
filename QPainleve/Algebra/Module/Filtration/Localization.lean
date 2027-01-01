@@ -142,6 +142,18 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
+/-- A single exhaustive positive row localizes to the ambient module
+at any cut, regardless of the number of other rows. -/
+theorem isLocalizedModule_positiveStep (i : Pos) (n : ℤ)
+    (hex : ⨆ l, F i l = ⊤) (hz : Function.Bijective fun x : M ↦ z • x) :
+    IsLocalizedModule (Submonoid.powers z) (positiveStep ha hs i n).subtype := by
+  refine IsLocalizedModule.Away.mk ((Module.End.isUnit_iff _).mpr hz) ?_ ?_
+  · intro x
+    obtain ⟨k, hk, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex n n x
+    exact ⟨k, ⟨_, hk⟩, rfl⟩
+  · intro x y he
+    exact ⟨0, congrArg (fun w ↦ z ^ 0 • w) (Subtype.ext he)⟩
+
 /-- After inverting the variable the simultaneous positive lattice is the
 whole ambient module. No finiteness of the individual steps is needed. -/
 theorem isLocalizedModule_iInf_positiveStep [Finite Pos]

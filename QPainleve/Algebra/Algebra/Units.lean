@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.Algebra.Tower
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -33,3 +33,11 @@ theorem Units.coe_map_algebraMap_zpow_mul {R A : Type*} [CommSemiring R] [Semiri
     [Algebra R A] (q : Rˣ) (i : ℤ) (x : A) :
     ↑((Units.map (algebraMap R A : R →* A) q) ^ i) * x = q ^ i • x := by
   rw [← Units.map_val_zpow (g := algebraMap R A) (u := q) rfl, Units.smul_def, Algebra.smul_def]
+
+/-- A scalar inverted by an algebra acts invertibly on each module over it. -/
+theorem IsUnit.algebraMap_moduleEnd {R S : Type*} [CommSemiring R] [Semiring S] [Algebra R S]
+    {r : R} (h : IsUnit (algebraMap R S r)) (Q : Type*) [AddCommMonoid Q]
+    [Module R Q] [Module S Q] [IsScalarTower R S Q] :
+    IsUnit (algebraMap R (Module.End R Q) r) := by
+  rw [← (Algebra.lsmul R (A := S) R Q).commutes]
+  exact h.map _

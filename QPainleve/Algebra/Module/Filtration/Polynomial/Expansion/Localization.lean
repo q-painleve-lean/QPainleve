@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
-import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
 import TauCeti.LinearAlgebra.Pi.Map
@@ -54,15 +53,15 @@ variable (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤)
 /-- Expand using the completion of a single cut. The target may be
 any module in which the coordinate acts invertibly. -/
 def positiveStepExpansion : M →ₗ[R[X]] V :=
-  (existsUnique_comp_subtype_eq_comp_of_positiveStep ha hs i n hex hz
-    (j.restrictScalars R[X]) hv).choose
+  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
+    ((j.restrictScalars R[X]).comp (of I _)) hv).choose
 
 local notation "E" => positiveStepExpansion ha hs hz i hex n j hv
 
 theorem positiveStepExpansion_comp_subtype :
     (E).comp (P i n).subtype = (j.restrictScalars R[X]).comp (of I _) :=
-  (existsUnique_comp_subtype_eq_comp_of_positiveStep ha hs i n hex hz
-    (j.restrictScalars R[X]) hv).choose_spec.1
+  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
+    ((j.restrictScalars R[X]).comp (of I _)) hv).choose_spec.1
 
 @[simp] theorem positiveStepExpansion_apply_coe (x : P i n) :
     E x.val = j (of I _ x) :=

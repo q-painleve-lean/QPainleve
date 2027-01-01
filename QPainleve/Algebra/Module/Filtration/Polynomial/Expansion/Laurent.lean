@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Localization
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
 public import TauCeti.RingTheory.Patching.Polynomial
 public import TauCeti.Algebra.Module.ProjectiveLattice
-import Mathlib.RingTheory.Localization.BaseChange
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
-public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.Algebra.Module.LocalizedModule.Denominator
 import QPainleve.Order.Int
 
 /-! # The expansion over Laurent series and its power series lattices -/
@@ -40,11 +40,6 @@ attribute [local instance] powerSeriesModuleAdicCompletion
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
 
-
-private theorem isUnit_X : IsUnit (algebraMap R[X] R⸨X⸩ z) := by
-  rw [IsScalarTower.algebraMap_apply R[X] R⟦X⟧ R⸨X⸩]
-  exact IsLocalization.Away.algebraMap_isUnit _
-
 section Single
 
 variable (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤) (n : ℤ)
@@ -53,23 +48,25 @@ local notation "W" => R⸨X⸩ ⊗[R⟦X⟧] C₀
 local notation "j" => TensorProduct.mk R⟦X⟧ R⸨X⸩ C₀ 1
 local notation "base" => TensorProduct.isBaseChange R⟦X⟧ C₀ R⸨X⸩
 
-private theorem bijective_X_smul :
-    Function.Bijective fun w : W ↦ z • w := by
-  simpa only [algebraMap_smul] using (isUnit_X (R := R)).smul_bijective (β := W)
-
 /-- Laurent expansion of an arbitrary vector using one completed row. -/
 def positiveStepLaurentExpansion : M →ₗ[R[X]] W :=
-  positiveStepExpansion ha hs hz i hex n j (bijective_X_smul ha hs i n)
+  positiveStepExpansion ha hs hz i hex n j
+    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W)
 
 local notation "e" => positiveStepLaurentExpansion ha hs hz i hex n
 local notation "L(" l ")" => span R⟦X⟧ (e '' (F i l : Set M))
 
+theorem positiveStepLaurentExpansion_def :
+    e = positiveStepExpansion ha hs hz i hex n j
+      (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) := by rfl
+
 @[simp] theorem positiveStepLaurentExpansion_apply_coe (x : P i n) :
     e x.val = 1 ⊗ₜ[R⟦X⟧] of I _ x :=
-  positiveStepExpansion_apply_coe ha hs hz i hex n j (bijective_X_smul ha hs i n) x
+  positiveStepExpansion_apply_coe ha hs hz i hex n j
+    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) x
 
 local notation "extn" => positiveStepExpansion_comp_subtype ha hs hz i hex n j
-  (bijective_X_smul ha hs i n)
+  (TauCeti.LaurentSeries.bijective_X_smul (R := R) W)
 
 include hz in
 private theorem injective_tmul : Function.Injective (j) := by
@@ -94,21 +91,25 @@ theorem span_image_positiveStepLaurentExpansion_eq_top
     [Module.Finite R⟦X⟧ (AdicCompletion I (P i n))] (l : ℤ) :
     span R⸨X⸩ (e '' (F i l : Set M)) = ⊤ := by
   have hn : span R⸨X⸩ (e '' (F i n : Set M)) = ⊤ := by
-    unfold positiveStepLaurentExpansion
-    rw [← span_span_of_tower R⟦X⟧, span_image_positiveStep_eq_range ha hs i extn,
+    rw [positiveStepLaurentExpansion_def,
+      ← span_span_of_tower R⟦X⟧, span_image_positiveStep_eq_range ha hs i extn,
       LinearMap.coe_range]
     exact (base).span_range_eq_top
-  apply top_unique
-  rw [← hn]
-  apply span_le.mpr
-  rintro _ ⟨x, hx, rfl⟩
-  let k := (l - n).toNat
-  rw [SetLike.mem_coe, ← smul_mem_iff_of_isUnit _ ((isUnit_X (R := R)).pow k),
-    ← map_pow, algebraMap_smul, ← map_smul]
-  apply subset_span
-  exact Set.mem_image_of_mem _ (ha i i.prop (Int.le_add_toNat_sub_nsmul n l i.prop)
-    ((mem_positiveStep ha hs).mp ((X_pow_smul_mem_positiveStep_iff ha hs i n k x).mpr
-      ((mem_positiveStep ha hs).mpr hx))))
+  have hspan (t : ℤ) : span R⸨X⸩ (e '' (F i t : Set M)) = span R⸨X⸩ (e '' Set.univ) := by
+    refine span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z) (e) R⸨X⸩
+      ?_ (Set.subset_univ _) ?_
+    · rintro ⟨_, k, rfl⟩
+      change IsUnit (algebraMap R[X] R⸨X⸩ (z ^ k))
+      rw [map_pow]
+      exact (TauCeti.LaurentSeries.isUnit_X (R := R)).pow _
+    · intro x _
+      have := isLocalizedModule_positiveStep ha hs i t hex hz
+      obtain ⟨k, y, hy⟩ := IsLocalizedModule.Away.surj (P i t).subtype z x
+      refine ⟨⟨z ^ k, k, rfl⟩, ?_⟩
+      change z ^ k • x ∈ F i t
+      rw [hy]
+      exact (mem_positiveStep ha hs).mp y.property
+  exact (hspan l).trans ((hspan n).symm.trans hn)
 
 /-- Multiplication by a coordinate power carries the span of a step
 onto the span of the corresponding translated step. -/
@@ -120,22 +121,13 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
   congr 1
   have hu (x : M) : u (e x) = e (z ^ k • x) := by
     change (↑((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k) : R⸨X⸩) • e x = _
-    rw [Units.val_pow_eq_pow_val, ← TauCeti.LaurentSeries.algebraMap_isUnit_X_unit_eq_unitX,
-      IsUnit.unit_spec]
-    have he : algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X = algebraMap R[X] R⸨X⸩ z := by
-      rw [IsScalarTower.algebraMap_apply R[X] R⟦X⟧ R⸨X⸩,
-        show algebraMap R[X] R⟦X⟧ z = PowerSeries.X from Polynomial.coe_X]
-    rw [he, ← map_pow, algebraMap_smul, map_smul]
-  ext w
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨_, (mem_positiveStep ha hs).mp ((X_pow_smul_mem_positiveStep_iff ha hs i l k x).mpr
-      ((mem_positiveStep ha hs).mpr hx)), (hu x).symm⟩
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, ← mem_positiveStep ha hs (i := i),
-      ← X_pow_smul_positiveStep ha hs hz.2] at hx
-    obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx
-    exact ⟨y, (mem_positiveStep ha hs).mp hy, hu y⟩
+    rw [Units.val_pow_eq_pow_val, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX,
+      ← map_pow, algebraMap_smul, map_smul]
+  have hrow (t : ℤ) : (F i t : Set M) = (P i t : Set M) :=
+    Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
+  rw [hrow (l + k • b i), ← X_pow_smul_positiveStep ha hs hz.2,
+    Submodule.coe_pointwise_smul, ← Set.image_smul, Set.image_image, hrow l]
+  exact congrArg (fun g : M → W ↦ g '' (P i l : Set M)) (funext hu)
 
 private theorem finite_projective_span_of_le
     {l : ℤ} (hl : P i l ≤ P i n)
@@ -143,8 +135,8 @@ private theorem finite_projective_span_of_le
     [Module.Projective R⟦X⟧ (AdicCompletion I (P i l))] :
     Module.Finite R⟦X⟧ ↥L(l) ∧ Module.Projective R⟦X⟧ ↥L(l) := by
   let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
-  unfold positiveStepLaurentExpansion
-  rw [span_image_positiveStep_eq_range_map_inclusion ha hs i extn hl]
+  rw [positiveStepLaurentExpansion_def,
+    span_image_positiveStep_eq_range_map_inclusion ha hs i extn hl]
   let g := (j).comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧)
   let f := LinearEquiv.ofInjective g ((injective_tmul ha hs hz i n).comp
     (injective_map_inclusion_positiveStep ha hs i hl))
@@ -170,7 +162,7 @@ theorem finite_projective_span_image_positiveStepLaurentExpansion (l : ℤ) :
   exact ⟨Module.Finite.equiv f.symm, Module.Projective.of_equiv f.symm⟩
 
 /-- All cuts of the row as projective lattices in one Laurent module. -/
-@[expose] def positiveStepLaurentLattice (l : ℤ) : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where
+def positiveStepLaurentLattice (l : ℤ) : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where
   toSubmodule := L(l)
   fg := Module.Finite.iff_fg.mp
     (finite_projective_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).1
@@ -229,7 +221,7 @@ theorem span_image_pi_positiveStepLaurentExpansion
       Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (E(i) '' (F i (c i) : Set M))) := by
   have hspl := span_image_pi_positiveStepExpansion ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
-    (fun i ↦ bijective_X_smul ha hs i (c i)) hH h
+    (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) hH h
   refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
   · rintro _ ⟨x, hx, rfl⟩ i _
     exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.le.trans (iInf_le _ i)) hx), rfl⟩
@@ -247,7 +239,8 @@ theorem isBaseChange_pi_positiveStepLaurentExpansion
     IsBaseChange R⸨X⸩ (LinearMap.pi fun i ↦ E(i)) :=
   isBaseChange_pi_positiveStepExpansion ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
-    (fun i ↦ bijective_X_smul ha hs i (c i)) _ hH isUnit_X
+    (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) _ hH
+    TauCeti.LaurentSeries.isUnit_X
     (fun _ ↦ TensorProduct.isBaseChange _ _ _) h
 
 end QPainleve

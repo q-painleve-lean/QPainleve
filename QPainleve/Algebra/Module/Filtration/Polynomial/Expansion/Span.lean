@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
-import QPainleve.Order.Int
 import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.RingTheory.PowerSeries.Jacobson
 
@@ -129,14 +128,8 @@ The statement needs neither separation nor finite generation. -/
 theorem mem_span_image_positiveStep_iff (hex : ⨆ l, F i l = ⊤)
     (l : ℤ) (x : M) : e x ∈ L(l) ↔ x ∈ F i l := by
   refine ⟨fun hx ↦ ?_, fun h ↦ subset_span (Set.mem_image_of_mem e h)⟩
-  obtain ⟨t, ht⟩ := (mem_iSup_of_directed _ (ha i i.prop).directed_le (x := x)).mp
-    (by rw [hex]; exact mem_top)
-  let k := (n - min t l).toNat
-  have hk : n ≤ min t l + k • b i := Int.le_add_toNat_sub_nsmul _ _ i.prop
-  have hu : z ^ k • x ∈ P i n := antitone_positiveStep ha hs i
-    (hk.trans (add_le_add_left (min_le_left t l) _))
-    ((X_pow_smul_mem_positiveStep_iff ha hs i t k x).mpr ((mem_positiveStep ha hs).mpr ht))
-  have hl := antitone_positiveStep ha hs i (hk.trans (add_le_add_left (min_le_right t l) _))
+  obtain ⟨k, hu, hk⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex n l x
+  have hl := antitone_positiveStep ha hs i hk
   have hv := pow_smul_mem_span_image_positiveStep ha hs i hx k
   rw [← map_smul] at hv
   rw [← mem_positiveStep ha hs (i := i), ← X_pow_smul_mem_positiveStep_iff ha hs i l k,
