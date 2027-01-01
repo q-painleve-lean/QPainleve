@@ -48,7 +48,7 @@ local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
 local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "F" => projectionShift a hy
+local notation "F" => AlgHom.projectionShift a hy
 local notation "c'" => fun i ↦ c i + y (v i)
 local notation "E(" e ")" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb e)
@@ -67,7 +67,7 @@ private theorem existsUnique_transverseShiftIso :
     ∃! φ : σE ≅ E(c'), φ.hom.appₗ U = L(c).gluedLinearization L(c') F := by
   let := act
   exact (L(c).existsUnique_iso_appₗ_eq_gluedLinearization_iff L(c') F
-    (bijective_projectionShift a hy).injective).mpr
+    (a.bijective_projectionShift hy).injective).mpr
       (image_projectionShift_transverseLattices_chart ha hex hD hq he hu hf hp hx hb c hy)
 
 local notation "H" => existsUnique_transverseShiftIso ha hex hD hq he hu hf hp hx hb c hy
@@ -88,7 +88,7 @@ local notation "e" => transverseShiftIso ha hex hD hq he hu hf hp hx hb c hy
   let := act
   rw [← Hom.coe_appₗ, transverseShiftIso_hom_appₗ,
     PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
-    projectionShift_apply]
+    AlgHom.projectionShift_apply]
 
 /-- The shift isomorphism is determined by the complementary character acting
 on Laurent sections. -/
@@ -107,7 +107,7 @@ theorem eq_transverseShiftIso_iff (φ : σE ≅ E(c')) :
   apply L(c').gluedLaurentEquiv.injective
   rw [Hom.coe_appₗ, hφ,
     PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
-    projectionShift_apply]
+    AlgHom.projectionShift_apply]
 
 local notation "A" => transverseConnection ha hex hD hq he hu hf hp hx hb c hy
 

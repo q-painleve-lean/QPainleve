@@ -18,7 +18,9 @@ public noncomputable section
 
 open Module Multiplicative LaurentPolynomial TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace AlgHom
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {R M : Type*} [CommSemiring R] {q : Rˣ}
@@ -53,19 +55,19 @@ def projectionShift (hy : y (o.transverse h x) = 1) :
   { toFun := a (of (ofAdd y))
     map_add' := map_add _
     map_smul' := fun p m ↦ by
-      have he := map_smul_of_mem_projectionGrade a (o.of_mem_projectionGrade h q x y) p m
+      have he := a.map_smul_of_mem_projectionGrade (o.of_mem_projectionGrade h q x y) p m
       rw [hy, zpow_one] at he
       change _ = rescaleEquiv q p • a (of (ofAdd y)) m
       rw [rescaleEquiv_apply]
       exact he }
 
-@[simp] theorem projectionShift_apply (m : M) :
+@[simp↓] theorem projectionShift_apply (m : M) :
     letI := act
-    projectionShift a hy m = a (of (ofAdd y)) m := by rfl
+    a.projectionShift hy m = a (of (ofAdd y)) m := by rfl
 
 theorem bijective_projectionShift :
     letI := act
-    Function.Bijective (projectionShift a hy) :=
+    Function.Bijective (a.projectionShift hy) :=
   MulAction.bijective (Units.map a.toMonoidHom
     (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd y)).unit)
 
@@ -73,11 +75,11 @@ theorem bijective_projectionShift :
 without a power of `q`. -/
 theorem projectionShift_add_smul (k : ℤ) (m : M) :
     letI := act
-    projectionShift a (show (y + k • x) (o.transverse h x) = 1 by simp [hy]) m =
-      (T k : R[T;T⁻¹]) • projectionShift a hy m := by
+    a.projectionShift (show (y + k • x) (o.transverse h x) = 1 by simp [hy]) m =
+      (T k : R[T;T⁻¹]) • a.projectionShift hy m := by
   let := act
   rw [projectionShift_apply, projectionShift_apply, o.of_add_smul_projection h q hy, map_mul]
   change _ = laurentEval (R := R) (Units.map a.toMonoidHom X) (T k) _
   erw [← comp_laurentEval a X, AlgHom.comp_apply, laurentEval_T, mul_apply_eq_comp]
 
-end QPainleve.IntegralTorus
+end AlgHom

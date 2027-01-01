@@ -45,7 +45,7 @@ local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
 local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "F" => projectionShift a hy
+local notation "F" => AlgHom.projectionShift a hy
 local notation "c'" => fun i ↦ c i + y (v i)
 
 /-- The complementary character takes the two polynomial lattices exactly
@@ -55,10 +55,10 @@ theorem image_projectionShift_transverseLattices_chart (j : Fin 2) :
     F '' (L(c).chart j : Set M) = (L(c').chart j : Set M) := by
   let := act
   ext m
-  obtain ⟨z, rfl⟩ := (bijective_projectionShift a hy).surjective m
-  rw [(bijective_projectionShift a hy).injective.mem_set_image,
+  obtain ⟨z, rfl⟩ := (a.bijective_projectionShift hy).surjective m
+  rw [(a.bijective_projectionShift hy).injective.mem_set_image,
     coe_transverseLattices_chart, coe_transverseLattices_chart]
-  split <;> simp only [Set.mem_ofPred_eq, projectionShift_apply] <;>
+  split <;> simp only [Set.mem_ofPred_eq, AlgHom.projectionShift_apply] <;>
     exact forall_congr' fun i ↦ forall_congr' fun _ ↦ ((he i).smul_mem_iff y (c i) z).symm
 
 /-- After multiplying the shifted chart by `T^k`, the total change of
@@ -71,6 +71,6 @@ theorem image_T_smul_projectionShift_transverseLattices_chart (j : Fin 2) (k : �
   have hy' : (y + k • x) (o.transverse h x) = 1 := by simp [hy]
   rw [← image_projectionShift_transverseLattices_chart ha hex hD hq he hu hf hp hx hb c hy',
     Set.image_image]
-  exact Set.image_congr' rfl fun z ↦ (projectionShift_add_smul a hy k z).symm
+  exact Set.image_congr' rfl fun z ↦ (a.projectionShift_add_smul hy k z).symm
 
 end QPainleve.IntegralTorus

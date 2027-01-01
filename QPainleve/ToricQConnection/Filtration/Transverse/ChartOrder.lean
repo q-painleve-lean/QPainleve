@@ -39,7 +39,7 @@ local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
 local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "F" => projectionShift a hy
+local notation "F" => AlgHom.projectionShift a hy
 
 /-- Containment of charts is equivalent to containment of the rows at the
 chosen end, including for filtrations with repeated steps. -/
@@ -75,8 +75,7 @@ theorem mapsTo_transverseLattices_chart_image_projectionShift_iff
       ∀ i, (if j = 0 then 0 < x (v i) else x (v i) < 0) →
         P i (b i) ≤ P i (c i + (y + (-k) • x) (v i)) := by
   let := act
-  let u : R[T;T⁻¹]ˣ := ⟨T k, T (-k), by rw [← T_add, add_neg_cancel, T_zero],
-    by rw [← T_add, neg_add_cancel, T_zero]⟩
+  let u := unitOfInvertible (T k : R[T;T⁻¹])
   have hw : u • (L(b).chart j : Set M) ⊆ F '' (L(c).chart j : Set M) ↔
       (L(b).chart j : Set M) ⊆ u⁻¹ • (F '' (L(c).chart j : Set M)) :=
     Set.smul_set_subset_iff_subset_inv_smul_set

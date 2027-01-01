@@ -69,9 +69,7 @@ theorem IsRayEquivariant.le_iff_add (k l n : ℤ) : P k ≤ P l ↔ P (k + n) �
   have hs := (isRayEquivariant_def _ _ _).mp hp (n • m)
   have hi := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (n • m))).map a
   rw [← hv, ← hs k, ← hs l]
-  conv_rhs =>
-    rw [← SetLike.coe_subset_coe, Submodule.coe_pointwise_smul, Submodule.coe_pointwise_smul,
-      (hi.isSMulRegular M).smul_set_subset_smul_set_iff, SetLike.coe_subset_coe]
+  exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)).symm
 
 variable (ha : Antitone P)
 

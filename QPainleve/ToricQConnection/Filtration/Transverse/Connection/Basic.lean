@@ -43,7 +43,7 @@ local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
 local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "F" => projectionShift a hy
+local notation "F" => AlgHom.projectionShift a hy
 local notation "E(" e ")" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb e)
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
@@ -60,19 +60,19 @@ open scoped TorusAtZero
 both to the untwisted cut and to the one shifted at infinity. -/
 def transverseConnection : Γ(E(c), U) ≃ₗ[Γ(projectiveLine R, U)] Γ(σE, U) :=
   letI := act
-  L(c).gluedConnection L(c) F (bijective_projectionShift a hy)
+  L(c).gluedConnection L(c) F (a.bijective_projectionShift hy)
 
 local notation "A" => transverseConnection ha hex hD hq he hu hf hp hx hb c hy
 
 theorem transverseConnection_def :
     letI := act
-    A = L(c).gluedConnection L(c) F (bijective_projectionShift a hy) := by rfl
+    A = L(c).gluedConnection L(c) F (a.bijective_projectionShift hy) := by rfl
 
 theorem transverseConnection_symm_apply (z : Γ(σE, U)) :
     letI := act
     (A).symm z = L(c).gluedLinearization L(c) F z := by
   let := act
-  exact L(c).gluedConnection_symm_apply L(c) F (bijective_projectionShift a hy) z
+  exact L(c).gluedConnection_symm_apply L(c) F (a.bijective_projectionShift hy) z
 
 /-- Recover the given character operator as `A⁻¹ σ`. -/
 @[simp] theorem gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections (z : Γ(E(c), U)) :
@@ -82,14 +82,14 @@ theorem transverseConnection_symm_apply (z : Γ(σE, U)) :
   let := act
   rw [transverseConnection_symm_apply,
     PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
-    projectionShift_apply]
+    AlgHom.projectionShift_apply]
 
 theorem transverseConnection_apply_eq_iff (z w : Γ(E(c), U)) :
     letI := act
     A z = σ w ↔ L(c).gluedLaurentEquiv z = a (of (ofAdd y)) (L(c).gluedLaurentEquiv w) := by
   let := act
-  rw [← projectionShift_apply a hy]
-  exact L(c).gluedConnection_apply_eq_iff L(c) F (bijective_projectionShift a hy) z w
+  rw [← AlgHom.projectionShift_apply a hy]
+  exact L(c).gluedConnection_apply_eq_iff L(c) F (a.bijective_projectionShift hy) z w
 
 /-- The inverse linearization is characterized by its difference operator. -/
 theorem eq_transverseConnection_iff
@@ -124,10 +124,11 @@ theorem transverseConnection_add_smul (k : ℤ) (z : Γ(E(c), U)) :
   rw [LinearEquiv.apply_symm_apply, eq_comm, transverseConnection_apply_eq_iff,
     LinearEquiv.map_smul]
   have hw : L(c).gluedLaurentEquiv (B.symm (σ w)) =
-      projectionShift a hy' (L(c).gluedLaurentEquiv w) := by
+      a.projectionShift hy' (L(c).gluedLaurentEquiv w) := by
     unfold B
-    rw [gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections, projectionShift_apply]
-  rw [hw, projectionShift_add_smul a hy, ← mul_smul, ← T_add, neg_add_cancel, T_zero, one_smul,
-    projectionShift_apply]
+    rw [gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections,
+      AlgHom.projectionShift_apply]
+  rw [hw, a.projectionShift_add_smul hy, ← mul_smul, ← T_add, neg_add_cancel, T_zero, one_smul,
+    AlgHom.projectionShift_apply]
 
 end QPainleve.IntegralTorus

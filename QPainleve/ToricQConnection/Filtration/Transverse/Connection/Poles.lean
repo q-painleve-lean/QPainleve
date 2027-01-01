@@ -50,7 +50,7 @@ local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
 local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "F" => projectionShift a hy
+local notation "F" => AlgHom.projectionShift a hy
 local notation "E(" e ")" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb e)
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
