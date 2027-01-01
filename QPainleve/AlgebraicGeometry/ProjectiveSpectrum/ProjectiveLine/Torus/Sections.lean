@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.Algebra.Algebra.Tower
-import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # The two polynomial lattices in Laurent sections -/
 
@@ -40,6 +39,19 @@ variable (M : (projectiveLine R).Modules)
 theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
     p • x = torusCoordinateAlgEquiv R i p • x := by rfl
+
+/-- Laurent linearity in either coordinate implies linearity over
+regular functions on the torus. -/
+theorem map_smul_of_laurentLinear (N : (projectiveLine R).Modules) (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    ∀ (g : Γ(M, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) (c : Γ(P, U)) (x : Γ(M, U)),
+      g (c • x) = c • g x := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  intro g c x
+  obtain ⟨p, rfl⟩ := (torusCoordinateAlgEquiv R i).surjective c
+  rw [← laurentModuleAt_smul R M i, ← laurentModuleAt_smul R N i, g.map_smul]
 
 /-- A linear map on the overlap respects Laurent scalars in either chart. -/
 theorem compatibleSMul_laurentModuleAt (N : (projectiveLine R).Modules) (i : Fin 2) :
