@@ -91,10 +91,11 @@ theorem X_pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
 
 /-- The order-`k` bound lies in the deeper step as soon as its
 weighted width covers the interval. -/
-theorem pow_smul_top_le_range_inclusion_positiveStep (i : Pos) {n l : ℤ} (h : n ≤ l)
+theorem pow_smul_top_le_range_inclusion_positiveStep (i : Pos) {n l : ℤ}
+    (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
     {k : ℕ} (hk : l ≤ n + k • b i) :
     Ideal.span (singleton z : Set R[X]) ^ k • (⊤ : Submodule R[X] (positiveStep ha hs i n)) ≤
-      LinearMap.range (Submodule.inclusion (antitone_positiveStep ha hs i h)) := by
+      LinearMap.range (Submodule.inclusion hl) := by
   rw [range_inclusion, Ideal.span_singleton_pow, ideal_span_singleton_smul,
     ← TauCeti.range_lsmul_eq_smul_top, ← TauCeti.comap_subtype_map_lsmul,
     map_lsmul_eq_smul]

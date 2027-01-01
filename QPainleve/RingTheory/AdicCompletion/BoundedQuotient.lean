@@ -25,8 +25,8 @@ open Submodule LinearMap
 
 namespace AdicCompletion
 
-variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] {I : Ideal R} {k : ℕ} {f : M →ₗ[R] N}
+variable {R : Type*} [CommRing R] {I : Ideal R} {M N : Type*} [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] {k : ℕ} {f : M →ₗ[R] N}
     (hk : I ^ k • (⊤ : Submodule R N) ≤ LinearMap.range f)
 
 include hk in
@@ -154,11 +154,11 @@ def boundedSubmoduleOrderIso :
       exact ⟨map I (Submodule.inclusion h) x, by rw [map_comp_apply]; rfl⟩
 
 @[simp] theorem boundedSubmoduleOrderIso_apply (P) :
-    (boundedSubmoduleOrderIso N I k P).val = LinearMap.range (map I P.val.subtype) := by
+    (boundedSubmoduleOrderIso I N k P).val = LinearMap.range (map I P.val.subtype) := by
   rfl
 
 @[simp] theorem boundedSubmoduleOrderIso_symm_apply (Q) :
-    ((boundedSubmoduleOrderIso N I k).symm Q).val =
+    ((boundedSubmoduleOrderIso I N k).symm Q).val =
       (Q.val.restrictScalars R).comap (of I N) := by rfl
 
 end AdicCompletion

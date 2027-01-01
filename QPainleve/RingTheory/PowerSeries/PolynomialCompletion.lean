@@ -14,7 +14,11 @@ import TauCeti.RingTheory.PowerSeries.Expansion
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.RingTheory.AdicCompletion.Finite
 
-/-! # Completing polynomial modules at the variable -/
+/-! # Completing polynomial modules at the variable
+
+With `open scoped Polynomial`, `simp` uses `AdicCompletion.eval_apply` before simplifying
+the quotient type. This lets polynomial representatives simplify before truncation.
+-/
 
 public noncomputable section
 
@@ -56,7 +60,7 @@ def adicCompletionEquivPowerSeries : AdicCompletion I R[X] ≃ₐ[R[X]] R⟦X⟧
   simpa only [coe_X] using adicCompletionEquivPowerSeries_symm_coe R X
 
 /-- The order-`n` residue of a formal power series is represented by its truncation. -/
-@[simp↓] theorem eval_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
+theorem eval_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
     AdicCompletion.eval I R[X] n ((adicCompletionEquivPowerSeries R).symm p) =
       Submodule.Quotient.mk (PowerSeries.trunc n p) := by
   obtain ⟨q, hq⟩ := PowerSeries.X_pow_dvd_sub_trunc n p
@@ -69,6 +73,14 @@ def adicCompletionEquivPowerSeries : AdicCompletion I R[X] ≃ₐ[R[X]] R⟦X⟧
   rw [← map_pow, ← Algebra.smul_def]
   exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self X) n)
     Submodule.mem_top
+
+-- Normalize evaluation before the polynomial quotient simplifies to an ideal quotient.
+attribute [scoped simp↓] AdicCompletion.eval_apply
+
+@[simp] theorem val_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
+    ((adicCompletionEquivPowerSeries R).symm p).val n =
+      Submodule.Quotient.mk (PowerSeries.trunc n p) :=
+  eval_adicCompletionEquivPowerSeries_symm R n p
 
 @[simp↓] theorem mk_trunc_adicCompletionEquivPowerSeries (n : ℕ) (x : AdicCompletion I R[X]) :
     Submodule.Quotient.mk (PowerSeries.trunc n (adicCompletionEquivPowerSeries R x)) =

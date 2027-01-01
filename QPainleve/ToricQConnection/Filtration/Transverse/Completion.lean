@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle.Chart
+public import QPainleve.ToricQConnection.Filtration.Transverse.Chart
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Completion
 import QPainleve.LinearAlgebra.Pi.Subtype
 
@@ -90,22 +90,25 @@ theorem isBaseChange_transverseChart :
 include hx hex hD hq hu hf hp hb in
 /-- Each row at the chosen end gives a finite projective module over
 power series. The other end uses the inverse Laurent coordinate. -/
-theorem finite_projective_transverseRow (i : J) :
+theorem finite_projective_transverseRow (i : J) (n : ℤ) :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
-    letI := Polynomial.powerSeriesModuleAdicCompletion R ↥row(i)
-    Module.Finite R⟦X⟧ (AdicCompletion I ↥row(i)) ∧
-      Projective R⟦X⟧ (AdicCompletion I ↥row(i)) := by
+    letI := Polynomial.powerSeriesModuleAdicCompletion R ↥(rows i n)
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥(rows i n)) ∧
+      Projective R⟦X⟧ (AdicCompletion I ↥(rows i n)) := by
   let := act
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have := (L).finite j
-  have := (L).projective j
+  let c : ι → ℤ := fun _ ↦ n
+  let Lₙ := transverseLattices ha hex hD hq he hu hf hp hx hb c
+  have := Lₙ.finite j
+  have := Lₙ.projective j
   exact finite_projective_positiveStepCompletion _ _ (bijective_chartPolynomialModule_X_smul R M j)
-    (surjective_diagonal_chart (v := v) (x := x) j hD) _ _ cut i
+    (surjective_diagonal_chart (v := v) (x := x) j hD) _ _
+    (transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c) i
 
 local notation "splitChart" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb c
 

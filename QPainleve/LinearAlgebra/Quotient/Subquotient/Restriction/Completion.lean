@@ -80,14 +80,15 @@ local notation "E" => adicCompletionEquivPi P z hz he hs
     AdicCompletion.map I f(i) ((E).symm x) = x i := by
   rw [← adicCompletionEquivPi_apply P z hz he hs, LinearEquiv.apply_symm_apply]
 
-include hz he hs in
+include hz hs in
 /-- Finite projectivity of the intersection descends to each completed row. -/
 theorem finite_projective_adicCompletion [Module.Finite R ↥U] [Module.Projective R ↥U] (i : ι) :
     Module.Finite (AdicCompletion I R) (AdicCompletion I (P i)) ∧
       Module.Projective (AdicCompletion I R) (AdicCompletion I (P i)) := by
   classical
   let e := (LinearEquiv.ofBijective (ofTensorProduct I ↥U)
-    (ofTensorProduct_bijective_of_finite_projective I ↥U)).trans E
+    (ofTensorProduct_bijective_of_finite_projective I ↥U)).trans
+      (adicCompletionEquivPi P z hz (.inl ⟨i⟩) hs)
   have := Module.Finite.equiv e
   have := Module.Projective.of_equiv e
   let N := fun j ↦ AdicCompletion I (P j)

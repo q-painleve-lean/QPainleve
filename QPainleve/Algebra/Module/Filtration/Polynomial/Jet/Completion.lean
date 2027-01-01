@@ -37,67 +37,59 @@ local notation "z" => (X : R[X])
 local notation "I" => Ideal.span (singleton z : Set R[X])
 local notation "Pos" => {i // 0 < b i}
 local notation "P" => positiveStep ha hs
-local notation "incl(" i "," h ")" => Submodule.inclusion (antitone_positiveStep ha hs i h)
 
 section Interval
 
-variable (i : {i // 0 < b i}) {n l : ℤ} (h : n ≤ l)
+variable (i : {i // 0 < b i}) {n l : ℤ} (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
 
 /-- All deeper steps still embed after completion. -/
 theorem injective_map_inclusion_positiveStep :
-    Function.Injective (AdicCompletion.map I incl(i,h)) :=
+    Function.Injective (AdicCompletion.map I (Submodule.inclusion hl)) :=
   map_injective_of_pow_smul_top_le_range
-    (pow_smul_top_le_range_inclusion_positiveStep ha hs i h
-      (Int.le_add_toNat_sub_nsmul h i.property))
+    (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+      (Int.le_add_toNat_sub_nsmul n l i.property))
     (Submodule.inclusion_injective _)
 
 /-- Recover an included step on the original module, even when the common
 intersection is nonzero. The inclusion itself suffices for the membership
 test, so the simplifier need not reconstruct an inequality of indices. -/
 @[simp↓] theorem of_mem_range_map_inclusion_positiveStep_iff
-    (hl : P i l ≤ P i n) (x : P i n) :
+    (x : P i n) :
     of I _ x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ↔ x.val ∈ F i l := by
-  obtain ⟨k, hb⟩ : ∃ k : ℕ, (I) ^ k • (⊤ : Submodule R[X] (P i n)) ≤
-      LinearMap.range (Submodule.inclusion hl) := by
-    rcases le_total n l with hnl | hln
-    · exact ⟨_, pow_smul_top_le_range_inclusion_positiveStep ha hs i hnl
-        (Int.le_add_toNat_sub_nsmul hnl i.property)⟩
-    refine ⟨0, ?_⟩
-    rw [pow_zero, one_smul, range_inclusion]
-    exact fun y _ ↦ antitone_positiveStep ha hs i hln y.property
+  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+    (Int.le_add_toNat_sub_nsmul n l i.property)
   rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
     coe_subtype, mem_positiveStep]
 
 /-- Comparison of the original interval with the quotient of the
 completed step by the image of the deeper completed step. -/
-def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (h : n ≤ l) :
+def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (hl : P i l ≤ P i n) :
     (F i n).Subquotient (F i l) ≃ₗ[R]
       AdicCompletion I (P i n) ⧸
-        (LinearMap.range (AdicCompletion.map I incl(i,h))).restrictScalars R[X] := by
+        (LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))).restrictScalars R[X] := by
   let e := subquotientEquivOfEq ((P i l).restrictScalars R) ((P i n).restrictScalars R)
     _ _ (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n)
-  exact e.symm.trans (((quotEquivOfEq _ _ (range_inclusion _ _
-    (antitone_positiveStep ha hs i h)).symm).trans
+  exact e.symm.trans (((quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
       (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
-        ha hs i h (Int.le_add_toNat_sub_nsmul h i.property)))).restrictScalars R)
+        ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))).restrictScalars R)
 
 @[simp] theorem positiveStepCompletionQuotEquiv_mk (x : F i n) :
-    positiveStepCompletionQuotEquiv ha hs i h (Submodule.Quotient.mk x) =
+    positiveStepCompletionQuotEquiv ha hs i hl (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (of I (P i n) ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩) := by
   let y : P i n := ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩
-  let e := (quotEquivOfEq _ _ (range_inclusion _ _ (antitone_positiveStep ha hs i h)).symm).trans
+  let e := (quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
     (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
-      ha hs i h (Int.le_add_toNat_sub_nsmul h i.property)))
+      ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))
   have he : e (Submodule.Quotient.mk y) = Submodule.Quotient.mk (of I _ y) := by
     rw [LinearEquiv.trans_apply, quotEquivOfEq_mk, quotientRangeMapEquiv_mk]
   exact (congrArg (fun t ↦ e t) (subquotientEquivOfEq_symm_mk _ _ _ _
     (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n) x)).trans he
 
 @[simp] theorem positiveStepCompletionQuotEquiv_symm_mk_of (x : P i n) :
-    (positiveStepCompletionQuotEquiv ha hs i h).symm (Submodule.Quotient.mk (of I _ x)) =
+    (positiveStepCompletionQuotEquiv ha hs i hl).symm (Submodule.Quotient.mk (of I _ x)) =
       Submodule.Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp x.property⟩ : F i n) :=
-  (positiveStepCompletionQuotEquiv ha hs i h).symm_apply_eq.mpr
-    (positiveStepCompletionQuotEquiv_mk ha hs i h ⟨x.val,
+  (positiveStepCompletionQuotEquiv ha hs i hl).symm_apply_eq.mpr
+    (positiveStepCompletionQuotEquiv_mk ha hs i hl ⟨x.val,
       (mem_positiveStep ha hs).mp x.property⟩).symm
 
 end Interval
@@ -132,7 +124,7 @@ theorem finite_projective_positiveStepCompletion (i : Pos) :
     Module.Finite R⟦X⟧ (AdicCompletion I ↥row(i)) ∧
       Module.Projective R⟦X⟧ (AdicCompletion I ↥row(i)) := by
   subst H
-  obtain ⟨hf, hp⟩ := Subquotient.finite_projective_adicCompletion _ z hz.1 (.inr hz.2)
+  obtain ⟨hf, hp⟩ := Subquotient.finite_projective_adicCompletion _ z hz.1
     (surjective_restriction_positiveStep_of_diagonal hz ha hs hD c) i
   exact finite_projective_powerSeriesModuleAdicCompletion R ↥row(i)
 

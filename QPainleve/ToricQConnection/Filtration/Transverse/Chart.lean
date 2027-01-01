@@ -21,23 +21,18 @@ open TauCeti.AlgebraicGeometry.projectiveLine
 namespace QPainleve.IntegralTorus
 open scoped Polynomial
 
-variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {q : Rˣ}
-    {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
-    {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
-    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x : Dual ℤ N}
-    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {q : Rˣ}
+    {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    (x : Dual ℤ N) (j : Fin 2)
 
 local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X₀))
-local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "z" => (Polynomial.X : R[X])
-local notation "J" => {i : ι // 0 < ε * x (v i)}
-
-section
-
-variable (x)
 
 /-- The parameter of either chart shifts an equivariant row by the signed
 weight of the character, including when that weight vanishes. -/
@@ -57,6 +52,19 @@ theorem chart_X_smul_mem_iff {v : N} {P : ℤ → Submodule R M} (he : IsRayEqui
   exact Submodule.laurentEval_T_mem_iff_of_shift hX ε n s
 
 end
+
+variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {q : Rˣ}
+    {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
+    {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
+    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x : Dual ℤ N}
+    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
+
+local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X₀))
+local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
+local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
+local notation "J" => {i : ι // 0 < ε * x (v i)}
 
 variable [Finite ι] {d : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
