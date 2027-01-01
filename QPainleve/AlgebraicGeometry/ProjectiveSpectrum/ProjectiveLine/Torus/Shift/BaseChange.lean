@@ -87,9 +87,9 @@ theorem comp_pullbackSectionsHom_qShift_eq_iff
         b (qShiftTorusSections S qS M' (φ.app U(S) (baseChangeTorusSections S M x))) := by
   have ext {a b : Γ(B((pullback σ).obj M), U(S)) →ₗ[Γ(projectiveLine S, U(S))] Γ(N', U(S))} :
       a = b ↔ ∀ z, a (baseChangeTorusSections S _ z) = b (baseChangeTorusSections S _ z) := by
-    refine ⟨fun h z ↦ DFunLike.congr_fun h _, fun h ↦ ?_⟩
-    apply LinearMap.ext_on_range ((π).span_range_pullbackSectionsLE _ aff(R) aff(S) hπ)
-    simpa only [baseChangeTorusSections_apply] using h
+    simpa only [Set.forall_subtype_range_iff, baseChangeTorusSections_apply] using
+      (Submodule.linearMap_eq_iff_of_span_eq_top a b
+        ((π).span_range_pullbackSectionsLE _ aff(R) aff(S) hπ))
   rw [ext, (bijective_qShiftTorusSections R q M).surjective.forall]
   refine forall_congr' fun x ↦ ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, pullbackSectionsHom_baseChangeTorusSections,
