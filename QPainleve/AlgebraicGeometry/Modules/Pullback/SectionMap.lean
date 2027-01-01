@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
-import TauCeti.Logic.Equiv.Basic
 
 /-!
 # Pulling back maps on sections of affine opens
@@ -34,15 +33,21 @@ local notation "j(" E ")" => pullbackSectionsLE p E U V h
 
 /-- Extend a map of sections over an affine pair along the induced map of rings. -/
 def pullbackSectionsHom :
-    (Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U)) →+
+    (Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U)) →ₛₗ[(p.appLE U V h).hom]
       (Γ(B(M), V) →ₗ[Γ(Y, V)] Γ(B(N), V)) := by
   letI := (p.appLE U V h).hom.toAlgebra
   letI := Module.compHom Γ(B(M), V) (p.appLE U V h).hom
   letI := Module.compHom Γ(B(N), V) (p.appLE U V h).hom
   letI := IsScalarTower.of_compHom Γ(X, U) Γ(Y, V) Γ(B(M), V)
   letI := IsScalarTower.of_compHom Γ(X, U) Γ(Y, V) Γ(B(N), V)
-  exact ((p.isBaseChange_pullbackSectionsLE_appLE M hU hV h).linearMapLeftRightHom
-    ((j(N)).toLinearMapOfCompHom fun _ _ ↦ rfl)).toAddMonoidHom
+  let hbase := (p.isBaseChange_pullbackSectionsLE_appLE M hU hV h).linearMapLeftRightHom
+    ((j(N)).toLinearMapOfCompHom fun _ _ ↦ rfl)
+  exact
+    { toFun := hbase
+      map_add' := hbase.map_add
+      map_smul' := fun r f ↦ by
+        ext x
+        exact DFunLike.congr_fun (hbase.map_smul r f) x }
 
 local notation "bc" => pullbackSectionsHom p hU hV h
 
@@ -59,6 +64,15 @@ local notation "bc" => pullbackSectionsHom p hU hV h
     ((j(N)).toLinearMapOfCompHom fun _ _ ↦ rfl) f x
   rw [LinearMap.coe_toLinearMapOfCompHom, LinearMap.coe_toLinearMapOfCompHom] at e
   exact e
+
+/-- A pulled-back section map is uniquely determined by its values on
+sections pulled back from `U`. -/
+theorem eq_pullbackSectionsHom_iff
+    (f : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U)) (g : Γ(B(M), V) →ₗ[Γ(Y, V)] Γ(B(N), V)) :
+    g = bc f ↔ ∀ x, g (j(M) x) = j(N) (f x) :=
+  ⟨fun hg x ↦ by rw [hg, pullbackSectionsHom_apply], fun hg ↦
+    LinearMap.ext_on_range (p.span_range_pullbackSectionsLE M hU hV h) fun x ↦ by
+      rw [hg, pullbackSectionsHom_apply]⟩
 
 @[simp] theorem pullbackSectionsHom_id (M : X.Modules) [M.IsQuasicoherent] :
     bc (LinearMap.id (M := Γ(M, U))) = LinearMap.id := by
@@ -98,19 +112,6 @@ variable [N.IsQuasicoherent] (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U))
 @[simp] theorem pullbackSectionsLinearEquiv_apply (x : Γ(M, U)) :
     p.pullbackSectionsLinearEquiv hU hV h e (j(M) x) = j(N) (e x) :=
   p.pullbackSectionsHom_apply hU hV h e.toLinearMap x
-
-/-- In a square with the pulled-back equivalence, reverse both equivalences
-while keeping the vertical maps fixed. Neither vertical map has to be invertible. -/
-theorem comp_pullbackSectionsLinearEquiv_eq_iff {A C : Type*}
-    [AddCommMonoid A] [AddCommMonoid C] [Module Γ(Y, V) A] [Module Γ(Y, V) C]
-    (b : A ≃ₗ[Γ(Y, V)] C) (v : Γ(B(M), V) →ₗ[Γ(Y, V)] A)
-    (w : Γ(B(N), V) →ₗ[Γ(Y, V)] C) :
-    w.comp (p.pullbackSectionsLinearEquiv hU hV h e).toLinearMap = b.toLinearMap.comp v ↔
-      v.comp (bc e.symm.toLinearMap) = b.symm.toLinearMap.comp w := by
-  rw [← pullbackSectionsLinearEquiv_toLinearMap, ← pullbackSectionsLinearEquiv_symm,
-    ← LinearMap.coe_injective.eq_iff, ← LinearMap.coe_injective.eq_iff]
-  exact eq_comm.trans ((Equiv.comp_eq_comp_iff_symm_comp_eq_comp_symm
-    (p.pullbackSectionsLinearEquiv hU hV h e).toEquiv b.toEquiv v w).trans eq_comm)
 
 end
 

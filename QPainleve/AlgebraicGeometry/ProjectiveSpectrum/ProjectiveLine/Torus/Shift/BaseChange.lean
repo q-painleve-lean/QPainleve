@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.LaurentBaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
+import QPainleve.Algebra.Module.Equiv.Basic
 
 /-!
 # Scalar extension of the shift on the open torus
@@ -105,7 +106,8 @@ theorem comp_pullbackSectionsLinearEquiv_qShift_eq_iff [N.IsQuasicoherent]
     ((shift(φ)).appₗ U(S)).comp (bce a).toLinearMap = b.toLinearMap.comp v ↔
       ∀ x, v (baseChangeTorusSections S N (a.symm (qShiftTorusSections R q M x))) =
         b.symm (qShiftTorusSections S qS M' (φ.app U(S) (baseChangeTorusSections S M x))) := by
-  rw [Scheme.Hom.comp_pullbackSectionsLinearEquiv_eq_iff]
+  rw [LinearEquiv.comp_toLinearMap_eq_toLinearMap_comp_iff,
+    Scheme.Hom.pullbackSectionsLinearEquiv_symm, Scheme.Hom.pullbackSectionsLinearEquiv_toLinearMap]
   exact comp_pullbackSectionsHom_qShift_eq_iff S q a.symm.toLinearMap b.symm.toLinearMap φ v
 
 end TauCeti.AlgebraicGeometry.projectiveLine
