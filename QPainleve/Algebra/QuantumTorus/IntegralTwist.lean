@@ -94,14 +94,22 @@ theorem weight_neg_fst (a m : ℤ) :
   ring_nf at he ⊢
   split at he <;> omega
 
+/-- Reversing the character and taking its normalized inverse adds the
+full degree shift at infinity, also for nonprimitive characters. -/
+theorem ε_add_weight (a m : ℤ) :
+    ε (a, m) + weight (a, m) = (a - 1) * (m - 1) / 2 + m := by
+  have he := twice_weight (a, m)
+  rw [ε_def] at he ⊢
+  dsimp only at he ⊢
+  ring_nf at he ⊢
+  split at * <;> omega
+
 /-- At infinity the opposite character contributes the degree shift m − 1
 before taking the normalized inverse. -/
 theorem weight_of_not_even {a m : ℤ} (h : ¬ Even (a, m)) :
     weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 := by
-  have he := twice_weight (a, m)
+  have he := ε_add_weight a m
   rw [ε_of_not_even h] at he
-  dsimp only at he
-  ring_nf at he ⊢
   omega
 
 /-- The weight of a primitive character at infinity. -/

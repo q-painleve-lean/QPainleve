@@ -83,6 +83,41 @@ theorem shift (n : ℤ) :
   rw [← mul_smul, ← zpow_one_add, add_comm 1 n]
   exact H
 
+omit h
+
+variable (t d)
+
+/-- Transport the entire flag by an arbitrary power of the cyclic
+parameter. The inverse translates back by the opposite power. -/
+noncomputable def shiftEquiv (q : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : ℤ)
+    (t : Fin r → R) (d : Fin r → ℕ) (L : Submodule R M) (k : ℤ) :
+    {C // HasCyclicFlag q z F m a u v t d L C} ≃
+      {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
+        ((z ^ u * F ^ v) ^ k • L) C} where
+  toFun C := ⟨_, C.property.shift k⟩
+  invFun C := ⟨fun j ↦ (z ^ u * F ^ v) ^ (-k) • C.val j, by
+    simpa only [zpow_neg, inv_smul_smul, ← mul_assoc, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_mul] using C.property.shift (-k)⟩
+  left_inv C := by
+    apply Subtype.ext
+    funext j
+    exact show (z ^ u * F ^ v) ^ (-k) • (z ^ u * F ^ v) ^ k • C.val j = C.val j by
+      rw [zpow_neg, inv_smul_smul]
+  right_inv C := by
+    apply Subtype.ext
+    funext j
+    exact show (z ^ u * F ^ v) ^ k • (z ^ u * F ^ v) ^ (-k) • C.val j = C.val j by
+      rw [zpow_neg, smul_inv_smul]
+
+@[simp] theorem shiftEquiv_apply (k : ℤ)
+    (C : {C // HasCyclicFlag q z F m a u v t d L C}) (j) :
+    (shiftEquiv q z F m a u v t d L k C).val j = (T) ^ k • C.val j := by rfl
+
+@[simp] theorem shiftEquiv_symm_apply (k : ℤ)
+    (C : {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
+      ((T) ^ k • L) C}) (j) :
+    ((shiftEquiv q z F m a u v t d L k).symm C).val j = (T) ^ (-k) • C.val j := by rfl
+
 end HasCyclicFlag
 
 end QPainleve.ToricQConnection
