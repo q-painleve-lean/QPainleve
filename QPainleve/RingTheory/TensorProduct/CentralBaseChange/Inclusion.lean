@@ -24,11 +24,9 @@ open TensorProduct Submodule
 
 universe u
 
-namespace LinearMap
-
 variable {R P : Type*} [CommRing R] [AddCommMonoid P] [Module R P]
 
-section
+namespace LinearMap
 
 variable {A B M N : Type*} [Semiring A] [Algebra R A] [Ring B] [Algebra R B]
     [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
@@ -36,11 +34,13 @@ variable {A B M N : Type*} [Semiring A] [Algebra R A] [Ring B] [Algebra R B]
 
 /-- Restrict a family to an algebra-finite source bound and test its
 projection to the target quotient by finitely many scalar equations.
-Only the projected maps need to be semilinear on the source bound. -/
+Only the projected maps need to be semilinear on the source bound, and
+only their range needs to be finite over the ground ring. -/
 theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
-    (U : Submodule A M) (V : Submodule B N)
+    (b : P →ₗ[R] M →ₗ[R] N) (U : Submodule A M) (V : Submodule B N)
     [Module.Finite A U] [Module.Projective R (N ⧸ V)]
-    (b : P →ₗ[R] M →ₗ[R] N) [Module.Finite R b.range] {σ : A →ₐ[R] B}
+    [Module.Finite R ((b.compl₁₂ LinearMap.id (U.subtype.restrictScalars R)).compr₂
+      (V.mkQ.restrictScalars R)).range] {σ : A →ₐ[R] B}
     (h : ∀ p, ∀ a : A, ∀ x ∈ U, V.mkQ (b p (a • x)) = σ a • V.mkQ (b p x)) :
     ∃ (n : ℕ) (δ : P →ₗ[R] Fin n → R), ∀ (S : Type u) [CommRing S] [Algebra R S]
       (z : S ⊗[R] P), δ.baseChange S z = 0 ↔
@@ -49,12 +49,6 @@ theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
   let i := U.subtype.restrictScalars R
   let q := V.mkQ.restrictScalars R
   let f := (b.compl₁₂ LinearMap.id i).compr₂ q
-  have : Module.Finite R f.range := by
-    let a : (M →ₗ[R] N) →ₗ[R] U →ₗ[R] N ⧸ V :=
-      ((LinearMap.id : (M →ₗ[R] N) →ₗ[R] M →ₗ[R] N).compl₂ i).compr₂ q
-    change Module.Finite R (a.comp b).range
-    rw [range_comp]
-    infer_instance
   have hf (p) (a : A) (x : U) : f p (a • x) = σ a • f p x :=
     h p a x x.property
   obtain ⟨n, δ, hδ⟩ := f.exists_baseChange_apply_eq_zero_iff_of_semilinear.{u} hf
@@ -67,7 +61,11 @@ theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
   rw [← range_le_ker_iff, range_comp, range_baseChange, range_subtype,
     ker_baseChange_of_surjective S _ (V.restrictScalars R).mkQ_surjective, ker_mkQ]
 
-end
+end LinearMap
+
+namespace QPainleve
+
+open LinearMap
 
 variable {ι : Type*} [Finite ι] {A B : ι → Type*}
     [∀ i, Semiring (A i)] [∀ i, Algebra R (A i)]
@@ -82,7 +80,9 @@ a separate finite block of equations and acting algebras for each index. -/
 theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear
     (U : ∀ i, Submodule (A i) (M i)) (V : ∀ i, Submodule (B i) (N i))
     [∀ i, Module.Finite (A i) (U i)] [∀ i, Module.Projective R (N i ⧸ V i)]
-    (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i) [∀ i, Module.Finite R (b i).range]
+    (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i)
+    [∀ i, Module.Finite R (((b i).compl₁₂ LinearMap.id
+      ((U i).subtype.restrictScalars R)).compr₂ ((V i).mkQ.restrictScalars R)).range]
     {σ : ∀ i, A i →ₐ[R] B i}
     (h : ∀ i p, ∀ a : A i, ∀ x ∈ U i,
       (V i).mkQ (b i p (a • x)) = σ i a • (V i).mkQ (b i p x)) :
@@ -92,10 +92,10 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear
           (((U i).restrictScalars R).baseChange S).map ((b i).baseChange₂ S z) ≤
             ((V i).restrictScalars R).baseChange S := by
   choose n a ha using fun i ↦
-    exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear.{u} (U i) (V i) (b i) (h i)
+    (b i).exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear.{u} (U i) (V i) (h i)
   refine ⟨n, LinearMap.pi a, fun S _ _ z ↦ ?_⟩
   simp_rw [← ha]
   simpa only [zero_tmul, baseChange_eq_lTensor] using
     lTensor_pi_eq_tmul_iff a z (0 : S) (fun _ ↦ 0)
 
-end LinearMap
+end QPainleve

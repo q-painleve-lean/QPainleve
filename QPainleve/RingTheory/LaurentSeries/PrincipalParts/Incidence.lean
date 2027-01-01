@@ -29,7 +29,7 @@ universe u
 
 variable {R : Type*} [CommRing R]
 
-namespace LinearMap
+namespace QPainleve
 
 variable {ι P : Type*} [Finite ι] [AddCommMonoid P] [Module R P]
     {M N : ι → Type*}
@@ -46,7 +46,9 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_lattice
     (U : ∀ i, Submodule R⟦X⟧ (M i)) (V : ∀ i, Submodule R⟦X⟧ (N i))
     [∀ i, Module.Finite R⟦X⟧ (U i)] [∀ i, Module.Projective R⟦X⟧ (V i)]
     (hv : ∀ i, span R⸨X⸩ (V i : Set (N i)) = ⊤)
-    (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i) [∀ i, Module.Finite R (b i).range]
+    (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i)
+    [∀ i, Module.Finite R (((b i).compl₁₂ LinearMap.id
+      ((U i).subtype.restrictScalars R)).compr₂ ((V i).mkQ.restrictScalars R)).range]
     {σ : ι → R⟦X⟧ →ₐ[R] R⟦X⟧}
     (h : ∀ i p, ∀ a : R⟦X⟧, ∀ x ∈ U i,
       (V i).mkQ (b i p (a • x)) = σ i a • (V i).mkQ (b i p x)) :
@@ -60,7 +62,7 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_lattice
   exact exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear
     (A := fun _ ↦ R⟦X⟧) (B := fun _ ↦ R⟦X⟧) U V b h
 
-end LinearMap
+end QPainleve
 
 namespace IsBaseChange
 
