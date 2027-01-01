@@ -5,14 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Factorization
 
 /-!
 # Extension from the torus in the presence of cyclic end flags
 
-A system of projections at each end cuts out the formal chart by the
-unrefined lattices. The two families may have different index types.
+A system of projections at each end tests the chart range on torus
+sections via unrefined lattices. The two families may have different index types.
 One test per ordered step on the torus determines both the global
 extension and its maps on the punctured factors. We do not require
 that the map be given on the factors in advance.
@@ -53,10 +52,10 @@ variable {M N : (projectiveLine R).Modules}
     {L : ∀ i j, ProjectiveLattice R⟦X⟧ R⸨X⸩ (A i j)}
     {K : ∀ i j, ProjectiveLattice R⟦X⟧ R⸨X⸩ (B i j)}
     (hp : ∀ i j, Function.Surjective (π i j))
-    (hM : ∀ i y, y ∈ formalChart R M i ↔ ∀ j, π i j y ∈ L i j)
-    (hN : ∀ i y, y ∈ formalChart R N i ↔ ∀ j, ρ i j y ∈ K i j)
-    (hsrc : ∀ i y, y ∈ formalChart R M i → ∀ j, π i j y ∈ L i j)
-    (htgt : ∀ i y, (∀ j, ρ i j y ∈ K i j) → y ∈ formalChart R N i)
+    (hM : ∀ i y, y ∈ chartRange R M i ↔ ∀ j, π i j (torusExpansion R M i y) ∈ L i j)
+    (hN : ∀ i y, y ∈ chartRange R N i ↔ ∀ j, ρ i j (torusExpansion R N i y) ∈ K i j)
+    (hsrc : ∀ i y, y ∈ chartRange R M i → ∀ j, π i j (torusExpansion R M i y) ∈ L i j)
+    (htgt : ∀ i y, (∀ j, ρ i j (torusExpansion R N i y) ∈ K i j) → y ∈ chartRange R N i)
     {p : ∀ i, ι i → Rˣ} {F : ∀ i j, A i j ≃ₗ[R] A i j} {G : ∀ i j, B i j ≃ₗ[R] B i j}
     {m r : ∀ i, ι i → ℕ} {a : ∀ i, ι i → ℤ}
     {t t' : ∀ i j, Fin (r i j) → R} {d d' : ∀ i j, Fin (r i j) → ℕ}
@@ -89,19 +88,16 @@ theorem forall_mem_imp_iff_existsUnique_extension [M.IsQuasicoherent] [N.IsQuasi
     (hF _ _) (hG _ _)]
   constructor
   · intro h
-    have hg : ∀ i, (formalChart R M i).map
-        ((torusExpansionMap R i g).restrictScalars R⟦X⟧) ≤ formalChart R N i := by
-      intro i
-      apply map_le_iff_le_comap.mpr
+    have hg (i : Fin 2) : Set.MapsTo g (chartRange R M i) (chartRange R N i) := by
       intro y hy
       apply htgt i
       intro j
       obtain ⟨c, ⟨hc, _, ht⟩, _⟩ := h i j
       have hs := ht 0 (Fin.last (r i j))
       rw [lattice_zero, lattice_zero, stage_last, stage_last] at hs
-      rw [LinearMap.restrictScalars_apply, ← LinearMap.comp_apply, ← hc]
+      rw [← torusExpansionMap_torusExpansion, ← LinearMap.comp_apply, ← hc]
       exact hs (hsrc i y hy j)
-    obtain ⟨φ, hφ, hu⟩ := (existsUnique_appₗ_inf_eq_iff_map_formalChart_le R hn g).mpr hg
+    obtain ⟨φ, hφ, hu⟩ := (existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange R hn g).mpr hg
     exact ⟨φ, ⟨hφ, by rw [hφ]; exact h⟩, fun ψ hψ ↦ hu ψ hψ.1⟩
   · rintro ⟨φ, ⟨rfl, h⟩, _⟩
     exact h
@@ -129,7 +125,7 @@ theorem forall_mem_iff_existsUnique_iso_extension [M.IsQuasicoherent] [N.IsQuasi
   constructor
   · intro h
     have hg (i : Fin 2) (x : Γ(M, U)) : x ∈ chartRange R M i ↔ g x ∈ chartRange R N i := by
-      rw [← torusExpansion_mem_formalChart_iff, ← torusExpansion_mem_formalChart_iff, hM, hN]
+      rw [hM, hN]
       refine forall_congr' fun j ↦ ?_
       obtain ⟨c, ⟨hc, _, ht⟩, _⟩ := h i j
       have hs := ht 0 (Fin.last (r i j))
