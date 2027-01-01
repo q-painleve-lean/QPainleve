@@ -142,10 +142,11 @@ theorem map_formalChart_cutPolynomialLattices_twist (b c : ℤ) (i : Fin 2) :
       (cutLattice R D π k s i).toSubmodule :=
     map_formalChart_gluedSectionsEquiv R (cutLattice R D π k s) i
   rw [← h]
-  apply SetLike.coe_injective
-  simp only [Submodule.map_coe]
-  refine Set.image_smul_comm _ _ _ fun x ↦ ?_
-  exact (torusExpansionMap R i (g).toLinearMap).map_smul _ x
+  let f := torusExpansionMap R i (g).toLinearMap
+  let z := (unitX : R⸨X⸩ˣ) ^ (if i = 0 then -b else -c)
+  exact (smul_map_restrictScalars_of_forall (S := R⟦X⟧)
+    (f.restrictScalars R⟦X⟧) z z (fun x ↦ (f.map_smul _ x).symm)
+    (formalChart R E(k,s) i)).symm
 
 variable [M.IsQuasicoherent]
     (hinj : ∀ i, Function.Injective (M.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))

@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.Patching.FiniteProjective.Basic
+-- Unfold the two comparison maps as scalar extensions of the projections.
+import all TauCeti.RingTheory.Patching.Data
 import QPainleve.RingTheory.Patching.Preimage
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -68,19 +70,11 @@ theorem ExactSquare.exists_projectiveLattice [Module.Finite K V] [Module.Project
   have : Module.Finite A E.sections := h.finite_sections hs
   have : Module.Projective A E.sections := h.projective_sections hs hc E
   have hg' : IsBaseChange K g := by
-    have hu : liftBaseChange K g = E.compareRight := by
-      ext x
-      erw [PatchingData.compareRight_tmul]
-      rfl
-    rw [IsBaseChange.iff_liftBaseChange_bijective, hu]
+    rw [IsBaseChange.iff_liftBaseChange_bijective]
     exact h.bijective_compareRight hs
   let p : E.sections →ₗ[A] L := fst A L V ∘ₗ E.sections.subtype
   have hp : IsBaseChange B p := by
-    have hu : liftBaseChange B p = E.compareLeft := by
-      ext x
-      erw [PatchingData.compareLeft_tmul]
-      rfl
-    rw [IsBaseChange.iff_liftBaseChange_bijective, hu]
+    rw [IsBaseChange.iff_liftBaseChange_bijective]
     exact h.bijective_compareLeft hs
   let P : ProjectiveLattice A K V :=
     ⟨range g, Submodule.fg_range g, .of_equiv (LinearEquiv.ofInjective g hg), hg'.span_range_eq_top⟩
