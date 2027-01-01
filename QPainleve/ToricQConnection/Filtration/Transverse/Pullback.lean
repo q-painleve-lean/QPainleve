@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Inclusion
-public import QPainleve.Algebra.QuantumTorus.Projection.BaseChange
+public import QPainleve.Algebra.QuantumTorus.Projection.Variable
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.BaseChange
 import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.BaseChange
@@ -120,7 +120,8 @@ theorem baseChange_transverseLattices (c : ι → ℤ) :
   refine congrFun ((hL.baseChange_eq_iff hK bc ht (fun r j ↦ ?_)
     (fun i _ ↦ (ha i).directed_le) (fun i _ ↦ hex i)).mpr ?_) c
   · rw [LinearMap.range_eq_top.mpr (hs r j)]
-    infer_instance
+    exact LinearMap.lTensor_injective_of_exact_of_flat _ (Submodule.mkQ_surjective _)
+      _ (Submodule.injective_subtype _) (LinearMap.exact_subtype_mkQ _) S
   · intro i _ n
     rw [Submodule.baseChange_eq_span, Submodule.map_coe]
 

@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Range
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Intersections of image spans along a coefficient extension
 
-A flat diagonal cokernel suffices for extension of scalars to commute
-with a finite intersection. Here the extended module can be supplied
-by any base change map, including when the indexing type is empty.
+Tensoring need only preserve the inclusion of the diagonal range.
+A flat diagonal cokernel suffices for every choice of coefficient algebra.
 -/
 
 public section
@@ -30,13 +30,16 @@ local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (P i))
 
 include hf
 
-/-- Under flatness of the obstruction module, taking spans of images
-preserves the intersection, even for nonflat coefficient extensions. -/
-theorem span_image_iInf_of_flat_cokernel_pi_mkQ
-    [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
+/-- Test the diagonal inclusion after tensoring only with the chosen algebra. -/
+theorem span_image_iInf_of_injective_lTensor_range_pi_mkQ
+    (hi : Function.Injective ((range Δ).subtype.lTensor S)) :
     span S (f '' ((⨅ i, P i : Submodule R M) : Set M)) =
       ⨅ i, span S (f '' (P i : Set M)) := by
-  simp only [hf.span_image_eq_map_baseChange, baseChange_iInf_of_flat_cokernel_pi_mkQ]
+  have he := congrArg ker (piQuotientBaseChange_comp S P)
+  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _),
+    ker_baseChange_of_injective_lTensor_range S Δ hi] at he
+  simp only [ker_pi, ker_mkQ] at he
+  simp only [hf.span_image_eq_map_baseChange, he]
   exact (Submodule.orderIsoMapComap hf.equiv).map_iInf _
 
 end IsBaseChange

@@ -8,14 +8,15 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Recovery
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Comparison
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
+import QPainleve.RingTheory.Pure.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Directed
 
 /-!
 # Comparing all cuts after a change of coefficients
 
-For a fixed end and cut, flatness of the diagonal cokernel
-at that end lets us commute the chart intersection with any coefficient
-extension. As a result the comparison of the bundles for every cut is
+For a fixed end and cut, the chart intersection commutes with the chosen
+coefficient extension if tensoring preserves the diagonal range inclusion.
+As a result the comparison of the bundles for every cut is
 equivalent to scalar extension on the individual visible rows.
 -/
 
@@ -39,20 +40,31 @@ variable {ι R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {f : M →ₗ[R] N} (hf : IsBaseChange S f)
 
 include hL hf in
-/-- For one chart we only need flatness of the diagonal cokernel at
-this end and at this cut. The opposite end can be arbitrary. -/
+/-- For one chart we only test the diagonal range inclusion at this cut.
+The opposite end can be arbitrary. -/
 theorem span_image_chart (c : ι → ℤ) (j : Fin 2) [Finite I(b,j)]
-    [Module.Flat R ((∀ i : I(b,j), M ⧸ P i.val (c i.val)) ⧸
-      LinearMap.range (LinearMap.pi fun i : I(b,j) ↦ (P i.val (c i.val)).mkQ))] :
+    (hi : Function.Injective ((LinearMap.range (LinearMap.pi fun i : I(b,j) ↦
+      (P i.val (c i.val)).mkQ)).subtype.lTensor S)) :
     span S (f '' ((L c).chart j : Set M)) =
       ⨅ i : I(b,j), span S (f '' (P i.val (c i.val) : Set M)) := by
-  rw [← hf.span_image_iInf_of_flat_cokernel_pi_mkQ
-    (fun i : I(b,j) ↦ P i.val (c i.val))]
+  rw [← hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ
+    (fun i : I(b,j) ↦ P i.val (c i.val)) hi]
   have h : ((L c).chart j : Set M) =
       ((⨅ i : I(b,j), P i.val (c i.val) : Submodule R M) : Set M) := by
     ext x
     simp only [SetLike.mem_coe, hL.mem_chart_iff, mem_iInf, Subtype.forall]
   rw [h]
+
+include hL hf in
+/-- A flat diagonal cokernel at this chart and cut suffices over every algebra. -/
+theorem span_image_chart_of_flat_cokernel (c : ι → ℤ) (j : Fin 2) [Finite I(b,j)]
+    [Module.Flat R ((∀ i : I(b,j), M ⧸ P i.val (c i.val)) ⧸
+      LinearMap.range (LinearMap.pi fun i : I(b,j) ↦ (P i.val (c i.val)).mkQ))] :
+    span S (f '' ((L c).chart j : Set M)) =
+      ⨅ i : I(b,j), span S (f '' (P i.val (c i.val) : Set M)) := by
+  apply hL.span_image_chart hf c j
+  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R)
+    (LinearMap.range (LinearMap.pi fun i : I(b,j) ↦ (P i.val (c i.val)).mkQ))).lTensor_injective S
 
 end
 
@@ -66,8 +78,8 @@ variable {ι : Type*} {R S M N : Type u} [CommRing R] [CommRing S] [Algebra R S]
     {f : M →ₗ[R] N} (hf : IsBaseChange S f)
     (ht : ∀ x, f ((T 1 : R[T;T⁻¹]) • x) = (T 1 : S[T;T⁻¹]) • f x)
     (hc : ∀ (c : ι → ℤ) (j : Fin 2),
-      Module.Flat R ((∀ i : I(b,j), M ⧸ P i.val (c i.val)) ⧸
-        LinearMap.range (LinearMap.pi fun i : I(b,j) ↦ (P i.val (c i.val)).mkQ)))
+      Function.Injective ((LinearMap.range (LinearMap.pi fun i : I(b,j) ↦
+        (P i.val (c i.val)).mkQ)).subtype.lTensor S))
 
 include hL hc in
 /-- Scalar extension of the two polynomial lattices is again diagonal
@@ -76,8 +88,7 @@ theorem baseChange [∀ j, Finite I(b,j)] :
     IsDiagonal (fun c ↦ (L c).baseChange S hf ht)
       (fun i n ↦ span S (f '' (P i n : Set M))) b := by
   intro c j
-  have := hc c j
-  rw [coe_baseChange_chart, hL.span_image_chart hf c j]
+  rw [coe_baseChange_chart, hL.span_image_chart hf c j (hc c j)]
   ext x
   rw [SetLike.mem_coe, mem_iInf, Subtype.forall]
   split <;> rfl
