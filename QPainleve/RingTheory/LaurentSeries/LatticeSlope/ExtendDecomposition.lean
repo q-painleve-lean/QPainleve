@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.BaseChange
+import QPainleve.LinearAlgebra.Span.Basic
 
 /-!
 # Scalar extension of an entire slope decomposition
@@ -59,27 +60,22 @@ theorem existsUnique_decomposition_of_isBaseChange
   choose G hG using fun i ↦
     ((hs i).existsUnique_rescale_of_isBaseChange (hg i) (hF i)).exists
   have hp := IsBaseChange.pi g hg
-  have hv : IsBaseChange S⸨X⸩ (f.comp e.toLinearMap) :=
-    (IsBaseChange.ofEquiv e).comp hf
-  let d := hp.equiv.symm.trans hv.equiv
-  have hd (x : ∀ i, M i) : d (fun i ↦ g i (x i)) = f (e x) := by
-    change hv.equiv (hp.equiv.symm ((LinearMap.pi fun i ↦ g i ∘ₗ LinearMap.proj i) x)) = _
-    rw [hp.equiv_symm_apply, hv.equiv_tmul, one_smul]
-    rfl
+  let d := hp.semilinearEquiv hf (τ := RingHom.id S⸨X⸩) (fun _ ↦ rfl) e
+  have hd (x : ∀ i, M i) : d (fun i ↦ g i (x i)) = f (e x) :=
+    hp.semilinearEquiv_apply hf (τ := RingHom.id S⸨X⸩) (fun _ ↦ rfl) e x
   refine ⟨d, ⟨hd, G, ?_, hG⟩, fun d' hd' ↦ ?_⟩
   · let τ := ((rescale q).toRingEquiv : S⸨X⸩ →+* S⸨X⸩)
     let T : W →ₛₗ[τ] W := { toFun := B, map_add' := map_add B, map_smul' := hB }
     let D : (∀ i, N i) →ₛₗ[τ] (∀ i, N i) :=
       { (LinearEquiv.piCongrRight G).toAddEquiv.toAddMonoidHom with
         map_smul' := fun b y ↦ funext fun i ↦ (hG i).1 b (y i) }
-    suffices h : d.toLinearMap.comp D = T.comp d.toLinearMap from LinearMap.congr_fun h
-    apply LinearMap.ext_on_range hp.span_range_eq_top
-    intro x
-    have h₁ : (fun i ↦ G i (g i (x i))) = fun i ↦ g i (F i (x i)) :=
-      funext fun i ↦ ((hG i).2.1 (x i)).symm
-    change d (fun i ↦ G i (g i (x i))) = B (d (fun i ↦ g i (x i)))
-    rw [h₁, hd, hd, he, hc]
-  · exact LinearEquiv.toLinearMap_injective (hp.algHom_ext _ _ fun x ↦
-      (hd'.1 x).trans (hd x).symm)
+    exact (LinearMap.commutes_iff_of_span_range_eq_top
+      (D := D) (T := T) (u := d.toLinearMap) (v := d.toLinearMap)
+      (e := fun (x : ∀ i, M i) i ↦ F i (x i)) (e' := A) (b := e) (c := e)
+      (j := fun (x : ∀ i, M i) i ↦ g i (x i))
+      (i' := f) (j' := f) hp.span_range_eq_top
+      (fun x ↦ funext fun i ↦ ((hG i).2.1 (x i)).symm) (fun x ↦ (hc x).symm)
+      hd hd).mpr fun x ↦ congrArg f (he x)
+  · exact (hp.eq_semilinearEquiv_iff hf (τ := RingHom.id S⸨X⸩) (fun _ ↦ rfl) e d').mpr hd'.1
 
 end QPainleve.LaurentSeries.HasLatticeSlope

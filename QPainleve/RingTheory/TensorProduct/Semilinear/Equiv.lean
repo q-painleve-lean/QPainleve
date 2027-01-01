@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.LinearAlgebra.Span.Basic
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -99,16 +100,12 @@ theorem semilinearEquiv_commutes_iff
     {b : M → M'} {c : N → N'} {u : P →ₗ[A] P'} {v : Q →ₗ[B] Q'}
     (hu : ∀ x, u (i x) = i' (b x)) (hv : ∀ y, v (j y) = j' (c y)) :
     (∀ x, v (hi.semilinearEquiv hj h e x) = hi'.semilinearEquiv hj' h e' (u x)) ↔
-      ∀ x, j' (c (e x)) = j' (e' (b x)) := by
-  refine ⟨fun H x ↦ ?_, fun H ↦ ?_⟩
-  · simpa only [semilinearEquiv_apply, hu, hv] using H (i x)
-  · have he : v.comp (hi.semilinearEquiv hj h e).toLinearMap =
-        (hi'.semilinearEquiv hj' h e').toLinearMap.comp u := by
-      apply LinearMap.ext_on_range hi.span_range_eq_top
-      intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-        semilinearEquiv_apply, hu, hv, H]
-    exact LinearMap.congr_fun he
+      ∀ x, j' (c (e x)) = j' (e' (b x)) :=
+  LinearMap.commutes_iff_of_span_range_eq_top
+    (D := (hi.semilinearEquiv hj h e).toLinearMap)
+    (T := (hi'.semilinearEquiv hj' h e').toLinearMap)
+    hi.span_range_eq_top (hi.semilinearEquiv_apply hj h e)
+    (hi'.semilinearEquiv_apply hj' h e') hu hv
 
 end Square
 
