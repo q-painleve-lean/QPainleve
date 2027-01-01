@@ -179,7 +179,7 @@ theorem span_image_eq_iff_eq_comap_and_diagonalIndex_eq_degree_saturatedSubbundl
   let W := (genericFiberTensorOrderIso E.bundle hL).symm Z
   have ht (T : Submodule K M) (hi : ∀ l, T ∈ (a l).invtSubmodule)
       (hs : span (P¹).functionField (f '' T) = W) : (D W) = T :=
-    comap_eq_of_span_image_eq_of_forall_ne_zero ha he hex hx f hi hs hp hf hv hk hw htr hq
+    comap_eq_of_span_image_eq_of_forall_ne_zero ha he hex hx f hi hs hp hf hv hk htr hq
   obtain ⟨S, ⟨hi, hs⟩, hd⟩ := (isGreatest_diagonalIndex_degree_saturatedSubbundle
     ha he hex hp hf hw hUV hU hV hx f hv hg e hl hr L hL hdL Z hZ hgen).1.1
   dsimp only

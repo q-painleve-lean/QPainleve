@@ -115,10 +115,7 @@ theorem finite_and_diagonalIndex_eq_degree_add_finrank_sub_sub (hne : u ≠ -u)
       (diagonalIndex A S = dZ ↔ C ≤ S ∧ S ⊓ B u 0 ⊔ S ⊓ B (-u) 0 = S) := by
   have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
-  have hd : ∀ l, (D) ∈ (a l).invtSubmodule := by
-    subst Z
-    rw [comap_span_image_eq_invariantSaturation hx f _ ⟨S, hs⟩]
-    exact (invariantSaturation hx ⟨S, hs⟩).property
+  have hd := forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hS
   rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
     f Z hd e (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn]
   exact (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hS hp hf
@@ -138,10 +135,8 @@ theorem isFiniteLength_and_diagonalIndex_eq_degree_add_finrank_sub_length
       finrank K (S ⧸ (comap S.subtype (B u 0) ⊔ comap S.subtype (B (-u) 0))) := by
   have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
-  have hd : ∀ l, (D) ∈ (a l).invtSubmodule := by
-    subst Z
-    erw [comap_span_image_eq_invariantSaturation hx f _ ⟨Y.restrictScalars K, hi⟩]
-    exact (invariantSaturation hx ⟨Y.restrictScalars K, hi⟩).property
+  have hd := forall_mem_invtSubmodule_comap_of_span_image_eq hx f
+    (S := Y.restrictScalars K) hi hY
   have ht := isFiniteLength_and_diagonalIndex_eq_sub_length_of_span_image_eq
     ha he hex hx f hp hf hu hn hv hk hne hi hY
   dsimp only at ht

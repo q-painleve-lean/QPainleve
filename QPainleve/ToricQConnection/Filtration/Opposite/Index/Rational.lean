@@ -227,27 +227,33 @@ local notation "C" => (E z 0 ⊓ E (-z) 0)
 local notation "R" V:arg => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
 
-include hw hs hV in
+include hs hV in
 /-- In a transverse direction every invariant submodule is the full inverse
 image of its rational span. The missing classes form a finite torus representation,
 so no finite generation over the Laurent ring is needed. -/
 theorem comap_eq_of_span_image_eq_of_forall_ne_zero
     (htr : ∀ i, x (v i) ≠ 0) (hq : ¬ IsOfFinOrder (q : K)) :
     (R V) = S := by
-  have hne : z ≠ -z := by
-    intro heq
-    have hh := congrArg (o.intersectionForm w) heq
-    simp [hw] at hh
-  have hc := (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hV
-    hp hf (show x z = 0 by simp) (fun i _ _ ↦ htr i) hv hk hne).2.2.1
-  have ht (u : N) (hu : x u = 0) : E u 0 = ⊤ := by
-    have hmiss : ¬ ∃ i, v i = u := by rintro ⟨i, rfl⟩; exact htr i hu
-    rw [Function.extend_apply' _ _ _ hmiss, Pi.top_apply]
-  rw [ht z (by simp), ht (-z) (by simp), inf_idem, top_inf_eq] at hc
-  have hi : ∀ l, (R V) ∈ (a l).invtSubmodule := by
-    subst V
-    rw [comap_span_image_eq_invariantSaturation hx f _ ⟨S, hs⟩]
-    exact (invariantSaturation hx ⟨S, hs⟩).property
+  have hc : Module.Finite K ((R V).Subquotient S) := by
+    rcases isEmpty_or_nonempty ι with hι | hι
+    · have htop : intersectionStep P b = ⊤ := by simp [intersectionStep_def]
+      have : Module.Finite K M := Module.Finite.of_surjective (intersectionStep P b).subtype
+        (by rw [← LinearMap.range_eq_top, Submodule.range_subtype, htop])
+      infer_instance
+    obtain ⟨i⟩ := hι
+    have hne : z ≠ -z := by
+      intro heq
+      have hh := congrArg (o.intersectionForm (v i)) heq
+      rw [map_neg, o.intersectionForm_transverse] at hh
+      exact htr i (by omega)
+    have hc := (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hV
+      hp hf (show x z = 0 by simp) (fun i _ _ ↦ htr i) hv hk hne).2.2.1
+    have ht (u : N) (hu : x u = 0) : E u 0 = ⊤ := by
+      have hmiss : ¬ ∃ i, v i = u := by rintro ⟨j, rfl⟩; exact htr j hu
+      rw [Function.extend_apply' _ _ _ hmiss, Pi.top_apply]
+    rw [ht z (by simp), ht (-z) (by simp), inf_idem, top_inf_eq] at hc
+    exact hc
+  have hi := forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hV
   refine le_antisymm (le_of_finite_subquotient a ?_ hi (fun l ↦ inf_le_right.trans (hs l)))
     (le_and_map_mkQ_eq_of_invariant_span ha he hex hx f hs hV 0).1
   intro m _
