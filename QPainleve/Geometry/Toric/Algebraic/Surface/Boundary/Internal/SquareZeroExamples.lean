@@ -41,6 +41,7 @@ square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ�
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
+  `QPainleve.CyclePair.signature_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.saturationIndex_projectivePlaneNinePoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_projectivePlaneNinePoints`.
@@ -52,6 +53,7 @@ square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ�
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`,
+  `QPainleve.CyclePair.signature_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchZeroEightPoints`.
 * `QPainleve.CyclePair.hirzebruchOneEightPoints`,
@@ -62,6 +64,7 @@ square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ�
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchOneEightPoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`,
   `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.signature_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`,
   `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchOneEightPoints`.
 * `QPainleve.CyclePair.hirzebruchTwoEightPoints`,
@@ -72,6 +75,7 @@ square-zero log Calabi–Yau `CyclePair`s obtained by internal blow-ups of `ℙ�
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.signature_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchTwoEightPoints`.
 -/
@@ -282,6 +286,15 @@ theorem isNegDef_reducedBoundaryOrthogonal_projectivePlaneNinePoints
   (projectivePlaneNinePoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_projectivePlaneNinePoints F b hi c)
 
+/-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+signature `(0, 0, 6)`. -/
+theorem signature_reducedBoundaryOrthogonal_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
+    ((projectivePlaneNinePoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).signature = (0, 0, 6) :=
+  (projectivePlaneNinePoints F b hi c).signature_reducedBoundaryOrthogonalLattice
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
+
 /-- On `projectivePlaneNinePoints` (`A₂⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints
@@ -422,6 +435,15 @@ theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
   (hirzebruchZeroEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
+/-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+signature `(0, 0, 5)`. -/
+theorem signature_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    ((hirzebruchZeroEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)).signature = (0, 0, 5) :=
+  (hirzebruchZeroEightPoints F b hi c).signature_reducedBoundaryOrthogonalLattice
+    (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
+
 /-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
 even. -/
 theorem isEven_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
@@ -522,6 +544,15 @@ theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
     ((hirzebruchOneEightPoints F b hi c).reducedBoundaryOrthogonalLattice
       (isNefSquareZero_hirzebruchOneEightPoints F b hi c)).IsNegDef :=
   (hirzebruchOneEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+signature `(0, 0, 5)`. -/
+theorem signature_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    ((hirzebruchOneEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchOneEightPoints F b hi c)).signature = (0, 0, 5) :=
+  (hirzebruchOneEightPoints F b hi c).signature_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
@@ -625,6 +656,15 @@ theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
     ((hirzebruchTwoEightPoints F b hi c).reducedBoundaryOrthogonalLattice
       (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)).IsNegDef :=
   (hirzebruchTwoEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonalLattice
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
+
+/-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
+signature `(0, 0, 5)`. -/
+theorem signature_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    ((hirzebruchTwoEightPoints F b hi c).reducedBoundaryOrthogonalLattice
+      (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)).signature = (0, 0, 5) :=
+  (hirzebruchTwoEightPoints F b hi c).signature_reducedBoundaryOrthogonalLattice
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is

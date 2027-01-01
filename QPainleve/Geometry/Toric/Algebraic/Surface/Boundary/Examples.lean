@@ -147,6 +147,7 @@ theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F]
   rw [(projectiveSpace b hi).rayBoundarySelfIntersection_eq_neg_wallCoeff F
     (isRegular_projectiveSpace b hi) (isComplete_projectiveSpace b hi) b
     (projectivePlaneCyclicRays b hi) (projectivePlaneCyclicRays_spec b hi) j]
+  -- Every ray of `ℙ²` satisfies `u(j - 1) + u(j + 1) = -u(j)`, so `wallCoeff j = -1`.
   have hrel :
       (projectivePlaneCyclicRays b hi (j - 1)).primitiveGenerator +
         (projectivePlaneCyclicRays b hi (j + 1)).primitiveGenerator =
@@ -309,6 +310,7 @@ theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F]
   let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F
       (isRegular_hirzebruch b k hi) (isComplete_hirzebruch b k hi) b
+  -- Read off each self-intersection `-wallCoeff j` from `u(j - 1) + u(j + 1) = c • u(j)`.
   have hwall (j : ZMod 4) (c : ℤ)
       (hrel : (hirzebruchCyclicRays b k hi (j - 1)).primitiveGenerator +
         (hirzebruchCyclicRays b k hi (j + 1)).primitiveGenerator =
