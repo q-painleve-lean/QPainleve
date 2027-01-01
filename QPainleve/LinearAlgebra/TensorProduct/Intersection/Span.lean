@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-! # Simultaneous bounds in any realization of a scalar extension -/
 
@@ -56,6 +57,23 @@ theorem span_image_iInf_of_surjective_pi_mkQ
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ)) :
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
   (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)
+
+/-- The span of the intersection of two simultaneous bounds can be
+computed row by row when the joint diagonal is surjective. -/
+theorem span_image_iInf_inf_of_surjective_pi_mkQ
+    (U V : ι → Submodule R M)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
+      span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
+  let D i := U i ⊓ V i
+  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
+  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
+  rw [hf.span_image_iInf_of_surjective_pi_mkQ U hu,
+    hf.span_image_iInf_of_surjective_pi_mkQ V hv,
+    hf.span_image_iInf_of_surjective_pi_mkQ D hs, ← iInf_inf_eq]
+  exact iInf_congr he
 
 /-- With flat diagonal cokernel, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/

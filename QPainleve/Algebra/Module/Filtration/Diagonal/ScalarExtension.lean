@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
-import QPainleve.RingTheory.Pure.Basic
 
 /-! # Scalar extension of simultaneous filtration intervals
 
@@ -28,6 +27,22 @@ variable {ι R S M W : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [IsScalarTower R S W] {f : M →ₗ[R] W} (hf : IsBaseChange S f)
     {P : ι → ℤ → Submodule R M} {c l : ι → ℤ} [Finite ι]
 
+omit [Finite ι] [Algebra R S] [IsScalarTower R S W] in
+private theorem span_image_inf_of_cut_sup
+    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i)) (i : ι) :
+    span S (f '' P i (c i)) ⊓ span S (f '' P i (l i)) =
+      span S (f '' (P i (c i) ⊓ P i (l i) : Submodule R M)) := by
+  rw [← he]
+  rcases le_total (c i) (l i) with h | h
+  · have hi := he i
+    rw [Pi.sup_apply, sup_eq_right.mpr h] at hi ⊢
+    exact inf_eq_right.mpr (span_mono (Set.image_mono
+      (show P i (l i) ≤ P i (c i) from inf_eq_right.mp hi.symm)))
+  · have hi := he i
+    rw [Pi.sup_apply, sup_eq_left.mpr h] at hi ⊢
+    exact inf_eq_left.mpr (span_mono (Set.image_mono
+      (show P i (c i) ≤ P i (l i) from inf_eq_left.mp hi.symm)))
+
 include hf
 
 /-- For crossing cuts, it suffices to compare each pair of endpoints with
@@ -42,31 +57,25 @@ theorem toSpanSubquotient_intersectionStep_of_injective
   rw [filtrationDiagonal_def] at hs
   have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i) ⊓ P i (l i))
     (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
-  apply hf.toSpanSubquotient_iInf_of_injective _ _ hs' hi
-  intro i
-  rw [← he]
-  rcases le_total (c i) (l i) with h | h
-  · have hi := he i
-    rw [Pi.sup_apply, sup_eq_right.mpr h] at hi ⊢
-    exact inf_eq_right.mpr (span_mono (Set.image_mono
-      (show P i (l i) ≤ P i (c i) from inf_eq_right.mp hi.symm)))
-  · have hi := he i
-    rw [Pi.sup_apply, sup_eq_left.mpr h] at hi ⊢
-    exact inf_eq_left.mpr (span_mono (Set.image_mono
-      (show P i (c i) ≤ P i (l i) from inf_eq_left.mp hi.symm)))
+  exact hf.toSpanSubquotient_iInf_of_injective _ _ hs' hi (span_image_inf_of_cut_sup he)
 
-/-- Flat principal parts at the first cut suffice for the interval comparison. -/
+/-- Only the principal parts at the first cut on strictly increasing rows
+need to be flat. The other rows have zero coordinate interval. -/
 theorem toSpanSubquotient_intersectionStep
     (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
     (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
-    [Module.Flat R (∀ i, M ⧸ P i (c i))] :
+    (hflat : ∀ i, c i < l i → Module.Flat R (M ⧸ P i (c i))) :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  apply hf.toSpanSubquotient_intersectionStep_of_injective he hs
-  rw [intersectionStep_def]
+  rw [intersectionStep_def, intersectionStep_def]
   rw [filtrationDiagonal_def] at hs
-  have hc := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i))
-    (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le.trans inf_le_left) hs
-  exact (isPure_iInf_of_surjective_pi_mkQ hc).lTensor_injective S
+  have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i) ⊓ P i (l i))
+    (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
+  refine hf.toSpanSubquotient_iInf _ _ hs' ?_ (span_image_inf_of_cut_sup he)
+  intro i hi
+  exact hflat i (lt_of_not_ge fun h ↦ hi (by
+    have H := he i
+    rw [Pi.sup_apply, sup_eq_left.mpr h] at H
+    exact inf_eq_left.mp H.symm))
 
 end IsBaseChange
 

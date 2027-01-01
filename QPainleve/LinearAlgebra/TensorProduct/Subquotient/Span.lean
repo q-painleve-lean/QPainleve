@@ -10,6 +10,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import QPainleve.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 
 /-! # Subquotients of image spans under scalar extension
 
@@ -68,26 +69,63 @@ theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBas
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  let D i := U i ⊓ V i
-  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
-  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
-  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq,
-    hf.span_image_iInf_of_surjective_pi_mkQ U hu,
-    hf.span_image_iInf_of_surjective_pi_mkQ V hv,
-    hf.span_image_iInf_of_surjective_pi_mkQ D hs, ← iInf_inf_eq]
-  exact iInf_congr he
+  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq]
+  exact hf.span_image_iInf_inf_of_surjective_pi_mkQ U V hs he
 
-/-- Flat principal parts for the numerator suffice for every coefficient algebra. -/
-theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
+open TensorProduct in
+/-- It also suffices to preserve injectivity on the individual numerators
+with nonzero row intervals. The simultaneous numerator need not remain embedded. -/
+theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
-    [Module.Flat R (∀ i, M ⧸ U i)]
+    (hi : ∀ i, ¬ U i ≤ V i → Function.Injective ((U i).subtype.lTensor S))
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  have hu := Subquotient.surjective_pi_mkQ_of_le U (fun i ↦ U i ⊓ V i)
-    (fun _ ↦ inf_le_left) hs
-  exact hf.toSpanSubquotient_iInf_of_injective U V hs
-    ((isPure_iInf_of_surjective_pi_mkQ hu).lTensor_injective S) he
+  let D i := U i ⊓ V i
+  have hd : D ≤ U := fun _ ↦ inf_le_left
+  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ U D hd hs
+  have hD := baseChange_iInf_of_surjective_pi_mkQ S D hs
+  have hU := hl.baseChange_iInf (iInf_mono hd) hD
+  have hrow (i : ι) (h : D i < U i) := hi i fun hle ↦ h.not_ge (le_inf le_rfl hle)
+  have heq := (hf.span_image_iInf_inf_of_surjective_pi_mkQ U V hs he).symm
+  let e := hl.recomputedEquiv S hd hrow hD
+  let t := Subquotient.congr hf.equiv
+    (hU ▸ (hf.span_image_eq_map_baseChange (⨅ i, U i)).symm :
+      (⨅ i, (U i).baseChange S).map hf.equiv.toLinearMap = _)
+    (hD ▸ (hf.span_image_eq_map_baseChange (⨅ i, D i)).symm :
+      (⨅ i, (D i).baseChange S).map hf.equiv.toLinearMap = _)
+  let a : (⨅ i, U i).Subquotient (⨅ i, V i) ≃ₗ[R] (⨅ i, U i).Subquotient (⨅ i, D i) :=
+    quotEquivOfEq _ _ (by simp only [D, iInf_inf_eq, comap_inf, comap_subtype_self, top_inf_eq])
+  let b : (span S (f '' (⨅ i, U i : Submodule R M))).Subquotient
+      (span S (f '' (⨅ i, D i : Submodule R M))) ≃ₗ[S]
+      (span S (f '' (⨅ i, U i : Submodule R M))).Subquotient
+        (span S (f '' (⨅ i, V i : Submodule R M))) :=
+    quotEquivOfEq _ _ (by rw [heq, comap_inf, comap_subtype_self, top_inf_eq])
+  refine IsBaseChange.of_equiv
+    ((LinearEquiv.baseChange R S _ _ a).trans (e.symm.trans (t.trans b))) ?_
+  intro y
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  have hx := hl.recomputedEquiv_mk_tmul S hd hrow hD 1 x
+  rw [LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul, show a (Submodule.Quotient.mk x) =
+    Submodule.Quotient.mk x from rfl, LinearEquiv.trans_apply,
+    show e.symm _ = _ from e.symm_apply_eq.mpr hx.symm, LinearEquiv.trans_apply,
+    toSpanSubquotient_mk]
+  simp only [t, b, Subquotient.congr_mk, quotEquivOfEq_mk]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (by simp [hf.equiv_tmul]))
+
+/-- Flat principal parts on the rows with nonzero intervals suffice for
+every coefficient algebra. -/
+theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
+    (U V : ι → Submodule R M)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    (hflat : ∀ i, ¬ U i ≤ V i → Module.Flat R (M ⧸ U i))
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
+  refine hf.toSpanSubquotient_iInf_of_injective_rows U V hs ?_ he
+  intro i hi
+  have := hflat i hi
+  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (U i)).lTensor_injective S
 
 end IsBaseChange

@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.Algebra.Module.Filtration.Diagonal.ScalarExtension
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Interval
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
-import TauCeti.RingTheory.Flat.Pi
 
 /-! # Half-space bounds and their jets under a change of coefficients -/
 
@@ -31,7 +30,6 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 variable {κ : Type*} [Finite κ] {e : κ → ι} (hi : Injective e) {w : κ → N}
     (heq : ∀ i, IsRayEquivariant a (w i) (P (e i)))
     (hanti : ∀ i, Antitone (P (e i)))
-    (hu : ∀ i, ∃ t : Dual ℤ N, t (w i) = 1)
     (m : Dual ℤ N) (hm : ∀ i, 0 < m (w i))
 
 include hD hf hi heq hanti hm in
@@ -64,20 +62,24 @@ theorem mem_span_image_halfSpace_iff (m : Dual ℤ N) [Finite {i // 0 < m (v i)}
     (fun i ↦ he i i.property) (fun i ↦ ha i i.property) m (fun i ↦ i.property) b]
   simp [intersectionStep_def, I, b]
 
-include hD hi heq hanti hu hm in
+include hD hi heq hanti hm in
 /-- On any finite selection in an open half-space, all simultaneous jet
 subquotients extend, even when some bounds move in opposite directions.
-Exhaustivity and flat grades are required only on the selected rays. -/
+Primitivity, exhaustivity and flat grades are required only on increasing rows. -/
 theorem isBaseChange_toSpanSubquotient_of_positive_character
-    (hex : ∀ i, ⨆ j, P (e i) j = ⊤)
-    (hp : ∀ i, Module.Flat R ((P (e i) 0).Subquotient (P (e i) 1)))
-    (hsc : IsBaseChange S f) (c l : κ → ℤ) :
+    (c l : κ → ℤ)
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hex : ∀ i, c i < l i → ⨆ j, P (e i) j = ⊤)
+    (hp : ∀ i, c i < l i → Module.Flat R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (hsc : IsBaseChange S f) :
     let F i := P (e i)
     IsBaseChange S (toSpanSubquotient S f (intersectionStep F c) (intersectionStep F l)) := by
-  have hflat i := (heq i).flat_quotient (hanti i) (hex i) (hu i) (c i)
   apply hsc.toSpanSubquotient_intersectionStep (fun i ↦ (hanti i).map_sup _ _)
-  rw [filtrationDiagonal_def]
-  exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
+  · rw [filtrationDiagonal_def]
+    exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
+  · intro i h
+    have := hp i h
+    exact (heq i).flat_quotient (hanti i) (hex i h) (hu i h) (c i)
 
 include hD hi heq hanti hm in
 /-- The diagonal at the common refinement supplies independent lifts for either cut. -/
@@ -110,7 +112,7 @@ theorem finite_intersectionStep_subquotient_of_positive_character
     let F i := P (e i)
     Module.Finite R ((intersectionStep F c).Subquotient (intersectionStep F l)) := by
   exact finite_intersectionStep_subquotient
-    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl))
+    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl)) (fun i h ↦ hanti i h)
     (independentLifts_of_positive_character hD hi heq hanti m hm c l)
     (finite_increasing_grade heq hu hfin)
 
@@ -123,7 +125,7 @@ theorem projective_intersectionStep_subquotient_of_positive_character
     let F i := P (e i)
     Projective R ((intersectionStep F c).Subquotient (intersectionStep F l)) := by
   refine projective_intersectionStep_subquotient
-    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl))
+    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl)) (fun i h ↦ hanti i h)
     (independentLifts_of_positive_character hD hi heq hanti m hm c l) ?_
   intro i j hj
   have hij := hj.1.trans_lt hj.2
@@ -145,7 +147,7 @@ theorem rankAtStalk_intersectionStep_subquotient_of_positive_character
       ∑ᶠ i, (l i - c i).toNat * rankAtStalk ((F i 0).Subquotient (F i 1)) p := by
   let F i := P (e i)
   have hl := independentLifts_of_positive_character hD hi heq hanti m hm c l
-  have hstep (i : κ) (j : ℤ) (_ : min (c i) (l i) ≤ j) (_ : j < max (c i) (l i)) :
+  have hstep (i : κ) (j : ℤ) (_ : c i ≤ j) (_ : j < l i) :
       F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
   have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
   have hfl i j (hj : j ∈ Set.Ico (c i) (l i)) :
@@ -154,7 +156,7 @@ theorem rankAtStalk_intersectionStep_subquotient_of_positive_character
     have := hflat i hij
     obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (ht i) (hu i hij) j
     exact Module.Flat.of_linearEquiv e.symm
-  refine (rankAtStalk_intersectionStep_subquotient hstep hl
+  refine (rankAtStalk_intersectionStep_subquotient hstep (fun i h ↦ hanti i h) hl
     (finite_increasing_grade heq hu hfin) hfl p).trans ?_
   refine finsum_congr fun i ↦ ?_
   dsimp only [F]

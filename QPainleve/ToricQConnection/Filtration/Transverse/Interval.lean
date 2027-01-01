@@ -88,8 +88,8 @@ theorem isBaseChange_toSpanSubquotient_transverseLattices_chart
   rw [restrictScalars_transverseLattices_chart, restrictScalars_transverseLattices_chart]
   let I := {i // 0 < (m(j)) (v i)}
   exact isBaseChange_toSpanSubquotient_of_positive_character hD Subtype.val_injective
-    (fun i : I ↦ he i) (fun i ↦ ha i) (fun i ↦ isPrimitive_def.mp (hu i))
-    (m(j)) (fun i ↦ i.property) (fun i ↦ hex i) (fun i ↦ by have := hp i; infer_instance)
-    hsc (fun i ↦ c i) (fun i ↦ l i)
+    (fun i : I ↦ he i) (fun i ↦ ha i) (m(j)) (fun i ↦ i.property)
+    (fun i ↦ c i) (fun i ↦ l i) (fun i _ ↦ isPrimitive_def.mp (hu i))
+    (fun i _ ↦ hex i) (fun i _ ↦ by have := hp i; infer_instance) hsc
 
 end QPainleve.IntegralTorus
