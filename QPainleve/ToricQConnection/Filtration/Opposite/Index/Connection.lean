@@ -174,7 +174,7 @@ theorem span_image_eq_iff_eq_comap_and_diagonalIndex_eq_degree_saturatedSubbundl
       Module.Finite K ((∀ i, S ⧸ (P i 0).comap S.subtype) ⧸ LinearMap.range d) ∧
       diagonalIndex A S =
         FiniteLocallyFreeSheaf.degree K ((L ⊗ E).bundle.saturatedSubbundle Z hX) := by
-  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
+  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   let W := (genericFiberTensorOrderIso E.bundle hL).symm Z
   have ht (T : Submodule K M) (hi : ∀ l, T ∈ (a l).invtSubmodule)
@@ -205,7 +205,7 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_hasNonpositiveInvariantDegree
       B z 1 ⊔ B (-z) 0 = ⊤ ∧ FiniteLocallyFreeSheaf.degree K (L ⊗ E).bundle = 1 ∧
         (L ⊗ E).HasNonpositiveInvariantDegrees K hX := by
   have hz : x z = 0 := by simp
-  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
+  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   have hd (W : Submodule (P¹).functionField ((genericFiber (P¹)).obj E.bundle).obj)
       (hW : W.comap E.toFrobeniusModule.obj.frobenius = W) :

@@ -37,11 +37,12 @@ local notation "H" => (B u 0 ⊓ B (-u) 0 : Submodule R M)
 local notation "κ" => {i // x (v i) ≠ 0}
 
 /-- The extension tests force finite generation of the common zero step.
-This does not require prior finiteness of any simultaneous intersection. -/
+An embedding in the sections on the overlap suffices. No finiteness of
+simultaneous intersections is assumed. -/
 theorem finite_intersectionStep_zero_of_opposite
     {X : Scheme.{u}} [X.Over (Spec (.of R))] [IsProper (X ↘ Spec (.of R))]
     {F : X.Modules} [F.IsFinitePresentation] {A C : X.Opens} (hAC : A ⊔ C = ⊤)
-    (e : H ≃ₗ[R] Γ(F, A ⊓ C))
+    (e : H →ₗ[R] Γ(F, A ⊓ C)) (he : Injective e)
     (hl : ∀ y : H, (∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) →
       e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_left : A ⊓ C ≤ A))))
     (hr : ∀ y : H, (∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) →
@@ -56,7 +57,7 @@ theorem finite_intersectionStep_zero_of_opposite
     · exact le_top
   let j := Submodule.inclusion (show intersectionStep P 0 ≤ (H) from le_inf (ht u) (ht (-u)))
   have := isNoetherian_of_injective_of_mem_range_sectionsRestrictionLinear hAC
-    (e.toLinearMap.comp j) (e.injective.comp (Submodule.inclusion_injective _))
+    (e.comp j) (he.comp (Submodule.inclusion_injective _))
     (fun y ↦ hl (j y) fun i _ ↦ intersectionStep_le P i.val y.property)
     (fun y ↦ hr (j y) fun i _ ↦ intersectionStep_le P i.val y.property)
   infer_instance

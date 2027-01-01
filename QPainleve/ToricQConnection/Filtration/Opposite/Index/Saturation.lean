@@ -112,7 +112,7 @@ theorem finite_and_diagonalIndex_eq_degree_add_finrank_sub_sub (hne : u ≠ -u)
     FiniteDimensional K (C ⧸ S.comap C.subtype) ∧ FiniteDimensional K (S ⧸ J) ∧
       diagonalIndex A S = dZ - finrank K (C ⧸ S.comap C.subtype) - finrank K (S ⧸ J) ∧
       (diagonalIndex A S = dZ ↔ C ≤ S ∧ S ⊓ B u 0 ⊔ S ⊓ B (-u) 0 = S) := by
-  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
+  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   have hd := forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hS
   rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
@@ -132,7 +132,7 @@ theorem isFiniteLength_and_diagonalIndex_eq_degree_add_finrank_sub_length
     IsFiniteLength K[T;T⁻¹] (C.Subquotient Y) ∧
     diagonalIndex A S = dZ - (Module.length K[T;T⁻¹] (C.Subquotient Y)).toNat -
       finrank K (S ⧸ (comap S.subtype (B u 0) ⊔ comap S.subtype (B (-u) 0))) := by
-  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
+  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   have hd := forall_mem_invtSubmodule_comap_of_span_image_eq hx f
     (S := Y.restrictScalars K) hi hY
@@ -153,7 +153,7 @@ theorem isGreatest_diagonalIndex_degree_add_finrank {m : Dual ℤ N} (hm : m u =
       span (P¹).functionField (f '' S) = Z}
     IsGreatest (diagonalIndex A '' S) dZ ∧
       IsLeast {Y ∈ S | diagonalIndex A Y = dZ} (matchingIntersections (B u) (B (-u)) (D)) := by
-  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e
+  have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   obtain ⟨hmax, hmin, -⟩ := isGreatest_diagonalIndex_and_isLeast_of_span_image_eq
     ha he hex hx f hp hf hu hn hv hk hd hm
