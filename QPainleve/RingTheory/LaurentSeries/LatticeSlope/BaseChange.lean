@@ -68,7 +68,7 @@ theorem of_span_range_eq_top_of_isHausdorff
     rw [zpow_zero, one_smul, zero_add] at hp
     have hQm := hc.iterate_right m (P : Set M)
     rw [← Set.image_iterate_eq, ← Set.image_iterate_eq, hp] at hQm
-    exact hQm.symm.trans (congrArg SetLike.coe (span_image_unitX_zpow (S := S) f a P))
+    exact hQm.symm.trans (congrArg SetLike.coe (f.span_image_unitX_zpow (S := S) a P))
 
 include h hf hG he in
 /-- For projective targets over the Laurent ring, no further separation

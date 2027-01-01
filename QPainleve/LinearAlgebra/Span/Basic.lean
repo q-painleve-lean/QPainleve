@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Span.Basic
 
-/-! # Nonzero elements of a generating set -/
+/-! # Generating sets and images under scalar actions -/
 
 public section
 
@@ -22,3 +22,14 @@ theorem nonempty_sdiff_zero_of_span_eq_top {R M : Type*} [Semiring R] [AddCommMo
   exact bot_ne_top h
 
 end Submodule
+
+open scoped Pointwise
+
+/-- An intertwining function carries a scaled set to an image whose span
+is the corresponding translate. No additive structure on the source is needed. -/
+theorem Function.Semiconj.span_image_smul {M N A B : Type*} [SMul A M] [Monoid B]
+    [AddCommMonoid N] [DistribMulAction B N] {f : M → N} {u : A} {v : B}
+    (h : Function.Semiconj f (u • ·) (v • ·)) (S : Type*) [Semiring S] [Module S N]
+    [SMulCommClass B S N] (s : Set M) :
+    Submodule.span S (f '' (u • s)) = v • Submodule.span S (f '' s) := by
+  rw [← Set.image_smul, Set.image_comm h, Set.image_smul, Submodule.span_smul]

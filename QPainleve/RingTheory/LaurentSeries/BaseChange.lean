@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.LinearAlgebra.Span.Basic
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.RingTheory.PowerSeries.Basic
 
@@ -97,7 +98,7 @@ variable {M N : Type*}
 
 /-- Taking the power series span of an image commutes with
 any integral shift by the Laurent coordinate. -/
-theorem span_image_unitX_zpow (f : M →ₗ[R⸨X⸩] N) (a : ℤ)
+theorem _root_.LinearMap.span_image_unitX_zpow (f : M →ₗ[R⸨X⸩] N) (a : ℤ)
     (s : Set M) :
     span S⟦X⟧ (f '' ((unitX : R⸨X⸩ˣ) ^ a • s)) =
       (unitX : S⸨X⸩ˣ) ^ a • span S⟦X⟧ (f '' s) := by
@@ -105,7 +106,7 @@ theorem span_image_unitX_zpow (f : M →ₗ[R⸨X⸩] N) (a : ℤ)
     rw [Units.smul_def, map_smul, ← algebraMap_smul S⸨X⸩,
       ← units_map_algebraMap_unitX (R := R) (S := S), ← map_zpow]
     rfl
-  rw [← Set.image_smul, Set.image_comm he, Set.image_smul, span_smul]
-  rfl
+  exact Function.Semiconj.span_image_smul (f := ⇑f) (u := (unitX : R⸨X⸩ˣ) ^ a)
+    (v := (unitX : S⸨X⸩ˣ) ^ a) he S⟦X⟧ s
 
 end QPainleve.LaurentSeries
