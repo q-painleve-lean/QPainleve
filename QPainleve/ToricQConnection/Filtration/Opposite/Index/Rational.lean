@@ -8,10 +8,9 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
-import QPainleve.Algebra.Polynomial.Laurent.Submodule
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
+import QPainleve.Algebra.QuantumTorus.WeightAction.Finite
 import QPainleve.Order.CompleteLattice
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
@@ -114,15 +113,7 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
   rw [nonvertical_eq hu hn]
   refine finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hn
     ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
-  intro i _ _
-  have hxD : (D).map (a (of (ofAdd x))) = (D) := by
-    rw [← hx, Submodule.map_lsmul_T_restrictScalars]
-  split
-  · exact (End.mem_invtSubmodule_iff_map_le _).mpr hxD.le
-  have hm := map_of_map_of_inv a (ofAdd x) (D)
-  rw [hxD] at hm
-  rw [ofAdd_neg]
-  exact (End.mem_invtSubmodule_iff_map_le _).mpr hm.le
+  exact fun _ _ _ ↦ forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hV _
 
 /-- For a Laurent submodule over an algebraically closed field the
 finite-site correction is the composition length over the Laurent ring.
@@ -226,6 +217,39 @@ local notation "C" => (E z 0 ⊓ E (-z) 0)
 local notation "R" V:arg => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
 
+include hs hV in
+/-- In a transverse direction every invariant submodule is the full inverse
+image of its rational span. The missing classes form a finite torus representation,
+so no finite generation over the Laurent ring is needed. -/
+theorem comap_eq_of_span_image_eq_of_forall_ne_zero
+    (htr : ∀ i, x (v i) ≠ 0) (hq : ¬ IsOfFinOrder (q : K)) :
+    (R V) = S := by
+  have hc : Module.Finite K ((R V).Subquotient S) := by
+    rcases isEmpty_or_nonempty ι with hι | hι
+    · have htop : intersectionStep P b = ⊤ := by simp [intersectionStep_def]
+      have : Module.Finite K M := Module.Finite.of_surjective (intersectionStep P b).subtype
+        (by rw [← LinearMap.range_eq_top, Submodule.range_subtype, htop])
+      infer_instance
+    obtain ⟨i⟩ := hι
+    have hne : z ≠ -z := by
+      intro heq
+      have hh := congrArg (o.intersectionForm (v i)) heq
+      rw [map_neg, o.intersectionForm_transverse] at hh
+      exact htr i (by omega)
+    have hc := (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hV
+      hp hf (show x z = 0 by simp) (fun i _ _ ↦ htr i) hv hk hne).2.2.1
+    have ht (u : N) (hu : x u = 0) : E u 0 = ⊤ := by
+      have hmiss : ¬ ∃ i, v i = u := by rintro ⟨j, rfl⟩; exact htr j hu
+      rw [Function.extend_apply' _ _ _ hmiss, Pi.top_apply]
+    rw [ht z (by simp), ht (-z) (by simp), inf_idem, top_inf_eq] at hc
+    exact hc
+  have hi := forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hV
+  refine le_antisymm (le_of_finite_subquotient a ?_ hi (fun l ↦ inf_le_right.trans (hs l)))
+    (le_and_map_mkQ_eq_of_invariant_span ha he hex hx f hs hV 0).1
+  intro m _
+  exact mt (Function.Injective.isOfFinOrder_iff (f := (algebraMap K m.ResidueField).toMonoidHom)
+    (algebraMap K m.ResidueField).injective).mp hq
+
 include hw hg
 
 /-- At ambient index at most one, with adjacent covering, test the
@@ -267,16 +291,12 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
   · rintro h _ ⟨V, hV, rfl⟩ htop _ _
     exact h V hV (mt (ht V).mpr htop)
 
-/-- The stable index-one condition is equivalent to adjacent covering,
-injectivity of rationalization on the central intersection, nonvertical
-index one there, and nonpositive nonvertical index at every intermediate
-invariant subspace. One proper nonvertical step suffices to deduce
-injectivity in the forward direction. -/
-theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
-    (hr : ∃ i, x (v i) ≠ 0 ∧ ∃ n, P i n ≠ ⊤) :
+/-- Without injectivity of rationalization the test must include the zero
+rational subspace. Its inverse image accounts for torsion on the overlap. -/
+theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq_of_ne_top :
     IsIndexStable (fun l ↦ a l) A ∧ diagonalIndex A ⊤ = 1 ↔
-      E z 1 ⊔ E (-z) 0 = ⊤ ∧ Set.InjOn f (C) ∧ diagonalIndex Q (C) = 1 ∧
-        ∀ V : Submodule L W, V.comap G = V → V ≠ ⊥ → V ≠ ⊤ →
+      E z 1 ⊔ E (-z) 0 = ⊤ ∧ diagonalIndex Q (C) = 1 ∧
+        ∀ V : Submodule L W, V.comap G = V → V ≠ ⊤ →
           diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
   have heq (hc : E z 1 ⊔ E (-z) 0 = ⊤) : diagonalIndex A ⊤ = diagonalIndex Q (C) := by
     have hn' (i : ι) := o.apply_ne_zero_of_ne_transverse_of_ne_neg_transverse h hw
@@ -303,12 +323,32 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
       rw [filtrationDiagonal_def]
       exact zero_lt_one.trans_eq (hi.symm.trans (diagonalIndex_top A))
     have hc := sup_opposite_eq_top hv ha he hs hi' z (r := 1) (s := 0) (by decide)
-    refine ⟨hc, ?_, (heq hc).symm.trans hi, fun V hV _ ↦ (ht hc hi.le).mp hs V hV⟩
-    simpa only [neg_zero, coe_inf] using injOn_inf_opposite hv ha he hs hx f hw
+    exact ⟨hc, (heq hc).symm.trans hi, (ht hc hi.le).mp hs⟩
+  · rintro ⟨hc, hi, hproper⟩
+    have hi' := (heq hc).trans hi
+    exact ⟨(ht hc hi'.le).mpr hproper, hi'⟩
+
+/-- The stable index-one condition is equivalent to adjacent covering,
+injectivity of rationalization on the central intersection, nonvertical
+index one there, and nonpositive nonvertical index at every intermediate
+invariant subspace. One proper nonvertical step suffices to deduce
+injectivity in the forward direction. -/
+theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
+    (hr : ∃ i, x (v i) ≠ 0 ∧ ∃ n, P i n ≠ ⊤) :
+    IsIndexStable (fun l ↦ a l) A ∧ diagonalIndex A ⊤ = 1 ↔
+      E z 1 ⊔ E (-z) 0 = ⊤ ∧ Set.InjOn f (C) ∧ diagonalIndex Q (C) = 1 ∧
+        ∀ V : Submodule L W, V.comap G = V → V ≠ ⊥ → V ≠ ⊤ →
+          diagonalIndex Q ((C) ⊓ (R V)) ≤ 0 := by
+  have ht := isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq_of_ne_top
+    ha he hex hx f hp hf hv hk hw hg
+  constructor
+  · intro h
+    obtain ⟨hc, hi, hproper⟩ := ht.mp h
+    refine ⟨hc, ?_, hi, fun V hV _ ↦ hproper V hV⟩
+    simpa only [neg_zero, coe_inf] using injOn_inf_opposite hv ha he h.1 hx f hw
       (fun i _ ↦ isPrimitive_def.mpr (hp i)) (fun i _ ↦ hex i) hr 0
   · rintro ⟨hc, hinj, hi, hproper⟩
-    have hi' := (heq hc).trans hi
-    refine ⟨(ht hc hi'.le).mpr ?_, hi'⟩
+    refine ht.mpr ⟨hc, hi, ?_⟩
     intro V hV htop
     by_cases hz : V = ⊥
     · subst V

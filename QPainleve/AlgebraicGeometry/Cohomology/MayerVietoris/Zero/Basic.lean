@@ -37,13 +37,14 @@ variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
     (hg : ∀ w, g w = 0 ↔ e w ∈ range
       (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
 
-include hUV hf hg in
-/-- Overlap values with both principal parts zero are precisely those
-that extend globally. No uniqueness of extension is required. -/
-theorem exact_cohomologyZeroRestriction_prod :
-    Exact (cohomologyZeroRestriction e) (f.prod g) := by
-  intro w
-  rw [← mem_ker, ker_prod, Submodule.mem_inf, mem_ker, mem_ker, hf, hg]
+include hUV in
+/-- The overlap values extending from both sides of a two-open cover are exactly
+the restrictions of global sections. -/
+theorem mem_range_cohomologyZeroRestriction_iff (w : W) :
+    w ∈ range (cohomologyZeroRestriction e) ↔
+      e w ∈ range (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))) ∧
+      e w ∈ range (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))) := by
+  symm
   constructor
   · rintro ⟨⟨s, hs⟩, t, ht⟩
     obtain ⟨x, hx⟩ :=
@@ -63,6 +64,15 @@ theorem exact_cohomologyZeroRestriction_prod :
     refine ⟨⟨M.presheaf.map U.leTop.op (cohomologyZeroEquiv M x), ?_⟩,
       ⟨M.presheaf.map V.leTop.op (cohomologyZeroEquiv M x), ?_⟩⟩ <;>
       rw [sectionsRestrictionLinear_apply, ← M.presheaf.map_comp_apply] <;> rfl
+
+include hUV hf hg in
+/-- Overlap values with both principal parts zero are precisely those
+that extend globally. No uniqueness of extension is required. -/
+theorem exact_cohomologyZeroRestriction_prod :
+    Exact (cohomologyZeroRestriction e) (f.prod g) := by
+  intro w
+  rw [← mem_ker, ker_prod, Submodule.mem_inf, mem_ker, mem_ker, hf, hg]
+  exact (mem_range_cohomologyZeroRestriction_iff hUV e w).symm
 
 variable (hi : Function.Injective (M.presheaf.map (U ⊓ V).leTop.op))
 
