@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.PoleFree
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Shift
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Shift.Compatibility
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
@@ -143,8 +143,7 @@ def rationalInfinityFrame : K ≃ₗ[K] ((G).obj (B).bundle).obj := by
     (show v ≠ 0 from sectionsToGenericFiber_chartGenerator_ne_zero R n 0)
   have he : Module.finrank K K = Module.finrank K ((G).obj (B).bundle).obj := by
     rw [Module.finrank_self, finrank_genericFiber, rank_rationalInfinityLine]
-  exact LinearEquiv.ofBijective f
-    ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank he).mp hi⟩
+  exact LinearEquiv.ofInjectiveOfFinrankEq f hi he
 
 @[simp] theorem rationalInfinityFrame_apply (c : K) :
     rationalInfinityFrame R q n c = c • sectionsToGenericFiber E U e(0) := by

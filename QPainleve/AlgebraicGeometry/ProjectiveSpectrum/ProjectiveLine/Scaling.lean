@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Coordinate.Map
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
@@ -44,18 +43,6 @@ theorem baseChangeProjection_comp_scalingBy (v : Aˣ) :
     MonoidHom.coe_ofClass]
 
 variable (R : Type u) [CommRing R] (q : Rˣ)
-
-/-- The projective scaling is the projectivization of the diagonal map. -/
-theorem scalingBy_hom_eq_symmetricAlgebraMapIso_hom (t : Rˣ) :
-    (scalingBy R t).hom = (Proj.symmetricAlgebraMapIso R (diagonal R t)).hom := by
-  apply TauCeti.ext_of_isSchemeTheoreticallyDominant (torusInclusion R)
-    (projectiveLine R ↘ Spec (.of R))
-  · rw [scalingBy_hom_over, TauCeti.SymmetricAlgebra.over_eq_projToSpec,
-      Proj.symmetricAlgebraMapIso_hom_projToSpec]
-  · rw [torusInclusion_eq_polynomialPoint, polynomialPoint_comp_scalingBy,
-      Proj.symmetricAlgebraMapIso_hom, polynomialPoint_eq_fromGlobalSections,
-      polynomialPoint_eq_fromGlobalSections, Proj.fromOfGlobalSections_map]
-    simp only [RingHom.comp_assoc, pointCoordinates_comp_diagonal]
 
 /-- The shift acts over the coefficient scheme. -/
 instance : (qShift R q).hom.IsOver (Spec (.of R)) :=

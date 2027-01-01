@@ -52,9 +52,10 @@ of the global structure map. -/
 @[simp] theorem rationalIso_eq_mapIso_globalIso {τ : X ⟶ X}
     (E : RelativeDifferenceConnection τ (⊤ : X.IdealSheafData)) :
     E.rationalIso = (G).mapIso E.globalIso := by
+  have h := rationalIso_mk_mapIso («I» := ⊤) E.sheaf E.globalIso
+  rw [← E.iso_eq_mapIso_globalIso] at h
   apply Iso.ext
-  rw [rationalIso_hom, iso_eq_mapIso_globalIso, Functor.mapIso_hom, Functor.mapIso_hom]
-  exact NatIso.naturality_2 (genericFiberOnOpenIso (I).support.compl).symm E.globalIso.hom
+  simpa only [rationalIso_hom, mk_iso] using congrArg Iso.hom h
 
 /-- Rationalization of a pole-free structure has no singular points. -/
 @[simp] theorem singularSupport_toRational :
