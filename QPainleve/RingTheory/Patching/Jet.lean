@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
-public import QPainleve.RingTheory.Ideal.Quotient.Operations
+public import TauCeti.RingTheory.Henselization.Neighbourhood
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.Algebra.Module.Torsion.PrimaryComponent
@@ -82,8 +82,11 @@ theorem comap_pow_smul_top :
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
-    hf.jetEquiv hw (Ideal.quotientMap_bijective_of_le
-        (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow z h)) hq)
+    hf.jetEquiv hw (by
+      rw [← TauCeti.Henselization.reducedMap_eq_quotientMap]
+      exact TauCeti.Henselization.reducedMap_bijective_of_le _
+        (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow z h)) S
+        (by rwa [TauCeti.Henselization.reducedMap_eq_quotientMap]))
         (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow z h)) x) =
       factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow w h)) (hf.jetEquiv hw hq x) := by
   exact hf.quotientEquivOfIsTorsionBySet_factor _ hq _ _ _ _ _ _ x
