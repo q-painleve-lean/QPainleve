@@ -11,7 +11,6 @@ import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.End.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker
 import QPainleve.LinearAlgebra.End.Scalar
-import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # The two operators on a cyclic lattice
@@ -153,8 +152,7 @@ theorem smul_top_le_range_parameterMap (hm : 0 < m) :
     (Ideal.span {t} ^ 1 • ⊤ : Submodule S L).restrictScalars R ≤
       LinearMap.range c.parameterMap := by
   rw [pow_one]
-  refine Module.End.le_range_of_le_range_pow ?_ hm
-  rw [c.range_parameterMap_pow_eq_range_lsmul h ht]
-  exact fun _ hx ↦ mem_span_singleton_smul_top_iff.mp hx
+  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
+    (c.range_parameterMap_pow_eq_range_lsmul h ht) hm
 
 end QPainleve.ToricQConnection.HasCyclicStep

@@ -150,23 +150,25 @@ theorem completedParameter_pow_apply (x : W) :
 
 theorem injective_completedParameter (hm : 0 < m) :
     Function.Injective T := by
-  apply Module.End.injective_of_iterate_injective hm.ne'
-  rw [completedParameter_pow_eq_comp]
-  exact (Subtype.val_injective.isSMulRegular_of_comp_smul z.injective ht).adicCompletion.comp
-    (smulOfUnit (p ^ δ) * (G) ^ v).injective
+  rw [completedParameter_eq_mapFiltered]
+  exact LinearMap.injective_mapFiltered_of_period (c.parameterMap_smul h ht)
+    (Subtype.val_injective.isSMulRegular_of_comp_smul z.injective ht)
+    c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht) hm
 
 /-- A full period on the completion has precisely the coordinate image. -/
 theorem range_completedParameter_pow_eq_range_lsmul :
     LinearMap.range ((T) ^ m) = LinearMap.range (DistribSMul.toLinearMap R W t) := by
-  rw [completedParameter_pow_eq_comp, LinearEquiv.range_comp]
+  rw [completedParameter_eq_mapFiltered]
+  exact LinearMap.range_mapFiltered_pow_eq_range_lsmul (c.parameterMap_smul h ht)
+    (Subtype.val_injective.isSMulRegular_of_comp_smul z.injective ht)
+    c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht)
 
 /-- The first coordinate layer lies in the completed parameter image. -/
 theorem smul_top_le_range_completedParameter (hm : 0 < m) :
     ((I) ^ 1 • ⊤ : Submodule S W).restrictScalars R ≤ LinearMap.range T := by
   rw [pow_one]
-  refine Module.End.le_range_of_le_range_pow ?_ hm
-  rw [range_completedParameter_pow_eq_range_lsmul]
-  exact fun _ hx ↦ mem_span_singleton_smul_top_iff.mp hx
+  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
+    (c.range_completedParameter_pow_eq_range_lsmul h ht) hm
 
 theorem smul_mem_range_completedParameter (hm : 0 < m) (x : W) :
     t • x ∈ LinearMap.range T := by

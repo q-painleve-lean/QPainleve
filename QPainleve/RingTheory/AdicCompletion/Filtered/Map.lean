@@ -225,4 +225,10 @@ theorem val_equivFiltered_zpow_of_eq (k : ℤ) {n : ℕ} {x : AdicCompletion I M
       ((congrArg (g ^ k) hy).trans (TauCeti.apply_zpow_smul
         (f := Submodule.Quotient.mk (p := P)) (a := e) (b := g) hp k y).symm)
 
+@[simp] theorem equivFiltered_zpow_of (k : ℤ) (x : M) :
+    (equivFiltered e h ^ k) (of I M x) = of I M ((e ^ k) x) := by
+  apply AdicCompletion.ext
+  intro n
+  exact val_equivFiltered_zpow_of_eq h k (n := n) (y := x) rfl
+
 end LinearEquiv

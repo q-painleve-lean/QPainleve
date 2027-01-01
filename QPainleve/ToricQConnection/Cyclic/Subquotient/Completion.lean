@@ -78,10 +78,6 @@ local notation "E" => completedQuotientEquiv c h ht hm
     E (Submodule.Quotient.mk x) = Submodule.Quotient.mk (of I L x) :=
   (c.completedQuotientEquivWithMk h ht hm).property x
 
-theorem completedQuotientEquiv_symm_mk_of (x : L) :
-    (E).symm (Submodule.Quotient.mk (of I L x)) = Submodule.Quotient.mk x :=
-  (E).symm_apply_eq.mpr (c.completedQuotientEquiv_mk h ht hm x).symm
-
 theorem range_completedParameter_le_comap_completedTurn :
     Q ≤ (Q).comap (G).toLinearMap := by
   rintro _ ⟨x, rfl⟩
@@ -124,7 +120,7 @@ local notation "π" => firstReduction c h ht hm
 @[simp] theorem firstReduction_of (x : L) :
     π (of I L x) = Submodule.Quotient.mk x := by
   rw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
-    completedQuotientEquiv_symm_mk_of]
+    LinearEquiv.symm_apply_eq, completedQuotientEquiv_mk]
 
 @[simp] theorem ker_firstReduction : LinearMap.ker π = Q := by
   rw [firstReduction, LinearEquiv.ker_comp, ker_mkQ]

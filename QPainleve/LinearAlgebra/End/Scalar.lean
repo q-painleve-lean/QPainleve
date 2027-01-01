@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Length
+import TauCeti.RingTheory.Ideal.Operations
 
 /-! # The image of a scalar endomorphism as an ideal multiple -/
 
@@ -26,13 +27,16 @@ theorem range_smul_id {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R
 
 end LinearMap
 
-/-- The range of an operator contains every submodule contained in
-the range of a positive power. -/
-theorem Module.End.le_range_of_le_range_pow
-    {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-    {P : Submodule R M} {f : Module.End R M} {m : ℕ}
-    (hle : P ≤ LinearMap.range (f ^ m)) (hm : 0 < m) : P ≤ LinearMap.range f := by
+/-- If a positive power has the image of scalar multiplication, the
+corresponding ideal multiple is contained in the original range. -/
+theorem Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
+    {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M] [SMulCommClass S R M]
+    {z : S} {f : Module.End R M} {m : ℕ}
+    (h : LinearMap.range (f ^ m) = LinearMap.range (DistribSMul.toLinearMap R M z))
+    (hm : 0 < m) :
+    (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range f := by
   have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
     (LinearMap.iterateRange f).monotone hm
-  rw [pow_one] at he
-  exact hle.trans he
+  rw [pow_one, h] at he
+  exact le_trans (fun _ hx ↦ mem_span_singleton_smul_top_iff.mp hx) he
