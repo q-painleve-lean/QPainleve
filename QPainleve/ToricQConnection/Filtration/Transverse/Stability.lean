@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.InvariantDegree
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.GenericShift
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Index
@@ -73,19 +72,7 @@ open FiniteLocallyFreeSheaf
 
 local notation "σ" => qShift R q
 
-/-- The rational connection at a cut, before the twist at infinity.
-It has the prescribed shift on the actual generic fiber of the glued bundle. -/
-@[expose] def transverseRationalConnection : RationalDifferenceConnection σ :=
-  RationalDifferenceConnection.ofGenericShift σ E(c) G
-    (bijective_transverseRationalShift ha hex hD hq he hu hf hx hb c hw)
-
 local notation "C" => transverseRationalConnection ha hex hD hq he hu hf hx hb c hw
-
-@[simp] theorem transverseRationalConnection_bundle : (C).bundle = E(c) := by rfl
-
-@[simp↓] theorem transverseRationalConnection_frobenius :
-    (C).toFrobeniusModule.obj.frobenius = G :=
-  RationalDifferenceConnection.ofGenericShift_frobenius _ _ _ _
 
 variable (hv : Function.Injective v)
 

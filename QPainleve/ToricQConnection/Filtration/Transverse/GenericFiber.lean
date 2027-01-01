@@ -5,11 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Laurent.RationalShift
 public import QPainleve.Algebra.QuantumTorus.Projection.Invariant
-public import QPainleve.Algebra.QuantumTorus.Projection.Laurent
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.GenericFiber
-public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
+public import QPainleve.ToricQConnection.Filtration.Transverse.RationalShift
 import QPainleve.Algebra.Ring.Units
 
 /-!
@@ -66,42 +63,9 @@ open scoped TorusAtZero
 variable {w : N} (hw : x w = 1)
 
 local notation "p" => rayOperatorEquiv o h q hw a
-local notation "ρ" => CommRingCat.Hom.hom (Scheme.Hom.functionFieldMap (Iso.hom (qShift R q)))
-local notation "ht" => TorusAtZero.qShift_functionFieldMap_algebraMap R q
-
 local notation "hT" => lsmul_T_one_eq_rayOperatorEquiv_X hw a
 
-/-- Extend the complementary monomial to the generic fiber of the bundle
-at an arbitrary cut. The scalar map is the extension of `T ↦ qT`. -/
-def transverseRationalShift : V →ₛₗ[ρ] V :=
-  letI := act
-  haveI := tower
-  (p).rationalShift hT F (L).toGenericFiber ht
-
 local notation "G" => transverseRationalShift ha hex hD hq he hu hf hx hb c hw
-
-theorem bijective_transverseRationalShift : Function.Bijective G := by
-  let := act
-  have := tower
-  exact (p).bijective_rationalShift hT F (L).toGenericFiber ht
-
-@[simp] theorem transverseRationalShift_toGenericFiber (m : M) :
-    letI := act
-    G ((L).toGenericFiber m) =
-      (L).toGenericFiber (a (of (ofAdd (o.intersectionForm w))) m) := by
-  let := act
-  have := tower
-  rw [transverseRationalShift, Operators.rationalShift_apply, rayOperatorEquiv_F]
-
-/-- A semilinear shift is determined by the complementary monomial on Laurent sections. -/
-theorem eq_transverseRationalShift_iff (B : V →ₛₗ[ρ] V) :
-    letI := act
-    B = G ↔ ∀ m, B ((L).toGenericFiber m) =
-      (L).toGenericFiber (a (of (ofAdd (o.intersectionForm w))) m) := by
-  let := act
-  have := tower
-  rw [transverseRationalShift, Operators.eq_rationalShift_iff, rayOperatorEquiv_F]
-  exact forall_congr' fun _ ↦ eq_comm
 
 private theorem semiconj_fiber :
     letI := act
