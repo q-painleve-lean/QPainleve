@@ -100,7 +100,7 @@ theorem mem_intertwiners_ofLaurentShift_ofRescale_iff
     f ∈ (ofLaurentShift hg).intertwiners (ofRescale hF hp) ↔
       (∀ w, f (g w) = F (f w)) ∧
       (∀ a : R[T;T⁻¹], ∀ w, f (a • w) = TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s) a • f w) := by
-  rw [mem_intertwiners_iff_of_laurent_X
+  rw [(ofLaurentShift hg).mem_intertwiners_iff_of_laurent_X (ofRescale hF hp)
     (TauCeti.laurentEval ((unitX : R⸨X⸩ˣ) ^ s))
     (fun x ↦ by rw [ofLaurentShift_X]; rfl)
     (fun y ↦ by rw [TauCeti.laurentEval_T_one]; exact ofRescale_X_apply hF hp y), and_comm]

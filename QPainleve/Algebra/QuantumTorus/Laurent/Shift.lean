@@ -32,7 +32,8 @@ variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 Laurent specialization, and the other generator tests horizontality. -/
 theorem mem_intertwiners_iff_of_laurent_X
     {S : Type*} [Semiring S] [Algebra R S] [Module S N] [IsScalarTower R S N]
-    (φ : R[T;T⁻¹] →ₐ[R] S) {A : Operators q (Module.End R M)} {B : Operators q (Module.End R N)}
+    (A : Operators q (Module.End R M)) (B : Operators q (Module.End R N))
+    (φ : R[T;T⁻¹] →ₐ[R] S)
     (hA : ∀ x, A.X.val x = (T 1 : R[T;T⁻¹]) • x)
     (hB : ∀ y, B.X.val y = φ (T 1) • y) (u : M →ₗ[R] N) :
     u ∈ A.intertwiners B ↔
@@ -49,7 +50,7 @@ variable [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N]
 theorem mem_intertwiners_ofLaurentShift_iff (u : M →ₗ[R] N) :
     u ∈ (ofLaurentShift hf).intertwiners (ofLaurentShift hg) ↔
       (∀ a : R[T;T⁻¹], ∀ x, u (a • x) = a • u x) ∧ Function.Semiconj u f g := by
-  rw [mem_intertwiners_iff_of_laurent_X (AlgHom.id _ _)
+  rw [(ofLaurentShift hf).mem_intertwiners_iff_of_laurent_X (ofLaurentShift hg) (AlgHom.id _ _)
     (fun x ↦ by rw [ofLaurentShift_X]; rfl)
     (fun y ↦ by rw [ofLaurentShift_X]; rfl)]
   simp only [Function.Semiconj, ofLaurentShift_F_apply, AlgHom.id_apply]
