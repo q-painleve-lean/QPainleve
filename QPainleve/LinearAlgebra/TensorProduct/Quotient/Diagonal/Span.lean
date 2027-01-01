@@ -39,13 +39,4 @@ theorem span_image_iInf_of_flat_cokernel_pi_mkQ
   simp only [hf.span_image_eq_map_baseChange, baseChange_iInf_of_flat_cokernel_pi_mkQ]
   exact (Submodule.orderIsoMapComap hf.equiv).map_iInf _
 
-/-- Surjectivity of the diagonal at a single family of bounds suffices. -/
-theorem span_image_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
-    span S (f '' ((⨅ i, P i : Submodule R M) : Set M)) =
-      ⨅ i, span S (f '' (P i : Set M)) := by
-  have : Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  exact hf.span_image_iInf_of_flat_cokernel_pi_mkQ P
-
 end IsBaseChange

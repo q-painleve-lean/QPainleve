@@ -117,10 +117,12 @@ theorem baseChange_transverseLattices (c : ι → ℤ) :
     by_cases hj : j = 0
     · simpa only [hj, ↓reduceIte] using hi
     · simpa only [hj, ↓reduceIte, LinearMap.neg_apply, neg_pos] using hi
-  refine congrFun ((hL.baseChange_eq_iff hK bc ht hs
+  refine congrFun ((hL.baseChange_eq_iff hK bc ht (fun r j ↦ ?_)
     (fun i _ ↦ (ha i).directed_le) (fun i _ ↦ hex i)).mpr ?_) c
-  intro i _ n
-  rw [Submodule.baseChange_eq_span, Submodule.map_coe]
+  · rw [LinearMap.range_eq_top.mpr (hs r j)]
+    infer_instance
+  · intro i _ n
+    rw [Submodule.baseChange_eq_span, Submodule.map_coe]
 
 local notation "π" => baseChangeProjection R S
 local notation "V(" c ")" => Functor.obj (pullback π) E(c)
