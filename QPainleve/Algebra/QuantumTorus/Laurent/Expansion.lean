@@ -104,11 +104,7 @@ coordinate, even if it has a kernel on the source. -/
 theorem unitX_zpow_smul_range_of_mem_intertwiners
     (hf : f ∈ B.intertwiners (ofRescale hF hp)) (i : ℤ) :
     (unitX : R⸨X⸩ˣ) ^ (s * i) • Set.range f = Set.range f := by
-  have he := ordered_zpow_smul_range hf i 0 1
-  rw [zpow_one, zpow_zero, mul_one, toLinearEquiv_ofRescale_X, ← zpow_mul] at he
-  rw [← Set.image_smul]
-  change (fun x ↦ (unitX : R⸨X⸩ˣ) ^ (s * i) • x) '' Set.range f = _
-  rw [← funext (coordinate_zpow_apply (s * i))]
-  exact congrArg SetLike.coe he
+  exact unitX_zpow_smul_range (toLinearEquiv B.X)
+    ((mem_intertwiners_ofRescale_iff hF hp B f).mp hf).2 i
 
 end QPainleve.IntegralTorus.Operators

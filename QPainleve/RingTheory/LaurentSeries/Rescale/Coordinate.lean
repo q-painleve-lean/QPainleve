@@ -14,10 +14,28 @@ public noncomputable section
 open scoped LaurentSeries PowerSeries Pointwise
 open LinearEquiv TauCeti.LaurentSeries
 
+/-- Restricting Laurent scalars through power series agrees with the coefficient action. -/
+local instance QPainleve.LaurentSeries.isScalarTower_of_powerSeries {R M : Type*}
+    [CommSemiring R] [AddCommMonoid M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M] : IsScalarTower R R⸨X⸩ M :=
+  .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+
 namespace QPainleve.LaurentSeries
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [Module R⸨X⸩ M] [IsScalarTower R R⸨X⸩ M]
+
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- Coordinate equivariance alone makes the image stable under all signed powers. -/
+theorem unitX_zpow_smul_range {W : Type*} [AddCommMonoid W] [Module R W]
+    {s : ℤ} {f : W →ₗ[R] M} (e : W ≃ₗ[R] W)
+    (he : ∀ w, f (e w) = (unitX : R⸨X⸩ˣ) ^ s • f w) (i : ℤ) :
+    (unitX : R⸨X⸩ˣ) ^ (s * i) • Set.range f = Set.range f := by
+  have h : (unitX : R⸨X⸩ˣ) ^ s ∈ MulAction.stabilizer _ (Set.range f) := by
+    rw [MulAction.mem_stabilizer_iff, ← Set.range_smul, ← funext he]
+    exact e.surjective.range_comp f
+  rw [zpow_mul]
+  exact (MulAction.stabilizer _ (Set.range f)).zpow_mem h i
 
 /-- Multiplication by the formal coordinate on the punctured module,
 viewed over the coefficient ring. -/

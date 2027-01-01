@@ -144,7 +144,7 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
     D.restrictScalars_lattice c.bezout]
 
 /-- At infinity the power series span recovers the shifted lattice. -/
-theorem lattice_inftyEquiv_symm (n : ℤ)
+@[simp↓] theorem lattice_inftyEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
     (((inftyEquiv hm c hsp hF hf t d n).symm C).lattice (n + m) j).toSubmodule =
