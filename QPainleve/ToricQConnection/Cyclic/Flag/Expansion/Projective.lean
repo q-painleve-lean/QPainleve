@@ -87,12 +87,9 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
     (((zeroEquiv hm c hsp hF hf t d n).symm C).lattice n j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  let e := zeroEquiv hm c hsp hF hf t d n
-  have he := (e.symm C).span_image_expansionStep (zero_range hF hf) hsp n j
-  rw [← zeroEquiv_apply hm c hsp hF hf, show zeroEquiv hm c hsp hF hf t d n = e from rfl,
-    e.apply_symm_apply] at he
-  exact he.symm
+      span R⟦X⟧ (f '' (C.val j : Set W)) :=
+  lattice_symm_of_expansionStep (zero_range hF hf) hsp n
+    (zeroEquiv hm c hsp hF hf t d n) (zeroEquiv_apply hm c hsp hF hf t d n) C j
 
 end Zero
 
@@ -141,12 +138,9 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
     (((inftyEquiv hm c hsp hF hf t d n).symm C).lattice (n + m) j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  let e := inftyEquiv hm c hsp hF hf t d n
-  have he := (e.symm C).span_image_expansionStep (infty_range hF hf) hsp (n + m) j
-  rw [← inftyEquiv_apply hm c hsp hF hf, show inftyEquiv hm c hsp hF hf t d n = e from rfl,
-    e.apply_symm_apply] at he
-  exact he.symm
+      span R⟦X⟧ (f '' (C.val j : Set W)) :=
+  lattice_symm_of_expansionStep (infty_range hF hf) hsp (n + m)
+    (inftyEquiv hm c hsp hF hf t d n) (inftyEquiv_apply hm c hsp hF hf t d n) C j
 
 end Infinity
 

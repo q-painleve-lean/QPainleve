@@ -60,7 +60,7 @@ theorem expansionStep_monotone (k : ℤ) : Monotone (D.expansionStep f k) :=
 theorem expansionStep_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.expansionStep f k j :=
   fun _ _ h _ hw ↦ D.lattice_left_antitone j h hw
 
-@[simp] theorem expansionStep_first (k : ℤ) :
+theorem expansionStep_first (k : ℤ) :
     D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
   rw [expansionStep, expansionStep, lattice_first]
 
@@ -137,5 +137,17 @@ theorem span_image_expansionStep (hz : z • Set.range f = Set.range f)
     span R⟦X⟧ (f '' (D.expansionStep f k j : Set W)) = lat(k,j) := by
   apply f.span_image_preimage_eq_of_span_eq hz
   rw [(D.lattice k j).span_eq_top, hsp]
+
+/-- If an equivalence records all expansion steps at one degree, its inverse
+recovers the lattices there by taking the span of each recorded step. -/
+theorem lattice_symm_of_expansionStep (hz : z • Set.range f = Set.range f)
+    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (k : ℤ)
+    {H : (Fin (r + 1) → Submodule R W) → Prop}
+    (e : CyclicEndFlag p F m a t d L ≃ {C // H C})
+    (he : ∀ D, (e D).val = D.expansionStep f k) (C : {C // H C}) (j : Fin (r + 1)) :
+    ((e.symm C).lattice k j).toSubmodule = span R⟦X⟧ (f '' (C.val j : Set W)) := by
+  have h := (e.symm C).span_image_expansionStep hz hsp k j
+  rw [← he, e.apply_symm_apply] at h
+  exact h.symm
 
 end QPainleve.ToricQConnection.CyclicEndFlag

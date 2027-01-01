@@ -168,7 +168,7 @@ theorem shift (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
   exact ProjectiveLattice.toSubmodule_injective (restrictScalars_injective R _ _ h.flag.last)
 
 /-- Consecutive flags share their endpoint. -/
-@[simp] theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
+theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
   obtain ⟨_, _, h⟩ := D.flag
   have he := (D.shift h.cyclic.bezout k).flag.first
   rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at he
