@@ -5,13 +5,26 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Basic.ExistsUnique
 import Mathlib.Tactic.ByContra
 
-/-! # Predicates with at most one exception -/
+/-! # Uniqueness and simultaneous predicates -/
 
 public section
 
 namespace QPainleve
+
+/-- A condition constant on the witnesses of `P` can be moved outside the
+unique existence quantifier. -/
+theorem existsUnique_and_iff {α : Sort*} {P Q : α → Prop} {A : Prop}
+    (h : ∀ x, P x → (Q x ↔ A)) :
+    (∃! x, P x ∧ Q x) ↔ (∃! x, P x) ∧ A := by
+  constructor
+  · rintro ⟨x, ⟨hx, hq⟩, hu⟩
+    have ha := (h x hx).mp hq
+    exact ⟨⟨x, hx, fun y hy ↦ hu y ⟨hy, (h y hy).mpr ha⟩⟩, ha⟩
+  · rintro ⟨⟨x, hx, hu⟩, ha⟩
+    exact ⟨x, ⟨hx, (h x hx).mpr ha⟩, fun y hy ↦ hu y hy.1⟩
 
 /-- If a sufficient test can fail at only one index and is necessary for
 simultaneous success, it is necessary at each index separately. -/

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
+import QPainleve.Logic.Predicate
 
 /-!
 # Gauge equations on the torus and on the two formal charts
@@ -55,16 +56,6 @@ theorem comp_qShiftTorusLinearization_eq_iff_formal
   rw [comp_qShiftTorusLinearization_eq_iff,
     torusExpansionMap_comp_semilinearTorusExpansion_eq_iff R q i ht]
 
-private theorem existsUnique_and_iff {α : Sort*} {P₁ Q : α → Prop} {A : Prop}
-    (h : ∀ x, P₁ x → (Q x ↔ A)) :
-    (∃! x, P₁ x ∧ Q x) ↔ (∃! x, P₁ x) ∧ A := by
-  constructor
-  · rintro ⟨x, ⟨hx, hq⟩, hu⟩
-    have ha := (h x hx).mp hq
-    exact ⟨⟨x, hx, fun y hy ↦ hu y ⟨hy, (h y hy).mpr ha⟩⟩, ha⟩
-  · rintro ⟨⟨x, hx, hu⟩, ha⟩
-    exact ⟨x, ⟨hx, (h x hx).mpr ha⟩, fun y hy ↦ hu y hy.1⟩
-
 variable [M.IsQuasicoherent] [N.IsQuasicoherent]
 
 /-- Horizontal morphisms with specified Laurent restriction are detected by
@@ -82,7 +73,7 @@ theorem existsUnique_appₗ_eq_and_comp_qShiftTorusLinearization_eq_iff
       (torusExpansionMap R i u).comp (semilinearTorusExpansion R q i f) =
         (semilinearTorusExpansion R q i g).comp (torusExpansionMap R i u) := by
   rw [← existsUnique_appₗ_inf_eq_iff_map_formalChart_le R hn u]
-  apply existsUnique_and_iff
+  apply QPainleve.existsUnique_and_iff
   intro φ hφ
   rw [comp_qShiftTorusLinearization_eq_iff_formal R q i ht, hφ]
 
@@ -102,7 +93,7 @@ theorem existsUnique_iso_appₗ_eq_and_comp_qShiftTorusLinearization_eq_iff
       (torusExpansionMap R i u.toLinearMap).comp (semilinearTorusExpansion R q i f) =
         (semilinearTorusExpansion R q i g).comp (torusExpansionMap R i u.toLinearMap) := by
   rw [← existsUnique_iso_appₗ_inf_eq_iff_map_formalChart_eq R hm hn u]
-  apply existsUnique_and_iff
+  apply QPainleve.existsUnique_and_iff
   intro φ hφ
   rw [comp_qShiftTorusLinearization_eq_iff_formal R q i ht, hφ]
 

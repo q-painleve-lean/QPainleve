@@ -156,10 +156,8 @@ def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
   let := laurentModuleAt R N i
   let := laurentModuleAt R σM i
   letI := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
-  have : IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(M, U) :=
-    IsScalarTower.of_algebraMap_smul fun a x ↦ (laurentModuleAt_smul R M i a x).symm
-  have : IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(σM, U) :=
-    IsScalarTower.of_algebraMap_smul fun a x ↦ (laurentModuleAt_smul R σM i a x).symm
+  have := isScalarTower_laurentModuleAt_sections R M i
+  have := isScalarTower_laurentModuleAt_sections R σM i
   have := compatibleSMul_laurentModuleAt R σM N i
   refine ((qShiftTorusLinearization R q f).restrictScalars R[T;T⁻¹]).comp
     (LinearMap.restrictScalarsₛₗ («τ» := (rescaleEquiv pᵢ).toRingEquiv.toRingHom) ?_
@@ -171,7 +169,7 @@ def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
   · exact qShift_appLE_torusCoordinateAlgEquiv_zero R q a
   · exact qShift_appLE_torusCoordinateAlgEquiv_one R q a
 
-@[simp] theorem semilinearTorusMapAt_apply (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (x : Γ(M, U)) :
+@[simp↓] theorem semilinearTorusMapAt_apply (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (x : Γ(M, U)) :
     semilinearTorusMapAt R q i f x = f x := by
   dsimp only [semilinearTorusMapAt]
   erw [LinearMap.comp_apply, LinearMap.restrictScalars_apply]

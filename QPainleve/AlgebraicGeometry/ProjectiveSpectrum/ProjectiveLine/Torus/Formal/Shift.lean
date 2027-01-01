@@ -103,19 +103,15 @@ theorem eq_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U))
 
 @[simp] theorem semilinearTorusExpansion_zero :
     semilinearTorusExpansion R q i (0 : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) = 0 := by
-  let := laurentModuleAt R M i
-  apply LinearMap.ext_one_tmul
+  rw [eq_comm, eq_semilinearTorusExpansion_iff]
   intro x
-  rw [← torusExpansion_apply]
-  simp only [semilinearTorusExpansion_torusExpansion, LinearMap.zero_apply, map_zero]
+  simp only [LinearMap.zero_apply, map_zero]
 
 @[simp] theorem semilinearTorusExpansion_add (f g : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
     semilinearTorusExpansion R q i (f + g) =
       semilinearTorusExpansion R q i f + semilinearTorusExpansion R q i g := by
-  let := laurentModuleAt R M i
-  apply LinearMap.ext_one_tmul
+  rw [eq_comm, eq_semilinearTorusExpansion_iff]
   intro x
-  rw [← torusExpansion_apply]
   simp only [semilinearTorusExpansion_torusExpansion, LinearMap.add_apply, map_add]
 
 /-- The expanded operator factors through pullback followed by the expansion of
