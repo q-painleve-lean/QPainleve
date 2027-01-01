@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Step
-public import QPainleve.Algebra.QuantumTorus.Character
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 import QPainleve.Algebra.Group.Action.Pow
 
 /-!
@@ -30,7 +29,7 @@ variable {R W M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {m r : ℕ} {a : ℤ} {p : Rˣ} {F : M ≃ₗ[R] M}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
 
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 variable [AddCommMonoid W] [Module R W] {q : Rˣ}
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M}

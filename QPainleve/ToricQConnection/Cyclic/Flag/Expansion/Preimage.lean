@@ -16,8 +16,6 @@ import TauCeti.RingTheory.AdicCompletion.Finite
 
 Every stage is indexed in the local parameter. The pullbacks exhaust the
 source, and the common intersection is precisely the kernel of expansion.
-Each normalized global character transports all stages, including the
-intermediate ones, by its signed degree.
 -/
 
 public noncomputable section
@@ -33,7 +31,7 @@ attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
-variable {p q : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
+variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     {W : Type*} [AddCommMonoid W] [Module R W]
 
@@ -108,33 +106,7 @@ theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ
     rw [mem_expansionStep, h]
     exact (D.lattice k j).toSubmodule.zero_mem
 
-variable {f} {B : Operators q (Module.End R W)} {s : ℤ}
-
-/-- The global monomial of exponents `(i,j)` shifts every preimage by
-`m * s * i + a * j` when the global coordinate is `z ^ s`. -/
-theorem characterAction_smul_expansionStep (hp : p ^ s = q)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
-    (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    B.characterAction (i, j) • D.expansionStep f k l =
-      D.expansionStep f (k + (m * (s * i) + a * j)) l := by
-  let A := Operators.ofRescale D.semilinear hp
-  have ht : A.characterAction (i, j) • lat(k,l).restrictScalars R =
-      lat(k + (m * (s * i) + a * j),l).restrictScalars R := by
-    rw [Operators.characterAction_smul, Operators.toLinearEquiv_ofRescale_X,
-      Operators.toLinearEquiv_ofRescale_F, ← zpow_mul]
-    exact D.translate_eq k l (s * i) j
-  have he (w : W) : f (B.characterAction (i, j) w) = A.characterAction (i, j) (f w) := by
-    rw [Operators.characterAction_apply, Operators.characterAction_apply]
-    exact (B.mem_intertwiners_iff_semiconj_lift A f).mp hf _ w
-  ext w
-  obtain ⟨x, rfl⟩ := (B.characterAction (i, j)).surjective w
-  rw [expansionStep, expansionStep, ← ht, mem_comap, he]
-  change B.characterAction (i, j) x ∈
-    (lat(k,l).restrictScalars R |>.comap f).map (B.characterAction (i, j)).toLinearMap ↔
-    A.characterAction (i, j) (f x) ∈ (lat(k,l).restrictScalars R).map
-      (A.characterAction (i, j)).toLinearMap
-  rw [mem_map_equiv, mem_map_equiv, LinearEquiv.symm_apply_apply,
-    LinearEquiv.symm_apply_apply, mem_comap]
+variable {f}
 
 /-- Every intermediate lattice is recovered by taking the power series span
 of expansions that meet its bound. -/

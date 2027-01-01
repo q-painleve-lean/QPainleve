@@ -38,13 +38,13 @@ def coordinate (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
   simpa using coordinate_zpow_apply (R := R) (-1) x
 
 /-- The carrier of a translated submodule is the same translate by the coordinate unit. -/
-theorem coe_coordinate_zpow_smul (k : ℤ) (S : Submodule R M) :
+@[simp↓] theorem coe_coordinate_zpow_smul (k : ℤ) (S : Submodule R M) :
     (↑((coordinate R M ^ k) • S) : Set M) = (unitX : R⸨X⸩ˣ) ^ k • (S : Set M) := by
   change (coordinate R M ^ k) '' (S : Set M) = _
   rw [show ⇑(coordinate R M ^ k) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ k • x from
     funext (coordinate_zpow_apply k), Set.image_smul]
 
-theorem _root_.Submodule.coe_coordinate_smul (S : Submodule R M) :
+@[simp↓] theorem _root_.Submodule.coe_coordinate_smul (S : Submodule R M) :
     (↑(coordinate R M • S) : Set M) = (unitX : R⸨X⸩ˣ) • (S : Set M) := by
   simpa only [zpow_one] using coe_coordinate_zpow_smul 1 S
 

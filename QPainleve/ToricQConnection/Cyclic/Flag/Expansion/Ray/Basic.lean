@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
+import QPainleve.ToricQConnection.Cyclic.Expansion
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
 # Oriented ray filtrations of a projective cyclic flag
@@ -53,12 +55,18 @@ theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W
   rw [isRayEquivariant_def]
   intro χ k
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
-    ← Operators.characterAction_toLinearMap, ← degree_characterCoordinates b w χ, hx, hy,
+    ← degree_characterCoordinates b w χ, hx, hy,
     degree_apply]
   obtain ⟨x, y⟩ := characterCoordinates b χ
-  change B.characterAction (x, y) • D.expansionStep f (k + l) j =
+  have hi := (B.mem_intertwiners_iff _ f).mp hf
+  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M ^ s) • f w := by
+    rw [← Operators.toLinearEquiv_ofRescale_X D.semilinear hp]
+    exact hi.2 w
+  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
+    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
+  change (D.expansionStep f (k + l) j).map (B.lift (Z q (x, y))) =
     D.expansionStep f (k + (x * (m * s) + y * a) + l) j
-  rw [D.characterAction_smul_expansionStep hp hf]
+  rw [D.map_character_expansionStep hX hY]
   congr 1
   ring
 
@@ -90,14 +98,11 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
       Operators.unitX_zpow_smul_range_of_mem_intertwiners hf 1
   have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
     L.span_eq_top hz hsp
-  have he := (zeroEquiv t d D.m_pos D.semilinear hc.cyclic hX hY
-    (le_top.trans_eq hd.symm) n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [funext (zeroEquiv_apply t d D.m_pos D.semilinear hc.cyclic hX hY
-    (le_top.trans_eq hd.symm) n D)] at he
-  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
-  exact he
+  apply D.isScalarFlag_zero_expansionStep hX hY _ n
+  rw [hc.flag.first, hd]
+  exact le_top
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
 the inverse boundary character. Thus the original labels reappear. -/
@@ -126,13 +131,11 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
       Operators.unitX_zpow_smul_range_of_mem_intertwiners hf (-1)
   have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
     L.span_eq_top hz hsp
-  have he := (inftyEquiv t d D.m_pos D.semilinear hc.cyclic hX hY
-    (le_top.trans_eq hd.symm) n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [funext (inftyEquiv_apply t d D.m_pos D.semilinear hc.cyclic hX hY
-    (le_top.trans_eq hd.symm) n D)] at he
-  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
-  exact he
+  rw [add_right_comm n (m : ℤ) 1]
+  apply D.isScalarFlag_infty_expansionStep hX hY _ n
+  rw [hc.flag.first, hd]
+  exact le_top
 
 end QPainleve.ToricQConnection.CyclicEndFlag

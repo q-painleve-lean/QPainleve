@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Step
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
-public import TauCeti.Algebra.Module.Equiv.Basic
-public import QPainleve.ToricQConnection.Cyclic.Expansion
+import TauCeti.Algebra.Module.Equiv.Basic
+import QPainleve.RingTheory.Nakayama.Action
+import TauCeti.RingTheory.PowerSeries.Jacobson
 
 /-!
 # Recovering a cyclic end flag from the torus
@@ -50,6 +51,26 @@ variable [AddCommGroup W] [Module R W] {B : Operators q (Module.End R W)} {f : W
 local notation "Y" => toLinearEquiv B.F
 
 local notation "X" => toLinearEquiv B.X
+
+private theorem span_range_eq_top_of_step
+    (c : HasCyclicStep z F m a u v P) (hF : F * z = smulOfUnit p * z * F)
+    (hz : z • f.range = f.range) (hy : F • f.range = f.range)
+    (hd : P ≤ T • P ⊔ f.range) : span R⸨X⸩ (Set.range f) = ⊤ := by
+  let S := MulAction.stabilizer (M ≃ₗ[R] M) f.range
+  have hs : T ∈ S := S.mul_mem (S.zpow_mem hz u) (S.zpow_mem hy v)
+  have hp : T ^ m • P ≤ (Ring.jacobson R⟦X⟧ • L.toSubmodule).restrictScalars R := by
+    rw [c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F) hF (smulOfUnit_smul p _)]
+    intro x hx
+    rw [← SetLike.mem_coe, Submodule.coe_coordinate_smul] at hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    change (unitX : R⸨X⸩ˣ) • y ∈ Ring.jacobson R⟦X⟧ • L.toSubmodule
+    rw [Units.smul_def, val_unitX, ← PowerSeries.coe_X, ← LaurentSeries.coe_algebraMap,
+      IsScalarTower.algebraMap_smul]
+    exact smul_mem_smul (PowerSeries.mem_jacobson_iff.mpr (by simp)) hy
+  have hl := L.fg.le_span_of_le_smul_sup hd (show T • f.range = f.range from hs).le hp
+  have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)
+  rw [span_span_of_tower, L.span_eq_top, LinearMap.coe_range] at h
+  exact top_unique h
 
 section Zero
 
@@ -109,12 +130,14 @@ def zeroEquiv (hm : 0 < m)
     Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F, toLinearEquiv_ofLinearEquiv]
 
 /-- Recover the translated lattice by spanning the corresponding torus step. -/
-@[simp↓] theorem lattice_zeroEquiv_symm (hf : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ)
+@[simp↓] theorem lattice_zeroEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
     (((zeroEquiv t d hm hF c hX hY hd n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
+  have hf := span_range_eq_top_of_step c (mul_coordinate hF) hz
+    ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf n
     (zeroEquiv t d hm hF c hX hY hd n)
     (fun D ↦ funext (zeroEquiv_apply t d hm hF c hX hY hd n D)) C j
@@ -160,7 +183,7 @@ def inftyEquiv (hm : 0 < m)
     CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
-  let A := Operators.ofLinearEquivs (Operators.mul_inv_of_mul_eq_smulOfUnit (mul_coordinate hF))
+  let A := Operators.ofLinearEquivs (LinearEquiv.mul_inv_of_mul_eq_smulOfUnit (mul_coordinate hF))
   have hi : f ∈ B.intertwiners A := by
     rw [B.mem_intertwiners_iff, show A.X = ofLinearEquiv z⁻¹ from Operators.ofLinearEquivs_X _,
       show A.F = ofLinearEquiv F from Operators.ofLinearEquivs_F _]
@@ -199,13 +222,15 @@ def inftyEquiv (hm : 0 < m)
     Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F, toLinearEquiv_ofLinearEquiv, inv_inv]
 
 /-- Recover the translated lattice by spanning the corresponding torus step. -/
-@[simp↓] theorem lattice_inftyEquiv_symm (hf : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ)
+@[simp↓] theorem lattice_inftyEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
     (((inftyEquiv t d hm hF c hX hY hd n).symm C).lattice (n + m) j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
       (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
+  have hf := span_range_eq_top_of_step c (mul_coordinate hF) hz
+    ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf (n + m)
     (inftyEquiv t d hm hF c hX hY hd n)
     (fun D ↦ funext (inftyEquiv_apply t d hm hF c hX hY hd n D)) C j

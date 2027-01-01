@@ -38,4 +38,17 @@ theorem smulOfUnit_ordered (a b : Rˣ) (e g : M ≃ₗ[R] M) (i j : ℤ) :
   simpa only [smulOfUnit_zpow, smulOfUnit_mul] using
     (smulOfUnit_commute a e).ordered_rescale (smulOfUnit_commute b g) (smulOfUnit_commute b e) i j
 
+/-- Reversing the coordinate reverses the commutation scalar. -/
+theorem mul_inv_of_mul_eq_smulOfUnit {z g : M ≃ₗ[R] M} {q : Rˣ}
+    (h : g * z = smulOfUnit q⁻¹ * z * g) :
+    g * z⁻¹ = smulOfUnit q * z⁻¹ * g := by
+  apply mul_left_cancel (a := z)
+  rw [← mul_assoc z _ g, ← mul_assoc z (smulOfUnit q),
+    ← (smulOfUnit_commute q z).eq,
+    mul_assoc (smulOfUnit q) z, mul_inv_cancel, mul_one]
+  apply mul_right_cancel (b := z)
+  rw [mul_assoc, mul_assoc g, inv_mul_cancel, mul_one, mul_assoc _ g, h,
+    ← mul_assoc (smulOfUnit q) _ g, ← mul_assoc, ← smulOfUnit_mul,
+    mul_inv_cancel, smulOfUnit_one, one_mul]
+
 end LinearEquiv
