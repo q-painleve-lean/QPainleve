@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.AdicCompletion.FilteredMap
 public import QPainleve.Algebra.Module.LinearMap.Rescale
+import TauCeti.Algebra.Group.Action.Basic
 
 /-!
 # Rescaling the parameter on a completed module
@@ -27,8 +28,7 @@ variable {R S M N : Type*} [Ring R] [CommRing S] [SMul R S]
     [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
     {z : S} {c : R}
 
-local instance : SMulCommClass S R N where
-  smul_comm s r x := by rw [← smul_one_smul S r, smul_comm s, smul_one_smul]
+local instance : SMulCommClass S R N := TauCeti.smulCommClass_of_isScalarTower S
 
 local notation "I" => Ideal.span (singleton z : Set S)
 

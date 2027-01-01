@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.AdicCompletion.FilteredMap
+import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.RingTheory.AdicCompletion.Basic
 
@@ -59,10 +60,10 @@ theorem sub_of_mem_range_mapFiltered_of_val_eq {x : AdicCompletion J N} {y : N}
 
 include hJ hc in
 theorem range_of_sup_range_mapFiltered_eq_top : range j ⊔ Q = ⊤ := by
-  refine eq_top_iff.mpr fun x _ ↦ ?_
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  exact Submodule.mem_sup.mpr ⟨_, mem_range_self j y, _,
-    f.sub_of_mem_range_mapFiltered_of_val_eq hf hJ hc hy.symm, add_sub_cancel ..⟩
+  have hd := congrArg (Submodule.restrictScalars R)
+    (sup_pow_smul_top_eq_top (AdicCompletion.range_of_sup_smul_top_eq_top hJ N) n)
+  rw [restrictScalars_sup, restrictScalars_top, ← range_restrictScalars] at hd
+  exact top_le_iff.mp (hd.ge.trans (sup_le_sup_left hc _))
 
 /-- The map to the completion induces an equivalence on cokernels
 as soon as both image conditions are determined at order `n`. -/

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Step
 import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.LinearAlgebra.End.Basic
 import QPainleve.Algebra.Module.LinearMap.Rescale
 
 /-!
@@ -52,10 +53,10 @@ def turnEquiv (c : HasCyclicStep z F m a u v L) : L ≃ₗ[R] L :=
 
 @[simp] theorem coe_parameterMap_pow (k : ℕ) (x : L) :
     ((c.parameterMap ^ k) x).val = ((T) ^ k) x.val := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ', pow_succ' (T), mul_apply_eq_comp, mul_apply_eq_comp,
-      coe_parameterMap, ih]
+  have he : L.subtype.comp c.parameterMap = (T).toLinearMap.comp L.subtype :=
+    LinearMap.ext c.coe_parameterMap
+  simpa only [FunLike.coe_pow_eq_iterate] using!
+    (Module.End.pow_apply_of_comp_eq he k x).symm
 
 theorem injective_parameterMap : Function.Injective c.parameterMap :=
   fun _ _ hxy ↦ Subtype.ext ((T).injective (congrArg Subtype.val hxy))

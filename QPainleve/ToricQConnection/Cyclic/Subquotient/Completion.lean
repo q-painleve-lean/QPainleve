@@ -104,10 +104,12 @@ local notation "π" => firstReduction c h ht hm
 the original cyclic quotient class of an arbitrary completed vector. -/
 theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quotient.mk y) :
     π x = Submodule.Quotient.mk y := by
-  rw [← firstReduction_of c h ht hm, ← sub_eq_zero, ← map_sub, ← LinearMap.mem_ker,
-    ker_firstReduction]
-  exact c.parameterMap.sub_of_mem_range_mapFiltered_of_val_eq filtered
-    (Submodule.fg_span_singleton t) (c.smul_top_le_range_completedParameter h ht hm) hy
+  erw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
+    completedQuotientEquiv, LinearEquiv.symm_trans_apply,
+    c.parameterMap.quotientRangeMapFilteredEquiv_symm_mk_of_val_eq filtered
+      (Submodule.fg_span_singleton t) (c.smul_top_le_range_parameterMap h ht hm)
+      (c.smul_top_le_range_completedParameter h ht hm) hy]
+  rfl
 
 theorem surjective_firstReduction : Function.Surjective π :=
   (E).symm.surjective.comp (Q).mkQ_surjective
