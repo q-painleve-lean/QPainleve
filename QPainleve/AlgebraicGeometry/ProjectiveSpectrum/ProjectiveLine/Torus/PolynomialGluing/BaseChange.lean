@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.LaurentBaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Recovery
-import QPainleve.Algebra.Polynomial.Laurent.BaseChange
+public import QPainleve.Algebra.Polynomial.Laurent.BaseChange
 import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
@@ -133,6 +133,20 @@ def pullbackLaurentEquiv : Γ(V, U(S)) ≃ₗ[S[T;T⁻¹]] N := by
   have := isScalarTower_laurentModule S V
   exact (L.isBaseChange_pullbackLaurent S).laurentEquiv
     (u := fun x ↦ (T 1 : R[T;T⁻¹]) • x) (L.pullbackLaurent_T_smul S 1) ht hf
+
+@[simp] theorem pullbackLaurentEquiv_toLinearMap :
+    letI := sectionsBaseModule S V U(S)
+    letI := Module.compHom Γ(V, U(S)) (algebraMap R S)
+    letI := IsScalarTower.of_compHom R S Γ(V, U(S))
+    letI := isScalarTower_laurentModule S V
+    (L.pullbackLaurentEquiv S hf ht).toLinearMap =
+      (L.isBaseChange_pullbackLaurent S).laurentLift
+        (u := fun x ↦ (T 1 : R[T;T⁻¹]) • x) (L.pullbackLaurent_T_smul S 1) ht := by
+  let := sectionsBaseModule S V U(S)
+  let := Module.compHom Γ(V, U(S)) (algebraMap R S)
+  have := IsScalarTower.of_compHom R S Γ(V, U(S))
+  have := isScalarTower_laurentModule S V
+  rw [pullbackLaurentEquiv, IsBaseChange.laurentEquiv_toLinearMap]
 
 @[simp] theorem pullbackLaurentEquiv_apply (x : M) :
     L.pullbackLaurentEquiv S hf ht (L.pullbackLaurent S x) = f x := by

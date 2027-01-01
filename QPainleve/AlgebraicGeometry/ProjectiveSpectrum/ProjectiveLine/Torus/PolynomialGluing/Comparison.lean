@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.BaseChange
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Extension
-import QPainleve.Algebra.Polynomial.Laurent.BaseChange
 
 /-!
 # Comparing pullback and gluing

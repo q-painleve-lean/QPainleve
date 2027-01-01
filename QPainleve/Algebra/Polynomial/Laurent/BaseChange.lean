@@ -44,6 +44,9 @@ def laurentLift : N →ₗ[S[T;T⁻¹]] P where
     | smul s n ih => rw [smul_comm, map_smul, ih, map_smul, smul_comm]
     | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add])
 
+@[simp] theorem laurentLift_restrictScalars :
+    (hf.laurentLift hT hU).restrictScalars S = hf.lift g := by rfl
+
 @[simp] theorem laurentLift_apply (x : M) :
     hf.laurentLift hT hU (f x) = g x := hf.lift_eq g x
 
@@ -55,6 +58,9 @@ def laurentEquiv : N ≃ₗ[S[T;T⁻¹]] P :=
   LinearEquiv.ofBijective (hf.laurentLift hT hU)
     ((hf.bijective_iff_of_comp_eq ((hf.laurentLift hT hU).restrictScalars S)
       (hf.laurentLift_apply hT hU)).mpr hg)
+
+@[simp] theorem laurentEquiv_toLinearMap :
+    (hf.laurentEquiv hT hU hg).toLinearMap = hf.laurentLift hT hU := by rfl
 
 @[simp] theorem laurentEquiv_apply (x : M) :
     hf.laurentEquiv hT hU hg (f x) = g x := hf.laurentLift_apply hT hU x
