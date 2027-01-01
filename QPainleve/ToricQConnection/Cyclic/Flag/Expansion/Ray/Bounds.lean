@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.RayStep
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Step
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-!

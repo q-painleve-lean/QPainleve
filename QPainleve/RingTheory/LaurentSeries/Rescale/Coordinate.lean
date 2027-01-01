@@ -44,14 +44,14 @@ theorem coe_coordinate_zpow_smul (k : ℤ) (S : Submodule R M) :
   rw [show ⇑(coordinate R M ^ k) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ k • x from
     funext (coordinate_zpow_apply k), Set.image_smul]
 
-theorem coe_coordinate_smul (S : Submodule R M) :
+theorem _root_.Submodule.coe_coordinate_smul (S : Submodule R M) :
     (↑(coordinate R M • S) : Set M) = (unitX : R⸨X⸩ˣ) • (S : Set M) := by
   simpa only [zpow_one] using coe_coordinate_zpow_smul 1 S
 
-theorem coordinate_smul_range_eq_iff {W : Type*} [AddCommMonoid W] [Module R W]
+theorem _root_.LinearMap.coordinate_smul_range_eq_iff {W : Type*} [AddCommMonoid W] [Module R W]
     (f : W →ₗ[R] M) :
     coordinate R M • f.range = f.range ↔ (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
-  rw [← SetLike.coe_set_eq, coe_coordinate_smul, LinearMap.coe_range]
+  rw [← SetLike.coe_set_eq, Submodule.coe_coordinate_smul, LinearMap.coe_range]
 
 /-- Semilinearity for rescaling implies the cyclic commutation relation. -/
 theorem mul_coordinate {p : Rˣ} {F : M ≃ₗ[R] M}

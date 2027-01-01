@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.RayStep
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Step
 public import QPainleve.Algebra.QuantumTorus.Character
 import QPainleve.Algebra.Group.Action.Pow
 

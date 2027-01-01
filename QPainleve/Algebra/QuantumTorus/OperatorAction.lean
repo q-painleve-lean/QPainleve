@@ -93,13 +93,16 @@ namespace Operators
 
 open LinearEquiv LinearMap.GeneralLinearGroup
 
+@[simp] theorem _root_.LinearMap.GeneralLinearGroup.toLinearEquiv_ofLinearEquiv
+    (e : M ≃ₗ[R] M) : toLinearEquiv (ofLinearEquiv e) = e := by rfl
+
 section
 
 variable {x g : M ≃ₗ[R] M} (h : g * x = smulOfUnit q * x * g)
 
 /-- A pair of linear automorphisms satisfying the quantum torus relation.
 The two projections reduce to the given automorphisms. -/
-@[expose] noncomputable def ofLinearEquivs : Operators q (Module.End R M) where
+noncomputable def ofLinearEquivs : Operators q (Module.End R M) where
   X := ofLinearEquiv x
   F := ofLinearEquiv g
   relation := by

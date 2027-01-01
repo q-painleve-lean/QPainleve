@@ -59,6 +59,12 @@ theorem rayStep_first (k : ℤ) :
     D.rayStep f k 0 = D.rayStep f (k + 1) (Fin.last r) := by
   rw [rayStep, rayStep, lattice_first]
 
+-- When the flag is empty, the last index is zero and this rewrite would repeat.
+@[simp] theorem rayStep_first_of_neZero [NeZero r] (k : ℤ) :
+    D.rayStep f k 0 = D.rayStep f (k + 1) (Fin.last r) := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne r)
+  exact D.rayStep_first f k
+
 theorem rayStep_right_monotone (k : ℤ) : Monotone (D.rayStep f k) := by
   intro i j hij w hw
   exact (D.mem_rayStep f).mpr (D.lattice_right_monotone k hij ((D.mem_rayStep f).mp hw))
