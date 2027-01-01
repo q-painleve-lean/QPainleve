@@ -27,18 +27,17 @@ variable {R : Type*} [CommRing R] {q : Rˣ}
 open LinearMap.GeneralLinearGroup in
 /-- Every ordered translate of a Laurent-spanning lattice allows approximation
 by a spanning intertwiner with coordinate-stable range. -/
-theorem le_sup_range_of_span_eq_top {M : Type*} [AddCommGroup M] [Module R M]
+theorem smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+    {M : Type*} [AddCommGroup M] [Module R M]
     [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     {W : Type*} [AddCommMonoid W] [Module R W] {f : W →ₗ[R] M}
     {B : Operators q (Module.End R W)} {A : Operators q (Module.End R M)}
     (hf : f ∈ B.intertwiners A) (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
     (hsp : span R⸨X⸩ (Set.range f) = ⊤) {L : Submodule R⟦X⟧ M}
     (hL : span R⸨X⸩ (L : Set M) = ⊤) (b c : ℤ) :
-    L.restrictScalars R ≤
-      (toLinearEquiv A.X ^ b * toLinearEquiv A.F ^ c) • L.restrictScalars R ⊔ f.range := by
+    (toLinearEquiv A.X ^ b * toLinearEquiv A.F ^ c) • L.restrictScalars R ⊔ f.range = ⊤ := by
   have he : (toLinearEquiv A.X ^ b * toLinearEquiv A.F ^ c) • f.range = f.range := by
     simpa only [zpow_one] using ordered_zpow_smul_range hf b c 1
-  rw [LinearMap.smul_restrictScalars_sup_range_eq_top_of_span_eq_top hz hsp hL he.le]
-  exact le_top
+  exact LinearMap.smul_restrictScalars_sup_range_eq_top_of_span_eq_top hz hsp hL he.le
 
 end QPainleve.IntegralTorus.Operators

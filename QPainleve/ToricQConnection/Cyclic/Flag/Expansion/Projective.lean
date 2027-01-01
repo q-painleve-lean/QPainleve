@@ -66,7 +66,8 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
   have hc : HasCyclicStep (toLinearEquiv (A).X) (toLinearEquiv (A).F) m a u v P := by
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one] using c
   let e := zeroExpansionEquiv t d hf hc
-    (le_sup_range_of_span_eq_top hf (zero_range hF hf) hsp L.span_eq_top u v) n
+    (le_top.trans_eq (Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+      hf (zero_range hF hf) hsp L.span_eq_top u v).symm) n
   refine (stageEquiv hm hF t d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
@@ -82,7 +83,7 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
     D.restrictScalars_lattice c.bezout]
 
 /-- The inverse equivalence at zero takes the power series span at the tested degree. -/
-@[simp] theorem lattice_zeroEquiv_symm (n : ℤ)
+@[simp↓] theorem lattice_zeroEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
     (((zeroEquiv hm c hsp hF hf t d n).symm C).lattice n j).toSubmodule =
@@ -116,9 +117,10 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
   have hc : HasCyclicStep (toLinearEquiv (A).X)⁻¹ (toLinearEquiv (A).F) m a u v P := by
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
       using c
-  have hd := le_sup_range_of_span_eq_top hf (infty_range hF hf) hsp L.span_eq_top (-u) v
+  have hd := Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+    hf (infty_range hF hf) hsp L.span_eq_top (-u) v
   rw [zpow_neg, ← inv_zpow] at hd
-  let e := inftyExpansionEquiv t d hf hc hd n
+  let e := inftyExpansionEquiv t d hf hc (le_top.trans_eq hd.symm) n
   refine (stageEquiv hm hF _ d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
