@@ -50,23 +50,18 @@ theorem mem_range_iff_mem_span_of_exact
   have : IsScalarTower A B P := IsScalarTower.of_compHom A B P
   have := IsScalarTower.to₁₃₄ A B D P
   let e := (hi.comp hf).equiv
-  have hz (y : P) (hy : y ∈ Submodule.span C (Set.range (f ∘ i))) :
-      ∀ c : C, rTensor M q (e.symm (c • y)) = 0 := by
-    induction hy using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨m, rfl⟩ := hy
-      intro c
+  intro hx
+  have h : rTensor M q (e.symm (f x)) = 0 := by
+    refine Submodule.closure_induction (p := fun y _ ↦ rTensor M q (e.symm y) = 0)
+      (by simp) ?_ ?_ hx
+    · intro x y _ _ hx hy
+      rw [map_add, map_add, hx, hy, zero_add]
+    · rintro c _ ⟨m, rfl⟩
       have h : e (algebraMap C D c ⊗ₜ[A] m) = c • (f ∘ i) m := by
         unfold e
-        rw [ equiv_tmul, IsScalarTower.algebraMap_smul]
+        rw [equiv_tmul, IsScalarTower.algebraMap_smul]
         rfl
       rw [← h, LinearEquiv.symm_apply_apply, rTensor_tmul, hc, zero_tmul]
-    | zero => simp
-    | add x y _ _ hx hy => intro c; rw [smul_add, map_add, map_add, hx, hy, zero_add]
-    | smul a y _ hy => intro c; rw [← mul_smul]; exact hy _
-  intro hx
-  have h := hz _ hx 1
-  rw [one_smul] at h
   have hnat (u : B ⊗[A] M) :
       f (hi.equiv u) = e (rTensor M ((Algebra.linearMap B D).restrictScalars A) u) := by
     induction u using TensorProduct.inductionOn with
@@ -77,13 +72,8 @@ theorem mem_range_iff_mem_span_of_exact
   rw [← hi.equiv.apply_symm_apply x, hnat, LinearEquiv.symm_apply_apply,
     ← rTensor_comp_apply, rTensor_exact M he hs] at h
   obtain ⟨u, hu⟩ := h
-  refine ⟨(TensorProduct.lid A M) u, ?_⟩
-  conv_rhs => rw [← hi.equiv.apply_symm_apply x, ← hu]
-  clear hu
-  induction u using TensorProduct.inductionOn with
-  | tmul a m =>
-    rw [lid_tmul, map_smul, rTensor_tmul, equiv_tmul, Algebra.linearMap_apply,
-      IsScalarTower.algebraMap_smul]
-  | add u v hu hv => rw [map_add, map_add, hu, hv, map_add, map_add]
+  refine ⟨TensorProduct.lid A M u, hi.equiv.symm.injective ?_⟩
+  rw [hi.equiv_symm_apply, TensorProduct.includeRight_lid]
+  exact hu
 
 end IsBaseChange

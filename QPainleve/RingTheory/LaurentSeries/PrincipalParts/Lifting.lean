@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
-public import QPainleve.RingTheory.LaurentSeries.PolynomialSubmodule
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import QPainleve.LinearAlgebra.Pi.Span
 import QPainleve.RingTheory.LaurentSeries.Approximation
 

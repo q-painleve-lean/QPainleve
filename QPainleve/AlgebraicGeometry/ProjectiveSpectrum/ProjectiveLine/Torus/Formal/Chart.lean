@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Expansion
+public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # Formal extension criterion for morphisms on the torus -/
@@ -43,6 +44,16 @@ def torusExpansion : letI := laurentModuleAt R M i
     Γ(M, U) →ₗ[R[T;T⁻¹]] torusExpansionModule R M i :=
   letI := laurentModuleAt R M i
   TensorProduct.mk _ _ _ 1
+
+open TauCeti.LaurentSeries in
+/-- The parameter of the chosen chart becomes the local variable
+in the Laurent expansion, including for negative powers. -/
+theorem torusExpansion_T_smul (n : ℤ) (x : Γ(M, U)) :
+    torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x) =
+      (unitX : R⸨X⸩ˣ) ^ n • torusExpansion R M i x := by
+  let := laurentModuleAt R M i
+  rw [← laurentModuleAt_smul, _root_.map_smul, ← IsScalarTower.algebraMap_smul R⸨X⸩,
+    algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
 
 /-- Expansion uses the whole module at this end. -/
 theorem isBaseChange_torusExpansion : letI := laurentModuleAt R M i

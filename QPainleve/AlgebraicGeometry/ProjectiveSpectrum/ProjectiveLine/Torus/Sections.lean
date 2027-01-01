@@ -40,17 +40,6 @@ theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
     p • x = torusCoordinateAlgEquiv R i p • x := by rfl
 
-/-- Use the Laurent coordinate at zero for scalars on the torus. This module structure
-is opt-in, so changing coordinates does not change instance search for sections. -/
-abbrev laurentModule : Module R[T;T⁻¹] Γ(M, U) :=
-  laurentModuleAt R M 0
-
-attribute [local instance] laurentModule
-
-theorem laurentModule_smul (p : R[T;T⁻¹]) (x : Γ(M, U)) :
-    p • x = torusCoordinateAlgEquiv R 0 p • x :=
-  laurentModuleAt_smul R M 0 p x
-
 /-- Laurent multiplication extends the structural action of the base. -/
 theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
     letI := laurentModuleAt R M i
@@ -63,8 +52,10 @@ theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
 
 /-- In particular, monomials act by powers of the transition unit. -/
 theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
+    letI := laurentModuleAt R M 0
     (T n : R[T;T⁻¹]) • x = (affineCoordinateUnit R (V := U) inf_le_left inf_le_right ^ n) • x := by
-  rw [laurentModule_smul, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
+  let := laurentModuleAt R M 0
+  rw [laurentModuleAt_smul R M 0, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
 
 /-- A bundle gives a finite projective module over the Laurent ring of the base. -/
 theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)

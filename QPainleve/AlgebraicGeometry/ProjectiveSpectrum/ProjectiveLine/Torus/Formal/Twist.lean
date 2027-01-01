@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.FormalChart
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
-public import TauCeti.RingTheory.LaurentSeries.Basic
 
 /-! # Twists as shifts of the two formal charts -/
 
@@ -37,15 +36,6 @@ variable (i : Fin 2)
 
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 local notation "X" => affineCoordinateUnit R (V := U) inf_le_left inf_le_right
-
-/-- The parameter of the chosen chart becomes the local variable
-in the Laurent expansion, including for negative powers. -/
-theorem torusExpansion_T_smul (n : ℤ) (x : Γ(M, U)) :
-    torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x) =
-      (unitX : R⸨X⸩ˣ) ^ n • torusExpansion R M i x := by
-  let := laurentModuleAt R M i
-  rw [← laurentModuleAt_smul, _root_.map_smul, ← IsScalarTower.algebraMap_smul R⸨X⸩,
-    algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
 
 /-- Twisting by `a[0] + b[∞]` shifts the chart at zero by `-a` and
 the chart at infinity by `-b`, each in its own local parameter. -/

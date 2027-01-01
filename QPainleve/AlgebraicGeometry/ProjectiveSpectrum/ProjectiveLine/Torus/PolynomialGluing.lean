@@ -89,7 +89,11 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
 
-attribute [local instance] Scheme.algebraOfOver laurentModule
+attribute [local instance] Scheme.algebraOfOver
+
+/-- Use the Laurent coordinate at zero for the gluing comparison. -/
+local instance gluedTorusModule (N : (projectiveLine R).Modules) : Module R[T;T⁻¹] Γ(N, U) :=
+  laurentModuleAt R N 0
 
 private abbrev inverseTorusCoordinate := (torusCoordinateAlgEquiv R 0).symm.toRingEquiv
 
@@ -177,7 +181,8 @@ def gluedLaurentEquiv : Γ(E, U) ≃ₗ[R[T;T⁻¹]] M :=
     map_smul' := by
       intro p x
       change f (p • x) = p • (show M from f x)
-      rw [laurentModule_smul, map_smul, toTorusLattices_overlap_smul, AlgEquiv.symm_apply_apply] }
+      rw [laurentModuleAt_smul R _ 0, map_smul, toTorusLattices_overlap_smul,
+        AlgEquiv.symm_apply_apply] }
 
 theorem gluedLaurentEquiv_apply (x : Γ(E, U)) :
     L.gluedLaurentEquiv x = gluedTorusEquiv R L.toTorusLattices x := by rfl

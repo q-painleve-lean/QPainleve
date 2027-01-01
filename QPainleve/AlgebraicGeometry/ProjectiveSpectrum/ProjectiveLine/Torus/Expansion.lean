@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
-public import QPainleve.RingTheory.LaurentSeries.PolynomialLattice
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Lattice
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 
 /-!
