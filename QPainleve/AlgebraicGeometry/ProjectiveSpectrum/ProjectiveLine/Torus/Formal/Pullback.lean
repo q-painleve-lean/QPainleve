@@ -28,7 +28,6 @@ local notation "D(" A "," i ")" =>
   Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule A (Fin 2 → A)) (coord A i)
 local notation "U(" A ")" => D(A, 0) ⊓ D(A, 1)
 local notation "B(" M ")" => Functor.obj (pullback (baseChangeProjection R S)) M
-local notation "τ" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
 
 attribute [local instance] Scheme.algebraOfOver
 
@@ -36,15 +35,13 @@ variable (M : (projectiveLine R).Modules) (i : Fin 2)
 
 open Submodule
 
-private theorem map_inclusion (a : R⟦X⟧) :
-    τ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap S⟦X⟧ S⸨X⸩ (algebraMap R⟦X⟧ S⟦X⟧ a) :=
-  DFunLike.congr_fun (LaurentSeries.mapRingHom_comp_algebraMap (algebraMap R S)) a
-
 /-- Pullback carries regular expansions to regular expansions for an
 arbitrary sheaf of modules. -/
 theorem mapsTo_baseChangeTorusExpansion_formalChart :
     Set.MapsTo (baseChangeTorusExpansion S M i) (formalChart R M i) (formalChart S B(M) i) := by
-  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (map_inclusion S)
+  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
+    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
+      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
   have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _
   rw [Set.mapsTo_iff_image_subset, formalChart_eq_span, ← hf, ← span_le (R := S⟦X⟧),
     span_image_span, span_le]
@@ -65,7 +62,9 @@ theorem formalChart_pullback_eq_span [M.IsQuasicoherent] :
   let := laurentModuleAt S B(M) i
   let := sectionsBaseModule S B(M) U(S)
   have := isScalarTower_laurentModule S B(M) i
-  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (map_inclusion S)
+  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
+    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
+      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
   let g := (torusExpansion S B(M) i).restrictScalars S
   rw [formalChart_eq_span, formalChart_eq_span, chartRange_pullback_eq_span_baseChangeTorusSections]
   have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _

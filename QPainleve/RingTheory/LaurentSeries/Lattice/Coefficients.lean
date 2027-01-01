@@ -21,20 +21,20 @@ open scoped PowerSeries LaurentSeries TensorProduct
 variable {R S U V : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup U] [Module R⟦X⟧ U] [Module R⸨X⸩ U] [IsScalarTower R⟦X⟧ R⸨X⸩ U]
     [AddCommGroup V] [Module S⟦X⟧ V] [Module S⸨X⸩ V] [IsScalarTower S⟦X⟧ S⸨X⸩ V]
-local notation "τ" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
+local notation "τ₀" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
 
 namespace LinearMap
 
 /-- View the extension of a power series submodule inside the new
 punctured module. The map is defined without requiring injectivity. -/
-def liftLaurentCoefficients (f : U →ₛₗ[τ] V) (P : Submodule R⟦X⟧ U) :
-    S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V := by
-  have h (a : R⟦X⟧) :
-      τ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap S⟦X⟧ S⸨X⸩ (algebraMap R⟦X⟧ S⟦X⟧ a) :=
-    DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap (algebraMap R S)) a
-  exact ((f.restrictScalarsₛₗ h).comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
+def liftLaurentCoefficients (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U) :
+    S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V :=
+  let g := f.restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
+    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
+      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
+  (g.comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
 
-@[simp] theorem liftLaurentCoefficients_tmul (f : U →ₛₗ[τ] V) (P : Submodule R⟦X⟧ U)
+@[simp] theorem liftLaurentCoefficients_tmul (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U)
     (a : S⟦X⟧) (x : P) :
     f.liftLaurentCoefficients P (a ⊗ₜ[R⟦X⟧] x) = a • f x := by
   simp only [liftLaurentCoefficients, liftBaseChangeSemilinear_tmul, RingHom.id_apply,
@@ -79,15 +79,13 @@ def coefficientEquiv : S⟦X⟧ ⊗[R⟦X⟧] L.toSubmodule ≃ₗ[S⟦X⟧] Q :
       rw [LinearMap.coe_toLinearMapOfCompHom]
       exact he)))
 
-private theorem coefficientEquiv_tmul (a : S⟦X⟧) (x : L.toSubmodule) :
-    (L.coefficientEquiv hf he (a ⊗ₜ[R⟦X⟧] x) : V) = a • f x := by
-  simp only [coefficientEquiv, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
-    baseChangeEquiv_tmul, LinearMap.coe_toLinearMapOfCompHom]
-
 @[simp] theorem coe_coefficientEquiv_apply (x : S⟦X⟧ ⊗[R⟦X⟧] L.toSubmodule) :
     (L.coefficientEquiv hf he x : V) = f.liftLaurentCoefficients L.toSubmodule x := by
   induction x using TensorProduct.inductionOn with
-  | tmul a x => rw [coefficientEquiv_tmul, LinearMap.liftLaurentCoefficients_tmul]
+  | tmul a x =>
+    rw [LinearMap.liftLaurentCoefficients_tmul]
+    simp only [coefficientEquiv, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
+      baseChangeEquiv_tmul, LinearMap.coe_toLinearMapOfCompHom]
   | add x y hx hy => rw [map_add, Submodule.coe_add, hx, hy, map_add]
 
 @[simp] theorem liftLaurentCoefficients_coefficientEquiv_symm (x : Q) :
