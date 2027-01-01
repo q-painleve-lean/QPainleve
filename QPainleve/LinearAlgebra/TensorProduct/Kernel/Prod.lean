@@ -29,4 +29,31 @@ theorem prod_baseChange_apply_eq_zero_iff (d : M →ₗ[R] N) (a : M →ₗ[R] P
     baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero,
     ← baseChange_eq_lTensor, ← baseChange_eq_lTensor]
 
+variable (d : M →ₗ[R] N) (a : M →ₗ[R] P) (S : Type*) [Semiring S] [Algebra R S]
+
+/-- Adding an equation only shrinks the kernel, over any test algebra. -/
+theorem ker_prod_baseChange_le : ker ((d.prod a).baseChange S) ≤ ker (d.baseChange S) :=
+  fun x hx ↦ ((d.prod_baseChange_apply_eq_zero_iff a S x).mp hx).1
+
+/-- Among the old solutions, the inclusion picks out the zeros of the new equation. -/
+@[simp↓] theorem mem_range_inclusion_ker_prod_baseChange (x : ker (d.baseChange S)) :
+    x ∈ Set.range (Submodule.inclusion (d.ker_prod_baseChange_le a S)) ↔
+      a.baseChange S x.val = 0 := by
+  rw [← LinearMap.coe_range, Submodule.range_inclusion, SetLike.mem_coe,
+    Submodule.mem_comap, LinearMap.mem_ker, prod_baseChange_apply_eq_zero_iff]
+  exact and_iff_right (mem_ker.mp x.property)
+
+/-- If vanishing of the new equation is detected on the image of the solution
+map, its addition cuts out exactly the corresponding subset of the image. -/
+theorem mem_range_comp_inclusion_ker_prod_baseChange_iff {Y : Type*}
+    (e : ker (d.baseChange S) → Y) {A : Y → Prop}
+    (ha : ∀ x : ker (d.baseChange S), a.baseChange S x.val = 0 ↔ A (e x)) (y : Y) :
+    y ∈ Set.range (e ∘ Submodule.inclusion (d.ker_prod_baseChange_le a S)) ↔
+      y ∈ Set.range e ∧ A y := by
+  have h : Set.range (Submodule.inclusion (d.ker_prod_baseChange_le a S)) = e ⁻¹' {y | A y} := by
+    ext x
+    exact (d.mem_range_inclusion_ker_prod_baseChange a S x).trans (ha x)
+  rw [Set.range_comp, h, Set.image_preimage_eq_range_inter]
+  rfl
+
 end LinearMap
