@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
-public import TauCeti.Algebra.Algebra.Tower
 
 /-!
 # Cohomology for transverse projections

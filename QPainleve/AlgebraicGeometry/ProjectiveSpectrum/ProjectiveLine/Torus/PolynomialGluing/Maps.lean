@@ -147,7 +147,11 @@ theorem eq_glueMap_iff (φ : E(L) ⟶ E(K)) :
 
 section Twist
 
-variable (e : M ≃ₗ[R[T;T⁻¹]] N) (a b : ℤ)
+variable {M' N' : Type u}
+    [AddCommGroup M'] [Module R[T;T⁻¹] M'] [AddCommGroup N'] [Module R[T;T⁻¹] N']
+    (L' : PolynomialLattices R M') (K' : PolynomialLattices R N')
+    (e : M ≃ₗ[R[T;T⁻¹]] N) (e' : M' ≃ₗ[R[T;T⁻¹]] N') (a b : ℤ)
+    (f' : M →ₗ[R[T;T⁻¹]] M') (g' : N →ₗ[R[T;T⁻¹]] N')
 
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 local notation "X" => affineCoordinateUnit R (V := U) inf_le_left inf_le_right
@@ -232,6 +236,36 @@ theorem eq_twistIso_iff (φ : E(L) ⊗ 𝒪(a + b) ≅ E(K)) :
   rw [Hom.coe_appₗ, gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, gluedLaurentEquiv_gluedTorusMap]
   rfl
+
+variable (h₀' : (fun z ↦ (T (-a) : R[T;T⁻¹]) • e' z) '' (L'.chart 0 : Set M') =
+      (K'.chart 0 : Set N'))
+    (h₁' : (fun z ↦ (T b : R[T;T⁻¹]) • e' z) '' (L'.chart 1 : Set M') = (K'.chart 1 : Set N'))
+    (hf' : ∀ i, Set.MapsTo f' (L.chart i : Set M) (L'.chart i : Set M'))
+    (hg' : ∀ i, Set.MapsTo g' (K.chart i : Set N) (K'.chart i : Set N'))
+    (h : ∀ x, e' (f' x) = g' (e x))
+
+include h
+
+/-- A commuting square of Laurent maps extends to the two bundles
+after twisting the source by the same two marked divisors. -/
+@[reassoc] theorem twistIso_hom_naturality :
+    L.glueMap L' f' hf' ▷ 𝒪(a + b) ≫ (L'.twistIso K' e' a b h₀' h₁').hom =
+      (L.twistIso K e a b h₀ h₁).hom ≫ K.glueMap K' g' hg' := by
+  apply (L.twistIso K e a b h₀ h₁).inv_comp_eq.mp
+  apply (K.eq_glueMap_iff K' g' hg' _).mpr
+  ext z
+  apply K'.gluedLaurentEquiv.injective
+  simp only [Hom.coe_appₗ, Hom.comp_app, ConcreteCategory.comp_apply,
+    gluedLaurentEquiv_twistIso_hom_app, untwistOnTorus_naturality,
+    gluedLaurentEquiv_glueMap_app, gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app,
+    h, LinearEquiv.apply_symm_apply, gluedLaurentEquiv_gluedTorusMap]
+
+@[reassoc] theorem twistIso_inv_naturality :
+    (L.twistIso K e a b h₀ h₁).inv ≫ L.glueMap L' f' hf' ▷ 𝒪(a + b) =
+      K.glueMap K' g' hg' ≫ (L'.twistIso K' e' a b h₀' h₁').inv := by
+  symm
+  rw [Iso.comp_inv_eq, Category.assoc, twistIso_hom_naturality L K L' K' e e' a b
+    f' g' h₀ h₁ h₀' h₁' hf' hg' h, Iso.inv_hom_id_assoc]
 
 end Twist
 

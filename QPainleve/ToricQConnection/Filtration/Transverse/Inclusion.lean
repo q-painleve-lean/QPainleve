@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Maps
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Transition
 
 /-! # The transverse bundle as a diagram over the cuts -/
@@ -97,6 +98,11 @@ def transverseInclusion (h : l ≤ c) : E(c) ⟶ E(l) := by
     transverseLattices_chart_le ha hex hD hq he hu hf hp hx hb h i hy
 
 local notation "ιₜ(" h ")" => transverseInclusion ha hex hD hq he hu hf hp hx hb h
+
+theorem transverseInclusion_def :
+    letI := act
+    ιₜ(hl) = (L(c)).glueMap L(l) LinearMap.id fun i _ hy ↦
+      transverseLattices_chart_le ha hex hD hq he hu hf hp hx hb hl i hy := by rfl
 
 theorem eq_transverseInclusion_iff (φ : E(c) ⟶ E(l)) :
     letI := act
