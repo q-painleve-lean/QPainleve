@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
-import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import TauCeti.Algebra.Module.LinearMap.Index
 
 /-! # A surjective diagonal with finite projective kernel -/

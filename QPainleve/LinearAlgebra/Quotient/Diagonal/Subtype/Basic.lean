@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Subtype
-import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import TauCeti.LinearAlgebra.Submodule.Transversality
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 

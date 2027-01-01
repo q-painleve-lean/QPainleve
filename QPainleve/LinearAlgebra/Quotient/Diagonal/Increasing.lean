@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Comap
 import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.Algebra.Module.Submodule.Directed.Cover
 
@@ -29,12 +29,8 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 and tuples satisfying the individual conditions. -/
 theorem surjective_pi_mkQ_iff_range_const_sup (P : ι → Submodule R M) :
     Surjective (LinearMap.pi fun i ↦ (P i).mkQ) ↔
-      LinearMap.range (LinearMap.const : M →ₗ[R] ι → M) ⊔ pi Set.univ P = ⊤ := by
-  let f := LinearMap.piMap fun i ↦ (P i).mkQ
-  have hf : Surjective f := Surjective.piMap fun i ↦ (P i).mkQ_surjective
-  change Surjective (f ∘ₗ LinearMap.const) ↔ _
-  rw [← range_eq_top, range_comp, LinearMap.map_eq_top_iff (range_eq_top.mpr hf)]
-  simp only [f, ker_piMap, ker_mkQ]
+      LinearMap.range (LinearMap.const : M →ₗ[R] ι → M) ⊔ pi Set.univ P = ⊤ :=
+  surjective_pi_mkQ_comp_proj_iff LinearMap.const P
 
 /-- For increasing conditions, a finite cokernel at a common tighter
 bound implies that the diagonal is onto at the union exactly when it is
