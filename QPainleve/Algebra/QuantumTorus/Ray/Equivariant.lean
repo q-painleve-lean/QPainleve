@@ -73,10 +73,6 @@ theorem IsRayEquivariant.le_iff_add_of_equivariant {Q : ℤ → Submodule R M}
     ← (isRayEquivariant_def _ _ _).mp hq (n • m) l]
   exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)).symm
 
-/-- Translating two steps of an equivariant row preserves and reflects inclusion. -/
-theorem IsRayEquivariant.le_iff_add (k l n : ℤ) : P k ≤ P l ↔ P (k + n) ≤ P (l + n) :=
-  hp.le_iff_add_of_equivariant hu hp k l n
-
 variable (ha : Antitone P)
 
 include ha
@@ -86,7 +82,7 @@ grade vanishes, in which case every step is equal. -/
 theorem IsRayEquivariant.le_iff (k l : ℤ) : P k ≤ P l ↔ (P 0 ≠ P 1 → l ≤ k) := by
   have hs (n : ℤ) : P 0 ≤ P 1 ↔ P n ≤ P (n + 1) := by
     rw [add_comm n 1]
-    simpa only [zero_add] using hp.le_iff_add hu 0 1 n
+    simpa only [zero_add] using hp.le_iff_add_of_equivariant hu hp 0 1 n
   constructor
   · intro h hne
     by_contra! hlt
