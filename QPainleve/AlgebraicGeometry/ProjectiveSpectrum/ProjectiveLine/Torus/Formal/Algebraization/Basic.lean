@@ -143,6 +143,13 @@ def formalLatticeEquiv : PolynomialLattices R Γ(M, U(R)) ≃
   simp only [formalLatticeEquiv, Equiv.coe_fn_symm_mk, ProjectiveLattice.mem_toSubmodule,
     mem_torusExpansionLatticeOrderIso_symm]
 
+/-- At either end, expansion of a torus section belongs to the formal lattice
+exactly when the section belongs to the corresponding polynomial chart. -/
+@[simp] theorem torusExpansion_mem_formalLatticeEquiv_iff
+    (L : PolynomialLattices R Γ(M, U(R))) (i : Fin 2) (x : Γ(M, U(R))) :
+    torusExpansion R M i x ∈ formalLatticeEquiv R M L i ↔ x ∈ L.chart i := by
+  rw [← mem_formalLatticeEquiv_symm_chart, Equiv.symm_apply_apply]
+
 /-- Algebraization preserves and reflects inclusions at each end separately. -/
 @[simp] theorem formalLatticeEquiv_symm_chart_le_iff
     (K J : ∀ i : Fin 2, ProjectiveLattice R⟦X⟧ R⸨X⸩ A(i)) (i : Fin 2) :

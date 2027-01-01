@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Morphism
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Comparison
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.BaseChange
 public import QPainleve.RingTheory.LaurentSeries.Lattice.CoefficientMap
-import QPainleve.LinearAlgebra.Span.Preimage
 import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
@@ -53,27 +52,6 @@ variable {M : (projectiveLine R).Modules} {N : (projectiveLine S).Modules}
 
 local notation "τ" => algebraMap R⟦X⟧ S⟦X⟧
 local notation "bc" => PolynomialLattices.baseChange S L hf ht
-
-omit [Algebra R S] [Module R Γ(N, U(S))] [IsScalarTower R S Γ(N, U(S))] in
-/-- A comparison on sections preserves a chart precisely when a compatible
-semilinear map preserves its formal lattice. No linearity on sections is needed. -/
-theorem mapsTo_chart_iff_mapsTo_formalLatticeEquiv (i : Fin 2)
-    {σ : R⟦X⟧ →+* S⟦X⟧}
-    {u : Γ(M, U(R)) → Γ(N, U(S))}
-    {g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i}
-    (hg : ∀ x, torusExpansion S N i (u x) = g (torusExpansion R M i x)) :
-    Set.MapsTo u (L.chart i) (K.chart i) ↔
-      Set.MapsTo g (formalLatticeEquiv R M L i) (formalLatticeEquiv S N K i) := by
-  have h := QPainleve.mapsTo_preimage_iff_of_commutes (a := u) (b := g)
-    (g := torusExpansion S N i) (K := (formalLatticeEquiv S N K i).toSubmodule)
-    (toSubmodule_formalLatticeEquiv R M L i).symm hg
-  have he : torusExpansion S N i ⁻¹' ((formalLatticeEquiv S N K i).toSubmodule : Set _) =
-      K.chart i := by
-    ext x
-    simp only [Set.mem_preimage, SetLike.mem_coe, ProjectiveLattice.mem_toSubmodule,
-      ← mem_formalLatticeEquiv_symm_chart, Equiv.symm_apply_apply]
-  rw [he] at h
-  exact h
 
 local notation "V(" L ")" => ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle L)
 local notation "F(" i ")" => formalLatticeEquiv R M L i
