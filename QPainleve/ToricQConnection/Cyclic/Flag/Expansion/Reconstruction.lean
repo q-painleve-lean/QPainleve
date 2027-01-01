@@ -97,10 +97,6 @@ private theorem inv_relation (h : F * z = smulOfUnit q⁻¹ * z * F) :
   rw [inv_inv] at he
   exact he
 
-private theorem range_stable {e : W ≃ₗ[R] W} (he : ∀ w, f (e • w) = z • f w) :
-    z • f.range = f.range :=
-  e.map_range_of_intertwine z f f he
-
 private theorem range_stable_inv {e : W ≃ₗ[R] W} (he : ∀ w, f (e • w) = z⁻¹ • f w) :
     z • f.range = f.range :=
   (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
@@ -129,7 +125,8 @@ def zeroRayEquiv (hm : 0 < m)
   let A := operators (mul_coordinate hF)
   have hi : f ∈ B.intertwiners A := (B.mem_intertwiners_iff A f).mpr ⟨hY, hX⟩
   have hd : P ≤ T • P ⊔ f.range := by
-    rw [c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top (range_stable hX) hf]
+    rw [c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top
+      ((toLinearEquiv B.X).map_range_of_intertwine z f f hX) hf]
     exact le_top
   exact (stageEquiv (L := L) t d hm hF c.bezout).trans
     (Operators.zeroExpansionEquiv t d hi c hd n)
@@ -157,7 +154,8 @@ theorem lattice_zeroRayEquiv_symm (n : ℤ)
         ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
     (((zeroRayEquiv t d hm hF c hX hY hf n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  rw [← span_image_rayStep _ (range_unitX (range_stable hX)) hf,
+  have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
+  rw [← span_image_rayStep _ (range_unitX hz) hf,
     ← zeroRayEquiv_apply t d hm hF c hX hY hf, Equiv.apply_symm_apply]
 
 variable {t d}
