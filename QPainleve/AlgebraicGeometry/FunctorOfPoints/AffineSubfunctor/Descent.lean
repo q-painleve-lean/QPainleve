@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Vanishing
 import QPainleve.CategoryTheory.Sites.Sieves.Closed
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Equations
+import TauCeti.Algebra.Category.CommAlgCat.Under
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Descent of the equations of a sieve -/
@@ -47,7 +48,8 @@ theorem map_iInf_comap_eq_of_pullback_eq_vanishingSieve
   have := IsScalarTower.to₁₃₄ R A (B j) T
   let g : B j ⟶ CommAlgCat.of R T := CommAlgCat.ofHom (IsScalarTower.toAlgHom R (B j) T)
   have he : f j ≫ g = CommAlgCat.ofHom (IsScalarTower.toAlgHom R A T) :=
-    CommAlgCat.hom_ext <| AlgHom.ext fun x ↦ (IsScalarTower.algebraMap_apply A (B j) T x).symm
+    CommAlgCat.ofHom_comp_ofHom_restrictScalars (A := A) (B := B j)
+      (IsScalarTower.toAlgHom A (B j) T)
   change S (CommAlgCat.ofHom (IsScalarTower.toAlgHom R A T)).op ↔ _
   rw [← he, op_comp]
   change S.pullback (f j).op g.op ↔ _
