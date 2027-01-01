@@ -32,10 +32,11 @@ namespace Submodule
 translation preserving the space of representatives. -/
 theorem zpow_smul_le_sup_of_le_smul_sup {R M G : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] [Group G] [DistribMulAction G M] [SMulCommClass G R M]
-    {L P : Submodule R M} {g : G} (k : ℤ) (hp : g ^ k • P = P) (h : L ≤ g • L ⊔ P) :
+    {L P : Submodule R M} {g : G} (k : ℤ) (hp : g ^ k • P ≤ P) (h : L ≤ g • L ⊔ P) :
     g ^ k • L ≤ g ^ (k + 1) • L ⊔ P := by
   have he := smul_mono_right (g ^ k) h
-  rwa [smul_sup', hp, ← mul_smul, ← zpow_add_one] at he
+  rw [smul_sup', ← mul_smul, ← zpow_add_one] at he
+  exact he.trans (sup_le_sup_left hp _)
 
 /-- Semilinear maps which differ pointwise by a unit have the same image.
 The multiplier need not commute with the ground scalars. -/

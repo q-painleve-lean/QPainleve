@@ -85,14 +85,12 @@ theorem shift (n : ℤ) :
 
 omit h
 
-variable (t d)
-
 /-- Transport the entire flag by an arbitrary power of the cyclic
 parameter. The inverse translates back by the opposite power. -/
-noncomputable def shiftEquiv (q : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : ℤ)
+noncomputable def shiftEquiv (p : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : ℤ)
     (t : Fin r → R) (d : Fin r → ℕ) (L : Submodule R M) (k : ℤ) :
-    {C // HasCyclicFlag q z F m a u v t d L C} ≃
-      {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
+    {C // HasCyclicFlag p z F m a u v t d L C} ≃
+      {C // HasCyclicFlag p z F m a u v (fun i ↦ (↑(p ^ k) : R) * t i) d
         ((z ^ u * F ^ v) ^ k • L) C} :=
   (MulAction.toPerm ((z ^ u * F ^ v) ^ k)).subtypeEquiv <| by
     intro C
@@ -105,13 +103,13 @@ noncomputable def shiftEquiv (q : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : 
       Units.val_one, one_mul] using H
 
 @[simp] theorem shiftEquiv_apply (k : ℤ)
-    (C : {C // HasCyclicFlag q z F m a u v t d L C}) (j) :
-    (shiftEquiv q z F m a u v t d L k C).val j = (T) ^ k • C.val j := by rfl
+    (C : {C // HasCyclicFlag p z F m a u v t d L C}) (j) :
+    (shiftEquiv p z F m a u v t d L k C).val j = (T) ^ k • C.val j := by rfl
 
 @[simp] theorem shiftEquiv_symm_apply (k : ℤ)
-    (C : {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
+    (C : {C // HasCyclicFlag p z F m a u v (fun i ↦ (↑(p ^ k) : R) * t i) d
       ((T) ^ k • L) C}) (j) :
-    ((shiftEquiv q z F m a u v t d L k).symm C).val j = (T) ^ (-k) • C.val j := by
+    ((shiftEquiv p z F m a u v t d L k).symm C).val j = (T) ^ (-k) • C.val j := by
   rw [zpow_neg]
   rfl
 

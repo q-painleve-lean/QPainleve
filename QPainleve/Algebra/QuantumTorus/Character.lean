@@ -83,4 +83,25 @@ theorem characterAction_smul_eq_iff_neg (i j : ℤ) (L : Submodule R M) :
   rw [eq_comm, ← inv_smul_eq_iff, characterAction_inv, mul_smul, Submodule.smulOfUnit_smul]
   rw [show -(i, j) = (-i, -j) by rfl, characterAction_smul]
 
+/-- At zero the normalized boundary operator removes the raw turn factor. -/
+theorem characterAction_neg_fst (a m : ℤ) :
+    A.characterAction (-a, m) = smulOfUnit (q ^ (-((a - 1) * (m - 1) / 2))) *
+      (X ^ (-a) * F ^ m) := by
+  rw [characterAction_eq_ordered, weight_neg_fst]
+
+/-- At infinity the parity correction in the inverse character combines
+with the ordered weight to contribute a full period. -/
+theorem inv_characterAction_neg_neg (a m : ℤ) :
+    (A.characterAction (-a, -m))⁻¹ = smulOfUnit (q ^ ((a - 1) * (m - 1) / 2 + m)) *
+      ((X⁻¹) ^ (-a) * F ^ m) := by
+  rw [characterAction_inv, show (-a, -m) = -(a, m) by rfl, ε_neg,
+    neg_neg, characterAction_eq_ordered, inv_zpow, ← zpow_neg, neg_neg,
+    ← mul_assoc, ← smulOfUnit_mul, ← zpow_add, ε_add_weight]
+
+/-- At infinity a submodule is fixed by the ambient boundary character
+exactly when it is fixed by the turn written in the inverse coordinate. -/
+theorem characterAction_neg_neg_smul_eq_iff (a m : ℤ) (L : Submodule R M) :
+    A.characterAction (-a, -m) • L = L ↔ ((X⁻¹) ^ (-a) * F ^ m) • L = L := by
+  rw [characterAction_smul_eq_iff_neg, neg_neg, neg_neg, inv_zpow, ← zpow_neg, neg_neg]
+
 end QPainleve.IntegralTorus.Operators

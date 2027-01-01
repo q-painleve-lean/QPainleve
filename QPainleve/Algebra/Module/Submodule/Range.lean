@@ -65,3 +65,13 @@ theorem Submodule.comap_eq_sup_ker {S T M N : Type*}
     exact ⟨LinearMap.mem_range_self _ _, hx⟩
   refine Submodule.mem_sup.mpr ⟨y, hy, x - y, ?_, by rw [add_comm, sub_add_cancel]⟩
   rw [LinearMap.mem_ker, sub_eq_add_neg, map_add, ← he, ← map_add, add_neg_cancel, map_zero]
+
+open Submodule in
+/-- An interval covered by the range modulo its lower endpoint is
+recovered by taking the image of the preimage and adding that endpoint. -/
+theorem Submodule.sup_map_comap_eq_of_le_sup_range {R S V W : Type*} [Semiring R] [Ring S]
+    [AddCommMonoid V] [AddCommGroup W] [Module R V] [Module S W]
+    {σ : R →+* S} [RingHomSurjective σ]
+    {P Q : Submodule S W} (g : V →ₛₗ[σ] W) (h : Q ≤ P) (hp : P ≤ Q ⊔ g.range) :
+    Q ⊔ (P.comap g).map g = P := by
+  rw [map_comap_eq, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr hp]

@@ -52,15 +52,17 @@ def zeroExpansionEquiv (hf : f ∈ B.intertwiners A) (c : HasCyclicStep X F m a 
       {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((U ^ (n + 1) • L).comap f) ((U ^ n • L).comap f) C} := by
   refine (A.zeroScalarFlagEquiv t d c n).trans
-    (LinearMap.scalarFlagComapZPowEquiv f
-      ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step n
-      (ordered_zpow_smul_range hf u v n) ?_ _ _)
-  have cs := c.shift (smulOfUnit_commute q X) (smulOfUnit_commute q F)
-    A.F_mul_X (smulOfUnit_smul q _) (n + 1)
-  apply map_le_iff_le_comap.mp
-  rw [← characterAction_toLinearMap]
-  change A.characterAction (-a, m) • (U ^ (n + 1) • L) ≤ _
-  rw [characterAction_smul, cs.turn]
+    (LinearMap.scalarFlagComapZPowEquiv f hd c.step n
+      (ordered_zpow_smul_range hf u v n).le ?_ ?_ _ _)
+  · have cs := c.shift (smulOfUnit_commute q X) (smulOfUnit_commute q F)
+      A.F_mul_X (smulOfUnit_smul q _) (n + 1)
+    apply map_le_iff_le_comap.mp
+    rw [← characterAction_toLinearMap]
+    change A.characterAction (-a, m) • (U ^ (n + 1) • L) ≤ _
+    rw [characterAction_smul, cs.turn]
+  · intro x _
+    rw [← (B.mem_intertwiners_iff_semiconj_lift A f).mp hf _ x, sub_self]
+    exact zero_mem _
 
 @[simp] theorem zeroExpansionEquiv_apply (n : ℤ)
     (C : {C // HasCyclicFlag q X F m a u v t d L C}) (j) :
@@ -91,20 +93,22 @@ even though the ray starts one local period later. -/
 def inftyExpansionEquiv (hf : f ∈ B.intertwiners A) (c : HasCyclicStep X⁻¹ F m a u v L)
     (hd : L ≤ V • L ⊔ f.range) (n : ℤ) :
     {C // HasCyclicFlag q⁻¹ X⁻¹ F m a u v (fun i ↦ ↑(t i)⁻¹) d L C} ≃
-      {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ ↑(q ^ n * t i)) d
+      {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((V ^ (n + m + 1) • L).comap f) ((V ^ (n + m) • L).comap f) C} := by
   refine (A.inftyScalarFlagEquiv t d c n).trans
-    (LinearMap.scalarFlagComapZPowEquiv f
-      ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step (n + m)
-      ?_ ?_ _ _)
+    (LinearMap.scalarFlagComapZPowEquiv f hd c.step (n + m)
+      ?_ ?_ ?_ _ _)
   · rw [inv_zpow, ← zpow_neg]
-    exact ordered_zpow_smul_range hf (-u) v _
+    exact (ordered_zpow_smul_range hf (-u) v _).le
   · have cs := c.shift (smulOfUnit_commute q⁻¹ X⁻¹) (smulOfUnit_commute q⁻¹ F)
       A.F_mul_inv_X (smulOfUnit_smul q⁻¹ _) (n + m + 1)
     apply map_le_iff_le_comap.mp
     rw [← characterAction_toLinearMap]
     change A.characterAction (-a, -(m : ℤ)) • (V ^ (n + m + 1) • L) ≤ _
     exact ((A.characterAction_neg_neg_smul_eq_iff _ _ _).mpr cs.turn).le
+  · intro x _
+    rw [← (B.mem_intertwiners_iff_semiconj_lift A f).mp hf _ x, sub_self]
+    exact zero_mem _
 
 @[simp] theorem inftyExpansionEquiv_apply (n : ℤ)
     (C : {C // HasCyclicFlag q⁻¹ X⁻¹ F m a u v (fun i ↦ ↑(t i)⁻¹) d L C}) (j) :
@@ -113,7 +117,7 @@ def inftyExpansionEquiv (hf : f ∈ B.intertwiners A) (c : HasCyclicStep X⁻¹ 
     inftyScalarFlagEquiv_apply]
 
 @[simp] theorem inftyExpansionEquiv_symm_apply (n : ℤ)
-    (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ ↑(q ^ n * t i)) d
+    (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       ((V ^ (n + m + 1) • L).comap f) ((V ^ (n + m) • L).comap f) C}) (j) :
     ((inftyExpansionEquiv t d hf c hd n).symm C).val j =
       V ^ (-(n + m)) • (V ^ (n + m + 1) • L ⊔ (C.val j).map f) := by
