@@ -102,7 +102,8 @@ theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : 
   have hD := baseChange_iInf_of_surjective_pi_mkQ S D hs
   have hU := hl.baseChange_iInf (iInf_mono hd) hD
   have hrow (i : ι) (h : D i < U i) := hi i fun hle ↦ h.not_ge (le_inf le_rfl hle)
-  have heq := (hf.span_image_iInf_inf_of_surjective_pi_mkQ U V hs he).symm
+  have heq := (span_image_iInf_inf_of_span_image_iInf U V
+    ((hf.span_image_iInf_eq_iff D).mpr hD) he).symm
   let e := hl.recomputedEquiv S hd hrow hD
   let t := Subquotient.congr hf.equiv
     (hU ▸ (hf.span_image_eq_map_baseChange (⨅ i, U i)).symm :

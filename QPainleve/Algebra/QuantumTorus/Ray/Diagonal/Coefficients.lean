@@ -165,24 +165,4 @@ theorem rankAtStalk_intersectionStep_subquotient_of_positive_character
   · rw [Int.toNat_eq_zero.mpr (sub_nonpos.mpr (not_lt.mp hlt)), zero_mul]
     exact Finset.sum_eq_zero fun j _ ↦ (hlt (j.property.1.trans_lt j.property.2)).elim
 
-include hD hi heq hanti hm in
-/-- Only rows with increasing bounds need primitive vectors and finite projective
-initial grades. Other rows contribute zero, even when the bounds cross. -/
-theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_character
-    (c l : κ → ℤ)
-    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
-    (hfin : ∀ i, c i < l i → Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
-    (hproj : ∀ i, c i < l i → Projective R ((P (e i) 0).Subquotient (P (e i) 1))) :
-    let F i := P (e i)
-    let J := (intersectionStep F c).Subquotient (intersectionStep F l)
-    Module.Finite R J ∧ Projective R J ∧ ∀ p : PrimeSpectrum R,
-      rankAtStalk J p =
-        ∑ᶠ i, (l i - c i).toNat * rankAtStalk ((F i 0).Subquotient (F i 1)) p := by
-  exact ⟨finite_intersectionStep_subquotient_of_positive_character
-      hD hi heq hanti m hm c l hu hfin,
-    projective_intersectionStep_subquotient_of_positive_character
-      hD hi heq hanti m hm c l hu hproj,
-    rankAtStalk_intersectionStep_subquotient_of_positive_character
-      hD hi heq hanti m hm c l hu hfin (fun i h ↦ by have := hproj i h; infer_instance)⟩
-
 end QPainleve.IntegralTorus

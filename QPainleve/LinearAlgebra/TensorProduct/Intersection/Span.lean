@@ -77,18 +77,6 @@ theorem span_image_iInf_of_surjective_pi_mkQ
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
   (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)
 
-/-- The span of the intersection of two simultaneous bounds can be
-computed row by row when the joint diagonal is surjective. -/
-theorem span_image_iInf_inf_of_surjective_pi_mkQ
-    (U V : ι → Submodule R M)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
-      span S (f '' (U i ⊓ V i : Submodule R M))) :
-    span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
-      span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
-  exact span_image_iInf_inf_of_span_image_iInf U V
-    (hf.span_image_iInf_of_surjective_pi_mkQ _ hs) he
-
 /-- With flat diagonal cokernel, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
 theorem restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective
