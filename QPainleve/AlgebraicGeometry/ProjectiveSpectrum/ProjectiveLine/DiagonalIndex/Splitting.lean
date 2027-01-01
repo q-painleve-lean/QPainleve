@@ -13,6 +13,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Spli
 public noncomputable section
 
 open scoped Pointwise
+open QPainleve
 open LaurentPolynomial
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Function Module Submodule
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules

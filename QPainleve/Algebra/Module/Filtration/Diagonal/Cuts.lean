@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 public section
 
-namespace Submodule
+namespace QPainleve
 
 variable {ι : Type*} (b c : ι → ℤ) (r s : ℤ)
 
@@ -57,4 +57,4 @@ theorem monotone_transverseTwistCut :
     Monotone fun l ↦ transverseTwistCut b l r s :=
   fun _ _ h i ↦ add_le_add_left (h i) _
 
-end Submodule
+end QPainleve

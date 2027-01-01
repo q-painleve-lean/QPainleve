@@ -17,6 +17,7 @@ import TauCeti.Algebra.Algebra.Tower
 public noncomputable section
 
 open scoped Pointwise
+open QPainleve
 open CategoryTheory MonoidalCategory LinearMap Module Submodule LaurentPolynomial
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry.Scheme.Modules
