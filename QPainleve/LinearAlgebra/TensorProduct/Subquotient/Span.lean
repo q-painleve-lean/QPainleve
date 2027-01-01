@@ -111,12 +111,11 @@ theorem _root_.Submodule.Subquotient.IndependentLifts.isBaseChange_toSpanSubquot
 with nonzero row intervals. The simultaneous numerator need not remain embedded. -/
 theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    (hl : Subquotient.IndependentLifts U V)
     (hi : ∀ i, ¬ U i ≤ V i → Function.Injective ((U i).subtype.lTensor S))
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ_inf U V hs
   apply hl.isBaseChange_toSpanSubquotient_iInf
   intro i
   by_cases h : U i ≤ V i
@@ -130,12 +129,12 @@ theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : 
 every coefficient algebra. -/
 theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    (hl : Subquotient.IndependentLifts U V)
     (hflat : ∀ i, ¬ U i ≤ V i → Module.Flat R (M ⧸ U i))
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  refine hf.toSpanSubquotient_iInf_of_injective_rows U V hs ?_ he
+  refine hf.toSpanSubquotient_iInf_of_injective_rows U V hl ?_ he
   intro i hi
   have := hflat i hi
   exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (U i)).lTensor_injective S

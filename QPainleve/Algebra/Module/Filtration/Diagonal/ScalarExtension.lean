@@ -71,7 +71,9 @@ theorem toSpanSubquotient_intersectionStep_of_injective_rows
   rw [filtrationDiagonal_def] at hs
   have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i) ⊓ P i (l i))
     (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
-  exact hf.toSpanSubquotient_iInf_of_injective_rows _ _ hs' hi (span_image_inf_of_cut_sup he)
+  exact hf.toSpanSubquotient_iInf_of_injective_rows _ _
+    (Subquotient.independentLifts_of_surjective_pi_mkQ_inf _ _ hs') hi
+    (span_image_inf_of_cut_sup he)
 
 /-- Only rows with nonzero intervals need flat principal parts at the first cut. -/
 theorem toSpanSubquotient_intersectionStep
