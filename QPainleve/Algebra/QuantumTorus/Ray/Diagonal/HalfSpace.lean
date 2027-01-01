@@ -53,6 +53,26 @@ theorem surjective_pi_mkQ_of_positive_character {d : ι → ℤ}
   rw [filtrationDiagonal_def] at hs
   exact hs
 
+include ha he in
+/-- Simultaneous bounds on any open half-space detect inclusions row by row.
+One surjective reference cut suffices, even if the two tested cuts cross. -/
+theorem subset_halfSpace_iff {d : ι → ℤ} (hD : Surjective (filtrationDiagonal P d))
+    (m : Dual ℤ N) [Finite {i // 0 < m (v i)}] (c b : ι → ℤ) :
+    {z | ∀ i, 0 < m (v i) → z ∈ P i (c i)} ⊆ {z | ∀ i, 0 < m (v i) → z ∈ P i (b i)} ↔
+      ∀ i, 0 < m (v i) → P i (c i) ≤ P i (b i) := by
+  let I := {i // 0 < m (v i)}
+  have hs := surjective_pi_mkQ_of_positive_character hD (e := fun i : I ↦ i.val)
+    Subtype.val_injective (w := fun i ↦ v i.val) (fun i ↦ he i.val) (fun i ↦ ha i.val)
+    m (fun i ↦ i.property) (fun i ↦ (c ⊔ b) i.val)
+  have heq (r : ι → ℤ) : {z | ∀ i, 0 < m (v i) → z ∈ P i (r i)} =
+      ((⨅ i : I, P i.val (r i.val) : Submodule R M) : Set M) := by
+    ext z
+    simp [I]
+  rw [heq, heq, SetLike.coe_subset_coe,
+    iInf_le_iInf_iff_of_surjective_pi_mkQ _ hs (fun i ↦ ha i.val le_sup_left)
+      (fun i ↦ ha i.val le_sup_right)]
+  exact ⟨fun h i hi ↦ h ⟨i, hi⟩, fun h i ↦ h _ i.property⟩
+
 section
 
 variable (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
