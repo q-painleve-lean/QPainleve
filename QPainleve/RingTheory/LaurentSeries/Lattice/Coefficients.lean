@@ -37,7 +37,7 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
+    [IsScalarTower R⸨X⸩ S⸨X⸩ N]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
 
 local notation "T" => Submonoid.powers (PowerSeries.X : R⟦X⟧)
@@ -62,8 +62,10 @@ include hf h in
 coefficients over the ground ring itself. -/
 theorem isBaseChange_toSpanSubquotient
     [Module R N] [IsScalarTower R S N] :
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
     IsBaseChange S ((toSpanSubquotient S⟦X⟧ (f.restrictScalars R⟦X⟧)
       L.toSubmodule K.toSubmodule).restrictScalars R) := by
+  let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
     (isTorsion'_relQuotient T L K)]
   let eQ : (L.baseChange S⟦X⟧ T hf).RelQuotient (K.baseChange S⟦X⟧ T hf) ≃ₗ[S⟦X⟧]

@@ -38,7 +38,7 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra R⸨X
     [∀ i, IsScalarTower S S⟦X⟧ (N i)]
     [∀ i, IsScalarTower R⟦X⟧ S⟦X⟧ (N i)] [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (N i)]
     [∀ i, Module R⸨X⸩ (N i)]
-    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (N i)] [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)]
+    [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)]
     {W W' : Type*} [AddCommMonoid W']
     [Module R W'] [Module S W'] [IsScalarTower R S W']
     {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {G : ∀ i, N i ≃ₗ[S] N i}
@@ -74,6 +74,7 @@ def jointPreimageCoefficientsMap :
   i.restrict (p := jointPreimage D j k s) (q := (jointPreimage E₀ j' k s).restrictScalars R)
     fun w hw ↦ by
     refine (mem_jointPreimage E₀ j').mpr fun l ↦ ?_
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
     change j' (i w) l ∈ ((D l).extendCoefficients (hf l) (hG l) (hF l)).lattice (k l) (s l)
     rw [h, lattice_extendCoefficients]
     exact ProjectiveLattice.apply_mem_baseChange T (hf l) ((mem_jointPreimage D j).mp hw l)
@@ -96,6 +97,7 @@ include hi hz hj
 /-- Extending coefficients commutes with imposing all bounds at once. -/
 theorem isBaseChange_jointPreimageCoefficientsMap :
     IsBaseChange S (jointPreimageCoefficientsMap D hf hG hF h k s) := by
+  let (l : ι) := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
   refine isBaseChange_jointPreimage D E₀ (f := fun l ↦ (f l).restrictScalars R⟦X⟧) hi (fun l ↦ ?_)
     h hz hj hF k s s (fun l ↦ ?_) (jointPreimageCoefficientsMap_apply D hf hG hF h k s)
   · exact (LinearMap.isBaseChange_restrictScalars_powerSeries_iff _).mpr (hf l)
@@ -109,11 +111,14 @@ stage only has to occur in one test, at any degree and in any combination
 with the other rays. -/
 theorem eq_extendCoefficients_iff_jointPreimage
     (E : ∀ l, CyclicEndFlag (Units.map (algebraMap R S : R →* S) (p l)) (G l) (m l) (a l)
-      (fun b ↦ algebraMap R S (t l b)) (d l) ((L l).baseChange S⟦X⟧ T (hf l)))
+      (fun b ↦ algebraMap R S (t l b)) (d l)
+        (let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
+         (L l).baseChange S⟦X⟧ T (hf l)))
     {A : Type*} (deg : A → ι → ℤ) (pos : A → ∀ l, Fin (r l + 1))
     (cover : ∀ l b, b ≠ 0 → b ≠ Fin.last (r l) → ∃ a, pos a l = b) :
     E = E₀ ↔ ∀ a, jointPreimage E j' (deg a) (pos a) =
       span S (i '' jointPreimage D j (deg a) (pos a)) := by
+  let (l : ι) := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ (N l)
   have he (a : A) := jointPreimage_eq_span_image_iff D E
     (f := fun l ↦ (f l).restrictScalars R⟦X⟧) hi
     (fun l ↦ (LinearMap.isBaseChange_restrictScalars_powerSeries_iff _).mpr (hf l))
