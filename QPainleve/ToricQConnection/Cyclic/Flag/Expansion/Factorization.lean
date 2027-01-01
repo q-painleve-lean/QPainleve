@@ -191,10 +191,11 @@ theorem forall_mem_lattice_iff_of_forall_mem_imp
     simpa only [lattice_zero, LinearEquiv.coe_toLinearMap] using hmap 0 l
   have hi := (D.bijective_and_forall_map_lattice_eq_iff_map_lattice_eq E'
     (f := e.toLinearMap.restrictScalars R⟦X⟧) hs h₀ b j).mpr
-    (le_antisymm (map_le_iff_le_comap.mpr hb.mapsTo) hb.surjOn)
+    (SetLike.coe_injective hb.image_eq)
   intro n
   apply (forall_mem_iff_existsUnique_equiv_lattice R i hp D E' hr g hF hG (fun _ ↦ n)).mpr
-  refine ⟨e, ⟨he, hs, fun n l ↦ ⟨hmap n l, e.injective.injOn, (hi.2 n l).ge⟩⟩, ?_⟩
+  refine ⟨e, ⟨he, hs, fun n l ↦ e.toEquiv.image_eq_iff_bijOn.mp
+    (SetLike.coe_set_eq.mpr (hi.2 n l))⟩, ?_⟩
   exact fun _ h ↦ LinearEquiv.toLinearMap_injective ((LinearMap.cancel_right hp).mp
     (h.1.trans he.symm))
 

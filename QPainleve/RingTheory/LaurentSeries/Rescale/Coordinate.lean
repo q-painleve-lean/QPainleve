@@ -56,12 +56,15 @@ theorem coordinate_apply_eq_X_smul (x : M) : coordinate R M x = (PowerSeries.X :
   rw [← IsScalarTower.algebraMap_smul R⸨X⸩ (PowerSeries.X : R⟦X⟧),
     LaurentSeries.coe_algebraMap, HahnSeries.ofPowerSeries_X, val_unitX]
 
-/-- A power series linear map on punctured modules commutes with the
-coordinate operator on the underlying coefficient modules. -/
-theorem _root_.LinearMap.map_laurentSeries_coordinate
-    {N : Type*} [AddCommMonoid N] [Module R N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
-    [IsScalarTower R R⸨X⸩ N] [IsScalarTower R⟦X⟧ R⸨X⸩ N]
-    (f : M →ₗ[R⟦X⟧] N) (x : M) : f (coordinate R M x) = coordinate R N (f x) := by
-  rw [coordinate_apply_eq_X_smul, coordinate_apply_eq_X_smul, f.map_smul]
-
 end QPainleve.LaurentSeries
+
+/-- Power series linear maps commute with the action of the Laurent coordinate unit. -/
+@[simp] theorem LinearMap.map_unitX_smul
+    {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] [AddCommMonoid N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] (f : M →ₗ[R⟦X⟧] N) (x : M) :
+    f ((unitX : R⸨X⸩ˣ) • x) = (unitX : R⸨X⸩ˣ) • f x := by
+  have he : (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X := by
+    rw [val_unitX, LaurentSeries.coe_algebraMap, HahnSeries.ofPowerSeries_X]
+  rw [Units.smul_def, Units.smul_def, he, IsScalarTower.algebraMap_smul,
+    IsScalarTower.algebraMap_smul, f.map_smul]

@@ -135,8 +135,7 @@ theorem bijective_and_forall_map_lattice_eq_iff_exists_inverse
   rintro ⟨g, hl, hr, _, hg⟩
   refine ⟨⟨hl.injective, hr.surjective⟩, fun k j ↦ le_antisymm ?_ ?_⟩
   · apply map_le_iff_le_comap.mpr
-    exact (D.mapsTo_lattice_iff E (b := f) (fun x ↦ by
-      simpa only [coordinate_apply] using f.map_laurentSeries_coordinate x) hF k j).mpr (hm j)
+    exact (D.mapsTo_lattice_iff E (b := f) f.map_unitX_smul hF k j).mpr (hm j)
   · exact Set.RightInvOn.surjOn (fun y _ ↦ hr y) (hg k j)
 
 variable (h : ∀ j : Fin (r + 1), (D.stage j).toSubmodule.restrictScalars R ≤

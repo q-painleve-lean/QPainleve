@@ -83,8 +83,7 @@ theorem map_lattice_eq_iff {f : M →ₗ[R⟦X⟧] N} (hF : ∀ x, f (F x) = G (
       (D.stage i).toSubmodule.map f = (E.stage j).toSubmodule := by
   have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
   have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ N
-  have ht := D.span_image_lattice_eq_iff E (b := f)
-    (fun x ↦ by simpa only [coordinate_apply] using f.map_laurentSeries_coordinate x) hF k i j
+  have ht := D.span_image_lattice_eq_iff E (b := f) f.map_unitX_smul hF k i j
   change span R⟦X⟧ (f '' (D.lattice k i).toSubmodule) = _ ↔
     span R⟦X⟧ (f '' (D.stage i).toSubmodule) = _ at ht
   simpa only [← map_span, span_eq] using ht

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
-import QPainleve.Algebra.Module.LocalizedModule.Span
+import QPainleve.Algebra.Module.LocalizedModule.Basic
 import TauCeti.Algebra.Exact.Basic
 import TauCeti.RingTheory.LocalProperties.Fiber
 

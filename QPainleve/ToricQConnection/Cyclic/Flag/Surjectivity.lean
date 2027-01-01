@@ -53,7 +53,7 @@ private theorem map_top_eq_of_surjective
   obtain ⟨u, v, hD⟩ := D.flag
   have hE := E.hasCyclicFlag hD.cyclic.bezout
   have hi := (hD.cyclic.map (f := f.restrictScalars R) (z' := coordinate R N) (F' := G)
-    (f.map_laurentSeries_coordinate) hF).step
+    (fun x ↦ by simp) hF).step
   have hl := le_map_sup_of_surjective_subquotient h hD.flag.monotone hs (Fin.last r)
   rw [hD.flag.last, hE.flag.last, hE.flag.first] at hl
   have hn := le_sup_pow_smul_of_smul_le hi hl m
