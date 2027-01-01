@@ -70,6 +70,11 @@ def adicCompletionEquivPowerSeries : AdicCompletion I R[X] ≃ₐ[R[X]] R⟦X⟧
   exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self X) n)
     Submodule.mem_top
 
+@[simp↓] theorem mk_trunc_adicCompletionEquivPowerSeries (n : ℕ) (x : AdicCompletion I R[X]) :
+    Submodule.Quotient.mk (PowerSeries.trunc n (adicCompletionEquivPowerSeries R x)) =
+      AdicCompletion.eval I R[X] n x := by
+  rw [← eval_adicCompletionEquivPowerSeries_symm, AlgEquiv.symm_apply_apply]
+
 variable (M : Type*) [AddCommGroup M] [Module R[X] M]
 
 local notation "e" => AlgEquiv.symm (adicCompletionEquivPowerSeries R)
