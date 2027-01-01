@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.PowerSeries.ElementaryModification.Projective
-public import QPainleve.ToricQConnection.Cyclic.Slope
+public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Projective
 public import QPainleve.ToricQConnection.Cyclic.Flag.Quotient
 public import QPainleve.ToricQConnection.Cyclic.Flag.Jet
 
@@ -124,7 +124,7 @@ include D in
 slope separation results apply to any two such factors. -/
 theorem hasLatticeSlope : QPainleve.LaurentSeries.HasLatticeSlope R F ((a : ℚ) / m) := by
   obtain ⟨_, _, h⟩ := D.flag
-  exact h.cyclic.hasLatticeSlope D.m_pos D.semilinear
+  exact HasLatticeSlope.of_projectiveLattice_turn D.m_pos D.semilinear h.cyclic.turn
 
 private theorem exists_lattice (k : ℤ) (j : Fin (r + 1)) :
     ∃ N : ProjectiveLattice R⟦X⟧ R⸨X⸩ M, ∀ u v : ℤ, (m : ℤ) * u + a * v = 1 →
@@ -168,13 +168,16 @@ theorem shift (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
   exact ProjectiveLattice.toSubmodule_injective (restrictScalars_injective R _ _ h.flag.last)
 
 /-- Consecutive flags share their endpoint. -/
-theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
+@[simp] theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
   obtain ⟨_, _, h⟩ := D.flag
   have he := (D.shift h.cyclic.bezout k).flag.first
   rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at he
   have hl := (D.shift h.cyclic.bezout (k + 1)).flag.last
   exact ProjectiveLattice.toSubmodule_injective
     (restrictScalars_injective R _ _ (he.trans hl.symm))
+
+@[simp] theorem stage_first : D.stage 0 = D.lattice 1 (Fin.last r) := by
+  simpa only [lattice_zero, zero_add] using D.lattice_first 0
 
 theorem lattice_right_monotone (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag

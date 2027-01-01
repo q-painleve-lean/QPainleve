@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Submodule.Modification.Section
+import TauCeti.RingTheory.Ideal.Quotient.Operations
 
 /-! # Lifting coefficient submodules along a regular section -/
 
@@ -36,10 +37,8 @@ theorem existsUnique_restrictScalars_eq_of_smul_le (L : ProjectiveLattice A K M)
       smul_mem' := by
         intro f x hw
         change f • x ∈ W
-        obtain ⟨b, hb⟩ := hs (Ideal.Quotient.mk _ f)
-        obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp
-          (Ideal.Quotient.eq.mp (show Ideal.Quotient.mk (Ideal.span {s}) f =
-            Ideal.Quotient.mk _ (algebraMap R A b) from hb.symm))
+        obtain ⟨b, hb⟩ := Ideal.exists_sub_mem_of_surjective_quotient_mk_comp hs f
+        obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hb
         rw [sub_eq_iff_eq_add.mp hc, add_smul, mul_smul, IsScalarTower.algebraMap_smul]
         exact W.add_mem (hx _ (L.toSubmodule.smul_mem _ (h hw))) (W.smul_mem _ hw) }
   let e : (L.toSubmodule.restrictScalars R).Subquotient W ≃ₗ[R] L.toSubmodule.Subquotient P :=

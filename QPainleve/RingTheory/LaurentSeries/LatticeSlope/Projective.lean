@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import TauCeti.Algebra.Module.ProjectiveLattice
@@ -24,22 +23,22 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X�
 
 local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
 
-namespace QPainleve.ToricQConnection.HasCyclicStep
+namespace QPainleve.LaurentSeries.HasLatticeSlope
 
-variable {p : Rˣ} {F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
+variable {p : Rˣ} {F : M ≃ₗ[R] M} {m : ℕ} {a : ℤ}
     {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
 
-include c in
-/-- The projective lattice witnesses the slope on the punctured factor. -/
-theorem hasLatticeSlope (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) :
-    QPainleve.LaurentSeries.HasLatticeSlope R F ((a : ℚ) / m) := by
+/-- Invariance under one turn witnesses the slope on the punctured
+factor. The period need not be primitive. -/
+theorem of_projectiveLattice_turn (hm : 0 < m)
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
+    (e : (coordinate R M ^ (-a) * F ^ (m : ℤ)) • L.toSubmodule.restrictScalars R =
+      L.toSubmodule.restrictScalars R) :
+    HasLatticeSlope R F ((a : ℚ) / m) := by
   have hc := IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
     L.toSubmodule
-  refine QPainleve.LaurentSeries.HasLatticeSlope.of_rescale hm L.fg hc.toIsHausdorff
+  refine of_rescale hm L.fg hc.toIsHausdorff
     L.span_eq_top hF ?_
-  have e := c.turn
   rw [mul_smul, zpow_neg, inv_smul_eq_iff, zpow_natCast] at e
   have he := congrArg (fun U : Submodule R M ↦ (U : Set M)) e
   change (⇑(F ^ m)) '' (L.toSubmodule : Set M) =
@@ -48,4 +47,4 @@ theorem hasLatticeSlope (hm : 0 < m)
     funext (coordinate_zpow_apply a)] at he
   exact he
 
-end QPainleve.ToricQConnection.HasCyclicStep
+end QPainleve.LaurentSeries.HasLatticeSlope
