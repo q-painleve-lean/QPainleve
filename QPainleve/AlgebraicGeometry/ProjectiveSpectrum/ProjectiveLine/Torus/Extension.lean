@@ -65,6 +65,19 @@ theorem injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree
     (isAffineOpen_basicOpen_coord R i)
   exact injective_restrict_inf_basicOpen_coord R M i
 
+/-- Injectivity on both affine charts implies global sections are
+determined by their restriction to the torus. -/
+theorem injective_restrict_top_torus
+    (hi : ∀ i, Function.Injective (M.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op)) :
+    Function.Injective (M.presheaf.map (T).leTop.op) := by
+  intro x y he
+  refine TopCat.Sheaf.eq_of_locally_eq'
+    (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat P)
+    (fun i ↦ D(i)) ⊤ (fun i ↦ (D(i)).leTop) (iSup_basicOpen_coord_eq_top R).ge x y fun i ↦ ?_
+  apply hi i
+  rw [← M.presheaf.map_comp_apply, ← M.presheaf.map_comp_apply]
+  exact he
+
 variable [M.IsQuasicoherent] [N.IsQuasicoherent]
 
 /-- A torus map extends uniquely exactly when it preserves both chart images.
