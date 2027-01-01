@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
+public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle.Chart
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Completion
 import QPainleve.LinearAlgebra.Pi.Subtype
 
