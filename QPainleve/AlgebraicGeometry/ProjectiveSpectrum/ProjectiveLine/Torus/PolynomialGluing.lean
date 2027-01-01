@@ -93,15 +93,20 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
-private abbrev inverseTorusCoordinate := (torusCoordinateAlgEquiv R 0).symm.toRingEquiv
-
 variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
-private theorem span_chart (i : Fin 2) :
-    let := Module.compHom M (inverseTorusCoordinate R).toRingHom
-    Submodule.span Γ(P, U) (L.chart i : Set M) = ⊤ := by
-  let := Module.compHom M (inverseTorusCoordinate R).toRingHom
+/-- A polynomial submodule localizes to the common module precisely
+when it spans over the functions on the torus. This holds in either
+chart with the Laurent coordinate at zero on the common module. -/
+theorem isLocalizedModule_iff_span_eq_top (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := Module.compHom M (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom
+    ∀ A : Submodule (Polynomial R) M,
+      IsLocalizedModule (Submonoid.powers Polynomial.X) A.subtype ↔
+        Submodule.span Γ(P, U) (A : Set M) = ⊤ := by
   let := chartPolynomialModule R M i
+  let := Module.compHom M (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom
+  intro A
   let coord := (torusCoordinateAlgEquiv R i).toRingEquiv
   let := (coord.toRingHom.comp (algebraMap (Polynomial R) R[T;T⁻¹])).toAlgebra
   have : IsLocalization.Away (Polynomial.X : Polynomial R) Γ(P, U) :=
@@ -115,9 +120,9 @@ private theorem span_chart (i : Fin 2) :
     rw [algebraMap_eq_toLaurent, ← restrict_affineCoordinateAlgEquiv,
       torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
       chartPolynomialModule_smul]
-  have hs := (LinearMap.isLocalizedModule_iff_span_range_eq_top (A := Γ(P, U))
-    (Submonoid.powers Polynomial.X) (L.chart i).subtype Subtype.val_injective).mp (L.localized i)
-  exact (congrArg (Submodule.span Γ(P, U)) Subtype.range_coe.symm).trans hs
+  rw [LinearMap.isLocalizedModule_iff_span_range_eq_top (A := Γ(P, U))
+    (Submonoid.powers Polynomial.X) A.subtype Subtype.val_injective]
+  exact iff_of_eq (congrArg (fun s : Set M ↦ Submodule.span Γ(P, U) s = ⊤) Subtype.range_coe)
 
 /-- Transport polynomial lattices to the restriction maps of the structure sheaf.
 The overlap is the original module and both restriction maps are inclusions. -/
@@ -146,7 +151,8 @@ The overlap is the original module and both restriction maps are inclusions. -/
   exact ⟨⟨ModuleCat.of _ M, chart, res, fun i ↦ Subtype.val_injective, by
     intro i
     change Submodule.span Γ(P, U) (Set.range (L.chart i).subtype) = ⊤
-    exact (congrArg (Submodule.span Γ(P, U)) Subtype.range_coe).trans (L.span_chart i)⟩,
+    exact (congrArg (Submodule.span Γ(P, U)) Subtype.range_coe).trans
+      ((isLocalizedModule_iff_span_eq_top i (L.chart i)).mp (L.localized i))⟩,
     by
       refine (ModuleCat.LatticeFamily.isFiniteProjective_iff _).mpr fun i ↦ ?_
       have := L.finite i
