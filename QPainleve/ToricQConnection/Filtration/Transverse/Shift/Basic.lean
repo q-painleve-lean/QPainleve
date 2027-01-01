@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Linearization
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization
 
 /-!
 # The transverse shift on the projective line

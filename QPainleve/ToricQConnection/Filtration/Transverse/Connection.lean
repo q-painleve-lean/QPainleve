@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.ConnectionPoles
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.ConnectionPoles
 import QPainleve.Algebra.QuantumTorus.Ray.Order
 
 /-!
