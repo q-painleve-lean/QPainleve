@@ -40,7 +40,7 @@ def baseChangeTorusExpansion :
     torusExpansionModule R M i →ₛₗ[τ] torusExpansionModule S B(M) i := by
   let := laurentModuleAt R M i
   let := laurentModuleAt S B(M) i
-  exact (baseChangeTorusSectionsAt S M i).baseChangeₛₗ (mapRingHom_algebraMap (algebraMap R S))
+  exact (baseChangeTorusSectionsAt S M i).baseChangeₛₗ (mapRingHom_toLaurentSeries (algebraMap R S))
 
 @[simp] theorem baseChangeTorusExpansion_tmul (a : R⸨X⸩) (x : Γ(M, U(R))) :
     letI := laurentModuleAt R M i
@@ -78,7 +78,7 @@ theorem isBaseChange_baseChangeTorusExpansion [M.IsQuasicoherent] :
   have := IsScalarTower.of_compHom R⸨X⸩ S⸨X⸩ (torusExpansionModule S B(M) i)
   refine (isBaseChange_baseChangeTorusSectionsAt S M i).of_commSq
     (isBaseChange_torusExpansion R M i) (isBaseChange_torusExpansion S B(M) i)
-    (mapRingHom_algebraMap (algebraMap R S)) ?_
+    (mapRingHom_toLaurentSeries (algebraMap R S)) ?_
   intro x
   rw [LinearMap.coe_toLinearMapOfCompHom, LinearMap.coe_toLinearMapOfCompHom,
     baseChangeTorusSectionsAt_apply, baseChangeTorusExpansion_torusExpansion]

@@ -76,40 +76,27 @@ theorem formalChart_pullback_eq_span [M.IsQuasicoherent] :
 
 variable {M} (hM : isFiniteLocallyFree (projectiveLine R) M)
 
-private theorem lattice_eq [M.IsQuasicoherent] :
-    span S⟦X⟧ (baseChangeTorusExpansion S M i '' formalChartLattice hM i) =
-      formalChart S B(M) i := by
-  rw [← ProjectiveLattice.coe_toSubmodule, toSubmodule_formalChartLattice,
-    formalChart_pullback_eq_span]
-
 /-- Pullback identifies the formal chart of a vector bundle with the
 extension of its original lattice over the new power series ring. -/
 def formalChartPullbackEquiv (hM : isFiniteLocallyFree (projectiveLine R) M) :
     S⟦X⟧ ⊗[R⟦X⟧] (formalChart R M i) ≃ₗ[S⟦X⟧] formalChart S B(M) i := by
   have := hM.2
-  exact (LinearEquiv.baseChange R⟦X⟧ S⟦X⟧ _ _
-    (LinearEquiv.ofEq _ _ (toSubmodule_formalChartLattice hM i).symm)).trans
-    ((formalChartLattice hM i).coefficientEquiv
-      (isBaseChange_baseChangeTorusExpansion S M i) (lattice_eq S i hM))
-
-private theorem formalChartPullbackEquiv_tmul (a : S⟦X⟧) (x : formalChart R M i) :
-    (formalChartPullbackEquiv S i hM (a ⊗ₜ[R⟦X⟧] x) : torusExpansionModule S B(M) i) =
-      a • baseChangeTorusExpansion S M i x := by
-  simp only [formalChartPullbackEquiv, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
-    ProjectiveLattice.coe_coefficientEquiv_apply, LinearMap.liftLaurentCoefficients_tmul,
-    LinearEquiv.coe_ofEq_apply]
+  exact (formalChartLattice hM i).coefficientEquiv
+    (isBaseChange_baseChangeTorusExpansion S M i) (formalChart_pullback_eq_span S M i).symm
 
 @[simp] theorem coe_formalChartPullbackEquiv_apply (x : S⟦X⟧ ⊗[R⟦X⟧] (formalChart R M i)) :
     (formalChartPullbackEquiv S i hM x : torusExpansionModule S B(M) i) =
       (baseChangeTorusExpansion S M i).liftLaurentCoefficients (formalChart R M i) x := by
-  induction x using TensorProduct.inductionOn with
-  | tmul a x => rw [formalChartPullbackEquiv_tmul, LinearMap.liftLaurentCoefficients_tmul]
-  | add x y hx hy => rw [map_add, Submodule.coe_add, hx, hy, map_add]
+  have := hM.2
+  exact (formalChartLattice hM i).coe_coefficientEquiv_apply
+    (isBaseChange_baseChangeTorusExpansion S M i) (formalChart_pullback_eq_span S M i).symm x
 
 @[simp] theorem liftLaurentCoefficients_formalChartPullbackEquiv_symm
     (x : formalChart S B(M) i) :
     (baseChangeTorusExpansion S M i).liftLaurentCoefficients (formalChart R M i)
       ((formalChartPullbackEquiv S i hM).symm x) = x := by
-  rw [← coe_formalChartPullbackEquiv_apply S i hM, LinearEquiv.apply_symm_apply]
+  have := hM.2
+  exact (formalChartLattice hM i).liftLaurentCoefficients_coefficientEquiv_symm
+    (isBaseChange_baseChangeTorusExpansion S M i) (formalChart_pullback_eq_span S M i).symm x
 
 end TauCeti.AlgebraicGeometry.projectiveLine

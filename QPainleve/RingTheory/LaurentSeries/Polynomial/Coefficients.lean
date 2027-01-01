@@ -29,10 +29,4 @@ to Laurent series gives the same expansion. -/
     rw [toLaurentSeries_single, HahnSeries.mapRingHom_single,
       AddMonoidAlgebra.mapRingHom_single, toLaurentSeries_single]
 
-/-- The Laurent polynomial inclusion is natural in the coefficient semiring. -/
-theorem mapRingHom_algebraMap (φ : R →+* S) (p : R[T;T⁻¹]) :
-    HahnSeries.mapRingHom φ (algebraMap R[T;T⁻¹] R⸨X⸩ p) =
-      algebraMap S[T;T⁻¹] S⸨X⸩ (AddMonoidAlgebra.mapRingHom ℤ φ p) := by
-  rw [algebraMap_eq_toLaurentSeries, algebraMap_eq_toLaurentSeries, mapRingHom_toLaurentSeries]
-
 end LaurentPolynomial

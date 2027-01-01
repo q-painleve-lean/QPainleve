@@ -76,7 +76,7 @@ private theorem exists_lattice :
 
 /-- At each end, the power series span of regular sections of a vector
 bundle is finite projective and spans the whole punctured expansion. -/
-def formalChartLattice : ProjectiveLattice R⟦X⟧ R⸨X⸩ (torusExpansionModule R M i) :=
+@[expose] def formalChartLattice : ProjectiveLattice R⟦X⟧ R⸨X⸩ (torusExpansionModule R M i) :=
   { toSubmodule := formalChart R M i
     fg := by
       obtain ⟨L, he⟩ := exists_lattice hM i
