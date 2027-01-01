@@ -8,14 +8,13 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Diagonal
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Completion
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
-public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
-import QPainleve.Order.Int
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
+import TauCeti.RingTheory.AdicCompletion.Finite
+import TauCeti.RingTheory.Length
 
 /-!
 # Completed positive steps
 
-The completed interval from one cut to any deeper cut records the
-original subquotient, not just intervals of a whole number of periods.
 Simultaneous approximation splits the power series extension of a finite
 projective polynomial lattice into the completions of the individual rows.
 -/
@@ -38,61 +37,43 @@ local notation "I" => Ideal.span (singleton z : Set R[X])
 local notation "Pos" => {i // 0 < b i}
 local notation "P" => positiveStep ha hs
 
-section Interval
+/-- A whole number of periods on the completed row gives the power series
+multiple of the entire completion, including non-polynomial elements. -/
+theorem range_map_inclusion_positiveStep_powerSeries
+    (hsur : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (k : ℕ) (hl : P i (n + k • b i) ≤ P i n) :
+    letI := powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i))
+    letI := powerSeriesModuleAdicCompletion R ↥(P i n)
+    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i)) ↥(P i n)
+    LinearMap.range ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧) =
+      (PowerSeries.X : R⟦X⟧) ^ k • (⊤ : Submodule R⟦X⟧ (AdicCompletion I (P i n))) := by
+  let := powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i))
+  let := powerSeriesModuleAdicCompletion R ↥(P i n)
+  have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i)) ↥(P i n)
+  have := isScalarTower_powerSeriesModuleAdicCompletion R ↥(P i n)
+  ext x
+  have he := SetLike.ext_iff.mp (range_map_inclusion_positiveStep ha hs hsur i n k hl) x
+  have hsm (y : AdicCompletion I (P i n)) : (PowerSeries.X : R⟦X⟧) ^ k • y = z ^ k • y := by
+    rw [← algebraMap_smul R⟦X⟧ (z ^ k), map_pow]
+    rw [show algebraMap R[X] R⟦X⟧ z = PowerSeries.X from Polynomial.coe_X]
+  simpa only [restrictScalars_mem, LinearMap.mem_range, LinearMap.restrictScalars_apply,
+    mem_smul_pointwise_iff_exists, mem_top, true_and, hsm] using he
 
-variable (i : {i // 0 < b i}) {n l : ℤ} (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
-
-/-- All deeper steps still embed after completion. -/
-theorem injective_map_inclusion_positiveStep :
-    Function.Injective (AdicCompletion.map I (Submodule.inclusion hl)) :=
-  map_injective_of_pow_smul_top_le_range
-    (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
-      (Int.le_add_toNat_sub_nsmul n l i.property))
-    (Submodule.inclusion_injective _)
-
-/-- Recover an included step on the original module, even when the common
-intersection is nonzero. The inclusion itself suffices for the membership
-test, so the simplifier need not reconstruct an inequality of indices. -/
-@[simp↓] theorem of_mem_range_map_inclusion_positiveStep_iff
-    (x : P i n) :
-    of I _ x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ↔ x.val ∈ F i l := by
-  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
-    (Int.le_add_toNat_sub_nsmul n l i.property)
-  rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
-    coe_subtype, mem_positiveStep]
-
-/-- Comparison of the original interval with the quotient of the
-completed step by the image of the deeper completed step. -/
-def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (hl : P i l ≤ P i n) :
-    (F i n).Subquotient (F i l) ≃ₗ[R]
-      AdicCompletion I (P i n) ⧸
-        (LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))).restrictScalars R[X] := by
-  let e := subquotientEquivOfEq ((P i l).restrictScalars R) ((P i n).restrictScalars R)
-    _ _ (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n)
-  exact e.symm.trans (((quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
-      (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
-        ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))).restrictScalars R)
-
-@[simp] theorem positiveStepCompletionQuotEquiv_mk (x : F i n) :
-    positiveStepCompletionQuotEquiv ha hs i hl (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (of I (P i n) ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩) := by
-  let y : P i n := ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩
-  let e := (quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
-    (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
-      ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))
-  have he : e (Submodule.Quotient.mk y) = Submodule.Quotient.mk (of I _ y) := by
-    rw [LinearEquiv.trans_apply, quotEquivOfEq_mk, quotientRangeMapEquiv_mk]
-  exact (congrArg (fun t ↦ e t) (subquotientEquivOfEq_symm_mk _ _ _ _
-    (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n) x)).trans he
-
-@[simp] theorem positiveStepCompletionQuotEquiv_symm_mk_of (x : P i n) :
-    (positiveStepCompletionQuotEquiv ha hs i hl).symm (Submodule.Quotient.mk (of I _ x)) =
-      Submodule.Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp x.property⟩ : F i n) :=
-  (positiveStepCompletionQuotEquiv ha hs i hl).symm_apply_eq.mpr
-    (positiveStepCompletionQuotEquiv_mk ha hs i hl ⟨x.val,
-      (mem_positiveStep ha hs).mp x.property⟩).symm
-
-end Interval
+/-- A single completed row is finite projective as soon as the variable
+acts injectively on it and its first quotient is finite projective. -/
+theorem finite_projective_positiveStepCompletion (i : Pos) (n : ℤ)
+    (hreg : IsSMulRegular (P i n) z)
+    [Module.Finite R ((P i n).Subquotient (z • P i n))]
+    [Module.Projective R ((P i n).Subquotient (z • P i n))] :
+    letI := powerSeriesModuleAdicCompletion R ↥(P i n)
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥(P i n)) ∧
+      Module.Projective R⟦X⟧ (AdicCompletion I ↥(P i n)) := by
+  have he : (z • P i n).comap (P i n).subtype = z • ⊤ := by
+    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
+  let e := (quotEquivOfEq _ _ he).restrictScalars R
+  have := Module.Finite.equiv e
+  have := Module.Projective.of_equiv e
+  exact finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop R _ hreg
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     [Finite {i // 0 < b i}] {d : {i // 0 < b i} → ℤ}
@@ -111,21 +92,10 @@ theorem isBaseChange_positiveStepCompletion :
     IsBaseChange R⟦X⟧ (LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp
       (Submodule.inclusion (show H ≤ row(i) from hH.le.trans (iInf_le _ i)))) := by
   subst H
-  apply isBaseChange_powerSeries_pi_of_bijective
+  apply isBaseChange_powerSeries_pi_of_bijective _ _
+    (isBaseChange_powerSeries_of _ _ (ofTensorProduct_bijective_of_finite_projective _ _))
   exact bijective_pi_map_of_bijective_reduceModIdeal _ _
     (Subquotient.bijective_pi_reduceModIdeal_inclusion _ z hz.1 (.inr hz.2)
       (surjective_restriction_positiveStep_of_diagonal hz ha hs hD c))
-
-include hz hD hH in
-/-- Each row at the chosen cut completes to a finite projective module
-over the power series ring, even if it is not finite over polynomials. -/
-theorem finite_projective_positiveStepCompletion (i : Pos) :
-    letI := powerSeriesModuleAdicCompletion R ↥row(i)
-    Module.Finite R⟦X⟧ (AdicCompletion I ↥row(i)) ∧
-      Module.Projective R⟦X⟧ (AdicCompletion I ↥row(i)) := by
-  subst H
-  obtain ⟨hf, hp⟩ := Subquotient.finite_projective_adicCompletion _ z hz.1
-    (surjective_restriction_positiveStep_of_diagonal hz ha hs hD c) i
-  exact finite_projective_powerSeriesModuleAdicCompletion R ↥row(i)
 
 end QPainleve

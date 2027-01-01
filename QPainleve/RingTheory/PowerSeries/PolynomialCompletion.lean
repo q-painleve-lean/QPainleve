@@ -7,12 +7,15 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.PowerSeries.Trunc
+public import Mathlib.RingTheory.QuotSMulTop
 import TauCeti.RingTheory.PowerSeries.Trunc
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.PowerSeries.Expansion
 import QPainleve.Algebra.Module.Projective.CompHom
+import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
 import TauCeti.RingTheory.AdicCompletion.Finite
+import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-! # Completing polynomial modules at the variable
 
@@ -110,6 +113,18 @@ theorem isScalarTower_powerSeriesModuleAdicCompletion :
   intro p x
   rw [powerSeriesModuleAdicCompletion_smul, AlgEquiv.commutes, algebraMap_smul]
 
+/-- Completed polynomial maps restrict to linear maps over power series. -/
+theorem compatibleSMul_powerSeriesModuleAdicCompletion (N : Type*) [AddCommGroup N]
+    [Module R[X] N] :
+    letI := act
+    letI := powerSeriesModuleAdicCompletion R N
+    LinearMap.CompatibleSMul (AdicCompletion I M) (AdicCompletion I N) R⟦X⟧
+      (AdicCompletion I R[X]) := by
+  let := act
+  let := powerSeriesModuleAdicCompletion R N
+  exact LinearMap.CompatibleSMul.of_compHom (σ := (e).toRingEquiv.toRingHom)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Transport finite projectivity of a completed module to the power series ring. -/
 theorem finite_projective_powerSeriesModuleAdicCompletion
     [Module.Finite (AdicCompletion I R[X]) (AdicCompletion I M)]
@@ -118,9 +133,8 @@ theorem finite_projective_powerSeriesModuleAdicCompletion
     Module.Finite R⟦X⟧ (AdicCompletion I M) ∧ Module.Projective R⟦X⟧ (AdicCompletion I M) :=
   Module.finite_projective_compHom (e).toRingEquiv (AdicCompletion I M)
 
-/-- For finite projective polynomial modules the canonical map to the
-completion is extension of scalars to power series, over any base ring. -/
-theorem isBaseChange_powerSeries_of [Module.Finite R[X] M] [Module.Projective R[X] M] :
+/-- Transport the tensor comparison to the power series ring. -/
+theorem isBaseChange_powerSeries_of (hb : Function.Bijective (ofTensorProduct I M)) :
     letI := act
     letI := isScalarTower_powerSeriesModuleAdicCompletion R M
     IsBaseChange R⟦X⟧ (of I M) := by
@@ -137,13 +151,15 @@ theorem isBaseChange_powerSeries_of [Module.Finite R[X] M] [Module.Projective R[
     rfl
   apply IsBaseChange.iff_liftBaseChange_bijective.mpr
   rw [← LinearMap.coe_restrictScalars R[X], he]
-  exact (ofTensorProduct_bijective_of_finite_projective I M).comp a.bijective
+  exact hb.comp a.bijective
 
 /-- A family of polynomial maps that splits a completed module into
-factors also computes scalar extension to power series. Only the source
-has to be finite projective. -/
-theorem isBaseChange_powerSeries_pi_of_bijective [Module.Finite R[X] M]
-    [Module.Projective R[X] M] {ι : Type*} {N : ι → Type*}
+factors also computes scalar extension when the source completion does. -/
+theorem isBaseChange_powerSeries_pi_of_bijective
+    (hb : letI := act
+          letI := isScalarTower_powerSeriesModuleAdicCompletion R M
+          IsBaseChange R⟦X⟧ (of I M))
+    {ι : Type*} {N : ι → Type*}
     [∀ i, AddCommGroup (N i)] [∀ i, Module R[X] (N i)] (f : ∀ i, M →ₗ[R[X]] N i)
     (h : Function.Bijective (LinearMap.pi fun i ↦ AdicCompletion.map I (f i))) :
     letI := fun i ↦ powerSeriesModuleAdicCompletion R (N i)
@@ -153,17 +169,75 @@ theorem isBaseChange_powerSeries_pi_of_bijective [Module.Finite R[X] M]
   have := isScalarTower_powerSeriesModuleAdicCompletion R M
   let := fun i ↦ powerSeriesModuleAdicCompletion R (N i)
   have := fun i ↦ isScalarTower_powerSeriesModuleAdicCompletion R (N i)
-  let A := AdicCompletion I R[X]
-  let W := ∀ i, AdicCompletion I (N i)
-  have : LinearMap.CompatibleSMul (AdicCompletion I M) W R⟦X⟧ A :=
-    LinearMap.CompatibleSMul.of_compHom (σ := (e).toRingEquiv.toRingHom)
-      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-  let g := LinearEquiv.ofBijective (LinearMap.pi fun i ↦ AdicCompletion.map I (f i)) h
-  refine IsBaseChange.of_equiv ((isBaseChange_powerSeries_of R M).equiv.trans
-    (g.restrictScalars R⟦X⟧)) fun x ↦ ?_
-  ext i
-  simp only [LinearEquiv.trans_apply, IsBaseChange.equiv_tmul, one_smul,
-    LinearEquiv.restrictScalars_apply, g, LinearEquiv.ofBijective_apply, LinearMap.pi_apply,
-    map_of, LinearMap.comp_apply]
+  have := fun i ↦ compatibleSMul_powerSeriesModuleAdicCompletion R M (N i)
+  let g := LinearEquiv.ofBijective (LinearMap.pi fun i ↦
+    (AdicCompletion.map I (f i)).restrictScalars R⟦X⟧) h
+  refine IsBaseChange.of_equiv (hb.equiv.trans g) fun x ↦ ?_
+  funext i
+  rw [LinearEquiv.trans_apply, IsBaseChange.equiv_tmul, one_smul]
+  exact map_of I (f i) x
+
+end Polynomial
+
+namespace Polynomial
+
+open scoped Pointwise
+open Submodule
+
+variable (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R[X] M]
+    [Module R M] [IsScalarTower R R[X] M]
+
+local notation "z" => (X : R[X])
+local notation "I" => Ideal.span (singleton z : Set R[X])
+local notation "Q" => QuotSMulTop z M
+
+/-- A section of reduction modulo the variable lifts to an isomorphism
+on completions whenever the variable acts injectively. -/
+theorem bijective_map_liftBaseChange_of_section (hz : IsSMulRegular M z)
+    (s : Q →ₗ[R] M) (hs : ∀ q, Submodule.Quotient.mk (p := z • ⊤) (s q) = q) :
+    Function.Bijective (AdicCompletion.map I (s.liftBaseChange R[X])) := by
+  apply hz.bijective_adicCompletion_map
+  let j : Q →ₗ[R] QuotSMulTop z (R[X] ⊗[R] Q) :=
+    ((z • (⊤ : Submodule R[X] (R[X] ⊗[R] Q))).mkQ.restrictScalars R).comp
+      (TensorProduct.mk R R[X] Q 1)
+  have hj : Function.Surjective j := by
+    intro x
+    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+    induction y using TensorProduct.inductionOn with
+    | add a b ha hb =>
+      obtain ⟨u, hu⟩ := ha
+      obtain ⟨v, hv⟩ := hb
+      exact ⟨u + v, by rw [map_add, hu, hv, Submodule.Quotient.mk_add]⟩
+    | tmul p q =>
+      refine ⟨p.coeff 0 • q, ?_⟩
+      rw [map_smul]
+      have hp : p ⊗ₜ[R] q = p • ((1 : R[X]) ⊗ₜ[R] q) := by
+        rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+      rw [hp, Submodule.Quotient.mk_smul]
+      change _ = p • (j q)
+      conv_rhs => lhs; rw [← X_mul_divX_add p]
+      rw [add_smul, mul_smul, Module.mem_annihilator.mp
+        (QuotSMulTop.mem_annihilator (R[X] ⊗[R] Q) z) _, zero_add, ← algebraMap_eq, algebraMap_smul]
+  have hi : Function.LeftInverse (QuotSMulTop.map z (s.liftBaseChange R[X])) j := by
+    intro q
+    change QuotSMulTop.map z _ (Submodule.Quotient.mk (1 ⊗ₜ[R] q)) = q
+    rw [QuotSMulTop.map_apply_mk, LinearMap.liftBaseChange_tmul, one_smul, hs]
+  exact ⟨(hi.rightInverse_of_surjective hj).injective, hi.surjective⟩
+
+/-- Finite projectivity of the special fiber suffices for the completion
+of a polynomial module without variable torsion. -/
+theorem finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop
+    (hz : IsSMulRegular M z) [Module.Finite R Q] [Module.Projective R Q] :
+    letI := powerSeriesModuleAdicCompletion R M
+    Module.Finite R⟦X⟧ (AdicCompletion I M) ∧ Module.Projective R⟦X⟧ (AdicCompletion I M) := by
+  let f := (z • (⊤ : Submodule R[X] M)).mkQ.restrictScalars R
+  obtain ⟨s, hs⟩ := f.exists_rightInverse_of_surjective
+    (LinearMap.range_eq_top.mpr (Submodule.mkQ_surjective _))
+  let a := (LinearEquiv.ofBijective _ (ofTensorProduct_bijective_of_finite_projective I
+    (R[X] ⊗[R] Q))).trans (LinearEquiv.ofBijective _
+      (bijective_map_liftBaseChange_of_section R M hz s (LinearMap.congr_fun hs)))
+  have := Module.Finite.equiv a
+  have := Module.Projective.of_equiv a
+  exact finite_projective_powerSeriesModuleAdicCompletion R M
 
 end Polynomial

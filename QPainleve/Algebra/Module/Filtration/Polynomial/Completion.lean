@@ -1,0 +1,108 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
+import QPainleve.Order.Int
+import TauCeti.RingTheory.Length
+import TauCeti.RingTheory.AdicCompletion.Map
+import TauCeti.RingTheory.AdicCompletion.Exactness
+
+/-! # Intervals in a completed positive row -/
+
+public noncomputable section
+
+open scoped Pointwise
+open Polynomial Submodule AdicCompletion
+
+namespace QPainleve
+
+variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    (ha : ∀ i, 0 < b i → Antitone (F i))
+    (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+
+local notation "z" => (X : R[X])
+local notation "I" => Ideal.span (singleton z : Set R[X])
+local notation "Pos" => {i // 0 < b i}
+local notation "P" => positiveStep ha hs
+
+section Interval
+
+variable (i : {i // 0 < b i}) {n l : ℤ} (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
+
+/-- All deeper steps still embed after completion. -/
+theorem injective_map_inclusion_positiveStep :
+    Function.Injective (AdicCompletion.map I (Submodule.inclusion hl)) :=
+  map_injective_of_pow_smul_top_le_range
+    (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+      (Int.le_add_toNat_sub_nsmul n l i.property))
+    (Submodule.inclusion_injective _)
+
+/-- Recover an included step on the original module, even when the common
+intersection is nonzero. The inclusion itself suffices for the membership
+test, so the simplifier need not reconstruct an inequality of indices. -/
+@[simp↓] theorem of_mem_range_map_inclusion_positiveStep_iff
+    (x : P i n) :
+    of I _ x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ↔ x.val ∈ F i l := by
+  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+    (Int.le_add_toNat_sub_nsmul n l i.property)
+  rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
+    coe_subtype, mem_positiveStep]
+
+/-- Comparison of the original interval with the quotient of the
+completed step by the image of the deeper completed step. -/
+def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (hl : P i l ≤ P i n) :
+    (F i n).Subquotient (F i l) ≃ₗ[R]
+      AdicCompletion I (P i n) ⧸
+        (LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))).restrictScalars R[X] := by
+  let e := subquotientEquivOfEq ((P i l).restrictScalars R) ((P i n).restrictScalars R)
+    _ _ (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n)
+  exact e.symm.trans (((quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
+      (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
+        ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))).restrictScalars R)
+
+@[simp] theorem positiveStepCompletionQuotEquiv_mk (x : F i n) :
+    positiveStepCompletionQuotEquiv ha hs i hl (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (of I (P i n) ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩) := by
+  let y : P i n := ⟨x.val, (mem_positiveStep ha hs).mpr x.property⟩
+  let e := (quotEquivOfEq _ _ (range_inclusion _ _ hl).symm).trans
+    (quotientRangeMapEquiv (pow_smul_top_le_range_inclusion_positiveStep
+      ha hs i hl (Int.le_add_toNat_sub_nsmul n l i.property)))
+  have he : e (Submodule.Quotient.mk y) = Submodule.Quotient.mk (of I _ y) := by
+    rw [LinearEquiv.trans_apply, quotEquivOfEq_mk, quotientRangeMapEquiv_mk]
+  exact (congrArg (fun t ↦ e t) (subquotientEquivOfEq_symm_mk _ _ _ _
+    (restrictScalars_positiveStep ha hs i l) (restrictScalars_positiveStep ha hs i n) x)).trans he
+
+@[simp] theorem positiveStepCompletionQuotEquiv_symm_mk_of (x : P i n) :
+    (positiveStepCompletionQuotEquiv ha hs i hl).symm (Submodule.Quotient.mk (of I _ x)) =
+      Submodule.Quotient.mk (⟨x.val, (mem_positiveStep ha hs).mp x.property⟩ : F i n) :=
+  (positiveStepCompletionQuotEquiv ha hs i hl).symm_apply_eq.mpr
+    (positiveStepCompletionQuotEquiv_mk ha hs i hl ⟨x.val,
+      (mem_positiveStep ha hs).mp x.property⟩).symm
+
+end Interval
+
+/-- After completion the image of the cut a whole number of periods deeper
+is exactly the corresponding power of the polynomial variable. -/
+theorem range_map_inclusion_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (k : ℕ) (hl : P i (n + k • b i) ≤ P i n) :
+    (LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))).restrictScalars R[X] =
+      z ^ k • (⊤ : Submodule R[X] (AdicCompletion I (P i n))) := by
+  have hr : LinearMap.range (Submodule.inclusion hl) =
+      LinearMap.range (LinearMap.lsmul R[X] (P i n) (z ^ k)) := by
+    rw [range_inclusion, ← TauCeti.comap_subtype_map_lsmul, map_lsmul_eq_smul,
+      X_pow_smul_positiveStep ha hs hz]
+  rw [range_map_eq_range_map_subtype, hr, ← range_map_eq_range_map_subtype]
+  ext x
+  simp only [restrictScalars_mem, LinearMap.mem_range, map_lsmul_apply,
+    mem_smul_pointwise_iff_exists, mem_top, true_and]
+
+end QPainleve
