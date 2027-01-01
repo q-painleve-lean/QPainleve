@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq.Restriction
 public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Sections
-import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Over
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Evaluation along an affine test scheme
@@ -98,11 +99,19 @@ theorem evaluateAffineRestriction_comp {G : U.Modules} [G.IsQuasicoherent]
     tensorSectionsMap_comp _ (j.bijective_cohomologyBaseChange_zero_pullback H F)]
 
 /-- Evaluating a map defined on the original scheme just extends its action on sections. -/
-@[simp]
 theorem evaluateAffineRestriction_map_tmul (f : E ⟶ F) (s : S) (v : Γ((pullback j).obj E, ⊤)) :
     evaluateAffineRestriction j H ((pullback p).map f) (s ⊗ₜ[R] v) =
       s ⊗ₜ[R] ((pullback j).map f).app ⊤ v := by
   rw [evaluateAffineRestriction_def, restrictPullbackHom_map, tensorSectionsMap_map_tmul]
+
+/-- On morphisms from the original scheme, evaluation is the scalar extension
+of the restricted map on global sections. -/
+@[simp]
+theorem evaluateAffineRestriction_map (f : E ⟶ F) :
+    evaluateAffineRestriction j H ((pullback p).map f) =
+      (((pullback j).map f).globalSectionsMap R).baseChange S := by
+  refine LinearMap.ext_one_tmul fun v ↦ ?_
+  rw [evaluateAffineRestriction_map_tmul, LinearMap.baseChange_tmul, Hom.globalSectionsMap_apply]
 
 /-- An isomorphism induces a bijection on evaluations over any test algebra. -/
 theorem bijective_evaluateAffineRestriction [E.IsQuasicoherent]

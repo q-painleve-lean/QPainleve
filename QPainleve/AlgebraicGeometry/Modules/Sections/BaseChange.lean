@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Cohomology.BaseChange.Sections
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
-public import TauCeti.AlgebraicGeometry.Cohomology.BaseChange.Canonical
 
 /-! # Base change for ranges of sections over the base ring -/
 
@@ -44,17 +44,40 @@ theorem range_globalSectionsMap_pullback
 
 /-- Under the comparison on the ambient module, base change carries the original
 range to the actual range of the pulled back map. -/
-theorem map_baseChange_range_globalSectionsMap
-    (hM : Function.Surjective (cohomologyBaseChange H M 0))
-    (hN : Function.Bijective (cohomologyBaseChange H N 0)) :
+theorem map_globalSectionsBaseChangeLinearMap_range
+    (hM : Function.Surjective (cohomologyBaseChange H M 0)) :
     ((LinearMap.range (f.globalSectionsMap R)).baseChange S).map
-      (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
+      (H.globalSectionsBaseChangeLinearMap N) =
         LinearMap.range (((pullback g).map f).globalSectionsMap S) := by
   rw [H.range_globalSectionsMap_pullback f hM, Submodule.baseChange_eq_span,
     Submodule.map_span, Submodule.map_coe, Set.image_image]
   congr 1
   apply Set.image_congr
   intro s _
-  exact globalSectionsBaseChangeLinearEquiv_one_tmul H N hN s
+  exact (H.globalSectionsBaseChangeLinearMap_tmul N 1 s).trans (one_smul _ _)
+
+/-- A morphism over the new base transports the two ranges exactly when the same
+containment holds on their scalar extensions. No comparison hypothesis on the
+ambient source is needed. -/
+theorem map_tensorSectionsMap_le_iff {A B : X.Modules} (u : A ⟶ M) (v : B ⟶ N)
+    (hA : Function.Surjective (cohomologyBaseChange H A 0))
+    (hB : Function.Surjective (cohomologyBaseChange H B 0))
+    (hN : Function.Bijective (cohomologyBaseChange H N 0))
+    (a : (pullback g).obj M ⟶ (pullback g).obj N) :
+    ((LinearMap.range (u.globalSectionsMap R)).baseChange S).map (H.tensorSectionsMap hN a) ≤
+        (LinearMap.range (v.globalSectionsMap R)).baseChange S ↔
+      LinearMap.range (((pullback g).map u ≫ a).globalSectionsMap S) ≤
+        LinearMap.range (((pullback g).map v).globalSectionsMap S) := by
+  let e := globalSectionsBaseChangeLinearEquiv H N hN
+  have he : e.toLinearMap.comp (H.tensorSectionsMap hN a) =
+      (a.globalSectionsMap S).comp (H.globalSectionsBaseChangeLinearMap M) :=
+    LinearMap.ext fun x ↦ by
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, Hom.globalSectionsMap_apply]
+      exact H.globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app hN a x
+  rw [← Submodule.map_le_map_iff_of_injective (f := e.toLinearMap) e.injective,
+    ← Submodule.map_comp, he, H.globalSectionsBaseChangeLinearEquiv_toLinearMap N hN,
+    H.map_globalSectionsBaseChangeLinearMap_range v hB,
+    Submodule.map_comp, H.map_globalSectionsBaseChangeLinearMap_range u hA,
+    ← LinearMap.range_comp, ← Hom.globalSectionsMap_comp]
 
 end CategoryTheory.CommSq

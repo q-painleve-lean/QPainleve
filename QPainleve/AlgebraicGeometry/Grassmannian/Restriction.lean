@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Grassmannian.AffineQuotient
 public import QPainleve.AlgebraicGeometry.Modules.Sections.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Cokernel
 import QPainleve.RingTheory.Grassmannian.Comap
 
 /-!
@@ -37,10 +38,8 @@ theorem isVectorBundleOfRank_pushforward_cokernel_pullback_iff (p : X ⟶ S)
     [IsIso ((η).app (cokernel f))] (k : ℕ) :
     isVectorBundleOfRank S k ((pushforward (j ≫ p)).obj (cokernel ((pullback j).map f))) ↔
       isVectorBundleOfRank S k ((pushforward p).obj (cokernel f)) := by
-  let e := asIso ((η).app (cokernel f)) ≪≫
-    (pushforward j).mapIso (PreservesCokernel.iso (pullback j) f)
   exact ((isVectorBundleOfRank S k).prop_iff_of_iso
-    ((pushforward p).mapIso e ≪≫ (pushforwardComp j p).app _)).symm
+    (j.pushforwardCokernelPullbackIso f p)).symm
 
 variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))]
     [j.IsOver (Spec (.of R))] [IsAffine Y]

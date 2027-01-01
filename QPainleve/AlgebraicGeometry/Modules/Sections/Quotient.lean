@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
-import Mathlib.Algebra.Exact.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Sections.Finite
+public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Pushforward
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Cokernel
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 
@@ -14,7 +16,8 @@ import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory AlgebraicGeometry
+open CategoryTheory.Limits hiding pullback
 
 universe u
 
@@ -59,3 +62,48 @@ def quotientRangeGlobalSectionsEquiv :
   exact (cokernel.π f).globalSectionsMap_apply (R := R) s
 
 end AlgebraicGeometry.Scheme.Modules.Hom
+
+open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+variable {X Y : Scheme.{u}} (j : Y ⟶ X) {M N : X.Modules} (f : M ⟶ N)
+    (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))]
+    [j.IsOver (Spec (.of R))] [IsAffine Y]
+    [((pullback j).obj M).IsQuasicoherent] [((pullback j).obj N).IsQuasicoherent]
+
+local notation "η" => Adjunction.unit (pullbackPushforwardAdjunction j)
+
+/-- Restricting to an affine scheme carrying the cokernel preserves the
+finite presentation of the quotient of sections over the base ring. -/
+theorem finitePresentation_quotient_range_restriction [IsIso ((η).app (cokernel f))]
+    (h : ((pushforward (X ↘ Spec (.of R))).obj (cokernel f)).IsFinitePresentation) :
+    Module.FinitePresentation R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map f).globalSectionsMap R)) := by
+  have : ((pushforward (Y ↘ Spec (.of R))).obj
+      (cokernel ((pullback j).map f))).IsFinitePresentation := by
+    rw [← comp_over j (Spec (.of R))]
+    exact (SheafOfModules.isFinitePresentation (Spec (.of R)).ringCatSheaf).prop_of_iso
+      (j.pushforwardCokernelPullbackIso f _) h
+  have := finitePresentation_globalSections_of_isFinitePresentation_pushforward R
+    (cokernel ((pullback j).map f))
+  exact Module.FinitePresentation.of_equiv
+    (((pullback j).map f).quotientRangeGlobalSectionsEquiv R).symm
+
+/-- If restriction recovers the cokernel and its direct image is finite locally free,
+the quotient of restricted sections by the image is finite projective over the base. -/
+theorem finite_projective_quotient_range_restriction [IsIso ((η).app (cokernel f))]
+    (h : isFiniteLocallyFree (Spec (.of R))
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel f))) :
+    Module.Finite R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map f).globalSectionsMap R)) ∧
+    Module.Projective R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map f).globalSectionsMap R)) := by
+  obtain ⟨hf, hp⟩ := finite_projective_globalSections_of_isFiniteLocallyFree_pushforward
+    (R := R) (cokernel ((pullback j).map f)) (by
+      rw [← comp_over j (Spec (.of R))]
+      exact (isFiniteLocallyFree _).prop_of_iso (j.pushforwardCokernelPullbackIso f _) h)
+  let e := (((pullback j).map f).quotientRangeGlobalSectionsEquiv R).symm
+  exact ⟨Module.Finite.equiv e, Module.Projective.of_equiv e⟩
+
+end AlgebraicGeometry.Scheme.Hom
