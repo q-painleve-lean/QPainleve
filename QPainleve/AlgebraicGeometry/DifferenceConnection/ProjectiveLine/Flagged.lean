@@ -66,11 +66,11 @@ on which the ideal is used. -/
 theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦
-      MapsToAffineRestrictionSteps (S := T) (p := p(T))
+      MapsToAffineRestrictionSteps T p(T)
         (toModuleHom (p(T)) (e T) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ≅ (G(T)).obj F) ↦
-      MapsOntoAffineRestrictionSteps (S := T) (p := p(T))
+      MapsOntoAffineRestrictionSteps T p(T)
         (toModuleHom (p(T)) (e T) E F f.hom) j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Identifies T f
@@ -110,7 +110,7 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
   let D := fun (T : Type u) [CommRing T] [Algebra R T] ↦ horizontalOperator T (sq T) a b
   have he : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ g, D T g = 0 ∧ IsIso g ∧
-        MapsOntoAffineRestrictionSteps (S := T) (p := p(T))
+        MapsOntoAffineRestrictionSteps T p(T)
           g j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) := by
     funext T _ _
     have ht := (hrI.comap_of_isPullback (isPullback_baseChangeProjection R T)).isEffectiveCartier
@@ -164,16 +164,16 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F.sheaf p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
       (f : (G(K)).obj E ⟶ (G(K)).obj F),
-      MapsToAffineRestrictionSteps (S := K) (p := p(K))
+      MapsToAffineRestrictionSteps K p(K)
         (toModuleHom (p(K)) (e K) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) →
       f ≠ 0 → IsIso f) :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦
-      MapsToAffineRestrictionSteps (S := T) (p := p(T))
+      MapsToAffineRestrictionSteps T p(T)
         (toModuleHom (p(T)) (e T) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ≅ (G(T)).obj F) ↦
-      MapsOntoAffineRestrictionSteps (S := T) (p := p(T))
+      MapsOntoAffineRestrictionSteps T p(T)
         (toModuleHom (p(T)) (e T) E F f.hom) j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Identifies T f

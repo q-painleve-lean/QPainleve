@@ -60,7 +60,7 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_mapsTo_affineRestrictionStep
     ∃ (m : ℕ) (a : P →ₗ[R] Fin m → R),
       ∀ (S : Type u) [CommRing S] [Algebra R S] (x : LinearMap.ker (d.baseChange S)),
         a.baseChange S x.val = 0 ↔
-          (e S x).MapsToAffineRestrictionSteps (S := S) (p := baseChangeProjection R S) j A B := by
+          (e S x).MapsToAffineRestrictionSteps S (baseChangeProjection R S) j A B := by
   obtain ⟨m, a, ha⟩ := d.exists_baseChange_apply_eq_zero_iff_forall_map_le A B hfg
     (fun i S x ↦ evaluateAffineRestriction (j i) (isPullback_baseChangeProjection R S)
       (e S x)) (by
