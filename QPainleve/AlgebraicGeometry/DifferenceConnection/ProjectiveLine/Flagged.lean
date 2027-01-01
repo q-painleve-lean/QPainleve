@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoT
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Kernel
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
 import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Pullback
+import TauCeti.AlgebraicGeometry.Cohomology.Spec
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 
 /-!
@@ -25,6 +26,7 @@ public section
 open CategoryTheory MonoidalCategory AlgebraicGeometry Module
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Hom
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
+open TauCeti.AlgebraicGeometry.Scheme.Modules
 open TauCeti.FunctorOfPoints
 
 universe u
@@ -126,12 +128,8 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
   have : ∀ i, IsAffine (X i) := fun i ↦ isAffine_of_isAffineHom (X i ↘ Spec (.of R))
   have hfg (i : α) : (L i).toSubmodule.FG := by
     let V := (Scheme.Modules.pullback (j i)).obj E.sheaf.obj
-    let q := X i ↘ Spec (.of R)
-    let N := (pushforward q).obj V
-    have := N.finite_moduleSpecΓ
-    have : Module.Finite R Γ(V, ⊤) := Module.Finite.equiv
-      (N.globalSectionsModuleSpecΓLinearEquiv.symm ≪≫ₗ
-        pushforwardGlobalSectionsBaseLinearEquiv R q V)
+    have := moduleFinite_cohomology_of_isFinite_over_spec R V 0
+    have : Module.Finite R Γ(V, ⊤) := .equiv (cohomologyZeroBaseLinearEquiv R (X i) V)
     exact (L i).fg_toSubmodule
   obtain ⟨J, hfin, hJ⟩ := exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker
     (B := E.sheaf ⊗ W) (C := Y) h hc (fun T _ _ g ↦ D T g) (by
