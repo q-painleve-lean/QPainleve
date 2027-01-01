@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
 import QPainleve.Algebra.Category.CommAlgCat.Descent.Units
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-import TauCeti.RingTheory.RingHom.FaithfullyFlat
+import TauCeti.AlgebraicGeometry.Sites.Flat
 
 /-! # Descent of proportionality by a unique unit -/
 
@@ -47,15 +47,16 @@ theorem existsUnique_units_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι]
       ((hp _).smul_pullback_map_eq (hp T).w φ (ha i))
       ((hp _).smul_pullback_map_eq (hp T).w ψ (ha j))
   refine ⟨c, ?_, fun d hd ↦ hu d fun i ↦ ?_⟩
-  · have H := (TauCeti.faithfullyFlat_pi_iff fun i ↦ algebraMap R (A i)).mp
+  · have H := (TauCeti.faithfullyFlat_pi_iff_mem_flat_precoverage
+        (fun i ↦ CommRingCat.ofHom (algebraMap R (A i)))).mp
       (RingHom.faithfullyFlat_algebraMap_iff.mpr
         (inferInstance : Module.FaithfullyFlat R (∀ i, A i)))
-    have (i : ι) : Flat (p (A i)) := MorphismProperty.of_isPullback (hp (A i)).flip
-      (Flat.SpecMap_iff.mpr (H.1 i))
-    have hc' (x : X) : ∃ i, x ∈ Set.range (p (A i)) := by
-      obtain ⟨i, y, hy⟩ := H.2 ((X ↘ Spec (.of R)) x)
-      obtain ⟨z, hz, -⟩ := Scheme.exists_preimage_of_isPullback (hp (A i)) x y hy.symm
-      exact ⟨i, z, hz⟩
+    have stable (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] :
+        (Scheme.precoverage P).IsStableUnderBaseChange := inferInstance
+    have := stable @Flat.{u}
+    obtain ⟨hc', hflat⟩ := (Scheme.ofArrows_mem_precoverage_iff (@Flat)).mp
+      (Precoverage.mem_coverings_of_isPullback _ H (X ↘ Spec (.of R))
+        (fun i ↦ p (A i)) _ (fun i ↦ hp (A i)))
     refine (jointlyFaithful_pullback_of_flat (fun i ↦ p (A i)) hc').map_injective fun i ↦ ?_
     rw [pullback_map_smul_of_comp_eq (hp (A i)).w,
       show algebraMap R (A i) (c : R) = (a i : A i) from congrArg Units.val (hc i), ha]

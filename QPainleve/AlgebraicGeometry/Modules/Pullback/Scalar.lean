@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Linear
 import QPainleve.CategoryTheory.Linear.MapScalar
+import TauCeti.AlgebraicGeometry.Scheme.SpecOver
 
 /-! # Relative scalar multiplication in a commuting square -/
 
@@ -72,11 +73,9 @@ theorem smul_pullback_map_eq
     φ a • (pullback q).map f = (pullback q).map g := by
   let k := Z ↘ Spec (.of B) ≫ Spec.map (CommRingCat.ofHom φ.toRingHom)
   have he : q ≫ X ↘ Spec (.of R) = k ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)) := by
-    rw [hq]
-    simp only [k, Category.assoc, ← Spec.map_comp]
-    congr 3
-    ext x
-    exact (φ.commutes x).symm
+    dsimp only [k]
+    rw [hq, Category.assoc, ← Spec.homEquivAlgHom_symm_apply_val φ,
+      (Spec.homEquivAlgHom.symm φ).property]
   let i := hp.lift q k he
   have hi : i ≫ Y ↘ Spec (.of A) = k := hp.lift_snd _ _ _
   have hc : i ≫ p = q := hp.lift_fst _ _ _

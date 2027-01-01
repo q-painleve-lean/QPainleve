@@ -71,7 +71,15 @@ def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
 @[simp] theorem scalarAction_hom_app (E : C) (c : Rˣ) :
     (scalarAction (σ := σ) R I c).asIso.hom.app E = scalarHom E (c : R) := by
   rw [scalarAction, MonoidHom.comp_apply, baseScalarAction_hom_app]
-  exact scalarAut_hom E c
+  rw [← scalarAut_hom, scalarAut_apply]
+
+/-- The affine scalar subgroup is the image of the units of the base ring. -/
+theorem scalarSubgroup_scalarAction (E : C) :
+    (scalarAction (σ := σ) R I).scalarSubgroup E = (scalarAut E : Rˣ →* Aut E).range := by
+  ext z
+  rw [MonoidHom.mem_scalarSubgroup_iff, MonoidHom.mem_range]
+  exact exists_congr fun c ↦ by
+    rw [Aut.ext_iff, Iso.ext_iff, scalarAction_hom_app, scalarAut_hom]
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
 their underlying maps differ by multiplication by a base unit. -/
@@ -91,8 +99,7 @@ theorem subsingleton_aut_scalarOrbit_iff (E : C) :
     let Q := CategoryTheory.Quotient.functor (scalarAction (σ := σ) R I).scalarOrbit
     Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E : Rˣ →* Aut E) := by
   dsimp only
-  rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, MonoidHom.scalarSubgroup_def,
+  rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_scalarAction,
     MonoidHom.range_eq_top]
-  rfl
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

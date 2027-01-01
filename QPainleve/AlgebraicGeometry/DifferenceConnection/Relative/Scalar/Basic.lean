@@ -37,16 +37,21 @@ def scalarHom (c : R) : E ⟶ E :=
     baseRingToGlobalSections_apply]
 
 /-- The action of the units of the base ring on a relative difference connection. -/
-@[expose] def scalarAut : Rˣ →* Aut E :=
+def scalarAut : Rˣ →* Aut E :=
   (baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
     (Units.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
+
+/-- A unit acts through its image in the global sections of the affine base. -/
+theorem scalarAut_apply (c : Rˣ) :
+    scalarAut E c = baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over
+      (c.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom) := by rfl
 
 /-- The morphism of the automorphism induced by a unit is its scalar action. -/
 @[simp] theorem scalarAut_hom (c : Rˣ) : (scalarAut E c).asIso.hom = scalarHom E (c : R) := by
   apply hom_ext
   apply ObjectProperty.hom_ext
   rw [scalarHom_hom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
-    baseRingToGlobalSections_apply, scalarAut, MonoidHom.comp_apply, baseAut_apply]
+    baseRingToGlobalSections_apply, scalarAut_apply, baseAut_apply]
   rfl
 
 /-- Every horizontal morphism commutes with the action of the base ring. -/
