@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 public import QPainleve.RingTheory.LaurentSeries.Localization
-public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.BaseChange
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.RingTheory.LaurentSeries.Lattice.ScalarFlag

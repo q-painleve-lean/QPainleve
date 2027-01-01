@@ -8,12 +8,10 @@ module
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import TauCeti.RingTheory.LaurentSeries.Basic
 import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Changing coefficients of intervals between formal lattices

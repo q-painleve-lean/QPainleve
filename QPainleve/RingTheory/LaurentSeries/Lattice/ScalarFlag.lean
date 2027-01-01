@@ -7,12 +7,9 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.LinearAlgebra.Dimension.BaseChange
 import TauCeti.LinearAlgebra.Submodule.Filtration
-import TauCeti.RingTheory.PowerSeries.Operator
-import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
 
 /-! # Scalar actions on intervals of formal lattices after coefficient extension -/
 
@@ -34,8 +31,7 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
     {T' : Module.End S N}
 
-attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
-  QPainleve.LaurentSeries.isScalarTower_of_powerSeries_map
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries_map
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
