@@ -58,9 +58,44 @@ def baseChangeTorusExpansion :
   let := laurentModuleAt S B(M) i
   rw [torusExpansion_apply, torusExpansion_apply, baseChangeTorusExpansion_tmul, map_one]
 
-open scoped AlgebraMonoidAlgebra
+open scoped TorusAtZero AlgebraMonoidAlgebra
 
 attribute [local instance] HahnSeries.coefficientAlgebra
+
+attribute [local instance] sectionsBaseModule
+
+section
+
+variable {M : (projectiveLine R).Modules} {N : (projectiveLine S).Modules}
+    [Module R Γ(N, U(S))] [IsScalarTower R S Γ(N, U(S))]
+    {f : Γ(M, U(R)) →ₗ[R] Γ(N, U(S))} (hf : IsBaseChange S f)
+    (ht : ∀ x, f ((T 1 : R[T;T⁻¹]) • x) = (T 1 : S[T;T⁻¹]) • f x)
+
+include hf ht in
+/-- A coefficient comparison on sections induces scalar extension on the
+punctured discs as soon as it intertwines the Laurent coordinate. -/
+theorem isBaseChange_torusExpansion_of_commutes (i : Fin 2)
+    (g : torusExpansionModule R M i →ₛₗ[τ] torusExpansionModule S N i)
+    (hg : ∀ x, torusExpansion S N i (f x) = g (torusExpansion R M i x)) :
+    letI := Module.compHom (torusExpansionModule S N i) τ
+    letI := IsScalarTower.of_compHom R⸨X⸩ S⸨X⸩ (torusExpansionModule S N i)
+    IsBaseChange S⸨X⸩ (g.toLinearMapOfCompHom fun _ _ ↦ rfl) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt S N i
+  let := Module.compHom Γ(N, U(S)) σ
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(N, U(S))
+  let h : Γ(M, U(R)) →ₛₗ[σ] Γ(N, U(S)) :=
+    { f.toAddMonoidHom with map_smul' := map_smul_laurentModuleAt_of_map_T_one_smul S ht i }
+  have hb := isBaseChange_laurentModuleAt S hf i h (fun _ ↦ rfl)
+  let := Module.compHom (torusExpansionModule S N i) τ
+  have := IsScalarTower.of_compHom R⸨X⸩ S⸨X⸩ (torusExpansionModule S N i)
+  refine hb.of_commSq (isBaseChange_torusExpansion R M i) (isBaseChange_torusExpansion S N i)
+    (mapRingHom_toLaurentSeries (algebraMap R S)) ?_
+  intro x
+  rw [LinearMap.coe_toLinearMapOfCompHom, LinearMap.coe_toLinearMapOfCompHom]
+  exact (hg x).symm
+
+end
 
 /-- For a quasicoherent sheaf, passage to the punctured disc of the
 pullback is scalar extension along the coefficient map on Laurent series.
@@ -70,17 +105,12 @@ theorem isBaseChange_baseChangeTorusExpansion [M.IsQuasicoherent] :
     letI := IsScalarTower.of_compHom R⸨X⸩ S⸨X⸩ (torusExpansionModule S B(M) i)
     IsBaseChange S⸨X⸩ ((baseChangeTorusExpansion S M i).toLinearMapOfCompHom
       fun _ _ ↦ rfl) := by
-  let := laurentModuleAt R M i
-  let := laurentModuleAt S B(M) i
-  let := Module.compHom Γ(B(M), U(S)) σ
-  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
-  let := Module.compHom (torusExpansionModule S B(M) i) τ
-  have := IsScalarTower.of_compHom R⸨X⸩ S⸨X⸩ (torusExpansionModule S B(M) i)
-  refine (isBaseChange_baseChangeTorusSectionsAt S M i).of_commSq
-    (isBaseChange_torusExpansion R M i) (isBaseChange_torusExpansion S B(M) i)
-    (mapRingHom_toLaurentSeries (algebraMap R S)) ?_
+  let := Module.compHom Γ(B(M), U(S)) (algebraMap R S)
+  have := IsScalarTower.of_compHom R S Γ(B(M), U(S))
+  refine isBaseChange_torusExpansion_of_commutes S (isBaseChange_baseChangeTorusSections S M)
+    ?_ i (baseChangeTorusExpansion S M i) (fun x ↦
+      (baseChangeTorusExpansion_torusExpansion S M i x).symm)
   intro x
-  rw [LinearMap.coe_toLinearMapOfCompHom, LinearMap.coe_toLinearMapOfCompHom,
-    baseChangeTorusSectionsAt_apply, baseChangeTorusExpansion_torusExpansion]
+  rw [baseChangeTorusSections_smul, mapRingHom_T]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

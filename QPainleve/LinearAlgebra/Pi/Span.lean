@@ -17,8 +17,20 @@ open LinearMap
 
 namespace Submodule
 
-variable {ι R : Type*} [Finite ι] [Semiring R] {M : ι → Type*}
+variable {ι R : Type*} [Semiring R] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
+
+/-- Equality of product submodules is detected on the constrained coordinates. -/
+theorem pi_eq_pi_iff {I : Set ι} {P Q : ∀ i, Submodule R (M i)} :
+    pi I P = pi I Q ↔ ∀ i ∈ I, P i = Q i := by
+  classical
+  refine ⟨fun h i hi ↦ ?_, fun h ↦ ?_⟩
+  · rw [← comap_single_pi P hi, h, comap_single_pi Q hi]
+  · ext x
+    simp only [mem_pi]
+    exact forall_congr' fun i ↦ forall_congr' fun hi ↦ by rw [h i hi]
+
+variable [Finite ι]
 
 /-- Products of sets containing zero span the product of their spans.
 The sets need not be submodules for the ambient scalar action. -/
@@ -37,15 +49,10 @@ theorem span_pi_of_zero_mem {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i) :
     simpa using hv
   · simpa [hj] using h j
 
-/-- Generation of a product by coordinatewise images can be checked
-on each factor. No scalar action on the source sets is required. -/
-theorem span_piMap_image_univ_pi_eq_iff {A : ι → Type*} {s : ∀ i, Set (A i)}
-    (f : ∀ i, A i → M i) (h : ∀ i, 0 ∈ f i '' s i) (P : ∀ i, Submodule R (M i)) :
-    span R (Pi.map f '' Set.pi Set.univ s) = pi Set.univ P ↔
-      ∀ i, span R (f i '' s i) = P i := by
-  classical
-  rw [Set.piMap_image_univ_pi, span_pi_of_zero_mem h]
-  refine ⟨fun he i ↦ ?_, fun he ↦ by simp only [he]⟩
-  rw [← comap_single_pi P (Set.mem_univ i), ← he, comap_single_pi _ (Set.mem_univ i)]
+/-- Generation of a finite product can be checked on each factor. -/
+theorem span_pi_eq_pi_iff {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i)
+    (P : ∀ i, Submodule R (M i)) :
+    span R (Set.pi Set.univ A) = pi Set.univ P ↔ ∀ i, span R (A i) = P i := by
+  simp only [span_pi_of_zero_mem h, pi_eq_pi_iff, Set.mem_univ, forall_const]
 
 end Submodule
