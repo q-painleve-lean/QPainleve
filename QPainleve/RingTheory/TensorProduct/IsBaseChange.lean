@@ -45,6 +45,26 @@ theorem IsBaseChange.comp_iff_of_span_range_eq_top
 
 namespace IsBaseChange
 
+section
+
+open Submodule
+
+variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
+    [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f)
+
+include hf
+
+/-- Restriction to an image span gives base change if tensoring preserves the inclusion. -/
+theorem restrict_of_injective_of_eq_span {U : Submodule R M} {V : Submodule S N}
+    {g : U →ₗ[R] V} (hg : ∀ x, (g x : N) = f x)
+    (hi : Function.Injective (U.subtype.lTensor S)) (he : V = span S (f '' U)) :
+    IsBaseChange S g :=
+  (restrict_iff_injective_and_injOn_and_eq_span hg).mpr
+    ⟨hi, hf.liftBaseChange_injective.injOn, he⟩
+
+end
+
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A]
     [CommSemiring B] [Algebra R S] [Algebra R A] [Algebra S B] [Algebra A B]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]

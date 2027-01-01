@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
-public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
 
 /-! # Scalar extension of simultaneous filtration intervals

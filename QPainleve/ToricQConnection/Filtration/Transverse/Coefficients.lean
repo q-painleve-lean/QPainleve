@@ -10,7 +10,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Coefficients
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.BaseChange
 import QPainleve.Algebra.Ring.Units
-import QPainleve.LinearAlgebra.Dual.Primitive
 
 /-!
 # Transverse lattices over a new coefficient ring

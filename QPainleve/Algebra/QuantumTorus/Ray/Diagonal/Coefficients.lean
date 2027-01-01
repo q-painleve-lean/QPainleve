@@ -9,6 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.Algebra.Module.Filtration.Diagonal.ScalarExtension
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Interval
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 
 /-! # Half-space bounds and their jets under a change of coefficients -/
 
@@ -96,11 +97,6 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
     have := hp i h
     exact (heq i).flat_quotient (hanti i) (hex i h) (hu i h) (c i)
 
-private theorem subsingleton_grade_of_le {F : ℤ → Submodule R M} (ha : Antitone F)
-    {c l j : ℤ} (h : F c ≤ F l) (hj : j ∈ Set.Ico c l) :
-    Subsingleton ((F j).Subquotient (F (j + 1))) :=
-  Subquotient.subsingleton_iff.mpr ((ha hj.1).trans (h.trans (ha (Int.add_one_le_of_lt hj.2))))
-
 include heq hanti in
 omit [Finite κ] in
 private theorem property_increasing_grade {c l : κ → ℤ}
@@ -114,7 +110,7 @@ private theorem property_increasing_grade {c l : κ → ℤ}
     (i : κ) (j : ℤ) (hj : j ∈ Set.Ico (c i) (l i)) :
     Q ((P (e i) j).Subquotient (P (e i) (j + 1))) := by
   by_cases hij : P (e i) (c i) ≤ P (e i) (l i)
-  · have := subsingleton_grade_of_le (hanti i) hij hj
+  · have := subsingleton_grade_of_le ((hanti i).antitoneOn _) hij hj
     exact hzero _
   obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P (e i))
     (fun t ↦ (exists_ray_shift (F := fun i ↦ P (e i)) heq t).imp fun _ h ↦ h.1 i)

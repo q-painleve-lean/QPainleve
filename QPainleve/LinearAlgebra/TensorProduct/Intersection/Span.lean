@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Simultaneous bounds in any realization of a scalar extension -/
 
@@ -15,51 +15,7 @@ public section
 
 open Submodule LinearMap
 
-/-- If taking spans preserves the intersection of the pairwise bounds,
-compatibility on incomparable rows suffices for the simultaneous bounds. -/
-theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N : Type*}
-    [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N]
-    [Module S N] {f : M → N} (U V : ι → Submodule R M)
-    (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
-      ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
-    (he : ∀ i, ¬ U i ≤ V i → ¬ V i ≤ U i → span S (f '' U i) ⊓ span S (f '' V i) =
-      span S (f '' (U i ⊓ V i : Submodule R M))) :
-    span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
-      span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
-  refine le_antisymm ?_ (le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr
-    (iInf_mono fun _ ↦ inf_le_left)))) (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr
-      (iInf_mono fun _ ↦ inf_le_right)))))
-  rw [hd]
-  refine le_iInf fun i ↦ ?_
-  by_cases h : U i ≤ V i
-  · rw [inf_eq_left.mpr h]
-    exact inf_le_left.trans (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
-  by_cases k : V i ≤ U i
-  · rw [inf_eq_right.mpr k]
-    exact inf_le_right.trans (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
-  rw [← he i h k]
-  exact inf_le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
-    (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
-
 namespace IsBaseChange
-
-section
-
-variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
-    [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f)
-
-include hf
-
-/-- Restriction to an image span gives base change if tensoring preserves the inclusion. -/
-theorem restrict_of_injective_of_eq_span {U : Submodule R M} {V : Submodule S N}
-    {g : U →ₗ[R] V} (hg : ∀ x, (g x : N) = f x)
-    (hi : Function.Injective (U.subtype.lTensor S)) (he : V = span S (f '' U)) :
-    IsBaseChange S g :=
-  (restrict_iff_injective_and_injOn_and_eq_span hg).mpr
-    ⟨hi, hf.liftBaseChange_injective.injOn, he⟩
-
-end
 
 variable {ι R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
@@ -72,9 +28,7 @@ include hf
 theorem span_image_iInf_of_flat_cokernel_pi_mkQ
     [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))] :
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
-  hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ P
-    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R)
-      (range (LinearMap.pi fun i ↦ (P i).mkQ))).lTensor_injective S)
+  (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_flat_cokernel_pi_mkQ S P)
 
 /-- Independent lifts identify the span of the intersection with the intersection of spans. -/
 theorem span_image_iInf_of_surjective_pi_mkQ
@@ -113,9 +67,8 @@ theorem restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact hf.restrict_iInf_of_injective P
-    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R)
-      (range (LinearMap.pi fun i ↦ (P i).mkQ))).lTensor_injective S) hi hQ
+  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
+    ((iInf_congr hQ).trans (hf.span_image_iInf_of_flat_cokernel_pi_mkQ P).symm)
 
 /-- For independent lifts, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
@@ -131,10 +84,8 @@ theorem restrict_iInf_of_surjective_pi_mkQ_of_injective
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  have : Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ)) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  exact hf.restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective P hi hQ
+  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
+    ((iInf_congr hQ).trans (hf.span_image_iInf_of_surjective_pi_mkQ P hs).symm)
 
 /-- A surjective diagonal with flat target identifies the recomputed
 intersection in any realization of the new ambient module with extension

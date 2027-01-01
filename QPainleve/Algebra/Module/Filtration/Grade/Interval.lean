@@ -31,6 +31,17 @@ theorem filtrationInterval_le_of_steps {l r : ℤ}
     exact ha i hi.1 (by omega)
   exact hm (Set.left_mem_Icc.mpr h) (Set.right_mem_Icc.mpr h) h
 
+/-- If the endpoints of a decreasing band coincide, all its grades vanish.
+No condition on the filtration outside the band is needed. -/
+theorem subsingleton_grade_of_le {c l j : ℤ} (ha : AntitoneOn F (Set.Icc c l))
+    (h : F c ≤ F l) (hj : j ∈ Set.Ico c l) :
+    Subsingleton ((F j).Subquotient (F (j + 1))) := by
+  have hcl := hj.1.trans hj.2.le
+  have hj' := Int.add_one_le_of_lt hj.2
+  have h₁ := ha (Set.left_mem_Icc.mpr hcl) ⟨hj.1, hj.2.le⟩ hj.1
+  have h₂ := ha ⟨Int.le_add_one hj.1, hj'⟩ (Set.right_mem_Icc.mpr hcl) hj'
+  exact Subquotient.subsingleton_iff.mpr (h₁.trans (h.trans h₂))
+
 /-- Finite generation over a coefficient ring on a finite band only requires
 the adjacent inclusions and finite grades inside that band. -/
 theorem finite_filtrationInterval {R : Type*} [Ring R] [SMul R A]

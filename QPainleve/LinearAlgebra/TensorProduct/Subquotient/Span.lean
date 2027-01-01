@@ -7,7 +7,8 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.Quotient
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
+import QPainleve.LinearAlgebra.Span.Image
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Span
 import QPainleve.RingTheory.Pure.Basic
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
