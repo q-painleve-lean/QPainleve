@@ -93,7 +93,7 @@ theorem exists_sup_intersectionStep_expansionStep_eq_top
       map_expansionStep (D i.val) (T := T.toLinearMap) (f := f i.val) (g := f i.val)
         (b := -1)
         (by rw [zpow_neg_one]; exact h₁ i.val i.property) k (s i.val) T.surjective
-  · exact (finite_projective_rankAtStalk_intersectionStep (fun i : I₁ ↦ D i.val)
+  · exact (finite_projective_rankAtStalk_intersectionStep_subquotient (fun i : I₁ ↦ D i.val)
       (f := fun i ↦ f i.val) (unitX_smul_range_negative e h₁) hm
       (k := (fun i ↦ c i.val) + b) (l := fun i ↦ c i.val)
       (fun i ↦ add_le_of_nonpos_right (hb i).le) (fun i ↦ s i.val) (fun i ↦ s i.val)
@@ -152,6 +152,24 @@ theorem exists_forall_surjective_filtrationDiagonal_expansionStep (c : ι → �
   · exact g i ‹_›
 
 include h₀ h₁ hp hm in
+/-- One bound at zero suffices for surjectivity and base change of the
+intersection at every flag position. The cuts can vary independently,
+and the degrees at infinity may stay fixed. -/
+theorem exists_forall_surjective_filtrationDiagonal_baseChange_expansionStep (c : ι → ℤ) :
+    ∃ n : ℕ, ∀ l : ι → ℤ, (∀ i, e i → l i ≤ c i - n) → (∀ i, ¬e i → l i ≤ c i) →
+      ∀ (s : ∀ i, Fin (r i + 1)) (S : Type*) [Ring S] [Algebra R S],
+      let Q := fun i k ↦ (P(i,k,s i)).baseChange S
+      Function.Surjective (filtrationDiagonal Q l) ∧
+        (intersectionStep (row(s)) l).baseChange S = intersectionStep Q l := by
+  obtain ⟨n, hn⟩ := exists_forall_surjective_filtrationDiagonal_expansionStep D e h₀ h₁ hp hm c
+  refine ⟨n, ?_⟩
+  intro l h g s S _ _ Q
+  have hs := hn l h g s
+  rw [filtrationDiagonal_def] at hs ⊢
+  rw [intersectionStep_def, intersectionStep_def]
+  exact ⟨surjective_pi_mkQ_baseChange S _ hs, baseChange_iInf_of_surjective_pi_mkQ S _ hs⟩
+
+include h₀ h₁ hp hm in
 /-- After arbitrary scalar extension, the diagonal at a sufficiently
 relaxed cut is still onto and its kernel is the extended intersection.
 The bound is chosen before the algebra and all flag positions. -/
@@ -162,13 +180,10 @@ theorem eventually_surjective_filtrationDiagonal_baseChange_expansionStep
       let Q := fun i k ↦ (P(i,k,s i)).baseChange S
       Function.Surjective (filtrationDiagonal Q l) ∧
         (intersectionStep (row(s)) l).baseChange S = intersectionStep Q l := by
-  obtain ⟨n, hn⟩ := exists_forall_surjective_filtrationDiagonal_expansionStep D e h₀ h₁ hp hm c
+  obtain ⟨n, hn⟩ :=
+    exists_forall_surjective_filtrationDiagonal_baseChange_expansionStep D e h₀ h₁ hp hm c
   filter_upwards [Filter.eventually_ge_atTop n] with k hk
-  intro s S _ _ l Q
-  have hs := hn l (fun i _ ↦ sub_le_sub_left (Int.ofNat_le.mpr hk) _)
-    (fun i _ ↦ sub_le_self _ (Int.natCast_nonneg k)) s
-  rw [filtrationDiagonal_def] at hs ⊢
-  rw [intersectionStep_def, intersectionStep_def]
-  exact ⟨surjective_pi_mkQ_baseChange S _ hs, baseChange_iInf_of_surjective_pi_mkQ S _ hs⟩
+  exact hn _ (fun i _ ↦ sub_le_sub_left (Int.ofNat_le.mpr hk) _)
+    (fun i _ ↦ sub_le_self _ (Int.natCast_nonneg k))
 
 end QPainleve.ToricQConnection.CyclicEndFlag

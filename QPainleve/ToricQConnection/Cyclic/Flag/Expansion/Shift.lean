@@ -27,38 +27,6 @@ namespace QPainleve.ToricQConnection.CyclicEndFlag
 
 local notation "z(" A ")" => (unitX : A⸨X⸩ˣ)
 
-section
-
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
-    [IsScalarTower R R⟦X⟧ M] {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
-    {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (D : CyclicEndFlag p F m a t d L)
-    {V : Type*} [AddCommMonoid V] [Module R V]
-    {U : Type*} [AddCommMonoid U] [Module R U]
-    {T : V →ₗ[R] U} {f : V →ₗ[R] M} {g : U →ₗ[R] M} {b : ℤ}
-    (h : ∀ x, g (T x) = z(R) ^ b • f x) (n : ℤ) (j : Fin (r + 1))
-
-include h
-
-/-- Comparison under a coordinate monomial, with no injectivity or
-surjectivity assumption on the map of sections. -/
-theorem comap_expansionStep :
-    (D.expansionStep g (n + m * b) j).comap T = D.expansionStep f n j := by
-  ext x
-  rw [mem_comap, mem_expansionStep, mem_expansionStep, h,
-    ← ProjectiveLattice.mem_toSubmodule, ← ProjectiveLattice.mem_toSubmodule,
-    lattice_add_mul_period]
-  erw [mem_pointwise_smul_iff_inv_smul_mem (g := z(R) ^ b), inv_smul_smul]
-
-/-- A surjective comparison translates the row by the corresponding
-multiple of its own period. -/
-theorem map_expansionStep (hT : Function.Surjective T) :
-    (D.expansionStep f n j).map T = D.expansionStep g (n + m * b) j := by
-  rw [← D.comap_expansionStep h n j, map_comap_eq_of_surjective hT]
-
-end
-
 variable {R ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
@@ -108,7 +76,7 @@ theorem surjective_pi_mkQ_expansionStep
 /-- The interval between two simultaneous cuts is finite projective.
 Integer endpoints may coincide, in which case only the flag positions
 affect the contribution of the corresponding row. -/
-theorem finite_projective_rankAtStalk_intersectionStep
+theorem finite_projective_rankAtStalk_intersectionStep_subquotient
     (hz : z(R) • Set.range (π) = Set.range (π)) (hf : span R⸨X⸩ (Set.range (π)) = ⊤)
     {k l : ι → ℤ} (h : k ≤ l) (s v : ∀ i, Fin (r i + 1))
     (hv : ∀ i, k i = l i → (D i).lattice (k i) (v i) ≤ (D i).lattice (k i) (s i)) :

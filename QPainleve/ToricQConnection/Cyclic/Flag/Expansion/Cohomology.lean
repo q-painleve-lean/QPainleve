@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Diagonal
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
-import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 
 /-!
 # Uniform cohomology bounds from cyclic expansions
@@ -52,11 +51,9 @@ variable {T : W ≃ₗ[R] W}
     (hm : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
       (fun i ↦ f i.val))) = ⊤)
 
-
 variable [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
 
 local notation "E(" K ")" => ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle K)
-local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
 
 include h₀ h₁ hm in
 /-- Uniform vanishing for the bundles of simultaneous cuts. At infinity
@@ -88,13 +85,9 @@ theorem exists_subsingleton_cohomology_one_of_expansionStep (c : ι → ℤ) :
       exact (D i).expansionStep_monotone _ _ (Fin.zero_le (s i))
         ((D i).expansionStep_antitone _ _ (g i hi)
           ((mem_intersectionStep _).mp hx ⟨i, hi⟩))
-  have := K.bundle.property.2
-  have := finitePresentation_cohomology_zero_of_subsingleton_cohomology_one R K.bundle
-  obtain ⟨hf, hb⟩ := flat_and_bijective_cohomologyBaseChange_zero R E(K)
-    (isFlatOver_of_isFiniteLocallyFree π K.bundle.property) H
-  exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation, H,
-    fun S _ _ ↦ ⟨hb S,
-      subsingleton_cohomology_one_pullback_baseChangeProjection R _ H S⟩⟩
+  obtain ⟨hf, hp, hb⟩ :=
+    finite_projective_cohomology_zero_and_baseChange_of_subsingleton_cohomology_one R K.bundle H
+  exact ⟨hf, hp, H, hb⟩
 
 local notation "row(" s ")" => fun i n ↦ P(i,n,s i)
 

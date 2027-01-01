@@ -26,26 +26,6 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
 
 universe u
 
-section
-
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
-
-/-- The chart over the common coefficient ring, forgetting the choice of
-polynomial coordinate. -/
-def baseChart (i : Fin 2) : Submodule R M :=
-  letI := chartPolynomialModule R M i
-  letI := isScalarTower_chartPolynomialModule R M i
-  (L.chart i).restrictScalars R
-
-@[simp] theorem mem_baseChart (i : Fin 2) {x : M} : x ∈ L.baseChart i ↔ x ∈ L.chart i :=
-  by rfl
-
-@[simp] theorem coe_baseChart (i : Fin 2) : (L.baseChart i : Set M) = (L.chart i : Set M) :=
-  by rfl
-
-end
-
 variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
 

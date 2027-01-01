@@ -74,6 +74,31 @@ structure PolynomialLattices where
 
 variable {R M}
 
+namespace PolynomialLattices
+
+variable [Module R M] [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
+
+/-- The chart over the common coefficient ring, forgetting the choice of
+polynomial coordinate. -/
+def baseChart (i : Fin 2) : Submodule R M :=
+  letI := chartPolynomialModule R M i
+  letI := isScalarTower_chartPolynomialModule R M i
+  (L.chart i).restrictScalars R
+
+/-- Express the base chart as the restriction of the polynomial lattice. -/
+theorem baseChart_eq_restrictScalars (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := isScalarTower_chartPolynomialModule R M i
+    L.baseChart i = (L.chart i).restrictScalars R := by rfl
+
+@[simp] theorem mem_baseChart (i : Fin 2) {x : M} : x ∈ L.baseChart i ↔ x ∈ L.chart i :=
+  by rfl
+
+@[simp] theorem coe_baseChart (i : Fin 2) : (L.baseChart i : Set M) = (L.chart i : Set M) :=
+  by rfl
+
+end PolynomialLattices
+
 /-- Two lattice pairs agree when their submodules agree in each chart. -/
 @[ext] theorem PolynomialLattices.ext {L K : PolynomialLattices R M}
     (h : ∀ i, L.chart i = K.chart i) : L = K := by
