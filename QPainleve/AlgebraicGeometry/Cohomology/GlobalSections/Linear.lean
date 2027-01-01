@@ -59,7 +59,7 @@ def globalSectionsMap (R : Type u) [CommRing R] [X.Over (Spec (.of R))] :
 
 /-- Multiplying a morphism by a base scalar multiplies its values on global sections
 by the same scalar, using the canonical action on global sections. -/
-theorem smul_app_top_apply {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
+@[simp] theorem smul_app_top_apply {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
     (r : R) (x : Γ(M, ⊤)) :
     (r • f).app ⊤ x = r • f.app ⊤ x := by
   rw [smul_eq_comp_globalSectionsSmul, comp_app, ConcreteCategory.comp_apply,
