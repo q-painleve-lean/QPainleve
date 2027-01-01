@@ -68,7 +68,7 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
     let F i := P (e i)
     IsBaseChange S (toSpanSubquotient S f (intersectionStep F c) (intersectionStep F l)) := by
   have hflat i := (heq i).flat_quotient (hanti i) (hex i) (hu i) (c i)
-  apply hsc.toSpanSubquotient_intersectionStep hanti
+  apply hsc.toSpanSubquotient_intersectionStep (fun i ↦ (hanti i).map_sup _ _)
   rw [filtrationDiagonal_def]
   exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
 
@@ -88,15 +88,23 @@ theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_c
   have hs : Surjective (filtrationDiagonal F (c ⊔ l)) := by
     rw [filtrationDiagonal_def]
     exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
-  have hl := independentLifts_of_surjective_filtrationDiagonal_sup hanti hs
+  have hsup (i : κ) : F i ((c ⊔ l) i) = F i (c i) ⊓ F i (l i) := (hanti i).map_sup _ _
+  rw [filtrationDiagonal_def] at hs
+  have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ F i (c i) ⊓ F i (l i))
+    (fun i ↦ F i ((c ⊔ l) i)) (fun i ↦ (hsup i).le) hs
+  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ_inf
+    (fun i ↦ F i (c i)) (fun i ↦ F i (l i)) hs'
+  have hstep (i : κ) (j : ℤ) (_ : min (c i) (l i) ≤ j) (_ : j < max (c i) (l i)) :
+      F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
   have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
   have hfi i := finite_grade_of_lattice_shifts (ht i) (hu i)
   have hpr i := projective_grade_of_lattice_shifts (ht i) (hu i)
-  refine ⟨finite_intersectionStep_subquotient hanti hl (fun i j _ ↦ hfi i j),
-    projective_intersectionStep_subquotient hanti hl (fun i j _ ↦ hpr i j), fun p ↦ ?_⟩
-  rw [rankAtStalk_intersectionStep_subquotient hanti hl (fun i j _ ↦ hfi i j)
+  refine ⟨finite_intersectionStep_subquotient hstep hl (fun i j _ ↦ hfi i j),
+    projective_intersectionStep_subquotient hstep hl (fun i j _ ↦ hpr i j), fun p ↦ ?_⟩
+  rw [rankAtStalk_intersectionStep_subquotient hstep hl (fun i j _ ↦ hfi i j)
     (fun i j _ ↦ by have := hpr i j; infer_instance)]
   refine finsum_congr fun i ↦ ?_
+  dsimp only [F]
   simp [rankAtStalk_grade_of_lattice_shifts (F := P (e i)) (ht i) (hu i), Int.card_Ico]
 
 end QPainleve.IntegralTorus

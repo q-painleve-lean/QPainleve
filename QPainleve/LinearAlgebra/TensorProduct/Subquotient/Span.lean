@@ -7,6 +7,9 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.Quotient
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+import QPainleve.RingTheory.Pure.Basic
 
 /-! # Subquotients of image spans under scalar extension
 
@@ -54,5 +57,26 @@ theorem toSpanSubquotient_iff (hf : IsBaseChange S f) (P Q : Submodule R M)
       (g := u) (fun _ ↦ rfl)).mpr ⟨hi, hf.liftBaseChange_injective.injOn, rfl⟩
   exact hu.subquotient_iff_inf_eq_span_image (f := f) (fun _ ↦ rfl)
     (toSpanSubquotient_mk S f P Q)
+
+/-- For two finite families, simultaneous lifting modulo the pairwise
+intersections reduces scalar extension of the interval to extension of
+each pairwise intersection. The latter is automatic for comparable pairs. -/
+theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
+    (U V : ι → Submodule R M)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    [Module.Flat R (∀ i, M ⧸ U i)]
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
+  let D i := U i ⊓ V i
+  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
+  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
+  have hi := (isPure_iInf_of_surjective_pi_mkQ (P := U) hu).lTensor_injective S
+  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq,
+    (hf.span_image_iInf_eq_iff U).mpr (baseChange_iInf_of_surjective_pi_mkQ S U hu),
+    (hf.span_image_iInf_eq_iff V).mpr (baseChange_iInf_of_surjective_pi_mkQ S V hv),
+    (hf.span_image_iInf_eq_iff D).mpr (baseChange_iInf_of_surjective_pi_mkQ S D hs),
+    ← iInf_inf_eq]
+  exact iInf_congr he
 
 end IsBaseChange

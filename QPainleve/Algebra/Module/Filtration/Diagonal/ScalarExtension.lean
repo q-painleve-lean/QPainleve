@@ -8,8 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
-import QPainleve.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 
 /-! # Scalar extension of simultaneous filtration intervals
 
@@ -46,31 +45,33 @@ the scalar span of the old simultaneous bound. -/
 theorem span_image_intersectionStep (hs : Surjective (filtrationDiagonal P c)) :
     span S (f '' (intersectionStep P c : Set M)) =
       intersectionStep (fun i n ↦ span S (f '' P i n)) c := by
-  have : Module.Flat R ((∀ i, M ⧸ P i (c i)) ⧸ LinearMap.range (filtrationDiagonal P c)) := by
-    rw [LinearMap.range_eq_top.mpr hs]
-    infer_instance
-  exact hf.span_image_intersectionStep_of_flat_cokernel
+  rw [intersectionStep_def, intersectionStep_def, hf.span_image_iInf_eq_iff]
+  rw [filtrationDiagonal_def] at hs
+  exact baseChange_iInf_of_surjective_pi_mkQ S _ hs
 
-/-- The subquotient of two simultaneous bounds extends to the subquotient
-of their image spans, even for crossing cuts. Flatness of principal parts
-is needed only at the numerator. -/
-theorem toSpanSubquotient_intersectionStep (ha : ∀ i, Antitone (P i))
+/-- For crossing cuts, it suffices to compare each pair of endpoints with
+its tighter bound. No order assumption outside those endpoints is needed. -/
+theorem toSpanSubquotient_intersectionStep
+    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
     (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
     [Module.Flat R (∀ i, M ⧸ P i (c i))] :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  have hd {a : ι → ℤ} (h : a ≤ c ⊔ l) : Surjective (filtrationDiagonal P a) := by
-    rw [filtrationDiagonal_def] at hs ⊢
-    exact Subquotient.surjective_pi_mkQ_of_le _ _ (fun i ↦ ha i (h i)) hs
-  have hc := hd (a := c) le_sup_left
-  have hl := hd (a := l) le_sup_right
-  have hi : Injective ((intersectionStep P c).subtype.lTensor S) := by
-    rw [intersectionStep_def]
-    rw [filtrationDiagonal_def] at hc
-    exact (isPure_iInf_of_surjective_pi_mkQ (P := fun i ↦ P i (c i)) hc).lTensor_injective S
-  rw [hf.toSpanSubquotient_iff _ _ hi, intersectionStep_inf ha,
-    hf.span_image_intersectionStep hc, hf.span_image_intersectionStep hl,
-    hf.span_image_intersectionStep hs]
-  exact intersectionStep_inf (fun i _ _ h ↦ span_mono (Set.image_mono (ha i h))) c l
+  rw [intersectionStep_def, intersectionStep_def]
+  rw [filtrationDiagonal_def] at hs
+  have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i) ⊓ P i (l i))
+    (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
+  apply hf.toSpanSubquotient_iInf _ _ hs'
+  intro i
+  rw [← he]
+  rcases le_total (c i) (l i) with h | h
+  · have hi := he i
+    rw [Pi.sup_apply, sup_eq_right.mpr h] at hi ⊢
+    exact inf_eq_right.mpr (span_mono (Set.image_mono
+      (show P i (l i) ≤ P i (c i) from inf_eq_right.mp hi.symm)))
+  · have hi := he i
+    rw [Pi.sup_apply, sup_eq_left.mpr h] at hi ⊢
+    exact inf_eq_left.mpr (span_mono (Set.image_mono
+      (show P i (c i) ≤ P i (l i) from inf_eq_left.mp hi.symm)))
 
 end IsBaseChange
 
@@ -95,16 +96,10 @@ theorem finite_projective_intersectionStep_baseChange [Finite ι]
     Surjective (filtrationDiagonal G d) ∧
       Module.Finite S (intersectionStep G d) ∧ Projective S (intersectionStep G d) := by
   dsimp only
-  have he : Exact (intersectionStep P d).subtype (filtrationDiagonal P d) := by
-    rw [LinearMap.exact_iff, ker_filtrationDiagonal, range_subtype]
-  have hi := LinearMap.isPure_of_exact_of_flat (intersectionStep P d).subtype_injective he hs
-  rw [← ker_filtrationDiagonal, filtrationDiagonal_def]
-  rw [filtrationDiagonal_def] at he hs
-  have : Module.Flat R ((∀ i, M ⧸ P i (d i)) ⧸
-      LinearMap.range (LinearMap.pi fun i ↦ (P i (d i)).mkQ)) := by
-    rw [LinearMap.range_eq_top.mpr hs]
-    infer_instance
-  let e := he.piMkQKerBaseChangeEquiv S (hi.lTensor_injective S)
+  rw [intersectionStep_def] at hf hp ⊢
+  rw [filtrationDiagonal_def] at hs ⊢
+  let e := iInfEquivOfEq S (baseChange_iInf_of_surjective_pi_mkQ S _ hs)
+    ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)
   exact ⟨surjective_pi_mkQ_baseChange S _ hs, Module.Finite.equiv e, Projective.of_equiv e⟩
 
 end Submodule
