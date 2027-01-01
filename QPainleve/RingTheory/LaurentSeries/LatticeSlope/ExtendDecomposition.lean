@@ -69,7 +69,7 @@ theorem existsUnique_decomposition_of_isBaseChange
     let D : (∀ i, N i) →ₛₗ[τ] (∀ i, N i) :=
       { (LinearEquiv.piCongrRight G).toAddEquiv.toAddMonoidHom with
         map_smul' := fun b y ↦ funext fun i ↦ (hG i).1 b (y i) }
-    exact (LinearMap.commutes_iff_of_span_range_eq_top
+    exact (LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
       (D := D) (T := T) (u := d.toLinearMap) (v := d.toLinearMap)
       (e := fun (x : ∀ i, M i) i ↦ F i (x i)) (e' := A) (b := e) (c := e)
       (j := fun (x : ∀ i, M i) i ↦ g i (x i))

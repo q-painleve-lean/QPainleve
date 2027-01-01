@@ -96,12 +96,12 @@ variable {M' N' P' Q' : Type*}
 /-- A square of extended semilinear isomorphisms commutes exactly when
 the two composites on the original modules agree after the target map.
 The latter need not be injective. -/
-theorem semilinearEquiv_commutes_iff
+theorem comp_semilinearEquiv_eq_iff_on_generators
     {b : M → M'} {c : N → N'} {u : P →ₗ[A] P'} {v : Q →ₗ[B] Q'}
     (hu : ∀ x, u (i x) = i' (b x)) (hv : ∀ y, v (j y) = j' (c y)) :
     (∀ x, v (hi.semilinearEquiv hj h e x) = hi'.semilinearEquiv hj' h e' (u x)) ↔
       ∀ x, j' (c (e x)) = j' (e' (b x)) :=
-  LinearMap.commutes_iff_of_span_range_eq_top
+  LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
     (D := (hi.semilinearEquiv hj h e).toLinearMap)
     (T := (hi'.semilinearEquiv hj' h e').toLinearMap)
     hi.span_range_eq_top (hi.semilinearEquiv_apply hj h e)

@@ -82,7 +82,7 @@ theorem Function.Semiconj.span_image_smul {M N A B : Type*} [SMul A M] [Monoid B
 
 /-- A square with semilinear horizontal arrows and linear vertical arrows can be
 checked on generating families. Only the upper left family needs to span. -/
-theorem LinearMap.commutes_iff_of_span_range_eq_top
+theorem LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
     {A B P Q P' Q' : Type*} [Semiring A] [Semiring B] {τ : A →+* B}
     [AddCommMonoid P] [Module A P] [AddCommMonoid Q] [Module B Q]
     [AddCommMonoid P'] [Module A P'] [AddCommMonoid Q'] [Module B Q']

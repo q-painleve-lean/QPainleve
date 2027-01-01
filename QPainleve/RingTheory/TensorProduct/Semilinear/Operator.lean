@@ -97,21 +97,21 @@ variable {M' N' : Type*}
 /-- A target-linear map intertwines the extended operators if and only if
 the composites on the source agree after comparison. The function on
 the source need not be linear. -/
-theorem semilinearOperator_commutes_iff {b : M → M'} {u : N →ₗ[B] N'}
+theorem semiconj_semilinearOperator_iff {b : M → M'} {u : N →ₗ[B] N'}
     (hu : ∀ x, u (i x) = j (b x)) :
     (∀ y, u (hi.semilinearOperator hτ h hF y) = hj.semilinearOperator hτ h hG (u y)) ↔
       ∀ x, j (b (F x)) = j (G (b x)) :=
-  hi.semilinearEquiv_commutes_iff hi (σ := φ) (τ := ψ) h (asSemilinear hF)
+  hi.comp_semilinearEquiv_eq_iff_on_generators hi (σ := φ) (τ := ψ) h (asSemilinear hF)
     hj hj (asSemilinear hG) (b := b) (c := b) hu hu
 
 /-- A linear map becomes horizontal exactly when the two composites
 agree after applying the target comparison map. This test also works
 for a specialization that kills a nonzero difference. -/
-theorem lift_semilinearOperator_commutes_iff (b : M →ₗ[A] M') :
+theorem semiconj_lift_semilinearOperator_iff (b : M →ₗ[A] M') :
     (∀ y, hi.lift (j.comp b) (hi.semilinearOperator hτ h hF y) =
       hj.semilinearOperator hτ h hG (hi.lift (j.comp b) y)) ↔
       ∀ x, j (b (F x)) = j (G (b x)) := by
-  exact hi.semilinearOperator_commutes_iff hτ h hF hj hG (b := b) (hi.lift_eq (j.comp b))
+  exact hi.semiconj_semilinearOperator_iff hτ h hF hj hG (b := b) (hi.lift_eq (j.comp b))
 
 end Maps
 
