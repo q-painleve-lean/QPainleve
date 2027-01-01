@@ -164,12 +164,7 @@ theorem injective_completedParameter (hm : 0 < m) :
 /-- A full period on the completion has precisely the coordinate image. -/
 theorem range_completedParameter_pow_eq_range_lsmul :
     LinearMap.range ((T) ^ m) = LinearMap.range (DistribSMul.toLinearMap R W t) := by
-  rw [completedParameter_eq_mapFiltered]
-  exact LinearMap.range_mapFiltered_pow_eq_range_lsmul (c.parameterMap_smul h ht)
-    (Function.Injective.of_comp (show Function.Injective (Subtype.val ∘ (t • ·) : L → M) by
-      rw [show (Subtype.val ∘ (t • ·) : L → M) = z ∘ Subtype.val from funext ht]
-      exact z.injective.comp Subtype.val_injective))
-    c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht)
+  rw [c.completedParameter_pow_eq_comp h ht, LinearEquiv.range_comp]
 
 /-- The first coordinate layer lies in the completed parameter image. -/
 theorem smul_top_le_range_completedParameter (hm : 0 < m) :
