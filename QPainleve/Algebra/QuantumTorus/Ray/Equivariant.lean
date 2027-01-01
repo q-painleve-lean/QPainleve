@@ -61,15 +61,21 @@ variable (hu : IsPrimitive v)
 
 include hu
 
-/-- Translating by a character of any prescribed degree preserves and
-reflects inclusion. -/
-theorem IsRayEquivariant.le_iff_add (k l n : ℤ) : P k ≤ P l ↔ P (k + n) ≤ P (l + n) := by
+/-- Translating two equivariant rows by the same degree preserves and
+reflects inclusion between their steps. -/
+theorem IsRayEquivariant.le_iff_add_of_equivariant {Q : ℤ → Submodule R M}
+    (hq : IsRayEquivariant a v Q) (k l n : ℤ) :
+    P k ≤ Q l ↔ P (k + n) ≤ Q (l + n) := by
   obtain ⟨m, hm⟩ := isPrimitive_def.mp hu
   have hv : (n • m) v = n := by simp [hm]
-  have hs := (isRayEquivariant_def _ _ _).mp hp (n • m)
   have hi := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (n • m))).map a
-  rw [← hv, ← hs k, ← hs l]
+  rw [← hv, ← (isRayEquivariant_def _ _ _).mp hp (n • m) k,
+    ← (isRayEquivariant_def _ _ _).mp hq (n • m) l]
   exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)).symm
+
+/-- Translating two steps of an equivariant row preserves and reflects inclusion. -/
+theorem IsRayEquivariant.le_iff_add (k l n : ℤ) : P k ≤ P l ↔ P (k + n) ≤ P (l + n) :=
+  hp.le_iff_add_of_equivariant hu hp k l n
 
 variable (ha : Antitone P)
 
