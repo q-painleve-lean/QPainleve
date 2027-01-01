@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Span
 import QPainleve.Algebra.Module.Projective.CompHom
+import QPainleve.Algebra.Polynomial.Laurent.Action
 import QPainleve.RingTheory.Pure.Localization
 import QPainleve.RingTheory.Pure.Polynomial
 import QPainleve.RingTheory.Pure.ScalarAction
@@ -49,6 +50,27 @@ theorem chartPolynomialModule_X_smul (i : Fin 2) (x : M) :
     letI := chartPolynomialModule R M i
     (Polynomial.X : Polynomial R) • x = (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) • x := by
   rw [chartPolynomialModule_smul, Polynomial.aeval_X]
+
+open scoped Pointwise in
+/-- The two chart parameters transport membership by opposite shifts. -/
+theorem chartPolynomialModule_X_smul_mem_iff_of_shift {R M ι : Type*}
+    [CommSemiring R] [AddCommMonoid M] [Module R M] [Module R[T;T⁻¹] M]
+    [IsScalarTower R R[T;T⁻¹] M] [AddGroup ι] {P : ι → Submodule R M} {b : ι}
+    (i : Fin 2) (hs : ∀ n, (T 1 : R[T;T⁻¹]) • P n = P (n + b)) (n : ι) (x : M) :
+    letI := chartPolynomialModule R M i
+    (Polynomial.X : Polynomial R) • x ∈ P (n + (if i = 0 then (1 : ℤ) else -1) • b) ↔
+      x ∈ P n := by
+  let := chartPolynomialModule R M i
+  rw [chartPolynomialModule_X_smul]
+  exact Submodule.T_smul_mem_iff_of_shift hs _ n x
+
+/-- Either chart parameter acts invertibly on the Laurent module. -/
+theorem bijective_chartPolynomialModule_X_smul (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    Function.Bijective fun x : M ↦ (Polynomial.X : Polynomial R) • x := by
+  let := chartPolynomialModule R M i
+  simp only [chartPolynomialModule_X_smul]
+  exact MulAction.bijective (unitOfInvertible (T (if i = 0 then 1 else -1) : R[T;T⁻¹]))
 
 /-- The chart action is compatible with the original base scalars. -/
 theorem isScalarTower_chartPolynomialModule [Module R M] [IsScalarTower R R[T;T⁻¹] M]

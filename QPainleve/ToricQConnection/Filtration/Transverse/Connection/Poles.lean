@@ -9,7 +9,7 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.ConnectionPoles
 import QPainleve.ToricQConnection.EndpointJets
-import QPainleve.ToricQConnection.Filtration.Transverse.ChartOrder
+import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Order
 
 /-!
 # Exact pole orders of the transverse difference connection
