@@ -35,17 +35,14 @@ theorem exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
       FppfLocally Q T ↔ I ≤ RingHom.ker (algebraMap R T) := by
   choose U hx hu hJ using hj
   let A (i : PrimeSpectrum R) : Type u := Γ(Spec (.of R), U i)
-  let f (i : PrimeSpectrum R) := Spec.preimage (hu i).fromSpec
-  let (i : PrimeSpectrum R) : Algebra R (A i) := (f i).hom.toAlgebra
-  have (i : PrimeSpectrum R) : Module.Flat R (A i) :=
-    ((hu i).flat_finitePresentation_mem_range (hx i)).1
-  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) :=
-    ((hu i).flat_finitePresentation_mem_range (hx i)).2.1
-  have hx' (x : PrimeSpectrum R) : x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A x))) :=
-    ((hu x).flat_finitePresentation_mem_range (hx x)).2.2
+  let (i : PrimeSpectrum R) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+  obtain ⟨hflat, hfp, hc⟩ :=
+    flat_finitePresentation_forall_exists_mem_range hu (fun x ↦ ⟨x, hx x⟩)
+  have (i : PrimeSpectrum R) : Module.Flat R (A i) := hflat i
+  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) := hfp i
   choose J hfg hj' using hJ
   obtain ⟨I, _, hfi, hi⟩ := exists_ideal_fppfLocally_iff_le_ker
-    (A := A) Q (fun x ↦ ⟨x, hx' x⟩) hq hj'
+    (A := A) Q hc hq hj'
   exact ⟨I, hfi.mpr hfg, hi⟩
 
 end TauCeti.FunctorOfPoints

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.CategoryTheory.Functor.Aut
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
 public import QPainleve.CategoryTheory.Quotient.ScalarOrbit
 
@@ -24,39 +25,22 @@ variable {X S : Scheme.{u}} {σ : X ⟶ X} (I : X.IdealSheafData)
 local notation "C" => RelativeDifferenceConnection σ I
 
 /-- The natural action of base units, before passing to the scalar orbit category. -/
-def baseScalarAction (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut (𝟭 C) where
-  toFun c := .of (NatIso.ofComponents (fun E ↦ (baseAut E p hp c).asIso)
-    (fun f ↦ (baseAut_naturality _ p hp f c).symm))
-  map_one' := by
-    apply Aut.ext
-    apply Iso.ext
-    apply NatTrans.ext
-    funext E
-    change (baseAut E p hp 1).asIso.hom = 𝟙 E
-    rw [map_one]
-    rfl
-  map_mul' c d := by
-    apply Aut.ext
-    apply Iso.ext
-    apply NatTrans.ext
-    funext E
-    change (baseAut E p hp (c * d)).asIso.hom =
-      (baseAut E p hp d).asIso.hom ≫ (baseAut E p hp c).asIso.hom
-    rw [map_mul]
-    rfl
+def baseScalarAction (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut (𝟭 C) :=
+  (𝟭 C).autMonoidHomOfComponents (fun E ↦ baseAut E p hp)
+    (fun f c ↦ baseAut_naturality _ p hp f c)
 
 variable {I}
 
 /-- Evaluation of the central action is the action on the given family. -/
 @[simp] theorem baseScalarAction_hom_app (E : C) (c : Γ(S, ⊤)ˣ) :
     (baseScalarAction I p hp c).asIso.hom.app E = (baseAut E p hp c).asIso.hom := by
-  rfl
+  simp [baseScalarAction]
 
 /-- The subgroup removed by the orbit quotient is exactly the image of the base units. -/
 theorem scalarSubgroup_baseScalarAction (E : C) :
     (baseScalarAction I p hp).scalarSubgroup E = (baseAut E p hp).range := by
-  rw [MonoidHom.scalarSubgroup_def]
-  rfl
+  rw [MonoidHom.scalarSubgroup_def, baseScalarAction,
+    Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
 
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))]
 

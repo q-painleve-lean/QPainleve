@@ -41,15 +41,12 @@ theorem existsUnique_units_smul_eq_of_isAffineOpen
     ∃! c : Rˣ, (c : R) • f = g := by
   choose U hx hu hU using hl
   let A (i : PrimeSpectrum R) : Type u := Γ(Spec (.of R), U i)
-  let α (i : PrimeSpectrum R) := Spec.preimage (hu i).fromSpec
-  let (i : PrimeSpectrum R) : Algebra R (A i) := (α i).hom.toAlgebra
-  have (i : PrimeSpectrum R) : Module.Flat R (A i) :=
-    ((hu i).flat_finitePresentation_mem_range (hx i)).1
-  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) :=
-    ((hu i).flat_finitePresentation_mem_range (hx i)).2.1
-  have hx' (x : PrimeSpectrum R) : x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A x))) :=
-    ((hu x).flat_finitePresentation_mem_range (hx x)).2.2
-  obtain ⟨t, ht⟩ := Module.FaithfullyFlat.exists_finset_pi A fun x ↦ ⟨x, hx' x⟩
+  let (i : PrimeSpectrum R) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+  obtain ⟨hflat, hfp, hc⟩ :=
+    flat_finitePresentation_forall_exists_mem_range hu (fun x ↦ ⟨x, hx x⟩)
+  have (i : PrimeSpectrum R) : Module.Flat R (A i) := hflat i
+  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) := hfp i
+  obtain ⟨t, ht⟩ := Module.FaithfullyFlat.exists_finset_pi A hc
   refine existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp (fun i : t ↦ A i)
     (fun i ↦ (hU i.val (A i)).exists) fun i T _ _ φ ↦ ?_
   let : Algebra (A i) T := φ.toRingHom.toAlgebra

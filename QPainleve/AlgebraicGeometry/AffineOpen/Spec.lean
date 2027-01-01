@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 
-/-! # An affine neighbourhood as a flat algebra of finite presentation -/
+/-! # Flat algebras of finite presentation from an affine open cover -/
 
 public section
 
@@ -16,28 +16,29 @@ open CategoryTheory
 
 universe u
 
-namespace AlgebraicGeometry.IsAffineOpen
+namespace AlgebraicGeometry
 
-variable {R : Type u} [CommRing R] {U : (Spec (.of R)).Opens}
-
-/-- The coordinate algebra of an affine neighbourhood is flat and
-finitely presented over the base, and its spectrum covers the given prime. -/
-theorem flat_finitePresentation_mem_range (hu : IsAffineOpen U)
-    {x : PrimeSpectrum R} (hx : x ∈ U) :
-    let A := Γ(Spec (.of R), U)
-    let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-    Module.Flat R A ∧ Algebra.FinitePresentation R A ∧
-      x ∈ Set.range (PrimeSpectrum.comap (algebraMap R A)) := by
-  let f := Spec.preimage hu.fromSpec
-  have hf : Spec.map f = hu.fromSpec := Spec.map_preimage _
-  refine ⟨?_, ?_, ?_⟩
-  · change f.hom.Flat
+/-- The coordinate algebras of an affine open cover are flat and finitely
+presented over the base, and their spectra jointly cover the base. -/
+theorem flat_finitePresentation_forall_exists_mem_range {R : Type u} {ι : Type*} [CommRing R]
+    {U : ι → (Spec (.of R)).Opens} (hu : ∀ i, IsAffineOpen (U i))
+    (hc : ∀ x : PrimeSpectrum R, ∃ i, x ∈ U i) :
+    let A (i : ι) : Type u := Γ(Spec (.of R), U i)
+    let (i : ι) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+    (∀ i, Module.Flat R (A i)) ∧ (∀ i, Algebra.FinitePresentation R (A i)) ∧
+      ∀ x : PrimeSpectrum R, ∃ i, x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A i))) := by
+  let f (i : ι) := Spec.preimage (hu i).fromSpec
+  have hf (i : ι) : Spec.map (f i) = (hu i).fromSpec := Spec.map_preimage _
+  refine ⟨fun i ↦ ?_, fun i ↦ ?_, fun x ↦ ?_⟩
+  · change (f i).hom.Flat
     rw [← Flat.SpecMap_iff, hf]
     infer_instance
-  · change f.hom.FinitePresentation
+  · change (f i).hom.FinitePresentation
     rw [← LocallyOfFinitePresentation.SpecMap_iff, hf]
     infer_instance
-  · change x ∈ Set.range (Spec.map f)
-    rwa [hf, hu.range_fromSpec]
+  · obtain ⟨i, hi⟩ := hc x
+    refine ⟨i, ?_⟩
+    change x ∈ Set.range (Spec.map (f i))
+    rwa [hf, (hu i).range_fromSpec]
 
-end AlgebraicGeometry.IsAffineOpen
+end AlgebraicGeometry

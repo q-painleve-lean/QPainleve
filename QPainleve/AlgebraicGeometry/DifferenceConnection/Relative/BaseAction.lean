@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
-public import QPainleve.AlgebraicGeometry.Scheme.Sections
 public import QPainleve.AlgebraicGeometry.VectorBundle.Pullback.Scalar
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Basic
+import TauCeti.AlgebraicGeometry.Scheme.Basic
 
 /-! # The action of invariant functions on relative difference connections -/
 
@@ -58,47 +58,51 @@ def scalarOfFixed (r : Γ(X, ⊤)) (hr : σ.appTop r = r) : E ⟶ E := by
 variable {S : Scheme.{u}} (p : X ⟶ S) (hp : σ ≫ p = p)
 
 /-- Functions from a base over which the shift acts give horizontal endomorphisms. -/
-def baseAction (hp : σ ≫ p = p) : Γ(S, ⊤) →+* End E where
-  toFun r := .of (scalarOfFixed E (p.appTop r) (p.appTop_appTop_of_comp_eq hp r))
-  map_one' := by
-    apply End.ext
-    apply hom_ext
-    apply ObjectProperty.hom_ext
-    change (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp 1)).hom.hom.hom = 𝟙 E.sheaf.obj
-    rw [scalarOfFixed_hom, map_one, globalSectionsSmul_one]
-  map_mul' r s := by
-    apply End.ext
-    apply hom_ext
-    apply ObjectProperty.hom_ext
-    change (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp (r * s))).hom.hom.hom =
-      (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp s)).hom.hom.hom ≫
-        (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp r)).hom.hom.hom
-    rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_mul, globalSectionsSmul_mul]
-  map_zero' := by
-    apply End.ext
-    apply hom_ext
-    apply ObjectProperty.hom_ext
-    change (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp 0)).hom.hom.hom = 0
-    rw [scalarOfFixed_hom, map_zero, globalSectionsSmul_zero]
-  map_add' r s := by
-    apply End.ext
-    apply hom_ext
-    apply ObjectProperty.hom_ext
-    change (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp (r + s))).hom.hom.hom =
-      (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp r)).hom.hom.hom +
-        (scalarOfFixed E _ (p.appTop_appTop_of_comp_eq hp s)).hom.hom.hom
-    rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_add, globalSectionsSmul_add]
+def baseAction (hp : σ ≫ p = p) : Γ(S, ⊤) →+* End E := by
+  have fixed (r : Γ(S, ⊤)) : σ.appTop (p.appTop r) = p.appTop r :=
+    RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r
+  exact {
+    toFun r := .of (scalarOfFixed E (p.appTop r) (fixed r))
+    map_one' := by
+      apply End.ext
+      apply hom_ext
+      apply ObjectProperty.hom_ext
+      change (scalarOfFixed E _ (fixed 1)).hom.hom.hom = 𝟙 E.sheaf.obj
+      rw [scalarOfFixed_hom, map_one, globalSectionsSmul_one]
+    map_mul' r s := by
+      apply End.ext
+      apply hom_ext
+      apply ObjectProperty.hom_ext
+      change (scalarOfFixed E _ (fixed (r * s))).hom.hom.hom =
+        (scalarOfFixed E _ (fixed s)).hom.hom.hom ≫
+          (scalarOfFixed E _ (fixed r)).hom.hom.hom
+      rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_mul, globalSectionsSmul_mul]
+    map_zero' := by
+      apply End.ext
+      apply hom_ext
+      apply ObjectProperty.hom_ext
+      change (scalarOfFixed E _ (fixed 0)).hom.hom.hom = 0
+      rw [scalarOfFixed_hom, map_zero, globalSectionsSmul_zero]
+    map_add' r s := by
+      apply End.ext
+      apply hom_ext
+      apply ObjectProperty.hom_ext
+      change (scalarOfFixed E _ (fixed (r + s))).hom.hom.hom =
+        (scalarOfFixed E _ (fixed r)).hom.hom.hom +
+          (scalarOfFixed E _ (fixed s)).hom.hom.hom
+      rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_add, globalSectionsSmul_add]
+  }
 
 /-- The underlying module map multiplies by the pullback of the base function. -/
 @[simp] theorem baseAction_apply (r : Γ(S, ⊤)) :
     (baseAction E p hp r).asHom.hom.hom.hom = globalSectionsSmul E.sheaf.obj (p.appTop r) := by
-  exact scalarOfFixed_hom E _ (p.appTop_appTop_of_comp_eq hp r)
+  exact scalarOfFixed_hom E _ (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r)
 
 /-- The base ring action is central on the category of connections. -/
 @[reassoc] theorem baseAction_naturality {F : RelativeDifferenceConnection σ I}
     (f : E ⟶ F) (r : Γ(S, ⊤)) :
     (baseAction E p hp r).asHom ≫ f = f ≫ (baseAction F p hp r).asHom :=
-  scalarOfFixed_naturality E f _ (p.appTop_appTop_of_comp_eq hp r)
+  scalarOfFixed_naturality E f _ (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r)
 
 /-- The multiplicative group of the base acts by horizontal automorphisms. -/
 def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
