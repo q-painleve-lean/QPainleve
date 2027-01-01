@@ -154,12 +154,7 @@ theorem sup_span_image_eq_restrictScalars_span {f : M →ₗ[R⟦X⟧] N}
   · rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
       IsScalarTower.algebraMap_smul, ← map_smul]
     exact (span S⟦X⟧ (f '' (K : Set M))).smul_mem _ (subset_span ⟨_, hxn, rfl⟩)
-  · have htr : (((c (f x)).trunc n : Polynomial S) : S⟦X⟧) =
-        ∑ i ∈ Finset.range n,
-          PowerSeries.C (PowerSeries.coeff i (c (f x))) * PowerSeries.X ^ i := by
-      ext j
-      simp [Polynomial.coeff_coe, PowerSeries.coeff_trunc, PowerSeries.coeff_X_pow]
-    rw [htr, Finset.sum_smul]
+  · rw [← Polynomial.eval₂_C_X_eq_coe, PowerSeries.eval₂_trunc_eq_sum_range, Finset.sum_smul]
     refine sum_mem fun i _ ↦ ?_
     rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
       IsScalarTower.algebraMap_smul, ← map_smul, ← PowerSeries.algebraMap_eq,

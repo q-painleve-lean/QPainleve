@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
+import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
 
 /-! # Equivariance of power series spans under the two end operators -/
@@ -52,6 +53,7 @@ theorem span_image_smul_coordinate
     coordinate S N '' (span S⟦X⟧ (b '' U) : Set N)
   rw [show ⇑(coordinate R M) = fun x ↦ (unitX : R⸨X⸩ˣ) • x from funext coordinate_apply,
     show ⇑(coordinate S N) = fun x ↦ (unitX : S⸨X⸩ˣ) • x from funext coordinate_apply,
-    Set.image_comm hz, Set.image_smul, Set.image_smul, span_smul, coe_pointwise_smul]
+    Set.image_smul, Set.image_smul, ← coe_pointwise_smul]
+  exact congrArg SetLike.coe (Function.Semiconj.span_image_smul hz S⟦X⟧ (U : Set M))
 
 end QPainleve.LaurentSeries
