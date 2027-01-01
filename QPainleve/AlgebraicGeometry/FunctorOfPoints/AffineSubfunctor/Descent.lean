@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Vanishing
-import QPainleve.CategoryTheory.Sites.Closed
+import QPainleve.CategoryTheory.Sites.Sieves.Closed
 import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
 import TauCeti.RingTheory.Flat.Pi
 
@@ -81,7 +81,7 @@ theorem existsUnique_vanishingSieve_of_cover (hle : J ≤ fpqcTopology R)
       ∃ I : Ideal D, S.pullback g.op = vanishingSieve D I) :
     ∃! I : Ideal A, S = vanishingSieve A I := by
   have hc : (fpqcTopology R).IsClosed S := by
-    refine hS.of_pullback hle hT fun Y g hg ↦ ?_
+    refine hS.of_pullback hT fun Y g hg ↦ ?_
     obtain ⟨I, hi⟩ := h g.unop hg
     rw [← Quiver.Hom.op_unop g, hi]
     exact isClosed_vanishingSieve _ _

@@ -23,15 +23,8 @@ open TauCeti.CommAlgCat
 variable {R : Type u} [CommRing R] {A B : CommAlgCat.{u} R} {I : Ideal A}
 
 /-- The arrows into the affine test object which factor through its closed subscheme. -/
-def vanishingSieve (A : CommAlgCat.{u} R) (I : Ideal A) : Sieve (op A) :=
+@[expose] def vanishingSieve (A : CommAlgCat.{u} R) (I : Ideal A) : Sieve (op A) :=
   (closedSubfunctor A I).sieveOfSection (U := op (op A)) (𝟙 A).op
-
-/-- A subfunctor defines the closed subscheme exactly when membership of
-the universal point is cut out by the ideal. -/
-theorem eq_closedSubfunctor_iff_sieveOfSection {V : Subfunctor (yoneda.obj (op A))} :
-    V = closedSubfunctor A I ↔
-      V.sieveOfSection (U := op (op A)) (𝟙 A).op = vanishingSieve A I :=
-  (Subfunctor.sieveOfSection_id_injective (op A)).eq_iff.symm
 
 /-- Membership tests the entire ideal, including its nilpotent elements. -/
 theorem mem_vanishingSieve_iff (f : A ⟶ B) :
@@ -53,6 +46,22 @@ theorem mem_vanishingSieve_iff (f : A ⟶ B) :
 theorem vanishingSieve_injective (A : CommAlgCat.{u} R) :
     Function.Injective (vanishingSieve A) :=
   (Subfunctor.sieveOfSection_id_injective (op A)).comp closedSubfunctor_injective
+
+/-- Two vanishing sieves coincide exactly when their defining ideals do. -/
+@[simp] theorem vanishingSieve_inj {K : Ideal A} :
+    vanishingSieve A I = vanishingSieve A K ↔ I = K :=
+  (vanishingSieve_injective A).eq_iff
+
+/-- Every algebra map kills the zero ideal. -/
+@[simp] theorem vanishingSieve_bot (A : CommAlgCat.{u} R) : vanishingSieve A ⊥ = ⊤ := by
+  ext B f
+  change vanishingSieve A ⊥ f.unop.op ↔ True
+  rw [mem_vanishingSieve_iff, iff_true]
+  exact bot_le
+
+/-- The zero ideal is the only ideal whose sieve contains every arrow. -/
+@[simp] theorem vanishingSieve_eq_top_iff : vanishingSieve A I = ⊤ ↔ I = ⊥ := by
+  rw [← vanishingSieve_bot A, vanishingSieve_inj]
 
 /-- The sieve on which a section belongs to a closed subfunctor
 is closed for the fpqc topology. -/

@@ -87,6 +87,8 @@ theorem sheafify_eq_closedSubfunctor_iff_cutsOutOn
     rw [Subfunctor.mem_sieveOfSection_op_iff, Category.id_comp, hV]
   rw [← close_eq_vanishingSieve_iff_cutsOutOn hv I]
   dsimp only [S]
-  rw [eq_closedSubfunctor_iff_sieveOfSection, Subfunctor.sieveOfSection_sheafify]
+  rw [← (Subfunctor.sieveOfSection_id_injective (op A)).eq_iff,
+    Subfunctor.sieveOfSection_sheafify]
+  rfl
 
 end TauCeti.CommAlgCat
