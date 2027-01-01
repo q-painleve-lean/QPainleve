@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.ScalarExtension
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Coefficient
+import QPainleve.RingTheory.LaurentSeries.Lattice
 import TauCeti.LinearAlgebra.TensorProduct.Basic
 
 /-!
