@@ -57,6 +57,24 @@ theorem span_image_iInf_of_surjective_pi_mkQ
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
   (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)
 
+/-- With flat diagonal cokernel, injectivity on the intersection suffices for the
+restricted map to realize scalar extension. -/
+theorem restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective
+    [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))]
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    {Q : ι → Submodule S N}
+    (hQ : ∀ i, Q i = span S (f '' P i)) :
+    IsBaseChange S (f.restrict (p := ⨅ i, P i)
+      (q := (⨅ i, Q i).restrictScalars R) (by
+        intro x hx
+        rw [restrictScalars_mem, mem_iInf]
+        intro i
+        rw [hQ]
+        exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
+  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
+    ⟨hi, hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
+      (hf.span_image_iInf_of_flat_cokernel_pi_mkQ P).symm⟩
+
 /-- For independent lifts, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
 theorem restrict_iInf_of_surjective_pi_mkQ_of_injective
@@ -71,9 +89,10 @@ theorem restrict_iInf_of_surjective_pi_mkQ_of_injective
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
-    ⟨hi, hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
-      (hf.span_image_iInf_of_surjective_pi_mkQ P hs).symm⟩
+  have : Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ)) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  exact hf.restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective P hi hQ
 
 /-- A surjective diagonal with flat target identifies the recomputed
 intersection in any realization of the new ambient module with extension

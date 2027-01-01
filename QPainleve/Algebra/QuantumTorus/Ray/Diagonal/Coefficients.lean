@@ -80,6 +80,90 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
   exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
 
 include hD hi heq hanti hm in
+/-- The diagonal at the common refinement supplies independent lifts for either cut. -/
+theorem independentLifts_of_positive_character (c l : κ → ℤ) :
+    Subquotient.IndependentLifts (fun i ↦ P (e i) (c i)) (fun i ↦ P (e i) (l i)) := by
+  apply Subquotient.independentLifts_of_surjective_pi_mkQ_inf
+  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ P (e i) ((c ⊔ l) i))
+    (fun i ↦ ((hanti i).map_sup _ _).le)
+    (surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l))
+
+include heq in
+omit [Finite κ] in
+private theorem finite_increasing_grade {c l : κ → ℤ}
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hfin : ∀ i, c i < l i → Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (i : κ) (j : ℤ) (hj : j ∈ Set.Ico (c i) (l i)) :
+    Module.Finite R ((P (e i) j).Subquotient (P (e i) (j + 1))) := by
+  have hij := hj.1.trans_lt hj.2
+  have := hfin i hij
+  exact finite_grade_of_lattice_shifts
+    (fun t ↦ (exists_ray_shift (F := fun i ↦ P (e i)) heq t).imp fun _ h ↦ h.1 i)
+    (hu i hij) j
+
+include hD hi heq hanti hm in
+/-- Finiteness only requires the corresponding property on increasing rows. -/
+theorem finite_intersectionStep_subquotient_of_positive_character
+    (c l : κ → ℤ)
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hfin : ∀ i, c i < l i → Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1))) :
+    let F i := P (e i)
+    Module.Finite R ((intersectionStep F c).Subquotient (intersectionStep F l)) := by
+  exact finite_intersectionStep_subquotient
+    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl))
+    (independentLifts_of_positive_character hD hi heq hanti m hm c l)
+    (finite_increasing_grade heq hu hfin)
+
+include hD hi heq hanti hm in
+/-- Projectivity only requires the corresponding property on increasing rows. -/
+theorem projective_intersectionStep_subquotient_of_positive_character
+    (c l : κ → ℤ)
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hproj : ∀ i, c i < l i → Projective R ((P (e i) 0).Subquotient (P (e i) 1))) :
+    let F i := P (e i)
+    Projective R ((intersectionStep F c).Subquotient (intersectionStep F l)) := by
+  refine projective_intersectionStep_subquotient
+    (fun i _ _ _ ↦ hanti i (Int.le_add_one le_rfl))
+    (independentLifts_of_positive_character hD hi heq hanti m hm c l) ?_
+  intro i j hj
+  have hij := hj.1.trans_lt hj.2
+  have := hproj i hij
+  exact projective_grade_of_lattice_shifts
+    (fun t ↦ (exists_ray_shift (F := fun i ↦ P (e i)) heq t).imp fun _ h ↦ h.1 i)
+    (hu i hij) j
+
+include hD hi heq hanti hm in
+/-- The stalk rank counts increasing steps with finite flat initial grades. -/
+theorem rankAtStalk_intersectionStep_subquotient_of_positive_character
+    (c l : κ → ℤ)
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hfin : ∀ i, c i < l i → Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (hflat : ∀ i, c i < l i → Module.Flat R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (p : PrimeSpectrum R) :
+    let F i := P (e i)
+    rankAtStalk ((intersectionStep F c).Subquotient (intersectionStep F l)) p =
+      ∑ᶠ i, (l i - c i).toNat * rankAtStalk ((F i 0).Subquotient (F i 1)) p := by
+  let F i := P (e i)
+  have hl := independentLifts_of_positive_character hD hi heq hanti m hm c l
+  have hstep (i : κ) (j : ℤ) (_ : min (c i) (l i) ≤ j) (_ : j < max (c i) (l i)) :
+      F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
+  have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
+  have hfl i j (hj : j ∈ Set.Ico (c i) (l i)) :
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))) := by
+    have hij := hj.1.trans_lt hj.2
+    have := hflat i hij
+    obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (ht i) (hu i hij) j
+    exact Module.Flat.of_linearEquiv e.symm
+  refine (rankAtStalk_intersectionStep_subquotient hstep hl
+    (finite_increasing_grade heq hu hfin) hfl p).trans ?_
+  refine finsum_congr fun i ↦ ?_
+  dsimp only [F]
+  by_cases hlt : c i < l i
+  · simp [rankAtStalk_grade_of_lattice_shifts (F := P (e i)) (ht i) (hu i hlt), Int.card_Ico]
+  · rw [Int.toNat_eq_zero.mpr (sub_nonpos.mpr (not_lt.mp hlt)), zero_mul]
+    exact Finset.sum_eq_zero fun j _ ↦ (hlt (j.property.1.trans_lt j.property.2)).elim
+
+include hD hi heq hanti hm in
 /-- Only rows with increasing bounds need primitive vectors and finite projective
 initial grades. Other rows contribute zero, even when the bounds cross. -/
 theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_character
@@ -92,38 +176,11 @@ theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_c
     Module.Finite R J ∧ Projective R J ∧ ∀ p : PrimeSpectrum R,
       rankAtStalk J p =
         ∑ᶠ i, (l i - c i).toNat * rankAtStalk ((F i 0).Subquotient (F i 1)) p := by
-  let F i := P (e i)
-  have hs : Surjective (filtrationDiagonal F (c ⊔ l)) := by
-    rw [filtrationDiagonal_def]
-    exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
-  have hsup (i : κ) : F i ((c ⊔ l) i) = F i (c i) ⊓ F i (l i) := (hanti i).map_sup _ _
-  rw [filtrationDiagonal_def] at hs
-  have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ F i (c i) ⊓ F i (l i))
-    (fun i ↦ F i ((c ⊔ l) i)) (fun i ↦ (hsup i).le) hs
-  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ_inf
-    (fun i ↦ F i (c i)) (fun i ↦ F i (l i)) hs'
-  have hstep (i : κ) (j : ℤ) (_ : min (c i) (l i) ≤ j) (_ : j < max (c i) (l i)) :
-      F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
-  have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
-  have hfi i j (hj : j ∈ Set.Ico (c i) (l i)) :
-      Module.Finite R ((F i j).Subquotient (F i (j + 1))) := by
-    have hij := hj.1.trans_lt hj.2
-    have := hfin i hij
-    exact finite_grade_of_lattice_shifts (ht i) (hu i hij) j
-  have hpr i j (hj : j ∈ Set.Ico (c i) (l i)) :
-      Projective R ((F i j).Subquotient (F i (j + 1))) := by
-    have hij := hj.1.trans_lt hj.2
-    have := hproj i hij
-    exact projective_grade_of_lattice_shifts (ht i) (hu i hij) j
-  refine ⟨finite_intersectionStep_subquotient hstep hl hfi,
-    projective_intersectionStep_subquotient hstep hl hpr, fun p ↦ ?_⟩
-  rw [rankAtStalk_intersectionStep_subquotient hstep hl hfi
-    (fun i j hj ↦ by have := hpr i j hj; infer_instance)]
-  refine finsum_congr fun i ↦ ?_
-  dsimp only [F]
-  by_cases hlt : c i < l i
-  · simp [rankAtStalk_grade_of_lattice_shifts (F := P (e i)) (ht i) (hu i hlt), Int.card_Ico]
-  · rw [Int.toNat_eq_zero.mpr (sub_nonpos.mpr (not_lt.mp hlt)), zero_mul]
-    exact Finset.sum_eq_zero fun j _ ↦ (hlt (j.property.1.trans_lt j.property.2)).elim
+  exact ⟨finite_intersectionStep_subquotient_of_positive_character
+      hD hi heq hanti m hm c l hu hfin,
+    projective_intersectionStep_subquotient_of_positive_character
+      hD hi heq hanti m hm c l hu hproj,
+    rankAtStalk_intersectionStep_subquotient_of_positive_character
+      hD hi heq hanti m hm c l hu hfin (fun i h ↦ by have := hproj i h; infer_instance)⟩
 
 end QPainleve.IntegralTorus
