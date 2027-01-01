@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.PowerSeries.ProjectiveModification
+public import QPainleve.RingTheory.PowerSeries.ElementaryModification.Projective
 public import QPainleve.ToricQConnection.Cyclic.Slope
 public import QPainleve.ToricQConnection.Cyclic.Flag.Quotient
 public import QPainleve.ToricQConnection.Cyclic.Flag.Jet
@@ -21,7 +21,7 @@ The chain needs no distinguished Bézout solution.
 public noncomputable section
 
 open scoped LaurentSeries PowerSeries Pointwise
-open TauCeti.LaurentSeries TauCeti Submodule
+open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
@@ -51,17 +51,16 @@ private theorem exists_lattice_of_lt (n : ℕ) (hn : n < m) (j : Fin (r + 1)) :
   dsimp only at H
   rw [zpow_zero, one_smul, zero_add] at H
   obtain ⟨hl, _, hp, _⟩ := H
-  refine (L.existsUnique_of_X_smul_le (IsLocalization.Away.algebraMap_isUnit _) hl ?_).exists
+  refine (L.existsUnique_restrictScalars_eq_of_X_smul_le
+    (IsLocalization.Away.algebraMap_isUnit _) hl ?_).exists
   have he := h.cyclic.period (smulOfUnit_commute p Z) (smulOfUnit_commute p F)
     h.relation (smulOfUnit_smul p _)
-  have hs : Z • P ≤ T ^ (n : ℤ) • C j := by
-    rw [← he, ← zpow_natCast]
-    refine (h.cyclic.antitone (show (n : ℤ) + 1 ≤ m by omega)).trans ?_
-    dsimp only
-    rw [zpow_add, zpow_one, mul_smul]
-    exact smul_mono_right _ (h.flag.mem_Icc j).1
+  have hs := (h.finite_projective_rankAtStalk_stage_subquotient (n : ℤ) (m - n - 1) j
+    (Fin.last r)).1
+  rw [show (n : ℤ) + 1 + (↑(m - n - 1 : ℕ) : ℤ) = m by omega, h.flag.last,
+    zpow_natCast, he] at hs
   intro x hx
-  rw [← coordinate_apply]
+  rw [← coordinate_apply_eq_X_smul]
   exact map_le_iff_le_comap.mp hs hx
 
 /-- Each translated step of a cyclic coefficient flag is a projective
@@ -143,6 +142,12 @@ theorem restrictScalars_lattice (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (j : 
       T ^ k • (D.stage j).toSubmodule.restrictScalars R :=
   (D.exists_lattice k j).choose_spec u v hb
 
+theorem mem_lattice_iff (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (j : Fin (r + 1)) {x : M} :
+    x ∈ D.lattice k j ↔ (T ^ k)⁻¹ x ∈ D.stage j := by
+  change x ∈ (D.lattice k j).toSubmodule.restrictScalars R ↔ _
+  rw [D.restrictScalars_lattice hb]
+  exact mem_pointwise_smul_iff_inv_smul_mem
+
 @[simp] theorem lattice_zero (j : Fin (r + 1)) : D.lattice 0 j = D.stage j := by
   obtain ⟨_, _, h⟩ := D.flag
   apply ProjectiveLattice.toSubmodule_injective
@@ -170,16 +175,16 @@ theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r)
   exact ProjectiveLattice.toSubmodule_injective
     (restrictScalars_injective R _ _ (he.trans hl.symm))
 
-theorem monotone_lattice (k : ℤ) : Monotone (D.lattice k) := by
+theorem lattice_right_monotone (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag
   exact fun _ _ hij ↦ (D.shift h.cyclic.bezout k).flag.monotone hij
 
 /-- Increasing the degree shrinks every stage of the refinement. -/
-theorem antitone_lattice (j : Fin (r + 1)) : Antitone fun k ↦ D.lattice k j := by
+theorem lattice_left_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.lattice k j := by
   apply antitone_int_of_succ_le
   intro k
-  exact (D.monotone_lattice (k + 1) (Fin.le_last j)).trans
-    ((D.lattice_first k).ge.trans (D.monotone_lattice k (Fin.zero_le j)))
+  exact (D.lattice_right_monotone (k + 1) (Fin.le_last j)).trans
+    ((D.lattice_first k).ge.trans (D.lattice_right_monotone k (Fin.zero_le j)))
 
 /-- Each Laurent monomial translates the full projective lattice chain
 by its weighted degree. In particular a full period is multiplication
@@ -190,6 +195,16 @@ theorem translate_eq (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
   obtain ⟨_, _, h⟩ := D.flag
   rw [(D.shift h.cyclic.bezout k).translate_eq i j l, D.restrictScalars_lattice h.cyclic.bezout,
     D.restrictScalars_lattice h.cyclic.bezout, ← mul_smul, ← zpow_add, add_comm _ k]
+
+/-- One period on the projective chain multiplies each step by the
+formal coordinate. -/
+@[simp] theorem lattice_add_period (k : ℤ) (j : Fin (r + 1)) :
+    (D.lattice (k + m) j).toSubmodule = (PowerSeries.X : R⟦X⟧) • (D.lattice k j).toSubmodule := by
+  have he := D.translate_eq k j 1 0
+  rw [zpow_one, zpow_zero, mul_one, mul_one, mul_zero, add_zero] at he
+  rw [smul_restrictScalars_of_forall (coordinate R M) (PowerSeries.X : R⟦X⟧)
+    coordinate_apply_eq_X_smul] at he
+  exact restrictScalars_injective R _ _ he.symm
 
 variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))

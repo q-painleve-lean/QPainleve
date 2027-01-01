@@ -87,4 +87,23 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
   simp
   ac_rfl
 
+/-- A full period starting at any intermediate step has the same
+rank. Its initial and terminal fragments partition the ordered flag. -/
+theorem finite_projective_rankAtStalk_period (hm : 0 < m) (k : ℤ) (j : Fin (r + 1)) :
+    let U := (T) ^ k • C j
+    Module.Finite R (U.Subquotient (z • U)) ∧ Module.Projective R (U.Subquotient (z • U)) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient (z • U)) x = m * ∑ i, d i := by
+  have H := h.finite_projective_rankAtStalk_stage_subquotient k (m - 1) j j
+  have he := (h.shift k).translate_eq 1 0 j
+  rw [zpow_one, zpow_zero, mul_one, mul_one, mul_zero, add_zero,
+    ← mul_smul ((T) ^ (m : ℤ)), ← zpow_add,
+    add_comm _ k] at he
+  dsimp only at H ⊢
+  rw [show k + 1 + (↑(m - 1 : ℕ) : ℤ) = k + m by omega, ← he] at H
+  refine ⟨H.2.1, H.2.2.1, fun x ↦ ?_⟩
+  rw [H.2.2.2]
+  have hs := Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin r ↦ i.succ ≤ j) d
+  simp only [not_le, ← Fin.le_castSucc_iff] at hs
+  rw [add_right_comm, hs, add_comm, ← Nat.succ_mul, show (m - 1).succ = m by omega]
+
 end QPainleve.ToricQConnection.HasCyclicFlag
