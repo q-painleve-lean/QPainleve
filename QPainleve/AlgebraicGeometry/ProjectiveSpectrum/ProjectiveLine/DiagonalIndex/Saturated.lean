@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Pair
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.Algebra.Module.LinearMap.Index
-import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-! # The transverse diagonal index on a rational subspace
 

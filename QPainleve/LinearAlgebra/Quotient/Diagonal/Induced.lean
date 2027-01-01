@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.LinearAlgebra.LinearMap.Range
-import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-! # Index of the diagonal induced on a submodule -/
 

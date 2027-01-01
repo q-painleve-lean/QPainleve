@@ -44,6 +44,15 @@ theorem FG.exists_le_zpow_smul [IsLocalization.Away r S] (hp : P.FG)
     Units.smul_def, Units.val_pow_eq_pow_val, hz, ← map_pow, algebraMap_smul]
   exact hn x hx
 
+/-- The order filtration of a spanning submodule is exhaustive. -/
+theorem iSup_zpow_smul_eq_top_of_span_eq_top [IsLocalization.Away r S]
+    (hp : span S (P : Set V) = ⊤) : ⨆ n : ℤ, z ^ n • P = ⊤ := by
+  apply top_unique
+  intro x _
+  obtain ⟨i, hi⟩ := (fg_span_singleton (R := R) x).exists_le_zpow_smul hz (Q := P)
+    (by rw [hp]; exact fun _ _ ↦ mem_top)
+  exact le_iSup (fun n : ℤ ↦ z ^ n • P) i (hi (mem_span_singleton_self x))
+
 end
 
 variable {R S V : Type*} [CommRing R] [CommRing S] [Algebra R S]

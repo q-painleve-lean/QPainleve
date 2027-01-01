@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.SnakeLemma
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!

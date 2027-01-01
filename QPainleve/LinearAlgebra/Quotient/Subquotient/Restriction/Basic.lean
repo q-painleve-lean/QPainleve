@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 public import QPainleve.LinearAlgebra.Exact.Finiteness
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-!
 # Comparing simultaneous quotient conditions
