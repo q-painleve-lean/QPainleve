@@ -23,14 +23,14 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- Pullback along an isomorphism is bijective on sections over the inverse image open. -/
-theorem bijective_pullbackSectionsLE_of_isIso
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f] (N : Y.Modules) (W : Y.Opens) (V : X.Opens)
-    (h : f ⁻¹ᵁ W = V) : Function.Bijective (f.pullbackSectionsLE N W V h.ge) := by
+/-- For an open immersion, sections pull back bijectively on opens contained in its image. -/
+theorem bijective_pullbackSectionsLE_of_le_opensRange
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] (N : Y.Modules)
+    {W : Y.Opens} {V : X.Opens} (hW : W ≤ f.opensRange) (h : f ⁻¹ᵁ W = V) :
+    Function.Bijective (f.pullbackSectionsLE N W V h.ge) := by
   subst V
   rw [funext (f.pullbackSectionsLE_self N W)]
-  exact f.bijective_pullbackSections_of_le_opensRange N W
-    (by rw [Scheme.Hom.opensRange_of_isIso]; exact le_top)
+  exact f.bijective_pullbackSections_of_le_opensRange N W hW
 
 open Scheme.Modules in
 /-- Evaluation on the pullback of a section of the pushforward recovers the original section. -/

@@ -31,14 +31,6 @@ attribute [local instance] Scheme.algebraOfOver
 
 variable (i : Fin 2)
 
-/-- Both choices of the parameter give the same open in the order zero, infinity. -/
-theorem image_torusChart_top : torusChart R i ''ᵁ ⊤ = U := by
-  rw [Scheme.Hom.image_top_eq_opensRange, opensRange_torusChart,
-    opensRange_polynomialChartι, opensRange_polynomialChartι]
-  fin_cases i
-  · rfl
-  · exact inf_comm _ _
-
 /-- Laurent coordinates on the common open, with parameter the coordinate of chart `i`. -/
 def torusCoordinateAlgEquiv : R[T;T⁻¹] ≃ₐ[R] Γ(P, U) :=
   (torusChart R i).chartAlgEquivOfEq (torusChart_over R i) (image_torusChart_top R i)

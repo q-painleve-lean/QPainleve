@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Inversion
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Coordinates
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
@@ -31,33 +32,6 @@ attribute [local instance] Scheme.algebraOfOver
 section Shift
 
 variable (q : Rˣ)
-
-private theorem le_qShift_preimage (i : Fin 2) :
-    D(i) ≤ (qShift R q).hom ⁻¹ᵁ D(i) := by
-  have h : (polynomialChartι R i ≫ (qShift R q).hom) ⁻¹ᵁ D(i) = ⊤ := by
-    rw [← polynomialPoint_X]
-    fin_cases i
-    · erw [polynomialPoint_chartZero_comp_qShift, preimage_polynomialPoint_basicOpen_self]
-    · erw [polynomialPoint_chartOne_comp_qShift, preimage_polynomialPoint_basicOpen_self]
-  rw [Scheme.Hom.comp_preimage] at h
-  conv_lhs => rw [← opensRange_polynomialChartι, ← Scheme.Hom.image_top_eq_opensRange, ← h]
-  exact Scheme.Hom.image_preimage_le _ _
-
-/-- Each polynomial chart is invariant under the shift. -/
-@[simp] theorem qShift_preimage_basicOpen_coord (i : Fin 2) :
-    (qShift R q).hom ⁻¹ᵁ D(i) = D(i) := by
-  refine le_antisymm ?_ (le_qShift_preimage R q i)
-  have h : D(i) ≤ (qShift R q).inv ⁻¹ᵁ D(i) := by
-    change D(i) ≤ (qShift R q).symm.hom ⁻¹ᵁ D(i)
-    rw [qShift_symm]
-    exact le_qShift_preimage R q⁻¹ i
-  exact ((qShift R q).hom.preimage_mono h).trans (by
-    rw [← Scheme.Hom.comp_preimage, Iso.hom_inv_id]
-    exact le_rfl)
-
-/-- The shift preserves the common torus. -/
-theorem qShift_preimage_inf_basicOpen_coord : (qShift R q).hom ⁻¹ᵁ U = U := by
-  rw [Scheme.Hom.preimage_inf, qShift_preimage_basicOpen_coord, qShift_preimage_basicOpen_coord]
 
 local notation "hσ" => Eq.ge (qShift_preimage_inf_basicOpen_coord R q)
 
@@ -105,18 +79,6 @@ theorem coordinateSwap_appLE_torusCoordinateAlgEquiv (p : R[T;T⁻¹]) :
 variable (S : Type u) [CommRing S] [Algebra R S] (i : Fin 2)
 local notation "ℬ" => TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)
 local notation "V" => Proj.basicOpen ℬ (coord S 0) ⊓ Proj.basicOpen ℬ (coord S 1)
-
-/-- The Laurent chart map commutes with extension of the coefficient ring. -/
-@[reassoc]
-theorem torusChart_comp_baseChangeProjection :
-    torusChart S i ≫ baseChangeProjection R S =
-      Spec.map (CommRingCat.ofHom (AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S))) ≫
-        torusChart R i := by
-  rw [torusChart_eq_polynomialPoint, polynomialPoint_comp_baseChangeProjection,
-    torusChart_eq_polynomialPoint, SpecMap_polynomialPoint, mapRingHom_T]
-  congr 1
-  ext
-  simp
 
 /-- Pullback under arbitrary base change acts coefficientwise on both Laurent charts. -/
 theorem baseChangeProjection_appLE_torusCoordinateAlgEquiv (p : R[T;T⁻¹]) :

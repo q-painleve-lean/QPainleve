@@ -102,13 +102,13 @@ theorem existsUnique_iso_app_qShiftTorusSections_iff
 
 open Filter in
 /-- A semilinear map from a finite type source always extends after allowing
-sufficiently large poles at both ends. In the source-twist convention this is
-a map from the pullback twisted by `-n[0] - n[∞]`. -/
+sufficiently large poles at both ends. The two orders grow independently. -/
 theorem eventually_existsUnique_app_qShiftTorusSections [M.IsFiniteType]
     (f : Γ(M, U) →ₛₗ[τ] Γ(N, U))
     (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op)) :
-    ∀ᶠ n : ℕ in atTop, ∃! φ : σM ⊗ 𝒪(-(n : ℤ) + -n) ⟶ N,
-      ∀ x, φ.app U ((untwistOnTorus R σM (-n) (-n)).symm (qShiftTorusSections R q M x)) = f x := by
+    ∀ᶠ mn : ℕ × ℕ in atTop ×ˢ atTop, ∃! φ : σM ⊗ 𝒪(-(mn.1 : ℤ) + -mn.2) ⟶ N,
+      ∀ x, φ.app U ((untwistOnTorus R σM (-mn.1) (-mn.2)).symm
+        (qShiftTorusSections R q M x)) = f x := by
   have : (σM).IsFiniteType := isFiniteType_pullback σ M
   have he (i : Fin 2) : ∀ᶠ n : ℕ in atTop,
       Set.MapsTo (fun x ↦ torusCoordinateAlgEquiv R i (T n) • f x)
@@ -118,7 +118,8 @@ theorem eventually_existsUnique_app_qShiftTorusSections [M.IsFiniteType]
       with n h
     rw [← qShiftTorusSections_image_chartRange R q M i, Set.mapsTo_image_iff] at h
     simpa only [Function.comp_def, qShiftTorusLinearization_apply] using h
-  filter_upwards [he 0, he 1] with n h₀ h₁
+  filter_upwards [(he 0).prod_mk (he 1)] with mn h
+  obtain ⟨h₀, h₁⟩ := h
   rw [existsUnique_app_qShiftTorusSections_iff R q _ _ f hn, neg_neg]
   simp only [torusCoordinateAlgEquiv_one, invert_T] at h₁
   simpa only [laurentModule_smul] using And.intro h₀ h₁

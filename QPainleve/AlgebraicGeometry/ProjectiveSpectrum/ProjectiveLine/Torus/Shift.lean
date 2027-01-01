@@ -53,7 +53,8 @@ theorem qShiftTorusSections_apply (x : Γ(M, U)) :
 
 /-- Pullback is bijective on Laurent sections for every sheaf of modules. -/
 theorem bijective_qShiftTorusSections : Function.Bijective (qShiftTorusSections R q M) :=
-  (shift).bijective_pullbackSectionsLE_of_isIso M U U (qShift_preimage_inf_basicOpen_coord R q)
+  (shift).bijective_pullbackSectionsLE_of_le_opensRange M
+    (by rw [Scheme.Hom.opensRange_of_isIso]; exact le_top) (qShift_preimage_inf_basicOpen_coord R q)
 
 /-- Pulling back a section regular on a chart then restricting gives the shift of its
 Laurent expansion. -/
@@ -68,7 +69,8 @@ theorem qShiftTorusSections_restrict (i : Fin 2) (x : Γ(M, D(i))) :
 about images also applies when restriction from a chart has a kernel. -/
 theorem qShiftTorusSections_image_chartRange (i : Fin 2) :
     qShiftTorusSections R q M '' chartRange R M i = chartRange R σM i := by
-  have hs := ((shift).bijective_pullbackSectionsLE_of_isIso M D(i) D(i)
+  have hs := ((shift).bijective_pullbackSectionsLE_of_le_opensRange M
+    (by rw [Scheme.Hom.opensRange_of_isIso]; exact le_top)
     (qShift_preimage_basicOpen_coord R q i)).surjective
   rw [chartRange, ← Set.range_comp, Function.comp_def,
     funext (qShiftTorusSections_restrict R q M i)]
@@ -78,7 +80,8 @@ theorem qShiftTorusSections_image_chartRange (i : Fin 2) :
 theorem injective_restrict_qShift (i : Fin 2)
     (hi : Function.Injective (M.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op)) :
     Function.Injective ((σM).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op) := by
-  have hs := ((shift).bijective_pullbackSectionsLE_of_isIso M D(i) D(i)
+  have hs := ((shift).bijective_pullbackSectionsLE_of_le_opensRange M
+    (by rw [Scheme.Hom.opensRange_of_isIso]; exact le_top)
     (qShift_preimage_basicOpen_coord R q i)).surjective
   intro x y he
   obtain ⟨x, rfl⟩ := hs x
