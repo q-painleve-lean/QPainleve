@@ -20,6 +20,14 @@ variable {R W ι : Type*} [Ring R] [AddCommGroup W] [Module R W]
     (f : W →ₗ[R] ∀ i, M i) (P : ∀ i, Submodule R (M i))
     (h : range f ⊔ Submodule.pi Set.univ P = ⊤)
 
+/-- If all target residues lift simultaneously, so do the classes modulo the
+individual inverse images. -/
+theorem surjective_pi_mkQ_comap (g : ∀ i, W →ₗ[R] M i) {Q : ∀ i, Submodule R (M i)}
+    (hs : Surjective (LinearMap.pi fun i ↦ (Q i).mkQ.comp (g i))) :
+    Surjective (LinearMap.pi fun i ↦ ((Q i).comap (g i)).mkQ) := by
+  refine Surjective.of_comp_left ?_ (Submodule.injective_piMap_mapQ_comap Q g)
+  exact hs
+
 local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ (P i) ∘ₗ proj i ∘ₗ f)
 
 /-- Simultaneous reduction identifies the quotient by the common

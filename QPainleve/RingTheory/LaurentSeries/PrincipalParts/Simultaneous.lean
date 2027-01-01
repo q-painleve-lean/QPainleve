@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Approximation
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
 import QPainleve.LinearAlgebra.Pi.Span
-import QPainleve.LinearAlgebra.Quotient.Pi.Preimage
 import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
