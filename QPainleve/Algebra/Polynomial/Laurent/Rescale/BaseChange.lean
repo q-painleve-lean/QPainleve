@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Polynomial.Laurent.BaseChange
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Extension of rescaling-semilinear Laurent maps
