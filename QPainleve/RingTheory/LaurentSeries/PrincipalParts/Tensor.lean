@@ -24,7 +24,7 @@ intersection of the individual tests.
 
 public noncomputable section
 
-open scoped PowerSeries LaurentSeries Pointwise TensorProduct
+open scoped PowerSeries LaurentSeries Pointwise
 open TauCeti TauCeti.LaurentSeries Submodule Module
 
 namespace QPainleve.LaurentSeries
@@ -100,45 +100,10 @@ theorem range_lTensor_comap_pi_restrictScalars (V : Type*) [AddCommMonoid V] [Mo
   rw [comap_pi_eq_iInf]
   exact range_lTensor_iInf_of_surjective_pi_mkQ V (surjective_pi_mkQ_comap_lattice hz hf hL)
 
-variable (S : Type*) [Semiring S] [Algebra R S]
-
 /-- Scalar extension commutes with the intersection of the tests. -/
-theorem baseChange_comap_pi_restrictScalars :
+theorem baseChange_comap_pi_restrictScalars (S : Type*) [Semiring S] [Algebra R S] :
     (C).baseChange S = ⨅ i, (row(i)).baseChange S :=
   baseChange_eq_iInf_of_range_lTensor_eq_iInf
     (range_lTensor_comap_pi_restrictScalars hz hf hL S)
-
-variable [∀ i, Projective R⟦X⟧ (L i)] in
-/-- The original intersection tensored with any algebra identifies with
-the recomputed intersection of the images, via the canonical tensor map. -/
-def comapPiBaseChangeEquiv
-    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
-    (hf : span R⸨X⸩ (Set.range f) = ⊤)
-    (hL : ∀ i, span R⸨X⸩ (L i : Set (M i)) = ⊤) :
-    S ⊗[R] ↥(C) ≃ₗ[S] ↥(⨅ i, (row(i)).baseChange S) :=
-  let : AddCommGroup S := Module.addCommMonoidToAddCommGroup R
-  iInfEquivOfEq S (baseChange_comap_pi_restrictScalars hz hf hL S)
-    ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)
-
-variable [∀ i, Projective R⟦X⟧ (L i)]
-
-/-- On the ambient tensor module the comparison is just extension
-of the original inclusion. -/
-theorem subtype_comp_comapPiBaseChangeEquiv :
-    (⨅ i, (row(i)).baseChange S).subtype ∘ₗ
-      (comapPiBaseChangeEquiv S hz hf hL).toLinearMap =
-        (C).subtype.baseChange S := by
-  let : AddCommGroup S := Module.addCommMonoidToAddCommGroup R
-  exact subtype_comp_iInfEquivOfEq S (baseChange_comap_pi_restrictScalars hz hf hL S)
-    ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)
-
-@[simp] theorem comapPiBaseChangeEquiv_apply_val (x : S ⊗[R] ↥(C)) :
-    (comapPiBaseChangeEquiv S hz hf hL x).val = (C).subtype.baseChange S x :=
-  DFunLike.congr_fun (subtype_comp_comapPiBaseChangeEquiv hz hf hL S) x
-
-@[simp] theorem subtype_baseChange_comapPiBaseChangeEquiv_symm
-    (y : ↥(⨅ i, (row(i)).baseChange S)) :
-    (C).subtype.baseChange S ((comapPiBaseChangeEquiv S hz hf hL).symm y) = y.val := by
-  rw [← comapPiBaseChangeEquiv_apply_val hz hf hL, LinearEquiv.apply_symm_apply]
 
 end QPainleve.LaurentSeries
