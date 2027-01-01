@@ -88,14 +88,6 @@ theorem comap_span_formalExpansion {P : Submodule (Polynomial R) (L.chart i)}
   (L.isBaseChange_formalExpansion i).comap_span_image_eq_of_isTorsion'
     (glueingPair_powerSeries_X R).quotientMap_bijective hp
 
-/-- Formal expansion detects membership in a polynomial condition
-with parameter-power-torsion quotient. -/
-theorem formalExpansion_mem_span_iff {P : Submodule (Polynomial R) (L.chart i)}
-    (hp : Module.IsTorsion' (L.chart i ⧸ P) (Submonoid.powers p)) (x : L.chart i) :
-    j x ∈ Submodule.span R⟦X⟧ (j '' P) ↔ x ∈ P := by
-  change x ∈ ((Submodule.span R⟦X⟧ (j '' P)).restrictScalars (Polynomial R)).comap j ↔ _
-  rw [L.comap_span_formalExpansion i hp]
-
 /-- Every formal condition with power-torsion quotient is recovered
 from the polynomial sections that satisfy it. -/
 theorem span_formalExpansion_comap {Q : Submodule R⟦X⟧ F}

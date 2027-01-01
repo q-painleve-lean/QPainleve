@@ -17,6 +17,15 @@ public noncomputable section
 open Submodule
 open scoped Pointwise
 
+/-- The order-`n` vanishing submodule extends to the order-`n` one. -/
+theorem LinearMap.span_image_pow_smul_top {R S M N : Type*}
+    [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
+    [IsScalarTower R S N] (f : M →ₗ[R] N) {z : R} {w : S}
+    (hspan : span S (Set.range f) = ⊤) (hw : algebraMap R S z = w) (n : ℕ) :
+    span S (f '' (z ^ n • ⊤ : Submodule R M)) = w ^ n • (⊤ : Submodule S N) := by
+  rw [f.span_image_smul_top hspan, map_pow, hw]
+
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R} {w : S}
@@ -31,12 +40,6 @@ local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
 namespace LinearMap
 
 variable (f)
-
-include hspan hw in
-/-- The order-`n` vanishing submodule extends to the order-`n` one. -/
-theorem span_image_pow_smul_top (n : ℕ) :
-    span S (f '' (V(n) : Submodule R M)) = W(n) := by
-  rw [f.span_image_smul_top hspan, map_pow, hw]
 
 include hspan hw in
 /-- Surjectivity modulo the parameter yields representatives at every order. -/
