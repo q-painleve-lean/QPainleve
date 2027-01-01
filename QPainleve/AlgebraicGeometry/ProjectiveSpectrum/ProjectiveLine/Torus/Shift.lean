@@ -130,6 +130,12 @@ def qShiftTorusLinearization :
   simpa only [qShiftTorusLinearization_symm_apply] using
     DFunLike.congr_fun ((qShiftTorusLinearization R q).symm_apply_apply f) x
 
+/-- Linearization preserves and reflects bijectivity. -/
+@[simp] theorem bijective_qShiftTorusLinearization_iff (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
+    Function.Bijective (qShiftTorusLinearization R q f) ↔ Function.Bijective f := by
+  rw [← (bijective_qShiftTorusSections R q M).of_comp_iff]
+  simp only [Function.comp_def, qShiftTorusLinearization_apply]
+
 /-- Commutation with the linearizations on the shifted sheaves is equivalent
 to intertwining the two semilinear operators on ordinary Laurent sections. -/
 theorem comp_qShiftTorusLinearization_eq_iff

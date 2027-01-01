@@ -43,12 +43,6 @@ open scoped TorusAtZero
 
 variable {M N : (projectiveLine R).Modules}
 
-/-- Linearization preserves and reflects bijectivity. -/
-@[simp] theorem bijective_qShiftTorusLinearization_iff (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
-    Function.Bijective (qShiftTorusLinearization R q f) ↔ Function.Bijective f := by
-  rw [← (bijective_qShiftTorusSections R q M).of_comp_iff]
-  simp only [Function.comp_def, qShiftTorusLinearization_apply]
-
 local notation "Conn(" M "," N ")" => Γ(N, U) ≃ₗ[Γ(P, U)] Γ(S(M), U)
 local notation "Op(" M "," N ")" =>
   {f : Γ(M, U) →ₛₗ[τ] Γ(N, U) // Function.Bijective f}

@@ -87,32 +87,38 @@ theorem existsUnique_comp_torusExpansion_iff {H : Type*}
   · intro hu
     let g : Γ(M, U) →ₗ[R[T;T⁻¹]] V :=
       { toFun := u, map_add' := map_add u, map_smul' := hu }
-    refine ⟨g.liftBaseChange R⸨X⸩, fun x ↦ ?_, fun π hπ ↦ ?_⟩
-    · rw [torusExpansion_apply, LinearMap.liftBaseChange_one_tmul]
-      rfl
-    · apply LinearMap.ext_one_tmul
-      intro x
-      rw [LinearMap.liftBaseChange_one_tmul, ← torusExpansion_apply, hπ]
-      rfl
+    simpa only [LinearMap.ext_iff, LinearMap.liftBaseChangeEquiv_symm_apply, torusExpansion_apply]
+      using! (LinearMap.liftBaseChangeEquiv R⸨X⸩).symm.bijective.existsUnique g
 
 local notation "τ" => (rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])
 local notation "δ" => (AlgEquiv.toRingEquiv (TauCeti.LaurentSeries.rescale p) : R⸨X⸩ →+* R⸨X⸩)
 
-/-- The horizontal square on the punctured disc can be tested on sections. -/
-theorem semiconj_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ] Γ(M, U))
-    (G : V →ₛₗ[δ] V) (π : torusExpansionModule R M i →ₗ[R⸨X⸩] V) :
-    Function.Semiconj π (semilinearTorusExpansion R q i f) G ↔
-      ∀ x, π (torusExpansion R M i (f x)) = G (π (torusExpansion R M i x)) := by
+/-- A semilinear square between two punctured factors commutes exactly
+when it commutes on the expansions of all torus sections. -/
+theorem comp_semilinearTorusExpansion_eq_iff {N : (projectiveLine R).Modules}
+    {W : Type*} [AddCommMonoid W] [Module R⸨X⸩ W]
+    (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (G : V →ₛₗ[δ] W)
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] V)
+    (ρ : torusExpansionModule R N i →ₗ[R⸨X⸩] W) :
+    ρ.comp (semilinearTorusExpansion R q i f) = G.comp π ↔
+      ∀ x, ρ (torusExpansion R N i (f x)) = G (π (torusExpansion R M i x)) := by
   constructor
   · intro h x
-    rw [← semilinearTorusExpansion_torusExpansion, h]
+    simpa only [LinearMap.comp_apply, semilinearTorusExpansion_torusExpansion]
+      using DFunLike.congr_fun h (torusExpansion R M i x)
   · intro h
-    suffices π.comp (semilinearTorusExpansion R q i f) = G.comp π from
-      DFunLike.congr_fun this
     let := laurentModuleAt R M i
     apply LinearMap.ext_one_tmul
     intro x
     rw [← torusExpansion_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       semilinearTorusExpansion_torusExpansion, h]
+
+/-- Semiconjugacy on a punctured factor can be tested on sections. -/
+theorem semiconj_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ] Γ(M, U))
+    (G : V →ₛₗ[δ] V) (π : torusExpansionModule R M i →ₗ[R⸨X⸩] V) :
+    Function.Semiconj π (semilinearTorusExpansion R q i f) G ↔
+      ∀ x, π (torusExpansion R M i (f x)) = G (π (torusExpansion R M i x)) := by
+  rw [← comp_semilinearTorusExpansion_eq_iff R q i f G π π, LinearMap.ext_iff]
+  rfl
 
 end TauCeti.AlgebraicGeometry.projectiveLine

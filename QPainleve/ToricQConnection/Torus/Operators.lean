@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Connection
 public import QPainleve.Algebra.QuantumTorus.Laurent.Shift
+import QPainleve.Logic.Predicate
 
 /-!
 # Quantum torus actions recovered from connections
@@ -110,5 +111,21 @@ theorem comp_eq_iff_mem_intertwiners_torusOperatorsEquiv
   rw [comp_qShiftTorusConnection_eq_iff, mem_intertwiners_torusOperatorsEquiv_iff]
   simp only [LinearMap.restrictScalars_apply, qShiftTorusConnectionEquiv_apply]
   exact (and_iff_right (fun a x ↦ (φ.appₗ U).map_smul a x)).symm
+
+/-- For any family of candidate lifts with prescribed restriction, horizontality
+is equivalent to intertwining the two torus actions. This reduces unique
+horizontal lifting to unique lifting with the remaining conditions. -/
+theorem existsUnique_horizontal_iff (α : Conn(M)) (β : Conn(N))
+    {X : Type*} (f : X → (M ⟶ N)) (Q : X → Prop) (u : Γ(M, U) →ₗ[R] Γ(N, U)) :
+    (∃! x, ((f x).appₗ U).restrictScalars R = u ∧
+      (((pullback σ).map (f x)).appₗ U).comp α.toLinearMap =
+        β.toLinearMap.comp ((f x).appₗ U) ∧ Q x) ↔
+      u ∈ (B(M) α).val.intertwiners (B(N) β).val ∧
+        ∃! x, ((f x).appₗ U).restrictScalars R = u ∧ Q x := by
+  simp_rw [comp_eq_iff_mem_intertwiners_torusOperatorsEquiv R q]
+  rw [and_comm]
+  refine Iff.trans (existsUnique_congr fun x ↦ (and_congr_right fun _ ↦
+    and_comm).trans and_assoc.symm) ?_
+  exact existsUnique_and_iff fun x hx ↦ by rw [hx.1]
 
 end QPainleve.ToricQConnection
