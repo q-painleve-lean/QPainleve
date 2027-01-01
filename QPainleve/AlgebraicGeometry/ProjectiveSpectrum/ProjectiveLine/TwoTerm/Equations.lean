@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Bilinear
 public import QPainleve.AlgebraicGeometry.VectorBundle.InternalHom.Presentation
-import QPainleve.Algebra.Category.CommAlgCat.Kernel.Map
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
 
@@ -96,20 +95,14 @@ theorem exists_range_ker_prod_eq_of_presentsPullbackHom
         x y hxy) (by
       intro S _ _ s x
       rw [LinearEquiv.map_smul, hs])
-  have hk (S : Type u) [CommRing S] [Algebra R S] :
-      LinearMap.ker ((d.prod a).baseChange S) ≤ LinearMap.ker (d.baseChange S) :=
-    fun z hz ↦ ((d.prod_baseChange_apply_eq_zero_iff a S z).mp hz).1
+  let hk (S : Type u) [CommRing S] [Algebra R S] := d.ker_prod_baseChange_le a S
   refine ⟨m, a, fun S _ _ ↦ (e S).toLinearMap.comp (Submodule.inclusion (hk S)),
     fun S _ _ ↦ (e S).injective.comp (Submodule.inclusion_injective _), ?_, ?_⟩
   · intro S _ _
-    let A := CommAlgCat.of R S
-    have hι : ⇑(Submodule.inclusion (hk S)) = ⇑((d.kerBaseChangeFunctorProdι a).app A) :=
-      funext fun x ↦ Subtype.ext (d.coe_kerBaseChangeFunctorProdι_app a A x).symm
     ext f
-    obtain ⟨x, rfl⟩ := (e S).surjective f
-    change e S x ∈ Set.range (e S ∘ Submodule.inclusion (hk S)) ↔ D S (e S x) = 0
-    rw [Set.range_comp, (e S).injective.mem_set_image, hι]
-    exact (d.mem_range_kerBaseChangeFunctorProdι_app a A x).trans (ha S x)
+    change f ∈ Set.range (e S ∘ Submodule.inclusion (hk S)) ↔ D S f = 0
+    exact (d.mem_range_comp_inclusion_ker_prod_baseChange_iff a S (e S)
+      (A := fun g ↦ D S g = 0) (ha S) f).trans (and_iff_right ((e S).surjective f))
   · intro S T _ _ _ _ _ _ x y hxy
     exact he (IsScalarTower.toAlgHom R S T) _ _ (isPullback_baseChangeProjection S T).toCommSq
       (Submodule.inclusion (hk S) x) (Submodule.inclusion (hk T) y) hxy

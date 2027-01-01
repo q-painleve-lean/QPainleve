@@ -109,14 +109,11 @@ system exactly when it satisfies the additional equations. -/
 theorem mem_range_kerBaseChangeFunctorProdι_app (S : CommAlgCat.{u} R)
     (x : ker (d.baseChange S)) :
     x ∈ Set.range ((d.kerBaseChangeFunctorProdι a).app S) ↔ a.baseChange S x.val = 0 := by
-  constructor
-  · rintro ⟨y, rfl⟩
-    rw [coe_kerBaseChangeFunctorProdι_app d a S y]
-    exact ((d.prod_baseChange_apply_eq_zero_iff a S _).mp
-      (mem_ker.mp (y : ker ((d.prod a).baseChange S)).property)).2
-  · intro hx
-    refine ⟨⟨x.val, ?_⟩, Subtype.ext (coe_kerBaseChangeFunctorProdι_app d a S _)⟩
-    exact (d.prod_baseChange_apply_eq_zero_iff a S _).mpr ⟨x.property, hx⟩
+  have h : ⇑((d.kerBaseChangeFunctorProdι a).app S) =
+      ⇑(Submodule.inclusion (d.ker_prod_baseChange_le a S)) :=
+    funext fun y ↦ Subtype.ext (d.coe_kerBaseChangeFunctorProdι_app a S y)
+  rw [h]
+  exact d.mem_range_inclusion_ker_prod_baseChange a S x
 
 end
 
