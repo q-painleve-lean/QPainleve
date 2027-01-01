@@ -27,17 +27,14 @@ variable {σ : X ⟶ X} {I : X.IdealSheafData} (E : RelativeDifferenceConnection
 
 /-- Multiplication by a shift-invariant global function defines a horizontal morphism. -/
 def scalarOfFixed (r : Γ(X, ⊤)) (hr : σ.appTop r = r) : E ⟶ E := by
-  let i := Scheme.Opens.ι I.support.compl
   let f : E.sheaf ⟶ E.sheaf := ObjectProperty.homMk (globalSectionsSmul E.sheaf.obj r)
   apply homMk f
   apply ObjectProperty.hom_ext
-  have hf : f.hom = globalSectionsSmul E.sheaf.obj r := rfl
-  have hσ := FiniteLocallyFreeSheaf.pullback_map_hom_eq_globalSectionsSmul σ r hf
-  rw [hr] at hσ
-  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    FiniteLocallyFreeSheaf.pullback_map_hom_eq_globalSectionsSmul i r hf,
-    FiniteLocallyFreeSheaf.pullback_map_hom_eq_globalSectionsSmul i r hσ,
-    globalSectionsSmul_naturality]
+  dsimp only [f]
+  rw [FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul, hr,
+    FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul,
+    FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul]
+  exact (globalSectionsSmul_naturality E.iso.hom.hom _).symm
 
 /-- Forgetting horizontality recovers multiplication by the original function. -/
 @[simp] theorem scalarOfFixed_hom (r : Γ(X, ⊤)) (hr : σ.appTop r = r) :
@@ -162,8 +159,11 @@ theorem map_baseAction {Z : Scheme.{u}} {τ : Y ⟶ Y} {q : Y ⟶ Z}
   apply hom_ext
   rw [pullback_map_hom]
   apply ObjectProperty.hom_ext
-  rw [baseAction_apply, FiniteLocallyFreeSheaf.pullback_map_hom_eq_globalSectionsSmul k _
-    (baseAction_apply E p hp r), sq.appTop_apply]
+  have hf : (baseAction E p hp r).asHom.hom.hom =
+      ObjectProperty.homMk (globalSectionsSmul E.sheaf.obj (p.appTop r)) :=
+    ObjectProperty.hom_ext _ (baseAction_apply E p hp r)
+  rw [hf, FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul, baseAction_apply]
+  rw [sq.appTop_apply]
   rfl
 
 /-- Base change of the connection transports the action by pullback of units.

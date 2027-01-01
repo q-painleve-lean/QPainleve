@@ -41,15 +41,6 @@ variable (p : X ⟶ S) (T : Over S)
 local notation "π" => Limits.pullback.fst T.hom p
 local notation "k" => Limits.pullback.snd T.hom p
 
-/-- On a fibre product, the underlying action is the relative scalar action
-on the module family. -/
-theorem toModuleHom_baseAut_eq_relativeScalarAut
-    {τ : Limits.pullback T.hom p ⟶ Limits.pullback T.hom p}
-    (e : k ≫ σ = τ ≫ k) (h : τ ≫ π = π) (c : Γ(T.left, ⊤)ˣ) :
-    toModuleHom k e E E (baseAut ((pullback k e I).obj E) π h c).asIso.hom =
-      (p.relativeScalarAut E.sheaf.obj T c).asIso.hom := by
-  rw [baseAut_hom, toModuleHom_baseAction, Scheme.Hom.relativeScalarAut_apply_hom]
-
 /-- Every test point of the multiplicative group acts on the module family
 by a unique horizontal automorphism. -/
 theorem existsUnique_toModuleHom_eq_relativeScalarAction
@@ -61,8 +52,9 @@ theorem existsUnique_toModuleHom_eq_relativeScalarAction
   let a := baseAut ((pullback k e I).obj E) π h c
   have ha : toModuleHom k e E E a.asIso.hom =
       ((p.relativeScalarAction E.sheaf.obj).app (op T) x).asIso.hom := by
-    rw [Scheme.Hom.relativeScalarAction_app_apply]
-    exact toModuleHom_baseAut_eq_relativeScalarAut E p T e h c
+    dsimp only [a, c]
+    rw [Scheme.Hom.relativeScalarAction_app_apply, baseAut_hom, toModuleHom_baseAction,
+      Scheme.Hom.relativeScalarAut_apply_hom]
   exact ⟨a, ha, fun b hb ↦ Aut.ext (Iso.ext (toModuleHom_injective k e E E (hb.trans ha.symm)))⟩
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

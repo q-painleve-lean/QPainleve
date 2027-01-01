@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.CategoryTheory.Functor.Aut
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Basic
 public import QPainleve.CategoryTheory.Quotient.ScalarOrbit
+import QPainleve.CategoryTheory.Functor.Aut
 
 /-! # Scalar orbits of horizontal morphisms -/
 
@@ -61,11 +61,11 @@ variable {I}
 /-- Over any base scheme, two maps have the same orbit if and only if their
 underlying module maps differ by multiplication by a global base unit. -/
 theorem functor_map_eq_iff_exists_base_units_smul_eq {E F : C} (f g : E ⟶ F) :
-    let Q := CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit
-    Q.map f = Q.map g ↔ ∃ c : Γ(S, ⊤)ˣ,
-      Scheme.Modules.globalSectionsSmul E.sheaf.obj (p.appTop c) ≫ f.hom.hom.hom =
-        g.hom.hom.hom := by
-  dsimp only
+    (CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit).map f =
+      (CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit).map g ↔
+      ∃ c : Γ(S, ⊤)ˣ,
+        Scheme.Modules.globalSectionsSmul E.sheaf.obj (p.appTop c) ≫ f.hom.hom.hom =
+          g.hom.hom.hom := by
   rw [CategoryTheory.Quotient.functor_map_eq_iff, MonoidHom.scalarOrbit_iff]
   refine exists_congr fun c ↦ ?_
   rw [baseScalarAction_hom_app, ← baseAut_naturality,
@@ -76,70 +76,44 @@ theorem functor_map_eq_iff_exists_base_units_smul_eq {E F : C} (f g : E ⟶ F) :
 /-- After quotienting by the global base units, the automorphism group is
 trivial exactly when those units account for every automorphism. -/
 theorem subsingleton_aut_baseScalarOrbit_iff (E : C) :
-    let Q := CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit
-    Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (baseAut E p hp) := by
-  dsimp only
+    Subsingleton (Aut
+      ((CategoryTheory.Quotient.functor (baseScalarAction I p hp).scalarOrbit).obj E)) ↔
+      Function.Surjective (baseAut E p hp) := by
   rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_baseScalarAction,
     MonoidHom.range_eq_top]
 
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))]
 
-/-- Over an affine base use units of the given ring as the acting group. -/
-def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-    (σ : X ⟶ X) [σ.IsOver (Spec (.of R))] (I : X.IdealSheafData) :
-    Rˣ →* Aut (𝟭 (RelativeDifferenceConnection σ I)) :=
-  (baseScalarAction (σ := σ) I (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
-    (Units.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
-
-/-- Evaluation of the affine action gives the scalar endomorphism. -/
-@[simp] theorem scalarAction_hom_app (E : C) (c : Rˣ) :
-    (scalarAction R σ I c).asIso.hom.app E = scalarHom E (c : R) := by
-  rw [scalarAction, MonoidHom.comp_apply, baseScalarAction_hom_app]
-  rw [← scalarAut_hom, scalarAut_apply]
-
-/-- The inverse affine action evaluates to multiplication by the inverse unit. -/
-@[simp] theorem scalarAction_inv_app (E : C) (c : Rˣ) :
-    (scalarAction R σ I c).asIso.inv.app E = scalarHom E (↑c⁻¹ : R) := by
-  simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using scalarAction_hom_app E c⁻¹
-
-/-- Evaluation at a connection recovers its action by units of the affine base ring. -/
-@[simp] theorem evaluation_mapAut_comp_scalarAction (E : C) :
-    (((evaluation C C).obj E).mapAut (𝟭 C)).comp (scalarAction R σ I) = scalarAut E R := by
-  rw [scalarAction, ← MonoidHom.comp_assoc, evaluation_mapAut_comp_baseScalarAction]
-  ext c : 1
-  exact (scalarAut_apply E c).symm
-
-/-- The affine scalar subgroup is the image of the units of the base ring. -/
-@[simp] theorem scalarSubgroup_scalarAction (E : C) :
-    (scalarAction R σ I).scalarSubgroup E = (scalarAut E R).range := by
-  rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_scalarAction]
+local notation "Q(" R ")" => CategoryTheory.Quotient.functor
+  (MonoidHom.scalarOrbit
+    (baseScalarAction (σ := σ) I (X ↘ Spec (CommRingCat.of R)) HomIsOver.comp_over))
 
 /-- On an affine base the orbit projection kills multiplication by any unit of the ring. -/
 @[simp] theorem functor_map_scalarHom_units (E : C) (c : Rˣ) :
-    (CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit).map
-      (scalarHom E (c : R)) = 𝟙 _ := by
-  rw [← scalarAction_hom_app]
-  exact MonoidHom.functor_map_scalarOrbit _ c E
+    Q(R).map (scalarHom E (c : R)) = 𝟙 _ := by
+  rw [scalarHom_def]
+  exact functor_map_baseAction_units (X ↘ Spec (.of R)) HomIsOver.comp_over E
+    (c.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
 
-/-- Two horizontal morphisms become equal in the quotient precisely when
-their underlying maps differ by multiplication by a base unit. -/
+/-- On an affine base, equality in the orbit category can be tested using units
+of the coefficient ring on the underlying module maps. -/
 theorem functor_map_eq_iff_exists_units_smul_eq (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
     [σ.IsOver (Spec (.of R))] {E F : C} (f g : E ⟶ F) :
-    let Q := CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit
-    Q.map f = Q.map g ↔ ∃ c : Rˣ, (c : R) • f.hom.hom.hom = g.hom.hom.hom := by
-  dsimp only
-  rw [CategoryTheory.Quotient.functor_map_eq_iff, MonoidHom.scalarOrbit_iff]
-  exact exists_congr fun c ↦ by
-    rw [scalarAction_hom_app, ← scalarHom_naturality, scalarHom_comp_eq_iff]
+    Q(R).map f = Q(R).map g ↔ ∃ c : Rˣ, (c : R) • f.hom.hom.hom = g.hom.hom.hom := by
+  rw [functor_map_eq_iff_exists_base_units_smul_eq]
+  let e := Units.mapEquiv (Scheme.ΓSpecIso (.of R)).symm.commRingCatIsoToRingEquiv.toMulEquiv
+  refine (e.toEquiv.exists_congr fun c ↦ ?_).symm
+  rw [Scheme.Modules.smul_eq_globalSectionsSmul_comp, Scheme.Modules.baseRingToGlobalSections_apply]
+  rfl
 
-/-- The automorphism group at the image of a connection is trivial
-exactly when every automorphism is scalar. Faithfulness of the scalar
-action is not required for this conclusion. -/
+/-- Over an affine base the orbit automorphism group is trivial exactly when the
+coefficient units account for every automorphism. -/
 theorem subsingleton_aut_scalarOrbit_iff (E : C) :
-    let Q := CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit
-    Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E R) := by
-  dsimp only
-  rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_scalarAction,
-    MonoidHom.range_eq_top]
+    Subsingleton (Aut (Q(R).obj E)) ↔ Function.Surjective (scalarAut E R) := by
+  rw [subsingleton_aut_baseScalarOrbit_iff]
+  let e := Units.mapEquiv (Scheme.ΓSpecIso (.of R)).symm.commRingCatIsoToRingEquiv.toMulEquiv
+  rw [← e.toEquiv.surjective_comp (baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over)]
+  simp only [Function.Surjective, Function.comp_apply, scalarAut_apply]
+  rfl
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
