@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.Localization.Away.Translation
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Lattice
 import TauCeti.RingTheory.AdicCompletion.Finite
+import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
 # Lattice slopes for arbitrary Laurent modules
@@ -27,6 +28,10 @@ namespace QPainleve.LaurentSeries
 
 variable (R : Type*) [CommRing R] {M : Type*} [AddCommGroup M]
     [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+
+private theorem val_unitX_eq_algebraMap_X :
+    (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X :=
+  congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
 
 /-- A rational translation rate of a full, finitely generated,
 separated lattice under a positive iterate of an operator. -/
@@ -61,10 +66,9 @@ to some lattice translate. Hence the original operator is surjective. -/
 theorem surjective (h : HasLatticeSlope R F s) : Surjective F := by
   obtain ⟨P, m, a, hm, _, _, hsp, _, ht⟩ := hasLatticeSlope_iff.mp h
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-  have hz : (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X := by
-    exact congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
   intro x
-  obtain ⟨i, hi⟩ := (fg_span_singleton (R := R⟦X⟧) x).exists_le_zpow_smul (Q := P) hz
+  obtain ⟨i, hi⟩ := (fg_span_singleton (R := R⟦X⟧) x).exists_le_zpow_smul (Q := P)
+    (val_unitX_eq_algebraMap_X R)
     (by rw [hsp]; exact Set.subset_univ _)
   have hx : x ∈ (↑((unitX : R⸨X⸩ˣ) ^ i • P) : Set M) := hi (mem_span_singleton_self x)
   rw [← sub_add_cancel i a, ← ht] at hx
@@ -118,10 +122,16 @@ theorem congr (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G) :
   exact ⟨transport e he, transport e.symm
     (he.inverse_left e.symm_apply_apply e.apply_symm_apply)⟩
 
-/-- A horizontal Laurent-linear map between unequal slopes is zero.
-Injectivity is required only of the operator on the target. -/
-theorem eq_zero_of_ne (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope R G t)
-    (hg : Injective G) {f : M →ₗ[R⸨X⸩] N} (hf : Semiconj f F G) (hne : s ≠ t) :
+/-- A horizontal Laurent-linear map across a change of coefficient rings
+vanishes between distinct slopes. On the target, the source disc must
+act through the target disc, preserving the local parameter. -/
+theorem eq_zero_of_ne_of_map_X
+    {S V : Type*} [CommRing S] [AddCommGroup V] [Module S⟦X⟧ V] [Module S⸨X⸩ V]
+    [IsScalarTower S⟦X⟧ S⸨X⸩ V] [Module R⸨X⸩ V] {H : V → V}
+    {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
+    (hφ : ∀ c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • (x : V))
+    (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope S H t)
+    (hg : Injective H) {f : M →ₗ[R⸨X⸩] V} (hf : Semiconj f F H) (hne : s ≠ t) :
     f = 0 := by
   obtain ⟨P, m, a, hm, rfl, hP, hsp, -, h₁⟩ := hF
   obtain ⟨Q, n, b, hn, rfl, -, hsq, hQ, h₂⟩ := hG
@@ -130,14 +140,33 @@ theorem eq_zero_of_ne (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope R G t)
     apply hne
     rw [div_eq_div_iff (by positivity) (by positivity), mul_comm, mul_comm (b : ℚ)]
     exact_mod_cast he
-  have hz : (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X := by
-    exact congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
-  have he := LinearMap.map_eq_bot_of_shift_ne (f := f) (Q := Q) hz hP
+  have he (x : V) : (unitX : R⸨X⸩ˣ) • x = (unitX : S⸨X⸩ˣ) • x := by
+    rw [Units.smul_def, Units.smul_def, val_unitX_eq_algebraMap_X,
+      val_unitX_eq_algebraMap_X, hφ, hx, algebraMap_smul]
+  let g : M →ₛₗ[φ] V :=
+    { f.toAddMonoidHom with
+      map_smul' c x := by
+        change f (c • x) = φ c • f x
+        rw [← algebraMap_smul R⸨X⸩ c x, map_smul, hφ] }
+  have hfg : (span S⟦X⟧ (f '' (P : Set M))).FG := by
+    obtain ⟨u, hu, rfl⟩ := fg_def.mp hP
+    change (span S⟦X⟧ (g '' (span R⟦X⟧ u : Set M))).FG
+    rw [span_image_span]
+    exact fg_span (hu.image g)
+  have h := LinearMap.span_image_eq_bot_of_shift_ne (f := f) (Q := Q)
+    (val_unitX_eq_algebraMap_X S) he hfg
     (by rw [hsq]; exact Set.subset_univ _) hQ hf hg h₁ h₂ hne'
   apply LinearMap.ext_on hsp
-  intro x hx
-  have hy : f x ∈ P.map (f.restrictScalars R⟦X⟧) := ⟨x, hx, rfl⟩
-  rwa [he, mem_bot] at hy
+  intro x hx'
+  exact (show f x ∈ (⊥ : Submodule S⟦X⟧ V) from h ▸ subset_span ⟨x, hx', rfl⟩)
+
+/-- A horizontal Laurent-linear map between unequal slopes is zero.
+Injectivity is required only of the operator on the target. -/
+theorem eq_zero_of_ne (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope R G t)
+    (hg : Injective G) {f : M →ₗ[R⸨X⸩] N} (hf : Semiconj f F G) (hne : s ≠ t) :
+    f = 0 :=
+  eq_zero_of_ne_of_map_X (φ := RingHom.id R⟦X⟧) rfl
+    (fun c x ↦ algebraMap_smul R⸨X⸩ c x) hF hG hg hf hne
 
 /-- An injective operator on a nonzero Laurent module has at most one
 lattice slope, independently of the witnessing lattice and period. -/

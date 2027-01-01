@@ -46,6 +46,63 @@ theorem block_eq_zero [DecidableEq ι] {i : ι} {j : κ} {a b : ℚ}
     proj j ∘ₗ f ∘ₗ single R⸨X⸩ M i = 0 :=
   hi.eq_zero_of_ne hj hinj (h.block hf j i) hne
 
+section
+
+variable {S : Type*} [CommRing S] {V : κ → Type*}
+    [∀ j, AddCommGroup (V j)] [∀ j, Module S⟦X⟧ (V j)] [∀ j, Module S⸨X⸩ (V j)]
+    [∀ j, IsScalarTower S⟦X⟧ S⸨X⸩ (V j)] [∀ j, Module R⸨X⸩ (V j)]
+    {H : ∀ j, V j → V j}
+    {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
+    (hφ : ∀ j c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • (x : V j))
+    (hV : ∀ j, HasLatticeSlope S (H j) (t j)) (hi : ∀ j, Injective (H j))
+
+include hs hV hf hi hx hφ in
+/-- Slope projectors commute with horizontal comparisons across a
+parameter-preserving change of scalars. No matching of the individual
+factors within a given slope is necessary. -/
+theorem comp_restrictProj_of_map_X [Finite ι] {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, V j)}
+    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ H j (y j))) (U : Set ℚ)
+    [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
+    f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U) =
+      restrictProj (M := V) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f := by
+  classical
+  refine (comp_restrictProj_eq_iff ..).mpr fun i j hij ↦
+    (hs i).eq_zero_of_ne_of_map_X hx (hφ j) (hV j) (hi j) (h.block hf j i)
+      (fun he ↦ hij ?_)
+  simp only [he]
+
+include hs hf hx hV hi in
+/-- A horizontal map intertwines the ambient slope projectors across a
+parameter-preserving change of scalars. -/
+theorem semiconj_conj_restrictProj [Finite ι] [Algebra R⸨X⸩ S⸨X⸩]
+    [∀ j, IsScalarTower R⸨X⸩ S⸨X⸩ (V j)]
+    (hmap : ∀ c, algebraMap R⸨X⸩ S⸨X⸩ (algebraMap R⟦X⟧ R⸨X⸩ c) =
+      algebraMap S⟦X⟧ S⸨X⸩ (φ c))
+    {W W' : Type*} [AddCommGroup W] [Module R⸨X⸩ W] [AddCommGroup W']
+    [Module S⸨X⸩ W'] [Module R⸨X⸩ W'] [IsScalarTower R⸨X⸩ S⸨X⸩ W']
+    {A : W → W} {B : W' → W'} {f : W →ₗ[R⸨X⸩] W'}
+    {e : (∀ i, M i) ≃ₗ[R⸨X⸩] W} {d : (∀ j, V j) ≃ₗ[S⸨X⸩] W'}
+    (he : Semiconj e (fun x i ↦ F i (x i)) A)
+    (hd : Semiconj d (fun y j ↦ H j (y j)) B) (h : Semiconj f A B)
+    (U : Set ℚ) [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
+    Semiconj f (e.conj (restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U)))
+      (d.conj (restrictProj (M := V) S⸨X⸩ (fun j ↦ t j ∈ U))) := by
+  have hc : Semiconj ((d.symm.restrictScalars R⸨X⸩).toLinearMap ∘ₗ f ∘ₗ e.toLinearMap)
+      (fun x i ↦ F i (x i)) (fun y j ↦ H j (y j)) :=
+    (he.trans h).trans (hd.inverse_left d.symm_apply_apply d.apply_symm_apply)
+  have hl (j : κ) (c : R⟦X⟧) (x : V j) :
+      algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c • x := by
+    rw [← algebraMap_smul S⸨X⸩, hmap, algebraMap_smul]
+  have hp := comp_restrictProj_of_map_X hs hf hx hl hV hi hc U
+  intro x
+  apply d.symm.injective
+  funext j
+  simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.restrictScalars_apply, LinearEquiv.apply_symm_apply,
+    TauCeti.restrictProj_apply] using congrFun (LinearMap.congr_fun hp (e.symm x)) j
+
+end
+
 include hs ht hf hg
 
 variable [Finite ι]
@@ -56,11 +113,9 @@ theorem comp_restrictProj {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
     (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j))) (U : Set ℚ)
     [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
     f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U) =
-      restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f := by
-  classical
-  refine (comp_restrictProj_eq_iff ..).mpr fun i j hij ↦
-    block_eq_zero hf (hs i) (ht j) (hg j) h (fun he ↦ hij ?_)
-  simp only [he]
+      restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f :=
+  comp_restrictProj_of_map_X hs hf (φ := RingHom.id R⟦X⟧) rfl
+    (fun _ c x ↦ algebraMap_smul R⸨X⸩ c x) ht hg h U
 
 variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}
     {e : (∀ i, M i) ≃ₗ[R⸨X⸩] V} {d : (∀ j, N j) ≃ₗ[R⸨X⸩] V}
@@ -75,16 +130,8 @@ theorem conj_restrictProj_eq (U : Set ℚ)
     [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
     e.conj (restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U)) =
       d.conj (restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U)) := by
-  have hc : Semiconj (e.trans d.symm).toLinearMap
-      (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)) := by
-    exact he.trans (hd.inverse_left d.symm_apply_apply d.apply_symm_apply)
-  have h := comp_restrictProj hs ht hf hg hc U
-  apply LinearMap.ext
-  intro x
-  apply d.symm.injective
-  simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] using
-    LinearMap.congr_fun h (e.symm x)
+  exact LinearMap.ext (semiconj_conj_restrictProj hs hf (φ := RingHom.id R⟦X⟧) rfl ht hg
+    (fun c ↦ by simp) he hd (f := LinearMap.id) (fun _ ↦ rfl) U)
 
 /-- In particular, if a slope occurs once on each side, the two
 summands have the same image in the ambient module. -/
