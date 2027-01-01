@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Bilinear
 public import QPainleve.AlgebraicGeometry.VectorBundle.InternalHom.Presentation
+import QPainleve.Algebra.Category.CommAlgCat.Kernel.Map
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
 

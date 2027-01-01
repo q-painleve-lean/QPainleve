@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.CommAlgCat.Kernel.Lift
+public import QPainleve.Algebra.Category.CommAlgCat.Kernel.Tensor
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Lift
 
 /-! # Bilinear representatives for operators on solutions -/
@@ -23,7 +23,7 @@ map on all variables if they are natural in the test algebra and homogeneous
 of degree one in the solution. Neither additivity in the solution
 nor finiteness or projectivity of the target is required. -/
 theorem exists_baseChange₂_eq_of_kerBaseChangeFunctor_smul
-    {R : Type u} [CommRing R] {P W : Type v} {Q V : Type*}
+    {R : Type u} [CommRing R] {P : Type v} {Q V W : Type*}
     [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
     [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W]
     [Module.Finite R P] [Projective R P] [Projective R Q] [Projective R V]
@@ -43,17 +43,10 @@ theorem exists_baseChange₂_eq_of_kerBaseChangeFunctor_smul
   apply exists_baseChange₂_eq_of_forall_exists_baseChange_apply
     (fun i : I ↦ (i.1 : Type _)) (fun i ↦ i.2.val) (fun i ↦ y i.1 i.2)
   intro v
-  let z : W →ₗ[R] W := 0
-  let τ : d.kerBaseChangeFunctor.{max u v} ⟶ z.kerBaseChangeFunctor := {
-    app := fun S ↦ ↾fun x ↦ ⟨y S x (1 ⊗ₜ[R] v), by simp [z]⟩
-    naturality := fun _ _ f ↦ ConcreteCategory.ext_apply fun x ↦ Subtype.ext (hn f x v) }
-  obtain ⟨a, b, hab, hτ⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul z τ).mpr (by
-    intro S s x
-    apply Subtype.ext
-    change y S (s • x) (1 ⊗ₜ[R] v) = s • y S x (1 ⊗ₜ[R] v)
-    rw [hs, LinearMap.smul_apply])
-  refine ⟨a, fun i ↦ ?_⟩
-  rw [← coe_kerBaseChangeFunctorMap_app hab i.1 i.2, hτ]
-  rfl
+  obtain ⟨a, ha⟩ := d.exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
+    (fun S x ↦ y S x (1 ⊗ₜ[R] v)) (fun f x ↦ hn f x v) (by
+      intro S s x
+      rw [hs, LinearMap.smul_apply])
+  exact ⟨a, fun i ↦ ha i.1 i.2⟩
 
 end LinearMap
