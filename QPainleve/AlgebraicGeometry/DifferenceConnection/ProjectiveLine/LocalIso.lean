@@ -78,7 +78,7 @@ theorem FppfLocallyIsomorphic.of_iso (i : D(A).obj E ≅ D(A).obj F) :
   FppfLocally.mono h fun _ _ _ _ _ hi ↦ hi.map Iso.symm
 
 /-- Compose horizontal isomorphisms on a common fppf refinement. -/
-@[trans] theorem FppfLocallyIsomorphic.trans
+theorem FppfLocallyIsomorphic.trans
     {G : RelativeDifferenceConnection (qShift R q).hom I}
     (h : FppfLocallyIsomorphic q E F A) (h' : FppfLocallyIsomorphic q F G A) :
     FppfLocallyIsomorphic q E G A := by
