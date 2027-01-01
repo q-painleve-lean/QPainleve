@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
 public import TauCeti.LinearAlgebra.LinearMap.RestrictScalars
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-! # Semilinear pullback on the torus of the projective line -/
 
@@ -149,16 +150,6 @@ variable (i : Fin 2)
 
 local notation "pᵢ" => ite (i = 0) q q⁻¹
 
-/-- The pullback rescales the torus coordinate of chart `i` by its local multiplier. -/
-theorem qShiftTorusSections_smul_torusCoordinateAlgEquiv
-    (M : (projectiveLine R).Modules) (a : R[T;T⁻¹]) (x : Γ(M, U)) :
-    qShiftTorusSections R q M (torusCoordinateAlgEquiv R i a • x) =
-      torusCoordinateAlgEquiv R i (rescale R pᵢ a) • qShiftTorusSections R q M x := by
-  rw [qShiftTorusSections_apply, map_smulₛₗ, qShiftTorusSections_apply]
-  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
-  · rw [qShift_appLE_torusCoordinateAlgEquiv_zero, ite_eq_left rfl]
-  · rw [qShift_appLE_torusCoordinateAlgEquiv_one, ite_eq_right one_ne_zero]
-
 /-- View the same section map as semilinear for the local Laurent action. -/
 def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
     letI := laurentModuleAt R M i
@@ -166,13 +157,28 @@ def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
     Γ(M, U) →ₛₗ[((rescaleEquiv pᵢ).toRingEquiv : R[T;T⁻¹] →+* R[T;T⁻¹])] Γ(N, U) := by
   let := laurentModuleAt R M i
   let := laurentModuleAt R N i
-  refine { toFun := fun x ↦ f x, map_add' := map_add f, map_smul' := fun a x ↦ ?_ }
-  change f (a • x) = rescaleEquiv pᵢ a • f x
-  rw [laurentModuleAt_smul R M i, laurentModuleAt_smul R N i, rescaleEquiv_apply,
-    ← qShiftTorusLinearization_apply R q f, qShiftTorusSections_smul_torusCoordinateAlgEquiv,
-    _root_.map_smul, qShiftTorusLinearization_apply]
+  let := laurentModuleAt R σM i
+  letI := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+  have : IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(M, U) :=
+    IsScalarTower.of_algebraMap_smul fun a x ↦ (laurentModuleAt_smul R M i a x).symm
+  have : IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(σM, U) :=
+    IsScalarTower.of_algebraMap_smul fun a x ↦ (laurentModuleAt_smul R σM i a x).symm
+  have := compatibleSMul_laurentModuleAt R σM N i
+  refine ((qShiftTorusLinearization R q f).restrictScalars R[T;T⁻¹]).comp
+    (LinearMap.restrictScalarsₛₗ («τ» := (rescaleEquiv pᵢ).toRingEquiv.toRingHom) ?_
+      ((shift).pullbackSectionsLE M U U hshift))
+  intro a
+  change _ = torusCoordinateAlgEquiv R i (rescaleEquiv pᵢ a)
+  rw [rescaleEquiv_apply]
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · exact qShift_appLE_torusCoordinateAlgEquiv_zero R q a
+  · exact qShift_appLE_torusCoordinateAlgEquiv_one R q a
 
 @[simp] theorem semilinearTorusMapAt_apply (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (x : Γ(M, U)) :
-    semilinearTorusMapAt R q i f x = f x := by rfl
+    semilinearTorusMapAt R q i f x = f x := by
+  dsimp only [semilinearTorusMapAt]
+  erw [LinearMap.comp_apply, LinearMap.restrictScalars_apply]
+  simp only [LinearMap.restrictScalarsₛₗ_apply, ← qShiftTorusSections_apply,
+    qShiftTorusLinearization_apply]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

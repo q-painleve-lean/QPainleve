@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.RingTheory.Flat.IsBaseChange
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -92,15 +91,6 @@ theorem injective_torusExpansion
       (toLaurentSeries_injective (R := R))
   exact (isBaseChange_torusExpansion R M i).injective_of_flat
 
-/-- Semilinear maps on a punctured disc are determined by expansions from the torus. -/
-theorem torusExpansion_ext {M : (projectiveLine R).Modules}
-    {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
-    {σ : R⸨X⸩ →+* S} {g h : torusExpansionModule R M i →ₛₗ[σ] V}
-    (he : ∀ x, g (torusExpansion R M i x) = h (torusExpansion R M i x)) : g = h := by
-  let := laurentModuleAt R M i
-  apply LinearMap.ext_one_tmul
-  simpa only [torusExpansion_apply] using he
-
 /-- The submodule generated over the formal disc by regular sections. -/
 def formalChart : Submodule R⟦X⟧ (torusExpansionModule R M i) :=
   Submodule.span R⟦X⟧ (torusExpansion R M i '' chartRange R M i)
@@ -147,6 +137,13 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
   have := compatibleSMul_laurentModuleAt R M N i
   exact (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩
 
+/-- The extension is scalar extension of the map in the local Laurent coordinate. -/
+theorem torusExpansionMap_eq_baseChange (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    letI := compatibleSMul_laurentModuleAt R M N i
+    torusExpansionMap R i f = (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩ := by rfl
+
 @[simp] theorem torusExpansionMap_tmul (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (a : R⸨X⸩) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
@@ -154,7 +151,7 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
     torusExpansionMap R i f (a ⊗ₜ[R[T;T⁻¹]] x) = a ⊗ₜ[R[T;T⁻¹]] f x := by
   let := laurentModuleAt R M i
   let := laurentModuleAt R N i
-  rw [torusExpansionMap, LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
+  rw [torusExpansionMap_eq_baseChange, LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
 
 @[simp] theorem torusExpansionMap_torusExpansion (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (x : Γ(M, U)) :

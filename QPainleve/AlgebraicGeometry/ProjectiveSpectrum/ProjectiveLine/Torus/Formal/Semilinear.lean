@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Orders of semilinear maps on the formal charts
@@ -41,25 +42,43 @@ variable (q : Rˣ) (i : Fin 2) {M N : (projectiveLine R).Modules}
 
 local notation "τ₀" => (rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])
 
-/-- The formal image only depends on the images of the ordinary chart sections. -/
-theorem semilinearTorusExpansion_image_formalChart (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
-    semilinearTorusExpansion R q i f '' (formalChart R M i : Set _) =
-      (Submodule.span R⟦X⟧ (torusExpansion R N i '' (f '' chartRange R M i)) : Set _) := by
-  rw [formalChart_eq_span, image_span_powerSeries, Set.image_image, Set.image_image]
-  simp only [semilinearTorusExpansion_torusExpansion]
-
 /-- Pullback carries the full formal chart onto the chart of the shifted sheaf,
 even when restriction to the torus has a kernel. -/
 @[simp↓] theorem semilinearTorusExpansion_qShiftTorusSections_image_formalChart
     (M : (projectiveLine R).Modules) :
     semilinearTorusExpansion R q i (qShiftTorusSections R q M) '' (formalChart R M i : Set _) =
       (formalChart R ((pullback (qShift R q).hom).obj M) i : Set _) := by
-  rw [semilinearTorusExpansion_image_formalChart, qShiftTorusSections_image_chartRange,
-    formalChart_eq_span]
+  rw [formalChart_eq_span, image_span_powerSeries, formalChart_eq_span,
+    ← qShiftTorusSections_image_chartRange, Set.image_image, Set.image_image]
+  simp only [semilinearTorusExpansion_torusExpansion]
 
 variable (n : ℤ)
 local notation "z" => (unitX : R⸨X⸩ˣ)
 local notation "t" => torusCoordinateAlgEquiv R i (T n)
+
+local notation "σM" => Functor.obj (pullback (Iso.hom (qShift R q))) M
+local notation "F(" f ")" => t • qShiftTorusLinearization R q f
+
+private theorem weighted_eq_comp (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
+    (fun x ↦ t • f x) = F(f) ∘ qShiftTorusSections R q M := by
+  funext x
+  rw [Function.comp_apply, LinearMap.smul_apply, qShiftTorusLinearization_apply]
+
+private theorem weighted_image (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
+    (fun x ↦ z ^ n • semilinearTorusExpansion R q i f x) '' (formalChart R M i : Set _) =
+      ((formalChart R σM i).map
+        ((torusExpansionMap R i F(f)).restrictScalars R⟦X⟧) : Set _) := by
+  have he : torusExpansionMap R i F(f) =
+      (z ^ n : R⸨X⸩ˣ) • torusExpansionMap R i (qShiftTorusLinearization R q f) := by
+    let := laurentModuleAt R σM i
+    apply LinearMap.ext_one_tmul
+    intro x
+    rw [← torusExpansion_apply, LinearMap.smul_apply, torusExpansionMap_torusExpansion,
+      torusExpansionMap_torusExpansion, LinearMap.smul_apply, torusExpansion_T_smul]
+  rw [Submodule.map_coe, LinearMap.coe_restrictScalars,
+    ← semilinearTorusExpansion_qShiftTorusSections_image_formalChart, Set.image_image,
+    semilinearTorusExpansion_eq_comp, he]
+  rfl
 
 /-- Multiplying the image by the local variable to any integer power is
 equivalent to expanding the correspondingly weighted Laurent image. -/
@@ -68,11 +87,15 @@ theorem unitX_zpow_smul_semilinearTorusExpansion_image_formalChart
     (fun x ↦ z ^ n • semilinearTorusExpansion R q i f x) '' (formalChart R M i : Set _) =
       (Submodule.span R⟦X⟧
         (torusExpansion R N i '' ((fun x ↦ t • f x) '' chartRange R M i)) : Set _) := by
-  rw [← Set.image_image (fun x ↦ z ^ n • x) (semilinearTorusExpansion R q i f),
-    semilinearTorusExpansion_image_formalChart]
-  rw [Set.image_smul, ← Submodule.coe_pointwise_smul, Submodule.smul_span,
-    ← Set.image_smul, Set.image_image, Set.image_image, Set.image_image]
-  simp only [torusExpansion_T_smul]
+  rw [weighted_image, map_formalChart, weighted_eq_comp, Set.image_comp,
+    qShiftTorusSections_image_chartRange]
+
+/-- The formal image only depends on the images of the ordinary chart sections. -/
+theorem semilinearTorusExpansion_image_formalChart (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
+    semilinearTorusExpansion R q i f '' (formalChart R M i : Set _) =
+      (Submodule.span R⟦X⟧ (torusExpansion R N i '' (f '' chartRange R M i)) : Set _) := by
+  simpa only [zpow_zero, one_smul, T_zero, map_one] using
+    unitX_zpow_smul_semilinearTorusExpansion_image_formalChart R q i 0 f
 
 /-- To check the order bound at one end it suffices to check ordinary chart
 sections. Only the target needs to be quasicoherent. -/
@@ -81,11 +104,9 @@ theorem mapsTo_formalChart_unitX_zpow_smul_iff [N.IsQuasicoherent]
     Set.MapsTo (fun x ↦ z ^ n • semilinearTorusExpansion R q i f x)
         (formalChart R M i) (formalChart R N i) ↔
       Set.MapsTo (fun x ↦ t • f x) (chartRange R M i) (chartRange R N i) := by
-  rw [Set.mapsTo_iff_image_subset, unitX_zpow_smul_semilinearTorusExpansion_image_formalChart,
-    SetLike.coe_subset_coe, Submodule.span_le]
-  simp only [Set.subset_def, Set.forall_mem_image, SetLike.mem_coe,
-    torusExpansion_mem_formalChart_iff]
-  rfl
+  rw [Set.mapsTo_iff_image_subset, weighted_image, SetLike.coe_subset_coe,
+    map_formalChart_le_iff, weighted_eq_comp, ← Set.mapsTo_image_iff,
+    qShiftTorusSections_image_chartRange]
 
 /-- For a Laurent isomorphism, equality on the formal lattices detects the
 corresponding bijection on ordinary chart images. -/
@@ -94,24 +115,12 @@ theorem image_formalChart_unitX_zpow_smul_eq_iff [M.IsQuasicoherent] [N.IsQuasic
     (fun x ↦ z ^ n • semilinearTorusExpansion R q i f x) '' (formalChart R M i : Set _) =
         (formalChart R N i : Set _) ↔
       Set.BijOn (fun x ↦ t • f x) (chartRange R M i) (chartRange R N i) := by
-  constructor
-  · intro h
-    have hu : IsUnit t := (isUnit_T n).map (torusCoordinateAlgEquiv R i)
-    have hb : Function.Bijective (fun x ↦ t • f x) := hu.smul_bijective.comp hf
-    refine ⟨(mapsTo_formalChart_unitX_zpow_smul_iff R q i n f).mp
-      (Set.mapsTo_iff_image_subset.mpr h.le), hb.injective.injOn, ?_⟩
-    intro y hy
-    obtain ⟨x, rfl⟩ := hb.surjective y
-    change t • f x ∈ chartRange R N i at hy
-    have he := torusExpansion_mem_formalChart R N i hy
-    change torusExpansion R N i (t • f x) ∈ (formalChart R N i : Set _) at he
-    rw [← h, torusExpansion_T_smul, ← semilinearTorusExpansion_torusExpansion R q i f] at he
-    have hi : Function.Injective (fun w ↦ z ^ n • semilinearTorusExpansion R q i f w) :=
-      (MulAction.toPerm (z ^ n)).injective.comp
-        (bijective_semilinearTorusExpansion R q i hf).injective
-    exact ⟨x, (torusExpansion_mem_formalChart_iff R M i x).mp
-      (hi.mem_set_image.mp he), rfl⟩
-  · intro h
-    rw [unitX_zpow_smul_semilinearTorusExpansion_image_formalChart, h.image_eq, formalChart_eq_span]
+  have hu : IsUnit t := (isUnit_T n).map (torusCoordinateAlgEquiv R i)
+  have hb : Function.Bijective (fun x ↦ t • f x) := hu.smul_bijective.comp hf
+  rw [weighted_eq_comp, (bijective_qShiftTorusSections R q M).of_comp_iff] at hb
+  rw [weighted_image, SetLike.coe_set_eq, weighted_eq_comp,
+    Set.bijOn_comp_iff (bijective_qShiftTorusSections R q M).injective.injOn,
+    qShiftTorusSections_image_chartRange]
+  exact map_formalChart_eq_iff R i (LinearEquiv.ofBijective _ hb)
 
 end TauCeti.AlgebraicGeometry.projectiveLine
