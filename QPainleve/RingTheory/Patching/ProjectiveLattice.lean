@@ -91,15 +91,6 @@ variable (h : ExactSquare A B K D) (hs : UniversalPatching A B K D)
     (hc : CoversMaximal A B K) (S : Submonoid A) [IsLocalization S K]
     (hf : IsBaseChange D f)
 
-include h S hf in
-/-- In a patching square, extension of a spanning submodule reflects
-membership. Neither the submodule nor the ambient module needs to be finite projective. -/
-theorem mem_span_image_iff (P : Submodule A V) (hP : span K (P : Set V) = ⊤) (x : V) :
-    f x ∈ span B (f '' P) ↔ x ∈ P := by
-  have hp := P.isBaseChange_subtype_of_span_eq_top S hP
-  simpa only [Set.range_comp, Submodule.range_subtype, ← LinearMap.coe_range] using
-    (h.symm.mem_range_iff_mem_span hp hf x).symm
-
 variable [IsLocalization (Algebra.algebraMapSubmonoid B S) D]
     [Module.Finite K V] [Module.Projective K V] [FaithfulSMul B D]
 
