@@ -77,7 +77,7 @@ theorem existsUnique_comp_eq_of_preimage_eq
     (hp : Function.Surjective π) (hb : Function.Surjective b)
     (h : ∀ x, π x ∈ L ↔ b x ∈ K) :
     ∃! c : M ≃ₛₗ[σ] N, c.toLinearMap.comp π = b ∧ Set.BijOn c L K := by
-  obtain ⟨c, ⟨hc, hm⟩, _⟩ := existsUnique_comp_eq_of_mapsTo_preimage hI hK hp L.zero_mem
+  obtain ⟨c, ⟨hc, _⟩, _⟩ := existsUnique_comp_eq_of_mapsTo_preimage hI hK hp L.zero_mem
     (b := b) (fun {x} hx ↦ (h x).mp hx)
   have he : ker b ≤ ker π := by
     apply le_ker_iff_map.mpr
@@ -91,13 +91,10 @@ theorem existsUnique_comp_eq_of_preimage_eq
     rw [← comp_apply, hc]
     exact fun hx ↦ he hx
   let e := LinearEquiv.ofBijective c ⟨hi, Function.Surjective.of_comp (hc.symm ▸ hb)⟩
-  refine ⟨e, ⟨hc, e.toEquiv.bijOn' hm ?_⟩, ?_⟩
-  · intro y hy
-    obtain ⟨x, rfl⟩ := hb y
-    have hu : e (π x) = b x := LinearMap.congr_fun hc x
-    change e.symm (b x) ∈ L
-    rw [← hu, LinearEquiv.symm_apply_apply]
-    exact (h x).mpr hy
+  refine ⟨e, ⟨hc, e.toEquiv.bijOn (hp.forall.mpr fun x ↦ ?_)⟩, ?_⟩
+  · change e (π x) ∈ K ↔ π x ∈ L
+    rw [show e (π x) = b x from LinearMap.congr_fun hc x]
+    exact (h x).symm
   · rintro e' ⟨he', _⟩
     exact LinearEquiv.toLinearMap_injective ((cancel_right hp).mp (he'.trans hc.symm))
 

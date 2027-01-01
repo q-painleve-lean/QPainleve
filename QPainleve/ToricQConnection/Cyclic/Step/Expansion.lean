@@ -62,12 +62,6 @@ local notation "j" => π ∘ torusExpansion R M i
 local notation "z" => coordinate R A
 local notation "cut(" n ")" => Submodule.restrictScalars R (L n)
 
-private theorem variable_apply (x : Γ(M, U)) :
-    j (torusCoordinateAlgEquiv R i (T 1) • x) = z (j x) := by
-  rw [Function.comp_apply, Function.comp_apply, torusExpansion_T_smul, zpow_one,
-    coordinate_apply, Units.smul_def, _root_.map_smul]
-  rfl
-
 include hp hspan hhaus in
 /-- The two shift formulas on the preimages are equivalent to a unique
 semilinear operator giving a cyclic step and generating the entire chain.
@@ -106,9 +100,9 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
     obtain ⟨hz, hf⟩ := recover F hs hF ht
     constructor
     · intro n x
-      rw [variable_apply R i]
-      change j x ∈ cut(n) ↔ z • j x ∈ cut(n + m)
-      rw [← hz]
+      change j x ∈ cut(n) ↔
+        π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ cut(n + m)
+      rw [map_torusExpansion_T_smul, ← coordinate_apply, ← LinearEquiv.smul_def, ← hz]
       exact Set.smul_mem_smul_set_iff.symm
     · intro n x
       rw [hc x]

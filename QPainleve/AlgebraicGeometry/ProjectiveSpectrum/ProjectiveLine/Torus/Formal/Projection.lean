@@ -38,6 +38,16 @@ attribute [local instance] Scheme.algebraOfOver
 
 variable (M : (projectiveLine R).Modules) (i : Fin 2)
 
+open TauCeti.LaurentSeries in
+/-- Multiplication by the chart parameter commutes with projected Laurent expansion
+as multiplication by the local coordinate unit. -/
+theorem map_torusExpansion_T_smul {M : (projectiveLine R).Modules}
+    {A : Type*} [AddCommMonoid A] [Module R⸨X⸩ A]
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] A) (x : Γ(M, U)) :
+    π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) =
+      (unitX : R⸨X⸩ˣ) • π (torusExpansion R M i x) := by
+  rw [torusExpansion_T_smul, zpow_one, Units.smul_def, Units.smul_def, _root_.map_smul]
+
 variable {M} {N : (projectiveLine R).Modules}
     {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     [IsScalarTower R⟦X⟧ R⸨X⸩ A] [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B]
@@ -68,8 +78,7 @@ theorem unitX_smul_eq_of_torusExpansion
       (g := (b.toLinearMap.comp π).restrictScalars R⟦X⟧) (K := K)).mp ?_
     intro x
     have H := hx x
-    rw [torusExpansion_T_smul, zpow_one, Units.smul_def, _root_.map_smul] at H
-    exact H
+    rwa [map_torusExpansion_T_smul] at H
   ext w
   obtain ⟨y, hy⟩ := hp (b.symm w)
   rw [LinearEquiv.eq_symm_apply] at hy
