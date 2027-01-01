@@ -75,7 +75,7 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
 
 section
 
-variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
 variable [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]

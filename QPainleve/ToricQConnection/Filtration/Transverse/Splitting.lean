@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
+public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
+import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Splitting
 
 /-! # Detecting the splitting of transverse bundles by intersections -/

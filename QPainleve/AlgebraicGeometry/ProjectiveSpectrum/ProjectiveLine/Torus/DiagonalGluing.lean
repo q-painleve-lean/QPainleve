@@ -105,10 +105,8 @@ def ofDiagonal :
 
 section
 
-variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
-
-section
 
 variable [Module R[T;T⁻¹] M] (L : (ι → ℤ) → PolynomialLattices R M)
 
@@ -141,6 +139,11 @@ theorem IsDiagonal.chart_le {c l : ι → ℤ} (h : ∀ i, P i (c i) ≤ P i (l 
   split <;> exact fun _ hy i hi ↦ h i (hy i hi)
 
 end
+
+section
+
+variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
 theorem isDiagonal_ofDiagonal [Finite ι] {d : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)

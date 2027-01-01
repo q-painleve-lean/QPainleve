@@ -29,8 +29,10 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
 
-variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] [Module R[T;T⁻¹] M]
-    [IsScalarTower R R[T;T⁻¹] M] (L K : PolynomialLattices R M)
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] [Module R[T;T⁻¹] M]
+    (L K : PolynomialLattices R M)
     {ι : Type*} {A B : ι → Submodule R M} (hAB : A ≤ B) {p : ι → Prop}
     {hu : ∀ x, (∀ i, p i → x ∈ A i) ↔ x ∈ L.chart 0}
     {hv : ∀ x, (∀ i, ¬p i → x ∈ A i) ↔ x ∈ L.chart 1}
@@ -39,7 +41,6 @@ variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] [Module R[T;T
 
 variable (hu hv hu' hv') in
 include hAB hu hv hu' hv' in
-omit [IsScalarTower R R[T;T⁻¹] M] in
 /-- Relaxing every condition enlarges the lattices on both charts. -/
 theorem mapsTo_id_chart_of_le (i : Fin 2) :
     Set.MapsTo (LinearMap.id : M →ₗ[R[T;T⁻¹]] M) (L.chart i : Set M) (K.chart i : Set M) := by
@@ -47,6 +48,16 @@ theorem mapsTo_id_chart_of_le (i : Fin 2) :
   fin_cases i
   · exact (hu' x).mp fun j hj ↦ hAB j ((hu x).mpr hx j hj)
   · exact (hv' x).mp fun j hj ↦ hAB j ((hv x).mpr hx j hj)
+
+end
+
+variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] [Module R[T;T⁻¹] M]
+    [IsScalarTower R R[T;T⁻¹] M] (L K : PolynomialLattices R M)
+    {ι : Type*} {A B : ι → Submodule R M} (hAB : A ≤ B) {p : ι → Prop}
+    {hu : ∀ x, (∀ i, p i → x ∈ A i) ↔ x ∈ L.chart 0}
+    {hv : ∀ x, (∀ i, ¬p i → x ∈ A i) ↔ x ∈ L.chart 1}
+    {hu' : ∀ x, (∀ i, p i → x ∈ B i) ↔ x ∈ K.chart 0}
+    {hv' : ∀ x, (∀ i, ¬p i → x ∈ B i) ↔ x ∈ K.chart 1}
 
 local notation "E(" D ")" => ObjectProperty.FullSubcategory.obj (bundle D)
 local notation "φ" => glueMap L K LinearMap.id (mapsTo_id_chart_of_le L K hAB hu hv hu' hv')

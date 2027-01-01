@@ -24,44 +24,6 @@ universe u
 
 namespace QPainleve.IntegralTorus
 
-section
-
-variable {ι : Type*} [Finite ι] {R M : Type*} [CommRing R]
-    [AddCommGroup M] [Module R M] {q : Rˣ}
-    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
-    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (hD : Function.Surjective (filtrationDiagonal P d))
-    [Module.Finite R (intersectionStep P d)] [Module.Projective R (intersectionStep P d)]
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-
-variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hu : ∀ i, IsPrimitive (v i))
-    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
-    (hp : ∀ i, Module.Projective R ((P i 0).Subquotient (P i 1)))
-    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) {c l k : ι → ℤ}
-
-local notation "L(" r ")" => transverseLattices ha hex hD hq he hu hf hp hx hb r
-local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
-  (Orientation.projectionX o h q x)
-local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-
-variable (hl : l ≤ c)
-
-include hl in
-/-- Lowering any of the bounds enlarges both polynomial lattices. -/
-theorem transverseLattices_chart_le (i : Fin 2) :
-    letI := act
-    letI := chartPolynomialModule R M i
-    (L(c)).chart i ≤ (L(l)).chart i := by
-  let := act
-  have hL : PolynomialLattices.IsDiagonal (transverseLattices ha hex hD hq he hu hf hp hx hb)
-      P (fun i ↦ x (v i)) := coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
-  exact hL.chart_le (c := c) (l := l) (fun j ↦ ha j (hl j)) i
-
-end
-
 variable {ι : Type*} [Finite ι] {R M : Type u} [CommRing R]
     [AddCommGroup M] [Module R M] {q : Rˣ}
     {P : ι → ℤ → Submodule R M} {d : ι → ℤ}

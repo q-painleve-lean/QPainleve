@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing
 public import QPainleve.Algebra.QuantumTorus.Projection.Equivariant
 import QPainleve.Algebra.QuantumTorus.Laurent.Projective
-public import TauCeti.Algebra.Algebra.Tower
 import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
@@ -43,21 +42,6 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
     (hp : ∀ i, Projective R ((P i 0).Subquotient (P i 1)))
     {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
-
-/-- The Laurent generator on a transverse module acts by the projected shift. -/
-theorem T_smul_transverse_step {v : N} {P : ℤ → Submodule R M} (he : IsRayEquivariant a v P)
-    (x : Dual ℤ N) (n : ℤ) :
-    letI := Module.compHom M
-      (laurentEval (R := R) (Units.map a.toMonoidHom (o.projectionX h q x))).toRingHom
-    letI := AlgHom.isScalarTower_compHom
-      (laurentEval (R := R) (Units.map a.toMonoidHom (o.projectionX h q x))) (M := M)
-    (T 1 : R[T;T⁻¹]) • P n = P (n + x v) := by
-  let X := Units.map a.toMonoidHom (o.projectionX h q x)
-  let := Module.compHom M (laurentEval (R := R) X).toRingHom
-  have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
-  change laurentEval (R := R) X (T 1) • P n = _
-  rw [laurentEval_T, zpow_one]
-  exact projectionX_smul_step he x n
 
 /-- The polynomial lattices of a transverse projection at every cut. Their common
 Laurent variable is the action of `projectionX`, independent of the complementary
@@ -140,5 +124,17 @@ theorem forall_mem_iff_mem_transverseLattices_chart_one (s : M) :
   let := act
   exact PolynomialLattices.IsDiagonal.forall_mem_iff_mem_chart_one
     (coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb) hb c s
+
+variable {c}
+
+/-- Lowering any of the bounds enlarges both polynomial lattices. -/
+theorem transverseLattices_chart_le {l : ι → ℤ} (hl : l ≤ c) (i : Fin 2) :
+    letI := act
+    letI := chartPolynomialModule R M i
+    (L).chart i ≤ (transverseLattices ha hex hD hq he hu hf hp hx hb l).chart i := by
+  let := act
+  have hL : PolynomialLattices.IsDiagonal (transverseLattices ha hex hD hq he hu hf hp hx hb)
+      P (fun i ↦ x (v i)) := coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
+  exact hL.chart_le (c := c) (l := l) (fun j ↦ ha j (hl j)) i
 
 end QPainleve.IntegralTorus
