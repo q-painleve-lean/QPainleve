@@ -1,0 +1,154 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+
+/-!
+# Linearizing a semilinear map between glued polynomial lattices
+
+The linearization goes from the pullback to the target. For an invertible
+operator its inverse is the connection on the torus. Exact chart images give
+an extension test for the linearization, even for different source and target
+lattices in the same Laurent module.
+-/
+
+public noncomputable section
+
+open CategoryTheory AlgebraicGeometry LaurentPolynomial
+open AlgebraicGeometry.Scheme.Modules
+
+universe u
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
+
+variable {R : Type u} [CommRing R] {M N : Type u}
+    [AddCommGroup M] [Module R[T;T⁻¹] M] [AddCommGroup N] [Module R[T;T⁻¹] N]
+    (L : PolynomialLattices R M) (K : PolynomialLattices R N) {q : Rˣ}
+    (f : M →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N)
+
+local notation "P" => projectiveLine R
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+local notation "E(" A ")" => ObjectProperty.FullSubcategory.obj (bundle A)
+local notation "σL" => Functor.obj (pullback (Iso.hom (qShift R q))) E(L)
+local notation "σ" => qShiftTorusSections R q E(L)
+
+attribute [local instance] Scheme.algebraOfOver
+
+open scoped TorusAtZero
+
+/-- Linearization in the intrinsic coordinates of the glued bundles on the torus. -/
+def gluedLinearization : Γ(σL, U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
+  qShiftTorusLinearization R q
+    (K.gluedLaurentEquiv.symm.toLinearMap.comp (f.comp L.gluedLaurentEquiv.toLinearMap))
+
+theorem gluedLinearization_qShiftTorusSections (z : Γ(E(L), U)) :
+    L.gluedLinearization K f (σ z) = K.gluedLaurentEquiv.symm (f (L.gluedLaurentEquiv z)) :=
+  qShiftTorusLinearization_apply R q _ z
+
+@[simp] theorem gluedLaurentEquiv_gluedLinearization_qShiftTorusSections (z : Γ(E(L), U)) :
+    K.gluedLaurentEquiv (L.gluedLinearization K f (σ z)) = f (L.gluedLaurentEquiv z) := by
+  rw [gluedLinearization_qShiftTorusSections, LinearEquiv.apply_symm_apply]
+
+theorem bijective_gluedLinearization_iff :
+    Function.Bijective (L.gluedLinearization K f) ↔ Function.Bijective f := by
+  rw [← (bijective_qShiftTorusSections R q E(L)).of_comp_iff,
+    ← K.gluedLaurentEquiv.bijective.of_comp_iff']
+  simp only [Function.comp_def, gluedLaurentEquiv_gluedLinearization_qShiftTorusSections]
+  exact L.gluedLaurentEquiv.bijective.of_comp_iff f
+
+/-- Under the Laurent comparison the image of each pullback chart is just the
+image of the original polynomial lattice by the semilinear map. -/
+theorem gluedLaurentEquiv_image_gluedLinearization_chartRange (i : Fin 2) :
+    K.gluedLaurentEquiv '' (L.gluedLinearization K f '' chartRange R σL i) =
+      f '' (L.chart i : Set M) := by
+  rw [← qShiftTorusSections_image_chartRange, ← L.gluedLaurentEquiv_image_chartRange]
+  simp only [Set.image_image, gluedLaurentEquiv_gluedLinearization_qShiftTorusSections]
+
+/-- A linearization extends precisely when the original operator preserves
+both lattices. -/
+theorem existsUnique_appₗ_eq_gluedLinearization_iff :
+    (∃! φ : σL ⟶ E(K), φ.appₗ U = L.gluedLinearization K f) ↔
+      ∀ i, Set.MapsTo f (L.chart i : Set M) (K.chart i : Set N) := by
+  have := L.bundle.property.2
+  have := K.bundle.property.2
+  have := isQuasicoherent_pullback (qShift R q).hom E(L)
+  rw [existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange R
+    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R K.bundle.property)]
+  apply forall_congr'
+  intro i
+  rw [Set.mapsTo_iff_image_subset, Set.mapsTo_iff_image_subset,
+    ← Set.image_subset_image_iff K.gluedLaurentEquiv.injective,
+    gluedLaurentEquiv_image_gluedLinearization_chartRange, gluedLaurentEquiv_image_chartRange]
+
+variable (hf : Function.Bijective f)
+
+/-- Inverting the linearization gives the connection on torus sections. -/
+def gluedConnection : Γ(E(K), U) ≃ₗ[Γ(P, U)] Γ(σL, U) :=
+  (LinearEquiv.ofBijective (L.gluedLinearization K f)
+    ((L.bijective_gluedLinearization_iff K f).mpr hf)).symm
+
+@[simp↓] theorem gluedConnection_symm_apply (z : Γ(σL, U)) :
+    (L.gluedConnection K f hf).symm z = L.gluedLinearization K f z := by rfl
+
+@[simp] theorem gluedConnection_gluedLinearization (z : Γ(σL, U)) :
+    L.gluedConnection K f hf (L.gluedLinearization K f z) = z := by
+  rw [← gluedConnection_symm_apply L K f hf, LinearEquiv.apply_symm_apply]
+
+@[simp↓] theorem gluedLinearization_gluedConnection (z : Γ(E(K), U)) :
+    L.gluedLinearization K f (L.gluedConnection K f hf z) = z := by
+  rw [← gluedConnection_symm_apply L K f hf, LinearEquiv.symm_apply_apply]
+
+theorem gluedConnection_apply_eq_iff (z : Γ(E(K), U)) (w : Γ(E(L), U)) :
+    L.gluedConnection K f hf z = σ w ↔
+      K.gluedLaurentEquiv z = f (L.gluedLaurentEquiv w) := by
+  rw [← LinearEquiv.eq_symm_apply, gluedConnection_symm_apply,
+    gluedLinearization_qShiftTorusSections, LinearEquiv.eq_symm_apply]
+
+@[simp↓] theorem gluedConnection_gluedLaurentEquiv_symm_apply (z : M) :
+    L.gluedConnection K f hf (K.gluedLaurentEquiv.symm (f z)) =
+      σ (L.gluedLaurentEquiv.symm z) := by
+  rw [gluedConnection_apply_eq_iff, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+
+/-- The linearization extends to an isomorphism precisely when the semilinear
+map is bijective on each pair of corresponding lattices. -/
+theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff_bijOn :
+    (∃! φ : σL ≅ E(K), φ.hom.appₗ U = L.gluedLinearization K f) ↔
+      ∀ i, Set.BijOn f (L.chart i : Set M) (K.chart i : Set N) := by
+  have := L.bundle.property.2
+  have := K.bundle.property.2
+  have := isQuasicoherent_pullback (qShift R q).hom E(L)
+  rw [existsUnique_iso_appₗ_inf_eq_iff_bijOn_chartRange R
+    (fun i ↦ injective_restrict_qShift R q E(L) i
+      (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R L.bundle.property i))
+    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R K.bundle.property)]
+  apply forall_congr'
+  intro i
+  rw [← qShiftTorusSections_image_chartRange, ← L.gluedLaurentEquiv_image_chartRange,
+    ← Set.bijOn_comp_iff (bijective_qShiftTorusSections R q E(L)).injective.injOn,
+    ← Set.bijOn_comp_iff L.gluedLaurentEquiv.injective.injOn]
+  have hK : Set.BijOn K.gluedLaurentEquiv (chartRange R E(K) i) (K.chart i : Set N) :=
+    K.gluedLaurentEquiv.toEquiv.image_eq_iff_bijOn.mp (K.gluedLaurentEquiv_image_chartRange i)
+  constructor
+  · intro h
+    simpa only [Function.comp_def, gluedLaurentEquiv_gluedLinearization_qShiftTorusSections]
+      using hK.comp h
+  · intro h
+    have hi : Set.BijOn K.gluedLaurentEquiv.symm (K.chart i : Set N) (chartRange R E(K) i) :=
+      K.gluedLaurentEquiv.toEquiv.bijOn_symm.mpr hK
+    simpa only [Function.comp_def, gluedLinearization_qShiftTorusSections] using hi.comp h
+
+/-- For an injective operator it suffices to test the two chart images. -/
+theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff (hf : Function.Injective f) :
+    (∃! φ : σL ≅ E(K), φ.hom.appₗ U = L.gluedLinearization K f) ↔
+      ∀ i, f '' (L.chart i : Set M) = (K.chart i : Set N) := by
+  rw [existsUnique_iso_appₗ_eq_gluedLinearization_iff_bijOn]
+  exact forall_congr' fun _ ↦ ⟨Set.BijOn.image_eq, fun h ↦ h ▸ hf.bijOn_image⟩
+
+end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

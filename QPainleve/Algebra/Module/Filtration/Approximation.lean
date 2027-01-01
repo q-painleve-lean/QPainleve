@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 public import Mathlib.Data.Int.Interval
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
 import QPainleve.Algebra.Module.Filtration.Intersection
 import Mathlib.Order.SuccPred.Int
@@ -161,16 +162,10 @@ theorem iInf_le_iInf_iff_of_separated_spectra [Finite ι]
     (hs : ∀ i j, i ≠ j → ∀ m n, IsUnit (e i m - e j n))
     (l r : ι → ℤ) :
     (⨅ i, P i (l i)) ≤ (⨅ i, P i (r i)) ↔ ∀ i, P i (l i) ≤ P i (r i) := by
-  refine ⟨fun h i x hx ↦ ?_, iInf_mono⟩
-  obtain ⟨y, hy, ho⟩ := exists_single_approximation ha hc hex i (fun j ↦ hs j i) (l ⊔ r) x
-  have hm : y ∈ ⨅ j, P j (l j) := by
-    refine (Submodule.mem_iInf _).mpr fun j ↦ ?_
-    by_cases hj : j = i
-    · subst j
-      simpa using (P i (l i)).sub_mem hx (ha i (show l i ≤ (l ⊔ r) i from le_sup_left) hy)
-    · exact ha j (show l j ≤ (l ⊔ r) j from le_sup_left) (ho j hj)
-  simpa using (P i (r i)).add_mem (ha i (show r i ≤ (l ⊔ r) i from le_sup_right) hy)
-    ((Submodule.mem_iInf _).mp (h hm) i)
+  exact Submodule.iInf_le_iInf_iff_of_surjective_pi_mkQ (fun i ↦ P i ((l ⊔ r) i))
+    ((Submodule.surjective_pi_mkQ_iff_exists_sub_mem _).mpr
+      (exists_simultaneous_approximation ha hc hex hs (l ⊔ r)))
+    (fun i ↦ ha i le_sup_left) (fun i ↦ ha i le_sup_right)
 
 end Module.End
 
