@@ -7,7 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Expansion
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.Algebra.Module.LocalizedModule.Submodule
+import TauCeti.Algebra.Module.Submodule.Map
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Formal extension criterion for morphisms on the torus -/
 
@@ -60,6 +62,15 @@ in the Laurent expansion, including for negative powers. -/
   rw [← laurentModuleAt_smul, _root_.map_smul, ← IsScalarTower.algebraMap_smul R⸨X⸩,
     algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
 
+open TauCeti.LaurentSeries in
+/-- Multiplication by the parameter restricted from the chart becomes
+multiplication by the local variable. -/
+@[simp] theorem torusExpansion_restrict_affineCoordinate_smul (x : Γ(M, U)) :
+    torusExpansion R M i
+      ((P).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op (affineCoordinate R i) • x) =
+        (unitX : R⸨X⸩ˣ) • torusExpansion R M i x := by
+  rw [← torusCoordinateAlgEquiv_T_one, torusExpansion_T_smul, zpow_one]
+
 /-- Expansion uses the whole module at this end. -/
 theorem isBaseChange_torusExpansion : letI := laurentModuleAt R M i
     IsBaseChange R⸨X⸩ (torusExpansion R M i) :=
@@ -81,6 +92,27 @@ theorem torusExpansion_mem_formalChart {x : Γ(M, U)} (hx : x ∈ chartRange R M
     torusExpansion R M i x ∈ formalChart R M i ↔ x ∈ chartRange R M i :=
   (mem_chartRange_iff_mem_span_powerSeries R M i (isBaseChange_torusExpansion R M i) x).symm
 
+open TauCeti.LaurentSeries in
+/-- Every expansion is in the Laurent span of the formal chart. -/
+theorem span_formalChart [M.IsQuasicoherent] :
+    Submodule.span R⸨X⸩ (formalChart R M i : Set (torusExpansionModule R M i)) = ⊤ := by
+  let := laurentModuleAt R M i
+  apply top_unique
+  rw [← (isBaseChange_torusExpansion R M i).span_range_eq_top]
+  refine Submodule.span_le.mpr (Set.range_subset_iff.mpr fun x ↦ ?_)
+  obtain ⟨n, hn⟩ := exists_T_smul_mem_chartRange R M i x
+  have he := torusExpansion_mem_formalChart R M i hn
+  rw [torusExpansion_T_smul, Units.smul_def] at he
+  exact (Submodule.smul_mem_iff_of_isUnit _ ((unitX : R⸨X⸩ˣ) ^ (n : ℤ)).isUnit).mp
+    (Submodule.subset_span he)
+
+/-- Inverting the parameter of a formal chart recovers the full module
+of Laurent expansions. -/
+theorem isBaseChange_formalChart [M.IsQuasicoherent] :
+    IsBaseChange R⸨X⸩ (formalChart R M i).subtype :=
+  (formalChart R M i).isBaseChange_subtype_of_span_eq_top
+    (Submonoid.powers (PowerSeries.X : R⟦X⟧)) (span_formalChart R M i)
+
 variable {M} {N : (projectiveLine R).Modules}
 
 /-- The induced map on the two modules of expansions at a given end. -/
@@ -88,9 +120,7 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
     torusExpansionModule R M i →ₗ[R⸨X⸩] torusExpansionModule R N i := by
   let := laurentModuleAt R M i
   let := laurentModuleAt R N i
-  have := LinearMap.CompatibleSMul.of_compHom
-    (σ := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom)
-    (laurentModuleAt_smul R M i) (laurentModuleAt_smul R N i)
+  have := compatibleSMul_laurentModuleAt R M N i
   exact (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩
 
 @[simp] theorem torusExpansionMap_tmul (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
@@ -109,12 +139,22 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
   let := laurentModuleAt R N i
   rw [torusExpansion_apply, torusExpansion_apply, torusExpansionMap_tmul]
 
+@[simp] theorem torusExpansionMap_zero :
+    torusExpansionMap R i (0 : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) = 0 := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  simp only [torusExpansionMap, LinearMap.restrictScalars_zero, LinearMap.baseChange_zero]
+
+@[simp] theorem torusExpansionMap_add (f g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
+    torusExpansionMap R i (f + g) = torusExpansionMap R i f + torusExpansionMap R i g := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  simp only [torusExpansionMap, LinearMap.restrictScalars_add, LinearMap.baseChange_add]
+
 @[simp] theorem torusExpansionMap_id :
     torusExpansionMap R i (LinearMap.id : Γ(M, U) →ₗ[Γ(P, U)] Γ(M, U)) = LinearMap.id := by
   let := laurentModuleAt R M i
-  apply (isBaseChange_torusExpansion R M i).algHom_ext
-  intro x
-  simp
+  simp only [torusExpansionMap, LinearMap.restrictScalars_id, LinearMap.baseChange_id]
 
 /-- Laurent expansion respects composition of maps on the common open. -/
 @[simp] theorem torusExpansionMap_comp {L : (projectiveLine R).Modules}
@@ -122,9 +162,11 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
     torusExpansionMap R i (g.comp f) =
       (torusExpansionMap R i g).comp (torusExpansionMap R i f) := by
   let := laurentModuleAt R M i
-  apply (isBaseChange_torusExpansion R M i).algHom_ext
-  intro x
-  simp
+  let := laurentModuleAt R N i
+  let := laurentModuleAt R L i
+  have := compatibleSMul_laurentModuleAt R M N i
+  have := compatibleSMul_laurentModuleAt R N L i
+  simp only [torusExpansionMap, LinearMap.restrictScalars_comp, LinearMap.baseChange_comp]
 
 /-- The formal image is generated by the expansions of the ordinary
 image, including when the map has a kernel on the torus. -/
@@ -163,11 +205,16 @@ theorem map_formalChart_eq_iff [M.IsQuasicoherent] [N.IsQuasicoherent]
       Set.BijOn e (chartRange R M i) (chartRange R N i) := by
   constructor
   · intro h
-    refine e.toEquiv.bijOn' ((map_formalChart_le_iff R i e.toLinearMap).mp h.le)
-      ((map_formalChart_le_iff R i e.symm.toLinearMap).mp ?_)
-    rw [← h, ← Submodule.map_comp, ← LinearMap.restrictScalars_comp,
-      ← torusExpansionMap_comp, LinearEquiv.symm_comp, torusExpansionMap_id,
-      LinearMap.restrictScalars_id, Submodule.map_id]
+    let := laurentModuleAt R M i
+    let := laurentModuleAt R N i
+    have := compatibleSMul_laurentModuleAt R M N i
+    have := compatibleSMul_laurentModuleAt R N M i
+    let e' := (LinearEquiv.baseChange R[T;T⁻¹] R⸨X⸩ _ _
+      (e.restrictScalars R[T;T⁻¹])).restrictScalars R⟦X⟧
+    obtain ⟨hp, hq⟩ := (Submodule.map_equiv_eq_iff_mapsTo e' _ _).mp h
+    exact e.toEquiv.bijOn'
+      ((map_formalChart_le_iff R i e.toLinearMap).mp (Submodule.map_le_iff_le_comap.mpr hp))
+      ((map_formalChart_le_iff R i e.symm.toLinearMap).mp (Submodule.map_le_iff_le_comap.mpr hq))
   · intro h
     rw [map_formalChart, LinearEquiv.coe_toLinearMap, h.image_eq, formalChart]
 

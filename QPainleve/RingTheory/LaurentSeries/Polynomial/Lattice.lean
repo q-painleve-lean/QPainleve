@@ -7,8 +7,8 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 public import Mathlib.RingTheory.IsTensorProduct
-import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.RingTheory.TensorProduct.Preimage
+import QPainleve.RingTheory.Patching.Preimage
+import TauCeti.RingTheory.Patching.Polynomial
 
 /-! # Testing polynomial sections by their Laurent expansions -/
 
@@ -33,18 +33,7 @@ theorem mem_range_iff_mem_span_powerSeries
     x ∈ range i ↔ f x ∈ Submodule.span R⟦X⟧ (Set.range (f ∘ i)) := by
   have : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ :=
     .of_algebraMap_eq fun p ↦ by simp; rfl
-  let L := (range (Algebra.linearMap R⟦X⟧ R⸨X⸩)).restrictScalars R[X]
-  refine hi.mem_range_iff_mem_span_of_exact hf L.mkQ ?_ ?_ ?_ x
-  · intro c
-    exact (Submodule.Quotient.mk_eq_zero L).mpr ⟨c, rfl⟩
-  · intro p
-    rw [comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact LaurentPolynomial.toLaurentSeries_mem_range_ofPowerSeries_iff
-  · intro y
-    obtain ⟨z, rfl⟩ := L.mkQ_surjective y
-    refine ⟨LaurentSeries.trunc 0 z, Eq.symm ((Submodule.Quotient.eq L).mpr ?_)⟩
-    change z - LaurentPolynomial.toLaurentSeries (LaurentSeries.trunc 0 z) ∈ L
-    rw [LaurentSeries.toLaurentSeries_trunc]
-    exact LaurentSeries.sub_truncLT_zero_mem_range_ofPowerSeries z
+  have h := (TauCeti.glueingPair_powerSeries_X R).exactSquare R[T;T⁻¹] R⸨X⸩
+  exact h.symm.mem_range_iff_mem_span hi hf x
 
 end IsBaseChange

@@ -113,13 +113,11 @@ def qShiftTorusLinearization :
   let l : (Γ(M, U) →ₛₗ[τ] Γ(N, U)) ≃+
       (Γ(σM, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) :=
     (e.arrowCongrAddEquiv (LinearEquiv.refl R[T;T⁻¹] Γ(N, U)))
-  let b := (torusCoordinateAlgEquiv R 0).toRingEquiv
   have hsmul (g : Γ(σM, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) (c : Γ(P, U)) (x : Γ(σM, U)) :
       g (c • x) = c • g x := by
     obtain ⟨p, rfl⟩ := (torusCoordinateAlgEquiv R 0).surjective c
     rw [← laurentModuleAt_smul R _ 0, ← laurentModuleAt_smul R _ 0, g.map_smul]
-  have := LinearMap.CompatibleSMul.of_compHom (σ := b.toRingHom)
-    (laurentModuleAt_smul R σM 0) (laurentModuleAt_smul R N 0)
+  have := compatibleSMul_laurentModuleAt R σM N 0
   exact l.trans (LinearMap.restrictScalarsEquivOfMapSmul ℕ hsmul).symm.toAddEquiv
 
 @[simp] theorem qShiftTorusLinearization_symm_apply
