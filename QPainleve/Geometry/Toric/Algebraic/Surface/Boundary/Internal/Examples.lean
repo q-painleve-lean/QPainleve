@@ -270,13 +270,9 @@ theorem intersectionBilinForm_projectivePlaneThreePointsCharge_self
       (projectivePlaneThreePointsCharge b hi).val = 2 := by
     simp only [LinearMap.BilinForm.orderedForm_def, Matrix.toBilin'_apply',
       projectivePlaneThreePointsCharge, dotProduct, Matrix.mulVec, Fin.sum_univ_three,
-      LinearMap.BilinForm.orderedFormMatrix_apply]
-    simp only [Fin.isValue, show ¬((0 : Fin 3) < 0) by decide, show (0 : Fin 3) < 1 by decide,
-      show (0 : Fin 3) < 2 by decide, show ¬((1 : Fin 3) < 0) by decide,
-      show ¬((1 : Fin 3) < 1) by decide, show (1 : Fin 3) < 2 by decide,
-      show ¬((2 : Fin 3) < 0) by decide, show ¬((2 : Fin 3) < 1) by decide,
-      show ¬((2 : Fin 3) < 2) by decide, ↓reduceIte, Fin.reduceEq, one_mul, mul_one, add_zero,
-      zero_add, Function.comp_apply, projectivePlaneClockwiseRays_zero,
+      LinearMap.BilinForm.orderedFormMatrix_apply, Fin.isValue, Fin.lt_def, Fin.val_zero,
+      Fin.val_one, Fin.val_two, Nat.reduceLT, ↓reduceIte, Fin.reduceEq, one_mul, mul_one,
+      add_zero, zero_add, Function.comp_apply, projectivePlaneClockwiseRays_zero,
       projectivePlaneClockwiseRays_one, projectivePlaneClockwiseRays_two,
       Fan.primitiveGenerator_projectivePlaneCyclicRays_zero,
       Fan.primitiveGenerator_projectivePlaneCyclicRays_one,
@@ -358,6 +354,22 @@ private theorem eq_smul_projectivePlaneThreePointsCharge
   ext j
   fin_cases j <;> simp [projectivePlaneThreePointsCharge] <;> omega
 
+private theorem exists_zsmul_projectivePlaneThreePointsCharge
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 3 → Fˣ)
+    (y : (projectivePlaneThreePoints F b hi c).boundaryOrthogonal) :
+    let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+      (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+    ∃ m : ℤ, y = m • T.boundaryOrthogonalEquivRelation.symm
+      (projectivePlaneThreePointsCharge b hi) := by
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
+  exact ⟨(T.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0,
+    T.boundaryOrthogonalEquivRelation.injective (by
+      rw [map_zsmul, LinearEquiv.apply_symm_apply]
+      exact eq_smul_projectivePlaneThreePointsCharge b hi (T.boundaryOrthogonalEquivRelation y))⟩
+
 /-- **Root-free non-toric blow-up of `ℙ²`.** For any `t ∈ Fˣ` with `t ≠ 1`, there exist center
 parameters `c : Fin 3 → Fˣ` realizing period `t` on `(1, 1, 1)` such that the resulting log
 Calabi–Yau cycle pair `projectivePlaneThreePoints F b hi c` is root-free (matching the
@@ -372,16 +384,9 @@ theorem exists_isRootFree_projectivePlaneThreePoints [NeZero (2 : F)]
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
         (projectivePlaneThreePointsCharge b hi))) = t ∧ P.IsRootFree := by
   obtain ⟨c, hc⟩ := exists_projectivePlaneThreePoints_period F b hi t
-  refine ⟨c, hc, ?_⟩
-  let P := projectivePlaneThreePoints F b hi c
-  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
-    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
-    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-  refine P.isRootFree_of_span_neg_two (fun y ↦ ⟨(T.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0,
-    T.boundaryOrthogonalEquivRelation.injective (by
-      rw [map_zsmul, LinearEquiv.apply_symm_apply]
-      exact eq_smul_projectivePlaneThreePointsCharge b hi (T.boundaryOrthogonalEquivRelation y))⟩)
-    (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c) (hc.symm ▸ ht)
+  exact ⟨c, hc, (projectivePlaneThreePoints F b hi c).isRootFree_of_span_neg_two
+    (exists_zsmul_projectivePlaneThreePointsCharge F b hi c)
+    (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c) (hc.symm ▸ ht)⟩
 
 /-- **Period invariance up to inversion under any surface-pair isomorphism.** If two three-point
 internal blow-ups of `ℙ²` are isomorphic as surface pairs (regardless of how the boundary cycle is
@@ -402,17 +407,9 @@ theorem period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints [NeZero (2 : F
     Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
       Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∨
     Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
-      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
-  let Pc := projectivePlaneThreePoints F b hi c
-  let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
-    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
-    (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-  exact Pc.period_eq_or_eq_inv_of_pairIso_of_cyclic e
-    (fun y ↦ ⟨(Tc.boundaryOrthogonalEquivRelation y : Fin 3 → ℤ) 0,
-      Tc.boundaryOrthogonalEquivRelation.injective (by
-        rw [map_zsmul, LinearEquiv.apply_symm_apply]
-        exact eq_smul_projectivePlaneThreePointsCharge b hi
-          (Tc.boundaryOrthogonalEquivRelation y))⟩)
+      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ :=
+  (projectivePlaneThreePoints F b hi c).period_eq_or_eq_inv_of_pairIso_of_cyclic e
+    (exists_zsmul_projectivePlaneThreePointsCharge F b hi c)
     (by rw [intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c]; norm_num)
     ((intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi d).trans
       (intersectionBilinForm_projectivePlaneThreePointsCharge_self F b hi c).symm)
@@ -523,10 +520,8 @@ theorem intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self
       (hirzebruchZeroTwoOppositePointsCharge b hi).val = 2 := by
     simp only [LinearMap.BilinForm.orderedForm_def, Matrix.toBilin'_apply',
       hirzebruchZeroTwoOppositePointsCharge, dotProduct, Matrix.mulVec, Fin.sum_univ_two,
-      LinearMap.BilinForm.orderedFormMatrix_apply]
-    simp only [Fin.isValue, show ¬((0 : Fin 2) < 0) by decide, show (0 : Fin 2) < 1 by decide,
-      show ¬((1 : Fin 2) < 0) by decide, show ¬((1 : Fin 2) < 1) by decide, ↓reduceIte,
-      Fin.reduceEq, one_mul, mul_one, zero_add]
+      LinearMap.BilinForm.orderedFormMatrix_apply, Fin.isValue, Fin.lt_def, Fin.val_zero,
+      Fin.val_one, Nat.reduceLT, ↓reduceIte, Fin.reduceEq, one_mul, mul_one, zero_add]
     have h00 : b.det.toMultilinearMap.toBilinMap (b 0) (b 0) = 0 :=
       b.det.isAlt_toBilinMap (b 0)
     have hd01 : b.det.toMultilinearMap.toBilinMap (b 0) (-b 0) = 0 := by
@@ -627,6 +622,23 @@ theorem finrank_boundaryOrthogonal_hirzebruchZeroTwoOppositePoints
       right_inv := fun m ↦ by simp [hirzebruchZeroTwoOppositePointsCharge] }
   rw [(T.boundaryOrthogonalEquivRelation.trans e).finrank_eq, Module.finrank_self]
 
+private theorem exists_zsmul_hirzebruchZeroTwoOppositePointsCharge
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ)
+    (y : (hirzebruchZeroTwoOppositePoints F b hi c).boundaryOrthogonal) :
+    let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+      (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+    ∃ m : ℤ, y = m • T.boundaryOrthogonalEquivRelation.symm
+      (hirzebruchZeroTwoOppositePointsCharge b hi) := by
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
+  exact ⟨(T.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0,
+    T.boundaryOrthogonalEquivRelation.injective (by
+      rw [map_zsmul, LinearEquiv.apply_symm_apply]
+      exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi
+        (T.boundaryOrthogonalEquivRelation y))⟩
+
 /-- **Root-free non-toric blow-up of `𝔽_0 = ℙ¹ × ℙ¹`.** For any `t ∈ Fˣ` with `t ≠ 1`, there exist
 center parameters `c : Fin 2 → Fˣ` realizing period `t` on `(1, 1)` such that
 `hirzebruchZeroTwoOppositePoints F b hi c` is root-free. -/
@@ -640,17 +652,9 @@ theorem exists_isRootFree_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
         (hirzebruchZeroTwoOppositePointsCharge b hi))) = t ∧ P.IsRootFree := by
   obtain ⟨c, hc⟩ := exists_hirzebruchZeroTwoOppositePoints_period F b hi t
-  refine ⟨c, hc, ?_⟩
-  let P := hirzebruchZeroTwoOppositePoints F b hi c
-  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
-    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
-    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-  refine P.isRootFree_of_span_neg_two (fun y ↦ ⟨(T.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0,
-    T.boundaryOrthogonalEquivRelation.injective (by
-      rw [map_zsmul, LinearEquiv.apply_symm_apply]
-      exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi
-        (T.boundaryOrthogonalEquivRelation y))⟩)
-    (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c) (hc.symm ▸ ht)
+  exact ⟨c, hc, (hirzebruchZeroTwoOppositePoints F b hi c).isRootFree_of_span_neg_two
+    (exists_zsmul_hirzebruchZeroTwoOppositePointsCharge F b hi c)
+    (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c) (hc.symm ▸ ht)⟩
 
 /-- **Period invariance up to inversion under any surface-pair isomorphism** for `𝔽_0 = ℙ¹ × ℙ¹`
 blown up at two opposite smooth boundary points. -/
@@ -670,17 +674,9 @@ theorem period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints [NeZero (
     Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
       Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) ∨
     Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
-      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
-  let Pc := hirzebruchZeroTwoOppositePoints F b hi c
-  let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
-    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
-    (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-  exact Pc.period_eq_or_eq_inv_of_pairIso_of_cyclic e
-    (fun y ↦ ⟨(Tc.boundaryOrthogonalEquivRelation y : Fin 2 → ℤ) 0,
-      Tc.boundaryOrthogonalEquivRelation.injective (by
-        rw [map_zsmul, LinearEquiv.apply_symm_apply]
-        exact eq_smul_hirzebruchZeroTwoOppositePointsCharge b hi
-          (Tc.boundaryOrthogonalEquivRelation y))⟩)
+      (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ :=
+  (hirzebruchZeroTwoOppositePoints F b hi c).period_eq_or_eq_inv_of_pairIso_of_cyclic e
+    (exists_zsmul_hirzebruchZeroTwoOppositePointsCharge F b hi c)
     (by rw [intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c]; norm_num)
     ((intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi d).trans
       (intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self F b hi c).symm)

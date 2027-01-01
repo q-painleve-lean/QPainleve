@@ -33,6 +33,8 @@ the toric surface as a `QPainleve.CyclePair` (Looijenga pair).
 
 * `TauCeti.Toric.Fan.IsRegular.isLogCalabiYauPair_boundaryIdealSheaf`: the toric boundary of a
   complete regular rank-two fan defines a log Calabi–Yau pair of dimension two.
+* `TauCeti.Toric.Fan.prestableFamily_boundary_of_basis`: the toric boundary of a complete regular
+  rank-two fan is a prestable curve over `F`.
 * `TauCeti.Toric.Fan.nodalCycleNumberingOfCyclicRays`: the canonical nodal cycle numbering of a
   toric boundary from a positively oriented cyclic numbering of its rays.
 * `QPainleve.SurfacePair.ofToricFan`, `QPainleve.SurfacePair.hasToricPresentation_ofToricFan`, and
@@ -86,6 +88,19 @@ theorem IsRegular.isLogCalabiYauPair_boundaryIdealSheaf
     exact (hΦ.isRelativeStrictNormalCrossings_boundaryIdealSheaf F).isRelativeNormalCrossings
   refine ⟨hProj, hGeomInt, hNC, ?_⟩
   exact (Φ.canonicalClass_boundaryIdeal F hΦ hc b hNC.isEffectiveCartier).symm
+
+omit [PerfectField F] in
+/-- The reduced toric boundary of a complete regular rank-two fan is a prestable curve over `F`. -/
+theorem prestableFamily_boundary_of_basis
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
+  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
+    rw [← Φ.finiteFanScheme_over F]
+    infer_instance
+  exact Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
 
 omit [PerfectField F] in
 /-- The canonical nodal cycle numbering of the reduced toric boundary induced by a positively
@@ -187,13 +202,8 @@ abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) �
   letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
     hΦ.smoothOfRelativeDimension_finiteFanScheme F b
   letI : Nonempty Φ.cones := hc.nonempty_cones
-  letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
-  letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   CyclePair.ofIsLogCalabiYauPair (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b)
     (Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu)
 

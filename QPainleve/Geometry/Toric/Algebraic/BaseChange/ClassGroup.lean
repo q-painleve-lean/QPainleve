@@ -76,13 +76,11 @@ theorem rayChartDivisorToPicard_single (hΦ : Φ.IsRegular) [DecidableEq Φ.Ray]
       n • Additive.ofMul (LineBundleClass.primeDivisorClass
         (Φ.rayGenericPoint R ρ)) := by
   have := hΦ.uniqueFactorizationMonoid_stalk R
-  have h1 : (Pi.single ρ n : Φ.Ray → ℤ) = n • Pi.single ρ (1 : ℤ) := by
-    ext τ
-    simp [Pi.single_apply]
-  rw [h1, map_zsmul, rayChartDivisorToPicard_eq_classGroupAddEquivLineBundleClass,
-    LineBundleClass.primeDivisorClass_def]
-  congr 1
-  convert hΦ.classGroupAddEquivLineBundleClass_divisorClass_pi_single R ρ
+  rw [LineBundleClass.primeDivisorClass_def]
+  refine Eq.trans ?_
+    (congrArg (n • ·) (hΦ.classGroupAddEquivLineBundleClass_divisorClass_pi_single R ρ))
+  rw [← rayChartDivisorToPicard_eq_classGroupAddEquivLineBundleClass, ← map_zsmul]
+  exact congrArg (Φ.rayChartDivisorToPicard R hΦ) (funext fun τ ↦ by simp [Pi.single_apply])
 
 /-- The class of a ray divisor is the sum of the corresponding prime-divisor classes. -/
 theorem rayChartDivisorToPicard_apply (hΦ : Φ.IsRegular) [Fintype Φ.Ray] (a : Φ.Ray → ℤ) :

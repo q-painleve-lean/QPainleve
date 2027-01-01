@@ -211,10 +211,7 @@ private theorem signedTorelli_conditions_of_signedTorelliPairIso
       rw [e.pullback_eq, ofMul_toMul, hxy]
     rw [e.boundaryCycleAction_eq] at hper
     have hpow := congrArg (· ^ (cycleOrientationSign act : ℤ)) hper.symm
-    rw [← zpow_mul] at hpow
-    have hsq : (cycleOrientationSign act : ℤ) * (cycleOrientationSign act : ℤ) = 1 := by
-      rcases Int.units_eq_one_or (cycleOrientationSign act) with h | h <;> simp [h]
-    rw [hsq, zpow_one] at hpow
+    rw [← zpow_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, zpow_one] at hpow
     exact hpow
 
 /-- **Signed Torelli characterization (ample-class form).** Between root-free log Calabi–Yau

@@ -160,6 +160,42 @@ theorem boundaryOrthogonalEquivRelation_apply
       Fan.rayChargeKernelEquiv P.rays (P.boundaryOrthogonalEquivChargeKernel x) :=
   (rfl)
 
+/-- Internal helper packaging `Fan.orthogonalMarkingIsometry` for the toric presentation `P`. -/
+private def orthogonalMarkingIsometry :
+    letI : IsIntegral X := P.isIntegral
+    letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+    letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+    letI : Nonempty P.fan.cones := P.complete.nonempty_cones
+    letI : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
+      P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
+    letI : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
+      P.regular.smoothOfRelativeDimension_finiteFanScheme k b
+    ((Chow.intersectionBilinForm k X).restrict
+        ((Chow.intersectionBilinForm k X).orthogonal
+          (Scheme.Opens.primeDivisorSpanCompl D.support.compl))).IsometryEquiv
+      (((Chow.intersectionBilinForm k (P.fan.finiteFanScheme k)).prod
+          (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))).restrict
+        (((Chow.intersectionBilinForm k (P.fan.finiteFanScheme k)).prod
+            (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))).orthogonal
+          (LinearMap.range (Fan.markedBoundaryMap k P.regular P.rays)))) :=
+  letI : IsIntegral X := P.isIntegral
+  letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+  letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+  letI : Nonempty P.fan.cones := P.complete.nonempty_cones
+  letI : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
+    P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
+  have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  letI : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
+    P.regular.smoothOfRelativeDimension_finiteFanScheme k b
+  let h := Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters
+  let a := P.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
+  Fan.orthogonalMarkingIsometry k P.regular hdim P.rays
+    (fun j ↦ (b.detDualEquiv (P.rays j).primitiveGenerator).toAddMonoidHom)
+    (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (P.rays j).surjective_detCharacter b)
+    P.parameters (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))
+    (fun j ↦ (P.rays j).internalCenter_val k b (P.parameters j))
+    P.isNodal a P.alongBoundary_data.1 P.alongBoundary_data.2
+
 /-- **Geometric–combinatorial boundary-orthogonal isometry.** For any positively oriented cyclic
 ray numbering `u` of `P.fan`, Tau Ceti's combinatorial `RayCycle.boundaryOrthogonal` is isometric
 to the geometric boundary orthogonal complement `D^⊥ ⊆ Pic(X)` with the restricted intersection
@@ -178,18 +214,10 @@ def boundaryOrthogonalIsometryRayCycle {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fa
   letI : Nonempty P.fan.cones := P.complete.nonempty_cones
   letI : (P.fan.finiteFanScheme k).IsProjectiveOver k :=
     P.fan.isProjectiveOver_finiteFanScheme_of_isComplete k P.regular P.complete b
-  have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   letI : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
     P.regular.smoothOfRelativeDimension_finiteFanScheme k b
-  let h := Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters
-  let a := P.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
   let e₁ := P.fan.rayCycleBoundaryOrthogonalIsometry k P.regular P.complete b u hu P.rays
-  let e₂ := Fan.orthogonalMarkingIsometry k P.regular hdim P.rays
-    (fun j ↦ (b.detDualEquiv (P.rays j).primitiveGenerator).toAddMonoidHom)
-    (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (P.rays j).surjective_detCharacter b)
-    P.parameters (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))
-    (fun j ↦ (P.rays j).internalCenter_val k b (P.parameters j))
-    P.isNodal a P.alongBoundary_data.1 P.alongBoundary_data.2
+  let e₂ := P.orthogonalMarkingIsometry
   let e₃ : ((Chow.intersectionBilinForm k X).restrict
         ((Chow.intersectionBilinForm k X).orthogonal _)).IsometryEquiv
       ((Chow.intersectionBilinForm k X).restrict (D.boundaryOrthogonal k)) :=
@@ -261,14 +289,7 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (P.fan.finiteFanScheme k ↘ S) :=
     P.regular.smoothOfRelativeDimension_finiteFanScheme k b
-  let h := Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters
-  let a := P.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
-  let e₂ := Fan.orthogonalMarkingIsometry k P.regular hdim P.rays
-    (fun j ↦ (b.detDualEquiv (P.rays j).primitiveGenerator).toAddMonoidHom)
-    (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (P.rays j).surjective_detCharacter b)
-    P.parameters (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))
-    (fun j ↦ (P.rays j).internalCenter_val k b (P.parameters j))
-    P.isNodal a P.alongBoundary_data.1 P.alongBoundary_data.2
+  let e₂ := P.orthogonalMarkingIsometry
   let x' : (Chow.intersectionBilinForm k X).orthogonal _ :=
     (LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k)) x
   let y' : (Chow.intersectionBilinForm k X).orthogonal _ :=
@@ -285,7 +306,9 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
       (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (P.rays j).surjective_detCharacter b)
       P.parameters (fun j ↦ (P.rays j).internalCenter k b (P.parameters j))
       (fun j ↦ (P.rays j).internalCenter_val k b (P.parameters j))
-      P.isNodal a P.alongBoundary_data.1 P.alongBoundary_data.2
+      P.isNodal (P.iso.symm ≪≫ eqToIso
+        (congrArg Sigma.fst (Fan.internalBlowupTower_eq_alongBoundary k b P.rays P.parameters)))
+      P.alongBoundary_data.1 P.alongBoundary_data.2
       ((LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k)) z)).symm
   rw [hval x, hval y, P.fan.orderedForm_boundaryOrthogonalToRelation k P.regular P.complete b u hu
     P.rays i₀ hs (e₂ x') (e₂ y')]

@@ -56,11 +56,8 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
       Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
     letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
       hΦ.smoothOfRelativeDimension_finiteFanScheme F b
-    letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
-      rw [← Φ.finiteFanScheme_over F]
-      infer_instance
     letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-      Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+      Φ.prestableFamily_boundary_of_basis F hΦ hc b
     letI : LinearMap.IsPerfPair (Chow.intersectionBilinForm F (Φ.finiteFanScheme F)) :=
       Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F (Φ.finiteFanScheme F)
     letI : LinearMap.IsPerfPair
@@ -77,11 +74,8 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
     hΦ.smoothOfRelativeDimension_finiteFanScheme F b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let : LinearMap.IsPerfPair (Chow.intersectionBilinForm F (Φ.finiteFanScheme F)) :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F (Φ.finiteFanScheme F)
   let : LinearMap.IsPerfPair
@@ -189,11 +183,8 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
     hΦ.smoothOfRelativeDimension_finiteFanScheme F b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let : LinearMap.IsPerfPair (Chow.intersectionBilinForm F (Φ.finiteFanScheme F)) :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F (Φ.finiteFanScheme F)
   let : LinearMap.IsPerfPair
@@ -271,11 +262,8 @@ theorem exists_ofInternalBlowup_period (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F)) :=
     hΦ.smoothOfRelativeDimension_finiteFanScheme F b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let : LinearMap.IsPerfPair (Chow.intersectionBilinForm F (Φ.finiteFanScheme F)) :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F (Φ.finiteFanScheme F)
   let : LinearMap.IsPerfPair

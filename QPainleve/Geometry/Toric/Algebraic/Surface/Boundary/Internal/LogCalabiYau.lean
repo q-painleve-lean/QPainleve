@@ -176,14 +176,8 @@ prestable curve over `F`. -/
 theorem prestableFamily_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
     PrestableFamily ((ofInternalBlowup F hΦ hc b s c).boundary ↘ Spec (.of F)) := by
-  let : Nonempty Φ.cones := hc.nonempty_cones
-  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
     (boundaryIsoOfInternalBlowup F hΦ hc b s c).hom _).mp (by rw [comp_over]; infer_instance)
 
@@ -205,14 +199,8 @@ def ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) : CyclePair F n :=
   let P := SurfacePair.ofInternalBlowup F hΦ hc b s c
-  letI : Nonempty Φ.cones := hc.nonempty_cones
-  letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
-  letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let e := SurfacePair.boundaryIsoOfInternalBlowup F hΦ hc b s c
   letI : PrestableFamily (P.boundary ↘ Spec (.of F)) :=
     SurfacePair.prestableFamily_ofInternalBlowup F hΦ hc b s c
@@ -261,25 +249,13 @@ theorem boundaryCycleAction_boundaryIsoOfInternalBlowup (hΦ : Φ.IsRegular) (hc
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
-    letI : Nonempty Φ.cones := hc.nonempty_cones
-    letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
-    letI : IsProper (Φ.finiteFanSchemeToSpec F) := by
-      rw [← Φ.finiteFanScheme_over F]
-      infer_instance
     letI : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-      Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+      Φ.prestableFamily_boundary_of_basis F hΦ hc b
     (boundaryIsoOfInternalBlowup F hΦ hc b u hu s c).boundaryCycleAction
       (Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu)
       (ofInternalBlowup F hΦ hc b u hu s c).cycle = 1 := by
-  let : Nonempty Φ.cones := hc.nonempty_cones
-  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   exact (boundaryIsoOfInternalBlowup F hΦ hc b u hu s c).boundaryCycleAction_mapNodalCycleNumbering
     B
@@ -318,13 +294,8 @@ theorem ofInternalBlowup_boundaryPrime (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
       ((Φ.internalBlowupTower F b s c).2.boundaryι.ker).boundaryPrimeEmbedding
         (Fan.internalBlowupBoundaryPrimeEquiv F hΦ b s c (u j)) := by
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete F hΦ hc b
-  let : IsProper (Φ.finiteFanSchemeToSpec F) := by
-    rw [← Φ.finiteFanScheme_over F]
-    infer_instance
   let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
-    Φ.prestableFamily_boundary F hΦ hc (by simpa using Module.finrank_eq_card_basis b)
+    Φ.prestableFamily_boundary_of_basis F hΦ hc b
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   let e := boundaryIsoOfInternalBlowup F hΦ hc b u hu s c
   have hgen := e.apply_componentGenericPoint B (ofInternalBlowup F hΦ hc b u hu s c).cycle j
