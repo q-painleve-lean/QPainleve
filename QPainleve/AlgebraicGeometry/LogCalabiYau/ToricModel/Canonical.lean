@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical

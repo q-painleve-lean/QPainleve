@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Lattice
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.BoundaryOrthogonal
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Orthogonal

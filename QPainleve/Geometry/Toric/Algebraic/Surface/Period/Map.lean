@@ -15,6 +15,14 @@ public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
 This module extends Tau Ceti's `TauCeti.SplitTorus.periodMap` with compatibility under arbitrary
 coefficient ring homomorphisms and explicit evaluations on same-ray differences and opposite-ray
 sums of labels.
+
+## Main declarations
+
+* `TauCeti.SplitTorus.periodMap_eq_iff` and `TauCeti.SplitTorus.periodMap_map`:
+  equality criterion and base-change functoriality of the signed period map.
+* `TauCeti.SplitTorus.periodMap_sub_single`, `TauCeti.SplitTorus.periodMap_add_single`, and
+  `QPainleve.Toric.periodMap_labelDifference`: explicit evaluations on same-ray differences and
+  opposite-ray sums.
 -/
 
 public noncomputable section
@@ -49,9 +57,8 @@ theorem periodMap_eq_iff :
       (Units.map (f : R →* S)).comp (periodMap v t) := by
   apply MonoidHom.ext
   intro a
-  rw [MonoidHom.comp_apply, periodMap_apply, periodMap_apply]
-  erw [map_torusCharacter f]
-  simp [Units.map_neg]
+  rw [MonoidHom.comp_apply, periodMap_apply, periodMap_apply, map_torusCharacter]
+  simp only [Units.map_neg, map_inv]
 
 variable [DecidableEq ι]
 
@@ -86,7 +93,8 @@ variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N) {i j : I}
   classical
   have hk := (labelDifference v h).property
   rw [labelDifference_val] at hk
-  rw [show labelDifference v h = ⟨_, hk⟩ from Subtype.ext (labelDifference_val v h)]
+  have hdef : labelDifference v h = ⟨_, hk⟩ := Subtype.ext (labelDifference_val v h)
+  rw [hdef]
   exact periodMap_sub_single v z hk
 
 end QPainleve.Toric

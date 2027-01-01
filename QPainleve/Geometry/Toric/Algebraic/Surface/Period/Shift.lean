@@ -13,6 +13,17 @@ public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Shift
 
 Multiplying each center by a power of q changes the signed period by
 the negative pairing.
+
+## Main declarations
+
+* `TauCeti.SplitTorus.shiftCenters`: coordinatewise scaling of toric centers by powers of a unit.
+* `TauCeti.SplitTorus.periodMap_shiftCenters_of_orthogonal`,
+  `TauCeti.SplitTorus.periodMap_shiftCenters_eq_one`,
+  `TauCeti.SplitTorus.involutive_shiftCenters_periodMap`, and
+  `TauCeti.SplitTorus.period_avoidance_shift_iff`: effect of integral shifts on periods and
+  root-avoidance conditions.
+* `QPainleve.CharacterTorus.Period.admissible_shiftCenters_iff`: invariance of admissibility
+  under shifts orthogonal to the normal class.
 -/
 
 public section
@@ -70,7 +81,7 @@ theorem involutive_shiftCenters_periodMap (hd : h ⬝ᵥ d.val = 2) :
       (periodMap v u (ofAdd d))⁻¹ := by
     rw [shiftCenters_def, periodMap_zpow_mul, hd, zpow_neg, zpow_two, mul_inv_rev,
       mul_inv_cancel_left]
-  change shiftCenters (periodMap v (shiftCenters _ _ u) _) _ _ = _
+  dsimp only
   rw [he]
   funext i
   simp

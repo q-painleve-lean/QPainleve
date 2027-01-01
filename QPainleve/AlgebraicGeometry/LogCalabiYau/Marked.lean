@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Isometry

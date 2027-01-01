@@ -5,12 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Restriction
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Subdivision
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Action
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Genus
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Curves.Node.InternalCurve
