@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import Mathlib.RingTheory.Flat.Stability
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.LinearAlgebra.Dimension.BaseChange
@@ -29,18 +30,13 @@ theorem rankAtStalk_eq_rankAtStalk_quotient_of_le_jacobson
     rankAtStalk M x = rankAtStalk (R := R) (M ⧸ I • (⊤ : Submodule A M))
       (PrimeSpectrum.comap (algebraMap R A) x) := by
   let Q := A ⧸ I
-  obtain ⟨m, hm, hx⟩ := Ideal.exists_le_maximal _ x.isPrime.ne_top
-  have hm' : (⟨m, hm.isPrime⟩ : PrimeSpectrum A) ∈
-      Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) := by
-    rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
-      Ideal.mk_ker, PrimeSpectrum.mem_zeroLocus]
-    change I ≤ m
-    exact hI.trans (Ring.jacobson_le_of_isMaximal m)
-  obtain ⟨y, hy⟩ := hm'
-  have hxy : x ≤ PrimeSpectrum.comap (algebraMap A Q) y := by
-    change x ≤ PrimeSpectrum.comap (Ideal.Quotient.mk I) y
-    rw [hy]
-    exact hx
+  obtain ⟨m, hxm, hIm⟩ := IsClosedMap.id.exists_specializes_le_asIdeal hI x
+  have hm : m ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) := by
+    rw [PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus, PrimeSpectrum.mem_zeroLocus]
+    exact hIm
+  obtain ⟨y, rfl⟩ := hm
+  have hxy : x ≤ PrimeSpectrum.comap (algebraMap A Q) y :=
+    (PrimeSpectrum.le_iff_specializes _ _).mpr hxm
   have hc : PrimeSpectrum.comap (algebraMap R A) x ≤
       PrimeSpectrum.comap (algebraMap R Q) y := by
     rw [IsScalarTower.algebraMap_eq R A Q]
