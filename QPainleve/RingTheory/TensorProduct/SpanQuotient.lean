@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Quotient.BaseChange
 
 /-! # Quotient comparison for a submodule and its extended span -/
@@ -42,13 +43,13 @@ include hf in
 /-- Injectivity on quotient classes suffices to recover the original submodule. -/
 theorem comap_span_image_eq_of_injective
     (hi : Function.Injective (TensorProduct.mk R S (M ⧸ P) 1)) :
-    ((span S (f '' P)).restrictScalars R).comap f = P := by
-  ext x
-  change f x ∈ span S (f '' P) ↔ x ∈ P
-  rw [← Submodule.Quotient.mk_eq_zero,
-    ← map_eq_zero_iff _ (hf.spanQuotientEquiv (P := P) rfl).symm.injective,
-    spanQuotientEquiv_symm_mk, ← TensorProduct.mk_apply, map_eq_zero_iff _ hi,
-    Submodule.Quotient.mk_eq_zero]
+    ((span S (f '' P)).restrictScalars R).comap f = P :=
+  let e := ((hf.spanQuotientEquiv (P := P) rfl).restrictScalars R).trans
+    (Submodule.Quotient.restrictScalarsEquiv R (span S (f '' P))).symm
+  (Submodule.eq_comap_of_mkQ_apply_eq_of_injective (f := f)
+    (c := e.toLinearMap.comp (TensorProduct.mk R S (M ⧸ P) 1))
+    (fun x ↦ by simp [e, Submodule.Quotient.restrictScalarsEquiv_symm_mk])
+    (e.injective.comp hi)).symm
 
 variable (hb : Function.Bijective (TensorProduct.mk R S (M ⧸ P) 1))
 
@@ -61,11 +62,6 @@ def quotientEquivOfBijective : (M ⧸ P) ≃ₗ[R] (N ⧸ Q) :=
     hf.quotientEquivOfBijective he hb (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (f x) := by
   simp [quotientEquivOfBijective]
-
-@[simp] theorem quotientEquivOfBijective_symm_mk (x : M) :
-    (hf.quotientEquivOfBijective he hb).symm (Submodule.Quotient.mk (f x)) =
-      Submodule.Quotient.mk x :=
-  (hf.quotientEquivOfBijective he hb).symm_apply_eq.mpr (by simp)
 
 /-- The comparison commutes with the quotient maps for nested submodules. -/
 theorem quotientEquivOfBijective_factor {P' : Submodule R M} {Q' : Submodule S N}

@@ -11,6 +11,7 @@ public import QPainleve.RingTheory.Ideal.Quotient.Operations
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.Algebra.Module.Torsion.PrimaryComponent
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -74,15 +75,10 @@ def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
 include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
-    (W(n).restrictScalars R).comap f = V(n) := by
-  ext x
-  change f x ∈ W(n) ↔ x ∈ V(n)
-  rw [← Submodule.Quotient.mk_eq_zero, ← hf.jetEquiv_mk hw hq,
-    map_eq_zero_iff _ (hf.jetEquiv hw hq).injective, Submodule.Quotient.mk_eq_zero]
-
-@[simp] theorem jetEquiv_symm_mk (x : M) :
-    (hf.jetEquiv hw hq).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
-  hf.quotientEquivOfIsTorsionBySet_symm_mk _ hq _ x
+    (W(n).restrictScalars R).comap f = V(n) :=
+  let e := (hf.jetEquiv hw hq).trans (Submodule.Quotient.restrictScalarsEquiv R W(n)).symm
+  (Submodule.eq_comap_of_mkQ_apply_eq_of_injective (f := f) (c := e.toLinearMap)
+    (fun x ↦ by simp [e, Submodule.Quotient.restrictScalarsEquiv_symm_mk]) e.injective).symm
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
