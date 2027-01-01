@@ -9,7 +9,6 @@ public import QPainleve.RingTheory.PowerSeries.ElementaryModification.Projective
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Projective
 public import QPainleve.ToricQConnection.Cyclic.Flag.Quotient
 public import QPainleve.ToricQConnection.Cyclic.Flag.Jet
-import QPainleve.Algebra.Group.Action.Pow
 
 /-!
 # Projective lattice flags at a cyclic end
@@ -257,19 +256,15 @@ theorem mapsTo_lattice_iff {b : M → N}
     MapsTo b (D.lattice k j) (E.lattice k j) ↔ MapsTo b (D.stage j) (E.stage j) := by
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ N
   obtain ⟨u, v, h⟩ := D.flag
-  let A := Z ^ u * F ^ v
-  let B := Z' ^ u * F' ^ v
   have hc (x : M) : b (Z x) = Z' (b x) := by simpa only [coordinate_apply] using hZ x
-  have ht := MulAction.apply_ordered_smul (f := b) (z := Z) (z' := Z') (F := F)
-    (F' := F') hc hF u v
-  have he (x : M) : b ((A ^ k)⁻¹ x) = (B ^ k)⁻¹ (b x) := by
-    rw [← zpow_neg, ← zpow_neg]
-    exact apply_zpow_smul (f := b) (a := A) (b := B) ht (-k) x
-  simp only [Set.MapsTo, SetLike.mem_coe, D.mem_lattice_iff h.cyclic.bezout,
-    E.mem_lattice_iff h.cyclic.bezout]
-  change (∀ x, (A ^ k)⁻¹ x ∈ D.stage j → (B ^ k)⁻¹ (b x) ∈ E.stage j) ↔ _
-  simp only [← he]
-  exact ((A ^ k)⁻¹.surjective.forall (p := fun y ↦ y ∈ D.stage j → b y ∈ E.stage j)).symm
+  change MapsTo b ((D.lattice k j).toSubmodule.restrictScalars R)
+    ((E.lattice k j).toSubmodule.restrictScalars S) ↔ _
+  rw [mapsTo_iff_image_subset, D.restrictScalars_lattice h.cyclic.bezout,
+    E.restrictScalars_lattice h.cyclic.bezout,
+    image_parameter_zpow_smul (z' := Z') (F' := F') (f := b) h.relation
+      h.cyclic.bezout (h.turn j) h.cyclic.bezout hc hF,
+    coe_pointwise_smul, Set.smul_set_subset_smul_set_iff, mapsTo_iff_image_subset]
+  rfl
 
 end
 

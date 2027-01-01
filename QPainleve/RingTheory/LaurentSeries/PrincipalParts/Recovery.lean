@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import TauCeti.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Span.Basic
-import QPainleve.LinearAlgebra.Span.Preimage
 
 /-!
 # Recovering formal lattices from simultaneous bounds
@@ -55,9 +54,9 @@ theorem span_image_proj_forall_mem (i : ι) :
   have he : e '' (U : Set (∀ i, M i)) = (L i : Set (M i)) := by
     rw [coe_pi]
     exact Set.eval_image_univ_pi (i := i) ⟨0, fun j _ ↦ (L j).zero_mem⟩
-  have h := span_image_of_commutes (a := _root_.id) (b := e) (g := fun w ↦ f w i)
-    (span_image_forall_mem_eq_pi hz hf hL) (fun _ ↦ rfl)
-  rwa [Set.image_id, he, span_eq] at h
+  have h := congrArg (Submodule.map e) (span_image_forall_mem_eq_pi hz hf hL)
+  rw [Submodule.map_span, Set.image_image] at h
+  exact h.trans (SetLike.coe_injective he)
 
 /-- The order on all factors is detected by the simultaneous algebraic
 bounds. Only the smaller family needs to span. -/

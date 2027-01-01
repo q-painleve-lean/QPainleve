@@ -41,20 +41,12 @@ local notation "lat(" i "," k "," j ")" => ProjectiveLattice.toSubmodule
 local notation "step(" i "," k "," j ")" => Submodule.restrictScalars R lat(i,k,j)
 
 /-- Impose a possibly different degree and flag position on each ray. -/
-def jointPreimage (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) : Submodule R W :=
+@[expose] def jointPreimage (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) : Submodule R W :=
   (Submodule.pi Set.univ (fun i ↦ step(i,k,j))).comap f
 
 @[simp] theorem mem_jointPreimage {k : ι → ℤ} {j : ∀ i, Fin (r i + 1)} {w : W} :
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
-
-/-- The kernel of simultaneous reduction is the joint bound, even for
-infinitely many factors. -/
-@[simp] theorem ker_pi_mkQ_comp_proj (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
-    LinearMap.ker (LinearMap.pi fun i ↦ (step(i,k,j)).mkQ ∘ₗ LinearMap.proj i ∘ₗ f) =
-      jointPreimage D f k j := by
-  change LinearMap.ker ((LinearMap.piMap fun i ↦ (step(i,k,j)).mkQ) ∘ₗ f) = _
-  simp only [LinearMap.ker_comp, LinearMap.ker_piMap, ker_mkQ, jointPreimage]
 
 variable [Finite ι] {f}
     (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
@@ -133,7 +125,6 @@ theorem forall_mapsTo_jointPreimage_zero_iff
 end
 
 variable {k l : ι → ℤ} {j s : ∀ i, Fin (r i + 1)}
-    (hle : ∀ i, (D i).lattice (l i) (s i) ≤ (D i).lattice (k i) (j i))
 
 /-- Inclusion of joint bounds is equivalent to inclusion at each ray. -/
 theorem jointPreimage_le_iff :
@@ -142,24 +133,6 @@ theorem jointPreimage_le_iff :
   simp only [IsMemLE.le_iff_mem_imp_mem, mem_jointPreimage]
   exact LinearMap.forall_mem_subset_iff hz hf (K := fun i ↦ lat(i,k,j))
     (fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top)
-
-/-- The joint algebraic interval is the product of the local intervals.
-The bounds may agree on some rays. -/
-def jointSubquotientEquiv :
-    (jointPreimage D f k j).Subquotient (jointPreimage D f l s) ≃ₗ[R]
-      ∀ i, (step(i,k,j)).Subquotient step(i,l,s) :=
-  LinearMap.piSubquotientEquivOfSpanEqTop hz hf
-    (fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top) (S := fun i ↦ step(i,k,j)) hle
-
-@[simp↓] theorem jointSubquotientEquiv_mk (w : jointPreimage D f k j) (i : ι) :
-    jointSubquotientEquiv D hz hf hle (Submodule.Quotient.mk w) i =
-      Submodule.Quotient.mk (⟨f w i, (mem_jointPreimage D f).mp w.property i⟩ : step(i,k,j)) :=
-  LinearMap.piSubquotientEquivOfSpanEqTop_mk ..
-
-@[simp] theorem jointSubquotientEquiv_symm_apply (w : jointPreimage D f k j) :
-    (jointSubquotientEquiv D hz hf hle).symm (fun i ↦ Submodule.Quotient.mk
-      (⟨f w i, (mem_jointPreimage D f).mp w.property i⟩ : step(i,k,j))) = Submodule.Quotient.mk w :=
-  LinearMap.piSubquotientEquivOfSpanEqTop_symm_apply ..
 
 /-- Every joint interval with nonnegative degree displacements and
 nested flags in the stationary degrees is finite projective. Its rank
@@ -182,7 +155,9 @@ theorem finite_projective_rankAtStalk_jointSubquotient (n : ι → ℕ)
         (show k i + 1 ≤ l i by dsimp [l]; omega))
       exact (D i).lattice_succ_le _ _ _
   let T i := (step(i,k,j)).Subquotient step(i,l,s)
-  let e : U.Subquotient V ≃ₗ[R] ∀ i, T i := jointSubquotientEquiv D hz hf h
+  let e : U.Subquotient V ≃ₗ[R] ∀ i, T i :=
+    LinearMap.piSubquotientEquivOfSpanEqTop hz hf
+      (fun i ↦ ((D i).lattice (l i) (s i)).span_eq_top) (S := fun i ↦ step(i,k,j)) h
   have H (i : ι) := (D i).finite_projective_rankAtStalk_lattice_subquotient
     (k i) (n i) (j i) (s i)
   have (i : ι) : Module.Finite R (T i) := (H i).1

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Span.Basic
-import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
 # Detecting semilinear maps on preimages
@@ -33,22 +32,14 @@ variable {A : Set W} (hL : span R (f '' A) = L)
 
 include hL
 
-/-- After any semilinear change of coefficients, the transported
-representatives still generate the full transported submodule. -/
-theorem span_image_of_commutes {a : W → V} {b : M →ₛₗ[σ] N}
-    (h : ∀ w, g (a w) = b (f w)) :
-    span S (g '' (a '' A)) = span S (b '' (L : Set M)) := by
-  rw [Set.image_image]
-  simp only [h]
-  rw [← Set.image_image, ← span_image_span (S := S) b, hL]
-
 /-- Preservation of the source submodule can be tested on representatives.
 There is no generation assumption on the target. -/
 theorem mapsTo_preimage_iff_of_commutes {a : W → V} {b : M →ₛₗ[σ] N}
     (h : ∀ w, g (a w) = b (f w)) :
     MapsTo a A (g ⁻¹' (K : Set N)) ↔ MapsTo b L K := by
-  rw [mapsTo_iff_subset_preimage, ← image_subset_iff, ← image_subset_iff, ← span_le,
-    span_image_of_commutes hL h, span_le, image_subset_iff, mapsTo_iff_subset_preimage]
+  rw [mapsTo_iff_image_subset (f := b), ← hL, image_span_subset]
+  simp only [Set.forall_mem_image, ← h]
+  rfl
 
 end
 
