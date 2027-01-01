@@ -45,6 +45,11 @@ def torusExpansion : letI := laurentModuleAt R M i
   letI := laurentModuleAt R M i
   TensorProduct.mk _ _ _ 1
 
+/-- Expansion is the unit tensor in the chosen coordinate. -/
+theorem torusExpansion_apply (x : Γ(M, U)) :
+    letI := laurentModuleAt R M i
+    torusExpansion R M i x = (1 : R⸨X⸩) ⊗ₜ[R[T;T⁻¹]] x := by rfl
+
 open TauCeti.LaurentSeries in
 /-- The parameter of the chosen chart becomes the local variable
 in the Laurent expansion, including for negative powers. -/
@@ -88,13 +93,21 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
     (laurentModuleAt_smul R M i) (laurentModuleAt_smul R N i)
   exact (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩
 
+@[simp] theorem torusExpansionMap_tmul (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
+    (a : R⸨X⸩) (x : Γ(M, U)) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    torusExpansionMap R i f (a ⊗ₜ[R[T;T⁻¹]] x) = a ⊗ₜ[R[T;T⁻¹]] f x := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  rw [torusExpansionMap, LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
+
 @[simp] theorem torusExpansionMap_torusExpansion (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (x : Γ(M, U)) :
     torusExpansionMap R i f (torusExpansion R M i x) = torusExpansion R N i (f x) := by
   let := laurentModuleAt R M i
   let := laurentModuleAt R N i
-  simp only [torusExpansionMap, torusExpansion, TensorProduct.mk_apply, LinearMap.baseChange_tmul]
-  rfl
+  rw [torusExpansion_apply, torusExpansion_apply, torusExpansionMap_tmul]
 
 @[simp] theorem torusExpansionMap_id :
     torusExpansionMap R i (LinearMap.id : Γ(M, U) →ₗ[Γ(P, U)] Γ(M, U)) = LinearMap.id := by
@@ -150,20 +163,11 @@ theorem map_formalChart_eq_iff [M.IsQuasicoherent] [N.IsQuasicoherent]
       Set.BijOn e (chartRange R M i) (chartRange R N i) := by
   constructor
   · intro h
-    refine ⟨(map_formalChart_le_iff R i e.toLinearMap).mp h.le, e.injective.injOn, ?_⟩
-    intro y hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    have hc : (torusExpansionMap R i e.symm.toLinearMap).comp
-        (torusExpansionMap R i e.toLinearMap) = LinearMap.id := by
-      rw [← torusExpansionMap_comp]
-      simp
-    have he := torusExpansion_mem_formalChart R N i hy
-    rw [← h] at he
-    obtain ⟨z, hz, he⟩ := he
-    rw [← torusExpansion_mem_formalChart_iff R M i, ← e.symm.coe_toLinearMap,
-      ← torusExpansionMap_torusExpansion, ← he, LinearMap.restrictScalars_apply,
-      ← LinearMap.comp_apply, hc, LinearMap.id_apply]
-    exact hz
+    refine e.toEquiv.bijOn' ((map_formalChart_le_iff R i e.toLinearMap).mp h.le)
+      ((map_formalChart_le_iff R i e.symm.toLinearMap).mp ?_)
+    rw [← h, ← Submodule.map_comp, ← LinearMap.restrictScalars_comp,
+      ← torusExpansionMap_comp, LinearEquiv.symm_comp, torusExpansionMap_id,
+      LinearMap.restrictScalars_id, Submodule.map_id]
   · intro h
     rw [map_formalChart, LinearEquiv.coe_toLinearMap, h.image_eq, formalChart]
 
