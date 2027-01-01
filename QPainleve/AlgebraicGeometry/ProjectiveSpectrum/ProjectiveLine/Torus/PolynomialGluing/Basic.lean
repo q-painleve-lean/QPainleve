@@ -217,6 +217,13 @@ def gluedLaurentEquiv : Γ(E, U) ≃ₗ[R[T;T⁻¹]] M :=
       rw [laurentModuleAt_smul R _ 0, map_smul, toTorusLattices_overlap_smul,
         AlgEquiv.symm_apply_apply] }
 
+include L in
+/-- The two polynomial lattices exhibit the common Laurent module as finite projective. -/
+theorem finite_projective_laurent :
+    Module.Finite R[T;T⁻¹] M ∧ Module.Projective R[T;T⁻¹] M := by
+  obtain ⟨hf, hp⟩ := finite_projective_laurentModule R E L.bundle.property
+  exact ⟨Module.Finite.equiv L.gluedLaurentEquiv, Module.Projective.of_equiv L.gluedLaurentEquiv⟩
+
 theorem gluedLaurentEquiv_apply (x : Γ(E, U)) :
     L.gluedLaurentEquiv x = gluedTorusEquiv R L.toTorusLattices x := by rfl
 

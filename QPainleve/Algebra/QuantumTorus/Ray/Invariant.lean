@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
+public import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 
-/-! # The constant ray filtration and invariant submodules -/
+/-! # Invariant submodules and ray coordinates -/
 
 public section
 
@@ -54,5 +54,28 @@ theorem forall_mem_invtSubmodule_iff_map_eq
     rw [rayOperatorEquiv_F]
     rfl
   simp only [hx', hf, forall_const, true_and]
+
+variable (a : OrientedTorus o h q →ₐ[R] Module.End R M)
+
+local notation "p" => rayOperatorEquiv o h q hw a
+
+/-- Invariance under the oriented torus is equivalent to stability under
+the representation in any ray coordinates. -/
+theorem forall_mem_invtSubmodule_iff_mapsTo_rayOperatorEquiv (S : Submodule R M) :
+    (∀ l, S ∈ (a l).invtSubmodule) ↔ ∀ l, Set.MapsTo ((p).lift l) S S := by
+  let e := coordinateEquiv o h q (o.rayBasis_orientation h hw)
+  conv_rhs => rw [e.surjective.forall]
+  simp only [e, ← rayOperatorEquiv_symm_apply, Equiv.symm_apply_apply,
+    End.mem_invtSubmodule_iff_forall_mem_of_mem, Set.MapsTo]
+  rfl
+
+/-- View the same invariant submodule in ray coordinates. -/
+noncomputable def rayInvariantOrderIso : InvariantSubmodule a ≃o
+    {S : Submodule R M // ∀ l, Set.MapsTo ((p).lift l) S S} :=
+  Subtype.orderIso (forall_mem_invtSubmodule_iff_mapsTo_rayOperatorEquiv hw a)
+
+theorem rayInvariantOrderIso_def :
+    rayInvariantOrderIso hw a =
+      Subtype.orderIso (forall_mem_invtSubmodule_iff_mapsTo_rayOperatorEquiv hw a) := by rfl
 
 end QPainleve.IntegralTorus

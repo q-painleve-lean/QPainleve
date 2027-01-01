@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Units.Hom
-public import Mathlib.Algebra.Ring.Hom.Defs
-import Mathlib.Algebra.Ring.Units
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Differences of integral powers of a unit
@@ -16,6 +14,13 @@ import Mathlib.Algebra.Ring.Units
 public section
 
 variable {R : Type*}
+
+/-- A unit whose positive powers are separated from one has infinite order. -/
+theorem Units.not_isOfFinOrder_of_isUnit_pow_sub_one [Ring R] [Nontrivial R] (q : Rˣ)
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) : ¬ IsOfFinOrder q := by
+  rw [isOfFinOrder_iff_pow_eq_one]
+  rintro ⟨n, hn, h⟩
+  exact (hq n hn).ne_zero (sub_eq_zero.mpr (by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]))
 
 /-- Separation of a power from one persists under ring maps. -/
 theorem Units.isUnit_pow_sub_one_map {S : Type*} [Ring R] [Ring S] {q : R}
