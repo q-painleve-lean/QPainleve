@@ -55,6 +55,8 @@ variable {M N : (projectiveLine R).Modules}
     (hp : ∀ i j, Function.Surjective (π i j))
     (hM : ∀ i y, y ∈ formalChart R M i ↔ ∀ j, π i j y ∈ L i j)
     (hN : ∀ i y, y ∈ formalChart R N i ↔ ∀ j, ρ i j y ∈ K i j)
+    (hsrc : ∀ i y, y ∈ formalChart R M i → ∀ j, π i j y ∈ L i j)
+    (htgt : ∀ i y, (∀ j, ρ i j y ∈ K i j) → y ∈ formalChart R N i)
     {p : ∀ i, ι i → Rˣ} {F : ∀ i j, A i j ≃ₗ[R] A i j} {G : ∀ i j, B i j ≃ₗ[R] B i j}
     {m r : ∀ i, ι i → ℕ} {a : ∀ i, ι i → ℤ}
     {t t' : ∀ i j, Fin (r i j) → R} {d d' : ∀ i j, Fin (r i j) → ℕ}
@@ -63,10 +65,12 @@ variable {M N : (projectiveLine R).Modules}
 
 local notation "J(" i "," j ")" => Fin (r i j + 1)
 
-include hp hM hN
+include hp
 
+include hsrc htgt in
 /-- A map of torus sections satisfying the one-degree tests extends
 uniquely and induces unique horizontal maps of all punctured factors.
+The tests need only be necessary on the source and sufficient on the target.
 Only the target needs injective chart restrictions. -/
 theorem forall_mem_imp_iff_existsUnique_extension [M.IsQuasicoherent] [N.IsQuasicoherent]
     (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))
@@ -90,18 +94,19 @@ theorem forall_mem_imp_iff_existsUnique_extension [M.IsQuasicoherent] [N.IsQuasi
       intro i
       apply map_le_iff_le_comap.mpr
       intro y hy
-      apply (hN i _).mpr
+      apply htgt i
       intro j
       obtain ⟨c, ⟨hc, _, ht⟩, _⟩ := h i j
       have hs := ht 0 (Fin.last (r i j))
       rw [lattice_zero, lattice_zero, stage_last, stage_last] at hs
       rw [LinearMap.restrictScalars_apply, ← LinearMap.comp_apply, ← hc]
-      exact hs ((hM i y).mp hy j)
+      exact hs (hsrc i y hy j)
     obtain ⟨φ, hφ, hu⟩ := (existsUnique_appₗ_inf_eq_iff_map_formalChart_le R hn g).mpr hg
     exact ⟨φ, ⟨hφ, by rw [hφ]; exact h⟩, fun ψ hψ ↦ hu ψ hψ.1⟩
   · rintro ⟨φ, ⟨rfl, h⟩, _⟩
     exact h
 
+include hM hN in
 /-- The same tests with equivalences of membership conditions give
 exactly the isomorphisms of bundles and of all their cyclic end flags. -/
 theorem forall_mem_iff_existsUnique_iso_extension [M.IsQuasicoherent] [N.IsQuasicoherent]
