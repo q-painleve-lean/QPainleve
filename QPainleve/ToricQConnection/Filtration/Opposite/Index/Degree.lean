@@ -25,6 +25,44 @@ universe u
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
 
+section
+
+variable {R : Type u} [CommRing R] [IsNoetherianRing R]
+    {ι N M : Type*} [AddCommGroup N] [AddCommGroup M] [Module R M]
+    {v : ι → N} {P : ι → ℤ → Submodule R M} {x : Dual ℤ N} {u : N}
+
+local notation "B" => Function.extend v P (fun _ ↦ ⊤)
+local notation "H" => (B u 0 ⊓ B (-u) 0 : Submodule R M)
+local notation "κ" => {i // x (v i) ≠ 0}
+
+/-- The extension tests force finite generation of the common zero step.
+This does not require prior finiteness of any simultaneous intersection. -/
+theorem finite_intersectionStep_zero_of_opposite
+    {X : Scheme.{u}} [X.Over (Spec (.of R))] [IsProper (X ↘ Spec (.of R))]
+    {F : X.Modules} [F.IsFinitePresentation] {A C : X.Opens} (hAC : A ⊔ C = ⊤)
+    (e : H ≃ₗ[R] Γ(F, A ⊓ C))
+    (hl : ∀ y : H, (∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) →
+      e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_left : A ⊓ C ≤ A))))
+    (hr : ∀ y : H, (∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) →
+      e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_right : A ⊓ C ≤ C)))) :
+    Module.Finite R (intersectionStep P 0) := by
+  have := finite_cohomology_of_isProper R F 0
+  have ht (w : N) : intersectionStep P 0 ≤ B w 0 := by
+    classical
+    rw [Function.extend_def]
+    split
+    · exact intersectionStep_le P _
+    · exact le_top
+  let j := Submodule.inclusion (show intersectionStep P 0 ≤ (H) from le_inf (ht u) (ht (-u)))
+  let g := j.codRestrict (LinearMap.range (cohomologyZeroRestriction e)) fun y ↦ by
+    refine (mem_range_cohomologyZeroRestriction_iff hAC e _).mpr ⟨hl _ ?_, hr _ ?_⟩
+    · exact fun i _ ↦ intersectionStep_le P i.val y.property
+    · exact fun i _ ↦ intersectionStep_le P i.val y.property
+  exact Module.Finite.of_injective g fun _ _ h ↦
+    Submodule.inclusion_injective _ (congrArg Subtype.val h)
+
+end
+
 variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {K : Type u} [Field K] {q : Kˣ} {M : Type*}
     [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
@@ -41,55 +79,29 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation �
 local notation "B" => Function.extend v P (fun _ ↦ ⊤)
 local notation "H" => (B u 0 ⊓ B (-u) 0 : Submodule K M)
 local notation "κ" => {i // x (v i) ≠ 0}
-local notation "Q" => (fun i : κ ↦ P (Subtype.val i) 0)
 local notation "P¹" => projectiveLine K
 local notation "hX" => le_of_eq (Scheme.IsCurveOver.topologicalKrullDim_eq_one
   (X := projectiveLine K) K)
 
-omit [Module.Free ℤ N] in
-/-- The extension tests force finite dimensionality of the common zero step.
-This does not require prior finiteness of any simultaneous intersection. -/
-theorem finite_intersectionStep_zero_of_opposite
-    {X : Scheme.{u}} [X.Over (Spec (.of K))] [IsProper (X ↘ Spec (.of K))]
-    {F : X.Modules} [F.IsFinitePresentation] {A C : X.Opens} (hAC : A ⊔ C = ⊤)
-    (e : H ≃ₗ[K] Γ(F, A ⊓ C))
-    (hl : ∀ y : H, (∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) →
-      e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_left : A ⊓ C ≤ A))))
-    (hr : ∀ y : H, (∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) →
-      e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_right : A ⊓ C ≤ C)))) :
-    Module.Finite K (intersectionStep P 0) := by
-  have := finite_cohomology_of_isProper K F 0
-  have ht (w : N) : intersectionStep P 0 ≤ B w 0 := by
-    classical
-    rw [Function.extend_def]
-    split
-    · exact intersectionStep_le P _
-    · exact le_top
-  let j := Submodule.inclusion (show intersectionStep P 0 ≤ (H) from le_inf (ht u) (ht (-u)))
-  let g := j.codRestrict (LinearMap.range (cohomologyZeroRestriction e)) fun y ↦ by
-    refine (mem_range_cohomologyZeroRestriction_iff hAC e _).mpr ⟨hl _ ?_, hr _ ?_⟩
-    · exact fun i _ ↦ intersectionStep_le P i.val y.property
-    · exact fun i _ ↦ intersectionStep_le P i.val y.property
-  exact Module.Finite.of_injective g fun _ _ h ↦
-    Submodule.inclusion_injective _ (congrArg Subtype.val h)
-
 include ha he hex hp hf hu hUV hU hV
 
 /-- For a torus-invariant submodule detected by a generic subspace on the overlap,
-the nonvertical index is the saturated degree plus the dimension. The vertical cuts
-are allowed to be absent. Finiteness of the ambient grades suffices. -/
+the nonvertical index at cuts `c` is the saturated degree plus the dimension.
+The vertical cuts may be absent. Finiteness of the ambient grades suffices. -/
 theorem finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank [Finite κ]
     (hinj : Set.InjOn v {i | x (v i) ≠ 0})
     {D : Submodule K M} (hd : ∀ l, D ∈ (a l).invtSubmodule)
     (Z : Submodule (projectiveLine K).functionField ((genericFiber (projectiveLine K)).obj E).obj)
     (e : H ≃ₗ[K] Γ(E.obj, U ⊓ V))
-    (hl : ∀ y : H, y.val ∈ D → ((∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) ↔
+    (c : κ → ℤ)
+    (hl : ∀ y : H, y.val ∈ D → ((∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val (c i)) ↔
       e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U)))))
-    (hr : ∀ y : H, y.val ∈ D → ((∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) ↔
+    (hr : ∀ y : H, y.val ∈ D → ((∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val (c i)) ↔
       e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj
         (homOfLE (inf_le_right : U ⊓ V ≤ V)))))
     (hz : ∀ y : H, y.val ∈ D ↔ E.sectionsToGenericFiber (U ⊓ V) (e y) ∈ Z) :
     let C := (H) ⊓ D
+    let Q (i : κ) := P i.val (c i)
     let d := LinearMap.pi fun i ↦ ((Q i).comap C.subtype).mkQ
     Module.Finite K (LinearMap.ker d) ∧
     Module.Finite K ((∀ i, C ⧸ (Q i).comap C.subtype) ⧸ LinearMap.range d) ∧
@@ -109,7 +121,7 @@ theorem finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank [Finite κ]
     infer_instance
   obtain ⟨hk, hc, ht⟩ := finite_and_diagonalIndex_inf_eq_degree_of_invariant (L := Z)
     hinj hUV hU hV hd hh (fun i _ ↦ ⟨he i, ha i, hex i, hp i, hf' i⟩)
-    e hz (fun _ ↦ 0) hl hr
+    e hz c hl hr
   rw [degree_saturatedSubbundle_range_actionHomRight,
     projectiveLine.eulerDegree_twistingSheaf, mul_one] at ht
   exact ⟨hk, hc, ht⟩

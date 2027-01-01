@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
 import TauCeti.LinearAlgebra.Dimension.FinrankOne
+import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-! # Generic subspaces under a line twist -/
 
@@ -111,10 +112,9 @@ theorem genericFiberTensorOrderIso_range (f : F ⟶ E) :
     genericFiberTensorOrderIso E hL (LinearMap.range ((G).map f).hom.hom) =
       LinearMap.range ((G).map (L ◁ f)).hom.hom := by
   let e := genericFiberFrame hL
-  have hn : (genericFiberTensorEquiv e E).toLinearMap.comp ((G).map f).hom.hom =
-      ((G).map (L ◁ f)).hom.hom.comp (genericFiberTensorEquiv e F).toLinearMap :=
-    LinearMap.ext (genericFiberTensorEquiv_naturality e f)
-  rw [genericFiberTensorOrderIso_apply hL _ e, ← LinearMap.range_comp, hn,
-    LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _)]
+  rw [genericFiberTensorOrderIso_apply hL _ e]
+  exact LinearMap.map_range_eq_range_of_comp_eq _ (e₁ := (genericFiberTensorEquiv e F).toLinearMap)
+    (genericFiberTensorEquiv e F).surjective
+    (LinearMap.ext (genericFiberTensorEquiv_naturality e f)).symm
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

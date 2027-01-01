@@ -8,9 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
-import QPainleve.Algebra.Polynomial.Laurent.Submodule
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
 import QPainleve.Algebra.QuantumTorus.WeightAction.Finite
 import QPainleve.Order.CompleteLattice
@@ -115,15 +113,7 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
   rw [nonvertical_eq hu hn]
   refine finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hn
     ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
-  intro i _ _
-  have hxD : (D).map (a (of (ofAdd x))) = (D) := by
-    rw [← hx, Submodule.map_lsmul_T_restrictScalars]
-  split
-  · exact (End.mem_invtSubmodule_iff_map_le _).mpr hxD.le
-  have hm := map_of_map_of_inv a (ofAdd x) (D)
-  rw [hxD] at hm
-  rw [ofAdd_neg]
-  exact (End.mem_invtSubmodule_iff_map_le _).mpr hm.le
+  exact fun _ _ _ ↦ forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hV _
 
 /-- For a Laurent submodule over an algebraically closed field the
 finite-site correction is the composition length over the Laurent ring.
