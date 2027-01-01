@@ -31,12 +31,10 @@ private theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : 
     (p : ι → Prop) [DecidablePred p] :
     IsProj (range (e.conj (restrictProj (M := M) K p)))
       (e.conj (restrictProj (M := M) K p)) := by
-  refine ⟨fun x ↦ ⟨x, rfl⟩, ?_⟩
-  rintro _ ⟨x, rfl⟩
-  simp only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply]
-  congr 1
-  funext i
-  by_cases hi : p i <;> simp [hi]
+  apply (isProj_range_iff_isIdempotentElem _).mpr
+  change (e.conj _).comp (e.conj _) = _
+  rw [← LinearEquiv.conj_comp, restrictProj_comp]
+  simp only [and_self]
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R⸨X⸩ S⸨X⸩]
     {φ : R⟦X⟧ →+* S⟦X⟧} (hx : φ PowerSeries.X = PowerSeries.X)
@@ -100,15 +98,9 @@ theorem eq_piMap (hl : ∀ i c x, algebraMap R⟦X⟧ R⸨X⸩ c • x = φ c �
   intro x
   funext i
   have hp := comp_restrictProj_of_map_X hs hf hx hl ht hg h {s i}
-  have he : restrictProj (M := M) R⸨X⸩ (fun j ↦ s j ∈ ({s i} : Set ℚ)) x =
-      Pi.single i (x i) := by
-    funext j
-    by_cases hj : j = i
-    · subst j
-      simp
-    · simp [hsep.eq_iff, hj]
   have hi := congrFun (LinearMap.congr_fun hp x) i
-  rw [LinearMap.comp_apply, he, LinearMap.comp_apply, TauCeti.restrictProj_apply,
+  rw [LinearMap.comp_apply, restrictProj_apply_of_injective _ _ hsep, LinearMap.comp_apply,
+    TauCeti.restrictProj_apply,
     ite_eq_left (Set.mem_singleton _)] at hi
   exact hi.symm
 

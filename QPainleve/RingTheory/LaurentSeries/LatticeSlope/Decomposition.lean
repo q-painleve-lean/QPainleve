@@ -107,16 +107,6 @@ include hs ht hf hg
 
 variable [Finite ι]
 
-/-- Every horizontal map out of a finite product respects the projection
-onto any subset of slopes. -/
-theorem comp_restrictProj {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
-    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j))) (U : Set ℚ)
-    [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
-    f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U) =
-      restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f :=
-  comp_restrictProj_of_map_X hs hf (φ := RingHom.id R⟦X⟧) rfl
-    (fun _ c x ↦ algebraMap_smul R⸨X⸩ c x) ht hg h U
-
 variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}
     {e : (∀ i, M i) ≃ₗ[R⸨X⸩] V} {d : (∀ j, N j) ≃ₗ[R⸨X⸩] V}
     (he : Semiconj e (fun x i ↦ F i (x i)) A)

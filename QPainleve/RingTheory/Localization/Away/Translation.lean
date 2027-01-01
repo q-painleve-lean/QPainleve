@@ -54,26 +54,4 @@ theorem span_image_eq_bot_of_shift_ne
     exact image_zpow_smul_subset_iff (P := P) (Q := (Q : Set N)) (f := f) w i j
   · simpa only [zpow_zero, one_smul, span_le] using hc
 
-variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
-    [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
-    {P : Submodule R M} {Q : Submodule R N} {f : M →ₗ[S] N}
-
-/-- At unequal rates a horizontal map vanishes on the source lattice.
-It suffices that its image lie in the localized span of the target lattice. -/
-theorem map_eq_bot_of_shift_ne {r : R} [IsLocalization.Away r S] {z : Sˣ}
-    (hz : (z : S) = algebraMap R S r) (hp : P.FG)
-    (hq : f '' (P : Set M) ⊆ span S (Q : Set N)) (hsep : IsHausdorff (Ideal.span {r}) Q)
-    {F : M → M} {G : N → N} {m n : ℕ} {a b : ℤ}
-    (hf : Semiconj f F G) (hg : Injective G)
-    (hF : ∀ i : ℤ, F^[m] '' (↑(z ^ i • P) : Set M) = ↑(z ^ (i + a) • P))
-    (hG : ∀ i : ℤ, G^[n] '' (↑(z ^ i • Q) : Set N) = ↑(z ^ (i + b) • Q))
-    (hne : (n : ℤ) * a ≠ (m : ℤ) * b) :
-    P.map (f.restrictScalars R) = ⊥ := by
-  have hspan : span R (f '' (P : Set M)) = P.map (f.restrictScalars R) :=
-    span_eq (P.map (f.restrictScalars R))
-  have he := span_image_eq_bot_of_shift_ne (P := (P : Set M)) (Q := Q) hz
-    (w := z) (fun _ ↦ rfl) (hspan.symm ▸ hp.map _) hq hsep hf hg hF hG hne
-  exact hspan.symm.trans he
-
 end LinearMap

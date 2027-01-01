@@ -29,6 +29,18 @@ theorem restrictProj_eq_piMap (s : ι → Prop) [DecidablePred s] :
   ext x i
   by_cases hi : s i <;> simp [piMap, hi]
 
+/-- With injective labels, projection to a single label keeps exactly
+the corresponding coordinate. -/
+theorem restrictProj_apply_of_injective [DecidableEq ι] {s : ι → κ}
+    (hs : Function.Injective s) (j : ι) [DecidablePred fun i ↦ s i ∈ ({s j} : Set κ)]
+    (x : ∀ i, M i) :
+    restrictProj R (fun i ↦ s i ∈ ({s j} : Set κ)) x = Pi.single j (x j) := by
+  funext i
+  by_cases h : i = j
+  · subst i
+    simp
+  · simp [hs.eq_iff, h]
+
 variable {s : ι → Prop} {i : ι}
 
 @[simp] theorem restrictProj_false [h : DecidablePred fun _ : ι ↦ False] :

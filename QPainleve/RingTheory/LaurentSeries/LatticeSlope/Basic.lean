@@ -29,10 +29,6 @@ namespace QPainleve.LaurentSeries
 variable (R : Type*) [CommRing R] {M : Type*} [AddCommGroup M]
     [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-private theorem val_unitX_eq_algebraMap_X :
-    (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X :=
-  congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
-
 /-- A rational translation rate of a full, finitely generated,
 separated lattice under a positive iterate of an operator. -/
 def HasLatticeSlope (F : M → M) (s : ℚ) : Prop :=
@@ -68,7 +64,7 @@ theorem surjective (h : HasLatticeSlope R F s) : Surjective F := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
   intro x
   obtain ⟨i, hi⟩ := (fg_span_singleton (R := R⟦X⟧) x).exists_le_zpow_smul (Q := P)
-    (val_unitX_eq_algebraMap_X R)
+    (z := unitX) (r := PowerSeries.X) (val_unitX.trans PowerSeries.coe_X.symm)
     (by rw [hsp]; exact Set.subset_univ _)
   have hx : x ∈ (↑((unitX : R⸨X⸩ˣ) ^ i • P) : Set M) := hi (mem_span_singleton_self x)
   rw [← sub_add_cancel i a, ← ht] at hx
@@ -141,8 +137,10 @@ theorem eq_zero_of_ne_of_map_X
     rw [div_eq_div_iff (by positivity) (by positivity), mul_comm, mul_comm (b : ℚ)]
     exact_mod_cast he
   have he (x : V) : (unitX : R⸨X⸩ˣ) • x = (unitX : S⸨X⸩ˣ) • x := by
-    rw [Units.smul_def, Units.smul_def, val_unitX_eq_algebraMap_X,
-      val_unitX_eq_algebraMap_X, hφ, hx, algebraMap_smul]
+    have h := hφ PowerSeries.X x
+    rw [hx, ← algebraMap_smul S⸨X⸩ (PowerSeries.X : S⟦X⟧) x] at h
+    simpa only [Units.smul_def, val_unitX, _root_.LaurentSeries.coe_algebraMap,
+      HahnSeries.ofPowerSeries_X] using h
   let g : M →ₛₗ[φ] V :=
     { f.toAddMonoidHom with
       map_smul' c x := by
@@ -154,7 +152,8 @@ theorem eq_zero_of_ne_of_map_X
     rw [span_image_span]
     exact fg_span (hu.image g)
   have h := LinearMap.span_image_eq_bot_of_shift_ne (f := f) (Q := Q)
-    (val_unitX_eq_algebraMap_X S) he hfg
+    (z := (unitX : S⸨X⸩ˣ)) (r := PowerSeries.X) (w := unitX)
+    (val_unitX.trans PowerSeries.coe_X.symm) he hfg
     (by rw [hsq]; exact Set.subset_univ _) hQ hf hg h₁ h₂ hne'
   apply LinearMap.ext_on hsp
   intro x hx'
