@@ -52,6 +52,15 @@ before base change gives its ordinary pullback. -/
       (p).pullbackSectionsLE E(L) T(R) T(S) h x := by
   simp [pullbackGluedSection]
 
+/-- Pulling back glued sections commutes with morphisms of torus lattices. -/
+@[simp] theorem pullbackGluedSection_naturality {K : TorusLattices R} (f : L ⟶ K)
+    (x : L.obj.overlap) :
+    ((pullback p).map ((torusLatticeEquivalence R).inverse.map f).hom).app T(S)
+      (pullbackGluedSection S L x) = pullbackGluedSection S K (f.hom.linear x) := by
+  obtain ⟨y, rfl⟩ := (gluedTorusEquiv R L).surjective x
+  rw [← gluedTorusEquiv_naturality, pullbackGluedSection_gluedTorusEquiv,
+    pullbackGluedSection_gluedTorusEquiv, Scheme.Hom.pullbackSectionsLE_naturality]
+
 /-- Pulling a lattice generator to the new torus gives the restriction of
 the corresponding pulled back chart section. -/
 theorem pullbackGluedSection_res (i : Fin 2) (x : L.obj.chart i) :
@@ -60,9 +69,8 @@ theorem pullbackGluedSection_res (i : Fin 2) (x : L.obj.chart i) :
         ((p).pullbackSectionsLE E(L) D(R, i) D(S, i)
           (baseChangeProjection_preimage_basicOpen_coord R S i).ge
           ((gluedChartEquiv R L i).symm x)) := by
-  have he := gluedTorusEquiv_map R L i ((gluedChartEquiv R L i).symm x)
-  rw [LinearEquiv.apply_symm_apply] at he
-  rw [← he, pullbackGluedSection_gluedTorusEquiv, Scheme.Hom.presheaf_map_pullbackSectionsLE,
+  rw [pullbackGluedSection, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    gluedTorusEquiv_symm_res, Scheme.Hom.presheaf_map_pullbackSectionsLE,
     Scheme.Hom.pullbackSectionsLE_map]
 
 /-- On the overlap, sections of the base changed bundle are obtained by scalar
@@ -82,11 +90,6 @@ theorem isBaseChange_pullbackGluedSection :
   ext x
   simp [pullbackGluedSection]
 
-private theorem image_gluedTorusEquiv_symm_range (i : Fin 2) :
-    (gluedTorusEquiv R L).symm '' Set.range (L.obj.res i) = chartRange R E(L) i := by
-  rw [← gluedTorusEquiv_image_chartRange, Set.image_image]
-  simp
-
 /-- On either chart, the base changed lattice is the span over the new chart
 ring of the *original* lattice, evaluated on the new torus. -/
 theorem chartRange_pullback_glued (i : Fin 2) :
@@ -96,7 +99,7 @@ theorem chartRange_pullback_glued (i : Fin 2) :
   have hr := range_map_pullback_eq_span_image p E(L) (isAffineOpen_basicOpen_coord R i)
     (isAffineOpen_basicOpen_coord S i) (baseChangeProjection_preimage_basicOpen_coord R S i).ge
     h (inf_basicOpen_coord_le R i) (inf_basicOpen_coord_le S i)
-  have hi := image_gluedTorusEquiv_symm_range L i
+  have hi := image_gluedTorusEquiv_symm_range R L i
   unfold chartRange at hi
   rw [← hi, Set.image_image] at hr
   exact hr
@@ -119,8 +122,8 @@ theorem existsUnique_iso_appₗ_eq_iff_forall_pullbackGluedSection (K : TorusLat
     (inf_basicOpen_coord_le R) (inf_basicOpen_coord_le S)
     (fun i ↦ (baseChangeProjection_preimage_basicOpen_coord R S i).ge) E(K) (hi L) (hi K)]
   refine forall_congr' fun i ↦ ?_
-  have hL := image_gluedTorusEquiv_symm_range L i
-  have hK := image_gluedTorusEquiv_symm_range K i
+  have hL := image_gluedTorusEquiv_symm_range R L i
+  have hK := image_gluedTorusEquiv_symm_range R K i
   unfold chartRange at hL hK
   rw [← hL, ← hK, Set.mapsTo_image_iff, Set.mapsTo_image_iff]
   simp only [Set.mapsTo_range_iff, Function.comp_apply, pullbackGluedSection,

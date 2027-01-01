@@ -108,6 +108,14 @@ def gluedChartEquiv (i : Fin 2) : Γ(E, D(i)) ≃ₗ[Γ(P, D(i))] L.obj.chart i 
       L.obj.res i (gluedChartEquiv R L i x) :=
   (((G).counitIso.app L).hom.hom.res_chartMap i x).symm
 
+/-- A lattice generator corresponds to the restriction of its glued chart section. -/
+@[simp] theorem gluedTorusEquiv_symm_res (i : Fin 2) (x : L.obj.chart i) :
+    (gluedTorusEquiv R L).symm (L.obj.res i x) =
+      (E).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op
+        ((gluedChartEquiv R L i).symm x) := by
+  apply (gluedTorusEquiv R L).injective
+  rw [LinearEquiv.apply_symm_apply, gluedTorusEquiv_map, LinearEquiv.apply_symm_apply]
+
 /-- Both chart lattices, with their original embeddings, are recovered. -/
 @[simp] theorem gluedTorusEquiv_image_chartRange (i : Fin 2) :
     gluedTorusEquiv R L '' chartRange R E i = Set.range (L.obj.res i) := by
@@ -116,6 +124,12 @@ def gluedChartEquiv (i : Fin 2) : Γ(E, D(i)) ≃ₗ[Γ(P, D(i))] L.obj.chart i 
   have h : gluedTorusEquiv R L ∘ (E).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op =
       L.obj.res i ∘ gluedChartEquiv R L i := funext (gluedTorusEquiv_map R L i)
   rw [h, Set.range_comp, (gluedChartEquiv R L i).surjective.range_eq, Set.image_univ]
+
+/-- The inverse torus comparison takes each lattice image onto its chart range. -/
+@[simp] theorem image_gluedTorusEquiv_symm_range (i : Fin 2) :
+    (gluedTorusEquiv R L).symm '' Set.range (L.obj.res i) = chartRange R E i := by
+  rw [← gluedTorusEquiv_image_chartRange, Set.image_image]
+  simp
 
 /-- Gluing a morphism induces the specified linear map on the overlap
 under the canonical comparisons. -/
