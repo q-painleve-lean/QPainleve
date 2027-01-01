@@ -79,12 +79,9 @@ theorem forall_mem_lattice_imp_iff_of_injective_slope
     rw [(D i).mapsTo_lattice_iff (E i) hz hF,
       ← (D i).mapsTo_lattice_iff (E i) hz hF (k t i)]
     intro x hmem
-    apply h t (single R⸨X⸩ M i x) _ i
-    intro l
-    by_cases hil : l = i
-    · subst l
-      simpa using hmem
-    · simp [hil]
+    let P (l : ι) := ((D l).lattice (k t l) (s t l)).toSubmodule
+    exact h t (single R⸨X⸩ M i x) (fun l ↦ Submodule.mem_pi.mp
+      (Submodule.le_comap_single_pi P (I := Set.univ) (i := i) hmem) l (Set.mem_univ l)) i
   intro n j x hx
   rw [he]
   change b i (x i) ∈ _

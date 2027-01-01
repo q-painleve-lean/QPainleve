@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Algebraization
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Morphism
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Intertwiner
+import QPainleve.Data.Fin.CappedSuccessor
 import QPainleve.LinearAlgebra.Pi.Semilinear
 import QPainleve.ToricQConnection.Cyclic.Flag.Detection
 
@@ -118,15 +119,6 @@ theorem forall_existsUnique_iso_cutPolynomialLattices_iff_of_cover
   simpa only [mem_cutLattice, (π i).surjective.forall, LinearEquiv.trans_apply,
     LinearEquiv.symm_apply_apply, g, LinearEquiv.ofBijective_apply] using h
 
-omit cover hs in
-private theorem exists_min_succ_eq {n r : ℕ} (hr : r ≤ n + 1)
-    (j : Fin (r + 1)) (hj : j ≠ 0 ∨ j = Fin.last r) :
-    ∃ t : Fin (n + 1), (⟨min (t.val + 1) r, by omega⟩ : Fin (r + 1)) = j := by
-  refine ⟨⟨j.val - 1, by omega⟩, Fin.ext ?_⟩
-  simp only [ne_eq, Fin.ext_iff, Fin.val_zero, Fin.val_last] at hj
-  dsimp
-  omega
-
 omit cover
 variable {q : Fin 2 → Rˣ}
     (D' : ∀ i j, CyclicEndFlag (q i) (F i j) (m i j) (a i j) (t i j) (d i j) (L i j))
@@ -188,7 +180,7 @@ theorem forall_existsUnique_app_cutPolynomialLattices_iff_forall_mem_of_length_l
   have hb := semiconj_torusExpansionMap_of_forall R π ρ D' E' f hF hG
   let v (w : Fin (n + 1)) (i : Fin 2) (j : ι i) := step(w,i,j)
   have hc := forall_existsUnique_app_cutPolynomialLattices_iff_of_cover R π ρ D' E' hs b v
-    (fun i j ↦ exists_min_succ_eq (hr i j)) f hb
+    (fun i j ↦ Fin.exists_min_succ_eq (hr i j)) f hb
   have ht (w) := existsUnique_app_gluedSectionsEquiv_iff R
     Cut(D',π,b w,v w) Cut(E',ρ,b w,v w) f
   simp only [↓mapsTo_formalLatticeEquiv_iff, Set.MapsTo, SetLike.mem_coe,
@@ -214,7 +206,7 @@ theorem forall_existsUnique_iso_cutPolynomialLattices_iff_forall_mem_of_length_l
   have hb := semiconj_torusExpansionMap_of_forall R π ρ D' E' f.toLinearMap hF hG
   let v (w : Fin (n + 1)) (i : Fin 2) (j : ι i) := step(w,i,j)
   have hc := forall_existsUnique_iso_cutPolynomialLattices_iff_of_cover R π ρ D' E' hs b v
-    (fun i j ↦ exists_min_succ_eq (hr i j)) f hb
+    (fun i j ↦ Fin.exists_min_succ_eq (hr i j)) f hb
   have ht (w) := existsUnique_iso_gluedSectionsEquiv_iff R
     Cut(D',π,b w,v w) Cut(E',ρ,b w,v w) f
   simp only [forall_mem_formalLatticeEquiv_iff, mem_cutPolynomialLattices_chart] at ht
