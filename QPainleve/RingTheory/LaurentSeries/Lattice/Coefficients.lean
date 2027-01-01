@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Module.ProjectiveLattice.Quotient
+public import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.RingTheory.LaurentSeries.Basic
 public import QPainleve.RingTheory.PowerSeries.BaseChange
-import TauCeti.Algebra.Module.Torsion.Basic
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 
 /-!
@@ -58,6 +57,10 @@ def extendCoefficients : ProjectiveLattice S⟦X⟧ S⸨X⸩ N := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [extendCoefficients, toSubmodule_baseChange]
 
+theorem mem_extendCoefficients_iff {x : N} :
+    x ∈ L.extendCoefficients hf ↔ x ∈ span S⟦X⟧ (f '' L) := by
+  rw [← mem_toSubmodule, toSubmodule_extendCoefficients]
+
 theorem apply_mem_extendCoefficients {x : M} (hx : x ∈ L) :
     f x ∈ L.extendCoefficients hf := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
@@ -69,12 +72,6 @@ include h in
 theorem extendCoefficients_mono : K.extendCoefficients hf ≤ L.extendCoefficients hf := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   exact baseChange_mono T hf h
-
-/-- Every interval of formal lattices is supported at the origin. -/
-theorem isTorsion'_relQuotient_X (L K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) :
-    Module.IsTorsion' (RelQuotient L K) T := by
-  obtain ⟨s, hs, h⟩ := exists_smul_mem T L K
-  exact (isTorsion'_quotient_iff _ _).mpr fun x ↦ ⟨s, hs, h x x.property⟩
 
 local notation "U" => RelQuotient L K
 local notation "V" => RelQuotient (extendCoefficients hf L) (extendCoefficients hf K)
@@ -114,7 +111,7 @@ theorem isBaseChange_relQuotientCoefficientsMap [Module R N] [IsScalarTower R S 
     IsBaseChange S ((relQuotientCoefficientsMap hf h).restrictScalars R) := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
-    (isTorsion'_relQuotient_X L K)]
+    (isTorsion'_relQuotient T L K)]
   exact IsBaseChange.of_equiv (relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h) fun _ ↦ rfl
 
 /-- Extension on an interval of lattices is tensoring the interval
@@ -134,6 +131,13 @@ def relQuotientCoefficientsEquiv (h : K ≤ L) : S ⊗[R] U ≃ₗ[S] V := by
     (relQuotientCoefficientsEquiv hf h).symm (relQuotientCoefficientsMap hf h y) =
       (1 : S) ⊗ₜ[R] y := by
   rw [LinearEquiv.symm_apply_eq, relQuotientCoefficientsEquiv_tmul, one_smul]
+
+@[simp] theorem relQuotientCoefficientsEquiv_symm_mk (x : L.toSubmodule) :
+    (relQuotientCoefficientsEquiv hf h).symm
+      (Submodule.Quotient.mk (⟨f x, L.apply_mem_extendCoefficients hf x.property⟩ :
+        (L.extendCoefficients hf).toSubmodule)) = (1 : S) ⊗ₜ[R] Submodule.Quotient.mk x := by
+  rw [← relQuotientCoefficientsMap_mk hf h x,
+    relQuotientCoefficientsEquiv_symm_relQuotientCoefficientsMap]
 
 theorem relQuotientCoefficientsEquiv_tmul_mk (s : S) (x : L.toSubmodule) :
     relQuotientCoefficientsEquiv hf h (s ⊗ₜ Submodule.Quotient.mk x) =

@@ -19,15 +19,16 @@ open TauCeti.LaurentSeries
 
 /-- Power series linearity alone intertwines the coordinate units
 on punctured modules over different coefficient rings. -/
-theorem LinearMap.map_unitX_smul {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+theorem LinearMap.map_unitX_smul {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [AddCommMonoid M] [AddCommMonoid N]
     [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     [Module R⟦X⟧ N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower R⟦X⟧ S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     (f : M →ₗ[R⟦X⟧] N) (x : M) :
     f ((unitX : R⸨X⸩ˣ) • x) = (unitX : S⸨X⸩ˣ) • f x := by
-  rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-    ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
+  rw [Units.smul_def, Units.smul_def, val_unitX, val_unitX,
+    ← HahnSeries.ofPowerSeries_X, ← HahnSeries.ofPowerSeries_X,
+    ← LaurentSeries.coe_algebraMap, ← LaurentSeries.coe_algebraMap,
     algebraMap_smul, algebraMap_smul, map_smul,
     ← algebraMap_smul S⟦X⟧ (PowerSeries.X : R⟦X⟧), PowerSeries.algebraMap_X]
 
