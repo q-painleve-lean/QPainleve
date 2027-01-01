@@ -33,4 +33,22 @@ def pushforwardCokernelPullbackIso (p : X ⟶ S)
     (pushforward j).mapIso (PreservesCokernel.iso (pullback j) f)
   exact (pushforward p).mapIso e ≪≫ (pushforwardComp j p).app _
 
+/-- The forward map pushes forward the unit followed by the cokernel comparison. -/
+@[reassoc]
+lemma pushforwardCokernelPullbackIso_hom (p : X ⟶ S)
+    [IsIso ((η).app (cokernel f))] :
+    (j.pushforwardCokernelPullbackIso f p).hom =
+      (pushforward p).map ((η).app (cokernel f) ≫
+        (pushforward j).map (PreservesCokernel.iso (pullback j) f).hom) ≫
+      (pushforwardComp j p).hom.app (cokernel ((pullback j).map f)) := by rfl
+
+/-- The inverse map undoes the cokernel comparison and then the adjunction unit. -/
+@[reassoc]
+lemma pushforwardCokernelPullbackIso_inv (p : X ⟶ S)
+    [IsIso ((η).app (cokernel f))] :
+    (j.pushforwardCokernelPullbackIso f p).inv =
+      (pushforwardComp j p).inv.app (cokernel ((pullback j).map f)) ≫
+      (pushforward p).map ((pushforward j).map (PreservesCokernel.iso (pullback j) f).inv ≫
+        inv ((η).app (cokernel f))) := by rfl
+
 end AlgebraicGeometry.Scheme.Hom
