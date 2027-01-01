@@ -54,6 +54,9 @@ variable {T : W ≃ₗ[R] W}
     (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
       (fun i ↦ f i.val)))
       H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
+    (hs : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val)))
+      H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
     (hm : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
       (fun i ↦ f i.val))) = ⊤)
 
@@ -93,15 +96,21 @@ theorem exists_sup_intersectionStep_expansionStep_eq_top
       map_expansionStep (D i.val) (T := T.toLinearMap) (f := f i.val) (g := f i.val)
         (b := -1)
         (by rw [zpow_neg_one]; exact h₁ i.val i.property) k (s i.val) T.surjective
-  · exact (finite_projective_rankAtStalk_intersectionStep_subquotient (fun i : I₁ ↦ D i.val)
-      (f := fun i ↦ f i.val) (unitX_smul_range_negative e h₁) hm
-      (k := (fun i ↦ c i.val) + b) (l := fun i ↦ c i.val)
-      (fun i ↦ add_le_of_nonpos_right (hb i).le) (fun i ↦ s i.val) (fun i ↦ s i.val)
-      (fun _ _ ↦ le_rfl)).2.1
+  · rw [intersectionStep_expansionStep, intersectionStep_expansionStep]
+    have H := finite_projective_rankAtStalk_jointSubquotient (fun i : I₁ ↦ D i.val)
+      (f := π₁) (unitX_smul_range_negative e h₁) hm (k := fun i ↦ c i.val + b i)
+      (j := fun i ↦ s i.val) (s := fun i ↦ s i.val)
+      (fun i ↦ m i.val) (fun _ _ ↦ le_rfl)
+    dsimp only at H
+    rw [show (fun i : I₁ ↦ c i.val + b i + (m i.val : ℤ)) = (fun i ↦ c i.val) by
+      funext i
+      simp [b, add_assoc]] at H
+    exact H.2.1
 
-include h₀ h₁ hp hm in
-/-- At every cut, simultaneous lifting is equivalent to covering the module
-by the two intersections. The two Laurent expansions need not be injective. -/
+include h₀ h₁ hp hs in
+/-- With split Laurent spans at both ends, simultaneous lifting at a fixed
+cut is equivalent to covering the module by the two intersections.
+Neither joint expansion has to span the full product. -/
 theorem surjective_filtrationDiagonal_expansionStep_iff
     (l : ι → ℤ) (s : ∀ i, Fin (r i + 1)) :
     Function.Surjective Δ(l,s) ↔
@@ -114,14 +123,8 @@ theorem surjective_filtrationDiagonal_expansionStep_iff
     (f := fun i ↦ f i.val) hz hp
     (fun i ↦ l i.val) (fun i ↦ s i.val)
   have hv := surjective_pi_mkQ_expansionStep (fun i : I₁ ↦ D i.val)
-      (f := fun i ↦ f i.val) (unitX_smul_range_negative e h₁)
-    (by
-      rw [hm]
-      symm
-      apply top_unique
-      intro x _
-      rw [mem_pi]
-      exact fun _ _ ↦ ⟨x, mem_top, rfl⟩) (fun i ↦ l i.val) (fun i ↦ s i.val)
+    (f := fun i ↦ f i.val) (unitX_smul_range_negative e h₁) hs
+    (fun i ↦ l i.val) (fun i ↦ s i.val)
   rw [filtrationDiagonal_def, LinearMap.surjective_pi_iff_subtype _ e, and_iff_right hu]
   refine (LinearMap.surjective_domRestrict_iff hv).trans ?_
   rw [codisjoint_iff, LinearMap.ker_pi, LinearMap.ker_pi]
@@ -136,7 +139,14 @@ theorem exists_forall_surjective_filtrationDiagonal_expansionStep (c : ι → �
   classical
   obtain ⟨n, hu⟩ := exists_sup_intersectionStep_expansionStep_eq_top D e h₀ h₁ hm c (fun _ ↦ 0)
   let a i := if e i then c i - n else c i
-  have hn := (surjective_filtrationDiagonal_expansionStep_iff D e h₀ h₁ hp hm a (fun _ ↦ 0)).mpr
+  have hs : span R⸨X⸩ (Set.range (π₁)) =
+      Submodule.pi Set.univ (fun i ↦ (span R⸨X⸩ (Set.range (π₁))).map (LinearMap.proj i)) := by
+    rw [hm]
+    symm
+    apply top_unique
+    intro x _
+    exact mem_pi.mpr fun _ _ ↦ ⟨x, mem_top, rfl⟩
+  have hn := (surjective_filtrationDiagonal_expansionStep_iff D e h₀ h₁ hp hs a (fun _ ↦ 0)).mpr
     (by
       have h (i : I₀) : e i.val := i.property
       have g (i : I₁) : ¬e i.val := i.property

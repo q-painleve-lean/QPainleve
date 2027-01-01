@@ -73,29 +73,4 @@ theorem surjective_pi_mkQ_expansionStep
   rw [((D i).lattice (k i) (s i)).span_eq_top]
   exact mem_top
 
-/-- The interval between two simultaneous cuts is finite projective.
-Integer endpoints may coincide, in which case only the flag positions
-affect the contribution of the corresponding row. -/
-theorem finite_projective_rankAtStalk_intersectionStep_subquotient
-    (hz : z(R) • Set.range (π) = Set.range (π)) (hf : span R⸨X⸩ (Set.range (π)) = ⊤)
-    {k l : ι → ℤ} (h : k ≤ l) (s v : ∀ i, Fin (r i + 1))
-    (hv : ∀ i, k i = l i → (D i).lattice (k i) (v i) ≤ (D i).lattice (k i) (s i)) :
-    let U := intersectionStep (fun i n ↦ (D i).expansionStep (f i) n (s i)) k
-    let V := intersectionStep (fun i n ↦ (D i).expansionStep (f i) n (v i)) l
-    V ≤ U ∧ Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
-      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
-        ∑ᶠ i, cyclicJetRank (d i) (l i - k i).toNat (s i) (v i) := by
-  let n i := (l i - k i).toNat
-  have he : (fun i ↦ k i + (n i : ℤ)) = l := by
-    funext i
-    rw [show (n i : ℤ) = l i - k i from Int.toNat_of_nonneg (sub_nonneg.mpr (h i))]
-    exact add_sub_cancel _ _
-  have H := finite_projective_rankAtStalk_jointSubquotient D hz hf (k := k) (s := v) (j := s)
-    n (fun i hi ↦
-      hv i ((h i).antisymm (sub_nonpos.mp (Int.toNat_eq_zero.mp hi))))
-  dsimp only at H ⊢
-  rw [he] at H
-  rw [intersectionStep_expansionStep, intersectionStep_expansionStep]
-  exact H
-
 end QPainleve.ToricQConnection.CyclicEndFlag
