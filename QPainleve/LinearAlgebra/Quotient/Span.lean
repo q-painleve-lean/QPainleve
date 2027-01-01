@@ -26,4 +26,9 @@ noncomputable def toSpanQuotient : (M ⧸ P) →ₗ[R] (N ⧸ span S (f '' P)) :
 @[simp] theorem toSpanQuotient_mk (m : M) :
     toSpanQuotient S f P (Quotient.mk m) = Quotient.mk (f m) := by rfl
 
+/-- The quotient square commutes as a square of linear maps. -/
+@[simp] theorem toSpanQuotient_mkQ :
+    (toSpanQuotient S f P).comp P.mkQ = ((span S (f '' P)).mkQ.restrictScalars R).comp f :=
+  LinearMap.ext (toSpanQuotient_mk S f P)
+
 end Submodule

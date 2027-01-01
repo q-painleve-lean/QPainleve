@@ -29,7 +29,7 @@ open scoped Pointwise
 namespace IsBaseChange
 
 variable {B C M N : Type*} [CommRing B] [CommRing C] [Algebra B C]
-    [AddCommGroup M] [Module B M] [AddCommGroup N] [Module B N] [Module C N]
+    [AddCommGroup M] [Module B M] [AddCommMonoid N] [Module B N] [Module C N]
     [IsScalarTower B C N] {f : M →ₗ[B] N} {x : B}
 
 /-- Scalar extension is bijective on power torsion if the comparison

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.PowerTorsion
+import QPainleve.RingTheory.TensorProduct.Parameter
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Algebra.Tower
 
@@ -29,22 +30,8 @@ variable {R S B C : Type*} [CommRing R] [CommRing S] [CommRing B] [CommRing C]
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-private theorem exists_dvd_sub_tmul (h : ∀ b : B, ∃ r : R, x ∣ b - algebraMap R B r)
-    (z : B ⊗[R] S) :
-    ∃ s : S, algebraMap B (B ⊗[R] S) x ∣ z - 1 ⊗ₜ[R] s := by
-  induction z with
-  | tmul b s =>
-    obtain ⟨r, c, hc⟩ := h b
-    refine ⟨r • s, c ⊗ₜ[R] s, ?_⟩
-    rw [← smul_tmul, Algebra.smul_def, mul_one, ← sub_tmul, hc]
-    simp
-  | add z w hz hw =>
-    obtain ⟨s, hs⟩ := hz
-    obtain ⟨t, ht⟩ := hw
-    exact ⟨s + t, by rw [tmul_add, add_sub_add_comm]; exact dvd_add hs ht⟩
-
 variable {M N : Type*} [AddCommGroup M] [Module R M] [Module B M] [IsScalarTower R B M]
-    [AddCommGroup N] [Module R N] [Module S N] [Module B N] [Module C N]
+    [AddCommMonoid N] [Module R N] [Module S N] [Module B N] [Module C N]
     [IsScalarTower R B N] [IsScalarTower B C N] [IsScalarTower S C N] [IsScalarTower R S N]
     {f : M →ₗ[B] N}
 

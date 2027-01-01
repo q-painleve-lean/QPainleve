@@ -20,11 +20,13 @@ open PowerSeries
 
 namespace IsBaseChange
 
-variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M]
-    [AddCommGroup N] [Module R N] [Module S N] [Module R⟦X⟧ N] [Module S⟦X⟧ N]
+
+section
+
+variable {N : Type*} [AddCommMonoid N] [Module R N] [Module S N] [Module R⟦X⟧ N] [Module S⟦X⟧ N]
     [IsScalarTower R S N] [IsScalarTower S S⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    {f : M →ₗ[R⟦X⟧] N}
 
 /-- Scalar extension over power series agrees with ordinary coefficient
 extension on elementwise `X`-power torsion, with no uniform exponent. -/
@@ -41,9 +43,13 @@ theorem restrictScalars_iff_of_isTorsion'_X (f : M →ₗ[R⟦X⟧] N)
   · intro c
     exact ⟨constantCoeff c, by simp [X_dvd_iff]⟩
 
+end
+
 open Submodule
 
-variable [IsScalarTower R S⟦X⟧ N]
+variable {N : Type*} [AddCommGroup N] [Module R N] [Module S N] [Module R⟦X⟧ N] [Module S⟦X⟧ N]
+    [IsScalarTower R S N] [IsScalarTower S S⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
+    [IsScalarTower R S⟦X⟧ N] {f : M →ₗ[R⟦X⟧] N}
 
 /-- On a quotient supported at the origin, the comparison over the
 coefficient ring is a base change exactly when the transported relations
