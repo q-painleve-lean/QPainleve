@@ -38,11 +38,11 @@ local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (exten
 operator need only be linear over the coefficients and preserve the
 extended lower lattice. -/
 theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (h : K ≤ L) {c : R}
-    (hc : ∀ x ∈ L, T' (f x) - algebraMap R S c • f x ∈ K.extendCoefficients hf)
+    (h : K ≤ L) {c : S}
+    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ K.extendCoefficients hf)
     (hK : large(K) ≤ large(K).comap T') :
-    ∀ x ∈ L.extendCoefficients hf, T' x - algebraMap R S c • x ∈ K.extendCoefficients hf := by
-  let g : Module.End S N := T' - algebraMap R S c • LinearMap.id
+    ∀ x ∈ L.extendCoefficients hf, T' x - c • x ∈ K.extendCoefficients hf := by
+  let g : Module.End S N := T' - c • LinearMap.id
   change large(L) ≤ large(K).comap g
   rw [← sup_span_image_eq_extendCoefficients hf h]
   refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
@@ -80,7 +80,7 @@ theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r �
     have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
     have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
     have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-    have step (b : Fin r) := scalar_extendCoefficients hf (T' := T') (c := c b)
+    have step (b : Fin r) := scalar_extendCoefficients hf (T' := T') (c := algebraMap R S (c b))
       (hle (Fin.castSucc_le_succ b)) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
