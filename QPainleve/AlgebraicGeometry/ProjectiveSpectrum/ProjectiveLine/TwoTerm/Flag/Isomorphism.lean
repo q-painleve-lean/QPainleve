@@ -104,21 +104,16 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     (fun S T _ _ _ _ _ _ x y hxy ↦ hnat S T
       (Submodule.inclusion (hk S) x) (Submodule.inclusion (hk T) y) hxy)
     (fun T _ _ ↦ Good T) hr
-  have flag (T : Type u) [CommRing T] [Algebra R T]
-      (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) [IsIso f] :
-      Preserves T f ↔ Identifies T f := by
-    dsimp only [Preserves, Identifies]
-    rw [mapsToAffineRestrictionSteps_iff, mapsOntoAffineRestrictionSteps_iff]
-    exact forall_congr' fun i ↦ mapsTo_affineRestrictionStep_iff_image_eq_of_isIso (j i)
-      (isPullback_baseChangeProjection R T) f (L i) (M i)
   have heq : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Good T f ∧ IsIso f := by
     funext T _ _
     apply propext
     constructor
     · rintro ⟨f, hf, hfi, hflag⟩
-      exact ⟨f, ⟨hf, (flag T f).mpr hflag⟩, hfi⟩
+      exact ⟨f, ⟨hf, (mapsToAffineRestrictionSteps_iff_mapsOnto_of_isIso j
+        (isPullback_baseChangeProjection R T) f L M).mpr hflag⟩, hfi⟩
     · rintro ⟨f, ⟨hf, hflag⟩, hfi⟩
-      exact ⟨f, hf, hfi, (flag T f).mp hflag⟩
+      exact ⟨f, hf, hfi, (mapsToAffineRestrictionSteps_iff_mapsOnto_of_isIso j
+        (isPullback_baseChangeProjection R T) f L M).mp hflag⟩
   rw [heq]
   refine ⟨J, hfgJ, ?_⟩
   intro S _ _ hp hi
