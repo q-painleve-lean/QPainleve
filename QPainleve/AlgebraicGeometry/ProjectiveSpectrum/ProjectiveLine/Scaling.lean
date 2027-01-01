@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
@@ -55,5 +56,38 @@ theorem baseChangeProjection_comp :
   rw [← polynomialPoint_X]
   simp only [← Category.assoc, polynomialPoint_comp_baseChangeProjection,
     RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq A B C]
+
+variable (R : Type u) [CommRing R] (q : Rˣ)
+
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+
+private theorem le_qShift_preimage (i : Fin 2) :
+    D(i) ≤ (qShift R q).hom ⁻¹ᵁ D(i) := by
+  have h : (polynomialChartι R i ≫ (qShift R q).hom) ⁻¹ᵁ D(i) = ⊤ := by
+    rw [← polynomialPoint_X]
+    fin_cases i
+    · erw [polynomialPoint_chartZero_comp_qShift, preimage_polynomialPoint_basicOpen_self]
+    · erw [polynomialPoint_chartOne_comp_qShift, preimage_polynomialPoint_basicOpen_self]
+  rw [Scheme.Hom.comp_preimage] at h
+  conv_lhs => rw [← opensRange_polynomialChartι, ← Scheme.Hom.image_top_eq_opensRange, ← h]
+  exact Scheme.Hom.image_preimage_le _ _
+
+/-- Each polynomial chart is invariant under the shift. -/
+@[simp] theorem qShift_preimage_basicOpen_coord (i : Fin 2) :
+    (qShift R q).hom ⁻¹ᵁ D(i) = D(i) := by
+  refine le_antisymm ?_ (le_qShift_preimage R q i)
+  have h : D(i) ≤ (qShift R q).inv ⁻¹ᵁ D(i) := by
+    change D(i) ≤ (qShift R q).symm.hom ⁻¹ᵁ D(i)
+    rw [qShift_symm]
+    exact le_qShift_preimage R q⁻¹ i
+  exact ((qShift R q).hom.preimage_mono h).trans (by
+    rw [← Scheme.Hom.comp_preimage, Iso.hom_inv_id]
+    exact le_rfl)
+
+/-- The shift preserves the common torus. -/
+theorem qShift_preimage_inf_basicOpen_coord : (qShift R q).hom ⁻¹ᵁ U = U := by
+  rw [Scheme.Hom.preimage_inf, qShift_preimage_basicOpen_coord, qShift_preimage_basicOpen_coord]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

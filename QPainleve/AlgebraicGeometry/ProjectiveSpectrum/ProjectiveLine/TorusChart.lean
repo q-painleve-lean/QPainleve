@@ -60,6 +60,18 @@ theorem opensRange_torusChart :
     ← polynomialChartι_preimage_basicOpen_rev R i, Scheme.Hom.image_preimage_eq_opensRange_inf,
     opensRange_polynomialChartι R i.rev]
 
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+
+/-- Both choices of the parameter give the same open in the order zero, infinity. -/
+theorem image_torusChart_top : torusChart R i ''ᵁ ⊤ = U := by
+  rw [Scheme.Hom.image_top_eq_opensRange, opensRange_torusChart,
+    opensRange_polynomialChartι, opensRange_polynomialChartι]
+  fin_cases i
+  · rfl
+  · exact inf_comm _ _
+
 @[reassoc]
 theorem torusChart_zero_comp_qShift (q : Rˣ) :
     torusChart R 0 ≫ (qShift R q).hom =
@@ -75,5 +87,18 @@ theorem torusChart_one_comp_qShift (q : Rˣ) :
   erw [torusChart_eq_polynomialPoint, polynomialPoint_chartOne_comp_qShift,
     SpecMap_polynomialPoint, (rescale R q⁻¹).comp_algebraMap]
   simp [← C_eq_algebraMap]
+
+/-- The Laurent chart map commutes with extension of the coefficient ring. -/
+@[reassoc]
+theorem torusChart_comp_baseChangeProjection (S : Type u) [CommRing S] [Algebra R S]
+    (i : Fin 2) :
+    torusChart S i ≫ baseChangeProjection R S =
+      Spec.map (CommRingCat.ofHom (AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S))) ≫
+        torusChart R i := by
+  rw [torusChart_eq_polynomialPoint, polynomialPoint_comp_baseChangeProjection,
+    torusChart_eq_polynomialPoint, SpecMap_polynomialPoint, mapRingHom_T]
+  congr 1
+  ext
+  simp
 
 end TauCeti.AlgebraicGeometry.projectiveLine

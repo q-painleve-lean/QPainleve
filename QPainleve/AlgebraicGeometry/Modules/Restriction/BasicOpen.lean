@@ -57,4 +57,39 @@ theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens}
   funext x
   rw [basicOpenRestrict_apply]
 
+open Filter in
+/-- A map on a principal open has a uniform denominator on all sections of a
+finitely generated source over the larger quasi-compact quasi-separated open.
+The target restriction need not be injective. -/
+theorem eventually_mapsTo_range_basicOpen {N : X.Modules} {U V : X.Opens}
+    (hc : IsCompact (U : Set X)) (hs : IsQuasiSeparated (U : Set X))
+    [Module.Finite Γ(X, U) Γ(N, U)]
+    (r : Γ(X, U)) (h : V ≤ U) (hV : V = X.basicOpen r)
+    (g : Γ(N, V) →ₗ[Γ(X, V)] Γ(M, V)) :
+    ∀ᶠ n : ℕ in atTop, Set.MapsTo (fun x ↦ X.presheaf.map (homOfLE h).op r ^ n • g x)
+      (Set.range (N.presheaf.map (homOfLE h).op)) (Set.range (M.presheaf.map (homOfLE h).op)) := by
+  subst V
+  have := M.isLocalizedModule_basicOpenRestrict_of_qcqs hc hs r
+  let a := (g.restrictScalars Γ(X, U)).comp (N.basicOpenRestrict r)
+  obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := Γ(X, U)) (M := Γ(N, U))
+  have he : ∀ᶠ n : ℕ in atTop, ∀ x ∈ (s : Set Γ(N, U)),
+      (r ^ n • a) x ∈ LinearMap.range (M.basicOpenRestrict r) := by
+    refine (eventually_all_finite s.finite_toSet).mpr fun x _ ↦ ?_
+    filter_upwards [IsLocalizedModule.Away.eventually_exists_pow_smul_eq
+      (M.basicOpenRestrict r) (f := r) (a x)] with n hn
+    obtain ⟨y, hy⟩ := hn
+    exact ⟨y, hy.symm⟩
+  filter_upwards [he] with n hn
+  have hall : ⊤ ≤ (LinearMap.range (M.basicOpenRestrict r)).comap (r ^ n • a) := by
+    rw [← hs]
+    exact Submodule.span_le.mpr hn
+  rintro _ ⟨x, rfl⟩
+  obtain ⟨y, hy⟩ := hall (Submodule.mem_top : x ∈ (⊤ : Submodule Γ(X, U) Γ(N, U)))
+  refine ⟨y, ?_⟩
+  change M.basicOpenRestrict r y = r ^ n • a x at hy
+  rw [← IsScalarTower.algebraMap_smul Γ(X, X.basicOpen r), map_pow,
+    basicOpenRestrict_apply] at hy
+  simpa only [a, LinearMap.comp_apply, LinearMap.restrictScalars_apply, basicOpenRestrict_apply]
+    using! hy
+
 end AlgebraicGeometry.Scheme.Modules
