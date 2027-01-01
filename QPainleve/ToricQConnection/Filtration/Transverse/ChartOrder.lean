@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
+import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Morphism
 
 /-! # Chart inclusions and weighted containment tests at either end -/
 
@@ -85,5 +86,40 @@ theorem mapsTo_transverseLattices_chart_image_projectionShift_iff
     (fun z ↦ (T (-k) : R[T;T⁻¹]) • z) '' (F '' (L(c).chart j : Set M)) ↔ _
   rw [image_T_smul_projectionShift_transverseLattices_chart,
     SetLike.coe_subset_coe, transverseLattices_chart_le_iff]
+
+variable {M' : Type*} [AddCommGroup M'] [Module R M']
+    {Q : ι → ℤ → Submodule R M'} {d' : ι → ℤ}
+    (ha' : ∀ i, Antitone (Q i)) (hex' : ∀ i, ⨆ n, Q i n = ⊤)
+    (hD' : Function.Surjective (filtrationDiagonal Q d'))
+    [Module.Finite R (intersectionStep Q d')] [Module.Projective R (intersectionStep Q d')]
+    {b : OrientedTorus o h q →ₐ[R] Module.End R M'}
+    (he' : ∀ i, IsRayEquivariant b (v i) (Q i))
+    (hf' : ∀ i, Module.Finite R ((Q i 0).Subquotient (Q i 1)))
+    (hp' : ∀ i, Module.Projective R ((Q i 0).Subquotient (Q i 1))) (c' : ι → ℤ)
+
+local notation "K" => transverseLattices ha' hex' hD' hq he' hu hf' hp' hx hb c'
+local notation "projX(" f ")" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom f))
+  (Orientation.projectionX o h q x)
+local notation "action(" f "," V ")" => Module.compHom V
+  (AlgHom.toRingHom (laurentEval (R := R) projX(f)))
+
+/-- For an intertwiner, the two chart inclusions detect all row inclusions. -/
+theorem mapsTo_transverseLattices_iff (hv : Function.Injective v) {g : M →ₗ[R] M'}
+    (hg : ∀ z, Function.Semiconj g (a z) (b z)) :
+    letI := action(a,M)
+    letI := action(b,M')
+    (∀ j, Set.MapsTo g (L(c).chart j : Set M) ((K).chart j : Set M')) ↔
+      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
+  let := action(a,M)
+  let := action(b,M')
+  have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hg l hv.injOn
+    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
+    (fun i _ ↦ ha i) (fun i _ ↦ ha' i) (fun i _ ↦ hex i)
+    (fun i _ ↦ hf i) c c'
+  have hn := aux (-x)
+  simp only [LinearMap.neg_apply, neg_pos] at hn
+  simp only [Fin.forall_fin_two, coe_transverseLattices_chart, ↓reduceIte, one_ne_zero, aux x, hn]
+  exact ⟨fun h i ↦ (lt_or_gt_of_ne (hb i)).elim (h.2 i) (h.1 i),
+    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
 
 end QPainleve.IntegralTorus

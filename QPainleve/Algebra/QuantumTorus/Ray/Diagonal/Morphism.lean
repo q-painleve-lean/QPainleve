@@ -7,16 +7,16 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Detection
+import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.Algebra.Module.Filtration.Grade.Lattice
-import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-!
 # Detecting maps of equivariant filtrations in a half-space
 
 A torus intertwiner respects a simultaneous cut precisely when it
 respects the corresponding single-row bounds at every translate.
-Only the source needs finite grades. The cuts in the source and target
-can be different.
+Only the source needs exhaustive rows and finite grades. The cuts
+in the source and target can be different.
 -/
 
 public section
@@ -46,7 +46,6 @@ theorem mapsTo_halfSpace_iff (x : Dual ℤ N) [Finite {i // 0 < x (v i)}]
     (he' : ∀ i, 0 < x (v i) → IsRayEquivariant b (v i) (Q i))
     (ha : ∀ i, 0 < x (v i) → Antitone (P i)) (ha' : ∀ i, 0 < x (v i) → Antitone (Q i))
     (hex : ∀ i, 0 < x (v i) → ⨆ n, P i n = ⊤)
-    (hex' : ∀ i, 0 < x (v i) → ⨆ n, Q i n = ⊤)
     (hf : ∀ i, 0 < x (v i) → Module.Finite R ((P i 0).Subquotient (P i 1)))
     (c d : ι → ℤ) :
     Set.MapsTo g {z | ∀ i, 0 < x (v i) → z ∈ P i (c i)}
@@ -68,8 +67,22 @@ theorem mapsTo_halfSpace_iff (x : Dual ℤ N) [Finite {i // 0 < x (v i)}]
       have := hf j j.property
       exact finite_grade_of_lattice_shifts (fun m ↦ (ht m).imp fun _ h ↦ h.1 j) (hu' j) k
     have heG : ⨆ k, G k = ⊤ := by
-      unfold G
-      rw [← comap_iSup_of_directed g (ha' i hi).directed_le, hex' i hi, comap_top]
+      have cover := iSup_intersectionStep_add_nsmul (F := F)
+        (b := fun j ↦ -x (w j)) (fun j ↦ ha j j.property)
+        (fun j ↦ neg_neg_iff_pos.mpr j.property) (fun j ↦ c j)
+      rw [show (⨅ j, ⨆ k, F j k) = ⊤ from iInf_eq_top.mpr fun j ↦ hex j j.property] at cover
+      refine top_le_iff.mp (cover.ge.trans (iSup_le fun k ↦ ?_))
+      let m := k • x
+      refine le_iSup_of_le (d i - m (v i)) fun z hz ↦ ?_
+      change g z ∈ Q i _
+      rw [← (he' i hi).smul_mem_iff m _ _, sub_add_cancel]
+      change b _ (g z) ∈ _
+      rw [← hg _ z]
+      apply H _ i hi
+      intro j hj
+      have hmem := (mem_intersectionStep F).mp hz ⟨j, hj⟩
+      simpa only [Pi.add_apply, Pi.smul_apply, smul_neg, w, F, m, LinearMap.smul_apply,
+        neg_add_cancel_right, Module.End.smul_def] using ((he j hj).smul_mem_iff m _ z).mpr hmem
     have hmono : Antitone G := fun _ _ h ↦ comap_mono (ha' i hi h)
     change F ⟨i, hi⟩ (c i) ≤ G (d i)
     refine (iInf_le_iff_le_of_halfSpace (P := F) (v := w) Finset.univ

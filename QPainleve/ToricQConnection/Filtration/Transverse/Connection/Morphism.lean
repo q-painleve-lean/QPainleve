@@ -7,8 +7,8 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 import QPainleve.Algebra.QuantumTorus.Projection.Intertwiner
-import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Morphism
-import TauCeti.Algebra.Algebra.Tower
+public import QPainleve.ToricQConnection.Filtration.Transverse.ChartOrder
+public import QPainleve.ToricQConnection.Filtration.Transverse.Morphism
 
 /-!
 # Horizontal morphisms of transverse connections
@@ -61,8 +61,6 @@ local notation "X(" f ")" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom f)
   (Orientation.projectionX o h q x)
 local notation "act(" f "," V ")" => Module.compHom V
   (AlgHom.toRingHom (laurentEval (R := R) X(f)))
-local notation "tower(" f "," V ")" => AlgHom.isScalarTower_compHom
-  (laurentEval (R := R) X(f)) (M := V)
 local notation "E" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb c)
 local notation "E'" => ObjectProperty.FullSubcategory.obj
@@ -73,86 +71,7 @@ local notation "U" => D(0) ⊓ D(1)
 
 attribute [local instance] Scheme.algebraOfOver
 
-/-- For an intertwiner, the two chart inclusions detect all row inclusions. -/
-theorem mapsTo_transverseLattices_iff (hv : Function.Injective v) {g : M →ₗ[R] M'}
-    (hg : ∀ z, Function.Semiconj g (a z) (b z)) :
-    letI := act(a,M)
-    letI := act(b,M')
-    (∀ j, Set.MapsTo g ((L).chart j : Set M) ((K).chart j : Set M')) ↔
-      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
-  let := act(a,M)
-  let := act(b,M')
-  have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hg l hv.injOn
-    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
-    (fun i _ ↦ ha i) (fun i _ ↦ ha' i) (fun i _ ↦ hex i) (fun i _ ↦ hex' i)
-    (fun i _ ↦ hf i) c c'
-  have hn := aux (-x)
-  simp only [LinearMap.neg_apply, neg_pos] at hn
-  simp only [Fin.forall_fin_two, coe_transverseLattices_chart, ↓reduceIte, one_ne_zero, aux x, hn]
-  exact ⟨fun h i ↦ (lt_or_gt_of_ne (hb i)).elim (h.2 i) (h.1 i),
-    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
-
-/-- Restrict a bundle map to the common torus, in the original modules. -/
-def transverseMap (φ : E ⟶ E') : M →ₗ[R] M' := by
-  let := act(a,M)
-  let := act(b,M')
-  have := tower(a,M)
-  have := tower(b,M')
-  exact ((L).laurentMap K φ).restrictScalars R
-
 local notation "ρ" => transverseMap ha hex hD hq he hu hf hp hx hb c ha' hex' hD' he' hf' hp' c'
-
-theorem transverseMap_apply (φ : E ⟶ E') (m : M) :
-    letI := act(a,M)
-    letI := act(b,M')
-    ρ φ m = (K).gluedLaurentEquiv (φ.app U ((L).gluedLaurentEquiv.symm m)) := by
-  let := act(a,M)
-  let := act(b,M')
-  exact (L).laurentMap_apply K φ m
-
-@[simp] theorem transverseMap_gluedLaurentEquiv (φ : E ⟶ E') (z : Γ(E, U)) :
-    letI := act(a,M)
-    letI := act(b,M')
-    ρ φ ((L).gluedLaurentEquiv z) = (K).gluedLaurentEquiv (φ.app U z) := by
-  let := act(a,M)
-  let := act(b,M')
-  rw [transverseMap_apply, LinearEquiv.symm_apply_apply]
-
-theorem transverseMap_injective : Function.Injective ρ := by
-  let := act(a,M)
-  let := act(b,M')
-  intro φ ψ e
-  exact (L).laurentMap_injective K (LinearMap.ext fun m ↦ DFunLike.congr_fun e m)
-
-@[simp] theorem transverseMap_id :
-    transverseMap ha hex hD hq he hu hf hp hx hb c ha hex hD he hf hp c (𝟙 E) = LinearMap.id := by
-  let := act(a,M)
-  ext z
-  exact DFunLike.congr_fun ((L).laurentMap_id) z
-
-variable {M'' : Type u} [AddCommGroup M''] [Module R M'']
-    {S : ι → ℤ → Submodule R M''} {d'' : ι → ℤ}
-    (ha'' : ∀ i, Antitone (S i)) (hex'' : ∀ i, ⨆ n, S i n = ⊤)
-    (hD'' : Function.Surjective (filtrationDiagonal S d''))
-    [Module.Finite R (intersectionStep S d'')] [Module.Projective R (intersectionStep S d'')]
-    {b' : OrientedTorus o h q →ₐ[R] Module.End R M''}
-    (he'' : ∀ i, IsRayEquivariant b' (v i) (S i))
-    (hf'' : ∀ i, Module.Finite R ((S i 0).Subquotient (S i 1)))
-    (hp'' : ∀ i, Module.Projective R ((S i 0).Subquotient (S i 1))) (c'' : ι → ℤ)
-
-local notation "E''" => ObjectProperty.FullSubcategory.obj
-  (transverseBundle ha'' hex'' hD'' hq he'' hu hf'' hp'' hx hb c'')
-
-@[simp] theorem transverseMap_comp (φ : E ⟶ E') (ψ : E' ⟶ E'') :
-    transverseMap ha hex hD hq he hu hf hp hx hb c ha'' hex'' hD'' he'' hf'' hp'' c'' (φ ≫ ψ) =
-      (transverseMap ha' hex' hD' hq he' hu hf' hp' hx hb c'
-        ha'' hex'' hD'' he'' hf'' hp'' c'' ψ).comp (ρ φ) := by
-  let := act(a,M)
-  let := act(b,M')
-  let := act(b',M'')
-  ext z
-  exact DFunLike.congr_fun ((L).laurentMap_comp K
-    (transverseLattices ha'' hex'' hD'' hq he'' hu hf'' hp'' hx hb c'') φ ψ) z
 
 variable {y : Dual ℤ N} (hy : y (o.transverse h x) = 1)
 
@@ -168,7 +87,9 @@ theorem comp_transverseConnection_eq_iff (φ : E ⟶ E') :
   let := act(a,M)
   let := act(b,M')
   rw [transverseConnection_def, transverseConnection_def, a.semiconj_iff_projectionShift b hy,
-    and_iff_right (show ∀ (p : R[T;T⁻¹]) m, ρ φ (p • m) = p • ρ φ m from
+    coe_transverseMap,
+    and_iff_right (show ∀ (p : R[T;T⁻¹]) m, (L).laurentMap K φ (p • m) =
+      p • (L).laurentMap K φ m from
       fun p m ↦ map_smul ((L).laurentMap K φ) p m)]
   exact (L).comp_gluedConnection_eq_iff L (a.projectionShift hy) K K (b.projectionShift hy)
     (a.bijective_projectionShift hy) (b.bijective_projectionShift hy) φ φ
@@ -188,7 +109,9 @@ theorem mapsTo_transverseMap (φ : E ⟶ E')
     Set.MapsTo (ρ φ) (P i (c i + n)) (Q i (c' i + n)) := by
   let := act(a,M)
   let := act(b,M')
-  exact (charts ((square φ).mp hφ)).mp ((L).mapsTo_laurentMap_chart K φ) i n
+  apply (charts ((square φ).mp hφ)).mp _ i n
+  rw [coe_transverseMap]
+  exact (L).mapsTo_laurentMap_chart K φ
 
 include hv in
 /-- A linear map comes from a unique horizontal bundle morphism exactly
@@ -207,9 +130,16 @@ theorem existsUnique_transverseMap_eq_iff (g : M →ₗ[R] M') :
     let f : M →ₗ[R[T;T⁻¹]] M' :=
       { g.toAddMonoidHom with map_smul' := ((a.semiconj_iff_projectionShift b hy g).mp hg).1 }
     obtain ⟨φ, heq, huq⟩ := ((L).existsUnique_laurentMap_eq_iff K f).mpr ((charts hg).mpr hc)
-    have e : ρ φ = g := LinearMap.ext fun m ↦ DFunLike.congr_fun heq m
-    exact ⟨φ, ⟨(square φ).mpr (by rwa [e]), e⟩, fun ψ hψ ↦
-      huq ψ (LinearMap.ext fun m ↦ DFunLike.congr_fun hψ.2 m)⟩
+    have e : ρ φ = g := by
+      apply LinearMap.ext
+      rw [coe_transverseMap, heq]
+      intro
+      rfl
+    refine ⟨φ, ⟨(square φ).mpr (by rwa [e]), e⟩, fun ψ hψ ↦ huq ψ ?_⟩
+    apply LinearMap.ext
+    rw [← coe_transverseMap, hψ.2]
+    intro
+    rfl
 
 /-- At fixed cuts on distinct rays the construction is fully faithful
 for the integral filtrations, before imposing stability. -/
@@ -239,17 +169,6 @@ local notation "eHom" => transverseHomEquiv ha hex hD hq he hu hf hp hx hb c
 @[simp] theorem transverseMap_transverseHomEquiv_symm (g) :
     ρ ((eHom).symm g).val = g.val := by
   rw [← transverseHomEquiv_apply (hy := hy) (hv := hv), Equiv.apply_symm_apply]
-
-local notation "ρ'" => transverseMap ha' hex' hD' hq he' hu hf' hp' hx hb c' ha hex hD he hf hp c
-
-/-- Restricting the inverse of a bundle isomorphism recovers the inverse
-of its restriction. No horizontality is needed. -/
-theorem transverseMap_inv_eq_symm (φ : E ≅ E') (g : M ≃ₗ[R] M') (e : ρ φ.hom = g.toLinearMap) :
-    ρ' φ.inv = g.symm.toLinearMap := by
-  have h : (ρ' φ.inv).comp (ρ φ.hom) = LinearMap.id := by
-    rw [← transverseMap_comp, Iso.hom_inv_id, transverseMap_id]
-  rw [e] at h
-  simpa only [LinearMap.id_comp] using (g.eq_comp_toLinearMap_symm _ LinearMap.id).mpr h
 
 include hv in
 /-- A torus identification extends to a unique horizontal bundle isomorphism
