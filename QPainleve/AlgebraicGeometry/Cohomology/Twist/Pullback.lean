@@ -98,6 +98,20 @@ theorem pullbackTwistedCohomologyMap_comp
   simp only [pullbackTwistedCohomologyMap_apply, ← pullbackCohomologyMap_comp,
     comp_whiskerRight, Category.assoc, Functor.Monoidal.μ_δ_assoc]
 
+/-- With bijective comparison maps for both twisted modules, an isomorphism
+acts bijectively on the extended cohomology groups. -/
+theorem bijective_pullbackTwistedCohomologyMap_of_isIso
+    (hM : Function.Bijective (cohomologyBaseChange H (M ⊗ L) i))
+    (hN : Function.Bijective (cohomologyBaseChange H (N ⊗ L) i))
+    (a : (G).obj M ⟶ (G).obj N) [IsIso a] :
+    Function.Bijective (pullbackTwistedCohomologyMap H L i hN a) := by
+  refine Function.bijective_iff_has_inverse.mpr
+    ⟨pullbackTwistedCohomologyMap H L i hM (inv a), fun x ↦ ?_, fun x ↦ ?_⟩
+  · rw [← LinearMap.comp_apply, ← pullbackTwistedCohomologyMap_comp, IsIso.hom_inv_id,
+      pullbackTwistedCohomologyMap_id, LinearMap.id_apply]
+  · rw [← LinearMap.comp_apply, ← pullbackTwistedCohomologyMap_comp, IsIso.inv_hom_id,
+      pullbackTwistedCohomologyMap_id, LinearMap.id_apply]
+
 private theorem surjective_cohomologyMap_tensor_iff (f : (G).obj M ⟶ (G).obj N) :
     Function.Surjective (cohomologyMapBaseLinear S Y (δ G M L ≫ (f ▷ (G).obj L) ≫ μ G N L) i) ↔
       Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
