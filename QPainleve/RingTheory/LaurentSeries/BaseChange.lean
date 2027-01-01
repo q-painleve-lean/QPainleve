@@ -86,7 +86,7 @@ theorem isScalarTower_iff_algebraMap_eq_mapRingHom :
 variable [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
 
 /-- The coefficient map preserves the coordinate unit. -/
-@[simp] theorem units_map_algebraMap_unitX :
+@[simp] theorem map_algebraMap_unitX :
     Units.map (algebraMap R⸨X⸩ S⸨X⸩ : R⸨X⸩ →* S⸨X⸩) unitX = unitX := by
   rw [isScalarTower_iff_algebraMap_eq_mapRingHom.mp inferInstance]
   exact map_mapRingHom_unitX (algebraMap R S)
@@ -104,7 +104,7 @@ theorem _root_.LinearMap.span_image_unitX_zpow (f : M →ₗ[R⸨X⸩] N) (a : �
       (unitX : S⸨X⸩ˣ) ^ a • span S⟦X⟧ (f '' s) := by
   have he (x : M) : f ((unitX : R⸨X⸩ˣ) ^ a • x) = (unitX : S⸨X⸩ˣ) ^ a • f x := by
     rw [Units.smul_def, map_smul, ← algebraMap_smul S⸨X⸩,
-      ← units_map_algebraMap_unitX (R := R) (S := S), ← map_zpow]
+      ← map_algebraMap_unitX (R := R) (S := S), ← map_zpow]
     rfl
   exact Function.Semiconj.span_image_smul (f := ⇑f) (u := (unitX : R⸨X⸩ˣ) ^ a)
     (v := (unitX : S⸨X⸩ˣ) ^ a) he S⟦X⟧ s

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Finiteness.Basic
+public import QPainleve.LinearAlgebra.Span.Basic
 
 /-! # Finite generation of image spans in a square of scalar extensions -/
 
@@ -24,17 +25,5 @@ theorem Submodule.FG.span_image_of_tower {R A S B M N : Type*}
     {P : Submodule R M} (hP : P.FG) (f : M →ₗ[A] N) :
     (Submodule.span S (f '' (P : Set M))).FG := by
   obtain ⟨s, hs, rfl⟩ := Submodule.fg_def.mp hP
-  refine Submodule.fg_def.mpr ⟨f '' s, hs.image f, le_antisymm
-    (Submodule.span_mono (Set.image_mono Submodule.subset_span)) ?_⟩
-  refine Submodule.span_le.mpr (Set.image_subset_iff.mpr fun x hx ↦ ?_)
-  change f x ∈ Submodule.span S (f '' s)
-  induction hx using Submodule.span_induction with
-  | mem x hx => exact Submodule.subset_span ⟨x, hx, rfl⟩
-  | zero => simp
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul r x _ hx =>
-    have h : f (r • x) = (r • (1 : S)) • f x := by
-      rw [← smul_one_smul A r x, map_smul, ← smul_one_smul B (r • (1 : A)),
-        ← smul_one_smul B (r • (1 : S)), smul_one_smul A, smul_one_smul S]
-    rw [h]
-    exact Submodule.smul_mem _ _ hx
+  rw [Submodule.span_image_span_of_tower (B := B)]
+  exact Submodule.fg_span (hs.image f)
