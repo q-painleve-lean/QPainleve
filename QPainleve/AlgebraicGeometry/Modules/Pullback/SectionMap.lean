@@ -42,12 +42,7 @@ def pullbackSectionsHom :
   letI := IsScalarTower.of_compHom Γ(X, U) Γ(Y, V) Γ(B(N), V)
   let hbase := (p.isBaseChange_pullbackSectionsLE_appLE M hU hV h).linearMapLeftRightHom
     ((j(N)).toLinearMapOfCompHom fun _ _ ↦ rfl)
-  exact
-    { toFun := hbase
-      map_add' := hbase.map_add
-      map_smul' := fun r f ↦ by
-        ext x
-        exact DFunLike.congr_fun (hbase.map_smul r f) x }
+  exact hbase.toSemilinearMapOfCompHom (σ := (p.appLE U V h).hom) (fun _ _ ↦ rfl)
 
 local notation "bc" => pullbackSectionsHom p hU hV h
 
@@ -63,6 +58,7 @@ local notation "bc" => pullbackSectionsHom p hU hV h
     (p.isBaseChange_pullbackSectionsLE_appLE M hU hV h)
     ((j(N)).toLinearMapOfCompHom fun _ _ ↦ rfl) f x
   rw [LinearMap.coe_toLinearMapOfCompHom, LinearMap.coe_toLinearMapOfCompHom] at e
+  simp only [pullbackSectionsHom, LinearMap.coe_toSemilinearMapOfCompHom]
   exact e
 
 /-- A pulled-back section map is uniquely determined by its values on
