@@ -61,8 +61,7 @@ theorem existsUnique_of_X_smul_le (L : ProjectiveLattice R⟦X⟧ K M)
     rw [SetLike.mem_coe, ← (span K _).smul_mem_iff_of_isUnit hK,
       IsScalarTower.algebraMap_smul]
     exact subset_span (hx x hL)
-  refine ⟨⟨P, Module.Finite.iff_fg.mp hf, hp, hs⟩, rfl, fun N hN ↦ ext fun x ↦ ?_⟩
-  change x ∈ N.toSubmodule.restrictScalars R ↔ x ∈ W
-  rw [hN]
+  exact ⟨⟨P, Module.Finite.iff_fg.mp hf, hp, hs⟩, rfl, fun _ hN ↦
+    toSubmodule_injective (restrictScalars_injective R _ _ hN)⟩
 
 end TauCeti.ProjectiveLattice

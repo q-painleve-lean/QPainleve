@@ -6,11 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.PowerSeries.ProjectiveModification
-public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
+public import QPainleve.ToricQConnection.Cyclic.Slope
 public import QPainleve.ToricQConnection.Cyclic.Flag.Quotient
 public import QPainleve.ToricQConnection.Cyclic.Flag.Jet
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
 # Projective lattice flags at a cyclic end
@@ -33,69 +31,12 @@ open LinearEquiv
 
 namespace QPainleve.ToricQConnection
 
-/-- Multiplication by the formal coordinate on the punctured module,
-viewed over the coefficient ring. -/
-def coordinate (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
-    [Module R⸨X⸩ M] [IsScalarTower R R⸨X⸩ M] : M ≃ₗ[R] M :=
-  (smulOfUnit (unitX : R⸨X⸩ˣ)).restrictScalars R
-
-omit [IsScalarTower R R⟦X⟧ M] in
-theorem coordinate_apply (x : M) : coordinate R M x = (PowerSeries.X : R⟦X⟧) • x := by
-  change (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) • x = _
-  rw [← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsScalarTower.algebraMap_smul]
-
-omit [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M] in
-theorem coordinate_zpow_apply (k : ℤ) (x : M) :
-    (coordinate R M ^ k) x = (unitX : R⸨X⸩ˣ) ^ k • x := by
-  let f : (M ≃ₗ[R⸨X⸩] M) →* (M ≃ₗ[R] M) :=
-    { toFun := restrictScalars R
-      map_one' := rfl
-      map_mul' := fun _ _ ↦ rfl }
-  change (f (smulOfUnit unitX) ^ k) x = _
-  rw [← map_zpow, smulOfUnit_zpow]
-  rfl
-
 variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a u v : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
 
 local notation "Z" => coordinate R M
 local notation "T" => (Z ^ u * F ^ v)
 local notation "P" => L.toSubmodule.restrictScalars R
-
-/-- Semilinearity for rescaling implies the cyclic commutation relation. -/
-theorem mul_coordinate (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) :
-    F * Z = smulOfUnit p * Z * F := by
-  ext x
-  have he := rescale_val_unitX_zpow p 1
-  rw [zpow_one, zpow_one, mul_comm] at he
-  change F ((↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) • x) = (p : R) • Z (F x)
-  rw [hF, he, mul_smul, IsScalarTower.algebraMap_smul, ← PowerSeries.algebraMap_eq,
-    IsScalarTower.algebraMap_smul]
-  rfl
-
-namespace HasCyclicStep
-
-variable (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
-include c
-
-/-- The projective lattice witnesses the slope on the punctured factor. -/
-theorem hasLatticeSlope (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) :
-    QPainleve.LaurentSeries.HasLatticeSlope R F ((a : ℚ) / m) := by
-  have hc := IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-    L.toSubmodule
-  refine QPainleve.LaurentSeries.HasLatticeSlope.of_rescale hm L.fg hc.toIsHausdorff
-    L.span_eq_top hF ?_
-  have e := c.turn
-  rw [mul_smul, zpow_neg, inv_smul_eq_iff, zpow_natCast] at e
-  have he := congrArg (fun U : Submodule R M ↦ (U : Set M)) e
-  change (⇑(F ^ m)) '' (L.toSubmodule : Set M) =
-    (⇑(Z ^ a)) '' (L.toSubmodule : Set M) at he
-  rw [FunLike.coe_pow_eq_iterate, show ⇑(Z ^ a) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ a • x from
-    funext (coordinate_zpow_apply a)] at he
-  exact he
-
-end HasCyclicStep
 
 namespace HasCyclicFlag
 
@@ -148,9 +89,8 @@ theorem existsUnique_lattice (hm : 0 < m) (k : ℤ) (j : Fin (r + 1)) :
   have he' : (N.map e).toSubmodule.restrictScalars R = T ^ k • C j := by
     rw [ProjectiveLattice.toSubmodule_map]
     exact he
-  refine ⟨N.map e, he', fun N' hN' ↦ ProjectiveLattice.ext fun x ↦ ?_⟩
-  change x ∈ N'.toSubmodule.restrictScalars R ↔ x ∈ (N.map e).toSubmodule.restrictScalars R
-  rw [hN', he']
+  exact ⟨N.map e, he', fun _ hN' ↦ ProjectiveLattice.toSubmodule_injective
+    (restrictScalars_injective R _ _ (hN'.trans he'.symm))⟩
 
 end HasCyclicFlag
 
@@ -160,7 +100,7 @@ part of the data. -/
 @[ext] structure CyclicEndFlag (p : Rˣ) (F : M ≃ₗ[R] M) (m : ℕ) (a : ℤ)
     (t : Fin r → R) (d : Fin r → ℕ) (L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) where
   /-- The denominator of the slope is positive. -/
-  positive : 0 < m
+  m_pos : 0 < m
   /-- The operator is semilinear for rescaling the local coordinate. -/
   semilinear : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x
   /-- The inverse images of the ordered steps in the first quotient. -/
@@ -184,14 +124,14 @@ include D in
 slope separation results apply to any two such factors. -/
 theorem hasLatticeSlope : QPainleve.LaurentSeries.HasLatticeSlope R F ((a : ℚ) / m) := by
   obtain ⟨_, _, h⟩ := D.flag
-  exact h.cyclic.hasLatticeSlope D.positive D.semilinear
+  exact h.cyclic.hasLatticeSlope D.m_pos D.semilinear
 
 private theorem exists_lattice (k : ℤ) (j : Fin (r + 1)) :
     ∃ N : ProjectiveLattice R⟦X⟧ R⸨X⸩ M, ∀ u v : ℤ, (m : ℤ) * u + a * v = 1 →
       N.toSubmodule.restrictScalars R =
         (Z ^ u * F ^ v) ^ k • (D.stage j).toSubmodule.restrictScalars R := by
   obtain ⟨u, v, h⟩ := D.flag
-  obtain ⟨N, he, _⟩ := h.existsUnique_lattice D.positive k j
+  obtain ⟨N, he, _⟩ := h.existsUnique_lattice D.m_pos k j
   exact ⟨N, fun _ _ hb ↦ he.trans (h.parameter_eq hb k j).symm⟩
 
 /-- The lattice at integral degree `k` and ordered step `j`. -/
@@ -205,10 +145,8 @@ theorem restrictScalars_lattice (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (j : 
 
 @[simp] theorem lattice_zero (j : Fin (r + 1)) : D.lattice 0 j = D.stage j := by
   obtain ⟨_, _, h⟩ := D.flag
-  apply ProjectiveLattice.ext
-  intro x
-  change x ∈ (D.lattice 0 j).toSubmodule.restrictScalars R ↔
-    x ∈ (D.stage j).toSubmodule.restrictScalars R
+  apply ProjectiveLattice.toSubmodule_injective
+  apply restrictScalars_injective R
   rw [D.restrictScalars_lattice h.cyclic.bezout, zpow_zero, one_smul]
 
 /-- At every degree the translated lattices form a cyclic flag with
@@ -221,7 +159,7 @@ theorem shift (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
 
 @[simp] theorem stage_last : D.stage (Fin.last r) = L := by
   obtain ⟨_, _, h⟩ := D.flag
-  exact ProjectiveLattice.ext fun x ↦ SetLike.ext_iff.mp h.flag.last x
+  exact ProjectiveLattice.toSubmodule_injective (restrictScalars_injective R _ _ h.flag.last)
 
 /-- Consecutive flags share their endpoint. -/
 theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
@@ -229,16 +167,24 @@ theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r)
   have he := (D.shift h.cyclic.bezout k).flag.first
   rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at he
   have hl := (D.shift h.cyclic.bezout (k + 1)).flag.last
-  exact ProjectiveLattice.ext fun x ↦ SetLike.ext_iff.mp (he.trans hl.symm) x
+  exact ProjectiveLattice.toSubmodule_injective
+    (restrictScalars_injective R _ _ (he.trans hl.symm))
 
 theorem monotone_lattice (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag
   exact fun _ _ hij ↦ (D.shift h.cyclic.bezout k).flag.monotone hij
 
+/-- Increasing the degree shrinks every stage of the refinement. -/
+theorem antitone_lattice (j : Fin (r + 1)) : Antitone fun k ↦ D.lattice k j := by
+  apply antitone_int_of_succ_le
+  intro k
+  exact (D.monotone_lattice (k + 1) (Fin.le_last j)).trans
+    ((D.lattice_first k).ge.trans (D.monotone_lattice k (Fin.zero_le j)))
+
 /-- Each Laurent monomial translates the full projective lattice chain
 by its weighted degree. In particular a full period is multiplication
 by the coordinate, and the difference operator moves by `a` steps. -/
-theorem translate (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
+theorem translate_eq (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
     (Z ^ i * F ^ j) • (D.lattice k l).toSubmodule.restrictScalars R =
       (D.lattice (k + (m * i + a * j)) l).toSubmodule.restrictScalars R := by
   obtain ⟨_, _, h⟩ := D.flag
@@ -258,8 +204,8 @@ private def stageEquiv (hm : 0 < m)
     · intro D E he
       apply CyclicEndFlag.ext
       funext j
-      exact ProjectiveLattice.ext fun x ↦ SetLike.ext_iff.mp
-        (congrFun (congrArg Subtype.val he) j) x
+      exact ProjectiveLattice.toSubmodule_injective
+        (restrictScalars_injective R _ _ (congrFun (congrArg Subtype.val he) j))
     · rintro ⟨C, h⟩
       have ex (j) : ∃ N : ProjectiveLattice R⟦X⟧ R⸨X⸩ M, N.toSubmodule.restrictScalars R = C j := by
         simpa only [zpow_zero, one_smul] using (h.existsUnique_lattice hm 0 j).exists

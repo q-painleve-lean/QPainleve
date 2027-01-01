@@ -38,14 +38,10 @@ variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
 formal coordinate. -/
 theorem lattice_add_period (k : ℤ) (j : Fin (r + 1)) :
     (D.lattice (k + m) j).toSubmodule = (PowerSeries.X : R⟦X⟧) • (D.lattice k j).toSubmodule := by
-  have he := D.translate k j 1 0
+  have he := D.translate_eq k j 1 0
   rw [zpow_one, zpow_zero, mul_one, mul_one, mul_zero, add_zero] at he
-  apply SetLike.coe_injective
-  have hs := congrArg (fun U : Submodule R M ↦ (U : Set M)) he.symm
-  change _ = (coordinate R M) '' ((D.lattice k j).toSubmodule : Set M) at hs
-  rw [show ⇑(coordinate R M) = fun x ↦ (PowerSeries.X : R⟦X⟧) • x from
-    funext (coordinate_apply (R := R))] at hs
-  exact hs
+  rw [coordinate_smul_restrictScalars] at he
+  exact restrictScalars_injective R _ _ he.symm
 
 /-- Each complete period, starting from any step, has coefficient rank
 `m * ∑ i, d i`. The two partial flags at its ends are complementary. -/
@@ -56,7 +52,7 @@ theorem finite_projective_rankAtStalk_period (k : ℤ) (j : Fin (r + 1)) :
       ∀ x : PrimeSpectrum R, rankAtStalk V x = m * ∑ i, d i := by
   obtain ⟨u, v, h⟩ := D.flag
   have H := h.finite_projective_rankAtStalk_stage_subquotient k (m - 1) j j
-  have hm := D.positive
+  have hm := D.m_pos
   dsimp only at H ⊢
   rw [show k + 1 + (↑(m - 1 : ℕ) : ℤ) = k + m by omega,
     ← D.restrictScalars_lattice h.cyclic.bezout, ← D.restrictScalars_lattice h.cyclic.bezout,
@@ -82,7 +78,7 @@ theorem rankAtStalk_lattice (k : ℤ) (j : Fin (r + 1)) (x : PrimeSpectrum R⟦X
 include D in
 /-- The rank of the ray factor on the punctured disc is forced by the
 flag and the denominator of its slope. -/
-theorem rankAtStalk (x : PrimeSpectrum R⸨X⸩) : Module.rankAtStalk M x = m * ∑ i, d i := by
+theorem rankAtStalk_eq (x : PrimeSpectrum R⸨X⸩) : Module.rankAtStalk M x = m * ∑ i, d i := by
   have he := L.toSubmodule.isBaseChange_subtype_of_span_eq_top
     (Submonoid.powers (PowerSeries.X : R⟦X⟧)) L.span_eq_top
   rw [Module.rankAtStalk_isBaseChange he]

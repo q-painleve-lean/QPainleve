@@ -14,7 +14,7 @@ import TauCeti.RingTheory.PowerSeries.Jacobson
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 
-/-! # Reading the rank of a projective power series module on the special fiber -/
+/-! # Reading the rank of a finite flat power series module on the special fiber -/
 
 public section
 
@@ -29,14 +29,13 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X�
 /-- The rank at any prime on the formal disc is the rank of the special
 fiber at the underlying coefficient prime. This holds pointwise even
 when the rank is not constant on the base. -/
-theorem rankAtStalk_eq_rankAtStalk_subquotient_X (P : Submodule R⟦X⟧ M)
-    [Module.Finite R⟦X⟧ P] [Module.Flat R⟦X⟧ P]
+theorem rankAtStalk_eq_rankAtStalk_quotient_X [Module.Finite R⟦X⟧ M] [Module.Flat R⟦X⟧ M]
     (x : PrimeSpectrum R⟦X⟧) :
-    rankAtStalk P x = rankAtStalk (P.Subquotient ((X : R⟦X⟧) • P))
+    rankAtStalk M x = rankAtStalk (R := R)
+      (M ⧸ Ideal.span {(X : R⟦X⟧)} • (⊤ : Submodule R⟦X⟧ M))
       (PrimeSpectrum.comap (algebraMap R R⟦X⟧) x) := by
   let I := Ideal.span {(X : R⟦X⟧)}
   let Q := R⟦X⟧ ⧸ I
-  let V := P.Subquotient ((X : R⟦X⟧) • P)
   obtain ⟨m, hm, hx⟩ := Ideal.exists_le_maximal _ x.isPrime.ne_top
   have hm' : (⟨m, hm.isPrime⟩ : PrimeSpectrum R⟦X⟧) ∈
       Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) := by
@@ -54,25 +53,35 @@ theorem rankAtStalk_eq_rankAtStalk_subquotient_X (P : Submodule R⟦X⟧ M)
       PrimeSpectrum.comap (algebraMap R Q) y := by
     rw [IsScalarTower.algebraMap_eq R R⟦X⟧ Q]
     exact fun _ h ↦ hxy h
-  let e : V ≃ₗ[R] (P ⧸ I • (⊤ : Submodule R⟦X⟧ P)) :=
-    (quotEquivOfEq _ _ (by
-      rw [← ideal_span_singleton_smul, comap_subtype_smul])).restrictScalars R
   let E := (quotientSpanXAlgEquiv R R).toLinearEquiv
   have : Module.Flat R Q := Module.Flat.of_linearEquiv E
   have : Module.Finite R Q := Module.Finite.equiv E.symm
-  let W := P ⧸ I • (⊤ : Submodule R⟦X⟧ P)
+  let W := M ⧸ I • (⊤ : Submodule R⟦X⟧ M)
   have : Module.Flat Q W :=
-    Module.Flat.of_linearEquiv (I.isBaseChange_mkQ_smul_top P).equiv.symm
+    Module.Flat.of_linearEquiv (I.isBaseChange_mkQ_smul_top M).equiv.symm
   have : Module.Flat R W := Module.Flat.trans R Q W
-  have : Module.Finite Q W := Module.Finite.equiv (I.isBaseChange_mkQ_smul_top P).equiv
+  have : Module.Finite Q W := Module.Finite.equiv (I.isBaseChange_mkQ_smul_top M).equiv
   have : Module.Finite R W := Module.Finite.trans Q W
-  have : Module.Flat R V := Module.Flat.of_linearEquiv e
-  have : Module.Finite R V := Module.Finite.equiv e.symm
   have hQ : Function.Surjective (algebraMap R Q) :=
     (bijective_algebraMap_of_linearEquiv E.symm).2
-  have he := IsBaseChange.of_surjective_algebraMap hQ (f := e.toLinearMap) e.bijective
-  rw [rankAtStalk_eq_of_le_of_finite_of_flat P hxy, rankAtStalk_eq_of_le_of_finite_of_flat V hc,
-    ← rankAtStalk_isBaseChange (I.isBaseChange_mkQ_smul_top P),
+  have he := IsBaseChange.of_surjective_algebraMap hQ
+    (f := LinearMap.id (M := W) (R := R)) Function.bijective_id
+  rw [rankAtStalk_eq_of_le_of_finite_of_flat M hxy, rankAtStalk_eq_of_le_of_finite_of_flat W hc,
+    ← rankAtStalk_isBaseChange (I.isBaseChange_mkQ_smul_top M),
     ← rankAtStalk_isBaseChange he]
+
+/-- The submodule version identifies the special fiber as the subquotient
+by the image of multiplication by the variable. -/
+theorem rankAtStalk_eq_rankAtStalk_subquotient_X (P : Submodule R⟦X⟧ M)
+    [Module.Finite R⟦X⟧ P] [Module.Flat R⟦X⟧ P]
+    (x : PrimeSpectrum R⟦X⟧) :
+    rankAtStalk P x = rankAtStalk (P.Subquotient ((X : R⟦X⟧) • P))
+      (PrimeSpectrum.comap (algebraMap R R⟦X⟧) x) := by
+  let I := Ideal.span {(X : R⟦X⟧)}
+  let V := P.Subquotient ((X : R⟦X⟧) • P)
+  let e : V ≃ₗ[R] (P ⧸ I • (⊤ : Submodule R⟦X⟧ P)) :=
+    (quotEquivOfEq _ _ (by
+      rw [← ideal_span_singleton_smul, comap_subtype_smul])).restrictScalars R
+  rw [rankAtStalk_eq_of_equiv e, rankAtStalk_eq_rankAtStalk_quotient_X]
 
 end PowerSeries
