@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
 public import TauCeti.LinearAlgebra.LinearMap.RestrictScalars
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-! # Semilinear pullback on the torus of the projective line -/
 
@@ -128,5 +129,51 @@ def qShiftTorusLinearization :
     qShiftTorusLinearization R q f (qShiftTorusSections R q M x) = f x := by
   simpa only [qShiftTorusLinearization_symm_apply] using
     DFunLike.congr_fun ((qShiftTorusLinearization R q).symm_apply_apply f) x
+
+/-- Commutation with the linearizations on the shifted sheaves is equivalent
+to intertwining the two semilinear operators on ordinary Laurent sections. -/
+theorem comp_qShiftTorusLinearization_eq_iff
+    {M' N' : (projectiveLine R).Modules}
+    (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (g : Γ(M', U) →ₛₗ[τ] Γ(N', U))
+    (φ : M ⟶ M') (v : Γ(N, U) →ₗ[Γ(P, U)] Γ(N', U)) :
+    v.comp (qShiftTorusLinearization R q f) =
+        (qShiftTorusLinearization R q g).comp (((pullback shift).map φ).appₗ U) ↔
+      ∀ x, v (f x) = g (φ.appₗ U x) := by
+  rw [LinearMap.ext_iff, (bijective_qShiftTorusSections R q M).surjective.forall]
+  simp only [LinearMap.comp_apply, qShiftTorusLinearization_apply, Hom.appₗ_apply,
+    qShiftTorusSections_naturality]
+
+variable (i : Fin 2)
+
+local notation "pᵢ" => ite (i = 0) q q⁻¹
+
+/-- View the same section map as semilinear for the local Laurent action. -/
+def semilinearTorusMapAt (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    Γ(M, U) →ₛₗ[((rescaleEquiv pᵢ).toRingEquiv : R[T;T⁻¹] →+* R[T;T⁻¹])] Γ(N, U) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  let := laurentModuleAt R σM i
+  letI := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+  have := isScalarTower_laurentModuleAt_sections R M i
+  have := isScalarTower_laurentModuleAt_sections R σM i
+  have := compatibleSMul_laurentModuleAt R σM N i
+  refine ((qShiftTorusLinearization R q f).restrictScalars R[T;T⁻¹]).comp
+    (LinearMap.restrictScalarsₛₗ («τ» := (rescaleEquiv pᵢ).toRingEquiv.toRingHom) ?_
+      ((shift).pullbackSectionsLE M U U hshift))
+  intro a
+  change _ = torusCoordinateAlgEquiv R i (rescaleEquiv pᵢ a)
+  rw [rescaleEquiv_apply]
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · exact qShift_appLE_torusCoordinateAlgEquiv_zero R q a
+  · exact qShift_appLE_torusCoordinateAlgEquiv_one R q a
+
+@[simp↓] theorem semilinearTorusMapAt_apply (f : Γ(M, U) →ₛₗ[τ] Γ(N, U)) (x : Γ(M, U)) :
+    semilinearTorusMapAt R q i f x = f x := by
+  dsimp only [semilinearTorusMapAt]
+  erw [LinearMap.comp_apply, LinearMap.restrictScalars_apply]
+  simp only [LinearMap.restrictScalarsₛₗ_apply, ← qShiftTorusSections_apply,
+    qShiftTorusLinearization_apply]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

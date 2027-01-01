@@ -7,15 +7,16 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Expansion
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import TauCeti.RingTheory.Flat.IsBaseChange
 
 /-! # Formal extension criterion for morphisms on the torus -/
 
 public noncomputable section
 
-open scoped PowerSeries LaurentSeries TensorProduct
+open scoped PowerSeries LaurentSeries TensorProduct Pointwise
 open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 
@@ -63,6 +64,15 @@ in the Laurent expansion, including for negative powers. -/
     algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
 
 open TauCeti.LaurentSeries in
+/-- The image of torus sections is stable in both directions under
+the parameter of either chart. -/
+@[simp] theorem unitX_smul_range_torusExpansion :
+    (unitX : R⸨X⸩ˣ) • Set.range (torusExpansion R M i) = Set.range (torusExpansion R M i) := by
+  let := laurentModuleAt R M i
+  exact ((LinearMap.range (torusExpansion R M i)).restrictScalars R
+    |>.exists_restrictScalars_laurentPolynomial_iff).mp ⟨_, rfl⟩
+
+open TauCeti.LaurentSeries in
 /-- Multiplication by the parameter restricted from the chart becomes
 multiplication by the local variable. -/
 @[simp] theorem torusExpansion_restrict_affineCoordinate_smul (x : Γ(M, U)) :
@@ -76,6 +86,19 @@ theorem isBaseChange_torusExpansion : letI := laurentModuleAt R M i
     IsBaseChange R⸨X⸩ (torusExpansion R M i) :=
   letI := laurentModuleAt R M i
   TensorProduct.isBaseChange _ _ _
+
+/-- Expansion at one end already separates torus sections of a flat Laurent module.
+There is no requirement of faithful flatness for the Laurent series algebra. -/
+theorem injective_torusExpansion
+    (h : letI := laurentModuleAt R M i
+         Module.Flat R[T;T⁻¹] Γ(M, U)) :
+    Function.Injective (torusExpansion R M i) := by
+  let := laurentModuleAt R M i
+  have : FaithfulSMul R[T;T⁻¹] R⸨X⸩ := by
+    rw [faithfulSMul_iff_algebraMap_injective]
+    simpa only [funext algebraMap_eq_toLaurentSeries] using
+      (toLaurentSeries_injective (R := R))
+  exact (isBaseChange_torusExpansion R M i).injective_of_flat
 
 /-- The submodule generated over the formal disc by regular sections. -/
 def formalChart : Submodule R⟦X⟧ (torusExpansionModule R M i) :=
@@ -123,6 +146,13 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
   have := compatibleSMul_laurentModuleAt R M N i
   exact (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩
 
+/-- The extension is scalar extension of the map in the local Laurent coordinate. -/
+theorem torusExpansionMap_eq_baseChange (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    letI := compatibleSMul_laurentModuleAt R M N i
+    torusExpansionMap R i f = (f.restrictScalars R[T;T⁻¹]).baseChange R⸨X⸩ := by rfl
+
 @[simp] theorem torusExpansionMap_tmul (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (a : R⸨X⸩) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
@@ -130,7 +160,7 @@ def torusExpansionMap (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)) :
     torusExpansionMap R i f (a ⊗ₜ[R[T;T⁻¹]] x) = a ⊗ₜ[R[T;T⁻¹]] f x := by
   let := laurentModuleAt R M i
   let := laurentModuleAt R N i
-  rw [torusExpansionMap, LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
+  rw [torusExpansionMap_eq_baseChange, LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
 
 @[simp] theorem torusExpansionMap_torusExpansion (f : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (x : Γ(M, U)) :

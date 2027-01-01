@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.Lattice
+public import QPainleve.RingTheory.LaurentSeries.Lattice.Basic
 public import TauCeti.LinearAlgebra.Matrix.EntryFiltration
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Weighted determinant estimates for Laurent matrices

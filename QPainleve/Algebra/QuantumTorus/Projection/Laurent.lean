@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Projection.Basic
 public import QPainleve.LinearAlgebra.Dual.Primitive
+public import TauCeti.Algebra.Algebra.Tower
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 
 /-! # Laurent coordinates on the components of a character projection -/
@@ -139,3 +140,30 @@ theorem mem_projectionGrade_zero_iff (a : A) :
     mem_projectionGrade_iff_existsUnique o h q hw 0 a
 
 end Orientation
+
+namespace QPainleve.IntegralTorus
+
+open LaurentPolynomial
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {x : Dual ℤ N} {w : N} (hw : x w = 1)
+
+variable {R M : Type*} [CommSemiring R] {q : Rˣ} [AddCommMonoid M] [Module R M]
+    (a : OrientedTorus o h q →ₐ[R] Module.End R M)
+
+local notation "p" => rayOperatorEquiv o h q hw a
+
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+
+/-- In projection coordinates the Laurent variable acts by the first ray operator. -/
+theorem lsmul_T_one_eq_rayOperatorEquiv_X :
+    letI := Module.compHom M (laurentEval (R := R) X).toRingHom
+    haveI := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
+    Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = (p).X.val := by
+  let := Module.compHom M (laurentEval (R := R) X).toRingHom
+  have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
+  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
+  exact laurentEval_T_one (R := R) X
+
+end QPainleve.IntegralTorus

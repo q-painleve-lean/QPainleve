@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Laurent.Basic
+public import QPainleve.Algebra.QuantumTorus.Laurent.RationalShift
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.AffineChart
-import QPainleve.Algebra.Module.LocalizedModule.Semilinear
 
 /-! # Extending a torus shift to the generic fiber -/
 
@@ -47,14 +46,8 @@ theorem existsUnique_genericFiber_shift {τ : X.functionField →+* X.functionFi
   have := E.isLocalizedModule_chartSectionsToGenericFiber j
   have hx' : Algebra.lsmul K K Γ(E.obj, j ''ᵁ ⊤) (T 1 : K[T;T⁻¹]) = p.X.val :=
     LinearMap.ext hx
-  have hs : (K[T;T⁻¹]⁰).map (rescaleEquiv q).toRingEquiv.toRingHom = K[T;T⁻¹]⁰ :=
-    MulEquivClass.map_nonZeroDivisors (rescaleEquiv q)
-  have he := IsLocalizedModule.existsUnique_bijective_semilinear_of_map_eq
-    X.functionField X.functionField (E.chartSectionsToGenericFiber j)
-    (E.chartSectionsToGenericFiber j) (p.laurentShift hx') hs (p.laurentShift_bijective hx')
-    (τ := τ) (fun a ↦ by
-      change τ (j.chartToFunctionField a) = j.chartToFunctionField (rescaleEquiv q a)
-      rw [hτ, rescaleEquiv_apply])
-  simpa only [Function.Semiconj, laurentShift_apply, chartSectionsToGenericFiber_apply] using he
+  have he := p.existsUnique_rationalShift hx' X.functionField (E.chartSectionsToGenericFiber j)
+    (τ := τ) hτ
+  simpa only [Function.Semiconj, chartSectionsToGenericFiber_apply] using he
 
 end QPainleve.IntegralTorus.Operators

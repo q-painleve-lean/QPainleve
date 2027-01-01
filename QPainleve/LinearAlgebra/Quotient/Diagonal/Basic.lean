@@ -35,4 +35,22 @@ theorem exact_subtype_pi_mkQ {M : Type*} [AddCommGroup M] [Module R M] (H : ι �
   rw [LinearMap.exact_iff, ker_pi, range_subtype]
   simp only [ker_mkQ]
 
+/-- Above a family admitting simultaneous lifts, the intersection remembers
+the order of every row. The two families may cross. -/
+theorem iInf_le_iInf_iff_of_surjective_pi_mkQ (h : Surjective Δ)
+    {A B : ι → Submodule R W} (ha : P ≤ A) (hb : P ≤ B) :
+    (⨅ i, A i) ≤ (⨅ i, B i) ↔ A ≤ B := by
+  classical
+  refine ⟨fun hle i x hx ↦ ?_, fun h ↦ iInf_mono h⟩
+  obtain ⟨y, hy⟩ := (surjective_pi_mkQ_iff_exists_sub_mem P).mp h
+    (fun j ↦ if j = i then x else 0)
+  have hi : x - y ∈ P i := by simpa using hy i
+  have hm : y ∈ ⨅ j, A j := by
+    refine (mem_iInf _).mpr fun j ↦ ?_
+    by_cases hj : j = i
+    · subst j
+      simpa using (A i).sub_mem hx (ha i hi)
+    · exact ha j (by simpa [hj] using hy j)
+  simpa using (B i).add_mem (hb i hi) ((mem_iInf _).mp (hle hm) i)
+
 end Submodule
