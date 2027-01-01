@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
+public import QPainleve.AlgebraicGeometry.Scheme.AffineChart.Coordinates
 import Mathlib.RingTheory.Polynomial.Ideal
 import TauCeti.Algebra.Regular.SMul
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
@@ -143,6 +144,19 @@ theorem appLE_polynomialChartι_awayToSection (i : Fin 2)
   rw [chartSectionsEquiv_apply, Scheme.Hom.appIso_hom', ← CommRingCat.comp_apply,
     ← CommRingCat.comp_apply, ← Category.assoc, Scheme.Hom.map_appLE'] at h
   exact h
+
+attribute [local instance] Scheme.algebraOfOver in
+/-- The polynomial point chart realizes the usual dehomogenization isomorphism. -/
+theorem chartAlgEquivOfEq_polynomialChartι (i : Fin 2) :
+    (polynomialChartι R i).chartAlgEquivOfEq (polynomialChartι_over R i)
+      (by rw [Scheme.Hom.image_top_eq_opensRange, opensRange_polynomialChartι]) =
+        affineCoordinateAlgEquiv R i := by
+  apply AlgEquiv.coe_toAlgHom_injective
+  apply Polynomial.algHom_ext
+  simp only [AlgEquiv.coe_toAlgHom, affineCoordinateAlgEquiv_X]
+  rw [← AlgEquiv.eq_symm_apply]
+  rw [Scheme.Hom.chartAlgEquivOfEq_symm_apply, affineCoordinate_def,
+    appLE_polynomialChartι_awayToSection, AlgEquiv.apply_symm_apply]
 
 variable {A : Type u} [CommRing A] (f : R →+* A) (i : Fin 2) (a : A)
 

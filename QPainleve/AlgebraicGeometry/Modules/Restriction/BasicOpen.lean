@@ -59,16 +59,17 @@ theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens}
 
 open Filter in
 /-- A map on a principal open has a uniform denominator on all sections of a
-finitely generated source over the larger affine open. No injectivity of the
-target restriction is needed for this assertion about images. -/
+finitely generated source over the larger quasi-compact quasi-separated open.
+The target restriction need not be injective. -/
 theorem eventually_mapsTo_range_basicOpen {N : X.Modules} {U V : X.Opens}
-    (hU : IsAffineOpen U) [Module.Finite Γ(X, U) Γ(N, U)]
+    (hc : IsCompact (U : Set X)) (hs : IsQuasiSeparated (U : Set X))
+    [Module.Finite Γ(X, U) Γ(N, U)]
     (r : Γ(X, U)) (h : V ≤ U) (hV : V = X.basicOpen r)
     (g : Γ(N, V) →ₗ[Γ(X, V)] Γ(M, V)) :
     ∀ᶠ n : ℕ in atTop, Set.MapsTo (fun x ↦ X.presheaf.map (homOfLE h).op r ^ n • g x)
       (Set.range (N.presheaf.map (homOfLE h).op)) (Set.range (M.presheaf.map (homOfLE h).op)) := by
   subst V
-  have := M.isLocalizedModule_basicOpenRestrict hU r
+  have := M.isLocalizedModule_basicOpenRestrict_of_qcqs hc hs r
   let a := (g.restrictScalars Γ(X, U)).comp (N.basicOpenRestrict r)
   obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := Γ(X, U)) (M := Γ(N, U))
   have he : ∀ᶠ n : ℕ in atTop, ∀ x ∈ (s : Set Γ(N, U)),

@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basi
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Extension
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Transition
-public import QPainleve.AlgebraicGeometry.Scheme.AffineChart.Coordinates
 
 /-! # Laurent coordinates and both polynomial inclusions on the projective line -/
 
@@ -43,18 +42,6 @@ theorem image_torusChart_top : torusChart R i ''ᵁ ⊤ = U := by
 /-- Laurent coordinates on the common open, with parameter the coordinate of chart `i`. -/
 def torusCoordinateAlgEquiv : R[T;T⁻¹] ≃ₐ[R] Γ(P, U) :=
   (torusChart R i).chartAlgEquivOfEq (torusChart_over R i) (image_torusChart_top R i)
-
-/-- The polynomial point chart realizes the usual dehomogenization isomorphism. -/
-theorem chartAlgEquivOfEq_polynomialChartι :
-    (polynomialChartι R i).chartAlgEquivOfEq (polynomialChartι_over R i)
-      (by rw [Scheme.Hom.image_top_eq_opensRange, opensRange_polynomialChartι]) =
-        affineCoordinateAlgEquiv R i := by
-  apply AlgEquiv.coe_toAlgHom_injective
-  apply Polynomial.algHom_ext
-  simp only [AlgEquiv.coe_toAlgHom, affineCoordinateAlgEquiv_X]
-  rw [← AlgEquiv.eq_symm_apply]
-  rw [Scheme.Hom.chartAlgEquivOfEq_symm_apply, affineCoordinate_def,
-    appLE_polynomialChartι_awayToSection, AlgEquiv.apply_symm_apply]
 
 /-- Restricting from either affine chart is the ordinary polynomial inclusion
 in the corresponding Laurent coordinate. -/

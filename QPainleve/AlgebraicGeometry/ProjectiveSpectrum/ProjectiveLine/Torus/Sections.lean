@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Coordinates
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
+import TauCeti.Algebra.Algebra.Tower
 
 /-! # The two polynomial lattices in Laurent sections -/
 
@@ -45,9 +46,8 @@ theorem isScalarTower_laurentModule :
     letI := sectionsBaseModule R M U
     IsScalarTower R R[T;T⁻¹] Γ(M, U) := by
   let := sectionsBaseModule R M U
-  refine IsScalarTower.of_algebraMap_smul fun r x ↦ ?_
-  rw [laurentModule_smul, AlgEquiv.commutes]
-  rfl
+  have := isScalarTower_sectionsBaseModule R M U
+  exact (torusCoordinateAlgEquiv R 0).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
 
 /-- In particular, monomials act by powers of the transition unit. -/
 theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
@@ -106,7 +106,8 @@ theorem eventually_mapsTo_chartRange {N : (projectiveLine R).Modules}
     (g : Γ(N, U) →ₗ[Γ(P, U)] Γ(M, U)) :
     ∀ᶠ n : ℕ in atTop, Set.MapsTo (fun x ↦ torusCoordinateAlgEquiv R i (T n) • g x)
       (chartRange R N i) (chartRange R M i) := by
-  have he := M.eventually_mapsTo_range_basicOpen (isAffineOpen_basicOpen_coord R i)
+  have hU := isAffineOpen_basicOpen_coord R i
+  have he := M.eventually_mapsTo_range_basicOpen hU.isCompact hU.isQuasiSeparated
     (affineCoordinate R i) (inf_basicOpen_coord_le R i)
     (by rw [basicOpen_affineCoordinate, Proj.basicOpen_mul]) g
   filter_upwards [he] with n hn
