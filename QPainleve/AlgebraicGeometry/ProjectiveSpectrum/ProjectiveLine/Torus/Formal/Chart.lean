@@ -94,6 +94,18 @@ theorem injective_torusExpansion
 def formalChart : Submodule R⟦X⟧ (torusExpansionModule R M i) :=
   Submodule.span R⟦X⟧ (torusExpansion R M i '' chartRange R M i)
 
+namespace FormalChartQuotient
+
+/-- Use the additive group of the formal chart with the same monoid projection
+as its power series module. This keeps quotient inference from unfolding the
+tensor product of Laurent series and torus sections. -/
+scoped instance addCommGroup (V : (projectiveLine R).Modules)
+    (i : Fin 2) : AddCommGroup (formalChart R V i) :=
+  { (inferInstance : AddCommGroup (formalChart R V i)) with
+    toAddCommMonoid := inferInstance }
+
+end FormalChartQuotient
+
 theorem formalChart_eq_span :
     formalChart R M i = Submodule.span R⟦X⟧ (torusExpansion R M i '' chartRange R M i) := by rfl
 

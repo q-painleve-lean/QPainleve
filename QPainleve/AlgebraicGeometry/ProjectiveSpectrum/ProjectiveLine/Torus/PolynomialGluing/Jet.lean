@@ -25,18 +25,6 @@ open scoped PowerSeries Pointwise
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry.projectiveLine.FormalChartQuotient
-
-/-- Use the additive group of the formal chart with the same monoid projection
-as its power series module. This keeps quotient inference from unfolding the
-tensor product of Laurent series and torus sections. -/
-scoped instance addCommGroup (R : Type u) [CommRing R] (V : (projectiveLine R).Modules)
-    (i : Fin 2) : AddCommGroup (formalChart R V i) :=
-  { (inferInstance : AddCommGroup (formalChart R V i)) with
-    toAddCommMonoid := inferInstance }
-
-end TauCeti.AlgebraicGeometry.projectiveLine.FormalChartQuotient
-
 namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
 
 variable {R : Type u} [CommRing R] {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M]
@@ -90,11 +78,9 @@ theorem map_formalJetEquiv_map_mkQ (n : ℕ) (P : Submodule (Polynomial R) (L.ch
 
 /-- A formal section admits a polynomial approximation to every order. -/
 theorem exists_formalExpansion_sub_mem (n : ℕ) (y : F) :
-    ∃ x : L.chart i, j x - y ∈ W(n) := by
-  obtain ⟨a, ha⟩ := (L.formalJetEquiv i n).surjective (Submodule.Quotient.mk y)
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ a
-  rw [formalJetEquiv_mk] at ha
-  exact ⟨x, (Submodule.Quotient.eq _).mp ha⟩
+    ∃ x : L.chart i, j x - y ∈ W(n) :=
+  (L.isBaseChange_formalExpansion i).exists_sub_mem_pow_smul_top parameter_eq
+    (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) n y
 
 /-- Formal expansion detects membership in a polynomial condition
 with parameter-power-torsion quotient. -/

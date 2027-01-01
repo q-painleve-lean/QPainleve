@@ -7,7 +7,8 @@ module
 
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
-public import QPainleve.RingTheory.Patching.Truncation
+public import QPainleve.RingTheory.Ideal.Quotient.Operations
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -15,19 +16,6 @@ public noncomputable section
 
 open Submodule
 open scoped Pointwise
-
-/-- A scalar multiple of the entire module extends to the corresponding
-multiple of the target module. -/
-theorem IsBaseChange.span_image_smul_top {R S M N : Type*} [CommSemiring R] [CommSemiring S]
-    [Algebra R S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    [Module S N] [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f) (z : R) :
-    span S (f '' (z • (⊤ : Submodule R M) : Submodule R M)) =
-      algebraMap R S z • (⊤ : Submodule S N) := by
-  rw [coe_pointwise_smul, show (↑(⊤ : Submodule R M) : Set M) = Set.univ from rfl,
-    ← hf.span_range_eq_top, ← span_smul, ← Set.image_univ]
-  congr 1
-  exact Set.image_comm (g := (z • ·)) (g' := (algebraMap R S z • ·))
-    (fun x ↦ by rw [map_smul, IsScalarTower.algebraMap_smul])
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
@@ -46,6 +34,16 @@ include hf hw in
 theorem span_image_pow_smul_top (n : ℕ) :
     span S (f '' (V(n) : Submodule R M)) = W(n) := by
   rw [hf.span_image_smul_top, map_pow, hw]
+
+include hf hw in
+/-- Surjectivity modulo the parameter yields representatives at every order. -/
+theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
+    ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
+    (n : ℕ) (y : N) : ∃ x, f x - y ∈ W(n) := by
+  rw [← hf.span_image_pow_smul_top hw n]
+  apply hf.exists_sub_mem_span_image hs
+  exact (isTorsion'_quotient_iff _ _).mpr fun x ↦
+    ⟨z ^ n, ⟨n, rfl⟩, Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top⟩
 
 variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
     ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
@@ -71,7 +69,7 @@ def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
 
 @[simp] theorem jetEquiv_symm_mk (x : M) :
     (hf.jetEquiv hw hq).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
-  (hf.jetEquiv hw hq).symm_apply_eq.mpr (by simp)
+  hf.quotientEquivOfIsTorsionBySet_symm_mk _ hq _ x
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
@@ -79,9 +77,7 @@ theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
         (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow z h)) hq)
         (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow z h)) x) =
       factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow w h)) (hf.jetEquiv hw hq x) := by
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [jetEquiv_mk]
-  exact hf.jetEquiv_mk hw _ x
+  exact hf.quotientEquivOfIsTorsionBySet_factor _ hq _ _ _ _ _ _ x
 
 /-- Original and extended conditions cut out the very same submodule
 of jets. No bound on `P` is necessary, since taking jets adds the
@@ -89,28 +85,6 @@ order-`n` vanishing condition to the kernel. -/
 theorem map_jetEquiv_map_mkQ (P : Submodule R M) :
     (P.map V(n).mkQ).map (hf.jetEquiv hw hq).toLinearMap =
       ((span S (f '' P)).map W(n).mkQ).restrictScalars R := by
-  let e := hf.jetEquiv hw hq
-  have he : span S (f '' (V(n) ⊔ P : Submodule R M)) =
-      W(n) ⊔ span S (f '' P) := by
-    rw [← hf.span_image_pow_smul_top hw n]
-    simp only [hf.span_image_eq_map_baseChange, baseChange_sup, Submodule.map_sup]
-  have hc : ((W(n) ⊔ span S (f '' P)).restrictScalars R).comap f = V(n) ⊔ P := by
-    rw [← he]
-    apply hf.comap_span_image_eq_of_isTorsionBySet hq
-    apply (Module.isTorsionBySet_span_singleton_iff _).mpr
-    exact (Module.isTorsionBy_quotient_iff _ _).mpr fun x ↦
-      mem_sup_left (Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top)
-  ext y
-  obtain ⟨a, rfl⟩ := e.surjective y
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ a
-  change e (Submodule.Quotient.mk x) ∈ (P.map V(n).mkQ).map e.toLinearMap ↔
-    e (Submodule.Quotient.mk x) ∈ (span S (f '' P)).map W(n).mkQ
-  rw [mem_map_equiv, LinearEquiv.symm_apply_apply,
-    show e (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (f x) from hf.jetEquiv_mk hw hq x]
-  change x ∈ (P.map V(n).mkQ).comap V(n).mkQ ↔
-    f x ∈ ((span S (f '' P)).map W(n).mkQ).comap W(n).mkQ
-  rw [comap_map_mkQ, comap_map_mkQ, ← hc]
-  rfl
+  exact hf.map_quotientEquivOfIsTorsionBySet_map_mkQ _ hq _ P
 
 end IsBaseChange

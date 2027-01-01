@@ -235,6 +235,36 @@ theorem gluedLaurentEquiv_symm_apply (x : M) :
     L.gluedLaurentEquiv '' chartRange R E i = (L.chart i : Set M) :=
   (gluedTorusEquiv_image_chartRange R L.toTorusLattices i).trans (L.range_toTorusLattices_res i)
 
+/-- In either chart coordinate the gluing comparison is polynomial-linear. -/
+def gluedPolynomialEquiv (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := laurentModuleAt R E i
+    letI := Module.compHom Γ(E, U) (algebraMap (Polynomial R) R[T;T⁻¹])
+    Γ(E, U) ≃ₗ[Polynomial R] M := by
+  let := chartPolynomialModule R M i
+  let := laurentModuleAt R E i
+  let := Module.compHom Γ(E, U) (algebraMap (Polynomial R) R[T;T⁻¹])
+  exact LinearEquiv.symm {
+    toFun := fun x ↦ L.gluedLaurentEquiv.symm x
+    invFun := fun x ↦ L.gluedLaurentEquiv x
+    left_inv := L.gluedLaurentEquiv.apply_symm_apply
+    right_inv := L.gluedLaurentEquiv.symm_apply_apply
+    map_add' := _root_.map_add L.gluedLaurentEquiv.symm
+    map_smul' p x := by
+      change L.gluedLaurentEquiv.symm (p • x) =
+        Polynomial.toLaurent p • L.gluedLaurentEquiv.symm x
+      rw [chartPolynomialModule_smul,
+        ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
+        L.gluedLaurentEquiv.symm.map_smul,
+        laurentModuleAt_smul R E 0, AlgEquiv.apply_symm_apply,
+        restrict_affineCoordinateAlgEquiv, laurentModuleAt_smul R E i] }
+
+@[simp] theorem gluedPolynomialEquiv_apply (i : Fin 2) (x : Γ(E, U)) :
+    L.gluedPolynomialEquiv i x = L.gluedLaurentEquiv x := by rfl
+
+@[simp] theorem gluedPolynomialEquiv_symm_apply (i : Fin 2) (x : M) :
+    (L.gluedPolynomialEquiv i).symm x = L.gluedLaurentEquiv.symm x := by rfl
+
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
 
 variable [Module R M] [IsScalarTower R R[T;T⁻¹] M]

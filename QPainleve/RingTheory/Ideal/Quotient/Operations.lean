@@ -14,13 +14,14 @@ public section
 
 namespace Ideal
 
-variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {I J : Ideal R}
+variable {R S : Type*} [CommRing R] [CommRing S] {f : R →+* S} {I J : Ideal R}
 
 /-- An isomorphism modulo an ideal descends to every larger ideal, in particular
 from a thickening to any lower order. No flatness assumption is needed. -/
 theorem quotientMap_bijective_of_le (h : I ≤ J)
-    (hq : Function.Bijective (quotientMap (I.map (algebraMap R S)) (algebraMap R S) le_comap_map)) :
-    Function.Bijective (quotientMap (J.map (algebraMap R S)) (algebraMap R S) le_comap_map) := by
+    (hq : Function.Bijective (quotientMap (I.map f) f le_comap_map)) :
+    Function.Bijective (quotientMap (J.map f) f le_comap_map) := by
+  let := f.toAlgebra
   have ht : Module.IsTorsionBySet R (R ⧸ J) I :=
     (Module.isTorsionBySet_quotient_iff _ _).mpr fun x _ ha ↦ J.mul_mem_right x (h ha)
   let e := Algebra.TensorProduct.quotIdealMapEquivTensorQuot S J
