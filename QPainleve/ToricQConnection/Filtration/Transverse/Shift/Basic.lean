@@ -5,17 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
+public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization
 
 /-!
 # The transverse shift on the projective line
 
 The pullback of the bundle at a cut is canonically isomorphic, given a
 complementary character, to the bundle at the translated cut. On the torus
-the same construction at the original cut yields the difference connection
-by inverting the linearization.
+the inverse agrees with the connection at the original cut.
 -/
 
 public noncomputable section
@@ -111,40 +109,7 @@ theorem eq_transverseShiftIso_iff (φ : σE ≅ E(c')) :
     PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
     projectionShift_apply]
 
-/-- At the original cut, invert the linearization on the torus. This applies
-both to the untwisted cut and to the one shifted at infinity. -/
-def transverseConnection : Γ(E(c), U) ≃ₗ[Γ(projectiveLine R, U)] Γ(σE, U) :=
-  letI := act
-  L(c).gluedConnection L(c) F (bijective_projectionShift a hy)
-
 local notation "A" => transverseConnection ha hex hD hq he hu hf hp hx hb c hy
-
-theorem transverseConnection_def :
-    letI := act
-    A = L(c).gluedConnection L(c) F (bijective_projectionShift a hy) := by rfl
-
-theorem transverseConnection_symm_apply (z : Γ(σE, U)) :
-    letI := act
-    (A).symm z = L(c).gluedLinearization L(c) F z := by
-  let := act
-  exact L(c).gluedConnection_symm_apply L(c) F (bijective_projectionShift a hy) z
-
-/-- Recover the given character operator as `A⁻¹ σ`. -/
-@[simp] theorem gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections (z : Γ(E(c), U)) :
-    letI := act
-    L(c).gluedLaurentEquiv ((A).symm (σ z)) =
-      a (of (ofAdd y)) (L(c).gluedLaurentEquiv z) := by
-  let := act
-  rw [transverseConnection_symm_apply,
-    PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
-    projectionShift_apply]
-
-theorem transverseConnection_apply_eq_iff (z w : Γ(E(c), U)) :
-    letI := act
-    A z = σ w ↔ L(c).gluedLaurentEquiv z = a (of (ofAdd y)) (L(c).gluedLaurentEquiv w) := by
-  let := act
-  rw [← projectionShift_apply a hy]
-  exact L(c).gluedConnection_apply_eq_iff L(c) F (bijective_projectionShift a hy) z w
 
 /-- On the translated cut the inverse of the global isomorphism agrees with
 the connection via the identity of the two Laurent modules. -/
@@ -156,44 +121,5 @@ theorem transverseShiftIso_inv_app (z : Γ(E(c'), U)) :
   rw [← hw, eq_comm, transverseConnection_apply_eq_iff, LinearEquiv.apply_symm_apply,
     ← gluedLaurentEquiv_transverseShiftIso_hom_app ha hex hD hq he hu hf hp hx hb c hy, hw]
   simp
-
-/-- The inverse linearization is characterized by its difference operator. -/
-theorem eq_transverseConnection_iff
-    (B : Γ(E(c), U) ≃ₗ[Γ(projectiveLine R, U)] Γ(σE, U)) :
-    letI := act
-    B = A ↔ ∀ z, L(c).gluedLaurentEquiv (B.symm (σ z)) =
-      a (of (ofAdd y)) (L(c).gluedLaurentEquiv z) := by
-  let := act
-  constructor
-  · rintro rfl
-    exact gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections
-      ha hex hD hq he hu hf hp hx hb c hy
-  intro hB
-  apply LinearEquiv.symm_bijective.injective
-  ext z
-  obtain ⟨w, rfl⟩ := (bijective_qShiftTorusSections R q E(c)).surjective z
-  apply L(c).gluedLaurentEquiv.injective
-  rw [hB, gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections]
-
-/-- Replacing `y` by `y + k x` changes the connection by precomposition
-with `T^(-k)`. This is the inverse form of the left factor `T^k` in the shift. -/
-theorem transverseConnection_add_smul (k : ℤ) (z : Γ(E(c), U)) :
-    transverseConnection ha hex hD hq he hu hf hp hx hb c
-      (show (y + k • x) (o.transverse h x) = 1 by simp [hy]) z =
-      A ((T (-k) : R[T;T⁻¹]) • z) := by
-  let := act
-  have hy' : (y + k • x) (o.transverse h x) = 1 := by simp [hy]
-  let B := transverseConnection ha hex hD hq he hu hf hp hx hb c hy'
-  obtain ⟨w, rfl⟩ := ((B.symm.surjective).comp
-    (bijective_qShiftTorusSections R q E(c)).surjective) z
-  change B (B.symm (σ w)) = A ((T (-k) : R[T;T⁻¹]) • B.symm (σ w))
-  rw [LinearEquiv.apply_symm_apply, eq_comm, transverseConnection_apply_eq_iff,
-    LinearEquiv.map_smul]
-  have hw : L(c).gluedLaurentEquiv (B.symm (σ w)) =
-      projectionShift a hy' (L(c).gluedLaurentEquiv w) := by
-    unfold B
-    rw [gluedLaurentEquiv_transverseConnection_symm_qShiftTorusSections, projectionShift_apply]
-  rw [hw, projectionShift_add_smul a hy, ← mul_smul, ← T_add, neg_add_cancel, T_zero, one_smul,
-    projectionShift_apply]
 
 end QPainleve.IntegralTorus

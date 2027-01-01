@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Basic
+public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.ConnectionPoles
-import QPainleve.Algebra.QuantumTorus.Ray.Order
+import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
 
 /-!
 # Exact pole orders of the transverse difference connection

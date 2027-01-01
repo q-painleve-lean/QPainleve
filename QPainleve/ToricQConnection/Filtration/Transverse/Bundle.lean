@@ -69,6 +69,30 @@ def transverseLattices :
   exact PolynomialLattices.ofDiagonal ha hex hD hb X hX.1 (fun i j _ _ ↦ hfin i j)
     (fun i j _ _ ↦ hproj i j) hX.2 c
 
+universe u
+
+open TauCeti.AlgebraicGeometry in
+/-- The untwisted projective-line bundle at cut `c`. -/
+abbrev transverseBundle
+    {ι : Type*} [Finite ι] {R M : Type u} [CommRing R]
+    [AddCommGroup M] [Module R M] {q : Rˣ}
+    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hD : Function.Surjective (filtrationDiagonal P d))
+    [Module.Finite R (intersectionStep P d)] [Module.Projective R (intersectionStep P d)]
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+    {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    (hu : ∀ i, IsPrimitive (v i))
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    (hp : ∀ i, Module.Projective R ((P i 0).Subquotient (P i 1)))
+    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ) :
+    FiniteLocallyFreeSheaf (projectiveLine R) :=
+  letI := Module.compHom M
+    (laurentEval (R := R) (Units.map a.toMonoidHom (o.projectionX h q x))).toRingHom
+  PolynomialLattices.bundle (transverseLattices ha hex hD hq he hu hf hp hx hb c)
+
 /-- In the common Laurent module, the chart at zero imposes the positive bounds
 and the chart at infinity imposes the negative ones. Together with
 `PolynomialLattices.gluedLaurentEquiv_image_chartRange` this computes the two
