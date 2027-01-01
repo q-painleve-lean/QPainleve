@@ -34,7 +34,7 @@ def homSpace (X Y : RayModule.{u, w} o h q v) :
     (LinearMap.compRight R (Y.action z))) ⊓
   ⨅ i, ⨅ n, (X.step i n).compatibleMaps (Y.step i n)
 
-theorem mem_homSpace_iff (f : X.carrier →ₗ[R] Y.carrier) :
+@[simp] theorem mem_homSpace_iff (f : X.carrier →ₗ[R] Y.carrier) :
     f ∈ homSpace X Y ↔ (∀ z, Function.Semiconj f (X.action z) (Y.action z)) ∧
       ∀ i n, Set.MapsTo f (X.step i n) (Y.step i n) := by
   simp only [homSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_eqLocus,

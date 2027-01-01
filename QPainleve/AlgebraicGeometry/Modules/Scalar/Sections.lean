@@ -21,12 +21,12 @@ universe u
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M N : X.Modules}
 
-attribute [local instance] sectionsBaseModule
-
 /-- Scalar multiplication on sheaf morphisms gives scalar multiplication
 on sections over each open, through the structural action of the base. -/
-@[simp] theorem Hom.smul_app_apply (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
+theorem Hom.smul_app_apply (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
+    letI := sectionsBaseModule R N U
     (r • φ).app U x = r • φ.app U x := by
+  let := sectionsBaseModule R N U
   rw [smul_eq_comp_globalSectionsSmul, Hom.comp_app, ConcreteCategory.comp_apply,
     globalSectionsSmul_app_apply]
   change _ = (X.baseRingToStructurePresheaf R).app (.op U) r • φ.app U x
