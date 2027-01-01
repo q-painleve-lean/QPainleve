@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Morphism
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+import TauCeti.Logic.Equiv.Basic
 
 /-!
 # Linearizing a semilinear map between glued polynomial lattices
@@ -150,5 +151,36 @@ theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff (hf : Function.Injecti
       ∀ i, f '' (L.chart i : Set M) = (K.chart i : Set N) := by
   rw [existsUnique_iso_appₗ_eq_gluedLinearization_iff_bijOn]
   exact forall_congr' fun _ ↦ ⟨Set.BijOn.image_eq, fun h ↦ h ▸ hf.bijOn_image⟩
+
+variable {M' N' : Type u}
+    [AddCommGroup M'] [Module R[T;T⁻¹] M'] [AddCommGroup N'] [Module R[T;T⁻¹] N']
+    (L' : PolynomialLattices R M') (K' : PolynomialLattices R N')
+    (g : M' →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N')
+
+/-- The square on the torus formed by two linearizations and two bundle
+maps commutes exactly when the original semilinear square does. -/
+theorem comp_gluedLinearization_eq_iff (φ : E(L) ⟶ E(L')) (ψ : E(K) ⟶ E(K')) :
+    (ψ.appₗ U).comp (L.gluedLinearization K f) =
+      (L'.gluedLinearization K' g).comp (((pullback (qShift R q).hom).map φ).appₗ U) ↔
+      ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
+  rw [gluedLinearization, gluedLinearization, comp_qShiftTorusLinearization_eq_iff,
+    L.gluedLaurentEquiv.surjective.forall]
+  refine forall_congr' fun z ↦ ?_
+  rw [laurentMap_gluedLaurentEquiv, laurentMap_apply, ← LinearEquiv.eq_symm_apply]
+  simp only [Hom.appₗ_apply]
+  rfl
+
+/-- Inverting the two linearizations gives the horizontal square
+for the connections, in the order `σ(φ) A = A' ψ`. -/
+theorem comp_gluedConnection_eq_iff (hf : Function.Bijective f) (hg : Function.Bijective g)
+    (φ : E(L) ⟶ E(L')) (ψ : E(K) ⟶ E(K')) :
+    (((pullback (qShift R q).hom).map φ).appₗ U).comp (L.gluedConnection K f hf).toLinearMap =
+      (L'.gluedConnection K' g hg).toLinearMap.comp (ψ.appₗ U) ↔
+      ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
+  rw [← L.comp_gluedLinearization_eq_iff K f L' K' g φ ψ,
+    ← LinearMap.coe_injective.eq_iff, ← LinearMap.coe_injective.eq_iff]
+  exact eq_comm.trans ((Equiv.comp_eq_comp_iff_symm_comp_eq_comp_symm
+    (L.gluedConnection K f hf).toEquiv (L'.gluedConnection K' g hg).toEquiv
+    (ψ.appₗ U) (((pullback (qShift R q).hom).map φ).appₗ U)).trans eq_comm)
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

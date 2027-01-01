@@ -7,8 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.ScalarExtension
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.RingTheory.LaurentSeries.Lattice
-import TauCeti.LinearAlgebra.TensorProduct.Basic
+import QPainleve.RingTheory.LaurentSeries.Lattice.Basic
 
 /-!
 # Separation by one Laurent expansion after arbitrary base change

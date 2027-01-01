@@ -44,7 +44,7 @@ local instance : IsLocalization (Algebra.algebraMapSubmonoid S⟦X⟧ T) S⸨X�
   rw [Algebra.algebraMapSubmonoid_powers, PowerSeries.algebraMap_X]
   exact LaurentSeries.of_powerSeries_localization
 
-local instance : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
+local instance coefficientTower : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
 
 variable (L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M)
 
@@ -78,22 +78,22 @@ local notation "U" => RelQuotient L K
 local notation "V" => RelQuotient (extendCoefficients hf L) (extendCoefficients hf K)
 
 /-- The map of relative quotients in the original power series coordinates. -/
-def relQuotientCoefficientsMap (h : K ≤ L) :
-    U →ₗ[R⟦X⟧] V :=
+def relQuotientCoefficientsMap (L K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) :
+    RelQuotient L K →ₗ[R⟦X⟧] RelQuotient (L.extendCoefficients hf) (K.extendCoefficients hf) :=
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  let e : S⟦X⟧ ⊗[R⟦X⟧] U ≃ₗ[S⟦X⟧] V := relQuotientBaseChangeEquiv T hf h
-  e.toLinearMap.restrictScalars R⟦X⟧ ∘ₗ
-    TensorProduct.mk R⟦X⟧ S⟦X⟧ U 1
+  Subquotient.map (p := L.toSubmodule) (q := K.toSubmodule)
+    (p' := (L.extendCoefficients hf).toSubmodule.restrictScalars R⟦X⟧)
+    (q' := (K.extendCoefficients hf).toSubmodule.restrictScalars R⟦X⟧)
+    (f.restrictScalars R⟦X⟧) (fun _ hx ↦ L.apply_mem_extendCoefficients hf hx)
+    (fun _ hx ↦ K.apply_mem_extendCoefficients hf hx)
 
 @[simp] theorem relQuotientCoefficientsMap_mk (x : L.toSubmodule) :
-    relQuotientCoefficientsMap hf h (Submodule.Quotient.mk x) =
+    relQuotientCoefficientsMap hf L K (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (⟨f x, L.apply_mem_extendCoefficients hf x.property⟩ :
         (L.extendCoefficients hf).toSubmodule) := by
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  change relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h
-    ((1 : S⟦X⟧) ⊗ₜ Submodule.Quotient.mk x) = _
-  rw [relQuotientBaseChangeEquiv_tmul_mk]
-  exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
+  unfold relQuotientCoefficientsMap
+  erw [Subquotient.map_mk]
+  rfl
 
 variable [Module R M] [IsScalarTower R R⟦X⟧ M] [Module S N] [IsScalarTower S S⟦X⟧ N]
 
@@ -106,14 +106,19 @@ local instance [Module R N] [IsScalarTower R S N] :
   have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
   infer_instance
 
+include h in
 /-- At the level of finite jets the induced map extends the coefficients
 over the ground ring itself. -/
 theorem isBaseChange_relQuotientCoefficientsMap [Module R N] [IsScalarTower R S N] :
-    IsBaseChange S ((relQuotientCoefficientsMap hf h).restrictScalars R) := by
+    IsBaseChange S ((relQuotientCoefficientsMap hf L K).restrictScalars R) := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
     (isTorsion'_relQuotient T L K)]
-  exact IsBaseChange.of_equiv (relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h) fun _ ↦ rfl
+  refine IsBaseChange.of_equiv (relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h) ?_
+  intro y
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  erw [relQuotientBaseChangeEquiv_tmul_mk, relQuotientCoefficientsMap_mk]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
 
 /-- Extension on an interval of lattices is tensoring the interval
 over the coefficient ring. -/
@@ -123,13 +128,13 @@ def relQuotientCoefficientsEquiv (h : K ≤ L) : S ⊗[R] U ≃ₗ[S] V := by
   exact (isBaseChange_relQuotientCoefficientsMap hf h).equiv
 
 @[simp] theorem relQuotientCoefficientsEquiv_tmul (s : S) (y : U) :
-    relQuotientCoefficientsEquiv hf h (s ⊗ₜ[R] y) = s • relQuotientCoefficientsMap hf h y := by
+    relQuotientCoefficientsEquiv hf h (s ⊗ₜ[R] y) = s • relQuotientCoefficientsMap hf L K y := by
   let := Module.compHom N (algebraMap R S)
   have := IsScalarTower.of_compHom R S N
   rw [relQuotientCoefficientsEquiv, IsBaseChange.equiv_tmul, LinearMap.restrictScalars_apply]
 
 @[simp] theorem relQuotientCoefficientsEquiv_symm_relQuotientCoefficientsMap (y : U) :
-    (relQuotientCoefficientsEquiv hf h).symm (relQuotientCoefficientsMap hf h y) =
+    (relQuotientCoefficientsEquiv hf h).symm (relQuotientCoefficientsMap hf L K y) =
       (1 : S) ⊗ₜ[R] y := by
   rw [LinearEquiv.symm_apply_eq, relQuotientCoefficientsEquiv_tmul, one_smul]
 
@@ -137,16 +142,8 @@ def relQuotientCoefficientsEquiv (h : K ≤ L) : S ⊗[R] U ≃ₗ[S] V := by
     (relQuotientCoefficientsEquiv hf h).symm
       (Submodule.Quotient.mk (⟨f x, L.apply_mem_extendCoefficients hf x.property⟩ :
         (L.extendCoefficients hf).toSubmodule)) = (1 : S) ⊗ₜ[R] Submodule.Quotient.mk x := by
-  rw [← relQuotientCoefficientsMap_mk hf h x,
+  rw [← relQuotientCoefficientsMap_mk hf (K := K) x,
     relQuotientCoefficientsEquiv_symm_relQuotientCoefficientsMap]
-
-theorem relQuotientCoefficientsEquiv_tmul_mk (s : S) (x : L.toSubmodule) :
-    relQuotientCoefficientsEquiv hf h (s ⊗ₜ Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (⟨s • f x, Submodule.smul_of_tower_mem _
-        s (L.apply_mem_extendCoefficients hf x.property)⟩ :
-        (L.extendCoefficients hf).toSubmodule) := by
-  rw [relQuotientCoefficientsEquiv_tmul, relQuotientCoefficientsMap_mk]
-  rfl
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))
@@ -175,7 +172,7 @@ theorem sup_span_image_eq_extendCoefficients :
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
     refine ⟨⟨f y, L.apply_mem_extendCoefficients hf y.property⟩,
       subset_span ⟨y, y.property, rfl⟩, ?_⟩
-    exact (relQuotientCoefficientsMap_mk hf h y).symm
+    exact (relQuotientCoefficientsMap_mk hf (K := K) y).symm
   have hs := congrArg (Submodule.map P.subtype) ((Submodule.map_mkQ_eq_top _ _).mp ha)
   rwa [Submodule.map_sup, map_comap_subtype, map_comap_subtype, map_subtype_top,
     inf_eq_right.mpr he, inf_eq_right.mpr hw] at hs

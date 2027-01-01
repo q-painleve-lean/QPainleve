@@ -29,7 +29,7 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
     {T' : Module.End S N}
 
-local instance : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
+attribute [local instance] coefficientTower
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))

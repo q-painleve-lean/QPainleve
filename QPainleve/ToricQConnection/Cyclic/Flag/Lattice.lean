@@ -26,7 +26,7 @@ open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 open LinearEquiv
 
@@ -168,7 +168,7 @@ theorem shift (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
   exact ProjectiveLattice.toSubmodule_injective (restrictScalars_injective R _ _ h.flag.last)
 
 /-- Consecutive flags share their endpoint. -/
-@[simp] theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
+theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
   obtain ⟨_, _, h⟩ := D.flag
   have he := (D.shift h.cyclic.bezout k).flag.first
   rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at he
@@ -218,15 +218,24 @@ theorem translate_eq (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
   exact MonomialFiber.ordered_smul_parameter (smulOfUnit_commute p Z) (smulOfUnit_commute p F)
     h.relation (smulOfUnit_smul p _) h.cyclic.bezout (h.turn l) i j k
 
+/-- An integral number of periods translates a stage by the corresponding
+signed power of the local parameter. -/
+theorem lattice_add_mul_period (k i : ℤ) (j : Fin (r + 1)) :
+    (D.lattice (k + m * i) j).toSubmodule = (unitX : R⸨X⸩ˣ) ^ i • (D.lattice k j).toSubmodule := by
+  have he := D.translate_eq k j i 0
+  rw [zpow_zero, mul_one, mul_zero, add_zero] at he
+  rw [smul_restrictScalars_of_forall (coordinate R M ^ i) ((unitX : R⸨X⸩ˣ) ^ i)
+    (coordinate_zpow_apply i)] at he
+  exact restrictScalars_injective R _ _ he.symm
+
 /-- One period on the projective chain multiplies each step by the
 formal coordinate. -/
 @[simp] theorem lattice_add_period (k : ℤ) (j : Fin (r + 1)) :
     (D.lattice (k + m) j).toSubmodule = (PowerSeries.X : R⟦X⟧) • (D.lattice k j).toSubmodule := by
-  have he := D.translate_eq k j 1 0
-  rw [zpow_one, zpow_zero, mul_one, mul_one, mul_zero, add_zero] at he
-  rw [smul_restrictScalars_of_forall (coordinate R M) (PowerSeries.X : R⟦X⟧)
-    coordinate_apply_eq_X_smul] at he
-  exact restrictScalars_injective R _ _ he.symm
+  have he := D.lattice_add_mul_period k 1 j
+  rw [mul_one, zpow_one] at he
+  exact he.trans (units_smul_eq_smul_of_val_eq
+    (val_unitX.trans PowerSeries.coe_X.symm) _)
 
 section
 
@@ -264,9 +273,9 @@ variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c �
     (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
     (t : Fin r → R) (d : Fin r → ℕ)
 
-private def stageEquiv (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
-    (hb : (m : ℤ) * u + a * v = 1) :
+/-- A projective lattice flag is equivalently a coefficient flag for any chosen
+Bézout parameter. All of its lattices are recovered from their underlying submodules. -/
+def stageEquiv (hb : (m : ℤ) * u + a * v = 1) :
     CyclicEndFlag p F m a t d L ≃ {C // HasCyclicFlag p Z F m a u v t d P C} :=
   Equiv.ofBijective (fun D ↦ ⟨_, D.hasCyclicFlag hb⟩) <| by
     constructor
@@ -282,16 +291,23 @@ private def stageEquiv (hm : 0 < m)
       have e : (fun j ↦ (N j).toSubmodule.restrictScalars R) = C := funext hN
       exact ⟨⟨hm, hF, N, u, v, e.symm ▸ h⟩, Subtype.ext e⟩
 
+@[simp] theorem stageEquiv_apply (hb : (m : ℤ) * u + a * v = 1)
+    (D : CyclicEndFlag p F m a t d L) (j : Fin (r + 1)) :
+    (stageEquiv hm hF t d hb D).val j = (D.stage j).toSubmodule.restrictScalars R := by rfl
+
+@[simp] theorem stageEquiv_symm_apply (hb : (m : ℤ) * u + a * v = 1)
+    (C : {C // HasCyclicFlag p Z F m a u v t d P C}) (j : Fin (r + 1)) :
+    (((stageEquiv hm hF t d hb).symm C).stage j).toSubmodule.restrictScalars R = C.val j := by
+  exact congrFun (congrArg Subtype.val ((stageEquiv hm hF t d hb).apply_symm_apply C)) j
+
 local notation "κ" => (a - 1) * ((m : ℤ) - 1) / 2
 
 /-- For any cyclic parameter, giving a projective lattice flag is
 equivalent to giving the ordered scalar flag on the first quotient. -/
-def quotientEquiv (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
-    (c : HasCyclicStep Z F m a u v P) (t : Fin r → R) (d : Fin r → ℕ) :
+def quotientEquiv :
     CyclicEndFlag p F m a t d L ≃ {B // IsScalarFlag (c.quotientTurn (mul_coordinate hF))
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B} :=
-  (stageEquiv t d hm hF c.bezout).trans (c.scalarFlagEquiv (mul_coordinate hF) t d).symm
+  (stageEquiv hm hF t d c.bezout).trans (c.scalarFlagEquiv (mul_coordinate hF) t d).symm
 
 @[simp] theorem quotientEquiv_apply (D : CyclicEndFlag p F m a t d L) (j : Fin (r + 1)) :
     (quotientEquiv hm hF c t d D).val j =
@@ -305,9 +321,8 @@ def quotientEquiv (hm : 0 < m)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B}) (j : Fin (r + 1)) :
     (((quotientEquiv hm hF c t d).symm B).stage j).toSubmodule.restrictScalars R =
       Subquotient.intermediate P (T • P) (B.val j) := by
-  let e := stageEquiv (L := L) t d hm hF c.bezout
-  have he := e.apply_symm_apply (c.scalarFlagEquiv (mul_coordinate hF) t d B)
-  exact (congrFun (congrArg Subtype.val he) j).trans (c.scalarFlagEquiv_apply _ _ _ _ j)
+  rw [quotientEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply]
+  exact c.scalarFlagEquiv_apply _ _ _ _ j
 
 end CyclicEndFlag
 
