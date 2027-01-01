@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
+import QPainleve.ToricQConnection.Cyclic.Flag.Isomorphism
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import QPainleve.Logic.Predicate
 import TauCeti.LinearAlgebra.Span.AddMonoidHom
@@ -155,5 +155,47 @@ theorem forall_mem_iff_existsUnique_equiv_lattice
         ((E.mapsTo_lattice_iff D hz' hi (k j) j).mp (e.toEquiv.bijOn_symm.mpr (hm j)).mapsTo)
   · rintro ⟨e, ⟨he, _, hm⟩, _⟩ j
     exact (ht j).mpr ⟨e, ⟨he, hm (k j) j⟩, fun x hx ↦ hu x e (hx.1.trans he.symm)⟩
+
+omit E in
+/-- For matching multiplicities the reverse implication on torus sections
+is needed at just one position. The forward tests may use a different
+degree at each step, independently of the reverse test. -/
+theorem forall_mem_lattice_iff_of_forall_mem_imp
+    (E' : CyclicEndFlag p G m a t' d K)
+    (hr : Function.Surjective ρ) (g : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(N, U))
+    {shift : Γ(M, U) → Γ(M, U)}
+    (hF : ∀ x : Γ(M, U), π (torusExpansion R M i (shift x)) = F (π (torusExpansion R M i x)))
+    (hG : ∀ x : Γ(M, U),
+      ρ (torusExpansion R N i (g (shift x))) = G (ρ (torusExpansion R N i (g x))))
+    (k : J → ℤ)
+    (hm : ∀ j x, π (torusExpansion R M i x) ∈ D.lattice (k j) j →
+      ρ (torusExpansion R N i (g x)) ∈ E'.lattice (k j) j)
+    (b : ℤ) (j : J)
+    (hj : ∀ x, ρ (torusExpansion R N i (g x)) ∈ E'.lattice b j →
+      π (torusExpansion R M i x) ∈ D.lattice b j) :
+    ∀ n l x, π (torusExpansion R M i x) ∈ D.lattice n l ↔
+      ρ (torusExpansion R N i (g x)) ∈ E'.lattice n l := by
+  obtain ⟨c, ⟨hc, hs, hmap⟩, hu⟩ :=
+    (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E' g.toLinearMap hF hG k).mp hm
+  have hforward := (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E'
+    g.toLinearMap hF hG (fun _ ↦ b)).mpr ⟨c, ⟨hc, hs, hmap⟩, hu⟩
+  obtain ⟨e, ⟨he, hb⟩, _⟩ := (forall_mem_iff_torusExpansion_iff_existsUnique R i hp ρ
+    (D.lattice b j).span_eq_top
+    (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
+      (E'.lattice b j).toSubmodule).toIsHausdorff hr
+    (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
+      (D.lattice b j).toSubmodule).toIsHausdorff g).mp fun x ↦ ⟨hforward j x, hj x⟩
+  have hec : c = e.toLinearMap := (LinearMap.cancel_right hp).mp (hc.trans he.symm)
+  subst c
+  have h₀ (l : J) : Set.MapsTo e (D.stage l) (E'.stage l) := by
+    simpa only [lattice_zero, LinearEquiv.coe_toLinearMap] using hmap 0 l
+  have hi := (D.bijective_and_forall_map_lattice_eq_iff_map_lattice_eq E'
+    (f := e.toLinearMap.restrictScalars R⟦X⟧) hs h₀ b j).mpr
+    (le_antisymm (map_le_iff_le_comap.mpr hb.mapsTo) hb.surjOn)
+  intro n
+  apply (forall_mem_iff_existsUnique_equiv_lattice R i hp D E' hr g hF hG (fun _ ↦ n)).mpr
+  refine ⟨e, ⟨he, hs, fun n l ↦ ⟨hmap n l, e.injective.injOn, (hi.2 n l).ge⟩⟩, ?_⟩
+  exact fun _ h ↦ LinearEquiv.toLinearMap_injective ((LinearMap.cancel_right hp).mp
+    (h.1.trans he.symm))
 
 end QPainleve.ToricQConnection.CyclicEndFlag

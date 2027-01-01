@@ -68,8 +68,7 @@ theorem mapsTo_lattice_iff_map_baseChange_le
   rw [hf.map_baseChange_le_iff_mapsTo_of_lattice he hv hu' hv' h]
   refine D.mapsTo_lattice_iff E (b := b) ?_ hF k j
   intro x
-  rw [← coordinate_apply, ← coordinate_apply, coordinate_apply_eq_X_smul,
-    coordinate_apply_eq_X_smul, map_smul]
+  simpa only [coordinate_apply] using b.map_laurentSeries_coordinate x
 
 end
 

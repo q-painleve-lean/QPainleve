@@ -18,6 +18,8 @@ open TauCeti TauCeti.LaurentSeries Submodule QPainleve.LaurentSeries
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
+section
+
 variable {R S M N : Type*} [CommRing R] [CommRing S]
     [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
     [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
@@ -61,5 +63,30 @@ theorem span_image_lattice_eq_iff {b : M → N}
   rw [D.restrictScalars_lattice h.cyclic.bezout, E.restrictScalars_lattice h.cyclic.bezout,
     coe_pointwise_smul, coe_pointwise_smul, e]
   exact (MulAction.injective ((coordinate S N ^ u * G ^ v) ^ k)).eq_iff
+
+end
+
+variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
+    [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommGroup N] [Module R N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+    [IsScalarTower R R⟦X⟧ N] [IsScalarTower R⟦X⟧ R⸨X⸩ N]
+    {p q : Rˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[R] N} {m r r' : ℕ} {a : ℤ}
+    {t : Fin r → R} {d : Fin r → ℕ} {t' : Fin r' → R} {d' : Fin r' → ℕ}
+    {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M} {K : ProjectiveLattice R⟦X⟧ R⸨X⸩ N}
+    (D : CyclicEndFlag p F m a t d L) (E : CyclicEndFlag q G m a t' d' K)
+
+/-- For a power series linear intertwiner, equality of images between
+two chosen steps propagates to all their simultaneous translates. -/
+theorem map_lattice_eq_iff {f : M →ₗ[R⟦X⟧] N} (hF : ∀ x, f (F x) = G (f x))
+    (k : ℤ) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
+    (D.lattice k i).toSubmodule.map f = (E.lattice k j).toSubmodule ↔
+      (D.stage i).toSubmodule.map f = (E.stage j).toSubmodule := by
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ N
+  have ht := D.span_image_lattice_eq_iff E (b := f)
+    (fun x ↦ by simpa only [coordinate_apply] using f.map_laurentSeries_coordinate x) hF k i j
+  change span R⟦X⟧ (f '' (D.lattice k i).toSubmodule) = _ ↔
+    span R⟦X⟧ (f '' (D.stage i).toSubmodule) = _ at ht
+  simpa only [← map_span, span_eq] using ht
 
 end QPainleve.ToricQConnection.CyclicEndFlag
