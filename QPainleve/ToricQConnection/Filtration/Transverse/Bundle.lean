@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
 public import QPainleve.Algebra.QuantumTorus.Projection.Equivariant
 import QPainleve.Algebra.QuantumTorus.Laurent.Projective
 import QPainleve.LinearAlgebra.Dual.Primitive
