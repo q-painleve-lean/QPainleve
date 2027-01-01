@@ -9,12 +9,13 @@ public import QPainleve.Algebra.Cluster.Tropical.Label
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfRealization
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.Realization.Relations.Boundary
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # Boundary labels of signed loops in a marked toric presentation

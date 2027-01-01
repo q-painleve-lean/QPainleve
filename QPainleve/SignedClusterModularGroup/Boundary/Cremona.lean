@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 public import QPainleve.AlgebraicGeometry.Chow.Cremona
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 
@@ -362,26 +362,26 @@ variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
 
 local notation "a" =>
   (fun j ↦ Additive.ofMul (primeDivisorClass
-    (boundaryPrimeEmbedding D (Scheme.NodalCycleNumbering.boundaryPrimeEquiv M.imageCycle hD j))))
+    (boundaryPrimeEmbedding D (Scheme.NodalCycleNumbering.boundaryPrimeEquiv M.cycle hD j))))
 
 omit [IsRationalOver (M.surface ↘ Spec (.of k))] in
-private theorem marking_symm_imageCycle_class :
+private theorem marking_symm_cycle_class :
     ∀ j : ZMod n, M.marking.symm (a j) = d ((1 : ℤˣ) • j + 0) := by
   intro j
-  simp only [M.boundaryPrimeEmbedding_imageCycle, one_smul, add_zero]
+  simp only [← M.boundaryPrime_def, one_smul, add_zero]
   have hj : M.marking (d j) = Additive.ofMul (primeDivisorClass (M.boundaryPrime j)) :=
     (M.picardMarking_apply (d j)).symm.trans (M.picardMarking_boundaryClass j)
   exact (congrArg M.marking.symm hj.symm).trans (M.marking.symm_apply_apply _)
 
 local notation "markingCongr" =>
-  SignedBoundaryIsometryGroup.congr M.marking.symm M.marking_symm_imageCycle_class
+  SignedBoundaryIsometryGroup.congr M.marking.symm M.marking_symm_cycle_class
 
 /-- The signed marked Picard isometry acts on the surface by conjugating through the marking.
 For a square-zero anticanonical boundary without internal `(-2)` curves the action preserves
 the effective classes and the canonical class. -/
 def cremonaPicardHom :
     signedBoundaryIsometryGroup B d →* Cr := by
-  exact (M.imageCycle.cremonaProjection hD (inv_injective hcan) hnef hsq hroot).comp
+  exact (M.cycle.cremonaProjection hD (inv_injective hcan) hnef hsq hroot).comp
     (markingCongr).toMonoidHom
 
 /-- The projection evaluates by conjugating the underlying marked isometry. -/
@@ -390,22 +390,22 @@ theorem cremonaPicardHom_apply (g : signedBoundaryIsometryGroup B d) :
     (M.cremonaPicardHom hcan hnef hsq hroot g).val =
       M.marking.isometryGroupCongr (toIsometry B d g) := by
   simp only [cremonaPicardHom, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  refine (M.imageCycle.val_cremonaProjection_apply hD (inv_injective hcan) hnef hsq hroot
+  refine (M.cycle.val_cremonaProjection_apply hD (inv_injective hcan) hnef hsq hroot
     (markingCongr g)).trans ?_
   simpa only [toIsometry_apply, BilinForm.IsometryEquiv.symm_symm] using
-    congrArg Prod.fst (coe_congr M.marking.symm M.marking_symm_imageCycle_class g)
+    congrArg Prod.fst (coe_congr M.marking.symm M.marking_symm_cycle_class g)
 
 /-- Every Cremona isometry comes from a signed isometry of the marked boundary. -/
 theorem cremonaPicardHom_surjective :
     Function.Surjective (M.cremonaPicardHom hcan hnef hsq hroot) := by
-  exact (M.imageCycle.cremonaProjection_surjective hD (inv_injective hcan) hnef hsq hroot).comp
+  exact (M.cycle.cremonaProjection_surjective hD (inv_injective hcan) hnef hsq hroot).comp
     (markingCongr).surjective
 
 /-- For three or more components the Cremona projection determines the signed isometry. -/
 def signedBoundaryIsometryEquivCremona (hn : 3 ≤ n) :
     signedBoundaryIsometryGroup B d ≃* Cr := by
   refine MulEquiv.ofBijective (M.cremonaPicardHom hcan hnef hsq hroot) ⟨?_, ?_⟩
-  · exact (M.imageCycle.cremonaProjection_injective hD (inv_injective hcan) hnef hsq hroot hn).comp
+  · exact (M.cycle.cremonaProjection_injective hD (inv_injective hcan) hnef hsq hroot hn).comp
       (markingCongr).injective
   · exact M.cremonaPicardHom_surjective hcan hnef hsq hroot
 
@@ -420,8 +420,8 @@ theorem signedBoundaryIsometryEquivCremona_apply (hn : 3 ≤ n)
 /-- For one or two boundary components, every Cremona isometry is a unique marked rotation. -/
 def boundaryRotationEquivCremona (hn : n ≤ 2) :
     boundaryRotationGroup B d ≃* Cr := by
-  exact (boundaryRotationGroupCongr M.marking.symm M.marking_symm_imageCycle_class).trans
-    (M.imageCycle.boundaryRotationEquivCremona hD (inv_injective hcan) hnef hsq hroot hn)
+  exact (boundaryRotationGroupCongr M.marking.symm M.marking_symm_cycle_class).trans
+    (M.cycle.boundaryRotationEquivCremona hD (inv_injective hcan) hnef hsq hroot hn)
 
 /-- The rotation equivalence acts by the same marked Picard projection at sign one. -/
 @[simp]
@@ -430,14 +430,14 @@ theorem boundaryRotationEquivCremona_apply (hn : n ≤ 2) (g : boundaryRotationG
       M.cremonaPicardHom hcan hnef hsq hroot (rotationInclusion B d g) := by
   simp only [boundaryRotationEquivCremona, MulEquiv.trans_apply, cremonaPicardHom,
     MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, congr_rotationInclusion]
-  exact M.imageCycle.boundaryRotationEquivCremona_apply hD (inv_injective hcan) hnef hsq hroot hn _
+  exact M.cycle.boundaryRotationEquivCremona_apply hD (inv_injective hcan) hnef hsq hroot hn _
 
 /-- For one or two boundary components the signed group is the direct product of Cremona
 isometries and the sign group. -/
 def signedBoundaryIsometryEquivCremonaProd (hn : n ≤ 2) :
     signedBoundaryIsometryGroup B d ≃* Cr × ℤˣ := by
   exact (markingCongr).trans
-    (M.imageCycle.signedBoundaryIsometryEquivCremonaProd hD (inv_injective hcan) hnef hsq hroot hn)
+    (M.cycle.signedBoundaryIsometryEquivCremonaProd hD (inv_injective hcan) hnef hsq hroot hn)
 
 /-- The two coordinates of the small-boundary equivalence are the Cremona projection and
 the original sign. -/
@@ -448,9 +448,9 @@ theorem signedBoundaryIsometryEquivCremonaProd_apply (hn : n ≤ 2)
       (M.cremonaPicardHom hcan hnef hsq hroot g, sign B d g) := by
   simp only [signedBoundaryIsometryEquivCremonaProd, MulEquiv.trans_apply, cremonaPicardHom,
     MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  refine (M.imageCycle.signedBoundaryIsometryEquivCremonaProd_apply hD (inv_injective hcan)
+  refine (M.cycle.signedBoundaryIsometryEquivCremonaProd_apply hD (inv_injective hcan)
     hnef hsq hroot hn (markingCongr g)).trans (Prod.ext rfl ?_)
   simpa only [SignedBoundaryIsometryGroup.sign_apply] using
-    congrArg Prod.snd (coe_congr M.marking.symm M.marking_symm_imageCycle_class g)
+    congrArg Prod.snd (coe_congr M.marking.symm M.marking_symm_cycle_class g)
 
 end QPainleve.MarkedPair

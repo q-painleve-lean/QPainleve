@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Contraction
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Complexity
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent

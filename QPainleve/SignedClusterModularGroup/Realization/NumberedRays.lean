@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Set.PowersetCard
-public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 
 import Mathlib.Order.Hom.PowersetCard
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.ComponentOrder
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Surviving
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Surviving
 import TauCeti.Data.ZMod.FinEquiv
 
 /-!
@@ -60,14 +60,14 @@ variable {c d : Multiplicative (Fin r → ℤ) →* k₀ˣ} {P Q : MarkedSurface
 
 /-- Each numbered component of a contracted boundary determines its surviving toric ray. -/
 def numberedBoundaryRays : ZMod n ↪ Φ.Ray :=
-  (P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).toEmbedding.trans
+  (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).toEmbedding.trans
     p.boundaryRayEmbedding
 
 /-- The ray at a numbered component is the strict transform of its boundary prime. -/
 theorem numberedBoundaryRays_apply (j : ZMod n) :
     p.numberedBoundaryRays j =
       p.boundaryRayEmbedding
-        (P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j) :=
+        (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j) :=
   (rfl)
 
 /-- The numbered rays are exactly the surviving rays of the contraction. -/
@@ -76,7 +76,7 @@ theorem range_numberedBoundaryRays :
       Set.range p.boundaryRayEmbedding := by
   rw [numberedBoundaryRays, Function.Embedding.coe_trans,
     Equiv.coe_toEmbedding,
-    (P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).surjective.range_comp]
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal).surjective.range_comp]
 
 /-- A ray occurs in the boundary numbering exactly when its strict prime
 projects to a boundary prime of the contracted surface. -/
@@ -98,9 +98,8 @@ theorem numberedBoundaryRays_eq_iff
     Fan.contractedBoundaryRayEmbedding_eq_iff, Fan.internalBlowupBoundaryPrime_val,
     Equiv.apply_symm_apply, ← T.componentGenericPoint_def,
     ← Scheme.Hom.comp_apply, ← p.boundary_comp, Scheme.Hom.comp_apply,
-    Equiv.toEmbedding_apply, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-    P.imageCycle_genericPoint]
-  exact P.pair.hom.left.isClosedEmbedding.injective.eq_iff
+    Equiv.toEmbedding_apply, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val]
+  exact P.boundaryι.isClosedEmbedding.injective.eq_iff
 
 /-- The starting ray is determined by the toric numbering and the chosen origin,
 independently of the center parameters. -/
@@ -311,15 +310,15 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   apply hι
   have hclass := Fan.marked_pullback_prime_eq_of_contractedBoundaryRayEmbedding_eq k₀ hΦ b s
     (center c) hA e.symm hover hD (center d) hU f.symm hover' hD' hspan
-    (P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j)
-    (Q.imageCycle.boundaryPrimeEquiv Q.isEffectiveCartier_boundaryIdeal j)
+    (P.cycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal j)
+    (Q.cycle.boundaryPrimeEquiv Q.isEffectiveCartier_boundaryIdeal j)
     (by simpa only [Iso.symm_hom, he, hf, numberedBoundaryRays_apply,
       boundaryRayEmbedding_def] using congrArg (fun u : ZMod n ↪ Φ.Ray ↦ u j) hrays)
   dsimp only at hclass
   rw [Iso.symm_hom, Iso.symm_hom, he, hf] at hclass
   rw [← p.marked_pullback, ← q.marked_pullback, P.picardMarking_boundaryClass,
     Q.picardMarking_boundaryClass]
-  rw [← P.boundaryPrimeEmbedding_imageCycle, ← Q.boundaryPrimeEmbedding_imageCycle,
+  rw [P.boundaryPrime_def, Q.boundaryPrime_def,
     toMul_ofMul, toMul_ofMul]
   convert hclass using 4 <;> exact congrArg LineBundleClass.primeDivisorClass
     (Subtype.ext (Scheme.IdealSheafData.coe_boundaryPrimeEmbedding _ _))

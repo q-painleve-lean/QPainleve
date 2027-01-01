@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
-public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.ExceptionalDegree
+public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.ExceptionalDegree
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
 import QPainleve.ToricQConnection.Exceptional.ShiftedClass

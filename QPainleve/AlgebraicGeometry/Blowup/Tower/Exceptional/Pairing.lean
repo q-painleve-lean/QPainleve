@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 

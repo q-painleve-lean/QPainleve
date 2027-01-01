@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.SmoothCenter
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.Mutation.Tower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 
 /-!
 # Logarithmic Sarkisov decrease at a plane edge
@@ -48,7 +48,7 @@ local notation "J[" coeff "," p "]" => Scheme.Hom.ker
 local notation "X[" coeff "," U "]" => Fan.finiteFanScheme coeff U
 local notation "f[" U "]" => (X[k₀,U] ↘ S)
 local notation "B[" U "]" => Fan.boundaryIdealSheaf U k₀
-local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
+local notation "π[" s "]" => FanHom.schemeMap (Fan.IsSubdivision.toFanHom s) k₀
 
 variable {Y : Scheme} {n : ℕ} {T : BlowupTower (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀)))
   (n + 1) Y}
@@ -182,7 +182,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
       (e : A ≅ Z) (p : A ⟶ X[k₀,Ψ]) (_ : IsIntegral A) (_ : IsDominant a)
       (k : ℕ) (W : Scheme) (R : BlowupTower Y k W) (e₁ : A ≅ W)
       (_ : IsNodalBoundaryTower D (T.toBase ≫ fP) (𝟙 Y) R),
-      let τ := ((Fan.quadricRulingExchange d' regΨ hcΨ s hd').toFanHom.finiteFanSchemeHom k₀)
+      let τ := ((Fan.quadricRulingExchange d' regΨ hcΨ s hd').toFanHom.schemeMap k₀)
       let g' := e.inv ≫ q ≫ g
       letI : A.Over S := ⟨a ≫ f[Φ]⟩
       let D' := (D.comap q).radical
@@ -253,11 +253,11 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
   have hpPole := hiff.mp ((hR'.ramificationIdealSheafToBase_def k₀).symm ▸ haPole)
   let := hp
   let F := Fan.quadricRulingExchange d' regΨ hcΨ s hd'
-  let τ := (F.toFanHom.finiteFanSchemeHom k₀)
+  let τ := (F.toFanHom.schemeMap k₀)
   have hτPole := comap_eq_mul_ramificationIdealSheaf_comp k₀ p τ 2 (D := B[Ψ])
     (P := B[Ψ]) (by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact F.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀ (hcΨ).nonempty_cones
+      exact F.comap_boundaryIdealSheaf_schemeMap k₀ (hcΨ).nonempty_cones
         (hcΨ).nonempty_cones) hpPole
   have hUPole := congrArg (fun I : A.IdealSheafData ↦ I.comap e.inv) hτPole
   rw [comap_mul, ← hU.comap_ramificationIdealSheafToBase k₀ e hτ,

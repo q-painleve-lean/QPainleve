@@ -9,8 +9,8 @@ public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
 import QPainleve.CategoryTheory.Sites.Torsor.LocalChart
 public import QPainleve.CategoryTheory.Sites.Torsor.WithMap
-public import QPainleve.Geometry.Toric.CharacterTorus.Center.Action
-import QPainleve.Geometry.Toric.CharacterTorus.Center.Period
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.Action
+import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.Period
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Stack
 public import TauCeti.LinearAlgebra.Orientation.IntersectionForm
 

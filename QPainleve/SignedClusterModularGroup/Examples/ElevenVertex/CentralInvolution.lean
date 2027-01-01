@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.PicardAc
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 import QPainleve.SignedClusterModularGroup.SignExtension
@@ -96,9 +96,8 @@ theorem nonempty_planePicardIdentification (u : Fin 11 → k₀ˣ) :
       (isRegular_projectiveSpace b (isIntegralLattice_intCast 2))
       (isComplete_projectiveSpace b (isIntegralLattice_intCast 2))
       planeCenterRay u hR a hbase hker A' μ
-  let M := MarkedSurface.mk (MarkedPair.ofBoundary D A'' μ) f
-  have hclass : M.boundaryLineBundleClass = classOf(hD) :=
-    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D M.isEffectiveCartier_boundaryIdeal hD
+  let M := MarkedSurface.mk ⟨⟨⟨_, D⟩, A''⟩, μ⟩ f
+  have hclass : M.boundaryLineBundleClass = classOf(hD) := rfl
   have hE : exchangeMatrix.matrix =
       chargeExchangeMatrix (b).detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays) := by
     obtain ⟨hfan, hr⟩ := hrays

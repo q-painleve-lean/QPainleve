@@ -9,22 +9,22 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Octagon
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Words
 
-import QPainleve.Geometry.Toric.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.Geometry.Toric.Fan.Boundary.BlowupNumbering
-import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
-import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
@@ -294,7 +294,7 @@ variable {Ω : Fan i₂} [Nonempty Ω.cones]
   {W : Scheme} {T₀ : BlowupTower (Ω.finiteFanScheme k₀) 4 W} {H : Φ.IsSubdivision Ω}
   (hT₀ : IsNodalBoundaryTower (Ω.boundaryIdealSheaf k₀)
     (Ω.finiteFanSchemeToSpec k₀) (𝟙 _) T₀)
-  (a : (Φ.finiteFanScheme k₀) ≅ W) (ha : a.hom ≫ T₀.toBase = (H.toFanHom.finiteFanSchemeHom k₀))
+  (a : (Φ.finiteFanScheme k₀) ≅ W) (ha : a.hom ≫ T₀.toBase = (H.toFanHom.schemeMap k₀))
 
 local notation "Q" => (Ω.finiteFanScheme k₀)
 local notation "P" => Ω.boundaryIdealSheaf k₀
@@ -308,7 +308,7 @@ private theorem base_over :
   let : W.Over S := ⟨T₀.toBase ≫ (Q ↘ S)⟩
   exact ⟨calc
     a.hom ≫ (W ↘ S) = (a.hom ≫ T₀.toBase) ≫ (Q ↘ S) := (Category.assoc _ _ _).symm
-    _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.finiteFanSchemeHom k₀) S⟩
+    _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.schemeMap k₀) S⟩
 
 omit [Nonempty Ω.cones] [Nonempty Φ.cones] in
 include hΩ hT₀ a ha hcΩ in

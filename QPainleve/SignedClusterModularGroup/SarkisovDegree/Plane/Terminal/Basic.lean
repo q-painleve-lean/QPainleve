@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Factorization
-public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Isomorphism
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
@@ -79,7 +79,7 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
     let Ψ := Fan.projectiveSpace b' hi'
     letI : Nonempty Ψ.cones := (Fan.isComplete_projectiveSpace b' hi').nonempty_cones
     ∃! q : FanEquiv (Fan.projectiveSpace b hi) Ψ × (Multiplicative (N' →+ ℤ) →* kˣ),
-      T.toBase ≫ (planeIso(b,hi)).inv ≫ q.1.toFanHom.finiteFanSchemeHom k ≫
+      T.toBase ≫ (planeIso(b,hi)).inv ≫ q.1.toFanHom.schemeMap k ≫
         (Ψ.torusTranslationIso k q.2).hom ≫ (planeIso(b',hi')).hom = g := by
   intro _ _ _ hd hD hE Ψ
   let := (Fan.isComplete_projectiveSpace b hi).nonempty_cones

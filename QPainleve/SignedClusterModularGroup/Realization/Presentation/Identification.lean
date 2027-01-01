@@ -56,15 +56,13 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
     Nonempty (PicardGroupIdentification R hD) := by
   let M₀ := R.reference.markedSurface
-  have hδ : M₀.boundaryLineBundleClass = δ[hD] :=
-    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D
-      M₀.isEffectiveCartier_boundaryIdeal hD
+  have hδ : M₀.boundaryLineBundleClass = δ[hD] := rfl
   have hE := Fan.rayExchangeMatrix_matrix R.basis R.reference.presentation.rays
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let d := classes[A,hD]
   have hd : M₀.boundaryClass = R.marking.symm ∘ d :=
-    funext (MarkedPair.boundaryClass_ofBoundary D A R.marking)
+    funext (MarkedPair.boundaryClass_mk D A R.marking)
   have hgroups := R.reference.presentation.exists_picardGroupEquivs_of_nodal_model (M₀ := M₀)
     (R.reference.presentation.hasNodalModel_of_contraction R.reference.isNodalContraction)
     hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])

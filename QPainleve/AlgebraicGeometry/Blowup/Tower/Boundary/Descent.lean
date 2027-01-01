@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Descent
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
+import TauCeti.AlgebraicGeometry.Scheme.SpecOver
 
 /-! # Bundle ranks in coordinates on an affine scheme -/
 
@@ -57,6 +58,23 @@ theorem isVectorBundleOfRank_tilde_iff (M : ModuleCat.{u} R) (r : ℕ) :
         ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = r :=
   isVectorBundleOfRank_iff_of_moduleSpecΓEquiv
     ((tilde.toTildeΓNatIso.app M).symm.toLinearEquiv) r
+
+variable {X : Scheme.{u}} (A : Type u) [CommRing A] [X.Over (Spec (.of A))]
+
+local notation "π" => X ↘ Spec (CommRingCat.of A)
+
+/-- An affine base detects the rank of the direct image from global sections.
+It suffices for the direct image itself to be quasi-coherent. -/
+theorem isVectorBundleOfRank_pushforward_iff_globalSections (Q : X.Modules)
+    [((pushforward π).obj Q).IsQuasicoherent] (k : ℕ) :
+    isVectorBundleOfRank (Spec (.of A)) k ((pushforward π).obj Q) ↔
+      Module.Finite A Γ(Q, ⊤) ∧ Module.Projective A Γ(Q, ⊤) ∧
+        ∀ p : PrimeSpectrum A, Module.rankAtStalk (R := A) Γ(Q, ⊤) p = k := by
+  let N := (pushforward π).obj Q
+  let e : (moduleSpecΓFunctor (R := .of A)).obj N ≃ₗ[A] Γ(Q, ⊤) :=
+    N.globalSectionsModuleSpecΓLinearEquiv.symm ≪≫ₗ
+      pushforwardGlobalSectionsBaseLinearEquiv A π Q
+  exact isVectorBundleOfRank_iff_of_moduleSpecΓEquiv e k
 
 end Scheme.Modules
 

@@ -8,11 +8,11 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.ChargeKernel
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.ChargeKernel
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Charge coordinates in a fixed Picard marking

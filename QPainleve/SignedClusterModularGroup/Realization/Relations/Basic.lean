@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.Boundary
 
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
-import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 import QPainleve.SignedClusterModularGroup.Faithfulness
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal

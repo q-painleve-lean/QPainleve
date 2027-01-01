@@ -111,9 +111,7 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
     (congrArg chargeOfRays hrayData).trans rayChargeMap_planeCenterRay
   let M := R.markedSurface
   have hcls : M.boundaryLineBundleClass =
-      (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ :=
-    SurfacePair.ofBoundary_boundaryIdeal_class («K» := K₀) D
-      M.isEffectiveCartier_boundaryIdeal hD
+      (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ := rfl
   have criterion {E : SkewExchangeMatrix (Fin 11)}
       (hE : E.matrix = chargeExchangeMatrix b'.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
       (hK : E.matrix.mulVecLin.ker = K) (p q : Word E E) :

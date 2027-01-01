@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-public import QPainleve.Geometry.Toric.Fan.Birational
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Birational
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
 
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
@@ -86,7 +86,7 @@ theorem exists_vertex_blowup_comparison :
       (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, ((1 : ℕ) : ℤ) • b 0 - b 1] ∧
       e.hom ≫ (J).blowupToBase =
         (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property
-          hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+          hσ).toFanHom.schemeMap k₀) ≫
         (D).hom ∧
       e.hom ≫ (J).blowupToBase ≫ fP = fX ∧
       (J).comap (e.hom ≫ (J).blowupToBase) = (Φ).rayIdealSheaf k₀ (r 0) ∧
@@ -101,7 +101,7 @@ theorem exists_vertex_blowup_comparison :
     rw [← (z ≫ (D).hom).ker_eq_ker_fromSpecResidueField, (z).comap_ker_comp_of_isClosedImmersion]
   let e := e₀ ≪≫ blowupIso D hJ.symm
   have he : e.hom ≫ (J).blowupToBase =
-      (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+      (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ).toFanHom.schemeMap k₀) ≫
         (D).hom := by
     calc
       _ = (e₀.hom ≫ (z).ker.blowupToBase) ≫ (D).hom := by
@@ -113,7 +113,7 @@ theorem exists_vertex_blowup_comparison :
   · rw [← Category.assoc, he]
     simp only [Iso.trans_hom, Category.assoc, over_eq_projToSpec,
       Module.Basis.polynomialProjIso_hom_over, Fan.projectivePlaneIso_hom_toSpecCoeff,
-      FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over k₀]
+      FanHom.schemeMap_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over k₀]
   · rw [he, comap_comp, hJ, ← he₀]
     exact hr₀ ▸ hE
 
@@ -139,10 +139,10 @@ theorem exists_hirzebruch_resolution_of_plane_vertex {Y : Scheme} {n : ℕ}
       IsLift e.symm U T k ∧
       e.hom ≫ (J).blowupToBase =
         (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property
-          hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+          hσ).toFanHom.schemeMap k₀) ≫
         (D).hom ∧
       k.hom ≫ T.toBase ≫
-          (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ).toFanHom.finiteFanSchemeHom
+          (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ).toFanHom.schemeMap
             k₀) ≫
           (D).hom = ((U₀).append U).toBase ∧
       (k.inv ≫ g) ≫ fP = T.toBase ≫ fX ∧
@@ -221,7 +221,7 @@ omit [IsAlgClosed k₀] in
 private theorem comp_vertexLink_eq {Y : Scheme} [PreirreducibleSpace Y]
     (hσ : (σ).val ≠ ⊥) (q : Y ⟶ X) [IsDominant q] {f : Y ⟶ P} [IsDominant f]
     (hf : q ≫ (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property
-      hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+      hσ).toFanHom.schemeMap k₀) ≫
       (D).hom = f) :
     let : Nonempty (Ψ).cones := (Fan.isComplete_projectiveSpace d hi).nonempty_cones
     let : Nonempty (Φ).cones :=
@@ -234,7 +234,7 @@ private theorem comp_vertexLink_eq {Y : Scheme} [PreirreducibleSpace Y]
   let := hΨ₀
   let := hΦ₀
   let s := (Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ
-  have hf' : f ≫ (D).inv = q ≫ (s.toFanHom.finiteFanSchemeHom k₀) := by
+  have hf' : f ≫ (D).inv = q ≫ (s.toFanHom.schemeMap k₀) := by
     simp only [← hf, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   calc
     _ = (f ≫ (D).inv).toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
@@ -243,7 +243,7 @@ private theorem comp_vertexLink_eq {Y : Scheme} [PreirreducibleSpace Y]
         Scheme.Hom.toRationalMap_compHom]
     _ = q.toRationalMap := ?_
   have h := s.comp_denseTorusPartialIso k₀ (Fan.IsSubdivision.refl Φ) q
-  simpa only [← hf', Fan.IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+  simpa only [← hf', Fan.IsSubdivision.toFanHom_refl, FanHom.schemeMap_id,
     Category.comp_id]
     using h
 
@@ -272,7 +272,7 @@ theorem exists_sarkisov_decrease_of_plane_vertex {Y : Scheme} {n : ℕ}
       let : Nonempty (Ψ).cones := (Fan.isComplete_projectiveSpace d hi).nonempty_cones
       let hc := s.isComplete_iff.mpr (Fan.isComplete_projectiveSpace d hi)
       let : Nonempty (Φ).cones := hc.nonempty_cones
-      q ≫ (s.toFanHom.finiteFanSchemeHom k₀) ≫ (D).hom = T.toBase ∧
+      q ≫ (s.toFanHom.schemeMap k₀) ≫ (D).hom = T.toBase ∧
       T.toBase.toRationalMap.comp
         ((D).inv.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
           (Fan.zeroConeChartι k₀ (Ψ)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap) =
@@ -322,7 +322,7 @@ theorem exists_sarkisov_decrease_of_plane_vertex {Y : Scheme} {n : ℕ}
     simp only [toMul_ofMul, pullback_comp]
   let s := (Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ
   let q := (e ≪≫ k).hom ≫ U.toBase
-  have hq : q ≫ (s.toFanHom.finiteFanSchemeHom k₀) ≫ (D).hom = T.toBase := by
+  have hq : q ≫ (s.toFanHom.schemeMap k₀) ≫ (D).hom = T.toBase := by
     simpa only [q, Iso.trans_hom, Category.assoc] using
       (congrArg (e.hom ≫ ·) hk).trans he
   have : IsDominant q := by
@@ -361,7 +361,7 @@ theorem exists_prepend_plane_vertex_blowup {Y : Scheme} {n : ℕ}
       (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, ((1 : ℕ) : ℤ) • b 0 - b 1])
       (Z : Scheme) (U : BlowupTower X n Z) (hU : IsClosedPointTower X U) (k : A.blowup ≅ Z),
       let π := (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property
-        hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+        hσ).toFanHom.schemeMap k₀) ≫
         (D).hom
       let g' := k.inv ≫ A.blowupToBase ≫ g
       IsClosed ({q} : Set Y) ∧ T.toBase q = p ∧ A = (Y.fromSpecResidueField q).ker ∧
@@ -398,7 +398,7 @@ theorem exists_prepend_plane_vertex_blowup {Y : Scheme} {n : ℕ}
   obtain ⟨hσ, b, r, hr, Z, U, hU, f, k, hLift, hf, hproj, hover, hb, hcoord⟩ :=
     exists_hirzebruch_resolution_of_plane_vertex k₀ d hi a hV g₁ hg₁ hb₁
   let π := (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property
-    hσ).toFanHom.finiteFanSchemeHom k₀) ≫
+    hσ).toFanHom.schemeMap k₀) ≫
     (D).hom
   have hπ : k.hom ≫ U.toBase ≫ π = tail.toBase ≫ (J).blowupToBase := by
     simpa only [π, Category.assoc, toBase_append, toBase_snoc, toBase_nil, Category.comp_id]

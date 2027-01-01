@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
@@ -94,7 +94,7 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
         ((Fan.rayChargeMap s).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
   obtain ⟨Y, l, A, u, hA, hu⟩ := hn
   symm at hu
-  let D := M.imageCycle
+  let D := M.cycle
   let P : ZMod n ↪ CodimensionOnePoint M.surface :=
     ⟨M.boundaryPrime, M.boundaryPrime_injective⟩
   let Q : ZMod n ↪ M.surface := ⟨D.ambientNode, D.ambientNode_injective⟩

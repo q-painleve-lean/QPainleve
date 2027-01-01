@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import QPainleve.Geometry.Toric.CharacterTorus.Injective
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Injective
 
 /-!
 # Period characters avoiding root translates

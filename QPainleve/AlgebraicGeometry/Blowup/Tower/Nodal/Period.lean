@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Module.Submodule.Equiv
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 
 /-!
 # Period compatibility on nodal auxiliary models

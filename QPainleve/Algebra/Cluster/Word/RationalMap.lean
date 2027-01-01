@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Pullback
-public import QPainleve.Geometry.Toric.CharacterTorus.RationalMap
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.RationalMap
 
 /-!
 # Rational X maps of cluster words

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Relations
-public import QPainleve.Geometry.Toric.Fan.Boundary.Valuation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Valuation
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Model
 
 /-!

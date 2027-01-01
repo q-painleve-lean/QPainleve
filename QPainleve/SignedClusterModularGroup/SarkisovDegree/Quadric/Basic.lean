@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
-import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Hirzebruch
 
 /-!
 # Mutation of a specified quadric resolution

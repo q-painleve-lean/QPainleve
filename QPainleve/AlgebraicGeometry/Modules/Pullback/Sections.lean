@@ -23,6 +23,15 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
+/-- For an open immersion, sections pull back bijectively on opens contained in its image. -/
+theorem bijective_pullbackSectionsLE_of_le_opensRange
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] (N : Y.Modules)
+    {W : Y.Opens} {V : X.Opens} (hW : W ≤ f.opensRange) (h : f ⁻¹ᵁ W = V) :
+    Function.Bijective (f.pullbackSectionsLE N W V h.ge) := by
+  subst V
+  rw [funext (f.pullbackSectionsLE_self N W)]
+  exact f.bijective_pullbackSections_of_le_opensRange N W hW
+
 open Scheme.Modules in
 /-- Evaluation on the pullback of a section of the pushforward recovers the original section. -/
 @[simp]

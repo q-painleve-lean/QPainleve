@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 public import QPainleve.SignedClusterModularGroup.Realization.Inversion.Basic
 
-import QPainleve.Geometry.Toric.Fan.TorusAction.Orientation.Reversal
+import QPainleve.Geometry.Toric.Algebraic.Surface.TorusAction.Orientation.Reversal
 
 /-!
 # Signed inversion of ordered toric presentations

@@ -10,13 +10,13 @@ public import QPainleve.Algebra.Cluster.ChargeKernel.Action
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import QPainleve.SignedClusterModularGroup.Boundary.RotationKernel
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Casimir
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.FieldSpecialization
 import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Casimir detection of signed cluster relations

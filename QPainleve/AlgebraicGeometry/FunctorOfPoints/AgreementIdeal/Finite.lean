@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Descent
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fpqc.FiniteGeneration
 import Mathlib.RingTheory.Finiteness.Descent
 
 /-! # Finite generation of agreement ideals after descent -/
@@ -33,6 +34,29 @@ theorem fg_iff_of_faithfullyFlat (h : F.IsAgreementIdeal U x y I)
   have he : I.map (algebraMap A B) = K := (h.map f).unique hk
   rw [← he]
   exact ⟨fun h ↦ h.map _, Ideal.FG.of_FG_map_of_faithfullyFlat⟩
+
+end CategoryTheory.Functor.IsAgreementIdeal
+
+namespace CategoryTheory.Functor.IsAgreementIdeal
+
+open TauCeti.CommAlgCat TauCeti.FunctorOfPoints
+
+variable {R : Type u} [CommRing R] {G : CommAlgCat.{u} R ⥤ Type v}
+    {A : CommAlgCat.{u} R} {x y : G.obj A} {I : Ideal A} {T : Sieve (op A)}
+
+local notation "U" => forget₂ (CommAlgCat R) CommRingCat
+
+/-- Finite generation of an agreement ideal is local on any fpqc covering
+sieve, even if the ideals are specified independently on its members. -/
+theorem fg_iff_of_cover (h : G.IsAgreementIdeal U x y I) (hT : T ∈ fpqcTopology R (op A)) :
+    I.FG ↔ ∀ ⦃B : CommAlgCat.{u} R⦄ (f : A ⟶ B), T f.op →
+      ∃ L : Ideal B, L.FG ∧ G.IsAgreementIdeal U (G.map f x) (G.map f y) L := by
+  rw [fg_iff_forall_map_of_mem_fpqcTopology hT]
+  refine ⟨fun hf B f ht ↦ ⟨_, hf f ht, h.map f⟩, ?_⟩
+  intro hf B f ht
+  obtain ⟨L, hl, hL⟩ := hf f ht
+  have he : I.map f.hom.toRingHom = L := (h.map f).unique hL
+  rwa [he]
 
 end CategoryTheory.Functor.IsAgreementIdeal
 

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Fan.Picard.IntersectionMatrix
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.IntersectionMatrix
 public import QPainleve.LinearAlgebra.Matrix.Kernel.Generator
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.Coordinates
 

@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Models
 public import QPainleve.SignedClusterModularGroup.Realization.Permutation
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Picard.Reindex
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Reindex
 
 /-!
 # Relabeling contracted toric presentations
@@ -72,14 +72,14 @@ private theorem evaluation_eq_reindex (hc : centers(d) = centers(c) ∘ σ)
     (M.compEvaluation (renameX(σ))).evaluation =
       contractedXEvaluation k₀ b (s ∘ σ) d hΦ (e.inv ≫ p.projection) := by
   have := isIntegral_internalBlowupTower k₀ b s (centers(c)) hΦ
-  have hid : ((FanHom.id Φ).finiteFanSchemeHom k₀) = 𝟙 (Φ.finiteFanScheme k₀) :=
-    FanHom.finiteFanSchemeHom_id k₀ Φ
-  have : IsDominant ((FanHom.id Φ).finiteFanSchemeHom k₀) := hid.symm ▸ inferInstance
+  have hid : ((FanHom.id Φ).schemeMap k₀) = 𝟙 (Φ.finiteFanScheme k₀) :=
+    FanHom.schemeMap_id Φ k₀
+  have : IsDominant ((FanHom.id Φ).schemeMap k₀) := hid.symm ▸ inferInstance
   have htor := (FanHom.id Φ).comp_xEvaluation k₀ b b s (s ∘ σ) σ c d (congrFun hc)
     (by intro j; rw [FanHom.id_latticeMap, AddMonoidHom.comp_id]; rfl)
   have hidR (X : Scheme.{0}) : (𝟙 X : X ⟶ X).toRationalMap = Scheme.RationalMap.id X :=
     (id_compHom (𝟙 X)).symm.trans (compHom_id _)
-  simp only [FanHom.finiteFanSchemeHom_id, id_comp] at htor
+  simp only [FanHom.schemeMap_id, id_comp] at htor
   dsimp only [MarkedSurface.compEvaluation, MarkedSurface.withEvaluation]
   rw [p.evaluation_eq]
   simpa only [hidR, id_comp] using
@@ -130,7 +130,7 @@ theorem ContractedToricFiber.exists_reindex (hc : centers(d) = centers(c) ∘ σ
   have hp : (e.inv ≫ p.projection) ≫ M.surface ↘ S =
       π' ≫ (Φ.finiteFanSchemeToSpec k₀) := by
     rw [Category.assoc, p.projection_over, ← Category.assoc, hπ]
-  have hB : p.boundaryMap ≫ M.pair.hom.left = (A').2.boundaryι ≫ e.inv ≫ p.projection := by
+  have hB : p.boundaryMap ≫ M.boundaryι = (A').2.boundaryι ≫ e.inv ≫ p.projection := by
     rw [p.boundary_comp, ← Category.assoc, hβ]
   have hk : ((A).2.boundaryι.ker).comap e.inv = (A').2.boundaryι.ker := by
     rw [← hβ, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]

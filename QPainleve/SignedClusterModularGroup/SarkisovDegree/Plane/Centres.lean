@@ -5,11 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Centres
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.PlaneEdge
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Centres
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.PlaneEdge
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
@@ -68,7 +69,7 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
       (∃ (k : Option (Fin 2)) (hσ : (σ(k)).val ≠ ⊥) (b : Basis (Fin 2) ℤ N)
           (r : Fin 4 ≃ (Ψ(k)).Ray) (c : k₀ˣ),
         let ρ := r 2
-        let π := ((subdiv(k,hσ)).toFanHom.finiteFanSchemeHom k₀)
+        let π := ((subdiv(k,hσ)).toFanHom.schemeMap k₀)
         let q := ρ.binomialCenter k₀ rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
           (ρ.surjective_detCharacter b) c
         (fun l ↦ (r l).primitiveGenerator) = ![b 0, b 1, -b 0, (1 : ℤ) • b 0 - b 1] ∧
@@ -95,14 +96,14 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
     rw [← u.ker_eq_ker_fromSpecResidueField, ← ρ.map_internalCenter_subschemeι k₀ d c]
     exact hI
   obtain ⟨a, ha⟩ := ρ.exists_binomialCenter_eq_of_basis k₀ b d c
-  let π := ((subdiv(k,hσ)).toFanHom.finiteFanSchemeHom k₀)
+  let π := ((subdiv(k,hσ)).toFanHom.schemeMap k₀)
   let v := (r 2).binomialCenter k₀ rankTwo (b.detDualEquiv_self (r 2).primitiveGenerator)
     ((r 2).surjective_detCharacter b) a
   have hcomp : v ≫ π = u := by
     refine Eq.trans ?_ ha
     dsimp only [v, π]
     rw [← hρ]
-    exact (subdiv(k,hσ)).binomialCenter_liftRay_comp_finiteFanSchemeHom k₀ ρ b a
+    exact (subdiv(k,hσ)).binomialCenter_rayEmbedding_comp_schemeMap k₀ ρ b a
   have hloc : p ∈ π.isoLocus := by
     have hp : (ρ.binomialCenter k₀ rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
         (ρ.surjective_detCharacter b) a) x = p :=

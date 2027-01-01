@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Periods
 
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Boundary.Torelli
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Realizing signed Picard actions at generic centers

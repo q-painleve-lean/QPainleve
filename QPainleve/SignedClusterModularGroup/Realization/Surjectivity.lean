@@ -5,12 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Endpoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.LoopRealization
 
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # Prescribed Picard actions from resolved changes of presentation

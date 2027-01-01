@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.CommonRefinement
-public import QPainleve.Geometry.Toric.Fan.Equiv
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Common
+public import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
 public import QPainleve.SignedClusterModularGroup.Realization.Iteration
 
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical

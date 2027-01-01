@@ -10,8 +10,8 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.VertexBlo
 
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Multiplicity
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Component
-import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
 import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
@@ -264,7 +264,7 @@ theorem exists_sarkisov_decrease_of_plane_edge
       (m : ℕ) (Z : Scheme) (U : BlowupTower X[k₀,Ψ] m Z) (hU : IsClosedPointTower X[k₀,Ψ] U)
       (e : A ≅ Z) (p : A ⟶ X[k₀,Ψ]) (_ : IsIntegral A) (_ : IsDominant R.toBase),
       let a := R.toBase
-      let τ := ((Fan.quadricRulingExchange d' regΨ hcΨ s hd').toFanHom.finiteFanSchemeHom k₀)
+      let τ := ((Fan.quadricRulingExchange d' regΨ hcΨ s hd').toFanHom.schemeMap k₀)
       let g' := e.inv ≫ q ≫ g
       (p₀ ∈ Set.range hT.baseCenter → IsIso q) ∧
       (p₀ ∉ Set.range hT.baseCenter → ∃ (z : Y)

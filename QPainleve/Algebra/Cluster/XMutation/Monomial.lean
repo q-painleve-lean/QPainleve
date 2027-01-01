@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Cluster.ExchangeMatrix.Factorization
 public import QPainleve.Algebra.Cluster.XMutation.Symmetry
-public import QPainleve.Geometry.Toric.CharacterTorus.Basic
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Basic
 public import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Fan.Picard.Period.Noncollision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Noncollision
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Cremona.NodalModel
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 
@@ -14,7 +14,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Periods
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 /-!
 # Cremona comparison on a root-free fiber

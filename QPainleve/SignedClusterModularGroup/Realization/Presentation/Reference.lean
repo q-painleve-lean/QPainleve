@@ -5,17 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
+public import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
-import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Reference fibers of complete toric presentations
@@ -73,7 +73,7 @@ structure MarkedReferenceFiber {N V : Type} [AddCommGroup N] [AddCommGroup V] [M
     letI := presentation.neZero
     ContractedToricFiber b presentation.rays presentation.regular presentation.cycle
       presentation.origin presentation.inclusion χ[center]
-      (MarkedSurface.mk (MarkedPair.ofBoundary D A μ) evaluation)
+      (MarkedSurface.mk ⟨⟨⟨_, D⟩, A⟩, μ⟩ evaluation)
   /-- The recorded projection is the contraction of a nodal tower. -/
   isNodalContraction :
     letI := presentation.complete.nonempty_cones
@@ -97,7 +97,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The original numbered surface with its marked rational X evaluation. -/
 -- The underlying schemes must reduce to the original surface and boundary.
 abbrev markedSurface : MarkedSurface k₀ n B XTor[r] :=
-  MarkedSurface.mk (MarkedPair.ofBoundary D A μ) R.evaluation
+  MarkedSurface.mk ⟨⟨⟨_, D⟩, A⟩, μ⟩ R.evaluation
 
 /-- The coordinate units of the center in the oriented frame. -/
 abbrev parameters : Fin r → k₀ˣ :=
@@ -161,7 +161,7 @@ theorem marked_pullback (x : L) :
   rw [← h.projection_eq]
   have hmark := R.contraction.marked_pullback x
   dsimp only [markedSurface] at hmark
-  rw [MarkedPair.ofBoundary_picardMarking] at hmark
+  rw [MarkedPair.picardMarking_mk] at hmark
   exact hmark
 
 /-- Evaluation descends through the same specified map as the Picard pullback. -/
@@ -317,13 +317,12 @@ theorem exists_marked_reference_fiber_of_numbered_model
     inclusion := ι
     det_zero_one := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
-  let M := MarkedSurface.mk (MarkedPair.ofBoundary D A ν) f
-  have hD : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
+  let M := MarkedSurface.mk ⟨⟨⟨_, D⟩, A⟩, ν⟩ f
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π
     modification := hπ
     projection_over := (Category.assoc _ _ _).trans hbase
-    support_comap := by rwa [hD]
+    support_comap := hsupp
     boundaryMap := g
     boundary_comp := hg
     boundary_over := inferInstanceAs (g.IsOver S)
@@ -331,12 +330,10 @@ theorem exists_marked_reference_fiber_of_numbered_model
     component_zero := ho
     marked_pullback := fun x ↦ by
       dsimp only [M]
-      rw [MarkedPair.ofBoundary_picardMarking]
+      rw [MarkedPair.picardMarking_mk]
       simp [ι]
     evaluation_eq := rfl }
-  have hnodal : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface) T := by
-    rwa [hD]
-  have hp : p.IsNodalContraction := ⟨_, _, T, e.symm, hnodal, rfl⟩
+  have hp : p.IsNodalContraction := ⟨_, _, T, e.symm, hT, rfl⟩
   exact ⟨⟨Q, c, f, p, hp⟩, rfl, rfl, rfl, rfl⟩
 
 include hΦ in

@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Basic
 
 /-!
 # The return to the quadric in the two-center Sarkisov block
@@ -72,7 +72,7 @@ variable {n : ℕ} {Y : Scheme.{0}} {T : BlowupTower (Φ.finiteFanScheme k₀) (
 
 local notation "first" => Fin.castAdd n (0 : Fin 1)
 local notation "τ[" d "," hs "]" =>
-  FanHom.finiteFanSchemeHom k₀ (FanEquiv.toFanHom (Fan.quadricRulingExchange d hΨ hcΨ s hs))
+  FanHom.schemeMap (FanEquiv.toFanHom (Fan.quadricRulingExchange d hΨ hcΨ s hs)) k₀
 
 local notation "orders[" j "," x "," β "]" =>
   Function.update (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j)) first (-β - x j)

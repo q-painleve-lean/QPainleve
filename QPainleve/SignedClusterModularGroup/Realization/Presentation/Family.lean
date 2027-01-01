@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.MovingCenters.Tower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.MovingCenters.Tower
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.MovingCenters
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber

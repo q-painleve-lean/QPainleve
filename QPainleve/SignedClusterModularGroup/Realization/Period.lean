@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Period.Surjectivity
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
 
 /-!
 # Period transport in a marked toric presentation
@@ -81,10 +81,9 @@ theorem orderedBoundaryPeriod_eq_boundaryPeriod
     (z : L) (hz : P.picardMarking z ∈ P.boundaryIdeal.boundaryOrthogonal k₀)
     (x : ChargeKernel) (hx : ι z = (aux x).val) :
     period[c] (ofAdd x) =
-      (cartier).boundaryPeriod hgenus P.imageCycle (ofAdd ⟨P.picardMarking z, hz⟩) := by
-  let f := p.boundaryMap ≫ P.boundaryImageIso.hom
+      (cartier).boundaryPeriod hgenus P.cycle (ofAdd ⟨P.picardMarking z, hz⟩) := by
   let u := (cartier).restrictBoundaryOrthogonal hgenus (ofAdd ⟨P.picardMarking z, hz⟩)
-  obtain ⟨_, hu, hperiod⟩ := p.isOrientedCycleSubdivision_comp_boundaryImage.period_pullback
+  obtain ⟨_, hu, hperiod⟩ := p.orientedSubdivision.period_pullback
   have hclass : (Fan.orderedBoundaryRestriction k₀ hΦ b s (center c) (ofAdd x) :
       Scheme.nodalPicardKernel k₀ Dtor) =
       hu.picardKernelPullback u := by
@@ -92,13 +91,10 @@ theorem orderedBoundaryPeriod_eq_boundaryPeriod
     have hmark := congrArg (Fan.internalBlowupPicardMarking k₀ b s (center c) hΦ)
       ((p.marked_pullback z).trans hx)
     simp only [LinearEquiv.apply_symm_apply] at hmark
-    have hf : f ≫ P.boundaryIdeal.subschemeι = (Model[c]).2.boundaryι ≫ p.projection := by
-      simpa only [f, Category.assoc, SurfacePair.boundaryImageIso_hom_comp]
-        using p.boundary_comp
     rw [Fan.coe_orderedBoundaryRestriction_eq_pullback_internalBlowupPicardMarking,
       ← hmark, toMul_ofMul, CommSq.coe_picardKernelPullback]
     simp only [u, IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd]
-    rw [pullback_comp f, hf, pullback_comp]
+    rw [pullback_comp p.boundaryMap, p.boundary_comp, pullback_comp]
   rw [Fan.orderedBoundaryPeriod_apply, hclass, hperiod, IsEffectiveCartier.boundaryPeriod_apply]
 
 include p in
@@ -110,7 +106,7 @@ theorem orderedBoundaryPeriod_eq_marked
     (e : B.orthogonal (Submodule.span ℤ (Set.range d)) ≃ₗ[ℤ] ChargeKernel)
     (he : ∀ x : ChargeKernel, ι (e.symm x).val = (aux x).val)
     (z : B.orthogonal (Submodule.span ℤ (Set.range d))) :
-    period[c] (ofAdd (e z)) = (cartier).boundaryPeriod hgenus P.imageCycle
+    period[c] (ofAdd (e z)) = (cartier).boundaryPeriod hgenus P.cycle
       (ofAdd (P.boundaryOrthogonalMarking hd z)) := by
   have hz : P.picardMarking z.val ∈ P.boundaryIdeal.boundaryOrthogonal k₀ :=
     P.coe_boundaryOrthogonalMarking_apply hd z ▸ (P.boundaryOrthogonalMarking hd z).property
@@ -129,11 +125,11 @@ theorem orderedBoundaryPeriod_injective_iff
     (he : ∀ x : ChargeKernel, ι (e.symm x).val = (aux x).val) :
     Function.Injective (period[c]) ↔
       Function.Injective ((cartier).restrictBoundaryOrthogonal hgenus) := by
-  rw [← (cartier).boundaryPeriod_injective_iff hgenus P.imageCycle]
+  rw [← (cartier).boundaryPeriod_injective_iff hgenus P.cycle]
   let f := (e.symm.trans (P.boundaryOrthogonalMarking hd)).toAddEquiv.toMultiplicative
   have h (x : Multiplicative ChargeKernel) :
       period[c] x =
-        (cartier).boundaryPeriod hgenus P.imageCycle (f x) := by
+        (cartier).boundaryPeriod hgenus P.cycle (f x) := by
     have h := p.orderedBoundaryPeriod_eq_marked hgenus hd e he (e.symm x.toAdd)
     rw [LinearEquiv.apply_symm_apply, ofAdd_toAdd] at h
     exact h
@@ -179,11 +175,10 @@ theorem orderedBoundaryPeriod_apply_of_pullback
     period[c] (ofAdd y) =
       (Fan.orderedBoundaryPeriod k₀ hΦ' b' s' T' (fun j ↦ d' (ofAdd (Pi.single j 1))) (ofAdd x)) ^
         (cycleOrientationSign g : ℤ) := by
-  let e := SurfacePair.imagePairIso R.iso
-  have hg : e.boundaryCycleAction P.imageCycle Q'.imageCycle = g :=
-    (NumberedSurfacePair.imagePairIso_boundaryAction R.iso).trans R.boundaryAction_eq
+  let e := SurfacePair.boundaryIso R.iso
+  have hg : e.boundaryCycleAction P.cycle Q'.cycle = g := R.boundaryAction_eq
   let a := (cartier).boundaryOrthogonalPullback gp Q'.isEffectiveCartier_boundaryIdeal gq
-    (SurfacePair.surfaceIso R.iso).hom (SurfacePair.imagePairIso_hom_comp R.iso).symm
+    (SurfacePair.surfaceIso R.iso).hom (SurfacePair.boundaryIso_hom_comp R.iso).symm
     (e.singularLocusBlowupCommSq (R := k₀)) ⟨Q'.picardMarking z, hz⟩
   have ha : a.val = P.picardMarking (I z) := by
     rw [← ofMul_toMul a.val, IsEffectiveCartier.coe_boundaryOrthogonalPullback]
@@ -192,9 +187,9 @@ theorem orderedBoundaryPeriod_apply_of_pullback
   rw [p.orderedBoundaryPeriod_eq_boundaryPeriod gp (I z) hs y hy,
     q'.orderedBoundaryPeriod_eq_boundaryPeriod gq z hz x hx,
     ← show a = ⟨P.picardMarking (I z), hs⟩ from Subtype.ext ha, ← hg]
-  exact (cartier).boundaryPeriod_pullback gp P.imageCycle Q'.isEffectiveCartier_boundaryIdeal gq
-    Q'.imageCycle (SurfacePair.surfaceIso R.iso).hom e
-    (SurfacePair.imagePairIso_hom_comp R.iso).symm _
+  exact (cartier).boundaryPeriod_pullback gp P.cycle Q'.isEffectiveCartier_boundaryIdeal gq
+    Q'.cycle (SurfacePair.surfaceIso R.iso).hom e
+    (SurfacePair.boundaryIso_hom_comp R.iso).symm _
 
 end Pullback
 
@@ -214,9 +209,9 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
     (h : ∀ x : ChargeKernel, period[d] (ofAdd x) =
       period[c] (ofAdd (e ((signedOrthogonalRestriction B D g).val (e.symm x)))))
     (x : B.orthogonal (Submodule.span ℤ (Set.range D))) :
-    Q.isEffectiveCartier_boundaryIdeal.boundaryPeriod gq Q.imageCycle
+    Q.isEffectiveCartier_boundaryIdeal.boundaryPeriod gq Q.cycle
       (ofAdd (Q.boundaryOrthogonalMarking hQ x)) =
-    (cartier).boundaryPeriod gp P.imageCycle
+    (cartier).boundaryPeriod gp P.cycle
       (ofAdd (P.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction B D g).val x))) := by
   rw [← q.orderedBoundaryPeriod_eq_marked gq hQ e he,
     ← p.orderedBoundaryPeriod_eq_marked gp hP e he, h, LinearEquiv.symm_apply_apply]

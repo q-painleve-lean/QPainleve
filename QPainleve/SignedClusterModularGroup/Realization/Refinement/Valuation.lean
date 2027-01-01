@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 /-!
@@ -48,21 +48,21 @@ variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))] [PrestableFamily (D[
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
   {M : MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
   (p : ContractedToricFiber b s hΦ T o J c M) (h : Ψ.IsSubdivision Φ)
-  (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' c M)
+  (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o' J' c M)
   (hq : q.boundaryMap = h.boundaryMap k₀ ≫ p.boundaryMap)
 
 include hq in
 /-- The ray representing any numbered component of the contracted surface is
 the lift of its ray before subdivision. -/
 theorem numberedBoundaryRays_subdivision (j : ZMod n) :
-    q.numberedBoundaryRays j = h.liftRay (p.numberedBoundaryRays j) := by
+    q.numberedBoundaryRays j = h.rayEmbedding (p.numberedBoundaryRays j) := by
   let ρ := p.numberedBoundaryRays j
   obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquiv k₀ ρ)
   obtain ⟨k', hk'⟩ :=
-    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv k₀ (h.liftRay ρ))
+    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv k₀ (h.rayEmbedding ρ))
   have hp := (p.numberedBoundaryRays_eq_iff j k).mp
     (by rw [hk, Equiv.symm_apply_apply])
-  have hpoint := h.boundaryMap_componentGenericPoint_of_liftRay k₀ T U hk hk'
+  have hpoint := h.boundaryMap_componentGenericPoint_of_rayEmbedding k₀ T U hk hk'
   have hqpoint : q.boundaryMap (U.componentGenericPoint k') =
     M.cycle.componentGenericPoint j := by
     rw [hq, Scheme.Hom.comp_apply, hpoint, hp]
@@ -73,12 +73,12 @@ include hq in
 /-- Subdivision preserves the result of searching the numbered boundary
 components for an order vector, including when the vector is absent or repeated. -/
 theorem boundaryRayOfOrders_subdivision (orders : Fin r → ℤ) :
-    Fan.boundaryRayOfOrders b (h.liftRay ∘ s)
+    Fan.boundaryRayOfOrders b (h.rayEmbedding ∘ s)
       ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (q.numberedBoundaryRays)) orders =
     Fan.boundaryRayOfOrders b s
       ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (p.numberedBoundaryRays)) orders := by
   simp only [Fan.boundaryRayOfOrders_eq_find_coordinates, Function.Embedding.trans_apply,
     Equiv.toEmbedding_apply, p.numberedBoundaryRays_subdivision h q hq,
-    Function.comp_apply, h.primitiveGenerator_liftRay]
+    Function.comp_apply, h.primitiveGenerator_rayEmbedding]
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

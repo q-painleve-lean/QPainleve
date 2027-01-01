@@ -9,8 +9,8 @@ public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Trans
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Algebra.Cluster.Word.Monomial
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
