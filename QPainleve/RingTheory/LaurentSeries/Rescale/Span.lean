@@ -17,9 +17,9 @@ open TauCeti.LaurentSeries Submodule
 
 namespace QPainleve.LaurentSeries
 
-variable {R S M N : Type*} [CommRing R] [CommRing S]
-    [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
+variable {R S M N : Type*} [CommSemiring S]
+    [AddCommMonoid M]
+    [AddCommMonoid N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     {b : M → N}
 
@@ -27,7 +27,8 @@ local notation "H(" U ")" => Submodule.restrictScalars S (span S⟦X⟧ (b '' (U
 
 /-- For an intertwining function, taking the power series span of an image
 commutes with the semilinear operator on the target. -/
-theorem span_image_smul_rescale {q : Sˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[S] N}
+theorem span_image_smul_rescale [Semiring R] [Module R M]
+    {q : Sˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[S] N}
     (hG : ∀ c : S⸨X⸩, ∀ x, G (c • x) = rescale q c • G x)
     (hf : ∀ x, b (F x) = G (b x)) (U : Submodule R M) :
     H(F • U) = G • H(U) := by
@@ -38,7 +39,8 @@ theorem span_image_smul_rescale {q : Sˣ} {F : M ≃ₗ[R] M} {G : N ≃ₗ[S] N
   rw [Set.image_comm hf]
   exact (image_span_powerSeries q g _).symm
 
-variable [Module R⸨X⸩ M] [IsScalarTower R R⸨X⸩ M] [IsScalarTower S S⸨X⸩ N]
+variable [CommSemiring R] [Module R M] [Module R⸨X⸩ M]
+    [IsScalarTower R R⸨X⸩ M] [IsScalarTower S S⸨X⸩ N]
 
 /-- Equivariance for the parameter gives the corresponding formula for
 the coordinate automorphisms. -/

@@ -26,9 +26,11 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
+    [IsScalarTower R⸨X⸩ S⸨X⸩ N]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
     {T : Module.End R M} {T' : Module.End S N}
+
+local instance : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))
@@ -49,6 +51,7 @@ theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
   have := IsScalarTower.of_compHom R S N
   have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
   have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
+  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   have he : f (c • x) = algebraMap R S c • f x :=
     ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul c x
   change T' (f x) - algebraMap R S c • f x ∈ K.extendCoefficients hf
