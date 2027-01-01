@@ -10,6 +10,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.RingTheory.LaurentSeries.Basic
 public import QPainleve.RingTheory.PowerSeries.BaseChange
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Changing coefficients of intervals between formal lattices
@@ -165,22 +166,19 @@ theorem sup_span_image_eq_extendCoefficients :
   have he : Q ≤ P := fun _ hx ↦ extendCoefficients_mono hf h hx
   have hw : W ≤ P := span_le.mpr <| Set.image_subset_iff.mpr fun _ hx ↦
     L.apply_mem_extendCoefficients hf hx
-  refine le_antisymm (sup_le he hw) fun x hx ↦ ?_
-  let e := relQuotientCoefficientsEquiv hf h
-  let A := (W.comap P.subtype).map ((Q.comap P.subtype).mkQ)
-  have ha (z : S ⊗[R] U) : e z ∈ A := by
-    induction z using TensorProduct.inductionOn with
-    | add z w hz hw => rw [map_add]; exact A.add_mem hz hw
-    | tmul s y =>
-      obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-      have hy : s • f y ∈ W := W.smul_mem s (subset_span ⟨y, y.property, rfl⟩)
-      exact ⟨⟨_, hw hy⟩, hy, (relQuotientCoefficientsEquiv_tmul_mk hf h s y).symm⟩
-  let y : P := ⟨x, hx⟩
-  obtain ⟨z, hz⟩ := e.surjective (Submodule.Quotient.mk y)
-  obtain ⟨w, hw', hwz⟩ := ha z
-  have hy : x - w.val ∈ Q := (Submodule.Quotient.eq (Q.comap P.subtype)).mp
-    (hwz.trans hz).symm
-  exact Submodule.mem_sup.mpr ⟨_, hy, w.val, hw', sub_add_cancel _ _⟩
+  let := Module.compHom N (algebraMap R S)
+  have := IsScalarTower.of_compHom R S N
+  have ha : (W.comap P.subtype).map (Q.comap P.subtype).mkQ = ⊤ := by
+    refine top_unique ((isBaseChange_relQuotientCoefficientsMap hf h).span_range_eq_top.ge.trans
+      (span_le.mpr ?_))
+    rintro _ ⟨y, rfl⟩
+    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+    refine ⟨⟨f y, L.apply_mem_extendCoefficients hf y.property⟩,
+      subset_span ⟨y, y.property, rfl⟩, ?_⟩
+    exact (relQuotientCoefficientsMap_mk hf h y).symm
+  have hs := congrArg (Submodule.map P.subtype) ((Submodule.map_mkQ_eq_top _ _).mp ha)
+  rwa [Submodule.map_sup, map_comap_subtype, map_comap_subtype, map_subtype_top,
+    inf_eq_right.mpr he, inf_eq_right.mpr hw] at hs
 
 include h in
 /-- Finite projectivity and the rank of a graded piece are preserved under
