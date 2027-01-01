@@ -141,8 +141,7 @@ of simultaneous intersections. -/
     (hu := forall_mem_iff_mem_transverseLattices_chart_zero ha hex hD hq he hu hf hp hx hb c)
     (hv := forall_mem_iff_mem_transverseLattices_chart_one ha hex hD hq he hu hf hp hx hb c)
     (hu' := forall_mem_iff_mem_transverseLattices_chart_zero ha hex hD hq he hu hf hp hx hb l)
-    (hv' := forall_mem_iff_mem_transverseLattices_chart_one ha hex hD hq he hu hf hp hx hb l)
-    (hLK := fun i _ hy ↦ transverseLattices_chart_le ha hex hD hq he hu hf hp hx hb hl i hy) s
+    (hv' := forall_mem_iff_mem_transverseLattices_chart_one ha hex hD hq he hu hf hp hx hb l) s
   have H' := congrArg Subtype.val H
   exact Subtype.ext H'
 

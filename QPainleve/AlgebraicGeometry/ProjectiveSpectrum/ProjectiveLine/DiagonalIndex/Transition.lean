@@ -36,11 +36,20 @@ variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] [Module R[T;T
     {hv : ∀ x, (∀ i, ¬p i → x ∈ A i) ↔ x ∈ L.chart 1}
     {hu' : ∀ x, (∀ i, p i → x ∈ B i) ↔ x ∈ K.chart 0}
     {hv' : ∀ x, (∀ i, ¬p i → x ∈ B i) ↔ x ∈ K.chart 1}
-    {hLK : ∀ i, Set.MapsTo (LinearMap.id : M →ₗ[R[T;T⁻¹]] M) (L.chart i : Set M)
-      (K.chart i : Set M)}
+
+variable (hu hv hu' hv') in
+include hAB hu hv hu' hv' in
+omit [IsScalarTower R R[T;T⁻¹] M] in
+/-- Relaxing every condition enlarges the lattices on both charts. -/
+theorem mapsTo_id_chart_of_le (i : Fin 2) :
+    Set.MapsTo (LinearMap.id : M →ₗ[R[T;T⁻¹]] M) (L.chart i : Set M) (K.chart i : Set M) := by
+  intro x hx
+  fin_cases i
+  · exact (hu' x).mp fun j hj ↦ hAB j ((hu x).mpr hx j hj)
+  · exact (hv' x).mp fun j hj ↦ hAB j ((hv x).mpr hx j hj)
 
 local notation "E(" D ")" => ObjectProperty.FullSubcategory.obj (bundle D)
-local notation "φ" => glueMap L K LinearMap.id hLK
+local notation "φ" => glueMap L K LinearMap.id (mapsTo_id_chart_of_le L K hAB hu hv hu' hv')
 
 /-- On global sections a chart inclusion induces the inclusion of kernels. -/
 theorem cohomologyZeroEquivKer_glueMap_id (s : Cohomology E(L) 0) :
@@ -77,12 +86,13 @@ theorem cohomologyOneToCokernelPi_glueMap_id (s : Cohomology E(L) 1) :
 
 variable {su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ)}
     {sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (A i.val).mkQ)}
-    {su' : Surjective (LinearMap.pi fun i : Subtype p ↦ (B i.val).mkQ)}
-    {sv' : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (B i.val).mkQ)}
 
 /-- On first cohomology a chart inclusion projects each principal part. -/
 theorem cokernelEquivCohomologyOne_symm_glueMap_id (s : Cohomology E(L) 1) :
-    (K.cokernelEquivCohomologyOne B p hu' hv' su' sv').symm (cohomologyMap φ 1 s) =
+    (K.cokernelEquivCohomologyOne B p hu' hv'
+      (Subquotient.surjective_pi_mkQ_of_le _ _ (fun i ↦ hAB i.val) su)
+      (Subquotient.surjective_pi_mkQ_of_le _ _ (fun i ↦ hAB i.val) sv)).symm
+        (cohomologyMap φ 1 s) =
       cokernelPiMap hAB ((L.cokernelEquivCohomologyOne A p hu hv su sv).symm s) := by
   rw [cokernelEquivCohomologyOne_symm_apply, cokernelEquivCohomologyOne_symm_apply]
   exact L.cohomologyOneToCokernelPi_glueMap_id K hAB (hu := hu) (hv := hv)
