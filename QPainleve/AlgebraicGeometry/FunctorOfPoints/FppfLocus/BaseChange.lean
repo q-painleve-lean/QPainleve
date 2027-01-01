@@ -66,6 +66,26 @@ theorem FppfLocally.and (h : FppfLocally Q A) (h' : FppfLocally Q' A)
     (TauCeti.CommAlgCat.mem_fppfTopologyAlgebraic_iff_fppfLocally
       (Q := Q') (S := V) (fun _ _ ↦ Iff.rfl)).mpr h'⟩
 
+omit [Algebra R A] [IsScalarTower R A S] in
+/-- Tests over two rings mapping to the same test algebra give equivalent
+local conditions if they agree on all algebras over that test algebra. -/
+theorem fppfLocally_iff_of_iff
+    (he : ∀ (B : Type u) [CommRing B] [Algebra S B] [Algebra A B] [Algebra R B]
+      [IsScalarTower A S B] [IsScalarTower R S B], P B ↔ Q B) :
+    FppfLocally P S ↔ FppfLocally Q S := by
+  rw [fppfLocally_iff, fppfLocally_iff]
+  apply forall_congr'
+  intro x
+  constructor
+  · rintro ⟨B, _, _, _, _, hfl, hfp, hx, hi⟩
+    let : Algebra R B := ((algebraMap S B).comp (algebraMap R S)).toAlgebra
+    have : IsScalarTower R S B := .of_algebraMap_eq' rfl
+    exact ⟨B, _, _, _, inferInstance, hfl, hfp, hx, (he B).mp hi⟩
+  · rintro ⟨B, _, _, _, _, hfl, hfp, hx, hi⟩
+    let : Algebra A B := ((algebraMap S B).comp (algebraMap A S)).toAlgebra
+    have : IsScalarTower A S B := .of_algebraMap_eq' rfl
+    exact ⟨B, _, _, _, inferInstance, hfl, hfp, hx, (he B).mpr hi⟩
+
 /-- Tests that agree on compatible algebras over the test ring give equivalent
 local conditions there. Neither test needs to be a sheaf. -/
 theorem fppfLocally_iff_of_tower
@@ -73,20 +93,10 @@ theorem fppfLocally_iff_of_tower
       [IsScalarTower A S B] [IsScalarTower R S B] [IsScalarTower R A B],
       P B ↔ Q B) :
     FppfLocally P S ↔ FppfLocally Q S := by
-  rw [fppfLocally_iff, fppfLocally_iff]
-  apply forall_congr'
-  intro x
-  constructor
-  · rintro ⟨B, _, _, _, _, hfl, hfp, hx, hi⟩
-    let : Algebra R B := ((algebraMap A B).comp (algebraMap R A)).toAlgebra
-    have : IsScalarTower R A B := .of_algebraMap_eq' rfl
-    have : IsScalarTower R S B := .to₁₃₄ R A S B
-    exact ⟨B, _, _, _, inferInstance, hfl, hfp, hx, (he B).mp hi⟩
-  · rintro ⟨B, _, _, _, _, hfl, hfp, hx, hi⟩
-    let : Algebra A B := ((algebraMap S B).comp (algebraMap A S)).toAlgebra
-    have : IsScalarTower A S B := .of_algebraMap_eq' rfl
-    have : IsScalarTower R A B := .to₁₂₄ R A S B
-    exact ⟨B, _, _, _, inferInstance, hfl, hfp, hx, (he B).mpr hi⟩
+  apply fppfLocally_iff_of_iff
+  intro B _ _ _ _ _ _
+  have : IsScalarTower R A B := .to₁₂₄ R A S B
+  exact he B
 
 /-- Every geometric point of the test algebra lifts to an fppf witness,
 with compatible algebra structures over both coefficient rings. -/
