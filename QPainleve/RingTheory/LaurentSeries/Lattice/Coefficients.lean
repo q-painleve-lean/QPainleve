@@ -98,8 +98,7 @@ theorem sup_span_image_eq_restrictScalars_span :
   let Q := large(K)
   let W := span S (f '' L)
   have he : Q ≤ P := span_mono (Set.image_mono h)
-  have hw : W ≤ P := span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦
-    subset_span ⟨x, hx, rfl⟩
+  have hw : W ≤ P := Submodule.span_le_restrictScalars S S⟦X⟧ (f '' L)
   let := Module.compHom N (algebraMap R S)
   have := IsScalarTower.of_compHom R S N
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N

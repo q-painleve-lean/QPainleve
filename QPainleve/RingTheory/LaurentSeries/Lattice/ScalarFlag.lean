@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.LinearAlgebra.Dimension.BaseChange
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
 import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
 
@@ -51,8 +52,7 @@ theorem scalar_span {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
   change large(L) ≤ large(K).comap g
   rw [← sup_span_image_eq_restrictScalars_span hf h]
   refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
-    (span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦ ?_)
-  exact hc x hx
+    (Submodule.span_image_le_iff.mpr hc)
 
 variable [Module R M] [IsScalarTower R R⟦X⟧ M] {T : Module.End R M}
 
