@@ -10,7 +10,6 @@ public import Mathlib.Algebra.Module.Torsion.Basic
 import TauCeti.RingTheory.Ideal.Quotient.QuotientMap
 import TauCeti.RingTheory.QuotSMulTop
 import TauCeti.RingTheory.FormalGlueing.Torsion
-import TauCeti.LinearAlgebra.TensorProduct.Torsion
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!

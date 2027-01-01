@@ -8,7 +8,6 @@ module
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.Localization.BaseChange
 
 /-! # Base change from power series to Laurent series -/
 

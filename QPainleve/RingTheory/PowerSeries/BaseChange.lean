@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Span
 public import QPainleve.RingTheory.TensorProduct.Residue
 public import TauCeti.RingTheory.PowerSeries.Operator
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Span
+import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.RingTheory.TensorProduct.BaseChange.Kernel
 
 /-! # Changing coefficients of power series modules supported at the origin -/
@@ -62,26 +62,30 @@ theorem quotient_iff_span_image_eq_of_isTorsion'_X (hf : IsBaseChange S⟦X⟧ f
     (h : ∀ x, g (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x)) :
     IsBaseChange S g ↔ span S⟦X⟧ (f '' P) = Q := by
   have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
-  let g' : (M ⧸ P) →ₗ[R⟦X⟧] (N ⧸ Q) :=
-    { g.toAddMonoidHom with
-      map_smul' c y := by
-        change g (c • y) = c • g y
-        obtain ⟨x, rfl⟩ := P.mkQ_surjective y
-        rw [mkQ_apply, ← Submodule.Quotient.mk_smul, h, h, map_smul, Submodule.Quotient.mk_smul] }
-  have he : g'.restrictScalars R = g := rfl
+  have hp : P ≤ (Q.restrictScalars R⟦X⟧).comap f :=
+    le_comap_of_mkQ_apply_eq (f := f.restrictScalars R) (c := g)
+      (p := P.restrictScalars R) (q := Q.restrictScalars R) (fun x ↦ (h x).symm)
+  let g' : (M ⧸ P) →ₗ[R⟦X⟧] (N ⧸ Q) := P.mapQ (Q.restrictScalars R⟦X⟧) f hp
+  have he : g'.restrictScalars R = g :=
+    (P.restrictScalars R).quot_hom_ext _ _ fun x ↦ (h x).symm
   rw [← he, restrictScalars_iff_of_isTorsion'_X _ ht]
-  exact hf.quotient_iff_span_image_eq h
+  exact hf.quotient_iff_span_image_eq (Q := Q) (fun x ↦ mapQ_apply _ _ _ x)
 
 /-- Passing to the quotient by the power series span of the transported
 relations computes ordinary base change whenever the quotient is
 supported on the origin. -/
-theorem toSpanQuotient_of_isTorsion'_X [IsScalarTower R R⟦X⟧ N]
+theorem mapQ_span_image_of_isTorsion'_X [IsScalarTower R R⟦X⟧ N]
     (hf : IsBaseChange S⟦X⟧ f)
     {P : Submodule R⟦X⟧ M}
     (ht : Module.IsTorsion' (M ⧸ P) (Submonoid.powers (X : R⟦X⟧))) :
-    IsBaseChange S ((toSpanQuotient S⟦X⟧ f P).restrictScalars R) :=
-  (hf.quotient_iff_span_image_eq_of_isTorsion'_X ht
-    (g := (toSpanQuotient S⟦X⟧ f P).restrictScalars R) (toSpanQuotient_mk S⟦X⟧ f P)).mpr rfl
+    IsBaseChange S (show (M ⧸ P) →ₗ[R] N ⧸ span S⟦X⟧ (f '' P) from
+      (P.mapQ ((span S⟦X⟧ (f '' P)).restrictScalars R⟦X⟧) f
+        (fun _ hm ↦ subset_span (Set.mem_image_of_mem f hm))).restrictScalars R) := by
+  refine (hf.quotient_iff_span_image_eq_of_isTorsion'_X ht (Q := span S⟦X⟧ (f '' P))
+    (g := _) ?_).mpr rfl
+  intro x
+  erw [LinearMap.restrictScalars_apply, mapQ_apply]
+  rfl
 
 variable {W W' : Type*} [AddCommGroup W] [Module R W] [AddCommMonoid W']
     [Module R W'] [Module S W'] [IsScalarTower R S W'] {i : W →ₗ[R] W'}
@@ -107,9 +111,11 @@ theorem comap_span_image_eq_of_isTorsion'_X (hf : IsBaseChange S⟦X⟧ f)
   have hp : Function.Surjective (P.mkQ.restrictScalars R ∘ₗ j) :=
     show Function.Surjective ((P.restrictScalars R).mkQ ∘ₗ j) by
       rwa [← range_eq_top, range_comp, map_mkQ_eq_top, sup_comm]
-  have he := hi.ker_eq_span_image_ker_of_surjective (hf.toSpanQuotient_of_isTorsion'_X ht)
+  have he := hi.ker_eq_span_image_ker_of_surjective (hf.mapQ_span_image_of_isTorsion'_X ht)
     hp (Q.mkQ.restrictScalars S ∘ₗ j') (fun w ↦ by
-      simp only [comp_apply, restrictScalars_apply, h, mkQ_apply, toSpanQuotient_mk])
+      rw [comp_apply, restrictScalars_apply, h, comp_apply, restrictScalars_apply]
+      exact (LinearMap.congr_fun (mapQ_mkQ P (Q.restrictScalars R⟦X⟧) f
+        (h := fun _ hm ↦ subset_span (Set.mem_image_of_mem f hm))) (j w)).symm)
   simpa only [ker_comp, ker_restrictScalars, ker_mkQ] using he
 
 end IsBaseChange

@@ -17,7 +17,6 @@ import QPainleve.RingTheory.Pure.Basic
 import TauCeti.Algebra.Module.Torsion.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
-import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
 
 /-!
 # Coefficient extension of a simultaneous Laurent bound
