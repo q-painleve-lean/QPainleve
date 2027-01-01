@@ -23,7 +23,10 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     [IsProper (X ↘ Spec (.of R))] [RelativeDimensionLE 1 (X ↘ Spec (.of R))]
-    {ι : Type*} [Finite ι] (D : ι → X.IdealSheafData)
+
+section
+
+variable {ι : Type*} [Finite ι] (D : ι → X.IdealSheafData)
     (hD : ∀ i, (D i).IsRelativeEffectiveCartier (X ↘ Spec (.of R)))
     {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
     (U : ι → Subobject M) (V : ι → Subobject N)
@@ -37,8 +40,6 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 include hD hs ht
 
 local notation "j(" i "," m ")" => subschemeι (D i ^ m)
-
-section
 
 variable (hU : ∀ i, isFiniteLocallyFree (Spec (.of R))
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel (U i).arrow)))
@@ -76,33 +77,36 @@ theorem existsUnique_fg_cutsOutOn_forall_pulled_factors [M.IsFiniteType] (f : M 
 
 end
 
-variable {k : ι → ℕ}
-    (hU : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
-      ((pushforward (X ↘ Spec (.of R))).obj (cokernel (U i).arrow)))
-    (hW : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
-      ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
-
-omit [Finite ι] in
-include hU hW in
-/-- An isomorphism over an arbitrary test scheme sends the pulled stages
-onto one another if and only if it sends them into one another. Only set-theoretic
-support on the marked relative divisors and equal quotient ranks are required. -/
-theorem forall_mapIso_pulled_eq_iff_forall_factors
+/-- For a single pair of stages with equal quotient ranks and support on the same
+relative divisor, one-sided transport by an isomorphism after base change implies
+equality of the transported stages. -/
+theorem mapIso_pulled_eq_iff_factors (D : X.IdealSheafData)
+    (hD : D.IsRelativeEffectiveCartier (X ↘ Spec (.of R)))
+    {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
+    (U : Subobject M) (V : Subobject N)
+    [(U : X.Modules).IsQuasicoherent] [(V : X.Modules).IsQuasicoherent]
+    [(cokernel U.arrow).IsFiniteType] [(cokernel V.arrow).IsFiniteType]
+    (hs : ((cokernel U.arrow).annihilator (fun A ↦
+      (cokernel U.arrow).finite_sections_of_isAffineOpen _ A.property)).support ≤ D.support)
+    (ht : ((cokernel V.arrow).annihilator (fun A ↦
+      (cokernel V.arrow).finite_sections_of_isAffineOpen _ A.property)).support ≤ D.support)
+    {k : ℕ} (hU : isVectorBundleOfRank (Spec (.of R)) k
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel U.arrow)))
+    (hV : isVectorBundleOfRank (Spec (.of R)) k
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel V.arrow)))
     {S : Type u} [CommRing S] [Algebra R S] {X' : Scheme.{u}} [X'.Over (Spec (.of S))]
     {p : X' ⟶ X}
     (H : IsPullback p (X' ↘ Spec (.of S)) (X ↘ Spec (.of R)) (Spec.algebraMap R S))
     (a : (pullback p).obj M ≅ (pullback p).obj N) :
-    (∀ i, Subobject.mapIsoToOrderIso a (pulled p (U i)) = pulled p (V i)) ↔
-      ∀ i, (pulled p (V i)).Factors ((pulled p (U i)).arrow ≫ a.hom) := by
-  apply forall_congr'
-  intro i
-  obtain ⟨n, -, hn⟩ := exists_forall_isFinite_and_isIso_unit_pow (fun _ : Unit ↦ D i)
-    (fun _ ↦ hD i) (fun _ ↦ cokernel (U i).arrow) (fun _ ↦ cokernel (V i).arrow)
-    (fun _ ↦ hs i) (fun _ ↦ ht i)
+    Subobject.mapIsoToOrderIso a (pulled p U) = pulled p V ↔
+      (pulled p V).Factors ((pulled p U).arrow ≫ a.hom) := by
+  obtain ⟨n, -, hn⟩ := exists_forall_isFinite_and_isIso_unit_pow (fun _ : Unit ↦ D)
+    (fun _ ↦ hD) (fun _ ↦ cokernel U.arrow) (fun _ ↦ cokernel V.arrow)
+    (fun _ ↦ hs) (fun _ ↦ ht)
   obtain ⟨hf, hu, hv⟩ := hn n le_rfl ()
-  have : IsAffine (D i ^ n).subscheme :=
-    isAffine_of_isAffineHom ((D i ^ n).subscheme ↘ Spec (.of R))
-  exact (j(i,n)).mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
-    H (U i) (V i) (hU i) (hW i) a
+  have : IsAffine (D ^ n).subscheme :=
+    isAffine_of_isAffineHom ((D ^ n).subscheme ↘ Spec (.of R))
+  exact (D ^ n).subschemeι.mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
+    H U V hU hV a
 
 end AlgebraicGeometry.Scheme.IdealSheafData
