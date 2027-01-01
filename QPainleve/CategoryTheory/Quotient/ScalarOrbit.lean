@@ -121,4 +121,10 @@ def scalarOrbitAutEquiv (X : C) : (Aut X ⧸ (H X)) ≃* Aut ((Q).obj X) :=
     (scalarOrbitAutEquiv s X).symm ((Q).mapAut X g) = QuotientGroup.mk g :=
   (scalarOrbitAutEquiv s X).symm_apply_apply (QuotientGroup.mk g)
 
+/-- The quotient has trivial automorphisms at an object exactly when the action
+accounts for every automorphism of that object. -/
+theorem subsingleton_aut_scalarOrbit_iff (X : C) :
+    Subsingleton (Aut ((Q).obj X)) ↔ s.scalarSubgroup X = ⊤ := by
+  rw [← (s.scalarOrbitAutEquiv X).toEquiv.subsingleton_congr, QuotientGroup.subsingleton_iff]
+
 end MonoidHom
