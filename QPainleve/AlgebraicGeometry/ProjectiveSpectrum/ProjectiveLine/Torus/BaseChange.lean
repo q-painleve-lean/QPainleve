@@ -129,4 +129,29 @@ theorem existsUnique_iso_appₗ_eq_iff_forall_pullbackGluedSection (K : TorusLat
   simp only [Set.mapsTo_range_iff, Function.comp_apply, pullbackGluedSection,
     LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
 
+section Twists
+
+open Proj.twistingSheaf
+
+variable (R) (n : ℤ)
+local notation "𝒪" => Proj.twistingSheaf
+  (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) n
+local notation "gen(" i ")" =>
+  chartGenerator n (coord R i) (coord_mem R i) T(R) (inf_basicOpen_coord_le R i)
+
+/-- The comparison for coefficient extension preserves both torus frames. -/
+@[simp] theorem pullbackBaseChangeProjectionTwistingSheafIso_hom_app_torus (i : Fin 2) :
+    (pullbackBaseChangeProjectionTwistingSheafIso R S n).hom.app T(S)
+        ((p).pullbackSectionsLE 𝒪 T(R) T(S) h gen(i)) =
+      chartGenerator n (coord S i) (coord_mem S i) T(S) (inf_basicOpen_coord_le S i) := by
+  have he := res_chartGenerator n (coord R i) (coord_mem R i) D(R, i) le_rfl
+    (homOfLE (inf_basicOpen_coord_le R i))
+  rw [← he, Scheme.Hom.pullbackSectionsLE_map, Scheme.Hom.pullbackSectionsLE_apply,
+    Hom.naturality_apply, pullbackBaseChangeProjectionTwistingSheafIso_hom_app_generator,
+    res_chartGenerator]
+  rw [baseChangeProjection_preimage_basicOpen_coord]
+  exact inf_basicOpen_coord_le S i
+
+end Twists
+
 end TauCeti.AlgebraicGeometry.projectiveLine

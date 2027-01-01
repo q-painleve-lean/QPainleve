@@ -22,6 +22,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
+/-- The complement of the empty pole locus is nonempty on a nonempty scheme. -/
+instance nonempty_compl_support_top [Nonempty X] :
+    Nonempty (⊤ : X.IdealSheafData).support.compl := by
+  rw [support_top]
+  exact ⟨⟨Classical.arbitrary X, fun h ↦ h⟩⟩
+
 /-- The support of the direct image of the structure sheaf is the closed subset
 cut out by the ideal sheaf. -/
 @[simp] theorem stalkSupport_pushforwardSubscheme (I : X.IdealSheafData) :

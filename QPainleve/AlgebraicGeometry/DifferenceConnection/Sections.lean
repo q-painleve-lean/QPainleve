@@ -28,6 +28,19 @@ variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     (hA : ∀ x ∈ V, Set.MapsTo A.toFrobeniusModule.obj.frobenius
       (A.bundle.localLattice (σ.hom x)) (A.bundle.localLattice x))
 
+/-- If the connection lifts to a bundle isomorphism, Frobenius on a generic
+section is pullback of that section followed by the inverse of the lift. -/
+theorem frobenius_sectionsToGenericFiber_of_mapIso_eq
+    (d : A.bundle ≅ (FiniteLocallyFreeSheaf.pullback σ.hom).obj A.bundle)
+    (hd : (genericFiber X).mapIso d = A.connectionIso) (s : Γ(A.bundle.obj, U)) :
+    A.toFrobeniusModule.obj.frobenius (A.bundle.sectionsToGenericFiber U s) =
+      A.bundle.sectionsToGenericFiber V
+        (d.inv.hom.app V ((eqToHom (pullback_obj_obj σ.hom A.bundle).symm).app V
+          (σ.hom.pullbackSectionsLE A.bundle.obj U V h s))) := by
+  erw [toFrobeniusModule_frobenius_apply_eq_connectionIso_inv_pullbackGenericSemilinear,
+    ← hd, Functor.mapIso_inv, sectionsToGenericFiber_naturality,
+    sectionsToGenericFiber_pullbackSectionsLE]
+
 include hA in
 /-- On the regular locus of the forward operator `A⁻¹ σ`, a section over `U`
 has a unique shifted section over `V` with the prescribed generic value. -/
