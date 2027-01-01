@@ -86,7 +86,8 @@ They work simultaneously over all test algebras and for all realizations
 of the transported bounds as cyclic flags. Compatibility of the evaluated
 maps with the expansions and the shifts is required only on solutions
 of the original differential. Semilinearity of the candidates is only
-required modulo the corresponding target stage. Finiteness of the image
+required modulo the target stage, with a separate scalar map at each stage.
+Finiteness of the image
 is also tested separately after restriction and projection at each stage. -/
 theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     {r : ι → ℕ} (d : P →ₗ[R] Q)
@@ -97,9 +98,9 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i)
     [∀ i j, Module.Finite R (((b i).compl₁₂ LinearMap.id
       ((U i j).subtype.restrictScalars R)).compr₂ ((V i j).mkQ.restrictScalars R)).range]
-    {σ : ι → R⟦X⟧ →ₐ[R] R⟦X⟧}
+    {σ : ∀ i, Fin (r i + 1) → R⟦X⟧ →ₐ[R] R⟦X⟧}
     (hb : ∀ i j p, ∀ c : R⟦X⟧, ∀ x ∈ U i j,
-      (V i j).mkQ (b i p (c • x)) = σ i c • (V i j).mkQ (b i p x)) :
+      (V i j).mkQ (b i p (c • x)) = σ i j c • (V i j).mkQ (b i p x)) :
     ∃ (n : (Σ i, Fin (r i + 1)) → ℕ) (δ : P →ₗ[R] ∀ l, Fin (n l) → R),
     ∀ (S : Type u) [CommRing S] [Algebra R S] (z : S ⊗[R] P)
       {M' : ι → Type v} {N' : ι → Type w}
@@ -131,7 +132,7 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     QPainleve.exists_baseChange_apply_eq_zero_iff_forall_map_le_of_lattice.{u}
       (ι := Σ i, Fin (r i + 1)) (M := fun l ↦ M l.1) (N := fun l ↦ N l.1)
       (fun l ↦ U l.1 l.2) (fun l ↦ V l.1 l.2) (fun l ↦ hv l.1 l.2)
-      (fun l ↦ b l.1) (σ := fun l ↦ σ l.1) (fun l ↦ hb l.1 l.2)
+      (fun l ↦ b l.1) (σ := fun l ↦ σ l.1 l.2) (fun l ↦ hb l.1 l.2)
   refine ⟨n, δ, fun S _ _ z ↦ ?_⟩
   intro M' N' _ _ _ _ _ _ _ _ _ _ _ _ _ _ p q F G m a t t' c c' L K D E
     f hf e he g hU hV b' hb' hF
