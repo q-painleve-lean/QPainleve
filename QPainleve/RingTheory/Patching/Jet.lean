@@ -10,8 +10,6 @@ public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import TauCeti.RingTheory.Henselization.Neighbourhood
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
-import TauCeti.Algebra.Module.Torsion.PrimaryComponent
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -48,10 +46,7 @@ theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
   rw [← he]
   apply f.exists_sub_mem_span_image hspan hs
   exact eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
-    ⟨n, by
-      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ m
-      exact (Submodule.Quotient.mk_eq_zero _).mpr
-        (Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top)⟩
+    ⟨n, Module.isTorsionBy_quotient_element_smul M (z ^ n) (x := m)⟩
 
 end LinearMap
 
@@ -75,10 +70,13 @@ def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
 include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
-    (W(n).restrictScalars R).comap f = V(n) :=
-  let e := (hf.jetEquiv hw hq).trans (Submodule.Quotient.restrictScalarsEquiv R W(n)).symm
-  (Submodule.eq_comap_of_mkQ_apply_eq_of_injective (f := f) (c := e.toLinearMap)
-    (fun x ↦ by simp [e, Submodule.Quotient.restrictScalarsEquiv_symm_mk]) e.injective).symm
+    (W(n).restrictScalars R).comap f = V(n) := by
+  have he := (g).span_image_smul_top (by simpa using hf.span_range_eq_top) (z ^ n)
+  rw [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw] at he
+  rw [← he]
+  exact hf.comap_span_image_eq_of_isTorsionBySet hq
+    ((Module.isTorsionBySet_span_singleton_iff _).mpr
+      (Module.isTorsionBy_quotient_element_smul M _))
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
