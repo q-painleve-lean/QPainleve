@@ -73,7 +73,7 @@ theorem cancelMiddleIso_assoc (f : W ≌ C) (H : W ⥤ D) :
   exact congrArg H.map (f.unitInv_naturality (e.unitInv.app (F.obj X)))
 
 /-- Transport a presentation of `P` by `X` through the common source. -/
-@[expose, simps! hom inv]
+@[simps! hom inv]
 def inverseCompObjIso {X : W} {P : B} (i : e.functor.obj X ≅ P) :
     G.obj X ≅ (e.inverse ⋙ G).obj P :=
   (e.funInvIdAssoc G).symm.app X ≪≫ (e.inverse ⋙ G).mapIso i

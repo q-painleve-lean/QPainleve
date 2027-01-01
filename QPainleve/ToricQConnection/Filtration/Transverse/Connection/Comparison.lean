@@ -37,7 +37,7 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {R : Type u} [CommR
 
 variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     (hu : ∀ i, IsPrimitive (v i))
-    {x y : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0)
+    {x y : Dual ℤ N} (hb : ∀ i, x (v i) ≠ 0)
     (hy : y (o.transverse h x) = 1) (c : ι → ℤ)
     {I : (projectiveLine R).IdealSheafData}
     (hI : I.support.compl =
@@ -46,17 +46,17 @@ variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
 
 variable (hv : Function.Injective v)
 
-local notation "F" => transverseFunctor hq hu hx hb hy c hI hv
+local notation "F" => transverseFunctor hq hu hb hy c hI hv
 local notation "e" => Functor.asEquivalence (Functor.toEssImage F)
 
-variable {x' y' : Dual ℤ N} (hx' : IsPrimitive x') (hb' : ∀ i, x' (v i) ≠ 0)
+variable {x' y' : Dual ℤ N} (hb' : ∀ i, x' (v i) ≠ 0)
     (hy' : y' (o.transverse h x') = 1) (c' : ι → ℤ)
     {J : (projectiveLine R).IdealSheafData}
     (hJ : J.support.compl =
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
 
-local notation "G" => transverseFunctor hq hu hx' hb' hy' c' hJ hv
+local notation "G" => transverseFunctor hq hu hb' hy' c' hJ hv
 local notation "f" => Functor.asEquivalence (Functor.toEssImage G)
 
 /-- Compare the two essential images through the original ray module.
@@ -64,7 +64,7 @@ The projection, complementary character, cut and pole ideal can all change. -/
 abbrev transverseComparison : (F).EssImageSubcategory ≌ (G).EssImageSubcategory :=
   (e).symm.trans f
 
-local notation "T" => transverseComparison hq hu hx hb hy c hI hv hx' hb' hy' c' hJ
+local notation "T" => transverseComparison hq hu hb hy c hI hv hb' hy' c' hJ
 local notation "α" => Equivalence.funInvIdAssoc e (Functor.toEssImage G)
 
 variable {X Y : RayModule.{u, u} o h q v}
@@ -73,11 +73,11 @@ variable {X Y : RayModule.{u, u} o h q v}
 to the old torus coordinates and extending in the new ones. -/
 theorem transverseComparison_map (u : (F).toEssImage.obj X ⟶ (F).toEssImage.obj Y) :
     (α).inv.app X ≫ (T).functor.map u ≫ (α).hom.app Y =
-      (G).toEssImage.map (connectionHomEquiv hq hu hx hb hy c hI hv X Y u.hom) := by
-  let g := connectionHomEquiv hq hu hx hb hy c hI hv X Y u.hom
+      (G).toEssImage.map ((fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage u.hom) := by
+  let g := (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage u.hom
   have he : (F).toEssImage.map g = u := by
     apply ObjectProperty.hom_ext
-    exact (connectionHomEquiv hq hu hx hb hy c hI hv X Y).symm_apply_apply u.hom
+    exact (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).map_preimage u.hom
   change _ = (G).toEssImage.map g
   rw [← he]
   exact NatIso.naturality_1 (α) g
@@ -86,19 +86,20 @@ local notation "β(" i ")" => Equivalence.inverseCompObjIso e (Functor.toEssImag
 
 /-- With arbitrary identifications on the essential image, transition
 preserves the full filtered intertwiner. -/
-theorem connectionHomEquiv_transverseComparison_map
+theorem preimage_transverseComparison_map
     {P Q : (F).EssImageSubcategory}
     (i : (F).toEssImage.obj X ≅ P) (j : (F).toEssImage.obj Y ≅ Q) (u : P ⟶ Q) :
-    connectionHomEquiv hq hu hx' hb' hy' c' hJ hv X Y
+    (fullyFaithfulTransverseFunctor hq hu hb' hy' c' hJ hv).preimage
       ((β(i)).hom ≫ (T).functor.map u ≫ (β(j)).inv).hom =
-    connectionHomEquiv hq hu hx hb hy c hI hv X Y (i.hom ≫ u ≫ j.inv).hom := by
-  have h := transverseComparison_map hq hu hx hb hy c hI hv hx' hb' hy' c' hJ (i.hom ≫ u ≫ j.inv)
-  change connectionHomEquiv hq hu hx' hb' hy' c' hJ hv X Y
+    (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage (i.hom ≫ u ≫ j.inv).hom := by
+  have h := transverseComparison_map hq hu hb hy c hI hv hb' hy' c' hJ (i.hom ≫ u ≫ j.inv)
+  rw [Equivalence.inverseCompObjIso_hom, Equivalence.inverseCompObjIso_inv]
+  change (fullyFaithfulTransverseFunctor hq hu hb' hy' c' hJ hv).preimage
     (((α).inv.app X ≫ (T).functor.map i.hom) ≫ (T).functor.map u ≫
       (T).functor.map j.inv ≫ (α).hom.app Y).hom = _
   rw [Category.assoc]
   simp only [Functor.map_comp, Category.assoc] at h
   erw [h]
-  exact (connectionHomEquiv hq hu hx' hb' hy' c' hJ hv X Y).apply_symm_apply _
+  exact (fullyFaithfulTransverseFunctor hq hu hb' hy' c' hJ hv).preimage_map _
 
 end QPainleve.IntegralTorus.RayModule

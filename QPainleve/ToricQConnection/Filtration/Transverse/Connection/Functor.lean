@@ -45,12 +45,16 @@ local notation "σ" => Iso.hom (qShift R q)
 
 variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     (hu : ∀ i, IsPrimitive (v i))
-    {x y : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0)
+    {x y : Dual ℤ N} (hb : ∀ i, x (v i) ≠ 0)
     (hy : y (o.transverse h x) = 1) (c : ι → ℤ)
     {I : (projectiveLine R).IdealSheafData}
     (hI : I.support.compl =
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
+
+local notation "hx" => (
+  Module.Dual.isPrimitive_iff_exists_apply_eq_one.mpr
+    (Exists.imp (fun _ hw ↦ And.left hw) (o.exists_apply_eq_one_and_intersectionForm_eq h hy)))
 
 local notation "B(" X ")" => transverseBundle (antitone X) (exhaustive X)
   (And.left (Exists.choose_spec (exists_cut X))) hq (equivariant X) hu
@@ -69,7 +73,7 @@ linearization to an isomorphism on the complement of the pole ideal. -/
 abbrev connection (X : RayModule.{u, u} o h q v) : RelativeDifferenceConnection σ I :=
   ofAffineSections aff hI B(X) A(X)
 
-local notation "C(" X ")" => connection hq hu hx hb hy c hI X
+local notation "C(" X ")" => connection hq hu hb hy c hI X
 
 variable (hv : Function.Injective v)
 
@@ -81,7 +85,7 @@ def connectionHomEquiv (X Y : RayModule.{u, u} o h q v) : (C(X) ⟶ C(Y)) ≃ (X
       X.finite X.projective hx hb c Y.antitone Y.exhaustive Y.exists_cut.choose_spec.1
       Y.equivariant Y.finite Y.projective c hy hv).trans (X.homEquiv Y c).symm)
 
-local notation "e(" X "," Y ")" => connectionHomEquiv hq hu hx hb hy c hI hv X Y
+local notation "e(" X "," Y ")" => connectionHomEquiv hq hu hb hy c hI hv X Y
 
 variable {X Y Z : RayModule.{u, u} o h q v}
 
@@ -109,7 +113,7 @@ variable {X Y Z : RayModule.{u, u} o h q v}
 
 @[simp] theorem connectionHomEquiv_symm_id (X : RayModule.{u, u} o h q v) :
     (e(X,X)).symm (𝟙 X) = 𝟙 C(X) :=
-  (e(X,X)).symm_apply_eq.mpr (connectionHomEquiv_id hq hu hx hb hy c hI hv X).symm
+  (e(X,X)).symm_apply_eq.mpr (connectionHomEquiv_id hq hu hb hy c hI hv X).symm
 
 @[simp] theorem connectionHomEquiv_symm_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     (e(X,Z)).symm (f ≫ g) = (e(X,Y)).symm f ≫ (e(Y,Z)).symm g := by
@@ -118,16 +122,24 @@ variable {X Y Z : RayModule.{u, u} o h q v}
     Equiv.apply_symm_apply]
 
 /-- The transverse realization at a common cut. -/
--- Implicit reduction lets simp cancel the Hom equivalence on arrows typed using functor.obj.
-@[expose, implicit_reducible, simps]
 def transverseFunctor :
     RayModule.{u, u} o h q v ⥤ RelativeDifferenceConnection σ I where
   obj X := C(X)
   map {X Y} := (e(X,Y)).symm
-  map_id := connectionHomEquiv_symm_id hq hu hx hb hy c hI hv
-  map_comp := connectionHomEquiv_symm_comp hq hu hx hb hy c hI hv
+  map_id := connectionHomEquiv_symm_id hq hu hb hy c hI hv
+  map_comp := connectionHomEquiv_symm_comp hq hu hb hy c hI hv
 
-local notation "G" => transverseFunctor hq hu hx hb hy c hI hv
+local notation "G" => transverseFunctor hq hu hb hy c hI hv
+
+@[simp] theorem transverseFunctor_obj (X : RayModule.{u, u} o h q v) :
+    (G).obj X = C(X) := by rfl
+
+local notation "η(" X ")" => transverseFunctor_obj hq hu hb hy c hI hv X
+
+@[simp] theorem transverseFunctor_map (f : X ⟶ Y) :
+    (G).map f = eqToHom η(X) ≫ (e(X,Y)).symm f ≫ eqToHom (η(Y)).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 /-- Full faithfulness with the prescribed inverse on morphisms, given
 by restriction to the open torus in the original modules. -/
@@ -137,11 +149,13 @@ def fullyFaithfulTransverseFunctor : (G).FullyFaithful where
   preimage_map {X Y} := (e(X,Y)).apply_symm_apply
 
 @[simp] theorem fullyFaithfulTransverseFunctor_preimage (u : (G).obj X ⟶ (G).obj Y) :
-    (fullyFaithfulTransverseFunctor hq hu hx hb hy c hI hv).preimage u = e(X,Y) u := by
+    (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage u =
+      e(X,Y) (eqToHom (η(X)).symm ≫ u ≫ eqToHom η(Y)) := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
-instance : (G).Full := (fullyFaithfulTransverseFunctor hq hu hx hb hy c hI hv).full
+instance : (G).Full := (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).full
 
-instance : (G).Faithful := (fullyFaithfulTransverseFunctor hq hu hx hb hy c hI hv).faithful
+instance : (G).Faithful := (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).faithful
 
 end QPainleve.IntegralTorus.RayModule

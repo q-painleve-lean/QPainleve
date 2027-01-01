@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-!
@@ -30,22 +30,13 @@ local notation "res(" E ")" => U.ι.pullbackSectionsLE E U ⊤ U.ι_preimage_sel
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
-local notation "φ(" V ")" =>
-  CategoryTheory.Iso.commRingCatIsoToRingEquiv
-    (asIso (Scheme.Hom.appLE (Scheme.Opens.ι V) V ⊤ (ge_of_eq (Scheme.Opens.ι_preimage_self V))))
-
-private def onOpen (U : X.Opens) (M : X.Modules) :
-    Γ(M, U) ≃ₛₗ[(φ(U) : Γ(X, U) →+* Γ(U.toScheme, ⊤))] Γ((pullback U.ι).obj M, ⊤) :=
-  LinearEquiv.ofBijective
-    (σ₁₂ := (φ(U) : Γ(X, U) →+* Γ(U.toScheme, ⊤)))
-    (U.ι.pullbackSectionsLE M U ⊤ U.ι_preimage_self.ge) (M.bijective_pullbackSectionsLE_ι U ⊤ rfl)
-
 /-- Linear maps of sections over an affine open, as maps of sheaves on the open. -/
 def affineOpenHomEquiv (hU : IsAffineOpen U) (M N : X.Modules) [M.IsQuasicoherent] :
     ((pb).obj M ⟶ (pb).obj N) ≃ (Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U)) := by
   letI : IsAffine U.toScheme := hU
   exact (((pb).obj M).affineSectionsHomEquiv ((pb).obj N)).trans
-    (LinearEquiv.arrowCongrAddEquiv (onOpen U M).symm (onOpen U N).symm).toEquiv
+    (LinearEquiv.arrowCongrAddEquiv (pullbackSectionsEquiv U M).symm
+      (pullbackSectionsEquiv U N).symm).toEquiv
 
 variable (hU : IsAffineOpen U) {M N P : X.Modules} [M.IsQuasicoherent]
 
@@ -53,10 +44,12 @@ variable (hU : IsAffineOpen U) {M N P : X.Modules} [M.IsQuasicoherent]
     (s : Γ(M, U)) :
     res(N) (affineOpenHomEquiv hU M N f s) = f.app ⊤ (res(M) s) := by
   let : IsAffine U.toScheme := hU
-  change onOpen U N ((onOpen U N).symm
-    ((((pb).obj M).affineSectionsHomEquiv ((pb).obj N) f) (onOpen U M s))) = _
+  rw [← pullbackSectionsEquiv_apply]
+  change pullbackSectionsEquiv U N ((pullbackSectionsEquiv U N).symm
+    ((((pb).obj M).affineSectionsHomEquiv ((pb).obj N) f) (pullbackSectionsEquiv U M s))) = _
   rw [LinearEquiv.apply_symm_apply, affineSectionsHomEquiv_apply]
-  exact sectionsFunctor_map_hom_apply ⊤ f (onOpen U M s)
+  rw [pullbackSectionsEquiv_apply]
+  exact sectionsFunctor_map_hom_apply ⊤ f (res(M) s)
 
 @[simp] theorem app_affineOpenHomEquiv_symm (f : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U))
     (s : Γ(M, U)) :
@@ -87,7 +80,6 @@ variable (hU : IsAffineOpen U) {M N P : X.Modules} [M.IsQuasicoherent]
   rfl
 
 /-- An isomorphism of sections gives an isomorphism on the affine open. -/
-@[expose, simps]
 def isoOfAffineOpenSections [N.IsQuasicoherent] (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U)) :
     (pb).obj M ≅ (pb).obj N where
   hom := (affineOpenHomEquiv hU M N).symm e.toLinearMap
@@ -98,5 +90,14 @@ def isoOfAffineOpenSections [N.IsQuasicoherent] (e : Γ(M, U) ≃ₗ[Γ(X, U)] �
   inv_hom_id := by
     apply (affineOpenHomEquiv hU N N).injective
     simp
+
+@[simp] theorem isoOfAffineOpenSections_hom [N.IsQuasicoherent]
+    (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U)) :
+    (isoOfAffineOpenSections hU e).hom = (affineOpenHomEquiv hU M N).symm e.toLinearMap := by rfl
+
+@[simp] theorem isoOfAffineOpenSections_inv [N.IsQuasicoherent]
+    (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U)) :
+    (isoOfAffineOpenSections hU e).inv = (affineOpenHomEquiv hU N M).symm e.symm.toLinearMap := by
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules
