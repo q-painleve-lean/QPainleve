@@ -7,10 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Completion
-import QPainleve.Algebra.Polynomial.Laurent.Action
-import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.LinearAlgebra.Pi.Subtype
-public import TauCeti.Algebra.Algebra.Tower
 
 /-!
 # Completed charts of the transverse bundle
@@ -43,20 +40,6 @@ local notation "z" => (Polynomial.X : R[X])
 local notation "I" => Ideal.span (singleton z : Set R[X])
 local notation "J" => {i : ι // 0 < ε * x (v i)}
 
-include he hx in
-/-- The parameter of either chart shifts by the signed projection weight. -/
-theorem chart_X_smul_mem_iff (i : ι) (n : ℤ) (s : M) :
-    letI := act
-    letI := chartPolynomialModule R M j
-    z • s ∈ P i (n + ε * x (v i)) ↔ s ∈ P i n := by
-  let := act
-  let := chartPolynomialModule R M j
-  obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
-  rw [chartPolynomialModule_X_smul]
-  have hX := (he i).X_smul a hw
-  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a] at hX
-  exact Submodule.laurentEval_T_mem_iff_of_shift hX ε n s
-
 variable [Finite ι] {d : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
     (hD : Function.Surjective (filtrationDiagonal P d))
@@ -71,21 +54,6 @@ variable (hu : ∀ i, IsPrimitive (v i))
 local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
 local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
   (fun i _ ↦ chart_X_smul_mem_iff he hx j i)
-
-theorem transverseLattices_chart_eq_iInf :
-    letI := act
-    letI := tower
-    letI := chartPolynomialModule R M j
-    letI := isScalarTower_chartPolynomialModule R M j
-    (L).chart j = ⨅ i : J, rows i (c i) := by
-  let := act
-  have := tower
-  let := chartPolynomialModule R M j
-  have := isScalarTower_chartPolynomialModule R M j
-  apply SetLike.coe_injective
-  rw [coe_transverseLattices_chart]
-  ext s
-  by_cases hj : j = 0 <;> simp [hj, Subtype.forall]
 
 local notation "row(" i ")" => rows i (c i)
 local notation "cut" => transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c
@@ -163,8 +131,7 @@ theorem transverseChart_equiv_tmul_mem_range_iff (i : J) {l : ℤ} (hl : c i ≤
   have := fun k : J ↦ Polynomial.isScalarTower_powerSeriesModuleAdicCompletion R ↥row(k)
   intro s
   rw [IsBaseChange.equiv_tmul, one_smul, LinearMap.pi_apply, LinearMap.comp_apply,
-    of_mem_range_map_inclusion_positiveStep_iff _ _
-      (bijective_chartPolynomialModule_X_smul R M j).surjective i hl]
+    of_mem_range_map_inclusion_positiveStep_iff _ _ i hl]
   rfl
 
 end QPainleve.IntegralTorus

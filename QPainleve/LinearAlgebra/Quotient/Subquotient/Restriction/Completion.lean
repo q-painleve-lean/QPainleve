@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Powers
 public import QPainleve.RingTheory.AdicCompletion.Simultaneous
-public import Mathlib.Algebra.Module.Projective
 import TauCeti.RingTheory.AdicCompletion.Finite
 import TauCeti.RingTheory.Length
 import Mathlib.LinearAlgebra.TensorProduct.Projective

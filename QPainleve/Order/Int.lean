@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Fintype.Order
 
-/-! # Uniform lower bounds for finite families of integers -/
+/-! # Bounds for integer intervals and finite families -/
 
 public section
 
@@ -34,4 +34,12 @@ theorem Int.exists_forall_sub_mul_le {I : Type*} [Finite I]
   have hv := Nat.le_mul_of_pos_right k (Nat.pos_of_ne_zero hb)
   dsimp
   rw [← Nat.cast_mul]
+  omega
+
+/-- Repeating a positive integer step as many times as the length of an
+interval reaches at least its right endpoint. -/
+theorem Int.le_add_toNat_sub_nsmul {n l b : ℤ} (h : n ≤ l) (hb : 0 < b) :
+    l ≤ n + (l - n).toNat • b := by
+  rw [nsmul_eq_mul, Int.toNat_sub_of_le h]
+  have hw := mul_le_mul_of_nonneg_left (show 1 ≤ b from hb) (sub_nonneg.mpr h)
   omega

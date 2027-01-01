@@ -7,13 +7,11 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import Mathlib.RingTheory.IsTensorProduct
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.PowerSeries.Expansion
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.RingTheory.AdicCompletion.Finite
-import Mathlib.RingTheory.Polynomial.Ideal
 
 /-! # Completing polynomial modules at the variable -/
 
