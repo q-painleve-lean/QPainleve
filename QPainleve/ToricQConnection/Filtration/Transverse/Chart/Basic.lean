@@ -7,8 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
-public import TauCeti.Algebra.Algebra.Tower
-import QPainleve.Algebra.Polynomial.Laurent.Action
 
 /-! # Polynomial chart conditions for transverse bundles -/
 
@@ -23,9 +21,10 @@ open scoped Polynomial
 
 section
 
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {q : Rˣ}
+variable {R A M : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M] {q : Rˣ}
     {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] A}
     (x : Dual ℤ N) (j : Fin 2)
 
 local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
@@ -42,14 +41,9 @@ theorem chart_X_smul_mem_iff {v : N} {P : ℤ → Submodule R M} (he : IsRayEqui
     letI := chartPolynomialModule R M j
     z • s ∈ P (n + ε * x v) ↔ s ∈ P n := by
   let := act
-  let := chartPolynomialModule R M j
-  rw [chartPolynomialModule_X_smul]
-  have hX (k : ℤ) : X₀ • P k = P (k + x v) := by
-    change a (o.projectionX h q x) • P k = _
-    rw [o.coe_projectionX, map_smul, Algebra.smul_def, mul_smul,
-      (isRayEquivariant_def _ _ _).mp he x k]
-    exact Submodule.units_map_algebraMap_smul (A := Module.End R M) q _
-  exact Submodule.laurentEval_T_mem_iff_of_shift hX ε n s
+  have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
+  simpa only [smul_eq_mul] using
+    chartPolynomialModule_X_smul_mem_iff_of_shift j (T_smul_transverse_step he x) n s
 
 end
 

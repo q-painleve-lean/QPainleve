@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Basic
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Completion
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.LinearAlgebra.Dual.Primitive
@@ -108,17 +109,8 @@ theorem finite_projective_transverseRow (i : J) (n : ℤ) (hu : IsPrimitive (v i
     hle (fun k _ _ ↦ hfin k)
   have := projective_filtrationInterval (F := P i) (fun _ _ _ ↦ ha i (by omega))
     hle (fun k _ _ ↦ hproj k)
-  let e : (rows i n).Subquotient (z • rows i n) ≃ₗ[R]
-      (P i n).Subquotient (P i (n + ε * x (v i))) := by
-    have e := positiveStepQuotEquiv
-      (b := fun k ↦ ε * x (v k)) (fun k _ ↦ ha k)
-      (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz.2 i n 1
-    rw [pow_one, one_smul] at e
-    exact e
-  have := Module.Finite.equiv e.symm
-  have := Projective.of_equiv e.symm
-  exact finite_projective_positiveStepCompletion _ _ i n
-    (fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h)))
+  exact finite_projective_positiveStepCompletion (b := fun k ↦ ε * x (v k))
+    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i n
 
 local notation "splitChart" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb c
 

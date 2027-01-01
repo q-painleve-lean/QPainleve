@@ -8,6 +8,8 @@ module
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.PowerSeries.Trunc
 public import Mathlib.RingTheory.QuotSMulTop
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.PowerSeries.Trunc
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Module.LinearMap.CompHom
@@ -17,11 +19,7 @@ import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
 import TauCeti.RingTheory.AdicCompletion.Finite
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 
-/-! # Completing polynomial modules at the variable
-
-With `open scoped Polynomial`, `simp` uses `AdicCompletion.eval_apply` before simplifying
-the quotient type. This lets polynomial representatives simplify before truncation.
--/
+/-! # Completing polynomial modules at the variable -/
 
 public noncomputable section
 
@@ -77,9 +75,6 @@ theorem eval_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
   exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self X) n)
     Submodule.mem_top
 
--- Normalize evaluation before the polynomial quotient simplifies to an ideal quotient.
-attribute [scoped simp↓] AdicCompletion.eval_apply
-
 @[simp] theorem val_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
     ((adicCompletionEquivPowerSeries R).symm p).val n =
       Submodule.Quotient.mk (PowerSeries.trunc n p) :=
@@ -87,8 +82,8 @@ attribute [scoped simp↓] AdicCompletion.eval_apply
 
 @[simp↓] theorem mk_trunc_adicCompletionEquivPowerSeries (n : ℕ) (x : AdicCompletion I R[X]) :
     Submodule.Quotient.mk (PowerSeries.trunc n (adicCompletionEquivPowerSeries R x)) =
-      AdicCompletion.eval I R[X] n x := by
-  rw [← eval_adicCompletionEquivPowerSeries_symm, AlgEquiv.symm_apply_apply]
+      x.val n := by
+  rw [← val_adicCompletionEquivPowerSeries_symm, AlgEquiv.symm_apply_apply]
 
 variable (M : Type*) [AddCommGroup M] [Module R[X] M]
 
@@ -239,5 +234,22 @@ theorem finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop
   have := Module.Finite.equiv a
   have := Module.Projective.of_equiv a
   exact finite_projective_powerSeriesModuleAdicCompletion R M
+
+/-- A completed polynomial submodule is finite projective as soon as the variable
+acts injectively on it and its first quotient is finite projective. -/
+theorem finite_projective_powerSeriesModuleAdicCompletion_of_subquotient
+    (N : Submodule R[X] M)
+    (hreg : IsSMulRegular N z)
+    [Module.Finite R (N.Subquotient (z • N))]
+    [Module.Projective R (N.Subquotient (z • N))] :
+    letI := powerSeriesModuleAdicCompletion R ↥N
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥N) ∧
+      Module.Projective R⟦X⟧ (AdicCompletion I ↥N) := by
+  have he : (z • N).comap N.subtype = z • ⊤ := by
+    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
+  let e := (quotEquivOfEq _ _ he).restrictScalars R
+  have := Module.Finite.equiv e
+  have := Module.Projective.of_equiv e
+  exact finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop R _ hreg
 
 end Polynomial

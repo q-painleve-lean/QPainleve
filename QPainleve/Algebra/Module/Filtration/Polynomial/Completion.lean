@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
+public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import QPainleve.Order.Int
 import TauCeti.RingTheory.Length
@@ -18,7 +18,7 @@ import TauCeti.RingTheory.AdicCompletion.Exactness
 
 public noncomputable section
 
-open scoped Pointwise
+open scoped Pointwise PowerSeries
 open Polynomial Submodule AdicCompletion
 
 namespace QPainleve
@@ -104,5 +104,42 @@ theorem range_map_inclusion_positiveStep (hz : Function.Surjective fun x : M ↦
   ext x
   simp only [restrictScalars_mem, LinearMap.mem_range, map_lsmul_apply,
     mem_smul_pointwise_iff_exists, mem_top, true_and]
+
+/-- A whole number of periods on the completed row gives the power series
+multiple of the entire completion, including non-polynomial elements. -/
+theorem range_map_inclusion_positiveStep_powerSeries
+    (hsur : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (k : ℕ) (hl : P i (n + k • b i) ≤ P i n) :
+    letI := powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i))
+    letI := powerSeriesModuleAdicCompletion R ↥(P i n)
+    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i)) ↥(P i n)
+    LinearMap.range ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧) =
+      (PowerSeries.X : R⟦X⟧) ^ k • (⊤ : Submodule R⟦X⟧ (AdicCompletion I (P i n))) := by
+  let := powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i))
+  let := powerSeriesModuleAdicCompletion R ↥(P i n)
+  have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i (n + k • b i)) ↥(P i n)
+  have := isScalarTower_powerSeriesModuleAdicCompletion R ↥(P i n)
+  ext x
+  have he := SetLike.ext_iff.mp (range_map_inclusion_positiveStep ha hs hsur i n k hl) x
+  have hsm (y : AdicCompletion I (P i n)) : (PowerSeries.X : R⟦X⟧) ^ k • y = z ^ k • y := by
+    rw [← algebraMap_smul R⟦X⟧ (z ^ k), map_pow]
+    rw [show algebraMap R[X] R⟦X⟧ z = PowerSeries.X from Polynomial.coe_X]
+  simpa only [restrictScalars_mem, LinearMap.mem_range, LinearMap.restrictScalars_apply,
+    mem_smul_pointwise_iff_exists, mem_top, true_and, hsm] using he
+
+/-- The first period of a row controls finite projectivity of its completion. -/
+theorem finite_projective_positiveStepCompletion (hz : Function.Bijective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ)
+    [Module.Finite R ((F i n).Subquotient (F i (n + b i)))]
+    [Module.Projective R ((F i n).Subquotient (F i (n + b i)))] :
+    letI := powerSeriesModuleAdicCompletion R ↥(P i n)
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥(P i n)) ∧
+      Module.Projective R⟦X⟧ (AdicCompletion I ↥(P i n)) := by
+  have e := positiveStepQuotEquiv ha hs hz.2 i n 1
+  rw [pow_one, one_smul] at e
+  have := Module.Finite.equiv e.symm
+  have := Module.Projective.of_equiv e.symm
+  exact finite_projective_powerSeriesModuleAdicCompletion_of_subquotient R M _
+    (fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h)))
 
 end QPainleve
