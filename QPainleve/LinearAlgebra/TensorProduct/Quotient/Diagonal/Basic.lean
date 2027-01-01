@@ -61,14 +61,25 @@ theorem surjective_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
   rw [← piQuotientBaseChange_comp_pi_mkQ_comp]
   exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
 
+/-- The kernel of a family of quotient tests commutes with scalar extension
+when the combined map has flat cokernel. -/
+theorem ker_pi_mkQ_comp_baseChange_of_flat_cokernel (g : ∀ i, M →ₗ[R] V i)
+    [Module.Flat R ((∀ i, V i ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i))] :
+    ker (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) =
+      (ker (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)).baseChange S := by
+  rw [← piQuotientBaseChange_comp_pi_mkQ_comp,
+    ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_flat_quotient_range S]
+
 /-- For jointly surjective quotient tests, extending their common kernel
 gives the kernel of the recomputed tests over any coefficient algebra. -/
 theorem ker_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) :
     ker (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) =
       (ker (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)).baseChange S := by
-  rw [← piQuotientBaseChange_comp_pi_mkQ_comp,
-    ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_surjective S _ hs]
+  have : Module.Flat R ((∀ i, V i ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  exact ker_pi_mkQ_comp_baseChange_of_flat_cokernel S P g
 
 end
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.Basic
+import QPainleve.Algebra.Module.Filtration.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 import TauCeti.LinearAlgebra.TensorProduct.TensorKer
 
@@ -44,13 +45,10 @@ theorem range_lTensor_iInf_of_flat_cokernel_pi_mkQ
     [Module.Flat R ((∀ i, W ⧸ P i) ⧸ range Δ)] :
     range ((⨅ i, P i).subtype.lTensor V) = ⨅ i, range ((P i).subtype.lTensor V) := by
   let : AddCommGroup V := Module.addCommMonoidToAddCommGroup R
-  have he : Function.Exact (⨅ i, P i).subtype Δ := by
-    simp only [LinearMap.exact_iff, ker_pi, ker_mkQ, range_subtype]
+  have he := Submodule.exact_subtype_pi_mkQ P
   rw [← (exact_lTensor_of_flat_quotient_range V he).linearMap_ker_eq]
-  have hk (i : ι) := (lTensor_exact V (exact_subtype_mkQ (P i))
-    (P i).mkQ_surjective).linearMap_ker_eq
   ext x
-  simp only [mem_iInf, ← hk, mem_ker]
+  simp only [mem_iInf, ← lTensor_mkQ, mem_ker]
   simpa only [zero_tmul] using lTensor_pi_eq_tmul_iff (fun i ↦ (P i).mkQ) x (0 : V) 0
 
 /-- A common representative for every tuple of classes suffices to

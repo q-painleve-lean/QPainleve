@@ -53,7 +53,16 @@ theorem piQuotientComapEquiv_def :
     piQuotientComapEquiv g h =
       LinearEquiv.piCongrRight fun i ↦ quotientComapEquivOfSupEqTop _ _ (h i) := by rfl
 
-@[simp] theorem piQuotientComapEquiv_mk (w : ι → W) (i : ι) :
+@[simp] theorem piQuotientComapEquiv_apply (x : ∀ i, W ⧸ P(i)) (i : ι) :
+    piQuotientComapEquiv g h x i = quotientComapEquivOfSupEqTop _ _ (h i) (x i) := by
+  rfl
+
+@[simp] theorem piQuotientComapEquiv_symm_apply (y : ∀ i, M i ⧸ Q i) (i : ι) :
+    (piQuotientComapEquiv g h).symm y i =
+      (quotientComapEquivOfSupEqTop _ _ (h i)).symm (y i) := by
+  rfl
+
+theorem piQuotientComapEquiv_mk (w : ι → W) (i : ι) :
     piQuotientComapEquiv g h (fun j ↦ Submodule.Quotient.mk (w j)) i =
       Submodule.Quotient.mk (g i (w i)) :=
   quotientComapEquivOfSupEqTop_mk _ _ (h i) _

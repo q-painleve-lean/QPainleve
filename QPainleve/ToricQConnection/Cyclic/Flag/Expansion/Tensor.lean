@@ -70,34 +70,4 @@ theorem baseChange_jointPreimage :
     (jointPreimage D f k j).baseChange S = ⨅ i, (row(i,k,j)).baseChange S :=
   baseChange_eq_iInf_of_range_lTensor_eq_iInf (range_lTensor_jointPreimage D hz hf k j S)
 
-/-- The original intersection tensored with any algebra identifies with
-the recomputed intersection of the images, via the canonical tensor map. -/
-def jointPreimageBaseChangeEquiv
-    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
-    (hf : span R⸨X⸩ (Set.range f) = ⊤) :
-    S ⊗[R] ↥(jointPreimage D f k j) ≃ₗ[S] ↥(⨅ i, (row(i,k,j)).baseChange S) :=
-  (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S)
-    (LinearEquiv.ofEq _ _ (jointPreimage_def D f k j))).trans
-    (comapPiBaseChangeEquiv S hz hf (fun i ↦ ((D i).lattice (k i) (j i)).span_eq_top))
-
-/-- On the ambient tensor module the comparison is just extension
-of the original inclusion. -/
-theorem subtype_comp_jointPreimageBaseChangeEquiv :
-    (⨅ i, (row(i,k,j)).baseChange S).subtype ∘ₗ
-      (jointPreimageBaseChangeEquiv D k j S hz hf).toLinearMap =
-        (jointPreimage D f k j).subtype.baseChange S := by
-  ext x
-  simp [jointPreimageBaseChangeEquiv]
-
-@[simp] theorem jointPreimageBaseChangeEquiv_apply_val (x : S ⊗[R] ↥(jointPreimage D f k j)) :
-    (jointPreimageBaseChangeEquiv D k j S hz hf x).val =
-      (jointPreimage D f k j).subtype.baseChange S x :=
-  DFunLike.congr_fun (subtype_comp_jointPreimageBaseChangeEquiv D hz hf k j S) x
-
-@[simp] theorem subtype_baseChange_jointPreimageBaseChangeEquiv_symm
-    (y : ↥(⨅ i, (row(i,k,j)).baseChange S)) :
-    (jointPreimage D f k j).subtype.baseChange S
-      ((jointPreimageBaseChangeEquiv D k j S hz hf).symm y) = y.val := by
-  rw [← jointPreimageBaseChangeEquiv_apply_val D hz hf, LinearEquiv.apply_symm_apply]
-
 end QPainleve.ToricQConnection.CyclicEndFlag

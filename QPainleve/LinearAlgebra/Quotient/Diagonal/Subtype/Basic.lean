@@ -109,8 +109,9 @@ theorem cokernelPiMkQEquivSubtype_mk_of_lift (ha : Surjective A)
         (by simpa using ht i)).symm (y i.val - (P i.val).mkQ x)) := by
   simp only [cokernelPiMkQEquivSubtype, LinearEquiv.trans_apply]
   rw [quotientRangePiEquivSubtype_mk_of_lift _ _ _ y x hx]
-  erw [cokerEquivOfComp_symm_mk, piQuotientComapEquiv_def]
-  rfl
+  erw [cokerEquivOfComp_symm_mk]
+  refine congrArg Quotient.mk (funext fun i ↦ ?_)
+  exact piQuotientComapEquiv_symm_apply _ _ _ i
 
 /-- Compute the residual class directly on a representative split into two blocks. -/
 @[simp] theorem cokernelPiMkQEquivSubtype_mk [DecidablePred p] (ha : Surjective A)
@@ -121,8 +122,9 @@ theorem cokernelPiMkQEquivSubtype_mk_of_lift (ha : Surjective A)
         (by simpa using ht i)).symm (y i - (P i.val).mkQ x)) := by
   simp only [cokernelPiMkQEquivSubtype, LinearEquiv.trans_apply]
   rw [quotientRangePiEquivSubtype_mk]
-  erw [cokerEquivOfComp_symm_mk, piQuotientComapEquiv_def]
-  rfl
+  erw [cokerEquivOfComp_symm_mk]
+  refine congrArg Quotient.mk (funext fun i ↦ ?_)
+  exact piQuotientComapEquiv_symm_apply _ _ _ i
 
 open scoped Classical in
 /-- A residual class extends by zero on the selected coordinates and
@@ -135,8 +137,10 @@ by the quotient comparisons on the remaining ones. -/
           (by simpa using ht i) (y i))) := by
   simp only [cokernelPiMkQEquivSubtype, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm]
   erw [cokerEquivOfComp_mk, quotEquivOfEq_mk]
-  rw [quotientRangePiEquivSubtype_symm_mk, piQuotientComapEquiv_def]
-  rfl
+  rw [quotientRangePiEquivSubtype_symm_mk]
+  congr 3
+  funext i
+  exact piQuotientComapEquiv_apply _ _ _ i
 
 /-- Eliminating a solvable group of rows preserves both defects and hence
 the index if the remaining principal parts can be reached one at a time. -/
