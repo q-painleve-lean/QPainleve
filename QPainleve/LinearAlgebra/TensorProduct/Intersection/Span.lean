@@ -36,17 +36,6 @@ theorem span_image_iInf_eq_iff :
   exact ((orderIsoMapComap hf.equiv).map_iInf (fun i ↦ (P i).baseChange S) ▸
     (orderIsoMapComap hf.equiv).injective.eq_iff)
 
-/-- For an intersection embedded in the ambient module after tensoring,
-a commuting map to a prescribed new bound exhibits scalar extension
-precisely when that bound is the intersection of the extended bounds. -/
-theorem restrict_iInf_iff {Q : Submodule S N}
-    {g : (⨅ i, P i : Submodule R M) →ₗ[R] Q} (hg : ∀ x, (g x : N) = f x)
-    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
-    (he : (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S) :
-    IsBaseChange S g ↔ Q = ⨅ i, span S (f '' P i) := by
-  rw [restrict_iff_injective_and_injOn_and_eq_span hg, and_iff_right hi,
-    and_iff_right hf.liftBaseChange_injective.injOn, (hf.span_image_iInf_eq_iff P).mpr he]
-
 end
 
 variable {ι R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -70,9 +59,9 @@ theorem restrict_iInf_of_surjective_pi_mkQ
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  apply (hf.restrict_iInf_iff P (Q := ⨅ i, Q i) (fun _ ↦ rfl)
-    ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)
-    (baseChange_iInf_of_surjective_pi_mkQ S P hs)).mpr
-  exact iInf_congr hQ
+  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
+    ⟨(isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S,
+      hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
+        ((hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)).symm⟩
 
 end IsBaseChange

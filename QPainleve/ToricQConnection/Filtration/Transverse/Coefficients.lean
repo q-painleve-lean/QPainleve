@@ -105,15 +105,6 @@ theorem mem_span_image_transverseLattices_chart_iff
   dsimp only [transverseLatticesBaseChange]
   erw [coe_transverseLattices_chart]
 
-@[simp] theorem mem_transverseLatticesBaseChange_chart (j : Fin 2) {z : S ⊗[R] M} :
-    letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
-      (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
-    z ∈ (transverseLatticesBaseChange ha hex hD hq he hu hf hp hx hb c S).chart j ↔
-      if j = 0 then ∀ i, 0 < x (v i) → z ∈ (P i (c i)).baseChange S
-      else ∀ i, x (v i) < 0 → z ∈ (P i (c i)).baseChange S := by
-  rw [← SetLike.mem_coe, coe_transverseLatticesBaseChange_chart]
-  split <;> rfl
-
 local notation "G" => fun i n ↦ Submodule.baseChange S (P i n)
 
 /-- Any witnesses for the extended hypotheses give the same lattice pair
@@ -146,7 +137,7 @@ theorem coe_transverseLatticesBaseChange_chart_eq_span (j : Fin 2) :
   rw [SetLike.mem_coe, SetLike.mem_coe,
     mem_span_image_transverseLattices_chart_iff ha hex hD hq he hu hf hp hx hb c S
       (TensorProduct.isBaseChange R M S)]
-  rw [mem_transverseLatticesBaseChange_chart]
-  simp only [baseChange_eq_span, Submodule.map_coe]
+  rw [← SetLike.mem_coe, coe_transverseLatticesBaseChange_chart]
+  split <;> simp only [Set.mem_ofPred, baseChange_eq_span, Submodule.map_coe]
 
 end QPainleve.IntegralTorus
