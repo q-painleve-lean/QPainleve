@@ -49,13 +49,6 @@ theorem quotientComapPiEquivOfSupEqTop_comp_mkQ :
   ext w i
   exact quotientComapPiEquivOfSupEqTop_mk f P h w i
 
-/-- The kernel of simultaneous reduction is the common preimage.
-The index type need not be finite. -/
-@[simp] theorem ker_pi_mkQ_comp_proj :
-    ker Δ = (Submodule.pi Set.univ P).comap f := by
-  change ker ((LinearMap.piMap fun i ↦ (P i).mkQ) ∘ₗ f) = _
-  simp only [ker_comp, ker_piMap, ker_mkQ]
-
 /-- All tuples of local classes admit a common representative exactly
 when the image spans together with the product of the denominators. -/
 theorem surjective_pi_mkQ_comp_proj_iff :
@@ -64,8 +57,6 @@ theorem surjective_pi_mkQ_comp_proj_iff :
   have hg : Surjective g := Surjective.piMap fun i ↦ (P i).mkQ_surjective
   change Surjective (g ∘ₗ f) ↔ _
   rw [← range_eq_top, range_comp, LinearMap.map_eq_top_iff (range_eq_top.mpr hg)]
-  have hk : ker g = Submodule.pi Set.univ P := by
-    exact (ker_pi_mkQ_comp_proj LinearMap.id P).trans (Submodule.comap_id _)
-  rw [hk]
+  simp only [g, ker_piMap, ker_mkQ]
 
 end LinearMap

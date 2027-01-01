@@ -48,6 +48,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M]
 
 include h
 
+variable (Q) in
 /-- The error in Laurent approximation can be chosen in the power series
 span of the vectors of the original polynomial module lying in the lattice. -/
 theorem exists_sub_mem_span_inter_of_mem_laurentSeries_span {x : M}
@@ -80,9 +81,10 @@ theorem exists_sub_mem_span_inter_of_mem_laurentSeries_span {x : M}
 in the original Laurent polynomial submodule. -/
 theorem exists_sub_mem_of_mem_laurentSeries_span {x : M}
     (hx : x ∈ span R⸨X⸩ (Q : Set M)) : ∃ y ∈ Q, x - y ∈ L := by
-  obtain ⟨y, hy, hv⟩ := exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx
+  obtain ⟨y, hy, hv⟩ := Q.exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx
   exact ⟨y, hy, span_le.mpr Set.inter_subset_right hv⟩
 
+variable (Q) in
 /-- Intersecting with a power series lattice commutes with passing from
 Laurent polynomials to series, provided the lattice spans the generators.
 Neither module needs to be finitely generated. -/
@@ -91,7 +93,7 @@ theorem span_inter_eq_restrictScalars_inf :
   have he : span R⟦X⟧ ((Q : Set M) ∩ L) ≤ L := span_le.mpr Set.inter_subset_right
   refine le_antisymm (le_inf (span_le.mpr fun _ hx ↦ subset_span hx.1) he) ?_
   intro x hx
-  obtain ⟨y, hy, hv⟩ := exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx.1
+  obtain ⟨y, hy, hv⟩ := Q.exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx.1
   have hl : y ∈ L := by simpa using L.sub_mem hx.2 (he hv)
   exact (sub_add_cancel x y) ▸ add_mem hv (subset_span ⟨hy, hl⟩)
 

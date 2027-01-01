@@ -43,4 +43,23 @@ theorem exists_restrictScalars_laurentPolynomial_iff (P : Submodule R M) :
     have hmap : P.map (Algebra.lsmul R R M (T 1 : R[T;T⁻¹])) = P := SetLike.coe_injective h
     exact ⟨laurentOfMapEq hmap, restrictScalars_laurentOfMapEq hmap⟩
 
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    [Module R⸨X⸩ M] [IsScalarTower R R⸨X⸩ M]
+
+/-- With the canonical Laurent polynomial action, a shift-stable coefficient
+submodule is the underlying set of a Laurent polynomial submodule. -/
+theorem exists_laurentPolynomial_of_unitX_smul_eq (P : Submodule R M)
+    (hz : (unitX : R⸨X⸩ˣ) • (P : Set M) = P) :
+    letI := Module.compHom M (algebraMap R[T;T⁻¹] R⸨X⸩)
+    ∃ Q : Submodule R[T;T⁻¹] M, (Q : Set M) = P := by
+  let := Module.compHom M (algebraMap R[T;T⁻¹] R⸨X⸩)
+  have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ M
+  have := IsScalarTower.to₁₂₄ R R[T;T⁻¹] R⸨X⸩ M
+  obtain ⟨Q, hQ⟩ := P.exists_restrictScalars_laurentPolynomial_iff.mpr hz
+  exact ⟨Q, by rw [← Submodule.coe_restrictScalars R, hQ]⟩
+
+end
+
 end Submodule

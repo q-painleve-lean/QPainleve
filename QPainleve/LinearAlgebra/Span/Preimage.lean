@@ -17,9 +17,9 @@ the map between the ambient modules needs to respect the scalar actions.
 
 public section
 
-open Set
+open Set Submodule
 
-namespace Submodule
+namespace QPainleve
 
 variable {R S M N W V : Type*} [Semiring R] [Semiring S]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
@@ -61,4 +61,4 @@ theorem bijOn_preimage_iff_of_commutes {τ : S →+* R}
   exact ⟨fun h ↦ b.toEquiv.bijOn' (h₁.mp h.mapsTo) (h₂.mp (a.bijOn_symm.mpr h).mapsTo),
     fun h ↦ a.bijOn' (h₁.mpr h.mapsTo) (h₂.mpr (b.toEquiv.bijOn_symm.mpr h).mapsTo)⟩
 
-end Submodule
+end QPainleve

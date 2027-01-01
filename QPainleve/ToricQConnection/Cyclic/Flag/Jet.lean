@@ -45,7 +45,7 @@ def cyclicJetRank (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) : ℕ :=
   simp [cyclicJetRank]
 
 /-- At the same position in both flags only full degrees contribute. -/
-theorem cyclicJetRank_self (d : Fin r → ℕ) (n : ℕ) (i : Fin (r + 1)) :
+@[simp high] theorem cyclicJetRank_self (d : Fin r → ℕ) (n : ℕ) (i : Fin (r + 1)) :
     cyclicJetRank d n i i = n * (∑ l, d l) := by
   cases n with
   | zero =>
@@ -105,8 +105,7 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
     let V := (T) ^ (k + 1 + n) • C j
     V ≤ U ∧ Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
       ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
-        (∑ l : Fin r with l.succ ≤ i, d l) + n * (∑ l, d l) +
-          ∑ l : Fin r with j ≤ l.castSucc, d l := by
+        cyclicJetRank d (n + 1) i j := by
   dsimp only
   obtain ⟨hl, hf, ht, hr⟩ := h.finite_projective_rankAtStalk_lattice_subquotient (k + 1) n j
   have H := (h.shift k).flag
@@ -117,7 +116,7 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
   obtain ⟨hf', ht', hr'⟩ := e
   obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans (R := R) hu hl
   refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
-  rw [hadd, hr, hr']
+  rw [hadd, hr, hr', cyclicJetRank_succ]
   simp
   ac_rfl
 
@@ -133,7 +132,7 @@ theorem finite_projective_rankAtStalk_period (hm : 0 < m) (k : ℤ) (j : Fin (r 
   dsimp only at H ⊢
   rw [show k + 1 + (↑(m - 1 : ℕ) : ℤ) = k + m by omega, ← he] at H
   refine ⟨H.2.1, H.2.2.1, fun x ↦ ?_⟩
-  rw [H.2.2.2, ← cyclicJetRank_succ, cyclicJetRank_self, Nat.sub_add_cancel hm]
+  rw [H.2.2.2, cyclicJetRank_self, Nat.sub_add_cancel hm]
 
 end HasCyclicFlag
 

@@ -183,15 +183,12 @@ theorem lattice_right_monotone (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag
   exact fun _ _ hij ↦ (D.shift h.cyclic.bezout k).flag.monotone hij
 
-/-- Any step in the following degree lies in every current step. -/
-theorem lattice_succ_le (k : ℤ) (i j : Fin (r + 1)) :
-    D.lattice (k + 1) i ≤ D.lattice k j :=
-  (D.lattice_right_monotone (k + 1) (Fin.le_last i)).trans
-    ((D.lattice_first k).ge.trans (D.lattice_right_monotone k (Fin.zero_le j)))
-
 /-- Increasing the degree shrinks every stage of the refinement. -/
-theorem lattice_left_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.lattice k j :=
-  antitone_int_of_succ_le fun k ↦ D.lattice_succ_le k j j
+theorem lattice_left_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.lattice k j := by
+  apply antitone_int_of_succ_le
+  intro k
+  exact (D.lattice_right_monotone (k + 1) (Fin.le_last j)).trans
+    ((D.lattice_first k).ge.trans (D.lattice_right_monotone k (Fin.zero_le j)))
 
 /-- Each Laurent monomial translates the full projective lattice chain
 by its weighted degree. In particular a full period is multiplication
@@ -213,28 +210,6 @@ formal coordinate. -/
   rw [smul_restrictScalars_of_forall (coordinate R M) (PowerSeries.X : R⟦X⟧)
     coordinate_apply_eq_X_smul] at he
   exact restrictScalars_injective R _ _ he.symm
-
-/-- The jet between any two flag positions separated by `n` degrees
-is finite projective. At distance zero, count just the intervening
-grades. Otherwise count the two partial degrees and all full ones. -/
-theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (i j : Fin (r + 1)) :
-    let U := (D.lattice k i).toSubmodule.restrictScalars R
-    let V := (D.lattice (k + n) j).toSubmodule.restrictScalars R
-    Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
-      ∀ x : PrimeSpectrum R, Module.rankAtStalk (U.Subquotient V) x =
-        cyclicJetRank d n i j := by
-  obtain ⟨u, v, h⟩ := D.flag
-  dsimp only
-  rw [D.restrictScalars_lattice h.cyclic.bezout, D.restrictScalars_lattice h.cyclic.bezout]
-  cases n with
-  | zero =>
-    rw [Nat.cast_zero, add_zero]
-    simp only [cyclicJetRank_zero]
-    exact (h.shift k).flag.finite_projective_rankAtStalk_subquotient j i
-  | succ n =>
-    rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega]
-    simp only [cyclicJetRank_succ]
-    exact (h.finite_projective_rankAtStalk_stage_subquotient k n i j).2
 
 section
 
