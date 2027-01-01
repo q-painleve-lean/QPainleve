@@ -70,23 +70,20 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker_of_range
         rwa [Ne, map_eq_zero_iff _ (he K)]))
   have hIso (T : Type u) [CommRing T] [Algebra R T] : Iso T ↔ ∃ x, IsIso (e T x) := by
     simp only [Iso, ← hA, Set.exists_range_iff]
-  refine ⟨?_, ?_, ?_, ?_⟩
+  have compare (f g) (hf : A S f) (hg : A S g) (hfi : IsIso f) :
+      (IsIso g → ∃! c : Sˣ, (c : S) • f = g) ∧ ∃! c : S, c • f = g := by
+    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
+    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
+    simp only [← LinearMap.map_smul, (he S).eq_iff]
+    refine ⟨fun hgi ↦ ?_, (hL.bijective_toSpanSingleton hfi).existsUnique y⟩
+    exact hL.existsUnique_smul_eq x y hfi hgi
+  refine ⟨?_, ?_, fun f g hf hg hfi ↦ (compare f g hf hg hfi).1,
+    fun f g hf hg hfi ↦ (compare f g hf hg hfi).2⟩
   · rw [hasFppfWitness_iff]
     simp only [hIso]
     exact (hasFppfWitness_iff _ S).symm.trans hL.hasFppfWitness_iff
   · simp only [hIso]
     exact hL.exists_finset_iff
-  · intro f g hf hg hfi hgi
-    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
-    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
-    simpa only [← LinearMap.map_smul, (he S).eq_iff, Units.smul_def] using
-      hL.existsUnique_smul_eq x y hfi hgi
-  · intro f g hf hg hfi
-    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
-    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
-    simpa only [← LinearMap.map_smul, (he S).eq_iff, LinearMap.toSpanSingleton_apply] using
-      (hL.bijective_toSpanSingleton hfi).existsUnique y
-
 
 variable {ι : Type*} {U : ι → (projectiveLine R).Opens} {d : P →ₗ[R] Q}
     {B C : FiniteLocallyFreeSheaf (projectiveLine R)}

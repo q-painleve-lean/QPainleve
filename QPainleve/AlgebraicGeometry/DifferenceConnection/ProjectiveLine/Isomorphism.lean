@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Descent
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Family
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.Invariants
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
 import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Flagged
 import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Rigidity
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
-import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.AffineOpen
 import QPainleve.CategoryTheory.Linear.MapScalar
 
 /-! # The isomorphism locus of two relative projective-line shift connections -/
@@ -81,8 +80,9 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       specialize hi K
       rw [qShiftPullback_def] at hi
       exact fun f _ ↦ hi f)
-  simp only [Scheme.Hom.mapsToAffineRestrictionSteps_iff,
-    Scheme.Hom.mapsOntoAffineRestrictionSteps_iff, IsEmpty.forall_iff, exists_true_iff_nonempty,
+  simp only [Scheme.Modules.Hom.mapsToAffineRestrictionSteps_iff,
+    Scheme.Modules.Hom.mapsOntoAffineRestrictionSteps_iff, IsEmpty.forall_iff,
+    exists_true_iff_nonempty,
     forall_true_left] at H
   obtain ⟨J, ⟨hfg, hJ, hW, hS⟩, -⟩ := H
   have he : FppfLocallyIsomorphic q E F = FppfLocally Iso := by
@@ -116,9 +116,8 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
       J.CutsOutOn (FppfLocallyIsomorphic (q.map (algebraMap R A : R →* A))
         (D(A).obj E) (D(A).obj F)) ∧
       ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
-        (i j : E ⟶ F), IsIso i → ∃! c : T,
-          c • (Scheme.Modules.pullback (baseChangeProjection R T)).map i.hom.hom.hom =
-            (Scheme.Modules.pullback (baseChangeProjection R T)).map j.hom.hom.hom := by
+        (i j : D(T).obj E ⟶ D(T).obj F), IsIso i →
+        ∃! c : T, scalarHom (D(T).obj E) c ≫ i = j := by
   obtain ⟨U, hx, hu, P, Q, d, hP, hp, _, hq, h⟩ :=
     exists_isAffineOpen_presentsPullbackHom R E.sheaf F.sheaf x
   refine ⟨U, hx, hu, ?_⟩
@@ -141,17 +140,28 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
       (hs.qShiftPullback A) (hs'.qShiftPullback A)
   refine ⟨J, hfg, hj, ?_⟩
   intro T _ _ _ _ i j hi
-  let B := D(A) ⋙ qShiftPullback (q.map (algebraMap R A : R →* A)) T
-    (I.comap (baseChangeProjection R A))
-  refine (existsUnique_congr ?_).mp ((hS T).2.2 (B.map i) (B.map j) inferInstance)
+  let W := (qShiftPullbackCompEquiv q A T I).functor
+  let a := (qShiftPullbackComp q A T I).app E
+  let b := (qShiftPullbackComp q A T I).app F
+  obtain ⟨i', hi'⟩ := W.map_surjective (a.hom ≫ i ≫ b.inv)
+  obtain ⟨j', hj'⟩ := W.map_surjective (a.hom ≫ j ≫ b.inv)
+  have : IsIso (W.map i') := by rw [hi']; infer_instance
+  have : IsIso i' := isIso_of_reflects_iso _ W
+  refine (existsUnique_congr ?_).mp ((hS T).2.2 i' j' inferInstance)
   intro c
-  let e := Functor.isoWhiskerRight (qShiftPullbackCompForget q A T I)
+  rw [scalarHom_comp_eq_iff]
+  let e := Functor.isoWhiskerRight
+    (eqToIso (qShiftPullbackCompEquiv_functor_comp_forget (I := I) q A T))
     (Scheme.Modules.isFiniteLocallyFree (projectiveLine T)).ι
-  refine (e.smul_map_eq_map_iff c i j).trans ?_
-  simp only [Functor.comp_map, forget_map]
-  rw [qShiftPullback_def, pullback_map_hom, pullback_map_hom]
-  exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R T)).smul_map_eq_map_iff
-    c i.hom.hom j.hom.hom
+  refine (e.smul_map_eq_map_iff c i' j').symm.trans ?_
+  change c • (W.map i').hom.hom.hom = (W.map j').hom.hom.hom ↔ _
+  rw [hi', hj']
+  let G := forget (qShift T (q.map (algebraMap R T))).hom (I.comap (baseChangeProjection R T)) ⋙
+    (Scheme.Modules.isFiniteLocallyFree (projectiveLine T)).ι
+  let L := Linear.homCongr T (G.mapIso a).symm (G.mapIso b).symm
+  change c • L i.hom.hom.hom = L j.hom.hom.hom ↔ _
+  erw [← L.map_smul, L.injective.eq_iff]
+  rfl
 
 /-- Every horizontal endomorphism comes from a unique base scalar. The
 geometric hypotheses concern the fibres alone. The conclusion holds on
@@ -161,19 +171,27 @@ theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarHom
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
     (hd : ∀ p, 0 < fiberDegree E.sheaf p) :
     Function.Bijective (scalarHom E (R := R)) := by
-  rw [bijective_scalarHom_iff_existsUnique E (Iso.refl E)]
-  intro j
-  simp_rw [scalarHom_comp_eq_iff]
-  apply Scheme.Modules.existsUnique_smul_eq_of_isAffineOpen
+  apply bijective_scalarHom_of_isAffineOpen E
     (fun T _ _ ↦ projectiveLine T) (fun T _ _ ↦ baseChangeProjection R T)
     (fun T _ _ ↦ isPullback_baseChangeProjection R T)
+    (fun T _ _ ↦ (qShift T (q.map (algebraMap R T))).hom)
+    (fun T _ _ ↦ baseChangeProjection_comp_qShift R T q)
   intro x
   obtain ⟨U, hx, hu, J, _, _, h⟩ :=
     exists_isAffineOpen_isomorphism_and_scalar hrI (fun _ ↦ le_rfl) hd (fun _ ↦ le_rfl) hs hs x
   refine ⟨U, hx, hu, ?_⟩
-  intro A _
-  exact ⟨(h A (𝟙 E) j inferInstance).exists,
-    fun T _ _ _ _ _ _ _ ↦ (h T (𝟙 E) j inferInstance).unique⟩
+  intro A _ D
+  have hb (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T] :
+      Function.Bijective (scalarHom (D(T).obj E) (R := T)) := by
+    rw [bijective_scalarHom_iff_existsUnique _ (Iso.refl _)]
+    exact fun j ↦ h T (𝟙 _) j inferInstance
+  dsimp only [D]
+  refine ⟨?_, ?_⟩
+  · rw [← qShiftPullback_def]
+    exact (hb A).surjective
+  · intro T _ _ _ _ _
+    rw [← qShiftPullback_def]
+    exact (hb T).injective
 
 /-- For a connection of positive fiber degree, the base units are exactly its
 automorphisms if, on every geometric fiber, each nonzero proper invariant generic

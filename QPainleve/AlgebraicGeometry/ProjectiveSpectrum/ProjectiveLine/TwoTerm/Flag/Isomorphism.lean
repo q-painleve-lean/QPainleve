@@ -26,6 +26,7 @@ public section
 
 open CategoryTheory Module AlgebraicGeometry TauCeti
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Hom
+open AlgebraicGeometry.Scheme.Modules.Hom
 open TauCeti.AlgebraicGeometry.Descent TauCeti.FunctorOfPoints
 
 universe u
@@ -64,10 +65,10 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     (M : ∀ i, Grassmannian R Γ((pullback (j i)).obj F.obj, ⊤) (k i))
     (hfg : ∀ i, (L i).toSubmodule.FG) :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsToAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsOntoAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, A T f ∧ IsIso f ∧ Identifies T f
@@ -159,10 +160,10 @@ include h hc hn hs hfg
 kernel and test invertibility only over the chosen algebra. -/
 theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsToAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsOntoAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f
@@ -195,14 +196,14 @@ the steps is a unique scalar multiple of any such isomorphism. -/
 theorem existsUnique_fg_cutsOutOn_isIso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] f, D K f = 0 →
-      MapsToAffineRestrictionSteps (S := K) j (baseChangeProjection R K)
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) f →
+      MapsToAffineRestrictionSteps (S := K) (p := baseChangeProjection R K) f j
+        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) →
       f ≠ 0 → IsIso f) :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsToAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsToAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      MapsOntoAffineRestrictionSteps (S := T) j (baseChangeProjection R T)
+      fun f ↦ MapsOntoAffineRestrictionSteps (S := T) (p := baseChangeProjection R T) f j
         (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.Incidence
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 import QPainleve.Algebra.Category.CommAlgCat.Kernel.Incidence
 
@@ -21,6 +21,7 @@ public section
 
 open CategoryTheory AlgebraicGeometry Module
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Hom
+open AlgebraicGeometry.Scheme.Modules.Hom
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 open scoped TensorProduct
 
@@ -59,7 +60,7 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_mapsTo_affineRestrictionStep
     ∃ (m : ℕ) (a : P →ₗ[R] Fin m → R),
       ∀ (S : Type u) [CommRing S] [Algebra R S] (x : LinearMap.ker (d.baseChange S)),
         a.baseChange S x.val = 0 ↔
-          MapsToAffineRestrictionSteps (S := S) j (baseChangeProjection R S) A B (e S x) := by
+          (e S x).MapsToAffineRestrictionSteps (S := S) (p := baseChangeProjection R S) j A B := by
   obtain ⟨m, a, ha⟩ := d.exists_baseChange_apply_eq_zero_iff_forall_map_le A B hfg
     (fun i S x ↦ evaluateAffineRestriction (j i) (isPullback_baseChangeProjection R S)
       (e S x)) (by

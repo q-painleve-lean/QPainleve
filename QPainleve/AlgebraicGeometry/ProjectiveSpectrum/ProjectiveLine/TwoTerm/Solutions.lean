@@ -58,9 +58,6 @@ structure IsIsoLocus
   /-- A global isomorphism exists on the locus precisely when the line is trivial. -/
   exists_isIso_iff :
     (∃ x, IsIso (e S x)) ↔ I(d) ≤ RingHom.ker (algebraMap R S) ∧ Module.Free S Sol(d,S)
-  /-- Isomorphisms differ by unique scalar units. -/
-  existsUnique_smul_eq (x y : Sol(d,S)) :
-    IsIso (e S x) → IsIso (e S y) → ∃! c : Sˣ, c • x = y
   /-- The Fitting ideal cuts out existence after one faithfully flat extension
   of finite presentation. -/
   hasFppfWitness_iff :
@@ -82,6 +79,20 @@ theorem IsIsoLocus.bijective_toSpanSingleton
   obtain ⟨hl, hg⟩ := (h.isIso_iff x).mp hx
   have := h.invertible_ker hl
   exact LinearMap.bijective_toSpanSingleton_iff.mpr hg
+
+/-- Two invertible solutions differ by a unique unit because both
+generate the same faithful solution module. -/
+theorem IsIsoLocus.existsUnique_smul_eq
+    {d : P →ₗ[R] Q} [Module.Finite R (Dual R P ⧸ LinearMap.range d.dualMap)]
+    {e : ∀ (T : Type u) [CommRing T] [Algebra R T],
+      Sol(d,T) → ((G(T)).obj E.obj ⟶ (G(T)).obj F.obj)}
+    {S : Type u} [CommRing S] [Algebra R S] (h : IsIsoLocus (E := E) (F := F) d e S)
+    (x y : Sol(d,S)) (hx : IsIso (e S x)) (hy : IsIso (e S y)) :
+    ∃! c : Sˣ, c • x = y := by
+  have := h.invertible_ker ((h.isIso_iff x).mp hx).1
+  exact Submodule.existsUnique_units_smul_eq_of_span_singleton_eq_top
+    (LinearMap.bijective_toSpanSingleton_iff.mp (h.bijective_toSpanSingleton hx))
+    ((h.isIso_iff y).mp hy).2
 
 variable [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
 
@@ -160,14 +171,11 @@ theorem isIsoLocus_of_isIso_of_ne_zero
   have hIso (T : Type u) [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T] :
       (∃ x, IsIso (e T x)) ↔ ∃ x ∈ Sol(d,T), Function.Bijective (b.baseChange₂ T x) := by
     simp only [he', Subtype.exists, exists_prop]
-  refine ⟨d.invertible_ker_baseChange_of_geometric S hd, fun x ↦ ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨d.invertible_ker_baseChange_of_geometric S hd, fun x ↦ ?_, ?_, ?_, ?_⟩
   · rw [he', d.bijective_baseChange₂_apply_iff_surjective b S hd hb,
       d.surjective_baseChange₂_apply_iff b S hd hb]
   · exact (hIso S).trans
       (d.exists_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker_and_free b S hd hb)
-  · intro x y hx hy
-    exact d.existsUnique_units_smul_eq_of_surjective_baseChange₂_apply b S hd hb x y
-      ((he' S x).mp hx).2 ((he' S y).mp hy).2
   · rw [hasFppfWitness_iff]
     simp only [hIso]
     exact d.exists_fppf_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker b S hd hb

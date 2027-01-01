@@ -39,6 +39,33 @@ variable (Y : ∀ (T : Type u) [CommRing T] [Algebra R T], Scheme.{u})
 
 include hp
 
+/-- Endomorphisms are uniquely scalar when this holds surjectively on a
+finite affine fpqc cover and injectively on its pairwise overlaps. -/
+theorem bijective_scalarHom_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
+    [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
+    (hs : ∀ i, let D := pullback (p (A i)) (e (A i)) I
+      Function.Surjective (scalarHom (D.obj E) (R := A i)))
+    (hi : ∀ i j, let T := A i ⊗[R] A j
+      let D := pullback (p T) (e T) I
+      Function.Injective (scalarHom (D.obj E) (R := T))) :
+    Function.Bijective (scalarHom E (R := R)) := by
+  rw [bijective_scalarHom_iff_existsUnique E (Iso.refl E)]
+  intro j
+  have he (T : Type u) [CommRing T] [Algebra R T] (c : T) :
+      let D := pullback (p T) (e T) I
+      scalarHom (D.obj E) c = D.map j ↔
+        c • (Scheme.Modules.pullback (p T)).map (Iso.refl E).hom.hom.hom.hom =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom := by
+    simpa only [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id] using
+      scalarHom_comp_map_eq_iff E (p T) (e T) (𝟙 E) j c
+  simp only [Iso.refl_hom, scalarHom_comp_eq_iff]
+  apply Scheme.Modules.existsUnique_smul_eq_of_faithfullyFlat_pi Y p hp A
+  · intro i
+    obtain ⟨c, hc⟩ := hs i ((pullback (p (A i)) (e (A i)) I).map j)
+    exact ⟨c, (he _ c).mp hc⟩
+  · intro i k a b ha hb
+    exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
+
 /-- Automorphisms are precisely scalars if the action is surjective on
 a finite affine fpqc cover and injective on its pairwise overlaps. -/
 theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
@@ -67,9 +94,36 @@ theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : �
   · intro i k a b ha hb
     exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
 
-/-- A unique unit comparing two horizontal morphisms descends from affine
+/-- A unique scalar comparing two horizontal morphisms descends from affine
 neighbourhoods if the comparison exists there and is unique after flat base change. -/
 theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
+    (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+      let A := Γ(Spec (.of R), U)
+      let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+      let D := pullback (p A) (e A) I
+      (∃ c : A, scalarHom (D.obj E) c ≫ D.map i = D.map j) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T] (a b : T),
+        let D := pullback (p T) (e T) I
+        scalarHom (D.obj E) a ≫ D.map i = D.map j →
+        scalarHom (D.obj E) b ≫ D.map i = D.map j → a = b) :
+    ∃! c : R, scalarHom E c ≫ i = j := by
+  simp only [scalarHom_comp_eq_iff]
+  apply Scheme.Modules.existsUnique_smul_eq_of_isAffineOpen Y p hp
+  intro x
+  obtain ⟨U, hx, hu, h⟩ := hl x
+  refine ⟨U, hx, hu, ?_⟩
+  intro A _
+  refine ⟨?_, ?_⟩
+  · obtain ⟨c, hc⟩ := h.1
+    exact ⟨c, (scalarHom_comp_map_eq_iff E (p A) (e A) i j c).mp hc⟩
+  · intro T _ _ _ _ _ a b ha hb
+    exact h.2 T a b ((scalarHom_comp_map_eq_iff E (p T) (e T) i j a).mpr ha)
+      ((scalarHom_comp_map_eq_iff E (p T) (e T) i j b).mpr hb)
+
+/-- A unique unit comparing two horizontal morphisms descends from affine
+neighbourhoods if the comparison exists there and is unique after flat base change. -/
+theorem existsUnique_unit_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
@@ -95,6 +149,29 @@ theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
       ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (b : T)).mpr hb)
 
 /-- Surjectivity on affine neighbourhoods and injectivity after flat extension
+suffice for bijectivity of the global scalar map. -/
+theorem bijective_scalarHom_of_isAffineOpen
+    (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+      let A := Γ(Spec (.of R), U)
+      let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+      let D := pullback (p A) (e A) I
+      Function.Surjective (scalarHom (D.obj E) (R := A)) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T],
+        let D := pullback (p T) (e T) I
+        Function.Injective (scalarHom (D.obj E) (R := T))) :
+    Function.Bijective (scalarHom E (R := R)) := by
+  rw [bijective_scalarHom_iff_existsUnique E (Iso.refl E)]
+  intro j
+  apply existsUnique_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e
+  intro x
+  obtain ⟨U, hx, hu, h⟩ := hl x
+  refine ⟨U, hx, hu, ?_⟩
+  intro A _ D
+  simp only [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id]
+  exact ⟨h.1 (D.map j), fun T _ _ _ _ _ _ _ ha hb ↦ h.2 T (ha.trans hb.symm)⟩
+
+/-- Surjectivity on affine neighbourhoods and injectivity after flat extension
 suffice for bijectivity of the global action. -/
 theorem bijective_scalarAut_of_isAffineOpen
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
@@ -109,7 +186,7 @@ theorem bijective_scalarAut_of_isAffineOpen
     Function.Bijective (scalarAut E R) := by
   rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
   intro j
-  apply existsUnique_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e
+  apply existsUnique_unit_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e
   intro x
   obtain ⟨U, hx, hu, h⟩ := hl x
   refine ⟨U, hx, hu, ?_⟩

@@ -133,7 +133,7 @@ theorem baseAction_asHom (r : Γ(S, ⊤)) :
   scalarOfFixed_naturality E f _ (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r)
 
 /-- The multiplicative group of the base acts by horizontal automorphisms. -/
-def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
+@[expose] def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
   (Aut.unitsEndEquivAut _).toMonoidHom.comp (Units.map (baseAction E p hp).toMonoidHom)
 
 /-- The forward map of a base unit acts by its underlying section. -/
