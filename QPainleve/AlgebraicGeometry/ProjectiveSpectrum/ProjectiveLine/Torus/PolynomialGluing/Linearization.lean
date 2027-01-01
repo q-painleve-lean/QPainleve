@@ -94,8 +94,16 @@ def gluedConnection : Γ(E(K), U) ≃ₗ[Γ(P, U)] Γ(σL, U) :=
   (LinearEquiv.ofBijective (L.gluedLinearization K f)
     ((L.bijective_gluedLinearization_iff K f).mpr hf)).symm
 
-@[simp] theorem gluedConnection_symm_apply (z : Γ(σL, U)) :
+@[simp↓] theorem gluedConnection_symm_apply (z : Γ(σL, U)) :
     (L.gluedConnection K f hf).symm z = L.gluedLinearization K f z := by rfl
+
+@[simp] theorem gluedConnection_gluedLinearization (z : Γ(σL, U)) :
+    L.gluedConnection K f hf (L.gluedLinearization K f z) = z := by
+  rw [← gluedConnection_symm_apply L K f hf, LinearEquiv.apply_symm_apply]
+
+@[simp↓] theorem gluedLinearization_gluedConnection (z : Γ(E(K), U)) :
+    L.gluedLinearization K f (L.gluedConnection K f hf z) = z := by
+  rw [← gluedConnection_symm_apply L K f hf, LinearEquiv.symm_apply_apply]
 
 theorem gluedConnection_apply_eq_iff (z : Γ(E(K), U)) (w : Γ(E(L), U)) :
     L.gluedConnection K f hf z = σ w ↔
@@ -103,7 +111,7 @@ theorem gluedConnection_apply_eq_iff (z : Γ(E(K), U)) (w : Γ(E(L), U)) :
   rw [← LinearEquiv.eq_symm_apply, gluedConnection_symm_apply,
     gluedLinearization_qShiftTorusSections, LinearEquiv.eq_symm_apply]
 
-@[simp] theorem gluedConnection_gluedLaurentEquiv_symm_apply (z : M) :
+@[simp↓] theorem gluedConnection_gluedLaurentEquiv_symm_apply (z : M) :
     L.gluedConnection K f hf (K.gluedLaurentEquiv.symm (f z)) =
       σ (L.gluedLaurentEquiv.symm z) := by
   rw [gluedConnection_apply_eq_iff, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
