@@ -71,7 +71,8 @@ variable {F T} {x y z : F.obj (.mk (op (T.obj (op A))))}
     {B : Type u} [CommRing B] [Algebra A B]
 
 /-- Every object is isomorphic to itself after base change. -/
-theorem refl (x : F.obj (.mk (op (T.obj (op A))))) (B : Type u) [CommRing B] [Algebra A B] :
+@[simp] theorem refl
+    (x : F.obj (.mk (op (T.obj (op A))))) (B : Type u) [CommRing B] [Algebra A B] :
     F.IsomorphicOver T x x B :=
   ⟨Iso.refl _⟩
 
