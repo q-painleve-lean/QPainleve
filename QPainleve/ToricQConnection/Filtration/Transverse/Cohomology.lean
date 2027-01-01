@@ -96,11 +96,6 @@ local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R)
 local notation "A" => fun i ↦ P i (c i)
 local notation "pos" => fun i ↦ 0 < x (v i)
 
-/-- The untwisted projective-line bundle at cut `c`. -/
-abbrev transverseBundle : FiniteLocallyFreeSheaf (projectiveLine R) :=
-  letI := act
-  PolynomialLattices.bundle L
-
 local notation "E" => ObjectProperty.FullSubcategory.obj
   (transverseBundle ha hex hD hq he hu hf hp hx hb c)
 

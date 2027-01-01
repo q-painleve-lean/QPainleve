@@ -47,8 +47,8 @@ private def overlapMap : L.toTorusLattices.obj.overlap →ₗ[Γ(P, U)]
 
 /-- Write a Laurent-linear map in the intrinsic coordinates of the overlap. -/
 def gluedTorusMap : Γ(E(L), U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
-  (gluedTorusEquiv R K.toTorusLattices).symm.toLinearMap ∘ₗ L.overlapMap K f ∘ₗ
-    (gluedTorusEquiv R L.toTorusLattices).toLinearMap
+  LinearEquiv.arrowCongr (gluedTorusEquiv R L.toTorusLattices).symm
+    (gluedTorusEquiv R K.toTorusLattices).symm (L.overlapMap K f)
 
 @[simp] theorem gluedLaurentEquiv_gluedTorusMap (x : Γ(E(L), U)) :
     K.gluedLaurentEquiv (L.gluedTorusMap K f x) = f (L.gluedLaurentEquiv x) := by
@@ -57,15 +57,13 @@ def gluedTorusMap : Γ(E(L), U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
 
 @[simp] theorem gluedTorusMap_id :
     L.gluedTorusMap L LinearMap.id = LinearMap.id := by
-  ext x
-  apply L.gluedLaurentEquiv.injective
-  simp
+  exact LinearEquiv.conj_id (gluedTorusEquiv R L.toTorusLattices).symm
 
 @[simp] theorem gluedTorusMap_comp :
     (K.gluedTorusMap J g) ∘ₗ (L.gluedTorusMap K f) = L.gluedTorusMap J (g ∘ₗ f) := by
-  ext x
-  apply J.gluedLaurentEquiv.injective
-  simp
+  exact (LinearEquiv.arrowCongr_comp (gluedTorusEquiv R L.toTorusLattices).symm
+    (gluedTorusEquiv R K.toTorusLattices).symm (gluedTorusEquiv R J.toTorusLattices).symm
+    (L.overlapMap K f) (K.overlapMap J g)).symm
 
 /-- A Laurent map extends uniquely exactly when it preserves both lattices. -/
 theorem existsUnique_appₗ_eq_gluedTorusMap_iff :

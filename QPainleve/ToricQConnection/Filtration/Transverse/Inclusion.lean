@@ -160,7 +160,8 @@ to the quotient by the looser step. -/
   have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
   have hAB : (fun i ↦ P i (c i)) ≤ fun i ↦ P i (l i) := fun i ↦ ha i (hl i)
   simp only [cokernelFiltrationDiagonalEquiv_def, LinearEquiv.symm_trans_apply,
-    transverseInclusion, filtrationDiagonalCokernelMap_def, LinearMap.comp_apply,
+    transverseInclusion, filtrationDiagonalCokernelMap_def, LinearEquiv.arrowCongrAddEquiv_apply,
+    LinearMap.comp_apply, LinearEquiv.symm_symm,
     LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
   congr 1
   exact (L(c)).cokernelEquivCohomologyOne_symm_glueMap_id L(l) hAB s

@@ -54,6 +54,27 @@ theorem cohomologyZeroEquivKer_glueMap_id (s : Cohomology E(L) 0) :
 
 attribute [local instance] Scheme.algebraOfOver
 
+local notation "hU" => basicOpen_coord_sup_eq_top R
+local notation "bd(" D ")" => @projectiveLine.mayerVietorisBoundaryLinear_surjective R _ E(D)
+  (isQuasicoherent_of_isFiniteLocallyFree E(D) (ObjectProperty.FullSubcategory.property (bundle D)))
+local notation "j(" D "," F "," u₀ "," u₁ ")" =>
+  cohomologyOneToCokernelPi hU (LinearEquiv.symm (gluedBaseEquiv D))
+    (fun i ↦ Submodule.mkQ (F i)) p (forall_mkQ_eq_zero_iff_mem_range_zero D F p u₀)
+    (forall_mkQ_eq_zero_iff_mem_range_one D F p u₁) bd(D)
+
+/-- Projection of obstructions commutes with the map on first cohomology
+even when the two blocks do not admit arbitrary lifts. -/
+theorem cohomologyOneToCokernelPi_glueMap_id (s : Cohomology E(L) 1) :
+    j(K,B,hu',hv') (cohomologyMap φ 1 s) = cokernelPiMap hAB (j(L,A,hu,hv) s) := by
+  rw [cokernelPiMap_def, ← coe_cohomologyMapBaseLinear R (projectiveLine R) φ 1]
+  symm
+  refine cohomologyOneToCokernelPi_naturality _ _ _ _ _ _ _ φ _root_.id ?_ _
+    (fun i ↦ factor (hAB i)) (fun i w ↦ factor_mk (hAB i) w) _ _ _ _ s
+  intro w
+  apply K.gluedLaurentEquiv.injective
+  rw [gluedLaurentEquiv_glueMap_app, gluedBaseEquiv_symm_apply, gluedBaseEquiv_symm_apply,
+    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, LinearMap.id_apply, id_eq]
+
 variable {su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ)}
     {sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (A i.val).mkQ)}
     {su' : Surjective (LinearMap.pi fun i : Subtype p ↦ (B i.val).mkQ)}
@@ -63,14 +84,8 @@ variable {su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ)}
 theorem cokernelEquivCohomologyOne_symm_glueMap_id (s : Cohomology E(L) 1) :
     (K.cokernelEquivCohomologyOne B p hu' hv' su' sv').symm (cohomologyMap φ 1 s) =
       cokernelPiMap hAB ((L.cokernelEquivCohomologyOne A p hu hv su sv).symm s) := by
-  rw [cokernelEquivCohomologyOne_symm_apply, cokernelEquivCohomologyOne_symm_apply,
-    cokernelPiMap_def, ← coe_cohomologyMapBaseLinear R (projectiveLine R) φ 1]
-  symm
-  refine cohomologyOneToCokernelPi_naturality _ _ _ _ _ _ _ φ _root_.id ?_ _
-    (fun i ↦ factor (hAB i)) (fun i w ↦ factor_mk (hAB i) w) _ _ _ _ s
-  intro w
-  apply K.gluedLaurentEquiv.injective
-  rw [gluedLaurentEquiv_glueMap_app, gluedBaseEquiv_symm_apply, gluedBaseEquiv_symm_apply,
-    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, LinearMap.id_apply, id_eq]
+  rw [cokernelEquivCohomologyOne_symm_apply, cokernelEquivCohomologyOne_symm_apply]
+  exact L.cohomologyOneToCokernelPi_glueMap_id K hAB (hu := hu) (hv := hv)
+    (hu' := hu') (hv' := hv') s
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
