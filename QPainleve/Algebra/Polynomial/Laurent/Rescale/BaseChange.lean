@@ -7,7 +7,6 @@ module
 
 
 public import QPainleve.Algebra.Polynomial.Laurent.BaseChange
-import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!

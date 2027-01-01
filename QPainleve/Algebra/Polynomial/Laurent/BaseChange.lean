@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
+public import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 public import Mathlib.RingTheory.IsTensorProduct
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -48,7 +49,13 @@ def laurentLiftₛₗ : N →ₛₗ[σ.toRingHom] P where
     | smul s n ih => rw [smul_comm, map_smul, ih, map_smul, smul_comm]
     | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add])
 
-@[simp] theorem laurentLiftₛₗ_apply (x : M) :
+@[simp↓] theorem laurentLiftₛₗ_restrictScalars :
+    (hf.laurentLiftₛₗ hT σ hσ).restrictScalarsₛₗ (τ := RingHom.id S) σ.commutes = hf.lift g := by
+  ext x
+  erw [LinearMap.restrictScalarsₛₗ_apply]
+  rfl
+
+@[simp↓] theorem laurentLiftₛₗ_apply (x : M) :
     hf.laurentLiftₛₗ hT σ hσ (f x) = g x := hf.lift_eq g x
 
 end

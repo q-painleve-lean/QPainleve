@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Morphism
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
 import TauCeti.Logic.Equiv.Basic
 
 /-!
@@ -94,6 +94,9 @@ variable (hf : Function.Bijective f)
 def gluedConnection : Γ(E(K), U) ≃ₗ[Γ(P, U)] Γ(σL, U) :=
   (LinearEquiv.ofBijective (L.gluedLinearization K f)
     ((L.bijective_gluedLinearization_iff K f).mpr hf)).symm
+
+@[simp] theorem gluedConnection_symm_toLinearMap :
+    (L.gluedConnection K f hf).symm.toLinearMap = L.gluedLinearization K f := by rfl
 
 @[simp↓] theorem gluedConnection_symm_apply (z : Γ(σL, U)) :
     (L.gluedConnection K f hf).symm z = L.gluedLinearization K f z := by rfl

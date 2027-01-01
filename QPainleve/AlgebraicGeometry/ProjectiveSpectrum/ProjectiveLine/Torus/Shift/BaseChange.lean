@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.SectionMap
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.LaurentBaseChange
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
-import TauCeti.Logic.Equiv.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
 
 /-!
 # Scalar extension of the shift on the open torus
@@ -71,18 +69,6 @@ and extending coefficients, on each Laurent section. -/
 
 variable {M} {N : (projectiveLine R).Modules} [M.IsQuasicoherent]
 
-@[simp] theorem pullbackSectionsHom_baseChangeTorusSections
-    (f : Γ(M, U(R)) →ₗ[Γ(projectiveLine R, U(R))] Γ(N, U(R))) (x : Γ(M, U(R))) :
-    bc f (baseChangeTorusSections S M x) = baseChangeTorusSections S N (f x) := by
-  rw [baseChangeTorusSections_apply, Scheme.Hom.pullbackSectionsHom_apply,
-    baseChangeTorusSections_apply]
-
-@[simp] theorem pullbackSectionsLinearEquiv_baseChangeTorusSections [N.IsQuasicoherent]
-    (e : Γ(M, U(R)) ≃ₗ[Γ(projectiveLine R, U(R))] Γ(N, U(R))) (x : Γ(M, U(R))) :
-    bce e (baseChangeTorusSections S M x) = baseChangeTorusSections S N (e x) := by
-  rw [baseChangeTorusSections_apply, Scheme.Hom.pullbackSectionsLinearEquiv_apply,
-    baseChangeTorusSections_apply]
-
 variable {M' N' : (projectiveLine S).Modules}
 
 local notation "shift(" φ ")" => NatTrans.app (Iso.hom δ) M ≫
@@ -119,13 +105,7 @@ theorem comp_pullbackSectionsLinearEquiv_qShift_eq_iff [N.IsQuasicoherent]
     ((shift(φ)).appₗ U(S)).comp (bce a).toLinearMap = b.toLinearMap.comp v ↔
       ∀ x, v (baseChangeTorusSections S N (a.symm (qShiftTorusSections R q M x))) =
         b.symm (qShiftTorusSections S qS M' (φ.app U(S) (baseChangeTorusSections S M x))) := by
-  have h := comp_pullbackSectionsHom_qShift_eq_iff S q a.symm.toLinearMap b.symm.toLinearMap φ v
-  simp only [LinearEquiv.coe_toLinearMap] at h
-  rw [← h,
-    ← Scheme.Hom.pullbackSectionsLinearEquiv_toLinearMap,
-    ← Scheme.Hom.pullbackSectionsLinearEquiv_symm, ← LinearMap.coe_injective.eq_iff,
-    ← LinearMap.coe_injective.eq_iff]
-  exact eq_comm.trans ((Equiv.comp_eq_comp_iff_symm_comp_eq_comp_symm
-    (bce a).toEquiv b.toEquiv v ((shift(φ)).appₗ U(S))).trans eq_comm)
+  rw [Scheme.Hom.comp_pullbackSectionsLinearEquiv_eq_iff]
+  exact comp_pullbackSectionsHom_qShift_eq_iff S q a.symm.toLinearMap b.symm.toLinearMap φ v
 
 end TauCeti.AlgebraicGeometry.projectiveLine

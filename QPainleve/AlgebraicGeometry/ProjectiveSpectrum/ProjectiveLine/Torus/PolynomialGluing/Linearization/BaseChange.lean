@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Polynomial.Laurent.RescaleBaseChange
+public import QPainleve.Algebra.Polynomial.Laurent.Rescale.BaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Comparison
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.ShiftBaseChange
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.BaseChange
 
 /-!
 # Base change of connections on glued bundles
@@ -83,12 +83,9 @@ theorem comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff
       (L'.gluedConnection K' G hG).toLinearMap.comp (ψ.appₗ U(S)) ↔
       ∀ x, K'.gluedLaurentEquiv (ψ.app U(S) (K.pullbackLaurent S (F x))) =
         G (L'.gluedLaurentEquiv (φ.app U(S) (L.pullbackLaurent S x))) := by
-  rw [comp_pullbackSectionsLinearEquiv_qShift_eq_iff, L.gluedLaurentEquiv.surjective.forall]
-  refine forall_congr' fun z ↦ ?_
-  rw [K.pullbackLaurent_apply S, L.pullbackLaurent_apply S, LinearEquiv.symm_apply_apply,
-    ← LinearEquiv.eq_symm_apply, gluedConnection_symm_apply, gluedConnection_symm_apply,
-    gluedLinearization_qShiftTorusSections, gluedLinearization_qShiftTorusSections,
-    Hom.appₗ_apply]
+  rw [Scheme.Hom.comp_pullbackSectionsLinearEquiv_eq_iff,
+    gluedConnection_symm_toLinearMap, gluedConnection_symm_toLinearMap,
+    comp_pullbackSectionsHom_gluedLinearization_eq_iff]
 
 variable [Module R M'] [Module S M'] [IsScalarTower R S M'] [IsScalarTower S S[T;T⁻¹] M']
     [Module R N'] [Module S N'] [IsScalarTower R S N'] [IsScalarTower S S[T;T⁻¹] N']
@@ -118,7 +115,8 @@ theorem pullbackIso_comp_gluedConnection_iff
     ((shift(φ)).appₗ U(S)).comp (bce (L.gluedConnection K F hF)).toLinearMap =
       (L'.gluedConnection K' G hG).toLinearMap.comp ((ψ).appₗ U(S)) ↔
       G = hu.rescaleLift htu htv F := by
-  rw [comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff, IsBaseChange.eq_rescaleLift_iff]
-  simp only [gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
+  rw [Scheme.Hom.comp_pullbackSectionsLinearEquiv_eq_iff,
+    gluedConnection_symm_toLinearMap, gluedConnection_symm_toLinearMap,
+    pullbackIso_comp_gluedLinearization_iff]
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

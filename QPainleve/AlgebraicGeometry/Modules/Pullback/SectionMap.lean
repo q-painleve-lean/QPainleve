@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+import TauCeti.Logic.Equiv.Basic
 
 /-!
 # Pulling back maps on sections of affine opens
@@ -97,6 +98,19 @@ variable [N.IsQuasicoherent] (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U))
 @[simp] theorem pullbackSectionsLinearEquiv_apply (x : Γ(M, U)) :
     p.pullbackSectionsLinearEquiv hU hV h e (j(M) x) = j(N) (e x) :=
   p.pullbackSectionsHom_apply hU hV h e.toLinearMap x
+
+/-- In a square with the pulled-back equivalence, reverse both equivalences
+while keeping the vertical maps fixed. Neither vertical map has to be invertible. -/
+theorem comp_pullbackSectionsLinearEquiv_eq_iff {A C : Type*}
+    [AddCommMonoid A] [AddCommMonoid C] [Module Γ(Y, V) A] [Module Γ(Y, V) C]
+    (b : A ≃ₗ[Γ(Y, V)] C) (v : Γ(B(M), V) →ₗ[Γ(Y, V)] A)
+    (w : Γ(B(N), V) →ₗ[Γ(Y, V)] C) :
+    w.comp (p.pullbackSectionsLinearEquiv hU hV h e).toLinearMap = b.toLinearMap.comp v ↔
+      v.comp (bc e.symm.toLinearMap) = b.symm.toLinearMap.comp w := by
+  rw [← pullbackSectionsLinearEquiv_toLinearMap, ← pullbackSectionsLinearEquiv_symm,
+    ← LinearMap.coe_injective.eq_iff, ← LinearMap.coe_injective.eq_iff]
+  exact eq_comm.trans ((Equiv.comp_eq_comp_iff_symm_comp_eq_comp_symm
+    (p.pullbackSectionsLinearEquiv hU hV h e).toEquiv b.toEquiv v w).trans eq_comm)
 
 end
 
