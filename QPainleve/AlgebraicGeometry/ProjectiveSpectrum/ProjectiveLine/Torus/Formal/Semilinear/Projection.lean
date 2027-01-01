@@ -5,9 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
+public import QPainleve.RingTheory.LaurentSeries.ScalarTower
+public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
+import QPainleve.Logic.Predicate
+import Mathlib.RingTheory.AdicCompletion.Completeness
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
+import TauCeti.RingTheory.AdicCompletion.Finite
 import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-!
@@ -46,24 +51,6 @@ local notation "p" => ite (i = 0) q q⁻¹
 local notation "ρ" => (AlgEquiv.toRingEquiv (LaurentSeries.rescale p) : R⸨X⸩ →+* R⸨X⸩)
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
-
-/-- A semilinear operator on a quotient is determined by the intertwining
-identity on torus sections, without any lattice hypotheses. -/
-theorem eq_of_semiconj_torusExpansion
-    {A : Type*} [AddCommMonoid A] [Module R⸨X⸩ A]
-    {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) {E : Type*} [FunLike E A A] [AddMonoidHomClass E A A]
-    {F G : E}
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x)
-    (hG : ∀ c : R⸨X⸩, ∀ x, G (c • x) = TauCeti.LaurentSeries.rescale p c • G x)
-    (hf : Function.Semiconj (π ∘ torusExpansion R M i) g F)
-    (hg : Function.Semiconj (π ∘ torusExpansion R M i) g G) : F = G := by
-  let f : A →ₛₗ[ρ] A := { toFun := F, map_add' := map_add F, map_smul' := hF }
-  let u : A →ₛₗ[ρ] A := { toFun := G, map_add' := map_add G, map_smul' := hG }
-  have he := (comp_semilinearTorusExpansion_eq_iff R q i g f π π).mpr hf
-  have hu := (comp_semilinearTorusExpansion_eq_iff R q i g u π π).mpr hg
-  exact DFunLike.ext F G fun x ↦ LinearMap.congr_fun
-    ((LinearMap.cancel_right hp).mp (he.symm.trans hu)) x
 
 variable {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     [IsScalarTower R⟦X⟧ R⸨X⸩ A] [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B]
@@ -105,6 +92,8 @@ theorem unitX_smul_eq_of_torusExpansion
   rw [Set.smul_mem_smul_set_iff]
   exact he y
 
+section
+
 include hp hL hK
 
 /-- A single inclusion of preimages along the shift suffices to induce
@@ -125,29 +114,80 @@ theorem forall_mem_imp_semilinearTorusExpansion_iff_existsUnique
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     semilinearTorusExpansion_torusExpansion] using h
 
-/-- A surjective shift identifies the two lattice tests on sections
-exactly when it induces an isomorphism carrying one lattice onto the other. -/
+/-- If the expansion followed by the target projection is surjective, the two
+section tests agree exactly when the induced map identifies the lattices. -/
 theorem forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    (hr : Function.Surjective ψ)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) (hg : Function.Surjective g) :
+    (g : Γ(M, U) →ₛₗ[τ₀] Γ(N, U))
+    (hg : Function.Surjective (ψ.comp (semilinearTorusExpansion R q i g))) :
     (∀ x, π (torusExpansion R M i x) ∈ L ↔ ψ (torusExpansion R N i (g x)) ∈ K) ↔
       ∃! e : A ≃ₛₗ[ρ] B, e.toLinearMap.comp π = ψ.comp (semilinearTorusExpansion R q i g) ∧
         Set.BijOn e L K := by
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  let := laurentModuleAt R N i
-  have hs := (semilinearTorusExpansion R q i g).surjective_of_span_range_eq_top
-    (isBaseChange_torusExpansion R N i).span_range_eq_top (fun y ↦ by
-      obtain ⟨x, rfl⟩ := hg y
-      exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g x⟩)
   have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL
     (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)
-    (g := ψ.comp (semilinearTorusExpansion R q i g)) (hr.comp hs) hl hK
+    (g := ψ.comp (semilinearTorusExpansion R q i g)) hg hl hK
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     semilinearTorusExpansion_torusExpansion] using h
+
+end
+
+section
+
+open scoped Pointwise
+open TauCeti QPainleve.LaurentSeries
+
+attribute [local instance] isScalarTower_of_powerSeries
+
+variable [Module R A] [IsScalarTower R R⟦X⟧ A]
+    (L : ℤ → ProjectiveLattice R⟦X⟧ R⸨X⸩ A) {a : ℤ}
+
+local notation "j" => π ∘ torusExpansion R M i
+local notation "cut(" n ")" =>
+  Submodule.restrictScalars R (ProjectiveLattice.toSubmodule (L n))
+
+include hp in
+/-- There is a unique semilinear shift on the projected factor.
+It carries all cuts by the prescribed degree and is expressed over
+the base ring so it can be used in the cyclic flag equations. -/
+theorem existsUnique_semiconj_of_torusExpansion
+    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g)
+    (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) :
+    ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
+      Function.Semiconj j g F ∧ ∀ n, F • cut(n) = cut(n + a) := by
+  let := laurentModuleAt R M i
+  have hsurj := (semilinearTorusExpansion R q i g).surjective_of_span_range_eq_top
+    (isBaseChange_torusExpansion R M i).span_range_eq_top (fun y ↦ by
+      obtain ⟨x, rfl⟩ := hg y
+      exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g x⟩)
+  have hs (n : ℤ) := (IsAdicComplete.of_finite_projective
+    (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n).toSubmodule).toIsHausdorff
+  have ht (n : ℤ) := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
+    R q i hp π (L n).span_eq_top (hs (n + a)) (hs n) g (hp.comp hsurj)).mp (h n)
+  obtain ⟨e, ⟨he, he'⟩, _⟩ := QPainleve.existsUnique_forall_of_subsingleton
+    (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
+      ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)
+  let F : A ≃ₗ[R] A := { e.toAddEquiv with
+    map_smul' := e.toLinearMap.map_smulₛₗ_of_tower_of_map_algebraMap
+      (τ := RingHom.id R) (fun c ↦ by
+        rw [TauCeti.LaurentSeries.algebraMap_eq_C]
+        exact TauCeti.LaurentSeries.rescale_C p c) }
+  have hF (c : R⸨X⸩) (x : A) : F (c • x) = TauCeti.LaurentSeries.rescale p c • F x :=
+    e.map_smulₛₗ c x
+  have hc : Function.Semiconj j g F :=
+    (comp_semilinearTorusExpansion_eq_iff R q i g e.toLinearMap π π).mp he.symm
+  refine ⟨F, ⟨hF, hc, ?_⟩, fun _ h ↦
+    eq_of_comp_torusExpansion_eq R i (σ := ρ) hp h.1 hF
+      (fun x ↦ (h.2.1 x).symm.trans (hc x))⟩
+  intro n
+  apply SetLike.coe_injective
+  rw [coe_pointwise_smul, ← Set.image_smul]
+  exact (he' n).image_eq
+
+end
 
 end TauCeti.AlgebraicGeometry.projectiveLine

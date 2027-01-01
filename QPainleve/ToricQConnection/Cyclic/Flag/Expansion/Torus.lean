@@ -88,23 +88,25 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
     (forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep R q i hp L g(α)
       hg.surjective ha hb (-offset)).mp ⟨hx, h⟩
   have hi := mem_intertwiners_torusOperatorsEquiv_and_span_eq_top_iff R q i α hF f
+  let ρ := ((TauCeti.LaurentSeries.rescale p).toRingEquiv : R⸨X⸩ →+* R⸨X⸩)
   have hπ : Function.Semiconj π (semilinearTorusExpansion R q i g(α)) F := by
-    let u' : A →ₛₗ[((TauCeti.LaurentSeries.rescale p).toRingEquiv : R⸨X⸩ →+* R⸨X⸩)] A :=
-      { F.toAddEquiv.toAddMonoidHom with map_smul' := hF }
+    let u' : A →ₛₗ[ρ] A := { F.toAddEquiv.toAddMonoidHom with map_smul' := hF }
     exact (semiconj_semilinearTorusExpansion_iff R q i g(α) u' π).mpr hcomm
   obtain ⟨hB, hsp⟩ := hi.mpr ⟨π, ⟨⟨hf, hπ⟩, hp⟩,
     fun ψ hψ ↦ (eq_iff_comp_torusExpansion R M i ψ π).mpr
       (fun x ↦ (hψ.1.1 x).trans (hf x).symm)⟩
   rw [CyclicEndFlag.isScalarFlag_iff_existsUnique_expansionStep i L hm hc ht hsp hF hB]
+  have heq (G : A ≃ₗ[R] A) (hG : Function.Semiconj j (fun x ↦ g(α) x) G)
+      (D : CyclicEndFlag p G m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset))) : G = F :=
+    eq_of_comp_torusExpansion_eq R i («σ» := ρ) hp D.semilinear hF
+      fun x ↦ (hG x).symm.trans (hcomm x)
   constructor
   · intro hD
     refine ⟨F, ⟨hcomm, hD⟩, ?_⟩
     rintro G ⟨hG, D, _, _⟩
-    exact eq_of_semiconj_torusExpansion R q i hp g(α) D.semilinear hF hG hcomm
+    exact heq G hG D
   · rintro ⟨G, ⟨hG, hD⟩, _⟩
     obtain ⟨D, _⟩ := hD.exists
-    have := eq_of_semiconj_torusExpansion R q i hp g(α) D.semilinear hF hG hcomm
-    subst G
-    exact hD
+    exact heq G hG D ▸ hD
 
 end QPainleve.ToricQConnection

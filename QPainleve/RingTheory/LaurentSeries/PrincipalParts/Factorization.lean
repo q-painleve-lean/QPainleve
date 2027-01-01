@@ -34,7 +34,7 @@ variable {R W V M N : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ R⸨X⸩ N]
     {f : W →ₗ[R] V} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
     (hf : span R⸨X⸩ (Set.range f) = ⊤)
-    {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π) {b : V →ₗ[R⸨X⸩] N}
+    {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π)
     {L : Submodule R⟦X⟧ M} {K : Submodule R⟦X⟧ N}
     (hL : span R⸨X⸩ (L : Set M) = ⊤) (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
 
@@ -48,8 +48,6 @@ theorem span_image_preimage_comap_of_span_eq_top :
   exact (span_comap_eq_top_of_isLocalization (Submonoid.powers PowerSeries.X) π hL).trans hf.symm
 
 include hp
-
-section Semilinear
 
 variable {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
     (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
@@ -131,28 +129,5 @@ theorem forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
   · rintro ⟨e, ⟨rfl, he⟩, _⟩ x
     change π x ∈ (L : Set M) ↔ e (π x) ∈ (K : Set N)
     rw [← he.image_eq, e.injective.mem_set_image]
-
-end Semilinear
-
-include hK in
-/-- Testing on the Laurent sections alone detects both factorization
-of the completed map and preservation of the specified lattice. -/
-theorem forall_mem_imp_of_expansion_iff_existsUnique :
-    (∀ w, π (f w) ∈ L → b (f w) ∈ K) ↔
-      ∃! c : M →ₗ[R⸨X⸩] N, c.comp π = b ∧ Set.MapsTo c L K := by
-  exact forall_mem_imp_of_expansion_iff_existsUniqueₛₗ hz hf hp hL hK
-    (τ := RingHom.id _) (fun _ ↦ rfl)
-
-/-- Equality of the two bounds on the source determines the unique
-isomorphism between the two punctured quotients carrying one lattice
-onto the other. The projections need not have chosen splittings. -/
-theorem forall_mem_iff_of_expansion_iff_existsUnique
-    (hb : Function.Surjective b)
-    (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
-    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K) :
-    (∀ w, π (f w) ∈ L ↔ b (f w) ∈ K) ↔
-      ∃! e : M ≃ₗ[R⸨X⸩] N, e.toLinearMap.comp π = b ∧ Set.BijOn e L K := by
-  exact forall_mem_iff_of_expansion_iff_existsUniqueₛₗ hz hf hp hL
-    (τ := RingHom.id _) (fun _ ↦ rfl) hb hl hK
 
 end LinearMap

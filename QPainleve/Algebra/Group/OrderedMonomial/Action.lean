@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Bezout
+import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Transport along the cyclic lattice chain
@@ -21,6 +22,39 @@ public section
 open MulAction
 
 namespace MonomialFiber
+
+section
+
+variable {G X : Type*} [Group G] [MulAction G X] {z F : G} {m a u v : ℤ} {L : ℤ → X}
+    (hz : ∀ n, z • L n = L (n + m)) (hF : ∀ n, F • L n = L (n + a))
+    (hb : m * u + a * v = 1)
+
+include hz hF in
+/-- If the generators translate a family by fixed integers, each ordered
+monomial translates it by the corresponding linear combination. -/
+theorem ordered_smul_eq_add_of_shift (i j n : ℤ) :
+    (z ^ i * F ^ j) • L n = L (n + (m * i + a * j)) := by
+  rw [mul_smul, TauCeti.zpow_smul_eq_add_zsmul hF, TauCeti.zpow_smul_eq_add_zsmul hz,
+    smul_eq_mul, smul_eq_mul]
+  congr 1
+  ring
+
+include hz hF hb
+
+/-- The parameter acts on the entire family by a single step,
+regardless of the choice of Bézout coefficients. -/
+theorem parameter_smul_eq_add_one_of_shift (n : ℤ) :
+    (z ^ u * F ^ v) • L n = L (n + 1) := by
+  rw [ordered_smul_eq_add_of_shift hz hF, hb]
+
+/-- Every translate is recovered from any chosen origin by an integer
+power of the parameter. -/
+theorem parameter_zpow_smul_eq_add_of_shift (k n : ℤ) :
+    (z ^ u * F ^ v) ^ k • L n = L (n + k) := by
+  simpa using TauCeti.zpow_smul_eq_add_zsmul
+    (parameter_smul_eq_add_one_of_shift hz hF hb) k n
+
+end
 
 variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}
     (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)

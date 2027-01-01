@@ -60,10 +60,10 @@ theorem forall_mem_imp_torusExpansion_iff_existsUnique
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  have h := LinearMap.forall_mem_imp_of_expansion_iff_existsUnique
+  have h := LinearMap.forall_mem_imp_of_expansion_iff_existsUniqueₛₗ
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL hK
-    (b := ρ.comp (torusExpansionMap R i g))
+    (τ := RingHom.id _) (fun _ ↦ rfl) (g := ρ.comp (torusExpansionMap R i g))
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion] using h
 
@@ -80,10 +80,11 @@ theorem forall_mem_iff_torusExpansion_iff_existsUnique
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
   have hs := (bijective_torusExpansionMap R i g).surjective
-  have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUnique
+  have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL
-    (b := ρ.comp (torusExpansionMap R i g.toLinearMap)) (hr.comp hs) hl hK
+    (τ := RingHom.id _) (fun _ ↦ rfl) (g := ρ.comp (torusExpansionMap R i g.toLinearMap))
+    (hr.comp hs) hl hK
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion, LinearEquiv.coe_toLinearMap] using h
 

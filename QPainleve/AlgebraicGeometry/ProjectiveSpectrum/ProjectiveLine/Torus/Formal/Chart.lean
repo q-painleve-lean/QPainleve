@@ -146,6 +146,23 @@ theorem eq_iff_comp_torusExpansion {S : Type*} [Semiring S] {σ : R⸨X⸩ →+*
   let := laurentModuleAt R M i
   exact ⟨fun e x ↦ DFunLike.congr_fun e _, fun e ↦ LinearMap.ext_one_tmul e⟩
 
+/-- After a surjective linear projection, a semilinear map to any target
+is determined by its values on expansions of torus sections. -/
+theorem eq_of_comp_torusExpansion_eq {M : (projectiveLine R).Modules}
+    {S : Type*} [Semiring S] {σ : R⸨X⸩ →+* S}
+    {A : Type*} [AddCommMonoid A] [Module R⸨X⸩ A]
+    {B : Type*} [AddCommMonoid B] [Module S B]
+    {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
+    {E : Type*} [FunLike E A B] [AddMonoidHomClass E A B] {F G : E}
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = σ c • F x)
+    (hG : ∀ c : R⸨X⸩, ∀ x, G (c • x) = σ c • G x)
+    (he : ∀ x, F (π (torusExpansion R M i x)) = G (π (torusExpansion R M i x))) :
+    F = G := by
+  let f : A →ₛₗ[σ] B := { toFun := F, map_add' := map_add F, map_smul' := hF }
+  let g : A →ₛₗ[σ] B := { toFun := G, map_add' := map_add G, map_smul' := hG }
+  have h := (eq_iff_comp_torusExpansion R M i (f.comp π) (g.comp π)).mpr he
+  exact DFunLike.ext F G fun x ↦ LinearMap.congr_fun ((LinearMap.cancel_right hp).mp h) x
+
 section
 
 open TauCeti.LaurentSeries

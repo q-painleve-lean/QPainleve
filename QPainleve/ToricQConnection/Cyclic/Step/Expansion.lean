@@ -5,16 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Cyclic.Step.Shift
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
-public import QPainleve.RingTheory.LaurentSeries.ScalarTower
-public import TauCeti.Algebra.Module.ProjectiveLattice
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Semilinear.Projection
-import QPainleve.Logic.Predicate
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
-import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
 # Cyclic steps detected on uncompleted torus sections
@@ -52,7 +45,6 @@ variable (q : Rˣ) (i : Fin 2) {M : (projectiveLine R).Modules}
 local notation "τ₀" => (rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])
 local notation "p" => ite (i = 0) q q⁻¹
 
-
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 attribute [local instance] isScalarTower_of_powerSeries
 
@@ -71,37 +63,6 @@ private theorem variable_apply (x : Γ(M, U)) :
   rw [Function.comp_apply, Function.comp_apply, torusExpansion_T_smul, zpow_one,
     coordinate_apply, Units.smul_def, _root_.map_smul]
   rfl
-
-include hp in
-/-- There is a unique semilinear shift on the projected factor.
-It carries all cuts by the prescribed degree and is expressed over
-the base ring so it can be used in the cyclic flag equations. -/
-theorem existsUnique_semiconj_of_torusExpansion
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g)
-    (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) :
-    ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
-      Function.Semiconj j g F ∧ ∀ n, F • cut(n) = cut(n + a) := by
-  have hs (n : ℤ) := (IsAdicComplete.of_finite_projective
-    (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n).toSubmodule).toIsHausdorff
-  have ht (n : ℤ) := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    R q i hp π (L n).span_eq_top (hs (n + a)) hp (hs n) g hg).mp (h n)
-  obtain ⟨e, ⟨he, he'⟩, _⟩ := existsUnique_forall_of_subsingleton
-    (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
-      ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)
-  let F : A ≃ₗ[R] A := { e.toAddEquiv with
-    map_smul' := e.toLinearMap.map_smulₛₗ_of_tower_of_map_algebraMap
-      (τ := RingHom.id R) (fun c ↦ by
-        rw [TauCeti.LaurentSeries.algebraMap_eq_C]
-        exact TauCeti.LaurentSeries.rescale_C p c) }
-  have hF (c : R⸨X⸩) (x : A) : F (c • x) = TauCeti.LaurentSeries.rescale p c • F x :=
-    e.map_smulₛₗ c x
-  have hc : Function.Semiconj j g F :=
-    (comp_semilinearTorusExpansion_eq_iff R q i g e.toLinearMap π π).mp he.symm
-  refine ⟨F, ⟨hF, hc, ?_⟩, fun _ h ↦ eq_of_semiconj_torusExpansion R q i hp g h.1 hF h.2.1 hc⟩
-  intro n
-  apply SetLike.coe_injective
-  rw [coe_pointwise_smul, ← Set.image_smul]
-  exact (he' n).image_eq
 
 include hp in
 /-- The two shift formulas on the preimages are equivalent to a unique
@@ -135,7 +96,7 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
       fun _ _ hle ↦ restrictScalars_mono R
         (ProjectiveLattice.toSubmodule_le_toSubmodule.mpr (ha hle))
     refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb hanti k,
-      fun t ↦ parameter_zpow_smul_eq_add_of_shift hz hF hb t k⟩, ?_⟩
+      fun t ↦ MonomialFiber.parameter_zpow_smul_eq_add_of_shift hz hF hb t k⟩, ?_⟩
     rintro G ⟨hs', hc', hG, ht⟩
     exact hu G ⟨hs', hc', (recover G hs' hG ht).2⟩
   · rintro ⟨F, ⟨hs, hc, hF, ht⟩, _⟩
