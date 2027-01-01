@@ -7,30 +7,14 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.LinearAlgebra.Dual.HalfSpace
-import TauCeti.LinearAlgebra.Dual.Divisibility
 
 /-! # A primitive integral character transverse to a finite family -/
 
 public section
 
-open TauCeti Submodule.IsPrincipal
+open TauCeti
 
 namespace Module.Dual
-
-/-- A nonzero integer-valued functional is a multiple of a primitive
-one, without any freeness assumption on its source. -/
-theorem exists_eq_smul_isPrimitive {M : Type*} [AddCommGroup M] {x : Dual ℤ M}
-    (hx : x ≠ 0) : ∃ (d : ℤ) (y : Dual ℤ M), IsPrimitive y ∧ x = d • y := by
-  let d := generator (LinearMap.range x)
-  have hd : d ≠ 0 := mt (eq_bot_iff_generator_eq_zero _).mpr (mt LinearMap.range_eq_bot.mp hx)
-  obtain ⟨y, hy⟩ := LinearMap.exists_smul_eq_of_forall_dvd (f := x)
-    (isRegular_iff_ne_zero.mpr hd).left fun m ↦
-      (mem_iff_generator_dvd _).mp (x.mem_range_self m)
-  refine ⟨d, y, isPrimitive_iff_exists_apply_eq_one.mpr ?_, hy.symm⟩
-  obtain ⟨m, hm⟩ := generator_mem (LinearMap.range x)
-  refine ⟨m, mul_left_cancel₀ hd ?_⟩
-  rw [mul_one]
-  exact (DFunLike.congr_fun hy m).trans hm
 
 /-- One primitive character is nonzero on every member of any finite
 family of nonzero vectors. This also covers the empty family. -/

@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.GenericFiber
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Saturated
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
-import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Tensor
 
 /-!
 # Index of invariant submodules of a transverse family
@@ -56,15 +55,10 @@ local notation "opX" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) opX))
 local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) opX) (M := M)
-local notation "F" => Scheme.functionField (projectiveLine R)
-local notation "V" => ModuleCat.carrier (ObjectProperty.FullSubcategory.obj
-  (Functor.obj (FiniteLocallyFreeSheaf.genericFiber (projectiveLine R)) E(c)))
-
 open scoped TorusAtZero
 
 variable {w : N} (hw : x w = 1)
 
-local notation "G" => transverseRationalShift ha hex hD hq he hu hf hx hb c hw
 local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c hw
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪₁" => (ObjectProperty.FullSubcategory.mk

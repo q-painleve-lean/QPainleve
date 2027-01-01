@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Laurent.Basic
-public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Semilinear
-import Mathlib.RingTheory.Localization.Module
 
 /-! # The shift on the rationalization of a Laurent representation -/
 
@@ -20,12 +18,12 @@ open LaurentPolynomial TauCeti
 
 namespace QPainleve.IntegralTorus.Operators
 
-variable {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M] {q : Kˣ}
+variable {K M : Type*} [CommSemiring K] [AddCommMonoid M] [Module K M] {q : Kˣ}
     (p : Operators q (Module.End K M))
     [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = p.X.val)
-    (L : Type*) [CommRing L] [Algebra K[T;T⁻¹] L] [IsFractionRing K[T;T⁻¹] L]
-    {W : Type*} [AddCommGroup W] [Module K[T;T⁻¹] W] [Module L W]
+    (L : Type*) [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsFractionRing K[T;T⁻¹] L]
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W] [Module L W]
     [IsScalarTower K[T;T⁻¹] L W]
     (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
 

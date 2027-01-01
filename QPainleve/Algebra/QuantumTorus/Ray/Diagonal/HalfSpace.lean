@@ -13,7 +13,6 @@ import QPainleve.Algebra.Module.Filtration.Diagonal.Shift
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-! # Principal parts of an invariant submodule in an open half-space
 
@@ -37,23 +36,6 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (hinj : Injective v) (hp : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {x : Dual ℤ N} (hx : ∀ i, 0 < x (v i))
 
-/-- A surjective diagonal at one cut realizes arbitrary principal parts on
-any finite selection of rays strictly positive on one character. No primitivity
-or nonresonance is needed. -/
-theorem surjective_pi_mkQ_of_positive_character {d : ι → ℤ}
-    (hD : Surjective (filtrationDiagonal P d)) {κ : Type*} [Finite κ]
-    {e : κ → ι} (hi : Injective e) {w : κ → N}
-    (heq : ∀ i, IsRayEquivariant a (w i) (P (e i)))
-    (hanti : ∀ i, Antitone (P (e i)))
-    (m : Dual ℤ N) (hm : ∀ i, 0 < m (w i)) (c : κ → ℤ) :
-    Surjective (LinearMap.pi fun i ↦ (P (e i) (c i)).mkQ) := by
-  obtain ⟨T, ht, -⟩ := exists_ray_shift (F := fun i n ↦ P (e i) n) heq m
-  have hs := surjective_filtrationDiagonal_of_nonneg_shift hD hi hanti
-    T.surjective (b := fun i ↦ m (w i)) (fun i ↦ (hm i).le)
-    (fun i n ↦ (ht i n).le) c (fun i h ↦ ((hm i).ne' h).elim)
-  rw [filtrationDiagonal_def] at hs
-  exact hs
-
 include he ha hex hinj hp hx in
 /-- Simultaneous approximation on an invariant submodule over a half-space.
 Only the initial ambient grades need to be Noetherian. -/
@@ -74,6 +56,23 @@ theorem surjective_pi_mkQ_comap_of_halfSpace [Finite ι]
       exact Subquotient.isNoetherian_comap (P i 0) (P i 1) D.subtype)
     hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
   exact ⟨y, fun i ↦ hy i (Finset.mem_univ _)⟩
+
+/-- A surjective diagonal at one cut realizes arbitrary principal parts on
+any finite selection of rays strictly positive on one character. No primitivity
+or nonresonance is needed. -/
+theorem surjective_pi_mkQ_of_positive_character {d : ι → ℤ}
+    (hD : Surjective (filtrationDiagonal P d)) {κ : Type*} [Finite κ]
+    {e : κ → ι} (hi : Injective e) {w : κ → N}
+    (heq : ∀ i, IsRayEquivariant a (w i) (P (e i)))
+    (hanti : ∀ i, Antitone (P (e i)))
+    (m : Dual ℤ N) (hm : ∀ i, 0 < m (w i)) (c : κ → ℤ) :
+    Surjective (LinearMap.pi fun i ↦ (P (e i) (c i)).mkQ) := by
+  obtain ⟨T, ht, -⟩ := exists_ray_shift (F := fun i n ↦ P (e i) n) heq m
+  have hs := surjective_filtrationDiagonal_of_nonneg_shift hD hi hanti
+    T.surjective (b := fun i ↦ m (w i)) (fun i ↦ (hm i).le)
+    (fun i n ↦ (ht i n).le) c (fun i h ↦ ((hm i).ne' h).elim)
+  rw [filtrationDiagonal_def] at hs
+  exact hs
 
 section
 

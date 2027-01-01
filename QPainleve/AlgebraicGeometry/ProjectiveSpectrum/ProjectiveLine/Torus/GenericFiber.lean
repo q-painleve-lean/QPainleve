@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.CoordinateChange
 public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
-import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import QPainleve.Algebra.Module.LocalizedModule.Span
 
 /-!
@@ -55,7 +54,7 @@ theorem algebraMap_functionField_apply (p : K[T;T⁻¹]) :
     algebraMap K[T;T⁻¹] F p = ((P).germToFunctionField U).hom (e p) := by rfl
 
 /-- The pullback of a Laurent function along the geometric shift is rescaling. -/
-theorem qShift_functionFieldMap_algebraMap (q : Kˣ) (p : K[T;T⁻¹]) :
+@[simp] theorem qShift_functionFieldMap_algebraMap (q : Kˣ) (p : K[T;T⁻¹]) :
     (qShift K q).hom.functionFieldMap (algebraMap K[T;T⁻¹] F p) =
       algebraMap K[T;T⁻¹] F (rescale K q p) := by
   rw [algebraMap_functionField_apply, algebraMap_functionField_apply,

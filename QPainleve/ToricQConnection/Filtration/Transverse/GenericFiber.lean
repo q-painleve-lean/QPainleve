@@ -10,6 +10,7 @@ public import QPainleve.Algebra.QuantumTorus.Projection.Invariant
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.GenericFiber
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 public import TauCeti.Algebra.Algebra.Tower
+import QPainleve.Algebra.Ring.Units
 
 /-!
 # Rational subspaces of the transverse bundle
@@ -101,18 +102,22 @@ theorem bijective_transverseRationalShift : Function.Bijective G := by
   have := tower
   rw [transverseRationalShift, Operators.rationalShift_apply, rayOperatorEquiv_F]
 
+/-- A semilinear shift is determined by the complementary monomial on Laurent sections. -/
+theorem eq_transverseRationalShift_iff (B : V →ₛₗ[ρ] V) :
+    letI := act
+    B = G ↔ ∀ m, B ((L).toGenericFiber m) =
+      (L).toGenericFiber (a (of (ofAdd (o.intersectionForm w))) m) := by
+  let := act
+  have := tower
+  rw [transverseRationalShift, Operators.eq_rationalShift_iff, rayOperatorEquiv_F]
+  exact forall_congr' fun _ ↦ eq_comm
+
 private theorem semiconj_fiber :
     letI := act
     Function.Semiconj (L).toGenericFiber (p).F.val G := by
   let := act
   intro m
   rw [rayOperatorEquiv_F, transverseRationalShift_toGenericFiber]
-
-private theorem infinite_order {K : Type*} [Ring K] [Nontrivial K] {u : Kˣ}
-    (hu : ∀ n : ℕ, 0 < n → IsUnit ((u : K) ^ n - 1)) : ¬ IsOfFinOrder u := by
-  rw [isOfFinOrder_iff_pow_eq_one]
-  rintro ⟨n, hn, h⟩
-  exact (hu n hn).ne_zero (sub_eq_zero.mpr (by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]))
 
 include ha hex hD hq he hu hf hx hb c in
 private theorem finite_laurent :
@@ -123,6 +128,7 @@ private theorem finite_laurent :
   exact Module.Finite.equiv (L).gluedLaurentEquiv
 
 local notation "stable" => {W : Submodule F V // Set.MapsTo G W W}
+local notation "h∞" => Units.not_isOfFinOrder_of_isUnit_pow_sub_one q hq
 local notation "hs" => semiconj_fiber ha hex hD hq he hu hf hx hb c hw
 local notation "fin" => finite_laurent ha hex hD hq he hu hf hx hb c
 
@@ -132,7 +138,7 @@ def transverseInvariantOrderIso : InvariantSubmodule a ≃o stable :=
   letI := act
   haveI := tower
   haveI := fin
-  projectionInvariantOrderIso hw hT (infinite_order hq) hs
+  projectionInvariantOrderIso hw hT h∞ hs
 
 local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c hw
 
@@ -142,7 +148,7 @@ local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c 
   let := act
   have := tower
   have := fin
-  exact projectionInvariantOrderIso_apply hw hT (infinite_order hq) hs S
+  exact projectionInvariantOrderIso_apply hw hT h∞ hs S
 
 @[simp] theorem transverseInvariantOrderIso_symm_apply (W : stable) :
     letI := act
@@ -152,7 +158,7 @@ local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c 
   let := act
   have := tower
   have := fin
-  exact projectionInvariantOrderIso_symm_apply hw hT (infinite_order hq) hs W
+  exact projectionInvariantOrderIso_symm_apply hw hT h∞ hs W
 
 @[simp↓] theorem mem_transverseInvariantOrderIso_iff (S : InvariantSubmodule a) (m : M) :
     letI := act
@@ -160,27 +166,20 @@ local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c 
   let := act
   have := tower
   have := fin
-  exact mem_projectionInvariantOrderIso_iff hw hT (infinite_order hq) hs S m
-
-@[simp↓] theorem mem_transverseInvariantOrderIso_symm_iff (W : stable) (m : M) :
-    letI := act
-    m ∈ ((e).symm W).val ↔ (L).toGenericFiber m ∈ W.val := by
-  let := act
-  rw [← mem_transverseInvariantOrderIso_iff ha hex hD hq he hu hf hx hb c hw,
-    OrderIso.apply_symm_apply]
+  exact mem_projectionInvariantOrderIso_iff hw hT h∞ hs S m
 
 @[simp↓] theorem transverseInvariantOrderIso_eq_bot_iff (S : InvariantSubmodule a) :
     (e S).val = ⊥ ↔ S.val = ⊥ := by
   let := act
   have := tower
   have := fin
-  exact projectionInvariantOrderIso_eq_bot_iff hw hT (infinite_order hq) hs S
+  exact projectionInvariantOrderIso_eq_bot_iff hw hT h∞ hs S
 
 @[simp↓] theorem transverseInvariantOrderIso_eq_top_iff (S : InvariantSubmodule a) :
     (e S).val = ⊤ ↔ S.val = ⊤ := by
   let := act
   have := tower
   have := fin
-  exact projectionInvariantOrderIso_eq_top_iff hw hT (infinite_order hq) hs S
+  exact projectionInvariantOrderIso_eq_top_iff hw hT h∞ hs S
 
 end QPainleve.IntegralTorus

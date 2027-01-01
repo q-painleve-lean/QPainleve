@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 import QPainleve.LinearAlgebra.Dual.Transverse
 import QPainleve.ToricQConnection.Filtration.Transverse.Degree
-import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Twist
 
 /-!
 # Index stability and degrees for a transverse rational connection
@@ -51,11 +50,6 @@ variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N
 
 local notation "E(" l ")" => transverseBundle ha hex hD hq he hu hf
   (fun _ ↦ Module.Projective.of_free) hx hb l
-local notation "L" => transverseLattices ha hex hD hq he hu hf
-  (fun _ ↦ Module.Projective.of_free) hx hb c
-local notation "Xₚ" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
-  (Orientation.projectionX o h q x)
-local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) Xₚ))
 local notation "F" => Scheme.functionField (projectiveLine R)
 local notation "V" => ModuleCat.carrier (ObjectProperty.FullSubcategory.obj
   (Functor.obj (FiniteLocallyFreeSheaf.genericFiber (projectiveLine R)) E(c)))
@@ -91,15 +85,6 @@ local notation "C" => transverseRationalConnection ha hex hD hq he hu hf hx hb c
 @[simp↓] theorem transverseRationalConnection_frobenius :
     (C).toFrobeniusModule.obj.frobenius = G :=
   RationalDifferenceConnection.ofGenericShift_frobenius _ _ _ _
-
-/-- The Frobenius action on a Laurent section is the complementary monomial. -/
-@[simp↓] theorem transverseRationalConnection_frobenius_toGenericFiber (m : M) :
-    letI := act
-    (C).toFrobeniusModule.obj.frobenius ((L).toGenericFiber m) =
-      (L).toGenericFiber (a (of (ofAdd (o.intersectionForm w))) m) := by
-  let := act
-  erw [transverseRationalConnection_frobenius ha hex hD hq he hu hf hx hb c hw,
-    transverseRationalShift_toGenericFiber ha hex hD hq he hu hf hx hb c hw]
 
 variable (hv : Function.Injective v)
 
