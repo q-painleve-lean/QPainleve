@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import TauCeti.LinearAlgebra.Pi
+import TauCeti.LinearAlgebra.Span.Basic
 import QPainleve.LinearAlgebra.Span.Preimage
 
 /-!
@@ -63,7 +64,7 @@ bounds. Only the smaller family needs to span. -/
 theorem forall_mem_subset_iff {K : ∀ i, Submodule R⟦X⟧ (M i)} :
     {w | ∀ i, f w i ∈ L i} ⊆ {w | ∀ i, f w i ∈ K i} ↔ L ≤ K := by
   refine ⟨fun h i ↦ ?_, fun h _ hw i ↦ h i (hw i)⟩
-  exact (subset_preimage_iff_of_span_image (P := K i)
-    (span_image_proj_forall_mem hz hf hL i)).mp fun _ hw ↦ h hw i
+  rw [← span_image_proj_forall_mem hz hf hL i, span_image_le_iff]
+  exact fun _ hw ↦ h hw i
 
 end LinearMap

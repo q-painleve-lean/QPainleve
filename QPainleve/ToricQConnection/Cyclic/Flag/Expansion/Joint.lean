@@ -48,13 +48,6 @@ def jointPreimage (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) : Submodule R W :=
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
 
-/-- The joint bound is the intersection of the individual ray bounds. -/
-theorem jointPreimage_eq_iInf (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
-    jointPreimage D f k j =
-      ⨅ i, (D i).preimage (LinearMap.proj i ∘ₗ f) (k i) (j i) := by
-  ext
-  simp
-
 /-- The kernel of simultaneous reduction is the joint bound, even for
 infinitely many factors. -/
 @[simp] theorem ker_pi_mkQ_comp_proj (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
@@ -138,14 +131,6 @@ theorem forall_mapsTo_jointPreimage_zero_iff
   exact hs ▸ H s i
 
 end
-
-/-- The diagonal of all principal parts admits an algebraic linear
-section at every joint bound. -/
-theorem exists_rightInverse_joint (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
-    ∃ s : (∀ i, M i ⧸ step(i,k,j)) →ₗ[R] W,
-      (LinearMap.pi fun i ↦ (step(i,k,j)).mkQ ∘ₗ LinearMap.proj i ∘ₗ f) ∘ₗ s = LinearMap.id :=
-  LinearMap.exists_rightInverse_pi_mkQ_comp_proj hz hf
-    (fun i ↦ ((D i).lattice (k i) (j i)).span_eq_top)
 
 variable {k l : ι → ℤ} {j s : ∀ i, Fin (r i + 1)}
     (hle : ∀ i, (D i).lattice (l i) (s i) ≤ (D i).lattice (k i) (j i))

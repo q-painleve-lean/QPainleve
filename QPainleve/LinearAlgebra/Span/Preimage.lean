@@ -50,11 +50,6 @@ theorem mapsTo_preimage_iff_of_commutes {a : W → V} {b : M →ₛₗ[σ] N}
   rw [mapsTo_iff_subset_preimage, ← image_subset_iff, ← image_subset_iff, ← span_le,
     span_image_of_commutes hL h, span_le, image_subset_iff, mapsTo_iff_subset_preimage]
 
-/-- A set of representatives detects inclusion into an arbitrary submodule. -/
-theorem subset_preimage_iff_of_span_image {P : Submodule R M} :
-    A ⊆ f ⁻¹' (P : Set M) ↔ L ≤ P := by
-  rw [← image_subset_iff, ← span_le, hL]
-
 end
 
 variable (hL : span R (f '' (f ⁻¹' (L : Set M))) = L)

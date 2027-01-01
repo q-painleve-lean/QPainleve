@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import QPainleve.LinearAlgebra.Span.Preimage
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
 # Recovering a cyclic end flag from algebraic sections
@@ -40,11 +41,6 @@ def preimage (k : ℤ) (j : Fin (r + 1)) : Submodule R W :=
 @[simp] theorem mem_preimage {k : ℤ} {j : Fin (r + 1)} {w : W} :
     w ∈ D.preimage f k j ↔ f w ∈ D.lattice k j := Iff.rfl
 
-@[simp] theorem preimage_first (k : ℤ) :
-    D.preimage f k 0 = D.preimage f (k + 1) (Fin.last r) := by
-  ext
-  simp
-
 /-- Each ordered step gives decreasing bounds in the degree. -/
 theorem antitone_preimage (j : Fin (r + 1)) : Antitone fun k ↦ D.preimage f k j :=
   fun _ _ h _ hw ↦ D.lattice_left_antitone j h hw
@@ -68,9 +64,11 @@ theorem span_image_preimage (k : ℤ) (j : Fin (r + 1)) :
 /-- Inclusions can be read on algebraic sections, even for different
 degrees and different flag positions. -/
 theorem preimage_le_iff {k l : ℤ} {i j : Fin (r + 1)} :
-    D.preimage f k i ≤ D.preimage f l j ↔ D.lattice k i ≤ D.lattice l j :=
-  subset_preimage_iff_of_span_image (P := (D.lattice l j).toSubmodule)
-    (D.span_image_preimage hz hf k i)
+    D.preimage f k i ≤ D.preimage f l j ↔ D.lattice k i ≤ D.lattice l j := by
+  change _ ↔ (D.lattice k i).toSubmodule ≤ (D.lattice l j).toSubmodule
+  rw [← D.span_image_preimage hz hf k i]
+  exact (span_image_le_iff (f := f) (s := (D.preimage f k i : Set W))
+    (p := (D.lattice l j).toSubmodule)).symm
 
 /-- The degree-zero preimages determine the whole cyclic flag. -/
 theorem ext_of_preimage {D' : CyclicEndFlag p F m a t d L}
