@@ -31,23 +31,34 @@ attribute [local instance] Scheme.algebraOfOver
 
 variable (M : (projectiveLine R).Modules)
 
+/-- Laurent scalars on torus sections in the coordinate of the chosen chart. -/
+@[instance_reducible] def laurentModuleAt (i : Fin 2) : Module R[T;T⁻¹] Γ(M, U) :=
+  Module.compHom Γ(M, U) (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom
+
+theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
+    letI := laurentModuleAt R M i
+    p • x = torusCoordinateAlgEquiv R i p • x := by rfl
+
 /-- Use the Laurent coordinate at zero for scalars on the torus. This module structure
 is opt-in, so changing coordinates does not change instance search for sections. -/
-@[instance_reducible] def laurentModule : Module R[T;T⁻¹] Γ(M, U) :=
-  Module.compHom Γ(M, U) (torusCoordinateAlgEquiv R 0).toRingEquiv.toRingHom
+abbrev laurentModule : Module R[T;T⁻¹] Γ(M, U) :=
+  laurentModuleAt R M 0
 
 attribute [local instance] laurentModule
 
 theorem laurentModule_smul (p : R[T;T⁻¹]) (x : Γ(M, U)) :
-    p • x = torusCoordinateAlgEquiv R 0 p • x := by rfl
+    p • x = torusCoordinateAlgEquiv R 0 p • x :=
+  laurentModuleAt_smul R M 0 p x
 
 /-- Laurent multiplication extends the structural action of the base. -/
-theorem isScalarTower_laurentModule :
+theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
+    letI := laurentModuleAt R M i
     letI := sectionsBaseModule R M U
     IsScalarTower R R[T;T⁻¹] Γ(M, U) := by
+  let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_sectionsBaseModule R M U
-  exact (torusCoordinateAlgEquiv R 0).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
+  exact (torusCoordinateAlgEquiv R i).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
 
 /-- In particular, monomials act by powers of the transition unit. -/
 theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
@@ -55,15 +66,18 @@ theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
   rw [laurentModule_smul, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
 
 /-- A bundle gives a finite projective module over the Laurent ring of the base. -/
-theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M) :
+theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)
+    (i : Fin 2 := 0) :
+    letI := laurentModuleAt R M i
     Module.Finite R[T;T⁻¹] Γ(M, U) ∧ Module.Projective R[T;T⁻¹] Γ(M, U) := by
-  let a := (torusCoordinateAlgEquiv R 0).toRingEquiv
+  let := laurentModuleAt R M i
+  let a := (torusCoordinateAlgEquiv R i).toRingEquiv
   have := RingHomInvPair.of_ringEquiv a
   have := RingHomInvPair.of_ringEquiv_symm a
   let e : Γ(M, U) ≃ₛₗ[(↑a : R[T;T⁻¹] →+* Γ(P, U))] Γ(M, U) :=
     { Equiv.refl _ with
       map_add' := fun _ _ ↦ rfl
-      map_smul' := fun p x ↦ laurentModule_smul R M p x }
+      map_smul' := laurentModuleAt_smul R M i }
   have := h.2
   obtain ⟨hf, hp⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp h) _
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
