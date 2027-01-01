@@ -151,11 +151,6 @@ variable {E} (h : Function.Bijective (scalarHom E (R := R)))
   rw [RingEquiv.apply_symm_apply]
   exact End.ext (scalarEndEquiv_apply_asHom h c).symm
 
-/-- An endomorphism is invertible exactly when its coefficient is a unit. -/
-theorem isUnit_scalarEndEquiv_symm_iff (f : End E) :
-    IsUnit ((scalarEndEquiv E h).symm f) ↔ IsIso f.asHom := by
-  rw [MulEquiv.isUnit_map, isUnit_iff_isIso]
-
 /-- The coefficient of an endomorphism is independent of the chosen
 identification of isomorphic families. -/
 theorem scalarEndEquiv_symm_conj (hF : Function.Bijective (scalarHom F (R := R)))
