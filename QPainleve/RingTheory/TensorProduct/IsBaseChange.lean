@@ -7,11 +7,25 @@ module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
-/-! # Cancelling a map with spanning image in a base change -/
+/-! # Composition and cancellation of base change maps -/
 
 public section
 
 open Function LinearMap
+
+/-- In a pushout square, scalar extension can be tested after
+restricting the source and target along the parallel sides. -/
+theorem LinearMap.isBaseChange_restrictScalars_iff_of_isPushout
+    {R S R' S' M N : Type*} [CommSemiring R] [CommSemiring S] [CommRing R'] [CommRing S']
+    [Algebra R S] [Algebra R R'] [Algebra R S'] [Algebra S S'] [Algebra R' S']
+    [IsScalarTower R S S'] [IsScalarTower R R' S'] [Algebra.IsPushout R R' S S']
+    [AddCommGroup M] [Module R M] [Module R' M] [IsScalarTower R R' M]
+    [AddCommMonoid N] [Module R N] [Module S N] [Module R' N] [Module S' N]
+    [IsScalarTower S S' N] [IsScalarTower R' S' N] [IsScalarTower R S N] [IsScalarTower R R' N]
+    (f : M →ₗ[R'] N) :
+    IsBaseChange S (f.restrictScalars R) ↔ IsBaseChange S' f :=
+  ⟨IsBaseChange.of_restrictScalars (TensorProduct.isBaseChange _ _ _).restrictScalars_of_isPushout,
+    fun hf ↦ hf.restrictScalars_of_isPushout⟩
 
 /-- If the image of the first map spans, a composite exhibits a base change
 precisely when the first map does and the second map is an isomorphism. -/

@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Relation
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
 import QPainleve.Algebra.Module.Submodule.Pi
+import QPainleve.LinearAlgebra.Pi.Projection
 
 /-! # Invariant submodules split by distinct Laurent slopes
 
@@ -160,14 +161,7 @@ theorem eq_pi_of_injective (hne : Injective s) :
   refine iSup_le fun j ↦ map_le_iff_le_comap.mpr ?_
   rintro _ ⟨x, hx, rfl⟩
   have hp := mapsTo_restrictProj hs hi hS {s j} hx
-  have he : TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({s j} : Set ℚ)) x =
-      Pi.single j (x j) := by
-    funext i
-    by_cases h : i = j
-    · subst i
-      simp
-    · simp [hne.eq_iff, h]
-  rw [he] at hp
+  rw [restrictProj_eq_single_comp_proj _ _ j (fun _ h ↦ hne h)] at hp
   exact hp
 
 end QPainleve.LaurentSeries.HasLatticeSlope
