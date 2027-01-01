@@ -21,17 +21,12 @@ variable {R : Type*} [CommSemiring R] (q : Rˣ)
 
 open LaurentPolynomial in
 /-- Rescaling before or after passage to Laurent series gives the same expansion. -/
-@[simp] theorem rescale_toLaurentSeries (p : R[T;T⁻¹]) :
-    rescale q (toLaurentSeries p) = toLaurentSeries (LaurentPolynomial.rescale R q p) := by
-  ext n
-  rw [coeff_rescale, coeff_toLaurentSeries, coeff_toLaurentSeries, LaurentPolynomial.coeff_rescale]
-
-open LaurentPolynomial in
 theorem rescale_algebraMap_laurentPolynomial (p : R[T;T⁻¹]) :
     rescale q (algebraMap R[T;T⁻¹] R⸨X⸩ p) =
       algebraMap R[T;T⁻¹] R⸨X⸩ (rescaleEquiv q p) := by
-  rw [algebraMap_eq_toLaurentSeries, algebraMap_eq_toLaurentSeries, rescaleEquiv_apply,
-    rescale_toLaurentSeries]
+  rw [algebraMap_eq_toLaurentSeries, algebraMap_eq_toLaurentSeries, rescaleEquiv_apply]
+  ext n
+  rw [coeff_rescale, coeff_toLaurentSeries, coeff_toLaurentSeries, LaurentPolynomial.coeff_rescale]
 
 variable {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
     [Module R⸨X⸩ M] [Module R⸨X⸩ N] [Module R⟦X⟧ M] [Module R⟦X⟧ N]

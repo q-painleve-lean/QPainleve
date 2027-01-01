@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
-import QPainleve.LinearAlgebra.TensorProduct.Semilinear
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 
 /-!
 # Semilinear maps on the two punctured discs
@@ -81,8 +81,11 @@ theorem bijective_semilinearTorusExpansion {f : Γ(M, U) →ₛₗ[τ₀] Γ(N, 
   let := laurentModuleAt R N i
   have hb : Function.Bijective (semilinearTorusMapAt R q i f) := by
     rwa [funext (semilinearTorusMapAt_apply R q i f)]
-  exact LinearMap.bijective_baseChangeₛₗ (τ := ρ) hb
-    (LaurentSeries.rescale_algebraMap_laurentPolynomial p)
+  let e := LinearEquiv.ofBijective _ hb
+  have he : e.toLinearMap = semilinearTorusMapAt R q i f := by ext; rfl
+  rw [semilinearTorusExpansion, ← he]
+  erw [← LinearEquiv.coe_baseChangeₛₗ, LinearEquiv.coe_toLinearMap]
+  exact LinearEquiv.bijective _
 
 /-- Characterization by compatibility with expansion of sections. -/
 theorem eq_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U))
