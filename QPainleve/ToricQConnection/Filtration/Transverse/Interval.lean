@@ -72,15 +72,15 @@ theorem finite_projective_rankAtStalk_transverseLattices_chart_subquotient
   have hm := fun i : I ↦ i.property
   let c' := fun i : I ↦ c i
   let l' := fun i : I ↦ l i
-  have hu' := fun (i : I) (_ : c' i < l' i) ↦ isPrimitive_def.mp (hu i)
-  have hf' := fun (i : I) (_ : c' i < l' i) ↦ hf i
+  have hu' := fun (i : I) (_ : ¬ P i (c' i) ≤ P i (l' i)) ↦ isPrimitive_def.mp (hu i)
+  have hf' := fun (i : I) (_ : ¬ P i (c' i) ≤ P i (l' i)) ↦ hf i
   exact ⟨finite_intersectionStep_subquotient_of_positive_character
       hD Subtype.val_injective heq ha' (m(j)) hm c' l' hu' hf',
     projective_intersectionStep_subquotient_of_positive_character
       hD Subtype.val_injective heq ha' (m(j)) hm c' l' hu' (fun i _ ↦ hp i),
     rankAtStalk_intersectionStep_subquotient_of_positive_character
-      hD Subtype.val_injective heq ha' (m(j)) hm c' l' hu' hf'
-        (fun i _ ↦ by have := hp i; infer_instance)⟩
+      hD Subtype.val_injective heq ha' (m(j)) hm c' l'
+        (fun i _ ↦ isPrimitive_def.mp (hu i)) hf' (fun i _ ↦ by have := hp i; infer_instance)⟩
 
 /-- The map on chart jets induced by any scalar extension of the ambient
 module realizes extension of scalars. No ordering of the cuts is required. -/

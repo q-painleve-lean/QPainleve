@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
+import QPainleve.RingTheory.Pure.Basic
 
 /-! # Scalar extension of simultaneous filtration intervals
 
@@ -59,23 +60,29 @@ theorem toSpanSubquotient_intersectionStep_of_injective
     (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
   exact hf.toSpanSubquotient_iInf_of_injective _ _ hs' hi (span_image_inf_of_cut_sup he)
 
-/-- Only the principal parts at the first cut on strictly increasing rows
-need to be flat. The other rows have zero coordinate interval. -/
-theorem toSpanSubquotient_intersectionStep
+/-- Tensoring need only preserve the individual numerator inclusions on rows
+where the first endpoint is not contained in the second. -/
+theorem toSpanSubquotient_intersectionStep_of_injective_rows
     (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
     (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
-    (hflat : ∀ i, c i < l i → Module.Flat R (M ⧸ P i (c i))) :
+    (hi : ∀ i, ¬ P i (c i) ≤ P i (l i) → Injective ((P i (c i)).subtype.lTensor S)) :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
   rw [intersectionStep_def, intersectionStep_def]
   rw [filtrationDiagonal_def] at hs
   have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ P i (c i) ⊓ P i (l i))
     (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
-  refine hf.toSpanSubquotient_iInf _ _ hs' ?_ (span_image_inf_of_cut_sup he)
+  exact hf.toSpanSubquotient_iInf_of_injective_rows _ _ hs' hi (span_image_inf_of_cut_sup he)
+
+/-- Only rows with nonzero intervals need flat principal parts at the first cut. -/
+theorem toSpanSubquotient_intersectionStep
+    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
+    (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
+    (hflat : ∀ i, ¬ P i (c i) ≤ P i (l i) → Module.Flat R (M ⧸ P i (c i))) :
+    IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
+  refine hf.toSpanSubquotient_intersectionStep_of_injective_rows he hs ?_
   intro i hi
-  exact hflat i (lt_of_not_ge fun h ↦ hi (by
-    have H := he i
-    rw [Pi.sup_apply, sup_eq_left.mpr h] at H
-    exact inf_eq_left.mp H.symm))
+  have := hflat i hi
+  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (P i (c i))).lTensor_injective S
 
 end IsBaseChange
 
