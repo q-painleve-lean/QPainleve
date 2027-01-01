@@ -47,25 +47,61 @@ theorem nonempty_iso_pullback_pullback_iff :
 
 end
 
-/-- Pullback by an equivariant isomorphism of schemes preserves and reflects
-isomorphism of relative difference connections. -/
-theorem nonempty_iso_pullback_iff_of_isIso {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y}
-    {I : X.IdealSheafData} (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p)
-    (E F : RelativeDifferenceConnection σ I) :
-    Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔ Nonempty (E ≅ F) := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.map (pullback p e I).mapIso⟩
+section
+
+variable {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {I : X.IdealSheafData}
+
+private theorem isEquivalence_pullback_comp (p : Y ⟶ X) (q : X ⟶ Y)
+    (hp : p ≫ σ = τ ≫ p) (hq : q ≫ τ = σ ≫ q) (w : q ≫ p = 𝟙 X)
+    (I : X.IdealSheafData) :
+    (pullback p hp I ⋙ pullback q hq (I.comap p)).IsEquivalence := by
+  let a := enlargeEquivOfComplEq σ (I := (I.comap p).comap q) (J := I.comap (q ≫ p))
+    (by rw [Scheme.IdealSheafData.comap_comp])
+  suffices ((pullback p hp I ⋙ pullback q hq (I.comap p)) ⋙ a.functor).IsEquivalence from
+    Functor.isEquivalence_of_comp_right _ a.functor
+  rw [enlargeEquivOfComplEq_functor, Functor.assoc,
+    Functor.isEquivalence_iff_of_iso (pullbackComp p q hp hq I)]
+  suffices ∀ (r : X ⟶ X) (hr : r ≫ σ = σ ≫ r), r = 𝟙 X →
+      (pullback r hr I).IsEquivalence from this _ _ w
+  intro r hr hr'
+  subst r
+  let b := enlargeEquivOfComplEq σ (I := I.comap (𝟙 X)) (J := I)
+    (by rw [Scheme.IdealSheafData.comap_id])
+  suffices (pullback (𝟙 X) hr I ⋙ b.functor).IsEquivalence from
+    Functor.isEquivalence_of_comp_right _ b.functor
+  rw [enlargeEquivOfComplEq_functor]
+  exact Functor.isEquivalence_of_iso (pullbackId σ I).symm
+
+/-- Pullback along an equivariant isomorphism of schemes is an equivalence of
+categories of relative difference connections. -/
+instance isEquivalence_pullback (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p) :
+    (pullback p e I).IsEquivalence := by
   have he : inv p ≫ τ = σ ≫ inv p := by
     rw [← cancel_mono p, Category.assoc, ← e, IsIso.inv_hom_id_assoc, Category.assoc,
       IsIso.inv_hom_id, Category.comp_id]
-  have hid : 𝟙 X ≫ σ = σ ≫ 𝟙 X := by simp
-  have h' := (nonempty_iso_pullback_pullback_iff p (inv p) e he rfl hid
-    (IsIso.inv_hom_id p) E F).mp (h.map (pullback (inv p) he (I.comap p)).mapIso)
-  let a := enlargeEquivOfComplEq σ (I := I.comap (𝟙 X)) (J := I)
-    (by rw [Scheme.IdealSheafData.comap_id])
-  rw [← a.fullyFaithfulFunctor.nonempty_iso_obj_iff] at h'
-  simp only [a, enlargeEquivOfComplEq_functor] at h'
-  exact (Iso.isoCongr ((pullbackId σ I hid).app E) ((pullbackId σ I hid).app F)).nonempty_congr.mp
-    h'
+  let F := pullback p e I
+  let G := pullback (inv p) he (I.comap p)
+  let H := pullback p e ((I.comap p).comap (inv p))
+  have := isEquivalence_pullback_comp p (inv p) e he (IsIso.inv_hom_id p) I
+  have := isEquivalence_pullback_comp (inv p) p he e (IsIso.hom_inv_id p) (I.comap p)
+  have := Functor.Faithful.of_comp F G
+  have : H.Faithful := by
+    unfold H
+    rw [← Scheme.IdealSheafData.comap_comp, IsIso.inv_hom_id, Scheme.IdealSheafData.comap_id]
+    infer_instance
+  have := Functor.Faithful.of_comp G H
+  have := Functor.Full.of_comp_faithful G H
+  exact { full := Functor.Full.of_comp_faithful F G
+          essSurj := Functor.essSurj_of_comp_fully_faithful F G }
+
+/-- Pullback by an equivariant isomorphism of schemes preserves and reflects
+isomorphism of relative difference connections. -/
+theorem nonempty_iso_pullback_iff_of_isIso (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p)
+    (E F : RelativeDifferenceConnection σ I) :
+    Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔ Nonempty (E ≅ F) :=
+  (Functor.FullyFaithful.ofFullyFaithful (pullback p e I)).nonempty_iso_obj_iff
+
+end
 
 variable {X Y Z : Scheme.{u}} [IsIntegral Z] {σ : X ⟶ X} {τ : Y ⟶ Y} {υ υ' : Z ≅ Z}
     {I : X.IdealSheafData}
