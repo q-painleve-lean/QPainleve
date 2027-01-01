@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
-public import QPainleve.LinearAlgebra.GeneralLinearGroup
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-! # The action of an integral torus operator pair on vectors and submodules -/
