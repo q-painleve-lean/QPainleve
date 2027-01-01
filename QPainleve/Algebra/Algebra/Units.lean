@@ -6,10 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Algebra.Defs
+import Mathlib.Algebra.Algebra.Tower
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
-# Centrality and powers of scalar units
+# Scalar units in algebras
 -/
 
 public section
@@ -33,3 +34,11 @@ theorem Units.coe_map_algebraMap_zpow_mul {R A : Type*} [CommSemiring R] [Semiri
     [Algebra R A] (q : Rˣ) (i : ℤ) (x : A) :
     ↑((Units.map (algebraMap R A : R →* A) q) ^ i) * x = q ^ i • x := by
   rw [← Units.map_val_zpow (g := algebraMap R A) (u := q) rfl, Units.smul_def, Algebra.smul_def]
+
+/-- In a tower of algebras, extending a unit twice agrees with direct extension. -/
+@[simp] theorem Units.map_algebraMap_map_algebraMap {R S T : Type*}
+    [CommSemiring R] [CommSemiring S] [Semiring T] [Algebra R S] [Algebra S T] [Algebra R T]
+    [IsScalarTower R S T] (u : Rˣ) :
+    (u.map (algebraMap R S : R →* S)).map (algebraMap S T : S →* T) =
+      u.map (algebraMap R T : R →* T) :=
+  Units.ext (IsScalarTower.algebraMap_apply R S T (u : R)).symm

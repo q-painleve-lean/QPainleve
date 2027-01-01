@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Fitting
+import QPainleve.Algebra.Algebra.Units
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational
@@ -74,9 +75,7 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       [Algebra S T] [IsScalarTower R S T] :
       baseChangeProjection S T ≫ s S = s T ≫ baseChangeProjection S T := by
     dsimp only [s]
-    rw [baseChangeProjection_comp_qShift]
-    exact congrArg (fun σ ↦ CategoryTheory.Iso.hom σ ≫ baseChangeProjection S T)
-      (qShift_map_map q S T)
+    rw [baseChangeProjection_comp_qShift, Units.map_algebraMap_map_algebraMap]
   have ho : ∀ (S : Type u) [CommRing S] [Algebra R S], (s S).IsOver (Spec (.of S)) :=
     fun S _ _ ↦ ⟨qShift_hom_over S _⟩
   let sq (S : Type u) [CommRing S] [Algebra R S] :
@@ -106,7 +105,7 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
           (baseChangeProjection_comp_baseChangeProjection R S T) a b g)
       (fun S _ _ c g ↦ (op S).map_smul c g) hr hd hle (by
         intro K _ _ _ g hg _
-        have := ((hasNonpositiveGeometricInvariantDegrees_iff _ _).mp hs K).nonempty
+        have := (hs.at K).nonempty
         have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n
           (baseChangeProjection R K) E.sheaf.obj
         have hE := hs.toRational K

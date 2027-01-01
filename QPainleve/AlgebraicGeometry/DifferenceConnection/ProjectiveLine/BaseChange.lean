@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Comparison
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
+import QPainleve.Algebra.Algebra.Units
 
 /-! # Base change of difference connections for a projective-line shift -/
 
@@ -70,7 +71,7 @@ an intermediate extension. This also applies over nonreduced algebras. -/
       (qShiftPullback qA T IA).obj (D(A).obj F)) ↔ Nonempty (D(T).obj E ≅ D(T).obj F) := by
   simp only [qShiftPullback_def]
   exact nonempty_iso_pullback_pullback_iff _ _ (baseChangeProjection_comp_qShift R A q)
-    (baseChangeProjection_comp_qShift A T qA) (congrArg Iso.hom (qShift_map_map q A T))
+    (baseChangeProjection_comp_qShift A T qA) (by rw [Units.map_algebraMap_map_algebraMap])
     (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp R A T) E F
 
 /-- An isomorphism after one extension gives one after every further extension. -/

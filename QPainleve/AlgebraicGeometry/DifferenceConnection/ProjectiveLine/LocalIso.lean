@@ -66,6 +66,35 @@ theorem FppfLocallyIsomorphic.of_iso (i : D(A).obj E ≅ D(A).obj F) :
   rw [fppfLocallyIsomorphic_iff]
   exact HasFppfWitness.fppfLocally _ (HasFppfWitness.of _ ⟨i⟩)
 
+/-- Every connection is locally isomorphic to itself. -/
+@[simp] theorem fppfLocallyIsomorphic_self (q : Rˣ)
+    (E : RelativeDifferenceConnection (qShift R q).hom I) (A : Type u) [CommRing A] [Algebra R A] :
+    FppfLocallyIsomorphic q E E A :=
+  .of_iso (Iso.refl _)
+
+/-- Invert the horizontal isomorphisms on each local witness. -/
+@[symm] theorem FppfLocallyIsomorphic.symm (h : FppfLocallyIsomorphic q E F A) :
+    FppfLocallyIsomorphic q F E A :=
+  FppfLocally.mono h fun _ _ _ hi ↦ hi.map Iso.symm
+
+/-- Compose horizontal isomorphisms on a common fppf refinement. -/
+@[trans] theorem FppfLocallyIsomorphic.trans
+    {G : RelativeDifferenceConnection (qShift R q).hom I}
+    (h : FppfLocallyIsomorphic q E F A) (h' : FppfLocallyIsomorphic q F G A) :
+    FppfLocallyIsomorphic q E G A := by
+  rw [fppfLocallyIsomorphic_iff] at h h' ⊢
+  apply (h.and h' (fun B _ _ C _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F B C)
+    (fun B _ _ C _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q F G B C)).mono
+  rintro B _ _ ⟨⟨i⟩, ⟨j⟩⟩
+  exact ⟨i ≪≫ j⟩
+
+/-- Local isomorphisms persist under further extension of the test algebra. -/
+theorem FppfLocallyIsomorphic.of_tower (h : FppfLocallyIsomorphic q E F A)
+    (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T] :
+    FppfLocallyIsomorphic q E F T := by
+  rw [fppfLocallyIsomorphic_iff] at h ⊢
+  exact h.of_tower T fun B _ _ C _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F B C
+
 /-- Over algebraically closed fields the local and actual isomorphism tests coincide. -/
 @[simp] theorem fppfLocallyIsomorphic_iff_of_isAlgClosed
     {K : Type u} [Field K] [IsAlgClosed K] [Algebra R K] :
@@ -101,6 +130,6 @@ theorem fppfLocally_hasNonpositiveGeometricInvariantDegrees_iff :
   apply (hasNonpositiveInvariantDegreesAt_qShiftPullback_iff q E A K).mpr
   obtain ⟨B, _, _, _, _, _, _, _, _, _, hB⟩ := h.exists_lift K
   exact (hasNonpositiveInvariantDegreesAt_qShiftPullback_iff q E B K).mp
-    ((hasNonpositiveGeometricInvariantDegrees_iff _ _).mp hB K)
+    (hB.at K)
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.BaseChange
 public import QPainleve.RingTheory.FittingIdeal.Kernel
 import QPainleve.RingTheory.Spectrum.Prime.Geometric.Basic
-import TauCeti.RingTheory.FittingIdeal.BaseChange
 
 /-! # Rank and degree on the closed solution locus -/
 

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Point
+import QPainleve.Algebra.Algebra.Units
 
 /-! # The invariant degree condition on geometric fibers -/
 
@@ -53,6 +54,11 @@ theorem hasNonpositiveGeometricInvariantDegrees_iff :
   Iff.rfl
 
 variable {q E F}
+
+/-- Specialize the geometric degree condition to any algebraically closed field. -/
+theorem HasNonpositiveGeometricInvariantDegrees.at (h : HasNonpositiveGeometricInvariantDegrees q E)
+    (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] : HasNonpositiveInvariantDegreesAt q E K :=
+  h K
 
 /-- The degree test requires a rational connection, hence a nonempty pole complement. -/
 theorem HasNonpositiveInvariantDegreesAt.nonempty {K : Type u} [Field K] [Algebra R K]
@@ -103,7 +109,7 @@ condition as taking its composite with the base change. -/
   simp only [qShiftPullback_def]
   exact hasNonpositiveInvariantDegrees_pullback_pullback_iff _ _
     (baseChangeProjection_comp_qShift R A q) (baseChangeProjection_comp_qShift A K qA)
-    (qShift_map_map q A K) (baseChangeProjection_comp_qShift R K q)
+    (by rw [Units.map_algebraMap_map_algebraMap]) (baseChangeProjection_comp_qShift R K q)
     (baseChangeProjection_comp R A K) E K dim(K)
 
 variable {q E}
