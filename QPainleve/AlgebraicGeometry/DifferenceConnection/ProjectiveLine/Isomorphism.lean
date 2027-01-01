@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Fitting
-import QPainleve.Algebra.Algebra.Units
+import TauCeti.Algebra.Algebra.Hom
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational
@@ -75,7 +75,9 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       [Algebra S T] [IsScalarTower R S T] :
       baseChangeProjection S T ≫ s S = s T ≫ baseChangeProjection S T := by
     dsimp only [s]
-    rw [baseChangeProjection_comp_qShift, Units.map_algebraMap_map_algebraMap]
+    rw [baseChangeProjection_comp_qShift]
+    exact congrArg (fun u ↦ (qShift T u).hom ≫ baseChangeProjection S T)
+      (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R S T) q)
   have ho : ∀ (S : Type u) [CommRing S] [Algebra R S], (s S).IsOver (Spec (.of S)) :=
     fun S _ _ ↦ ⟨qShift_hom_over S _⟩
   let sq (S : Type u) [CommRing S] [Algebra R S] :

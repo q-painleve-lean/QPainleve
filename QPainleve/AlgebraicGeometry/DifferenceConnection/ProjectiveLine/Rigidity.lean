@@ -39,7 +39,23 @@ variable (hE : HasNonpositiveInvariantDegreesAt q E K)
     (hle : fiberDegree F.sheaf (PrimeSpectrum.comap (algebraMap R K) ⊥) ≤
       fiberDegree E.sheaf (PrimeSpectrum.comap (algebraMap R K) ⊥))
 
-include hE hF hr hd hle
+include hr hd hle
+
+private theorem fiber_bounds :
+    ((D).obj E).sheaf.rank (genericPoint (projectiveLine K)) ≤
+      ((D).obj F).sheaf.rank (genericPoint (projectiveLine K)) ∧
+    0 < FiniteLocallyFreeSheaf.degree K ((D).obj E).sheaf ∧
+    FiniteLocallyFreeSheaf.degree K ((D).obj F).sheaf ≤
+      FiniteLocallyFreeSheaf.degree K ((D).obj E).sheaf := by
+  rw [fiberRank_comap_bot E.sheaf K (genericPoint (projectiveLine K)),
+    fiberRank_comap_bot F.sheaf K (genericPoint (projectiveLine K))] at hr
+  rw [fiberDegree_comap_bot E.sheaf K] at hd hle
+  rw [fiberDegree_comap_bot F.sheaf K] at hle
+  rw [← qShiftPullback_obj_sheaf q E K] at hr hd hle
+  rw [← qShiftPullback_obj_sheaf q F K] at hr hle
+  exact ⟨hr, hd, hle⟩
+
+include hE hF
 
 /-- A nonzero regular horizontal morphism on a field-valued fiber is an isomorphism
 under the invariant, rank and degree bounds at its image point. -/
@@ -47,12 +63,7 @@ theorem HasNonpositiveInvariantDegreesAt.isIso_of_ne_zero
     (f : (D).obj E ⟶ (D).obj F) (hf : f ≠ 0) : IsIso f := by
   have hn : Nonempty (I.comap (πK)).support.compl := hE.nonempty
   rw [← isIso_iff_of_reflects_iso f (toRational (σK) (I.comap (πK)))]
-  rw [fiberRank_comap_bot E.sheaf K (genericPoint (projectiveLine K)),
-    fiberRank_comap_bot F.sheaf K (genericPoint (projectiveLine K))] at hr
-  rw [fiberDegree_comap_bot E.sheaf K] at hd hle
-  rw [fiberDegree_comap_bot F.sheaf K] at hle
-  rw [← qShiftPullback_obj_sheaf q E K] at hr hd hle
-  rw [← qShiftPullback_obj_sheaf q F K] at hr hle
+  obtain ⟨hr, hd, hle⟩ := fiber_bounds hr hd hle
   exact RationalDifferenceConnection.isIso_of_hasNonpositiveInvariantDegrees K dimK
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hE)
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hF) hr hd hle _
@@ -65,12 +76,7 @@ theorem HasNonpositiveInvariantDegreesAt.existsUnique_smul_eq [IsAlgClosed K]
     ∃! c : K, c • f.hom.hom.hom = g.hom.hom.hom := by
   have hn : Nonempty (I.comap (πK)).support.compl := hE.nonempty
   have : (σK).hom.IsOver (Spec (.of K)) := ⟨qShift_hom_over K _⟩
-  rw [fiberRank_comap_bot E.sheaf K (genericPoint (projectiveLine K)),
-    fiberRank_comap_bot F.sheaf K (genericPoint (projectiveLine K))] at hr
-  rw [fiberDegree_comap_bot E.sheaf K] at hd hle
-  rw [fiberDegree_comap_bot F.sheaf K] at hle
-  rw [← qShiftPullback_obj_sheaf q E K] at hr hd hle
-  rw [← qShiftPullback_obj_sheaf q F K] at hr hle
+  obtain ⟨hr, hd, hle⟩ := fiber_bounds hr hd hle
   exact RationalDifferenceConnection.existsUnique_smul_eq_of_horizontal K dimK
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hE)
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hF) hr hd hle _

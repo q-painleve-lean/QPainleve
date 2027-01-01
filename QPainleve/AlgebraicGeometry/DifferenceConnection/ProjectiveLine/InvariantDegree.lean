@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Point
-import QPainleve.Algebra.Algebra.Units
+import TauCeti.Algebra.Algebra.Hom
 
 /-! # The invariant degree condition on geometric fibers -/
 
@@ -109,7 +109,9 @@ condition as taking its composite with the base change. -/
   simp only [qShiftPullback_def]
   exact hasNonpositiveInvariantDegrees_pullback_pullback_iff _ _
     (baseChangeProjection_comp_qShift R A q) (baseChangeProjection_comp_qShift A K qA)
-    (by rw [Units.map_algebraMap_map_algebraMap]) (baseChangeProjection_comp_qShift R K q)
+    (congrArg (qShift K)
+      (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R A K) q))
+    (baseChangeProjection_comp_qShift R K q)
     (baseChangeProjection_comp R A K) E K dim(K)
 
 variable {q E}
