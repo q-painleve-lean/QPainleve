@@ -29,20 +29,36 @@ variable {R S M N P : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [AddCommMonoid N] [Module R N] [Module S N] [IsScalarTower R S N]
     [Module S[T;T⁻¹] N] [IsScalarTower S S[T;T⁻¹] N]
     [AddCommMonoid P] [Module R P] [Module S P] [IsScalarTower R S P]
-    [Module S[T;T⁻¹] P] [IsScalarTower S S[T;T⁻¹] P]
     {f : M →ₗ[R] N} {g : M →ₗ[R] P} (hf : IsBaseChange S f)
     {u : M → M} (hT : ∀ x, f (u x) = (T 1 : S[T;T⁻¹]) • f x)
+
+section
+
+variable {A : Type*} [Semiring A] [Algebra S A] [Module A P] [IsScalarTower S A P]
+    (σ : S[T;T⁻¹] →ₐ[S] A) (hσ : ∀ x, g (u x) = σ (T 1) • g x)
+
+/-- A coefficient-linear lift respects a Laurent algebra map once it carries
+the source operator to the image of the variable on generators. -/
+def laurentLiftₛₗ : N →ₛₗ[σ.toRingHom] P where
+  __ := (hf.lift g).toAddMonoidHom
+  map_smul' := (hf.lift g).map_smul_of_map_T_one_smul σ (by
+    intro x
+    induction x using hf.inductionOn with
+    | tmul m => rw [← hT, lift_eq, lift_eq, hσ]
+    | smul s n ih => rw [smul_comm, map_smul, ih, map_smul, smul_comm]
+    | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add])
+
+@[simp] theorem laurentLiftₛₗ_apply (x : M) :
+    hf.laurentLiftₛₗ hT σ hσ (f x) = g x := hf.lift_eq g x
+
+end
+
+variable [Module S[T;T⁻¹] P] [IsScalarTower S S[T;T⁻¹] P]
     (hU : ∀ x, g (u x) = (T 1 : S[T;T⁻¹]) • g x)
 
 /-- Extend a map commuting with the variable along a base change. -/
-def laurentLift : N →ₗ[S[T;T⁻¹]] P where
-  __ := (hf.lift g).toAddMonoidHom
-  map_smul' := (hf.lift g).map_smul_of_map_T_one_smul (AlgHom.id _ _) (by
-    intro x
-    induction x using hf.inductionOn with
-    | tmul m => rw [← hT, lift_eq, lift_eq, hU]; rfl
-    | smul s n ih => rw [smul_comm, map_smul, ih, map_smul, smul_comm]
-    | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add])
+def laurentLift : N →ₗ[S[T;T⁻¹]] P :=
+  hf.laurentLiftₛₗ hT (AlgHom.id _ _) hU
 
 @[simp] theorem laurentLift_restrictScalars :
     (hf.laurentLift hT hU).restrictScalars S = hf.lift g := by rfl
