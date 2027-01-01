@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Coordinates
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
+import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.Algebra.Algebra.Tower
 
 /-! # The two polynomial lattices in Laurent sections -/
@@ -70,19 +71,10 @@ theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)
     (i : Fin 2 := 0) :
     letI := laurentModuleAt R M i
     Module.Finite R[T;T⁻¹] Γ(M, U) ∧ Module.Projective R[T;T⁻¹] Γ(M, U) := by
-  let := laurentModuleAt R M i
-  let a := (torusCoordinateAlgEquiv R i).toRingEquiv
-  have := RingHomInvPair.of_ringEquiv a
-  have := RingHomInvPair.of_ringEquiv_symm a
-  let e : Γ(M, U) ≃ₛₗ[(↑a : R[T;T⁻¹] →+* Γ(P, U))] Γ(M, U) :=
-    { Equiv.refl _ with
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := laurentModuleAt_smul R M i }
   have := h.2
   obtain ⟨hf, hp⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp h) _
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
-  exact ⟨Module.Finite.compHom_of_surjective a.toRingHom a.surjective,
-    Module.Projective.of_equiv e.symm⟩
+  exact Module.finite_projective_compHom (torusCoordinateAlgEquiv R i).toRingEquiv Γ(M, U)
 
 variable (i : Fin 2)
 
