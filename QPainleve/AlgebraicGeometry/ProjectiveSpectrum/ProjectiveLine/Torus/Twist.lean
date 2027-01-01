@@ -76,4 +76,44 @@ theorem untwistOnTorus_image_chartRange (i : Fin 2) :
   · exact untwistOnTorus_tmulRight_zero R M a b x
   · exact untwistOnTorus_tmulRight_one R M a b x
 
+variable (n : ℤ)
+local notation "gen(" i ")" =>
+  chartGenerator n (coord R i) (coord_mem R i) T (inf_basicOpen_coord_le R i)
+
+/-- A map from a twist to a quasicoherent sheaf with injective chart
+restrictions is determined by one generator over the torus. -/
+theorem hom_ext_twistingSheaf_torus {N : (projectiveLine R).Modules} [N.IsQuasicoherent]
+    (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))
+    (i : Fin 2) {f g : 𝒪(n) ⟶ N} (h : f.app T gen(i) = g.app T gen(i)) : f = g := by
+  have hL : isFiniteLocallyFree P 𝒪(n) :=
+    Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance
+  have := hL.2
+  have hex := (existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange R (M := 𝒪(n)) hn (g.appₗ T)).mpr
+    (by
+      rintro j _ ⟨x, rfl⟩
+      refine ⟨g.app D(j) x, ?_⟩
+      rw [Hom.appₗ_apply, Hom.naturality_apply])
+  refine hex.unique ?_ rfl
+  apply LinearMap.ext
+  intro z
+  obtain ⟨r, rfl⟩ := (chartSectionsLinearEquiv n _ (coord_mem R i) T
+    (inf_basicOpen_coord_le R i)).surjective z
+  rw [chartSectionsLinearEquiv_apply, _root_.map_smul, _root_.map_smul,
+    Hom.appₗ_apply, Hom.appₗ_apply, h]
+
+/-- Two identifications with a twist agree if they carry one and the same
+section to a standard generator over the torus. -/
+theorem iso_eq_of_app_eq_chartGenerator {M : (projectiveLine R).Modules} {f g : M ≅ 𝒪(n)}
+    (i : Fin 2) (z : Γ(M, T)) (hf : f.hom.app T z = gen(i)) (hg : g.hom.app T z = gen(i)) :
+    f = g := by
+  have hL : isFiniteLocallyFree P 𝒪(n) :=
+    Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance
+  have := hL.2
+  apply Iso.ext
+  apply (cancel_epi f.inv).mp
+  apply hom_ext_twistingSheaf_torus R n
+    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R hL) i
+  rw [Hom.comp_app, Hom.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ← hf, Iso.modules_hom_inv_id_app_apply, hf, hg]
+
 end TauCeti.AlgebraicGeometry.projectiveLine
