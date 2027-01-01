@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Thickening
 public import QPainleve.AlgebraicGeometry.Grassmannian.TransportIdeal
+import QPainleve.AlgebraicGeometry.Grassmannian.Incidence
 
 /-! # Uniform tests for subobjects supported on a closed set -/
 

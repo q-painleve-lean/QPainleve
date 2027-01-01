@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Grassmannian.Incidence
+public import QPainleve.AlgebraicGeometry.Grassmannian.Restriction
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.TransportIdeal
 public import QPainleve.RingTheory.Grassmannian.MapIncidence
 import QPainleve.AlgebraicGeometry.Modules.Sections.Finite

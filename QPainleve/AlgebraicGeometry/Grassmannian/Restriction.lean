@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Grassmannian.AffineQuotient
 public import QPainleve.AlgebraicGeometry.Modules.Sections.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Cokernel
 import QPainleve.RingTheory.Grassmannian.Comap
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Pushforward
 
@@ -31,14 +32,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y S : Scheme.{u}} (j : Y ⟶ X) {M N : X.Modules} (f : M ⟶ N)
 
 local notation "η" => Adjunction.unit (pullbackPushforwardAdjunction j)
-
-private def pushforwardCokernelPullbackIso (p : X ⟶ S)
-    [IsIso ((η).app (cokernel f))] :
-    (pushforward p).obj (cokernel f) ≅
-      (pushforward (j ≫ p)).obj (cokernel ((pullback j).map f)) := by
-  let e := asIso ((η).app (cokernel f)) ≪≫
-    (pushforward j).mapIso (PreservesCokernel.iso (pullback j) f)
-  exact (pushforward p).mapIso e ≪≫ (pushforwardComp j p).app _
 
 /-- If restriction recovers the cokernel, then its rank condition over any
 base can be tested using the restricted presentation. -/

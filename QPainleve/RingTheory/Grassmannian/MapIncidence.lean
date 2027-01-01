@@ -23,19 +23,6 @@ theorem mapIncidenceLocus_eq_inclusionIdeal :
     P.mapIncidenceLocus f Q = (P.toSubmodule.map f).inclusionIdeal Q.toSubmodule := by
   rw [mapIncidenceLocus_def, Submodule.inclusionIdeal_def, Submodule.map_comp]
 
-/-- Finitely many generators for the image suffice for finite generation of the ideal. -/
-theorem mapIncidenceLocus_fg (h : (P.toSubmodule.map f).FG) :
-    (P.mapIncidenceLocus f Q).FG := by
-  rw [mapIncidenceLocus_eq_inclusionIdeal]
-  exact Submodule.inclusionIdeal_fg _ _ h
-
-/-- Ideal containment tests incidence over an arbitrary algebra. -/
-theorem mapIncidenceLocus_le_ker_iff (S : Type*) [Semiring S] [Algebra R S] :
-    P.mapIncidenceLocus f Q ≤ RingHom.ker (algebraMap R S) ↔
-      (P.toSubmodule.baseChange S).map (f.baseChange S) ≤ Q.toSubmodule.baseChange S := by
-  rw [mapIncidenceLocus_eq_inclusionIdeal, Submodule.inclusionIdeal_le_ker_iff,
-    Submodule.baseChange_map]
-
 /-- Incidence for the scalar extensions of the original points is defined by the
 extended ideal. -/
 @[simp] theorem mapIncidenceLocus_baseChange (S : Type*) [CommRing S] [Algebra R S] :
