@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.PolynomialSubmodule
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import QPainleve.RingTheory.LaurentSeries.Approximation
 
 /-! # Principal parts of a spanning Laurent expansion -/

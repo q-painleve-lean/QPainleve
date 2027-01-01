@@ -18,7 +18,7 @@ zero and infinity involve `X^(-a)` and `X^b` respectively. The tests refer to th
 images of sections of the original sheaves. Pullback and twisting enter only on
 the geometric side of the equivalences.
 
-Use `attribute [local instance] laurentModule` for the action on sections.
+Use `open scoped TorusAtZero` for Laurent scalars on torus sections.
 -/
 
 public noncomputable section
@@ -37,7 +37,9 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
 
-attribute [local instance] Scheme.algebraOfOver laurentModule
+attribute [local instance] Scheme.algebraOfOver
+
+open scoped TorusAtZero
 
 variable (q : Rˣ) {M N : (projectiveLine R).Modules}
 local notation "σ" => Iso.hom (qShift R q)
@@ -122,6 +124,6 @@ theorem eventually_existsUnique_app_qShiftTorusSections [M.IsFiniteType]
   obtain ⟨h₀, h₁⟩ := h
   rw [existsUnique_app_qShiftTorusSections_iff R q _ _ f hn, neg_neg]
   simp only [torusCoordinateAlgEquiv_one, invert_T] at h₁
-  simpa only [laurentModule_smul] using And.intro h₀ h₁
+  simpa only [laurentModuleAt_smul R _ 0] using And.intro h₀ h₁
 
 end TauCeti.AlgebraicGeometry.projectiveLine

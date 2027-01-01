@@ -28,7 +28,9 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
 
-attribute [local instance] Scheme.algebraOfOver laurentModule
+attribute [local instance] Scheme.algebraOfOver
+
+open scoped TorusAtZero
 
 variable (q : Rˣ) (M : (projectiveLine R).Modules)
 local notation "shift" => Iso.hom (qShift R q)
@@ -42,7 +44,7 @@ def qShiftTorusSections : Γ(M, U) →ₛₗ[τ] Γ(σM, U) where
   toFun := (shift).pullbackSectionsLE M U U hshift
   map_add' := map_add _
   map_smul' p x := by
-    rw [laurentModule_smul, map_smulₛₗ, laurentModule_smul]
+    rw [laurentModuleAt_smul R _ 0, map_smulₛₗ, laurentModuleAt_smul R _ 0]
     change _ = torusCoordinateAlgEquiv R 0 (rescaleEquiv q p) • _
     rw [rescaleEquiv_apply]
     exact congrArg (· • (shift).pullbackSectionsLE M U U hshift x)
@@ -111,13 +113,11 @@ def qShiftTorusLinearization :
   let l : (Γ(M, U) →ₛₗ[τ] Γ(N, U)) ≃+
       (Γ(σM, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) :=
     (e.arrowCongrAddEquiv (LinearEquiv.refl R[T;T⁻¹] Γ(N, U)))
-  let b := (torusCoordinateAlgEquiv R 0).toRingEquiv
   have hsmul (g : Γ(σM, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) (c : Γ(P, U)) (x : Γ(σM, U)) :
       g (c • x) = c • g x := by
     obtain ⟨p, rfl⟩ := (torusCoordinateAlgEquiv R 0).surjective c
-    rw [← laurentModule_smul, ← laurentModule_smul, g.map_smul]
-  have := LinearMap.CompatibleSMul.of_compHom (σ := b.toRingHom)
-    (laurentModule_smul R σM) (laurentModule_smul R N)
+    rw [← laurentModuleAt_smul R _ 0, ← laurentModuleAt_smul R _ 0, g.map_smul]
+  have := compatibleSMul_laurentModuleAt R σM N 0
   exact l.trans (LinearMap.restrictScalarsEquivOfMapSmul ℕ hsmul).symm.toAddEquiv
 
 @[simp] theorem qShiftTorusLinearization_symm_apply
