@@ -18,12 +18,12 @@ public noncomputable section
 
 open scoped PowerSeries LaurentSeries TensorProduct
 
-variable {R S U V : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup U] [Module R⟦X⟧ U] [Module R⸨X⸩ U] [IsScalarTower R⟦X⟧ R⸨X⸩ U]
-    [AddCommGroup V] [Module S⟦X⟧ V] [Module S⸨X⸩ V] [IsScalarTower S⟦X⟧ S⸨X⸩ V]
-local notation "τ₀" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
-
 namespace LinearMap
+
+variable {R S U V : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid U] [Module R⟦X⟧ U] [Module R⸨X⸩ U] [IsScalarTower R⟦X⟧ R⸨X⸩ U]
+    [AddCommMonoid V] [Module S⟦X⟧ V] [Module S⸨X⸩ V] [IsScalarTower S⟦X⟧ S⸨X⸩ V]
+local notation "τ₀" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
 
 /-- View the extension of a power series submodule inside the new
 punctured module. The map is defined without requiring injectivity. -/
@@ -45,6 +45,10 @@ def liftLaurentCoefficients (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U
 end LinearMap
 
 namespace TauCeti.ProjectiveLattice
+
+variable {R S U V : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup U] [Module R⟦X⟧ U] [Module R⸨X⸩ U] [IsScalarTower R⟦X⟧ R⸨X⸩ U]
+    [AddCommGroup V] [Module S⟦X⟧ V] [Module S⸨X⸩ V] [IsScalarTower S⟦X⟧ S⸨X⸩ V]
 
 attribute [local instance] HahnSeries.coefficientAlgebra
 

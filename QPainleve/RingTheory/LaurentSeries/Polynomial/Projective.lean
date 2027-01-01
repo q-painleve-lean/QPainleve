@@ -38,4 +38,9 @@ def powerSeries : ProjectiveLattice R⟦X⟧ R⸨X⸩ V :=
     (L.powerSeries hj).toSubmodule = Submodule.span R⟦X⟧ (j '' L) := by
   simp only [powerSeries, toSubmodule_baseChange]
 
+@[simp] theorem mem_powerSeries (x : V) :
+    x ∈ L.powerSeries hj ↔ x ∈ Submodule.span R⟦X⟧ (j '' L) := by
+  change x ∈ (L.powerSeries hj).toSubmodule ↔ _
+  rw [toSubmodule_powerSeries]
+
 end TauCeti.ProjectiveLattice

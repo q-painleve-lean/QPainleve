@@ -93,4 +93,7 @@ bundle is finite projective and spans the whole punctured expansion. -/
 @[simp] theorem toSubmodule_formalChartLattice :
     (formalChartLattice hM i).toSubmodule = formalChart R M i := by rfl
 
+@[simp] theorem mem_formalChartLattice (x : torusExpansionModule R M i) :
+    x ∈ formalChartLattice hM i ↔ x ∈ formalChart R M i := by rfl
+
 end TauCeti.AlgebraicGeometry.projectiveLine

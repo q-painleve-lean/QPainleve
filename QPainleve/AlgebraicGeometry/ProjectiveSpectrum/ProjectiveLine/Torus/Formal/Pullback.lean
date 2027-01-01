@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.BaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Lattice
-public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
+public import QPainleve.RingTheory.LaurentSeries.Lattice.CoefficientMap
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 import TauCeti.LinearAlgebra.Span.ScalarTower
 

@@ -15,7 +15,7 @@ open scoped LaurentSeries
 
 namespace LaurentPolynomial
 
-variable {R S : Type*} [CommSemiring R] [CommSemiring S]
+variable {R S : Type*} [Semiring R] [Semiring S]
 
 /-- Changing coefficients before or after passage from Laurent polynomials
 to Laurent series gives the same expansion. -/
