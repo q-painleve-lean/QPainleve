@@ -49,6 +49,14 @@ variable {ι : Sort*} {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algeb
 
 include hf
 
+/-- Restriction to an image span gives base change if tensoring preserves the inclusion. -/
+theorem restrict_of_injective_of_eq_span {U : Submodule R M} {V : Submodule S N}
+    {g : U →ₗ[R] V} (hg : ∀ x, (g x : N) = f x)
+    (hi : Function.Injective (U.subtype.lTensor S)) (he : V = span S (f '' U)) :
+    IsBaseChange S g :=
+  (restrict_iff_injective_and_injOn_and_eq_span hg).mpr
+    ⟨hi, hf.liftBaseChange_injective.injOn, he⟩
+
 /-- The extension of a simultaneous bound agrees with imposing each
 extended bound separately precisely when the tensor product commutes
 with this intersection as an image. -/
@@ -94,9 +102,8 @@ theorem restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
-    ⟨hi, hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
-      (hf.span_image_iInf_of_flat_cokernel_pi_mkQ P).symm⟩
+  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
+    ((iInf_congr hQ).trans (hf.span_image_iInf_of_flat_cokernel_pi_mkQ P).symm)
 
 /-- For independent lifts, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
@@ -140,6 +147,17 @@ namespace Submodule
 
 open Module
 
+/-- Finite projectivity passes to the recomputed intersection whenever the
+intersection commutes with base change and its inclusion stays injective. -/
+theorem finite_projective_iInf_baseChange_of_eq {ι : Sort*} {R M : Type*}
+    [CommSemiring R] [AddCommMonoid M] [Module R M] (S : Type*) [Semiring S] [Algebra R S]
+    {P : ι → Submodule R M} (he : (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
+    Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) := by
+  let e := iInfEquivOfEq S he hi
+  exact ⟨Module.Finite.equiv e, Projective.of_equiv e⟩
+
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (S : Type*) [Ring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
 
@@ -153,8 +171,8 @@ theorem finite_projective_iInf_baseChange_of_injective
     [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
     Function.Surjective (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ) ∧
       Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) := by
-  let e := iInfEquivOfEq S (baseChange_iInf_of_surjective_pi_mkQ S P hs) hi
-  exact ⟨surjective_pi_mkQ_baseChange S P hs, Module.Finite.equiv e, Projective.of_equiv e⟩
+  exact ⟨surjective_pi_mkQ_baseChange S P hs,
+    finite_projective_iInf_baseChange_of_eq S (baseChange_iInf_of_surjective_pi_mkQ S P hs) hi⟩
 
 /-- Flat principal parts make injectivity automatic for every coefficient algebra. -/
 theorem finite_projective_iInf_baseChange
