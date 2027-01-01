@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
-public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+public import QPainleve.LinearAlgebra.GeneralLinearGroup
 public import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-! # The action of an integral torus operator pair on vectors and submodules -/
@@ -92,9 +92,6 @@ end Operators
 namespace Operators
 
 open LinearEquiv LinearMap.GeneralLinearGroup
-
-@[simp] theorem _root_.LinearMap.GeneralLinearGroup.toLinearEquiv_ofLinearEquiv
-    (e : M ≃ₗ[R] M) : toLinearEquiv (ofLinearEquiv e) = e := by rfl
 
 section
 

@@ -26,7 +26,7 @@ open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 open LinearEquiv
 
@@ -176,14 +176,14 @@ theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r)
   exact ProjectiveLattice.toSubmodule_injective
     (restrictScalars_injective R _ _ (he.trans hl.symm))
 
-@[simp] theorem stage_first : D.stage 0 = D.lattice 1 (Fin.last r) := by
-  simpa only [lattice_zero, zero_add] using D.lattice_first 0
-
 -- When the flag is empty, the last index is zero and this rewrite would repeat.
 @[simp] theorem lattice_first_of_neZero [NeZero r] (k : ℤ) :
     D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
   obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne r)
   exact D.lattice_first k
+
+@[simp] theorem stage_first : D.stage 0 = D.lattice 1 (Fin.last r) := by
+  simpa only [lattice_zero, zero_add] using D.lattice_first 0
 
 theorem lattice_right_monotone (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag

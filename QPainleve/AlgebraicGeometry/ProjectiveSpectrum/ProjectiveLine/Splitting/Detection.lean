@@ -28,6 +28,24 @@ local notation "P" => projectiveLine k
 local notation "𝒪(" d ")" => Proj.twistingSheaf 𝒜 d
 local notation "Fr" => FiniteLocallyFreeSheaf.FixedRank.free P
 
+/-- The dimensions of the sections of all twists determine a bundle
+on the projective line over a field. No common rank is prescribed. -/
+theorem nonempty_iso_iff_finrank_twists_eq (E F : FiniteLocallyFreeSheaf P) :
+    Nonempty (E.obj ≅ F.obj) ↔
+      ∀ t : ℤ, finrank k (Cohomology (E.obj ⊗ 𝒪(t)) 0) =
+        finrank k (Cohomology (F.obj ⊗ 𝒪(t)) 0) := by
+  constructor
+  · rintro ⟨e⟩ t
+    exact (cohomologyBaseLinearEquivOfIso k ((tensorRight (𝒪(t))).mapIso e) 0).finrank_eq
+  intro h
+  obtain ⟨m, hm⟩ := E.exists_isConstantRank
+  obtain ⟨n, hn⟩ := F.exists_isConstantRank
+  obtain ⟨d, _, ⟨e⟩⟩ := exists_iso_biproduct_twistingSheaf (n := m) ⟨E, hm⟩
+  obtain ⟨d', _, ⟨e'⟩⟩ := exists_iso_biproduct_twistingSheaf (n := n) ⟨F, hn⟩
+  obtain ⟨i⟩ := (nonempty_iso_biproduct_twistingSheaf_iff k d d').mpr
+    (exists_equiv_of_finrank_twists_eq e e' h)
+  exact ⟨e ≪≫ i ≪≫ e'.symm⟩
+
 /-- Triviality is equivalent to acyclicity after twisting down by one.
 No prior assumption about degree or positive rank is necessary. -/
 theorem nonempty_iso_free_iff (E : FiniteLocallyFreeSheaf.FixedRank P n) :

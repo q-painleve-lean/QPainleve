@@ -69,4 +69,14 @@ theorem IsRayEquivariant.map_eq_iff (hp : IsRayEquivariant a v P)
   exact ((hp.map he).eq_zpow_smul b hm i).trans
     ((congrArg (fun L ↦ (p').X ^ i • L) h₀).trans (hq.eq_zpow_smul b hm i).symm)
 
+/-- For an intertwiner, an inclusion on a primitive ray propagates through
+the whole chain with a fixed offset between the indexings. -/
+theorem IsRayEquivariant.mapsTo_add_iff (hp : IsRayEquivariant a v P)
+    (hq : IsRayEquivariant b v Q) (he : ∀ z, Function.Semiconj e (a z) (b z))
+    (hu : IsPrimitive v) (c d n : ℤ) :
+    Set.MapsTo e (P (c + n)) (Q (d + n)) ↔ Set.MapsTo e (P c) (Q d) := by
+  change P (c + n) ≤ (Q (d + n)).comap e ↔ P c ≤ (Q d).comap e
+  rw [← Submodule.map_le_iff_le_comap, ← Submodule.map_le_iff_le_comap]
+  exact ((hp.map he).le_iff_add_of_equivariant hu hq c d n).symm
+
 end QPainleve.IntegralTorus

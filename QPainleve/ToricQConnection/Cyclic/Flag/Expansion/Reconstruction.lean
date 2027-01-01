@@ -142,12 +142,9 @@ def zeroRayEquiv (hm : 0 < m)
 theorem lattice_zeroRayEquiv_symm (hf : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
-    let hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
-    let hd : P ≤ T • P ⊔ f.range :=
-      le_top.trans (c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top hz hf).ge
     (((zeroRayEquiv t d hm hF c hX hY hd n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  intro hz hd
+  have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
   rw [← span_image_rayStep _ (f.coordinate_smul_range_eq_iff.mp hz) hf,
     ← zeroRayEquiv_apply t d hm hF c hX hY hd, Equiv.apply_symm_apply]
 
@@ -233,13 +230,10 @@ def inftyRayEquiv (hm : 0 < m)
 theorem lattice_inftyRayEquiv_symm (hf : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
-    let hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
-      (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
-    let hd : P ≤ T • P ⊔ f.range :=
-      le_top.trans (c.step_sup_range_eq_top hm (mul_coordinate hF) L.span_eq_top hz hf).ge
     (((inftyRayEquiv t d hm hF c hX hY hd n).symm C).lattice (n + m) j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
-  intro hz hd
+  have hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
+      (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
   rw [← span_image_rayStep _ (f.coordinate_smul_range_eq_iff.mp hz) hf,
     ← inftyRayEquiv_apply t d hm hF c hX hY hd, Equiv.apply_symm_apply]
 
