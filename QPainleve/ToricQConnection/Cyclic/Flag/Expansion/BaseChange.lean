@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.BaseChange
+import QPainleve.RingTheory.LaurentSeries.BaseChange
 import QPainleve.ToricQConnection.Cyclic.Flag.Span
 
 /-!
@@ -61,12 +62,8 @@ omit [Finite ι] in
 include hF in
 private theorem span_image_translate_iff (l : ι) :
     span S⟦X⟧ (f l '' lat(D,s,l)) = lat(E,s',l) ↔ span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l) := by
-  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ (M l)
-  have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ (N l)
-  apply (D l).span_image_lattice_eq_iff (E l) _ (hF l)
-  intro x
-  rw [← coordinate_apply, ← coordinate_apply, coordinate_apply_eq_X_smul,
-    coordinate_apply_eq_X_smul, map_smul, ← algebraMap_smul S⟦X⟧, PowerSeries.algebraMap_X]
+  exact (D l).span_image_lattice_eq_iff (E l) (b := f l) ((f l).map_unitX_smul (S := S))
+    (hF l) (k l) (s l) (s' l)
 
 include hi hf h hz hj hF
 

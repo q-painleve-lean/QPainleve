@@ -1,0 +1,94 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+
+public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
+import TauCeti.LinearAlgebra.Submodule.Filtration
+
+/-! # Scalar actions on intervals of formal lattices after coefficient extension -/
+
+public section
+
+open scoped PowerSeries LaurentSeries
+open Submodule TauCeti
+
+namespace TauCeti.ProjectiveLattice
+
+variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
+    [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
+    [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
+    [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
+    {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
+    {T : Module.End R M} {T' : Module.End S N}
+
+local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
+local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))
+
+/-- The scalar identity descends to the extended interval. The target
+operator need only be linear over the coefficients and preserve the
+extended lower lattice. -/
+theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
+    (h : K ≤ L) {c : R} (hc : ∀ x ∈ L, T x - c • x ∈ K)
+    (ht : ∀ x, f (T x) = T' (f x)) (hK : large(K) ≤ large(K).comap T') :
+    ∀ x ∈ L.extendCoefficients hf, T' x - algebraMap R S c • x ∈ K.extendCoefficients hf := by
+  let g : Module.End S N := T' - algebraMap R S c • LinearMap.id
+  change large(L) ≤ large(K).comap g
+  rw [← sup_span_image_eq_extendCoefficients hf h]
+  refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
+    (span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦ ?_)
+  let := Module.compHom N (algebraMap R S)
+  have := IsScalarTower.of_compHom R S N
+  have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
+  have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
+  have he : f (c • x) = algebraMap R S c • f x :=
+    ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul c x
+  change T' (f x) - algebraMap R S c • f x ∈ K.extendCoefficients hf
+  rw [← ht, ← he, ← map_sub]
+  exact K.apply_mem_extendCoefficients hf (hc x hx)
+
+/-- Extend an ordered scalar flag of lattices without freeness or
+flatness assumptions. The two endpoints are transported by taking
+power series spans of their images. For a nonempty flag only the
+bottom stage needs to be invariant in advance. -/
+theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
+    {Q P : Submodule R M} {K : Fin (r + 1) → ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
+    (h : IsScalarFlag T c d Q P (fun j ↦ small(K j)))
+    (ht : ∀ x, f (T x) = T' (f x))
+    (hK : 0 < r → large(K 0) ≤ large(K 0).comap T') :
+    IsScalarFlag T' (fun i ↦ algebraMap R S (c i)) d
+      ((span S⟦X⟧ (f '' Q)).restrictScalars S) ((span S⟦X⟧ (f '' P)).restrictScalars S)
+      (fun j ↦ large(K j)) := by
+  have hle : Monotone K := fun _ _ hij _ hx ↦ h.monotone hij hx
+  have hm : Monotone (fun j ↦ large(K j)) :=
+    fun _ _ hij _ hx ↦ extendCoefficients_mono hf (hle hij) hx
+  have pieces (i : Fin r) := by
+    have := h.finite i
+    have := h.projective i
+    exact finite_projective_rankAtStalk_extendCoefficients hf (hle (Fin.castSucc_le_succ i))
+  refine ⟨?_, ?_, hm,
+    fun i ↦ (pieces i).1, fun i ↦ (pieces i).2.1, fun i x ↦ ?_, fun i ↦ ?_⟩
+  · rw [← h.first, toSubmodule_extendCoefficients]
+    rfl
+  · rw [← h.last, toSubmodule_extendCoefficients]
+    rfl
+  · exact ((pieces i).2.2 x).trans (h.rank i _)
+  · have step (b : Fin r) :=
+      scalar_extendCoefficients hf (hle (Fin.castSucc_le_succ b)) (h.scalar b) ht
+    have stable (j : Fin (r + 1)) : large(K j) ≤ large(K j).comap T' := by
+      induction j using Fin.induction with
+      | zero => exact hK (Fin.pos i)
+      | succ b ih =>
+        exact T'.le_comap_of_scalar
+          (hm (Fin.castSucc_le_succ b)) (algebraMap R S (c b)) (step b ih)
+    exact step i (stable i.castSucc)
+
+end TauCeti.ProjectiveLattice
