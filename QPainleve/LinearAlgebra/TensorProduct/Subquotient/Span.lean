@@ -61,6 +61,23 @@ theorem toSpanSubquotient_iff (hf : IsBaseChange S f) (P Q : Submodule R M)
 /-- For two finite families, simultaneous lifting modulo the pairwise
 intersections reduces scalar extension of the interval to extension of
 each pairwise intersection. The latter is automatic for comparable pairs. -/
+theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
+    (U V : ι → Submodule R M)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
+    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+      span S (f '' (U i ⊓ V i : Submodule R M))) :
+    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
+  let D i := U i ⊓ V i
+  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
+  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
+  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq,
+    hf.span_image_iInf_of_surjective_pi_mkQ U hu,
+    hf.span_image_iInf_of_surjective_pi_mkQ V hv,
+    hf.span_image_iInf_of_surjective_pi_mkQ D hs, ← iInf_inf_eq]
+  exact iInf_congr he
+
+/-- Flat principal parts for the numerator suffice for every coefficient algebra. -/
 theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
@@ -68,15 +85,9 @@ theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  let D i := U i ⊓ V i
-  have hu := Subquotient.surjective_pi_mkQ_of_le U D (fun _ ↦ inf_le_left) hs
-  have hv := Subquotient.surjective_pi_mkQ_of_le V D (fun _ ↦ inf_le_right) hs
-  have hi := (isPure_iInf_of_surjective_pi_mkQ (P := U) hu).lTensor_injective S
-  rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq,
-    (hf.span_image_iInf_eq_iff U).mpr (baseChange_iInf_of_surjective_pi_mkQ S U hu),
-    (hf.span_image_iInf_eq_iff V).mpr (baseChange_iInf_of_surjective_pi_mkQ S V hv),
-    (hf.span_image_iInf_eq_iff D).mpr (baseChange_iInf_of_surjective_pi_mkQ S D hs),
-    ← iInf_inf_eq]
-  exact iInf_congr he
+  have hu := Subquotient.surjective_pi_mkQ_of_le U (fun i ↦ U i ⊓ V i)
+    (fun _ ↦ inf_le_left) hs
+  exact hf.toSpanSubquotient_iInf_of_injective U V hs
+    ((isPure_iInf_of_surjective_pi_mkQ hu).lTensor_injective S) he
 
 end IsBaseChange

@@ -33,17 +33,17 @@ theorem baseChangeAction_projectionX :
     baseChangeAction_of, LinearMap.baseChange_smul, Units.coe_map]
   exact algebraMap_smul S (q : R) _
 
-/-- The coefficient map intertwines the full transverse Laurent action.
+/-- Scalar extension intertwines the transverse Laurent action on pure tensors.
 No complementary character or primitivity is required. -/
-theorem one_tmul_laurent_smul_projection (p : R[T;T⁻¹]) (z : M) :
+theorem tmul_laurent_smul_projection (s : S) (p : R[T;T⁻¹]) (z : M) :
     letI := Module.compHom M
       (laurentEval (R := R) (Units.map a.toMonoidHom (o.projectionX h q x))).toRingHom
     letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
       (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
-    (1 : S) ⊗ₜ[R] (p • z) =
-      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • ((1 : S) ⊗ₜ[R] z) :=
+    s ⊗ₜ[R] (p • z) =
+      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • (s ⊗ₜ[R] z) :=
   tmul_laurent_smul_of_baseChange (Units.map a.toMonoidHom (o.projectionX h q x))
     (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))
-    (baseChangeAction_projectionX a S x) 1 p z
+    (baseChangeAction_projectionX a S x) s p z
 
 end QPainleve.IntegralTorus

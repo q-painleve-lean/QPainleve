@@ -28,6 +28,22 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     [Module R W] [Module S W] [IsScalarTower R S W]
     {f : M →ₗ[R] W} (hf : IsBaseChange S f)
 
+variable {κ : Type*} [Finite κ] {e : κ → ι} (hi : Injective e) {w : κ → N}
+    (heq : ∀ i, IsRayEquivariant a (w i) (P (e i)))
+    (hanti : ∀ i, Antitone (P (e i)))
+    (hu : ∀ i, ∃ t : Dual ℤ N, t (w i) = 1)
+    (m : Dual ℤ N) (hm : ∀ i, 0 < m (w i))
+
+include hD hf hi heq hanti hm in
+/-- Simultaneous bounds on any finite selection of rays positive on one
+character commute with scalar extension. No other rays need to be equivariant. -/
+theorem span_image_intersectionStep_of_positive_character (c : κ → ℤ) :
+    span S (f '' (intersectionStep (fun i ↦ P (e i)) c : Set M)) =
+      intersectionStep (fun i n ↦ span S (f '' P (e i) n)) c := by
+  apply hf.span_image_intersectionStep
+  rw [filtrationDiagonal_def]
+  exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c
+
 include hD hf in
 /-- Simultaneous bounds on any open half-space commute with arbitrary
 coefficient change. Only the rays in the open half-space need be finite. -/
@@ -40,21 +56,13 @@ theorem mem_span_image_halfSpace_iff (m : Dual ℤ N) [Finite {i // 0 < m (v i)}
   let I := {i // 0 < m (v i)}
   let F : I → ℤ → Submodule R M := fun i ↦ P i
   let b : I → ℤ := fun i ↦ c i
-  have hs : Surjective (filtrationDiagonal F b) := by
-    rw [filtrationDiagonal_def]
-    exact surjective_pi_mkQ_of_positive_character hD Subtype.val_injective
-      (fun i : I ↦ he i i.property) (fun i ↦ ha i i.property) m (fun i ↦ i.property) b
   have eq : {z | ∀ i, 0 < m (v i) → z ∈ P i (c i)} = (intersectionStep F b : Set M) := by
     ext z
     simp [intersectionStep_def, I, F, b]
-  rw [eq, hf.span_image_intersectionStep hs]
-  simp [intersectionStep_def, I, F, b]
-
-variable {κ : Type*} [Finite κ] {e : κ → ι} (hi : Injective e) {w : κ → N}
-    (heq : ∀ i, IsRayEquivariant a (w i) (P (e i)))
-    (hanti : ∀ i, Antitone (P (e i)))
-    (hu : ∀ i, ∃ t : Dual ℤ N, t (w i) = 1)
-    (m : Dual ℤ N) (hm : ∀ i, 0 < m (w i))
+  rw [eq, span_image_intersectionStep_of_positive_character hD hf
+    (e := fun i : I ↦ i.val) Subtype.val_injective
+    (fun i ↦ he i i.property) (fun i ↦ ha i i.property) m (fun i ↦ i.property) b]
+  simp [intersectionStep_def, I, b]
 
 include hD hi heq hanti hu hm
 

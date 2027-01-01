@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
-import QPainleve.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 
 /-! # Simultaneous bounds in any realization of a scalar extension -/
 
@@ -45,6 +45,36 @@ variable {ι R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 include hf
 
+/-- A flat diagonal cokernel suffices for extension of a finite intersection as an image. -/
+theorem span_image_iInf_of_flat_cokernel_pi_mkQ
+    [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))] :
+    span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
+  (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_flat_cokernel_pi_mkQ S P)
+
+/-- Independent lifts identify the span of the intersection with the intersection of spans. -/
+theorem span_image_iInf_of_surjective_pi_mkQ
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ)) :
+    span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
+  (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)
+
+/-- For independent lifts, injectivity on the intersection suffices for the
+restricted map to realize scalar extension. -/
+theorem restrict_iInf_of_surjective_pi_mkQ_of_injective
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    {Q : ι → Submodule S N}
+    (hQ : ∀ i, Q i = span S (f '' P i)) :
+    IsBaseChange S (f.restrict (p := ⨅ i, P i)
+      (q := (⨅ i, Q i).restrictScalars R) (by
+        intro x hx
+        rw [restrictScalars_mem, mem_iInf]
+        intro i
+        rw [hQ]
+        exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
+  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
+    ⟨hi, hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
+      (hf.span_image_iInf_of_surjective_pi_mkQ P hs).symm⟩
+
 /-- A surjective diagonal with flat target identifies the recomputed
 intersection in any realization of the new ambient module with extension
 of scalars of the original intersection. -/
@@ -59,9 +89,39 @@ theorem restrict_iInf_of_surjective_pi_mkQ
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact (restrict_iff_injective_and_injOn_and_eq_span (f := f) (fun _ ↦ rfl)).mpr
-    ⟨(isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S,
-      hf.liftBaseChange_injective.injOn, (iInf_congr hQ).trans
-        ((hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)).symm⟩
+  exact hf.restrict_iInf_of_surjective_pi_mkQ_of_injective P hs
+    ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S) hQ
 
 end IsBaseChange
+
+namespace Submodule
+
+open Module
+
+variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (S : Type*) [Ring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
+
+attribute [local instance] Submodule.extendedGroup
+
+/-- Independent lifts and a finite projective intersection persist after
+extension to any algebra preserving injectivity of the intersection. -/
+theorem finite_projective_iInf_baseChange_of_injective
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ) ∧
+      Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) := by
+  let e := iInfEquivOfEq S (baseChange_iInf_of_surjective_pi_mkQ S P hs) hi
+  exact ⟨surjective_pi_mkQ_baseChange S P hs, Module.Finite.equiv e, Projective.of_equiv e⟩
+
+/-- Flat principal parts make injectivity automatic for every coefficient algebra. -/
+theorem finite_projective_iInf_baseChange
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    [Module.Flat R (∀ i, M ⧸ P i)]
+    [Module.Finite R (⨅ i, P i : Submodule R M)] [Projective R (⨅ i, P i : Submodule R M)] :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ) ∧
+      Module.Finite S ↥(⨅ i, (P i).baseChange S) ∧ Projective S ↥(⨅ i, (P i).baseChange S) :=
+  finite_projective_iInf_baseChange_of_injective S P hs
+    ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)
+
+end Submodule
