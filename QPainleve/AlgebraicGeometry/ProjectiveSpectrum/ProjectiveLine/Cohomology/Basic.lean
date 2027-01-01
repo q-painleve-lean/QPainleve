@@ -29,6 +29,15 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "π" => (P ↘ Spec (CommRingCat.of R))
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 
+/-- Every first cohomology class of a quasi-coherent module on the projective
+line is the boundary of a section over the common torus. -/
+theorem mayerVietorisBoundaryLinear_surjective (N : (P).Modules) [N.IsQuasicoherent] :
+    Function.Surjective (mayerVietorisBoundaryLinear N D(0) D(1) (basicOpen_coord_sup_eq_top R)) :=
+  TauCeti.AlgebraicGeometry.mayerVietorisBoundaryLinear_surjective N _ _
+    (basicOpen_coord_sup_eq_top R)
+    (subsingleton_cohomologyOn_succ_of_isAffineOpen N (isAffineOpen_basicOpen_coord R 0) 0)
+    (subsingleton_cohomologyOn_succ_of_isAffineOpen N (isAffineOpen_basicOpen_coord R 1) 0)
+
 /-- A morphism surjective on sections over the common torus induces a
 surjection on first cohomology. The target need only be quasi-coherent. -/
 theorem cohomologyMapLinear_one_surjective_of_surjective_app_inf
