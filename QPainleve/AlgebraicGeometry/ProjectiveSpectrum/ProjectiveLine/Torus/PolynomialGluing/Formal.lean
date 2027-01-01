@@ -47,7 +47,7 @@ def chartExpansion : L.chart i →ₗ[Polynomial R] torusExpansionModule R E i :
   exact ((torusExpansion R E i).restrictScalars (Polynomial R)).comp
     ((L.gluedPolynomialEquiv i).symm.toLinearMap.comp (L.chart i).subtype)
 
-theorem chartExpansion_apply (x : L.chart i) :
+@[simp] theorem chartExpansion_apply (x : L.chart i) :
     L.chartExpansion i x = torusExpansion R E i (L.gluedLaurentEquiv.symm x.val) :=
   congrArg (torusExpansion R E i) (L.gluedPolynomialEquiv_symm_apply i x.val)
 
@@ -119,7 +119,7 @@ theorem torusExpansion_gluedLaurentEquiv_symm_T_smul (n : ℤ) (x : M) :
 
 /-- Regularity of a Laurent section in the glued coordinates recovers
 the original polynomial lattice inside the common module. -/
-@[simp↓] theorem torusExpansion_gluedLaurentEquiv_symm_mem_formalChart_iff (x : M) :
+@[simp high] theorem torusExpansion_gluedLaurentEquiv_symm_mem_formalChart_iff (x : M) :
     expAt(x) ∈ formalChart R E i ↔ x ∈ L.chart i := by
   have := L.bundle.property.2
   rw [torusExpansion_mem_formalChart_iff, ← SetLike.mem_coe,

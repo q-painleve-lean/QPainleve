@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Projection
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
 import QPainleve.Data.Set.Pair
 import TauCeti.LinearAlgebra.Pi
@@ -28,6 +29,19 @@ theorem restrictProj_eq_piMap (s : ι → Prop) [DecidablePred s] :
       piMap fun i ↦ if s i then LinearMap.id else 0 := by
   ext x i
   by_cases hi : s i <;> simp [piMap, hi]
+
+/-- If the label at one coordinate occurs there alone, projection
+to that label keeps precisely that coordinate. -/
+theorem restrictProj_eq_single_comp_proj [DecidableEq ι] {s : ι → κ}
+    (j : ι) (hj : ∀ i, s i = s j → i = j) [DecidablePred fun i ↦ s i ∈ ({s j} : Set κ)] :
+    restrictProj (M := M) R (fun i ↦ s i ∈ ({s j} : Set κ)) = single R M j ∘ₗ proj j := by
+  apply LinearMap.ext
+  intro x
+  funext i
+  by_cases h : i = j
+  · subst i
+    simp
+  · simp [show s i ≠ s j from fun e ↦ h (hj i e), h]
 
 variable {s : ι → Prop} {i : ι}
 
@@ -114,6 +128,21 @@ theorem comp_restrictProj_eq_iff [Finite ι] (f : (∀ i, M i) →ₗ[R] (∀ j,
 end LinearMap
 
 namespace LinearEquiv
+
+open LinearMap in
+open TauCeti (restrictProj) in
+/-- Transporting a projection to selected factors gives a projection
+onto the corresponding summand in the ambient module. -/
+theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module K (M i)] [AddCommMonoid V] [Module K V]
+    (e : (∀ i, M i) ≃ₗ[K] V)
+    (p : ι → Prop) [DecidablePred p] :
+    IsProj (range (e.conj (restrictProj (M := M) K p)))
+      (e.conj (restrictProj (M := M) K p)) := by
+  apply (isProj_range_iff_isIdempotentElem _).mpr
+  change (e.conj _).comp (e.conj _) = _
+  rw [← conj_comp, restrictProj_comp]
+  simp only [and_self]
 
 variable (R : Type*) [Semiring R] {ι : Type*} (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {a b : ι} (hab : a ≠ b)

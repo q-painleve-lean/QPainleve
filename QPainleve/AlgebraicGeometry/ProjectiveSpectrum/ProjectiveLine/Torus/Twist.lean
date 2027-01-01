@@ -59,6 +59,25 @@ noncomputable def untwistOnTorus :
     (untwistOnTorus R M a b).symm x = M.tmulRight e(0) (X ^ a • x) := by
   rw [LinearEquiv.symm_apply_eq, untwistOnTorus_tmulRight_zero, zpow_neg, inv_smul_smul]
 
+section
+
+variable {M N : (projectiveLine R).Modules} (f : M ⟶ N)
+
+@[simp↓] theorem untwistOnTorus_symm_naturality (x : Γ(M, T)) :
+    (f ▷ 𝒪(a + b)).app T ((untwistOnTorus R M a b).symm x) =
+      (untwistOnTorus R N a b).symm (f.app T x) := by
+  rw [untwistOnTorus_symm_apply, whiskerRight_app_tmulRight, untwistOnTorus_symm_apply,
+    Units.smul_def, Hom.app_smul]
+  rfl
+
+@[simp] theorem untwistOnTorus_naturality (x : Γ(M ⊗ 𝒪(a + b), T)) :
+    untwistOnTorus R N a b ((f ▷ 𝒪(a + b)).app T x) =
+      f.app T (untwistOnTorus R M a b x) := by
+  rw [← LinearEquiv.eq_symm_apply, ← untwistOnTorus_symm_naturality,
+    LinearEquiv.symm_apply_apply]
+
+end
+
 /-- The two chart images in the common torus acquire the indicated
 powers of `X`, with opposite signs at zero and infinity. -/
 theorem untwistOnTorus_image_chartRange (i : Fin 2) :

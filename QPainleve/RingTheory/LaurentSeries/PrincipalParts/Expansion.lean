@@ -84,15 +84,43 @@ theorem span_image_preimage_eq_of_span_eq
   exact inf_eq_right.mpr fun _ hx ↦ subset_span hx
 
 omit [IsScalarTower R R⸨X⸩ M] in
+/-- An endomorphism preserving the expansion range carries the Laurent span
+into the sum of the image of the lattice and the expansion range. -/
+theorem map_span_range_restrictScalars_le_sup_range
+    (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M))
+    {e : M →ₗ[R] M} (he : f.range.map e ≤ f.range) :
+    letI := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+    ((span R⸨X⸩ (Set.range f)).restrictScalars R).map e ≤
+      (L.restrictScalars R).map e ⊔ f.range := by
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+  refine le_trans (b := (L.restrictScalars R ⊔ f.range).map e) ?_ ?_
+  · apply Submodule.map_mono
+    intro x hx
+    obtain ⟨w, hw⟩ := exists_sub_mem_of_mem_laurentSeries_span_range hz hL hx
+    exact mem_sup.mpr ⟨x - f w, hw, f w, ⟨w, rfl⟩, sub_add_cancel ..⟩
+  · rw [Submodule.map_sup]
+    exact sup_le_sup_left he _
+
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- Translating the lattice by a linear equivalence preserving the expansion image
+still allows every principal part to be realized. -/
+theorem smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+    (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
+    {e : M ≃ₗ[R] M} (he : e • f.range ≤ f.range) :
+    e • L.restrictScalars R ⊔ f.range = ⊤ := by
+  have h := map_span_range_restrictScalars_le_sup_range hz (L := L)
+    (e := e.toLinearMap) (by simp [hL]) he
+  rw [hf, restrictScalars_top, show (⊤ : Submodule R M).map e.toLinearMap = ⊤ from
+    (Submodule.map_eq_top_iff (e := e)).mpr rfl] at h
+  exact top_unique h
+
+omit [IsScalarTower R R⸨X⸩ M] in
 /-- A spanning expansion realizes every principal part. -/
 theorem range_sup_restrictScalars_eq_top_of_span_eq_top
     (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤) :
     LinearMap.range f ⊔ L.restrictScalars R = ⊤ := by
-  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
-  apply top_unique
-  intro x hx
-  obtain ⟨w, hw⟩ := exists_sub_mem_of_mem_laurentSeries_span_range hz
-    (L := L) (by simp [hL]) (x := x) (by rw [hf]; exact hx)
-  exact mem_sup.mpr ⟨f w, ⟨w, rfl⟩, x - f w, hw, add_sub_cancel ..⟩
+  simpa only [one_smul, sup_comm] using
+    smul_restrictScalars_sup_range_eq_top_of_span_eq_top hz hf hL
+      (e := 1) (one_smul _ _).le
 
 end LinearMap

@@ -84,8 +84,6 @@ variable {R M}
 
 end
 
-namespace PolynomialLattices
-
 variable (R : Type u) [CommRing R]
 
 local notation "P" => projectiveLine R
@@ -96,6 +94,24 @@ local notation "U" => D(0) ⊓ D(1)
 attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
+
+/-- At either end, the polynomial action on torus sections factors through the
+Laurent action in the coordinate of that chart. -/
+theorem isScalarTower_chartPolynomialModule_laurentModuleAt (M : (projectiveLine R).Modules)
+    (i : Fin 2) :
+    letI := chartPolynomialModule R Γ(M, U) i
+    letI := laurentModuleAt R M i
+    IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(M, U) := by
+  let := chartPolynomialModule R Γ(M, U) i
+  let := laurentModuleAt R M i
+  apply IsScalarTower.of_algebraMap_smul
+  intro p x
+  change Polynomial.toLaurent p • x = p • x
+  rw [laurentModuleAt_smul R M i, chartPolynomialModule_smul,
+    ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
+    laurentModuleAt_smul R M 0, AlgEquiv.apply_symm_apply, restrict_affineCoordinateAlgEquiv]
+
+namespace PolynomialLattices
 
 section
 
