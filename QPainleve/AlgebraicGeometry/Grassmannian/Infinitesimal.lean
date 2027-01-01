@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Thickening
-public import QPainleve.AlgebraicGeometry.Grassmannian.TransportIdeal
-import QPainleve.AlgebraicGeometry.Grassmannian.Incidence
+public import QPainleve.AlgebraicGeometry.Grassmannian.Incidence
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.TransportIdeal
 
 /-! # Uniform tests for subobjects supported on a closed set -/
 
@@ -41,8 +41,8 @@ include hD hs ht
 
 local notation "j(" i "," m ")" => subschemeι (D i ^ m)
 
-variable (hU : ∀ i, isFiniteLocallyFree (Spec (.of R))
-      ((pushforward (X ↘ Spec (.of R))).obj (cokernel (U i).arrow)))
+variable (hU : ∀ i, ((pushforward (X ↘ Spec (.of R))).obj
+      (cokernel (U i).arrow)).IsFinitePresentation)
     (hV : ∀ i, isFiniteLocallyFree (Spec (.of R))
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
 
@@ -51,7 +51,8 @@ local notation "π(" S ")" => Limits.pullback.fst (X ↘ Spec (CommRingCat.of R)
 
 include hU hV in
 /-- The simultaneous transport locus of a given morphism has a unique defining
-ideal. All sufficiently thick restrictions give the same equations as ideals,
+ideal. The source quotients need only finitely presented direct images.
+All sufficiently thick restrictions give the same equations as ideals,
 including over nonreduced algebras. -/
 theorem existsUnique_fg_cutsOutOn_forall_pulled_factors [M.IsFiniteType] (f : M ⟶ N) :
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (R := R) (fun S _ _ ↦

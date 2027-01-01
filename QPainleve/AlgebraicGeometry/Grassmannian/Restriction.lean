@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Grassmannian.AffineQuotient
 public import QPainleve.AlgebraicGeometry.Modules.Sections.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Cokernel
 import QPainleve.RingTheory.Grassmannian.Comap
-import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Pushforward
 
 /-!
 # Grassmannian points on a restriction carrying the quotient
@@ -46,22 +45,6 @@ variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [Y.Over (Spec (.of R)
     [j.IsOver (Spec (.of R))] [IsAffine Y]
     [((pullback j).obj M).IsQuasicoherent] [((pullback j).obj N).IsQuasicoherent]
     {k : ℕ}
-
-/-- If restriction recovers the cokernel and its direct image is finite locally free,
-the quotient of restricted sections by the image is finite projective over the base. -/
-theorem finite_projective_quotient_range_restriction [IsIso ((η).app (cokernel f))]
-    (h : isFiniteLocallyFree (Spec (.of R))
-      ((pushforward (X ↘ Spec (.of R))).obj (cokernel f))) :
-    Module.Finite R (Γ((pullback j).obj N, ⊤) ⧸
-      LinearMap.range (((pullback j).map f).globalSectionsMap R)) ∧
-    Module.Projective R (Γ((pullback j).obj N, ⊤) ⧸
-      LinearMap.range (((pullback j).map f).globalSectionsMap R)) := by
-  obtain ⟨hf, hp⟩ := finite_projective_globalSections_of_isFiniteLocallyFree_pushforward
-    (R := R) (cokernel ((pullback j).map f)) (by
-      rw [← comp_over j (Spec (.of R))]
-      exact (isFiniteLocallyFree _).prop_of_iso (j.pushforwardCokernelPullbackIso f _) h)
-  let e := (((pullback j).map f).quotientRangeGlobalSectionsEquiv R).symm
-  exact ⟨Module.Finite.equiv e, Module.Projective.of_equiv e⟩
 
 /-- The Grassmannian point on an affine restriction carrying the quotient.
 Only the restricted modules need to be quasi-coherent. -/
