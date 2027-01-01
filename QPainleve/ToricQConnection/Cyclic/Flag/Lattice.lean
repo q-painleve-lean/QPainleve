@@ -247,7 +247,10 @@ variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c �
     (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
     (t : Fin r → R) (d : Fin r → ℕ)
 
-private def stageEquiv (hm : 0 < m)
+/-- Read a projective lattice flag as a flag of coefficient submodules
+in any specified Bézout parameter. Projectivity of the intermediate
+lattices is forced by the scalar flag conditions. -/
+def stageEquiv (hm : 0 < m)
     (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     (hb : (m : ℤ) * u + a * v = 1) :
     CyclicEndFlag p F m a t d L ≃ {C // HasCyclicFlag p Z F m a u v t d P C} :=
@@ -264,6 +267,17 @@ private def stageEquiv (hm : 0 < m)
       choose N hN using ex
       have e : (fun j ↦ (N j).toSubmodule.restrictScalars R) = C := funext hN
       exact ⟨⟨hm, hF, N, u, v, e.symm ▸ h⟩, Subtype.ext e⟩
+
+@[simp] theorem stageEquiv_apply (hb : (m : ℤ) * u + a * v = 1)
+    (D : CyclicEndFlag p F m a t d L) (j : Fin (r + 1)) :
+    (stageEquiv t d hm hF hb D).val j = (D.stage j).toSubmodule.restrictScalars R := by
+  rw [stageEquiv]
+  rfl
+
+@[simp] theorem stageEquiv_symm_apply (hb : (m : ℤ) * u + a * v = 1)
+    (C : {C // HasCyclicFlag p Z F m a u v t d P C}) (j : Fin (r + 1)) :
+    (((stageEquiv t d hm hF hb).symm C).stage j).toSubmodule.restrictScalars R = C.val j := by
+  rw [← stageEquiv_apply hm hF t d hb, Equiv.apply_symm_apply]
 
 local notation "κ" => (a - 1) * ((m : ℤ) - 1) / 2
 
@@ -288,9 +302,8 @@ def quotientEquiv (hm : 0 < m)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B}) (j : Fin (r + 1)) :
     (((quotientEquiv hm hF c t d).symm B).stage j).toSubmodule.restrictScalars R =
       Subquotient.intermediate P (T • P) (B.val j) := by
-  let e := stageEquiv (L := L) t d hm hF c.bezout
-  have he := e.apply_symm_apply (c.scalarFlagEquiv (mul_coordinate hF) t d B)
-  exact (congrFun (congrArg Subtype.val he) j).trans (c.scalarFlagEquiv_apply _ _ _ _ j)
+  rw [quotientEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply, Equiv.symm_symm,
+    c.scalarFlagEquiv_apply]
 
 end CyclicEndFlag
 
