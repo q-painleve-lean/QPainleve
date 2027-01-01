@@ -46,7 +46,7 @@ theorem mapIso_pulled_eq_iff_factors (D : X.IdealSheafData)
     (a : (pullback p).obj M ≅ (pullback p).obj N) :
     Subobject.mapIsoToOrderIso a (pulled p U) = pulled p V ↔
       (pulled p V).Factors ((pulled p U).arrow ≫ a.hom) := by
-  obtain ⟨n, -, hn⟩ := exists_forall_isFinite_and_isIso_unit_pow (fun _ : Unit ↦ D)
+  obtain ⟨n, -, hn⟩ := exists_forall_isFinite_and_isIso_unit_pow_pair (fun _ : Unit ↦ D)
     (fun _ ↦ hD) (fun _ ↦ cokernel U.arrow) (fun _ ↦ cokernel V.arrow)
     (fun _ ↦ hs) (fun _ ↦ ht)
   obtain ⟨hf, hu, hv⟩ := hn n le_rfl ()

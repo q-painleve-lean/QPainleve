@@ -121,7 +121,7 @@ variable (hU : ((pushforward (X ↘ Spec (.of R))).obj (cokernel U.arrow)).IsFin
     (hV : isFiniteLocallyFree (Spec (.of R))
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel V.arrow)))
 
-omit [((pullback j).obj V).IsQuasicoherent]
+omit [IsAffine Y] [((pullback j).obj V).IsQuasicoherent]
   [IsIso ((pullbackPushforwardAdjunction j).unit.app (cokernel V.arrow))] in
 include hU in
 /-- If the source quotient has finitely presented direct image, finiteness
@@ -132,6 +132,7 @@ theorem restrictionTransportIdeal_fg [IsFinite (Y ↘ Spec (.of R))]
     [Module.Finite R (Module.Dual R (Γ((pullback j).obj N, ⊤) ⧸
       LinearMap.range (((pullback j).map V.arrow).globalSectionsMap R)))] :
     (j.restrictionTransportIdeal R f U V).FG := by
+  have : IsAffine Y := isAffine_of_isAffineHom (Y ↘ Spec (.of R))
   have := finite_globalSections_of_isFiniteType_pushforward R ((pullback j).obj M)
   have := j.finitePresentation_quotient_range_restriction U.arrow R hU
   let P := LinearMap.range (((pullback j).map U.arrow).globalSectionsMap R)
