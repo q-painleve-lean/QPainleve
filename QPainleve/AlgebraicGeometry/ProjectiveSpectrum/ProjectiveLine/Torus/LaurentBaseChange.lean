@@ -56,16 +56,6 @@ theorem baseChangeTorusSections_apply (x : Γ(M, U(R))) :
     baseChangeTorusSections S M x = (π).pullbackSectionsLE M U(R) U(S) (e).ge x :=
   (π).pullbackSectionsBaseLinearOfEq_apply M (isPullback_baseChangeProjection R S).toCommSq e x
 
-/-- Scalar extension acts coefficientwise on Laurent polynomials. -/
-theorem baseChangeTorusSections_smul (p : R[T;T⁻¹]) (x : Γ(M, U(R))) :
-    baseChangeTorusSections S M (p • x) =
-      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • baseChangeTorusSections S M x := by
-  rw [baseChangeTorusSections_apply, laurentModuleAt_smul R _ 0, map_smulₛₗ,
-    laurentModuleAt_smul S _ 0,
-    baseChangeTorusSections_apply]
-  exact congrArg (· • (π).pullbackSectionsLE M U(R) U(S) (e).ge x)
-    (baseChangeProjection_appLE_torusCoordinateAlgEquiv R S 0 p)
-
 variable {M} {N : (projectiveLine R).Modules}
 
 /-- The comparison is natural on all modules. -/
@@ -151,6 +141,12 @@ def baseChangeTorusSectionsAt :
 
 @[simp] theorem baseChangeTorusSectionsAt_apply (x : Γ(M, U(R))) :
     baseChangeTorusSectionsAt S M i x = baseChangeTorusSections S M x := by rfl
+
+/-- Scalar extension acts coefficientwise on Laurent polynomials. -/
+theorem baseChangeTorusSections_smul (p : R[T;T⁻¹]) (x : Γ(M, U(R))) :
+    baseChangeTorusSections S M (p • x) =
+      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • baseChangeTorusSections S M x := by
+  exact (baseChangeTorusSectionsAt S M 0).map_smulₛₗ p x
 
 /-- On quasicoherent modules, torus sections extend over the Laurent
 polynomial rings in the chosen coordinate. -/
