@@ -144,7 +144,7 @@ def pullbackLaurentEquiv : Γ(V, U(S)) ≃ₗ[S[T;T⁻¹]] N := by
 
 /-- The comparison sends chart sections precisely onto the scalar
 extension of the corresponding lattice. -/
-theorem pullbackLaurentEquiv_image_chartRange (i : Fin 2) :
+@[simp] theorem pullbackLaurentEquiv_image_chartRange (i : Fin 2) :
     L.pullbackLaurentEquiv S hf ht '' chartRange S V i =
       (Submodule.span S (f '' (L.chart i : Set M)) : Set N) := by
   let := sectionsBaseModule S V U(S)
