@@ -36,7 +36,7 @@ theorem isAgreementIdeal_iff_equalizerSieve_eq :
   constructor
   · intro h
     ext B f
-    exact (h.map_eq_iff f.unop).trans (mem_vanishingSieve_iff f.unop).symm
+    exact (h.map_eq_iff f.unop).trans (mem_vanishingSieve_iff_le_ker f).symm
   · intro h
     constructor
     intro B f

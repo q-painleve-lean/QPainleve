@@ -33,19 +33,23 @@ theorem vanishingSieve_def (A : CommAlgCat.{u} R) (I : Ideal A) :
   rfl
 
 /-- Membership tests the entire ideal, including its nilpotent elements. -/
-@[simp] theorem mem_vanishingSieve_iff (f : A ⟶ B) :
+theorem mem_vanishingSieve_iff (f : A ⟶ B) :
     vanishingSieve A I f.op ↔ I ≤ RingHom.ker f.hom.toRingHom := by
   rw [vanishingSieve, Subfunctor.mem_sieveOfSection_op_iff, Category.id_comp]
   exact mem_closedSubfunctor_iff_le_ker f
+
+/-- An arrow belongs to the vanishing sieve exactly when its underlying
+algebra map kills the ideal. -/
+@[simp] theorem mem_vanishingSieve_iff_le_ker {Y : (CommAlgCat.{u} R)ᵒᵖ} (g : Y ⟶ op A) :
+    vanishingSieve A I g ↔ I ≤ RingHom.ker g.unop.hom.toRingHom :=
+  mem_vanishingSieve_iff g.unop
 
 /-- Pulling back a closed subscheme extends the ideal. -/
 @[simp] theorem pullback_vanishingSieve (f : A ⟶ B) :
     (vanishingSieve A I).pullback f.op = vanishingSieve B (I.map f.hom.toRingHom) := by
   ext C g
-  change vanishingSieve A I (f ≫ g.unop).op ↔
-    vanishingSieve B (I.map f.hom.toRingHom) g.unop.op
-  rw [mem_vanishingSieve_iff, mem_vanishingSieve_iff, Ideal.map_le_iff_le_comap,
-    RingHom.comap_ker]
+  rw [Sieve.pullback_apply, mem_vanishingSieve_iff_le_ker, mem_vanishingSieve_iff_le_ker,
+    Ideal.map_le_iff_le_comap, RingHom.comap_ker]
   rfl
 
 /-- The sieve uniquely determines its defining ideal. -/
@@ -58,12 +62,26 @@ theorem vanishingSieve_injective (A : CommAlgCat.{u} R) :
     vanishingSieve A I = vanishingSieve A K ↔ I = K :=
   (vanishingSieve_injective A).eq_iff
 
+/-- Vanishing on a sum of ideals is simultaneous vanishing on both ideals. -/
+theorem vanishingSieve_sup (I K : Ideal A) :
+    vanishingSieve A (I ⊔ K) = vanishingSieve A I ⊓ vanishingSieve A K := by
+  ext Y g
+  change _ ↔ vanishingSieve A I g ∧ vanishingSieve A K g
+  simp only [mem_vanishingSieve_iff_le_ker, sup_le_iff]
+
+/-- Inclusion of vanishing sieves reverses inclusion of ideals. -/
+@[simp] theorem vanishingSieve_le_iff {K : Ideal A} :
+    vanishingSieve A I ≤ vanishingSieve A K ↔ K ≤ I := by
+  rw [← inf_eq_left, ← vanishingSieve_sup, vanishingSieve_inj, sup_eq_left]
+
+/-- Enlarging the ideal shrinks its vanishing sieve. -/
+theorem vanishingSieve_antitone (A : CommAlgCat.{u} R) : Antitone (vanishingSieve A) :=
+  fun _ _ h ↦ vanishingSieve_le_iff.mpr h
+
 /-- Every algebra map kills the zero ideal. -/
 @[simp] theorem vanishingSieve_bot (A : CommAlgCat.{u} R) : vanishingSieve A ⊥ = ⊤ := by
   ext B f
-  change vanishingSieve A ⊥ f.unop.op ↔ True
-  rw [mem_vanishingSieve_iff, iff_true]
-  exact bot_le
+  exact iff_of_true ((mem_vanishingSieve_iff_le_ker f).mpr bot_le) trivial
 
 /-- The zero ideal is the only ideal whose sieve contains every arrow. -/
 @[simp] theorem vanishingSieve_eq_top_iff : vanishingSieve A I = ⊤ ↔ I = ⊥ := by

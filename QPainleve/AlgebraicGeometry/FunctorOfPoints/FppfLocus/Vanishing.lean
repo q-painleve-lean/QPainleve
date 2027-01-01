@@ -41,8 +41,8 @@ theorem close_eq_vanishingSieve_iff_cutsOutOn (I : Ideal A) :
     exact he.symm
   · intro h
     ext B f
-    change (fppfTopologyAlgebraic R).close S f.unop.op ↔ vanishingSieve A I f.unop.op
-    rw [mem_close_iff_fppfLocally hS, mem_vanishingSieve_iff]
+    rw [mem_vanishingSieve_iff_le_ker]
+    refine (mem_close_iff_fppfLocally hS f.unop).trans ?_
     let : Algebra A B.unop := f.unop.hom.toRingHom.toAlgebra
     exact Ideal.CutsOutOn.self_iff.mp h B.unop
 

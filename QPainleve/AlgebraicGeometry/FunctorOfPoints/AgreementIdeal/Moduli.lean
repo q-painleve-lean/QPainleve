@@ -65,6 +65,49 @@ theorem equalizerSieve_moduliClass_iff_isomorphicOver
   have : IsScalarTower R A B := IsScalarTower.of_algHom f.hom
   exact (F.isomorphicOver_iff T x y B).symm
 
+namespace IsomorphicOver
+
+variable {F T} {x y z : F.obj (.mk (op (T.obj (op A))))}
+    {B : Type u} [CommRing B] [Algebra A B]
+
+/-- Every object is isomorphic to itself after base change. -/
+theorem refl (x : F.obj (.mk (op (T.obj (op A))))) (B : Type u) [CommRing B] [Algebra A B] :
+    F.IsomorphicOver T x x B :=
+  ⟨Iso.refl _⟩
+
+/-- An isomorphism over the test algebra can be inverted. -/
+theorem symm (h : F.IsomorphicOver T x y B) : F.IsomorphicOver T y x B := by
+  obtain ⟨e⟩ := h
+  exact ⟨e.symm⟩
+
+/-- Isomorphisms over the same test algebra compose. -/
+theorem trans (h : F.IsomorphicOver T x y B) (k : F.IsomorphicOver T y z B) :
+    F.IsomorphicOver T x z B := by
+  obtain ⟨e⟩ := h
+  obtain ⟨d⟩ := k
+  exact ⟨e ≪≫ d⟩
+
+/-- Isomorphism persists under further extension of the test algebra. -/
+theorem of_isScalarTower (h : F.IsomorphicOver T x y B) (D : Type u) [CommRing D]
+    [Algebra A D] [Algebra B D] [IsScalarTower A B D] : F.IsomorphicOver T x y D := by
+  let : Algebra R B := ((algebraMap A B).comp (algebraMap R A)).toAlgebra
+  have : IsScalarTower R A B := .of_algebraMap_eq' rfl
+  let : Algebra R D := ((algebraMap B D).comp (algebraMap R B)).toAlgebra
+  have : IsScalarTower R B D := .of_algebraMap_eq' rfl
+  let f : A ⟶ CommAlgCat.of R B := CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B)
+  let g : CommAlgCat.of R B ⟶ CommAlgCat.of R D := CommAlgCat.ofHom (IsScalarTower.toAlgHom R B D)
+  have hf := F.equalizerSieve_moduliClass_iff_isomorphicOver T x y f
+  change _ ↔ @IsomorphicOver R _ C _ F T A x y B _ (algebraMap A B).toAlgebra at hf
+  rw [toAlgebra_algebraMap] at hf
+  have hd := (F.equalizerSieve_moduliClass_iff_isomorphicOver T x y (f ≫ g)).mp
+    (Sieve.downward_closed _ (hf.mpr h) g.op)
+  change @IsomorphicOver R _ C _ F T A x y D _
+    ((algebraMap B D).comp (algebraMap A B)).toAlgebra at hd
+  rw [← IsScalarTower.algebraMap_eq, toAlgebra_algebraMap] at hd
+  exact hd
+
+end IsomorphicOver
+
 /-- A map locally injective on classes preserves and reflects local
 isomorphism after every extension of the test algebra. -/
 theorem StrongTrans.fppfLocally_isomorphicOver_iff_of_whisker
