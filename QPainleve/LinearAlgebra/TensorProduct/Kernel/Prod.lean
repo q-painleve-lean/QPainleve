@@ -39,11 +39,9 @@ theorem ker_prod_baseChange_le : ker ((d.prod a).baseChange S) ≤ ker (d.baseCh
 @[simp↓] theorem mem_range_inclusion_ker_prod_baseChange (x : ker (d.baseChange S)) :
     x ∈ Set.range (Submodule.inclusion (d.ker_prod_baseChange_le a S)) ↔
       a.baseChange S x.val = 0 := by
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact ((d.prod_baseChange_apply_eq_zero_iff a S y.val).mp y.property).2
-  · exact fun hx ↦ ⟨⟨x.val, (d.prod_baseChange_apply_eq_zero_iff a S x.val).mpr
-      ⟨x.property, hx⟩⟩, rfl⟩
+  rw [← LinearMap.coe_range, Submodule.range_inclusion, SetLike.mem_coe,
+    Submodule.mem_comap, LinearMap.mem_ker, prod_baseChange_apply_eq_zero_iff]
+  exact and_iff_right (mem_ker.mp x.property)
 
 /-- If vanishing of the new equation is detected on the image of the solution
 map, its addition cuts out exactly the corresponding subset of the image. -/
@@ -52,12 +50,10 @@ theorem mem_range_comp_inclusion_ker_prod_baseChange_iff {Y : Type*}
     (ha : ∀ x : ker (d.baseChange S), a.baseChange S x.val = 0 ↔ A (e x)) (y : Y) :
     y ∈ Set.range (e ∘ Submodule.inclusion (d.ker_prod_baseChange_le a S)) ↔
       y ∈ Set.range e ∧ A y := by
-  rw [Set.range_comp]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨Set.mem_range_self x,
-      (ha x).mp ((d.mem_range_inclusion_ker_prod_baseChange a S x).mp hx)⟩
-  · rintro ⟨⟨x, rfl⟩, hx⟩
-    exact ⟨x, (d.mem_range_inclusion_ker_prod_baseChange a S x).mpr ((ha x).mpr hx), rfl⟩
+  have h : Set.range (Submodule.inclusion (d.ker_prod_baseChange_le a S)) = e ⁻¹' {y | A y} := by
+    ext x
+    exact (d.mem_range_inclusion_ker_prod_baseChange a S x).trans (ha x)
+  rw [Set.range_comp, h, Set.image_preimage_eq_range_inter]
+  rfl
 
 end LinearMap
