@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.ConnectionPoles
+import QPainleve.ToricQConnection.EndpointJets
 import QPainleve.ToricQConnection.Filtration.Transverse.ChartOrder
 
 /-!
@@ -138,14 +139,11 @@ theorem exists_uniform_transverseConnection_pole_bound :
         B(c).toLinearMap ∘ₗ (untwistOnTorus R E(c) (-n) (-n)).toLinearMap) ∧
       (∃! φ : σB(c) ⊗ 𝒪(-(n : ℤ) + -n) ⟶ E(c), φ.appₗ U =
         B(c).symm.toLinearMap ∘ₗ (untwistOnTorus R σB(c) (-n) (-n)).toLinearMap) := by
-  obtain ⟨n, hn⟩ := (Set.finite_range fun i ↦ (y (v i)).natAbs).bddAbove
+  obtain ⟨n, hn⟩ := QPainleve.ToricQConnection.exists_jet_clearing_bound
+    (fun i ↦ y (v i)) (fun i ↦ x (v i)) hb 0
   refine ⟨n, fun b ↦ ?_⟩
   rw [existsUnique_transverseConnection_and_symm_iff]
   intro i _
-  rw [ite_self]
-  have hi : (y (v i)).natAbs ≤ n := hn (Set.mem_range_self i)
-  have hx : 1 ≤ |x (v i)| := Int.add_one_le_of_lt (abs_pos.mpr (hb i))
-  rw [← Int.natCast_natAbs]
-  exact (Int.ofNat_le.mpr hi).trans (le_mul_of_one_le_right (Int.natCast_nonneg n) hx)
+  simpa using hn i
 
 end QPainleve.IntegralTorus
