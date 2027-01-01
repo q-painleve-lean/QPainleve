@@ -124,12 +124,10 @@ theorem eq_extendCoefficients_iff_jointPreimage
     exact (ProjectiveLattice.toSubmodule_baseChange T (hf l)
       ((D l).stage (pos a l))).symm
   · funext l
-    apply CyclicEndFlag.ext_of_interior
-    intro b hzero hlast
+    refine ((D l).eq_extendCoefficients_iff (hf l) (hG l) (hF l) (E l) (fun _ ↦ 0)).mpr
+      fun b hzero hlast ↦ ?_
     obtain ⟨a, rfl⟩ := cover l b hzero hlast
-    apply ProjectiveLattice.toSubmodule_injective
-    rw [stage_extendCoefficients]
-    exact (hE a l).symm.trans (ProjectiveLattice.toSubmodule_baseChange T (hf l)
-      ((D l).stage (pos a l))).symm
+    simpa only [lattice_zero, LinearMap.coe_restrictScalars,
+      ProjectiveLattice.coe_toSubmodule] using hE a l
 
 end QPainleve.ToricQConnection.CyclicEndFlag

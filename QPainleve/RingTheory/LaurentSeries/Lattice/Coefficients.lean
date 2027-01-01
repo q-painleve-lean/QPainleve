@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.RingTheory.LaurentSeries.Basic
@@ -13,8 +12,7 @@ import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
-import TauCeti.LinearAlgebra.Dimension.BaseChange
-import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Changing coefficients of intervals between formal lattices
@@ -85,7 +83,6 @@ theorem isBaseChange_toSpanSubquotient [IsScalarTower R⟦X⟧ R⸨X⸩ N]
   erw [Submodule.subquotientEquivOfEq_mk]
   exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
 
-local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
 
 omit [Module R M] [IsScalarTower R R⟦X⟧ M] in
@@ -117,25 +114,5 @@ theorem sup_span_image_eq_restrictScalars_span :
   rwa [Submodule.map_subtype_comap_mkQ_map_mkQ_comap_subtype Q W P,
     Submodule.comap_top, Submodule.map_subtype_top,
     inf_eq_right.mpr he, inf_eq_right.mpr hw] at hs
-
-include hf h in
-/-- Finite projectivity and the rank of a graded piece are preserved under
-arbitrary coefficient extension. -/
-theorem finite_projective_rankAtStalk_subquotient_span
-    [Module.Finite R (small(L).Subquotient small(K))]
-    [Module.Projective R (small(L).Subquotient small(K))] :
-    Module.Finite S (large(L).Subquotient large(K)) ∧
-      Module.Projective S (large(L).Subquotient large(K)) ∧
-        ∀ x : PrimeSpectrum S, rankAtStalk (large(L).Subquotient large(K)) x =
-          rankAtStalk (small(L).Subquotient small(K))
-            (PrimeSpectrum.comap (algebraMap R S) x) := by
-  let := Module.compHom N (algebraMap R S)
-  have := IsScalarTower.of_compHom R S N
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  have hb := isBaseChange_toSpanSubquotient hf h
-  have : Module.Finite R (RelQuotient L K) := by assumption
-  have : Module.Projective R (RelQuotient L K) := by assumption
-  exact ⟨hb.finite, Module.Projective.of_equiv hb.equiv,
-    fun x ↦ Module.rankAtStalk_isBaseChange hb x⟩
 
 end TauCeti.ProjectiveLattice

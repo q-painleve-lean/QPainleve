@@ -8,7 +8,9 @@ module
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.RingTheory.PowerSeries.BaseChange
+import TauCeti.LinearAlgebra.Dimension.BaseChange
 import TauCeti.LinearAlgebra.Submodule.Filtration
+import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
 
 /-! # Scalar actions on intervals of formal lattices after coefficient extension -/
 
@@ -69,23 +71,29 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
   have hle : Monotone K := fun _ _ hij _ hx ↦ h.monotone hij hx
   have hm : Monotone (fun j ↦ large(K j)) :=
     fun _ _ hij ↦ span_mono (Set.image_mono (hle hij))
-  have pieces (i : Fin r) := by
-    have := h.finite i
-    have := h.projective i
-    exact finite_projective_rankAtStalk_subquotient_span hf (hle (Fin.castSucc_le_succ i))
-  refine ⟨?_, ?_, hm,
-    fun i ↦ (pieces i).1, fun i ↦ (pieces i).2.1, fun i x ↦ ?_, fun i ↦ ?_⟩
+  let := Module.compHom N (algebraMap R S)
+  have := IsScalarTower.of_compHom R S N
+  have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
+  have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
+  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+  have hb (i : Fin r) := isBaseChange_toSpanSubquotient hf (hle (Fin.castSucc_le_succ i))
+  refine ⟨?_, ?_, hm, fun i ↦ ?_, fun i ↦ ?_, fun i x ↦ ?_, fun i ↦ ?_⟩
   · rw [← h.first]
     rfl
   · rw [← h.last]
     rfl
-  · exact ((pieces i).2.2 x).trans (h.rank i _)
-  · let := Module.compHom N (algebraMap R S)
-    have := IsScalarTower.of_compHom R S N
-    have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
-    have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
-    have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-    have step (b : Fin r) := scalar_span hf (T' := T') (c := algebraMap R S (c b))
+  · have : Module.Finite R ((K i.succ).toSubmodule.Subquotient (K i.castSucc).toSubmodule) :=
+      h.finite i
+    exact (hb i).finite
+  · have : Module.Projective R ((K i.succ).toSubmodule.Subquotient (K i.castSucc).toSubmodule) :=
+      h.projective i
+    exact Module.Projective.of_equiv (hb i).equiv
+  · have : Module.Finite R ((K i.succ).toSubmodule.Subquotient (K i.castSucc).toSubmodule) :=
+      h.finite i
+    have : Module.Projective R ((K i.succ).toSubmodule.Subquotient (K i.castSucc).toSubmodule) :=
+      h.projective i
+    exact (Module.rankAtStalk_isBaseChange (hb i) x).trans (h.rank i _)
+  · have step (b : Fin r) := scalar_span hf (T' := T') (c := algebraMap R S (c b))
       (hle (Fin.castSucc_le_succ b)) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
