@@ -20,24 +20,27 @@ variable {ι : Type*} (b c : ι → ℤ) (r s : ℤ)
 def transverseTwistCut (i : ι) : ℤ :=
   c i + (if 0 < b i then -r else s) * b i
 
+theorem transverseTwistCut_apply (i : ι) :
+    transverseTwistCut b c r s i = c i + (if 0 < b i then -r else s) * b i := by rfl
+
 @[simp] theorem transverseTwistCut_of_pos {i : ι} (h : 0 < b i) :
     transverseTwistCut b c r s i = c i + -r * b i := by
-  simp [transverseTwistCut, h]
+  simp [transverseTwistCut_apply, h]
 
 @[simp] theorem transverseTwistCut_of_nonpos {i : ι} (h : b i ≤ 0) :
     transverseTwistCut b c r s i = c i + s * b i := by
-  simp [transverseTwistCut, h.not_gt]
+  simp [transverseTwistCut_apply, h.not_gt]
 
 @[simp] theorem transverseTwistCut_zero_zero :
     transverseTwistCut b c 0 0 = c := by
   ext i
-  simp [transverseTwistCut]
+  simp [transverseTwistCut_apply]
 
 @[simp] theorem transverseTwistCut_add (p q : ℤ) :
     transverseTwistCut b (transverseTwistCut b c r s) p q =
       transverseTwistCut b c (r + p) (s + q) := by
   ext i
-  simp only [transverseTwistCut]
+  simp only [transverseTwistCut_apply]
   split <;> ring
 
 /-- An equal twist at the two ends moves every bound by the absolute weight. -/

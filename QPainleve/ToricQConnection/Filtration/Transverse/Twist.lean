@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
+public import QPainleve.ToricQConnection.Filtration.Transverse.Inclusion
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Cuts
 
 /-!
@@ -89,6 +89,33 @@ theorem eq_transverseTwistIso_iff (φ : E(c) ⊗ 𝒪(r + s) ≅ E(c')) :
   let := act
   exact PolynomialLattices.IsDiagonal.gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app
     hs hL c r s z
+
+section
+
+variable {c l : ι → ℤ} (hl : l ≤ c)
+
+local notation "ιₜ(" h ")" => transverseInclusion ha hex hD hq he hu hf hp hx hb h
+local notation "τₜ(" d ")" => transverseTwistIso ha hex hD hq he hu hf hp hx hb d r s
+local notation "hl'" => monotone_transverseTwistCut (fun i ↦ x (v i)) r s hl
+
+/-- Twisting a cut inclusion is the inclusion of the shifted cuts. -/
+@[reassoc (attr := simp)] theorem transverseTwistIso_hom_naturality :
+    ιₜ(hl) ▷ 𝒪(r + s) ≫ (τₜ(l)).hom = (τₜ(c)).hom ≫ ιₜ(hl') := by
+  let := act
+  apply (τₜ(c)).inv_comp_eq.mp
+  apply (eq_transverseInclusion_iff ha hex hD hq he hu hf hp hx hb hl' _).mpr
+  intro z
+  simp only [Hom.comp_app, ConcreteCategory.comp_apply,
+    gluedLaurentEquiv_transverseTwistIso_hom_app, untwistOnTorus_naturality,
+    gluedLaurentEquiv_transverseInclusion_app,
+    gluedLaurentEquiv_untwistOnTorus_transverseTwistIso_inv_app]
+
+@[reassoc (attr := simp)] theorem transverseTwistIso_inv_naturality :
+    (τₜ(c)).inv ≫ ιₜ(hl) ▷ 𝒪(r + s) = ιₜ(hl') ≫ (τₜ(l)).inv := by
+  symm
+  rw [Iso.comp_inv_eq, Category.assoc, transverseTwistIso_hom_naturality, Iso.inv_hom_id_assoc]
+
+end
 
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivCohomologyOneTwist :
