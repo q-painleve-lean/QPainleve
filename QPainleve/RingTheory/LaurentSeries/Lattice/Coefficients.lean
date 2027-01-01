@@ -15,7 +15,6 @@ import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.Dimension.BaseChange
 import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Changing coefficients of intervals between formal lattices
@@ -73,24 +72,17 @@ theorem isBaseChange_toSpanSubquotient [IsScalarTower R⟦X⟧ R⸨X⸩ N]
       L.toSubmodule K.toSubmodule).restrictScalars R) := by
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
     (isTorsion'_relQuotient T L K)]
-  let eL : (L.baseChange S⟦X⟧ T hf).toSubmodule ≃ₗ[S⟦X⟧]
-      span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' L.toSubmodule) :=
-    LinearEquiv.ofEq _ _ (toSubmodule_baseChange T hf L)
   let eQ : (L.baseChange S⟦X⟧ T hf).RelQuotient (K.baseChange S⟦X⟧ T hf) ≃ₗ[S⟦X⟧]
       (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' L.toSubmodule)).Subquotient
         (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' K.toSubmodule)) :=
-    Submodule.Quotient.equiv _ _ eL (by
-      ext ⟨x, hx⟩
-      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype,
-        LinearEquiv.coe_toLinearMap, toSubmodule_baseChange]
-      exact ⟨fun ⟨w, hK, hEq⟩ ↦ by
-          have hw : (w : N) = x := congrArg Subtype.val hEq
-          exact hw ▸ hK,
-        fun hxK ↦ ⟨⟨x, (toSubmodule_baseChange (B' := S⟦X⟧) T hf L).symm ▸ hx⟩, hxK, rfl⟩⟩)
+    Submodule.subquotientEquivOfEq _ _ _ _
+      (toSubmodule_baseChange T hf K) (toSubmodule_baseChange T hf L)
   refine IsBaseChange.of_equiv ((relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h).trans eQ) ?_
   intro y
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   rw [LinearEquiv.trans_apply, relQuotientBaseChangeEquiv_tmul_mk, toSpanSubquotient_mk]
+  unfold eQ
+  erw [Submodule.subquotientEquivOfEq_mk]
   exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
 
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
