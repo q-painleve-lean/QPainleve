@@ -156,8 +156,8 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
   exact hval
 
 omit [IsAlgClosed F] [NeZero (2 : F)] in
-private theorem dualGraphVertexEquiv_nodalCycleNumberingOfCyclicRays [PerfectField F]
-    [IsSepClosed F] (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+private theorem dualGraphVertexEquiv_nodalCycleNumberingOfCyclicRays [IsSepClosed F]
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)

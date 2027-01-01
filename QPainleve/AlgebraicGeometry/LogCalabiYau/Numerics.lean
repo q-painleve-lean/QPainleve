@@ -36,6 +36,9 @@ pairs:
 
 ## Main declarations
 
+* `QPainleve.SurfacePair.hasBoundaryComplexity_iff_of_pairIso` and
+  `QPainleve.SurfacePair.exists_nef_square_zero_boundary_of_pairIso`: pair-isomorphism invariance
+  of boundary complexity and nef square-zero boundaries.
 * `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`,
   `QPainleve.NumberedSurfacePair.intersectionBilinForm_boundary_eq_zero_of_mem_boundaryOrthogonal`,
   and `QPainleve.NumberedSurfacePair.primeDivisorClass_boundaryPrime_injective_of_nef_square_zero`:
@@ -79,6 +82,12 @@ namespace SurfacePair
 variable {M N : SurfacePair k}
 
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+
+/-- Boundary complexity is invariant under surface-pair isomorphisms. -/
+theorem hasBoundaryComplexity_iff_of_pairIso (e : M.pair ≅ N.pair) (c : ℤ) :
+    M.boundaryIdeal.HasBoundaryComplexity c ↔ N.boundaryIdeal.HasBoundaryComplexity c := by
+  rw [← comap_boundaryIdeal_surfaceIso e,
+    N.boundaryIdeal.hasBoundaryComplexity_comap_iso (surfaceIso e)]
 
 /-- A surface pair isomorphism transports a Cartier boundary with nef class of
 self-intersection zero to a boundary with the same properties. -/

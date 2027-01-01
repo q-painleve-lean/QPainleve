@@ -147,15 +147,15 @@ theorem boundaryOrthogonal_rotate (a : ZMod n) :
 theorem boundaryOrthogonal_reindex (g : DihedralGroup n) :
     (P.reindex g).boundaryOrthogonal = P.boundaryOrthogonal := (rfl)
 
-@[simp]
+/-- Reversing the boundary numbering preserves the total boundary line bundle class. -/
 theorem boundaryLineBundleClass_reverse :
     P.reverse.boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
-@[simp]
+/-- Rotating the boundary numbering preserves the total boundary line bundle class. -/
 theorem boundaryLineBundleClass_rotate (a : ZMod n) :
     (P.rotate a).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
-@[simp]
+/-- Reindexing the boundary numbering preserves the total boundary line bundle class. -/
 theorem boundaryLineBundleClass_reindex (g : DihedralGroup n) :
     (P.reindex g).boundaryLineBundleClass = P.boundaryLineBundleClass := (rfl)
 
@@ -363,7 +363,7 @@ def ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S] [SmoothOfRelativeDimension 
   cycle := A
   anticanonical := hD.mk_canonicalBundle.symm
 
-@[simp]
+/-- The ambient surface of `CyclePair.ofIsLogCalabiYauPair` is `X`. -/
 theorem ofIsLogCalabiYauPair_surface {X : Scheme.{u}} [X.Over S]
     [SmoothOfRelativeDimension 2 (X ↘ S)] [Scheme.IsRationalOver (X ↘ S)]
     {D : X.IdealSheafData} (hD : D.IsLogCalabiYauPair k 2)

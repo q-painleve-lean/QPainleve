@@ -46,9 +46,11 @@ unimodularity, and nef square-zero cycle invariants (following Looijenga and Fri
 ## Main declarations
 
 * `QPainleve.CyclePair.picardLattice`, `QPainleve.CyclePair.picardLatticeCarrierEquiv`,
+  `QPainleve.CyclePair.pairIsoPicardLatticeIsometry`,
   `QPainleve.CyclePair.isUnimodular_picardLattice`,
   `QPainleve.CyclePair.sigPos_picardLattice`,
   `QPainleve.CyclePair.signature_picardLattice`,
+  `QPainleve.CyclePair.signature_picardLattice_eq_of_pairIso`,
   `QPainleve.CyclePair.signature_picardLattice_of_isNefSquareZero`,
   `QPainleve.CyclePair.finrank_picardLattice_add_boundary_self`, and
   `QPainleve.CyclePair.finrank_picardLattice_of_isNefSquareZero`: the unimodular Picard integral
@@ -244,6 +246,35 @@ theorem signature_picardLattice_of_isNefSquareZero (h : P.IsNefSquareZero) :
     P.picardLattice.signature = (1, 0, 9) := by
   rw [P.signature_picardLattice, P.finrank_picardLattice_of_isNefSquareZero h]
 
+/-- A surface-pair isomorphism `P.pair ≅ Q.pair` induces an integral-lattice isometry
+`Q.picardLattice ≃ P.picardLattice` via Picard pullback. -/
+def pairIsoPicardLatticeIsometry {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
+    Q.picardLattice.Isometry P.picardLattice :=
+  TauCeti.IntegralLattice.Isometry.ofCarrierEquiv (L := Q.picardLattice)
+    ((Q.picardLatticeCarrierEquiv.symm.trans
+      (Chow.picardPullbackIsometry k (SurfacePair.surfaceIso e)).toLinearEquiv).trans
+      P.picardLatticeCarrierEquiv)
+    fun x y ↦ by
+      obtain ⟨a, rfl⟩ := Q.picardLatticeCarrierEquiv.surjective x
+      obtain ⟨b, rfl⟩ := Q.picardLatticeCarrierEquiv.surjective y
+      simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+        P.integralForm_picardLatticeCarrierEquiv, Q.integralForm_picardLatticeCarrierEquiv]
+      exact (Chow.picardPullbackIsometry k (SurfacePair.surfaceIso e)).map_app b a
+
+/-- Evaluating `pairIsoPicardLatticeIsometry` on a carrier element acts by Picard pullback. -/
+@[simp]
+theorem pairIsoPicardLatticeIsometry_apply {Q : CyclePair k n} (e : P.pair ≅ Q.pair)
+    (a : Additive (LineBundleClass Q.surface)) :
+    P.pairIsoPicardLatticeIsometry e (Q.picardLatticeCarrierEquiv a) =
+      P.picardLatticeCarrierEquiv
+        (Additive.ofMul (LineBundleClass.pullback (SurfacePair.surfaceIso e).hom a.toMul)) := by
+  simp [pairIsoPicardLatticeIsometry, Chow.picardPullbackIsometry_apply]
+
+/-- The signature of `P.picardLattice` is invariant under surface-pair isomorphisms. -/
+theorem signature_picardLattice_eq_of_pairIso {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
+    P.picardLattice.signature = Q.picardLattice.signature :=
+  (P.pairIsoPicardLatticeIsometry e).signature_eq.symm
+
 /-- The boundary orthogonal complement `D^⊥ ⊆ Pic(Y)` of a `CyclePair` packaged as a
 `TauCeti.IntegralLattice`. -/
 def boundaryOrthogonalLattice :
@@ -323,7 +354,6 @@ theorem squareZeroCycleOfPrimitive_nullClass (h : P.IsNefSquareZero)
 
 /-- Membership in `(P.squareZeroCycleOfPrimitive h hprim).cycleOrthogonal` corresponds to
 membership in `P.boundaryOrthogonal` under `P.picardLatticeCarrierEquiv`. -/
-@[simp]
 theorem picardLatticeCarrierEquiv_mem_cycleOrthogonal_iff (h : P.IsNefSquareZero)
     (hprim : TauCeti.IsPrimitive (Additive.ofMul P.boundaryLineBundleClass))
     (x : Additive (LineBundleClass P.surface)) :

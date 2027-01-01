@@ -454,10 +454,8 @@ theorem not_exists_toric_pairIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.
       Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
         (ofInternalBlowup F hΦ hc b u hu s c).pair) := by
   rintro ⟨Ψ, hΨ, hcΨ, ⟨f⟩⟩
-  have htoric := SurfacePair.hasBoundaryComplexity_ofToricFan F hΨ hcΨ b'
-  rw [← SurfacePair.comap_boundaryIdeal_surfaceIso f,
-    (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.hasBoundaryComplexity_comap_iso
-      (SurfacePair.surfaceIso f)] at htoric
+  have htoric := (SurfacePair.hasBoundaryComplexity_iff_of_pairIso f 0).mp
+    (SurfacePair.hasBoundaryComplexity_ofToricFan F hΨ hcΨ b')
   have hcomp := hasBoundaryComplexity_ofInternalBlowup F hΦ hc b u hu s c
   have heq : (0 : ℤ) = r := htoric.unique hcomp
   exact hr (by omega)

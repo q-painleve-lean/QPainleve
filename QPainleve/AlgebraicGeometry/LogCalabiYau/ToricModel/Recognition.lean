@@ -174,10 +174,8 @@ theorem exists_toric_pairIso_iff_hasBoundaryComplexity_zero
       P.boundaryIdeal.HasBoundaryComplexity 0 := by
   refine ⟨?_, P.exists_toric_pairIso_of_hasBoundaryComplexity_zero b hi⟩
   rintro ⟨Φ, hΦ, hc, ⟨f⟩⟩
-  have htoric := SurfacePair.hasBoundaryComplexity_ofToricFan K hΦ hc b
-  rw [← SurfacePair.comap_boundaryIdeal_surfaceIso f,
-    P.boundaryIdeal.hasBoundaryComplexity_comap_iso (SurfacePair.surfaceIso f)] at htoric
-  exact htoric
+  exact (SurfacePair.hasBoundaryComplexity_iff_of_pairIso f 0).mp
+    (SurfacePair.hasBoundaryComplexity_ofToricFan K hΦ hc b)
 
 /-- **Toric recognition criterion (Noether / `D² + n = 12` form).** A log
 Calabi–Yau cycle pair `(Y, D)` with `n` boundary components over an algebraically closed field of
