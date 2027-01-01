@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Exactness
 import TauCeti.RingTheory.AdicCompletion.BoundedQuotient
+import TauCeti.RingTheory.AdicCompletion.Map
 import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
@@ -53,9 +54,8 @@ theorem mem_range_map_iff_of_eval_eq {x : AdicCompletion I N} {y : N}
     x ∈ LinearMap.range (map I f) ↔ y ∈ LinearMap.range f := by
   constructor
   · rintro ⟨u, rfl⟩
-    obtain ⟨m, hm⟩ := Submodule.Quotient.mk_surjective _ (u.val k)
-    rw [eval_apply, map_val_apply, ← hm, LinearMap.reduceModIdeal_apply,
-      Submodule.Quotient.eq] at hy
+    obtain ⟨m, hm⟩ := Submodule.Quotient.mk_surjective _ (eval I M k u)
+    rw [eval_map_of_eval_eq_mk f hm.symm, Submodule.Quotient.eq] at hy
     exact (LinearMap.range f).sub_mem_iff_right (LinearMap.mem_range_self f m) |>.mp (hk hy)
   · rintro ⟨m, rfl⟩
     have h : x - map I f (of I _ m) ∈ (eval I N k).ker := by
