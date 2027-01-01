@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Gluing
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
-import QPainleve.AlgebraicGeometry.Modules.Restriction.LatticePullback
+import QPainleve.AlgebraicGeometry.Modules.Restriction.Pullback
 
 /-! # Glued lattices and extension tests under arbitrary base change -/
 

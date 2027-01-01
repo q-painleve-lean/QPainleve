@@ -6,9 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
+import QPainleve.AlgebraicGeometry.Scheme.AffineCover
 import TauCeti.AlgebraicGeometry.Modules.AffineRestriction
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.QuasiSeparated
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
+import TauCeti.RingTheory.Flat.IsBaseChange
 
 /-! # Extending a map on an affine open across an affine cover -/
 
@@ -22,6 +24,22 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} {T : X.Opens} (hT : IsAffineOpen T)
     (M N : X.Modules) [M.IsQuasicoherent]
+
+include hT in
+/-- Restriction between affine opens is injective for a flat module of sections
+if it is injective for functions. -/
+theorem injective_restrict_of_flat {U : X.Opens} (hU : IsAffineOpen U)
+    (ht : T ≤ U) [Module.Flat Γ(X, U) Γ(M, U)]
+    (hi : Function.Injective (X.presheaf.map (homOfLE ht).op)) :
+    Function.Injective (M.presheaf.map (homOfLE ht).op) := by
+  let := Scheme.restrictionAlgebra ht
+  let := M.restrictionModule ht
+  have := M.isScalarTower_restriction ht
+  have : FaithfulSMul Γ(X, U) Γ(X, T) := (faithfulSMul_iff_algebraMap_injective _ _).mpr hi
+  have h := (M.isBaseChange_sectionsRestrictionLinearMap hU hT ht (fun _ ↦ rfl)).injective_of_flat
+  rwa [show ⇑(M.sectionsRestrictionLinearMap ht (fun _ ↦ rfl)) =
+    ⇑(M.presheaf.map (homOfLE ht).op) from
+      funext (M.sectionsRestrictionLinearMap_apply ht (fun _ ↦ rfl))] at h
 
 /-- Sections on an affine open give all morphisms between restrictions
 to its affine chart, provided the source is quasi-coherent. -/
@@ -95,17 +113,6 @@ private theorem homEquiv_app_eq_unit_app {U : X.Opens} (h : T ≤ U)
     rfl
   rw [he M, he N] at hf
   exact hf
-
-/-- A common affine open contained in every member of an affine cover
-defines an affine morphism from the spectrum of its sections. -/
-theorem _root_.AlgebraicGeometry.IsAffineOpen.isAffineHom_fromSpec_of_iSup_eq_top
-    (hT : IsAffineOpen T) {ι : Type*} {U : ι → X.Opens} (hu : ∀ i, IsAffineOpen (U i))
-    (hc : ⨆ i, U i = ⊤) (hle : ∀ i, T ≤ U i) : IsAffineHom hT.fromSpec := by
-  refine isAffineHom_of_forall_exists_isAffineOpen _ fun x ↦ ?_
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (show x ∈ ⨆ i, U i by rw [hc]; trivial)
-  refine ⟨U i, hi, hu i, ?_⟩
-  rw [hT.fromSpec.preimage_eq_top_of_opensRange_le (hT.opensRange_fromSpec.trans_le (hle i))]
-  exact isAffineOpen_top _
 
 variable [N.IsQuasicoherent] {ι : Type*} {U : ι → X.Opens}
   (hu : ∀ i, IsAffineOpen (U i)) (hc : ⨆ i, U i = ⊤)

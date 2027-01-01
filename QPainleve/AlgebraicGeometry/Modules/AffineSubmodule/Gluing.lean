@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Affine.Submodule
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.Extension
 import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
+import QPainleve.AlgebraicGeometry.Scheme.AffineCover
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Extension.Basic
 
@@ -135,14 +136,11 @@ theorem existsUnique_submodule_eq_iff_of_iSup_eq_top
     rw [← hD i, ← D.submodule_eq_span (U := U i) (V := ⟨_, ha i j⟩) inf_le_left]
     exact D.map_mem_submodule inf_le_right hx
   intro h
-  have hq (i : ι) : IsAffineHom (U i).val.ι := by
-    refine isAffineHom_of_forall_exists_isAffineOpen _ fun x ↦ ?_
-    obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp
-      (show x ∈ ⨆ j, (U j).val by rw [hc]; trivial)
-    refine ⟨_, hj, (U j).property, ?_⟩
-    rw [← Scheme.Hom.isAffineOpen_iff_of_isOpenImmersion (U i).val.ι,
-      Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
-    exact ha i j
+  have hq (i : ι) : IsAffineHom (U i).val.ι :=
+    (U i).val.ι.isAffineHom_of_isAffineOpen_inf_of_iSup_eq_top
+      (fun j ↦ (U j).property) hc fun j ↦ by
+        rw [Scheme.Opens.opensRange_ι]
+        exact ha i j
   choose D hd hmem using fun i ↦ exists_extension (U i) (S i)
   have hl (i j) : S i ≤ (D j).submodule (U i) := by
     by_cases hji : j = i

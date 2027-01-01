@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.Gluing
-import QPainleve.AlgebraicGeometry.Modules.Restriction.AffineCover
+import QPainleve.AlgebraicGeometry.Scheme.AffineCover
 import TauCeti.AlgebraicGeometry.Modules.AffineRestriction
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.QuasiSeparated
 import TauCeti.AlgebraicGeometry.Modules.Tilde.Pushforward.Basic

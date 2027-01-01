@@ -100,19 +100,25 @@ noncomputable def Hom.chartMap (f : M ⟶ N) (i : ι) : M.chart i →ₗ[R i] N.
     N.res i (f.chartMap i x) = f.linear (M.res i x) :=
   (exists_chartMap f i).choose_spec x
 
+@[simp] theorem id_chartMap (M : LatticeFamily.{v} ρ) (i : ι) :
+    (𝟙 M : M ⟶ M).chartMap i = LinearMap.id := by
+  ext x
+  apply M.injective i
+  simp
+
+@[simp] theorem comp_chartMap (f : M ⟶ N) (g : N ⟶ P) (i : ι) :
+    (f ≫ g).chartMap i = (g.chartMap i).comp (f.chartMap i) := by
+  ext x
+  apply P.injective i
+  simp
+
 /-- Evaluation on a chart, including the uniquely determined maps. -/
 @[expose, simps] noncomputable def chartFunctor (ρ : ∀ i, R i →+* S) (i : ι) :
     LatticeFamily.{v} ρ ⥤ ModuleCat.{v} (R i) where
   obj M := M.chart i
   map f := ofHom (f.chartMap i)
-  map_id M := by
-    ext x
-    apply M.injective i
-    simp
-  map_comp f g := by
-    ext x
-    apply injective _ i
-    simp
+  map_id M := by rw [id_chartMap]; rfl
+  map_comp f g := by rw [comp_chartMap]; rfl
 
 /-- An equivalence on the overlap carrying each lattice onto its counterpart
 defines an isomorphism of families. -/
@@ -154,8 +160,14 @@ theorem isIso_iff (f : M ⟶ N) :
     infer_instance
 
 /-- The finite projective condition on the individual lattices. -/
-@[expose] def isFiniteProjective (ρ : ∀ i, R i →+* S) : ObjectProperty (LatticeFamily.{v} ρ) :=
+def isFiniteProjective (ρ : ∀ i, R i →+* S) : ObjectProperty (LatticeFamily.{v} ρ) :=
   fun M ↦ ∀ i, Module.Finite (R i) (M.chart i) ∧ Module.Projective (R i) (M.chart i)
+
+/-- The finite projective property can be tested independently on each chart. -/
+theorem isFiniteProjective_iff (M : LatticeFamily.{v} ρ) :
+    isFiniteProjective ρ M ↔
+      ∀ i, Module.Finite (R i) (M.chart i) ∧ Module.Projective (R i) (M.chart i) :=
+  Iff.rfl
 
 end LatticeFamily
 

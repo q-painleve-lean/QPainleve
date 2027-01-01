@@ -26,11 +26,17 @@ namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
 
 variable {X : Scheme.{u}} {ι : Type*} {U : ι → X.Opens} {T : X.Opens}
     (hu : ∀ i, IsAffineOpen (U i)) (hT : IsAffineOpen T) (ht : ∀ i, T ≤ U i)
-    (hi : ∀ (E : FiniteLocallyFreeSheaf X) (i : ι),
-      Function.Injective (E.obj.presheaf.map (homOfLE (ht i)).op))
+    (hi : ∀ i, Function.Injective (X.presheaf.map (homOfLE (ht i)).op))
+
+include hu hT hi in
+/-- Restriction detects bundle sections whenever it detects functions. -/
+theorem injective_restrict (E : FiniteLocallyFreeSheaf X) (i : ι) :
+    Function.Injective (E.obj.presheaf.map (homOfLE (ht i)).op) := by
+  obtain ⟨_, _⟩ := (E.obj.isFiniteLocallyFree_iff_forall_isAffineOpen.mp E.property) _ (hu i)
+  exact injective_restrict_of_flat hT E.obj (hu i) (ht i) (hi i)
 
 /-- Vector bundles give finite projective lattices by restriction to the
-common affine open, provided restriction detects sections on each chart. -/
+common affine open, provided restriction detects functions on each chart. -/
 @[expose] def latticeFunctor :
     FiniteLocallyFreeSheaf X ⥤
       (isFiniteProjective.{u}
@@ -39,7 +45,7 @@ common affine open, provided restriction detects sections on each chart. -/
     ⟨{ overlap := ModuleCat.of Γ(X, T) Γ(E.obj, T)
        chart i := ModuleCat.of Γ(X, U i) Γ(E.obj, U i)
        res i := E.obj.val.restrictₛₗ (homOfLE (ht i)).op
-       injective := hi E
+       injective := injective_restrict hu hT ht hi E
        span i := by
          let := Scheme.restrictionAlgebra (ht i)
          let := E.obj.restrictionModule (ht i)
@@ -51,7 +57,8 @@ common affine open, provided restriction detects sections on each chart. -/
            (fun _ ↦ rfl)).span_range_eq_top
          rw [he] at hs
          exact hs },
-      fun i ↦ (E.obj.isFiniteLocallyFree_iff_forall_isAffineOpen.mp E.property) _ (hu i)⟩
+      (isFiniteProjective_iff _).mpr fun i ↦
+        (E.obj.isFiniteLocallyFree_iff_forall_isAffineOpen.mp E.property) _ (hu i)⟩
   map f := ObjectProperty.homMk
     ⟨f.hom.appₗ T, by
       rintro i _ ⟨x, rfl⟩
@@ -69,6 +76,11 @@ common affine open, provided restriction detects sections on each chart. -/
 
 local notation "F" => latticeFunctor hu hT ht hi
 
+/-- The lattice embedding on each chart is restriction of sections. -/
+@[simp] theorem latticeFunctor_obj_res_apply (E : FiniteLocallyFreeSheaf X) (i : ι)
+    (x : Γ(E.obj, U i)) :
+    ((F).obj E).obj.res i x = E.obj.presheaf.map (homOfLE (ht i)).op x := by rfl
+
 /-- The linear map on the overlap is the original map on sections there. -/
 @[simp] theorem latticeFunctor_map_linear {E G : FiniteLocallyFreeSheaf X} (f : E ⟶ G) :
     ((F).map f).hom.linear = f.hom.appₗ T := rfl
@@ -77,7 +89,7 @@ local notation "F" => latticeFunctor hu hT ht hi
 @[simp] theorem latticeFunctor_map_chartMap {E G : FiniteLocallyFreeSheaf X} (f : E ⟶ G) (i : ι) :
     ((F).map f).hom.chartMap i = f.hom.appₗ (U i) := by
   ext x
-  apply hi G i
+  apply injective_restrict hu hT ht hi G i
   refine (((F).map f).hom.res_chartMap i x).trans ?_
   exact (Scheme.Modules.Hom.appₗ_apply f.hom T _).trans
     ((Scheme.Modules.Hom.naturality_apply f.hom (homOfLE (ht i)) x).trans
@@ -93,7 +105,7 @@ theorem latticeFunctor_map_bijective (E G : FiniteLocallyFreeSheaf X) :
     Function.Bijective ((F).map (X := E) (Y := G)) := by
   have he (f : (F).obj E ⟶ (F).obj G) :=
     (existsUnique_appₗ_eq_iff_mapsTo (M := E.obj) (N := G.obj) hT hu hc ht
-      (hi G) f.hom.linear).mpr f.hom.mapsTo
+      (injective_restrict hu hT ht hi G) f.hom.linear).mpr f.hom.mapsTo
   constructor
   · intro f g h
     apply ObjectProperty.hom_ext
@@ -116,7 +128,7 @@ theorem isEquivalence_latticeFunctor (hp : ∀ i j, i ≠ j → U i ⊓ U j = T)
     obtain ⟨E, _, e, a, ha⟩ := exists_isQuasicoherent_of_span_range_eq_top
       hu hc ht hp hT L.obj.chart L.obj.res L.obj.injective L.obj.span
     have hE := E.isFiniteLocallyFree_of_finite_projective_sections U hu hc (fun i ↦ by
-      obtain ⟨_, _⟩ := L.property i
+      obtain ⟨_, _⟩ := (isFiniteProjective_iff _).mp L.property i
       exact ⟨Module.Finite.equiv (a i), Module.Projective.of_equiv (a i)⟩)
     refine ⟨⟨E, hE⟩, ⟨ObjectProperty.isoMk _ (isoMk e ?_)⟩⟩
     intro i
