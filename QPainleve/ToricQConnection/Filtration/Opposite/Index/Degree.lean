@@ -83,11 +83,11 @@ theorem finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank [Finite κ]
     {D : Submodule K M} (hd : ∀ l, D ∈ (a l).invtSubmodule)
     (Z : Submodule (projectiveLine K).functionField ((genericFiber (projectiveLine K)).obj E).obj)
     (e : H ≃ₗ[K] Γ(E.obj, U ⊓ V))
-    (hl : ∀ y : H, (∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) ↔
-      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U))))
-    (hr : ∀ y : H, (∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) ↔
+    (hl : ∀ y : H, y.val ∈ D → ((∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) ↔
+      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U)))))
+    (hr : ∀ y : H, y.val ∈ D → ((∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) ↔
       e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj
-        (homOfLE (inf_le_right : U ⊓ V ≤ V))))
+        (homOfLE (inf_le_right : U ⊓ V ≤ V)))))
     (hz : ∀ y : H, y.val ∈ D ↔ E.sectionsToGenericFiber (U ⊓ V) (e y) ∈ Z) :
     let C := (H) ⊓ D
     let d := LinearMap.pi fun i ↦ ((Q i).comap C.subtype).mkQ
@@ -105,12 +105,11 @@ theorem finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank [Finite κ]
   have hf' (i : ι) : Module.Finite K
       (((P i 0).comap D.subtype).Subquotient ((P i 1).comap D.subtype)) := by
     have := hf i
-    exact Module.Finite.of_injective
-      (Subquotient.map D.subtype (p' := P i 0) (q' := P i 1) le_rfl le_rfl)
-      ((Subquotient.map_injective_iff ..).mpr inf_le_right)
+    have := Subquotient.isNoetherian_comap (P i 0) (P i 1) D.subtype
+    infer_instance
   obtain ⟨hk, hc, ht⟩ := finite_and_diagonalIndex_inf_eq_degree_of_invariant (L := Z)
     hinj hUV hU hV hd hh (fun i _ ↦ ⟨he i, ha i, hex i, hp i, hf' i⟩)
-    e hz (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y)
+    e hz (fun _ ↦ 0) hl hr
   rw [degree_saturatedSubbundle_range_actionHomRight,
     projectiveLine.eulerDegree_twistingSheaf, mul_one] at ht
   exact ⟨hk, hc, ht⟩

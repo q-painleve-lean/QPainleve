@@ -215,7 +215,7 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_hasNonpositiveInvariantDegree
     have hw' := (forall_mem_invtSubmodule_comap_iff hw (r := (isUnit_T 1).unit)
       hx K[T;T⁻¹]⁰ f hg W).mpr hW
     exact diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hz hUV hU hV
-      f W hw' e hl hr (hgen W hW) hv.injOn
+      f W hw' e (fun y _ ↦ hl y) (fun y _ ↦ hr y) (hgen W hW) hv.injOn
   have htop : diagonalIndex Q (H) = FiniteLocallyFreeSheaf.degree K (L ⊗ E).bundle := by
     rw [RationalDifferenceConnection.tensorObj_bundle, degree_tensor K hX, hL, hdL,
       Nat.cast_one, one_mul, mul_one, add_comm]

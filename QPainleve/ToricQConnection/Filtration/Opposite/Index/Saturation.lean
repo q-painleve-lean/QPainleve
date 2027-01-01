@@ -83,20 +83,24 @@ local notation "A" => (fun i ↦ P i 0)
 local notation "dZ" => FiniteLocallyFreeSheaf.degree K
   (saturatedSubbundle E Z hX) + finrank (Scheme.functionField (P¹)) Z
 
-include hv hl hr hgen
-
-omit hv [Finite ι] [IsLocalization K[T;T⁻¹]⁰ (projectiveLine K).functionField]
+omit [Finite ι] [IsLocalization K[T;T⁻¹]⁰ (projectiveLine K).functionField]
     [IsLocalizedModule K[T;T⁻¹]⁰ f] in
 include hd in
 /-- The nonvertical defects have index equal to the saturated degree after
 twisting by one. Here the submodule is the inverse image under localization. -/
 theorem diagonalIndex_inf_comap_eq_degree_add_finrank [Finite κ]
+    (hl : ∀ y : H, f y.val ∈ Z → ((∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val 0) ↔
+      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U)))))
+    (hr : ∀ y : H, f y.val ∈ Z → ((∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val 0) ↔
+      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj
+        (homOfLE (inf_le_right : U ⊓ V ≤ V)))))
+    (hgen : ∀ y : H, f y.val ∈ Z ↔ E.sectionsToGenericFiber (U ⊓ V) (e y) ∈ Z)
     (hinj : Set.InjOn v {i | x (v i) ≠ 0}) :
     diagonalIndex Q ((H) ⊓ (D)) = dZ :=
   (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu
     hUV hU hV hinj hd Z e hl hr hgen).2.2
 
-include hx hn
+include hv hl hr hgen hx hn
 
 /-- Two losses separate a representative from the saturated degree after twisting.
 Both are finite. The upper bound is attained exactly when the representative contains
@@ -116,7 +120,7 @@ theorem finite_and_diagonalIndex_eq_degree_add_finrank_sub_sub (hne : u ≠ -u)
     rw [comap_span_image_eq_invariantSaturation hx f _ ⟨S, hs⟩]
     exact (invariantSaturation hx ⟨S, hs⟩).property
   rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-    f Z hd e hl hr hgen hv.injOn]
+    f Z hd e (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn]
   exact (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hS hp hf
     hu hn hv hk hne).2.2
 
@@ -143,7 +147,7 @@ theorem isFiniteLength_and_diagonalIndex_eq_degree_add_finrank_sub_length
   dsimp only at ht
   rw [restrictScalars_inf, restrictScalars_span_inf_opposite he hx hu,
     diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-      f Z hd e hl hr hgen hv.injOn] at ht
+      f Z hd e (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn] at ht
   exact ht
 
 include hd in
@@ -160,7 +164,7 @@ theorem isGreatest_diagonalIndex_degree_add_finrank {m : Dual ℤ N} (hm : m u =
   obtain ⟨hmax, hmin, -⟩ := isGreatest_diagonalIndex_and_isLeast_of_span_image_eq
     ha he hex hx f hp hf hu hn hv hk hd hm
   rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-    f Z hd e hl hr hgen hv.injOn]
+    f Z hd e (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn]
   exact ⟨hmax, hmin⟩
 
 end QPainleve.IntegralTorus
