@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.TensorProduct.SemilinearOperator
+public import QPainleve.RingTheory.TensorProduct.Semilinear.Operator
 public import TauCeti.RingTheory.LaurentSeries.Rescale
-import TauCeti.RingTheory.PowerSeries.Basic
+public import QPainleve.RingTheory.LaurentSeries.BaseChange
 
 /-!
 # Extending a rescaling operator to new Laurent coefficients
@@ -21,28 +21,12 @@ public noncomputable section
 
 open scoped PowerSeries LaurentSeries
 
-namespace TauCeti.LaurentSeries
+namespace QPainleve.LaurentSeries
 
-variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+open TauCeti.LaurentSeries
+
+variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩]
-
-/-- Compatibility on power series characterizes the Laurent algebra
-structure. This also supplies the tower for the coefficientwise map. -/
-theorem isScalarTower_iff_algebraMap_eq_mapRingHom :
-    IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩ ↔
-      algebraMap R⸨X⸩ S⸨X⸩ = HahnSeries.mapRingHom (algebraMap R S) := by
-  constructor
-  · intro h
-    apply IsLocalization.ringHom_ext (Submonoid.powers (PowerSeries.X : R⟦X⟧))
-    rw [← IsScalarTower.algebraMap_eq, mapRingHom_comp_algebraMap,
-      IsScalarTower.algebraMap_eq R⟦X⟧ S⟦X⟧ S⸨X⸩]
-    rfl
-  · intro h
-    apply IsScalarTower.of_algebraMap_eq
-    intro x
-    rw [h, ← RingHom.comp_apply, mapRingHom_comp_algebraMap,
-      IsScalarTower.algebraMap_apply R⟦X⟧ S⟦X⟧ S⸨X⸩]
-    rfl
 
 variable [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
 
@@ -53,19 +37,19 @@ theorem rescale_algebraMap (p : Rˣ) (c : R⸨X⸩) :
   rw [isScalarTower_iff_algebraMap_eq_mapRingHom.mp inferInstance, mapRingHom_rescale]
   rfl
 
-end TauCeti.LaurentSeries
+end QPainleve.LaurentSeries
 
 namespace IsBaseChange
 
-open TauCeti.LaurentSeries
+open TauCeti.LaurentSeries QPainleve.LaurentSeries
 
-variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
-    [AddCommMonoid M] [Module R M] [Module R⸨X⸩ M]
+    [AddCommMonoid M] [Module R⸨X⸩ M]
     [AddCommMonoid N] [Module S N] [Module S⸨X⸩ N] [IsScalarTower S S⸨X⸩ N]
     [Module R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
-    {p : Rˣ} {F : M ≃ₗ[R] M}
+    {p : Rˣ} {E : Type*} [EquivLike E M M] [AddEquivClass E M M] {F : E}
     (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
 
 local notation "q" => Units.map (algebraMap R S : R →* S) p

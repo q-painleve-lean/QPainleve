@@ -5,14 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.TensorProduct.SemilinearEquiv
+public import QPainleve.RingTheory.TensorProduct.Semilinear.Equiv
+public import QPainleve.Algebra.Module.Equiv.Basic
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-!
 # Changing coefficients of semilinear operators
 
-The operators are linear equivalences over the coefficient rings. Each
-acts semilinearly over a larger algebra, for a specified automorphism.
+An additive equivalence acts semilinearly for a specified automorphism.
+Its extension is linear over the new coefficient ring.
 The target automorphism must extend the source automorphism and fix
 the target coefficients.
 -/
@@ -23,16 +24,17 @@ namespace IsBaseChange
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
-variable {R S A B M N : Type*} [CommSemiring R] [CommSemiring S]
+variable {S A B M N : Type*} [CommSemiring S]
     [CommSemiring A] [CommSemiring B] [Algebra S B] [Algebra A B]
-    [AddCommMonoid M] [Module R M] [Module A M]
+    [AddCommMonoid M] [Module A M]
     [AddCommMonoid N] [Module S N] [Module B N] [IsScalarTower S B N]
     [Module A N] [IsScalarTower A B N]
     {i : M →ₗ[A] N} (hi : IsBaseChange B i)
     {σ : A ≃+* A} {τ : B ≃+* B}
     (hτ : ∀ s, τ (algebraMap S B s) = algebraMap S B s)
     (h : ∀ a, τ (algebraMap A B a) = algebraMap A B (σ a))
-    {F : M ≃ₗ[R] M} (hF : ∀ a : A, ∀ x, F (a • x) = σ a • F x)
+    {E : Type*} [EquivLike E M M] [AddEquivClass E M M] {F : E}
+    (hF : ∀ a : A, ∀ x, F (a • x) = σ a • F x)
 
 local notation "φ" => (σ : A →+* A)
 local notation "ψ" => (τ : B →+* B)
@@ -40,10 +42,10 @@ local notation "ψ" => (τ : B →+* B)
 /-- Package an operator on a module over the coefficients as an
 equivalence semilinear for the larger algebra. -/
 private def asSemilinear : M ≃ₛₗ[φ] M :=
-  { F.toAddEquiv with map_smul' := hF }
+  { AddEquivClass.toAddEquiv F with map_smul' := hF }
 
 private def extended : N ≃ₛₗ[ψ] N :=
-  hi.semilinearEquiv hi h (asSemilinear hF)
+  hi.semilinearEquiv hi (σ := φ) (τ := ψ) h (asSemilinear hF)
 
 /-- Scalar extension in the coefficient-linear presentation. -/
 def semilinearOperator : N ≃ₗ[S] N :=
@@ -58,9 +60,18 @@ theorem semilinearOperator_smul (b : B) (x : N) :
 
 @[simp] theorem semilinearOperator_apply (x : M) :
     hi.semilinearOperator hτ h hF (i x) = i (F x) := by
-  change hi.extended h hF (i x) = _
-  rw [extended, semilinearEquiv_apply]
-  rfl
+  exact hi.semilinearEquiv_apply hi (σ := φ) (τ := ψ) h (asSemilinear hF) x
+
+@[simp] theorem semilinearOperator_symm_apply (x : M) :
+    (hi.semilinearOperator hτ h hF).symm (i x) = i (EquivLike.inv F x) := by
+  rw [LinearEquiv.symm_apply_eq, semilinearOperator_apply]
+  exact congrArg i (EquivLike.right_inv F x).symm
+
+/-- The inverse operator is semilinear for the inverse automorphism. -/
+theorem semilinearOperator_symm_smul (b : B) (x : N) :
+    (hi.semilinearOperator hτ h hF).symm (b • x) =
+      τ.symm b • (hi.semilinearOperator hτ h hF).symm x :=
+  (hi.extended h hF).symm.map_smulₛₗ b x
 
 /-- Among semilinear operators the extension is characterized by the
 intertwining condition on the original module. -/
@@ -69,19 +80,20 @@ theorem eq_semilinearOperator_iff {G : N ≃ₗ[S] N}
     G = hi.semilinearOperator hτ h hF ↔ ∀ x, G (i x) = i (F x) := by
   refine ⟨fun he x ↦ by rw [he, semilinearOperator_apply], fun he ↦ ?_⟩
   have he' : asSemilinear hG = hi.extended h hF := by
-    rw [extended, eq_semilinearEquiv_iff]
-    exact he
+    exact (hi.eq_semilinearEquiv_iff hi (σ := φ) (τ := ψ) h
+      (asSemilinear hF) (asSemilinear hG)).mpr he
   have h₁ := LinearEquiv.congr_fun he'
   exact LinearEquiv.ext h₁
 
 section Maps
 
 variable {M' N' : Type*}
-    [AddCommMonoid M'] [Module R M'] [Module A M']
+    [AddCommMonoid M'] [Module A M']
     [AddCommMonoid N'] [Module S N'] [Module B N'] [IsScalarTower S B N']
     [Module A N'] [IsScalarTower A B N']
     {j : M' →ₗ[A] N'} (hj : IsBaseChange B j)
-    {G : M' ≃ₗ[R] M'} (hG : ∀ a : A, ∀ x, G (a • x) = σ a • G x)
+    {E' : Type*} [EquivLike E' M' M'] [AddEquivClass E' M' M'] {G : E'}
+    (hG : ∀ a : A, ∀ x, G (a • x) = σ a • G x)
 
 /-- A linear map becomes horizontal exactly when the two composites
 agree after applying the target comparison map. This test also works
@@ -91,7 +103,7 @@ theorem lift_semilinearOperator_iff (b : M →ₗ[A] M') :
       hj.semilinearOperator hτ h hG (hi.lift (j.comp b) y)) ↔
       ∀ x, j (b (F x)) = j (G (b x)) := by
   exact hi.semilinearEquiv_commutes_iff hi
-    h (asSemilinear hF) hj hj (asSemilinear hG) (b := b) (c := b)
+    (σ := φ) (τ := ψ) h (asSemilinear hF) hj hj (asSemilinear hG) (b := b) (c := b)
     (hi.lift_eq (j.comp b)) (hi.lift_eq (j.comp b))
 
 end Maps

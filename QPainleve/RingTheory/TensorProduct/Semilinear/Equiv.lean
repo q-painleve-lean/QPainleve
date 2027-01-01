@@ -21,30 +21,29 @@ open scoped TensorProduct
 
 namespace IsBaseChange
 
-attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
-
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S]
     [CommSemiring A] [CommSemiring B] [Algebra R A] [Algebra S B]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
     [AddCommMonoid P] [Module R P] [Module A P] [IsScalarTower R A P]
     [AddCommMonoid Q] [Module S Q] [Module B Q] [IsScalarTower S B Q]
     {i : M →ₗ[R] P} {j : N →ₗ[S] Q} (hi : IsBaseChange A i) (hj : IsBaseChange B j)
-    {σ : R ≃+* S} {τ : A ≃+* B}
+    {σ : R →+* S} {σ' : S →+* R} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
+    {τ : A →+* B} {τ' : B →+* A} [RingHomInvPair τ τ'] [RingHomInvPair τ' τ]
     (h : ∀ r, τ (algebraMap R A r) = algebraMap S B (σ r))
-    (e : M ≃ₛₗ[(σ : R →+* S)] N)
+    (e : M ≃ₛₗ[σ] N)
 
 /-- The semilinear isomorphism between the two given scalar extensions. -/
-def semilinearEquiv : P ≃ₛₗ[(τ : A →+* B)] Q :=
-  hi.equiv.symm.trans ((e.baseChangeₛₗ (τ := (τ : A →+* B)) h).trans hj.equiv)
+def semilinearEquiv : P ≃ₛₗ[τ] Q :=
+  hi.equiv.symm.trans ((e.baseChangeₛₗ (τ := τ) h).trans hj.equiv)
 
 @[simp] theorem semilinearEquiv_apply (x : M) :
     hi.semilinearEquiv hj h e (i x) = j (e x) := by
   rw [semilinearEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    hi.equiv_symm_apply, LinearEquiv.baseChangeₛₗ_tmul (τ := (τ : A →+* B)) e h,
+    hi.equiv_symm_apply, LinearEquiv.baseChangeₛₗ_tmul (τ := τ) e h,
     map_one, hj.equiv_tmul, one_smul]
 
 /-- Compatibility on the original module uniquely specifies the extension. -/
-theorem eq_semilinearEquiv_iff (g : P ≃ₛₗ[(τ : A →+* B)] Q) :
+theorem eq_semilinearEquiv_iff (g : P ≃ₛₗ[τ] Q) :
     g = hi.semilinearEquiv hj h e ↔ ∀ x, g (i x) = j (e x) := by
   refine ⟨fun h₁ x ↦ by rw [h₁, semilinearEquiv_apply], fun h₁ ↦ ?_⟩
   apply LinearEquiv.toLinearMap_injective
@@ -68,7 +67,8 @@ variable {C D U V : Type*} [CommSemiring C] [CommSemiring D]
     [AddCommMonoid V] [Module S V] [Module B V] [Module D V]
     [IsScalarTower S B V] [IsScalarTower B D V] [IsScalarTower S D V]
     {k : P →ₗ[A] U} {l : Q →ₗ[B] V} (hk : IsBaseChange C k) (hl : IsBaseChange D l)
-    {υ : C ≃+* D} (h' : ∀ a, υ (algebraMap A C a) = algebraMap B D (τ a))
+    {υ : C →+* D} {υ' : D →+* C} [RingHomInvPair υ υ'] [RingHomInvPair υ' υ]
+    (h' : ∀ a, υ (algebraMap A C a) = algebraMap B D (τ a))
 
 /-- The extension is transitive in both scalar towers. -/
 theorem semilinearEquiv_comp :
@@ -90,13 +90,13 @@ variable {M' N' P' Q' : Type*}
     [AddCommMonoid P'] [Module R P'] [Module A P'] [IsScalarTower R A P']
     [AddCommMonoid Q'] [Module S Q'] [Module B Q'] [IsScalarTower S B Q']
     {i' : M' →ₗ[R] P'} {j' : N' →ₗ[S] Q'} (hi' : IsBaseChange A i') (hj' : IsBaseChange B j')
-    (e' : M' ≃ₛₗ[(σ : R →+* S)] N')
+    (e' : M' ≃ₛₗ[σ] N')
 
 /-- A square of extended semilinear isomorphisms commutes exactly when
 the two composites on the original modules agree after the target map.
 The latter need not be injective. -/
 theorem semilinearEquiv_commutes_iff
-    {b : M →ₗ[R] M'} {c : N →ₗ[S] N'} {u : P →ₗ[A] P'} {v : Q →ₗ[B] Q'}
+    {b : M → M'} {c : N → N'} {u : P →ₗ[A] P'} {v : Q →ₗ[B] Q'}
     (hu : ∀ x, u (i x) = i' (b x)) (hv : ∀ y, v (j y) = j' (c y)) :
     (∀ x, v (hi.semilinearEquiv hj h e x) = hi'.semilinearEquiv hj' h e' (u x)) ↔
       ∀ x, j' (c (e x)) = j' (e' (b x)) := by

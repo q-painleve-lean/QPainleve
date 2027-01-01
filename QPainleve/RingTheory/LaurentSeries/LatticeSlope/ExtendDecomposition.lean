@@ -27,15 +27,17 @@ namespace QPainleve.LaurentSeries.HasLatticeSlope
 variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Finite ι]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
     {M N : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, AddCommGroup (N i)]
-    [∀ i, Module R (M i)] [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
     [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, Module.Projective R⸨X⸩ (M i)]
     [∀ i, Module S (N i)] [∀ i, Module S⟦X⟧ (N i)] [∀ i, Module S⸨X⸩ (N i)]
     [∀ i, IsScalarTower S⟦X⟧ S⸨X⸩ (N i)] [∀ i, IsScalarTower S S⸨X⸩ (N i)]
     [∀ i, Module R⸨X⸩ (N i)] [∀ i, IsScalarTower R⸨X⸩ S⸨X⸩ (N i)]
     {V W : Type*} [AddCommMonoid V] [Module R⸨X⸩ V]
     [AddCommMonoid W] [Module S⸨X⸩ W] [Module R⸨X⸩ W] [IsScalarTower R⸨X⸩ S⸨X⸩ W]
-    {p : Rˣ} {s : ι → ℚ} {F : ∀ i, M i ≃ₗ[R] M i}
-    {A : V → V} {B : W →+ W}
+    {p : Rˣ} {s : ι → ℚ} {E : ι → Type*}
+    [∀ i, EquivLike (E i) (M i) (M i)] [∀ i, AddEquivClass (E i) (M i) (M i)]
+    {F : ∀ i, E i}
+    {A : V → V} {Ψ : Type*} [FunLike Ψ W W] [AddHomClass Ψ W W] {B : Ψ}
     {e : (∀ i, M i) ≃ₗ[R⸨X⸩] V} {f : V →ₗ[R⸨X⸩] W} {g : ∀ i, M i →ₗ[R⸨X⸩] N i}
 
 local notation "q" => Units.map (algebraMap R S : R →* S) p
@@ -66,7 +68,7 @@ theorem existsUnique_decomposition_of_isBaseChange
     rfl
   refine ⟨d, ⟨hd, G, ?_, hG⟩, fun d' hd' ↦ ?_⟩
   · let τ := ((rescale q).toRingEquiv : S⸨X⸩ →+* S⸨X⸩)
-    let T : W →ₛₗ[τ] W := { B with map_smul' := hB }
+    let T : W →ₛₗ[τ] W := { toFun := B, map_add' := map_add B, map_smul' := hB }
     let D : (∀ i, N i) →ₛₗ[τ] (∀ i, N i) :=
       { (LinearEquiv.piCongrRight G).toAddEquiv.toAddMonoidHom with
         map_smul' := fun b y ↦ funext fun i ↦ (hG i).1 b (y i) }
