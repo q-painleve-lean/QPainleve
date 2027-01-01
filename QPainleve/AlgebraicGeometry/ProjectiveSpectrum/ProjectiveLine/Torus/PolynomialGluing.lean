@@ -1,0 +1,195 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Gluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
+import QPainleve.Algebra.Module.LocalizedModule.Span
+import QPainleve.Algebra.Module.Projective.CompHom
+import TauCeti.Algebra.Algebra.Tower
+
+/-!
+# Gluing polynomial lattices in Laurent coordinates
+
+The first chart acts by evaluating polynomials at the Laurent variable, the
+second by evaluation at its inverse. The resulting torus lattices are available
+directly for pullback and the gluing comparisons.
+-/
+
+public noncomputable section
+
+open CategoryTheory AlgebraicGeometry LaurentPolynomial Module
+
+universe u
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+section
+
+variable (R : Type u) [CommSemiring R] (M : Type*) [AddCommMonoid M] [Module R[T;T⁻¹] M]
+
+/-- The polynomial action on the common module in the parameter of chart `i`. -/
+@[instance_reducible] def chartPolynomialModule (i : Fin 2) : Module (Polynomial R) M :=
+  Module.compHom M (Polynomial.aeval (R := R) (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).toRingHom
+
+/-- Chart scalars act by evaluation at the signed Laurent monomial. -/
+theorem chartPolynomialModule_smul (i : Fin 2) (p : Polynomial R) (x : M) :
+    letI := chartPolynomialModule R M i
+    p • x = Polynomial.aeval (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) p • x := by rfl
+
+/-- The parameter of either chart acts by its signed Laurent monomial. -/
+theorem chartPolynomialModule_X_smul (i : Fin 2) (x : M) :
+    letI := chartPolynomialModule R M i
+    (Polynomial.X : Polynomial R) • x = (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) • x := by
+  rw [chartPolynomialModule_smul, Polynomial.aeval_X]
+
+/-- The chart action is compatible with the original base scalars. -/
+theorem isScalarTower_chartPolynomialModule [Module R M] [IsScalarTower R R[T;T⁻¹] M]
+    (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    IsScalarTower R (Polynomial R) M := by
+  exact (Polynomial.aeval (R := R)
+    (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).isScalarTower_compHom (M := M)
+
+/-- Two finite projective polynomial lattices in a single Laurent module, using
+the variable at zero and the inverse variable at infinity. -/
+structure PolynomialLattices where
+  /-- The two submodules in their respective polynomial coordinates. -/
+  chart : ∀ i : Fin 2, letI := chartPolynomialModule R M i
+                       Submodule (Polynomial R) M
+  /-- Each chart is finite over its own polynomial ring. -/
+  finite : ∀ i, Module.Finite (Polynomial R) (chart i)
+  /-- Each chart is projective over its own polynomial ring. -/
+  projective : ∀ i, Projective (Polynomial R) (chart i)
+  /-- The embedded chart becomes the common module upon inverting its parameter. -/
+  localized : ∀ i, letI := chartPolynomialModule R M i
+                   IsLocalizedModule (Submonoid.powers Polynomial.X) (chart i).subtype
+
+variable {R M}
+
+/-- Two lattice pairs agree when their submodules agree in each chart. -/
+@[ext] theorem PolynomialLattices.ext {L K : PolynomialLattices R M}
+    (h : ∀ i, L.chart i = K.chart i) : L = K := by
+  cases L
+  cases K
+  congr
+  exact funext h
+
+end
+
+namespace PolynomialLattices
+
+variable (R : Type u) [CommRing R]
+
+local notation "P" => projectiveLine R
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+
+attribute [local instance] Scheme.algebraOfOver laurentModule
+
+private abbrev inverseTorusCoordinate := (torusCoordinateAlgEquiv R 0).symm.toRingEquiv
+
+variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
+
+private theorem span_chart (i : Fin 2) :
+    let := Module.compHom M (inverseTorusCoordinate R).toRingHom
+    Submodule.span Γ(P, U) (L.chart i : Set M) = ⊤ := by
+  let := Module.compHom M (inverseTorusCoordinate R).toRingHom
+  let := chartPolynomialModule R M i
+  let coord := (torusCoordinateAlgEquiv R i).toRingEquiv
+  let := (coord.toRingHom.comp (algebraMap (Polynomial R) R[T;T⁻¹])).toAlgebra
+  have : IsLocalization.Away (Polynomial.X : Polynomial R) Γ(P, U) :=
+    (IsLocalization.isLocalization_iff_of_ringEquiv (Submonoid.powers Polynomial.X)
+      coord).mp inferInstance
+  have : IsScalarTower (Polynomial R) Γ(P, U) M := by
+    apply IsScalarTower.of_algebraMap_smul
+    intro p x
+    change (torusCoordinateAlgEquiv R 0).symm
+      (torusCoordinateAlgEquiv R i (algebraMap (Polynomial R) R[T;T⁻¹] p)) • x = _
+    rw [algebraMap_eq_toLaurent, ← restrict_affineCoordinateAlgEquiv,
+      torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
+      chartPolynomialModule_smul]
+  have hs := (LinearMap.isLocalizedModule_iff_span_range_eq_top (A := Γ(P, U))
+    (Submonoid.powers Polynomial.X) (L.chart i).subtype Subtype.val_injective).mp (L.localized i)
+  exact (congrArg (Submodule.span Γ(P, U)) Subtype.range_coe.symm).trans hs
+
+/-- Transport polynomial lattices to the restriction maps of the structure sheaf.
+The overlap is the original module and both restriction maps are inclusions. -/
+@[expose] def toTorusLattices : TorusLattices R := by
+  let := Module.compHom M (torusCoordinateAlgEquiv R 0).symm.toRingEquiv.toRingHom
+  let chart (i : Fin 2) : ModuleCat.{u} Γ(P, D(i)) :=
+    letI := Module.compHom (L.chart i) (affineCoordinateAlgEquiv R i).symm.toRingEquiv.toRingHom
+    ModuleCat.of Γ(P, D(i)) (L.chart i)
+  let res (i : Fin 2) :=
+    letI := Module.compHom (L.chart i) (affineCoordinateAlgEquiv R i).symm.toRingEquiv.toRingHom
+    let restrictionMap := ((P).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op).hom
+    show L.chart i →ₛₗ[restrictionMap] M from
+    { toFun := Subtype.val
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := by
+        intro r x
+        obtain ⟨p, rfl⟩ := (affineCoordinateAlgEquiv R i).surjective r
+        let := chartPolynomialModule R M i
+        change ((affineCoordinateAlgEquiv R i).symm (affineCoordinateAlgEquiv R i p)) •
+          (x : L.chart i).val = (torusCoordinateAlgEquiv R 0).symm
+            ((P).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op
+              (affineCoordinateAlgEquiv R i p)) • (x : L.chart i).val
+        rw [AlgEquiv.symm_apply_apply,
+          torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
+          chartPolynomialModule_smul] }
+  exact ⟨⟨ModuleCat.of _ M, chart, res, fun i ↦ Subtype.val_injective, by
+    intro i
+    change Submodule.span Γ(P, U) (Set.range (L.chart i).subtype) = ⊤
+    exact (congrArg (Submodule.span Γ(P, U)) Subtype.range_coe).trans (L.span_chart i)⟩,
+    by
+      refine (ModuleCat.LatticeFamily.isFiniteProjective_iff _).mpr fun i ↦ ?_
+      have := L.finite i
+      have := L.projective i
+      exact Module.finite_projective_compHom (affineCoordinateAlgEquiv R i).symm.toRingEquiv
+        (L.chart i)⟩
+
+/-- An overlap scalar acts through its Laurent expression in the coordinate at zero. -/
+theorem toTorusLattices_overlap_smul (r : Γ(P, U)) (x : L.toTorusLattices.obj.overlap) :
+    r • x = (torusCoordinateAlgEquiv R 0).symm r • (show M from x) := by rfl
+
+/-- A chart scalar acts through its polynomial expression in that chart's parameter. -/
+theorem toTorusLattices_chart_smul (i : Fin 2) (r : Γ(P, D(i)))
+    (x : L.toTorusLattices.obj.chart i) :
+    r • x = (affineCoordinateAlgEquiv R i).symm r • (show L.chart i from x) := by rfl
+
+@[simp] theorem toTorusLattices_res_apply (i : Fin 2) (x : L.chart i) :
+    L.toTorusLattices.obj.res i x = x.val := rfl
+
+@[simp] theorem range_toTorusLattices_res (i : Fin 2) :
+    Set.range (L.toTorusLattices.obj.res i) = (L.chart i : Set M) := Subtype.range_coe
+
+local notation "E" => ObjectProperty.FullSubcategory.obj
+  (Functor.obj (Equivalence.inverse (torusLatticeEquivalence R)) (toTorusLattices L))
+
+/-- The canonical torus comparison for the glued bundle, linear over Laurent polynomials. -/
+def gluedLaurentEquiv : Γ(E, U) ≃ₗ[R[T;T⁻¹]] M :=
+  let f := gluedTorusEquiv R L.toTorusLattices
+  { f.toAddEquiv with
+    map_smul' := by
+      intro p x
+      change f (p • x) = p • (show M from f x)
+      rw [laurentModule_smul, map_smul, toTorusLattices_overlap_smul, AlgEquiv.symm_apply_apply] }
+
+theorem gluedLaurentEquiv_apply (x : Γ(E, U)) :
+    L.gluedLaurentEquiv x = gluedTorusEquiv R L.toTorusLattices x := by rfl
+
+theorem gluedLaurentEquiv_symm_apply (x : M) :
+    L.gluedLaurentEquiv.symm x = (gluedTorusEquiv R L.toTorusLattices).symm x := by rfl
+
+/-- The same Laurent-linear comparison recovers both chart lattices. -/
+@[simp] theorem gluedLaurentEquiv_image_chartRange (i : Fin 2) :
+    L.gluedLaurentEquiv '' chartRange R E i = (L.chart i : Set M) :=
+  (gluedTorusEquiv_image_chartRange R L.toTorusLattices i).trans (L.range_toTorusLattices_res i)
+
+end PolynomialLattices
+
+end TauCeti.AlgebraicGeometry.projectiveLine

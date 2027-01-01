@@ -79,6 +79,15 @@ theorem projective_iInf_positiveStep_iff_projective_localization_of_diagonal :
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
   exact (E).subtype.projective_iff_projective_localization_X B hpur
 
+/-- At each positive cut, projectivity on the punctured line gives a finite projective
+lattice together with the localization witness for its inclusion. -/
+theorem finite_projective_isLocalizedModule_of_diagonal [Projective B M] :
+    Module.Finite R[X] ↥E ∧ Projective R[X] ↥E ∧
+      IsLocalizedModule (Submonoid.powers z) (E).subtype := by
+  obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
+  exact ⟨inferInstance, ((E).subtype.projective_iff_projective_localization_X B hpur).mpr
+    inferInstance, hloc⟩
+
 variable [Algebra R B] [IsScalarTower R R[X] B]
 
 /-- Geometric torsion is detected by coordinate eigenvectors on the
