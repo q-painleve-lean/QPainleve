@@ -57,6 +57,7 @@ theorem cycleOrientationSign_eq_of_orientedCycleSubdivisions
     (h : CommSq t.hom f g e.hom) :
     cycleOrientationSign (e.boundaryCycleAction A B) =
       cycleOrientationSign (t.boundaryCycleAction C D) := by
+  -- Over an infinite field `k`, `η ↦ (a ↦ a ^ η)` is injective on `ℤˣ`, so compare via periods.
   have hsign : Function.Injective (fun η : ℤˣ ↦ fun a : kˣ ↦ a ^ (η : ℤ)) := by
     classical
     obtain ⟨x, hx⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset k)
@@ -75,6 +76,7 @@ theorem cycleOrientationSign_eq_of_orientedCycleSubdivisions
     · exact (hne (by simpa only [Units.val_one, Units.val_neg, zpow_neg_one, zpow_one]
         using h'.symm)).elim
     · rfl
+  -- Chase any gluing unit `x ∈ kˣ` around both paths of the commuting square.
   apply hsign
   funext x
   obtain ⟨a, rfl⟩ := (Y.nodalPicardCycleMulEquiv B.endpoint_eq).surjective x

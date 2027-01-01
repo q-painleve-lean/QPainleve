@@ -282,6 +282,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     hcanE hcanD hnefE hnefD hsq G hclass
     (prime_self_intersection_ne_neg_two_of_disjoint k₀ hrootE)
     (prime_self_intersection_ne_neg_two_of_disjoint k₀ hrootD)
+  -- Since `G` preserves effective classes, it carries any ample class on `Y` to an ample class
+  -- on `X`, reducing to the ample-class signed Torelli theorem.
   obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k₀ Y
   let H := LineBundleClass.mk H₀
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
