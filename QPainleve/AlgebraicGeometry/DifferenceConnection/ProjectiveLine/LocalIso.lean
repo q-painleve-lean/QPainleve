@@ -46,7 +46,7 @@ theorem fppfLocallyIsomorphic_iff :
     FppfLocallyIsomorphic qA (D(A).obj E) (D(A).obj F) T ↔
       FppfLocallyIsomorphic q E F T := by
   rw [fppfLocallyIsomorphic_iff, fppfLocallyIsomorphic_iff]
-  exact fppfLocally_iff_of_tower fun B _ _ _ _ ↦
+  exact fppfLocally_iff_of_tower fun B _ _ _ _ _ _ _ ↦
     nonempty_iso_qShiftPullback_qShiftPullback_iff q E F A B
 
 variable {q E F A T}
@@ -75,7 +75,7 @@ theorem FppfLocallyIsomorphic.of_iso (i : D(A).obj E ≅ D(A).obj F) :
 /-- Invert the horizontal isomorphisms on each local witness. -/
 @[symm] theorem FppfLocallyIsomorphic.symm (h : FppfLocallyIsomorphic q E F A) :
     FppfLocallyIsomorphic q F E A :=
-  FppfLocally.mono h fun _ _ _ hi ↦ hi.map Iso.symm
+  FppfLocally.mono h fun _ _ _ _ _ hi ↦ hi.map Iso.symm
 
 /-- Compose horizontal isomorphisms on a common fppf refinement. -/
 @[trans] theorem FppfLocallyIsomorphic.trans
@@ -85,7 +85,7 @@ theorem FppfLocallyIsomorphic.of_iso (i : D(A).obj E ≅ D(A).obj F) :
   rw [fppfLocallyIsomorphic_iff] at h h' ⊢
   apply (h.and h' (fun B _ _ C _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F B C)
     (fun B _ _ C _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q F G B C)).mono
-  rintro B _ _ ⟨⟨i⟩, ⟨j⟩⟩
+  rintro B _ _ _ _ ⟨⟨i⟩, ⟨j⟩⟩
   exact ⟨i ≪≫ j⟩
 
 /-- Local isomorphisms persist under further extension of the test algebra. -/

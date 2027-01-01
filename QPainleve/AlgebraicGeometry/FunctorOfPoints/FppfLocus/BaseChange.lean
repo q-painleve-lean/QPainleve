@@ -24,14 +24,6 @@ variable {R A S : Type u} [CommRing R] [CommRing A] [CommRing S]
 
 variable {Q' : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop}
 
-/-- Pointwise implication preserves local solvability on the same witnesses. -/
-theorem FppfLocally.mono (h : FppfLocally Q A)
-    (imp : ∀ (B : Type u) [CommRing B] [Algebra R B], Q B → Q' B) : FppfLocally Q' A := by
-  rw [fppfLocally_iff] at h ⊢
-  intro x
-  obtain ⟨B, _, _, _, _, hf, hp, hx, hB⟩ := h x
-  exact ⟨B, _, _, _, inferInstance, hf, hp, hx, imp B hB⟩
-
 open CategoryTheory Opposite
 
 private def solutionSieve (A : CommAlgCat.{u} R)
@@ -74,10 +66,11 @@ theorem FppfLocally.and (h : FppfLocally Q A) (h' : FppfLocally Q' A)
     (TauCeti.CommAlgCat.mem_fppfTopologyAlgebraic_iff_fppfLocally
       (Q := Q') (S := V) (fun _ _ ↦ Iff.rfl)).mpr h'⟩
 
-/-- Equivalent tests on all towers over an intermediate coefficient ring give
-equivalent local conditions on its algebras. Neither test needs to be a sheaf. -/
+/-- Tests that agree on compatible algebras over the test ring give equivalent
+local conditions there. Neither test needs to be a sheaf. -/
 theorem fppfLocally_iff_of_tower
-    (he : ∀ (B : Type u) [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B],
+    (he : ∀ (B : Type u) [CommRing B] [Algebra S B] [Algebra A B] [Algebra R B]
+      [IsScalarTower A S B] [IsScalarTower R S B] [IsScalarTower R A B],
       P B ↔ Q B) :
     FppfLocally P S ↔ FppfLocally Q S := by
   rw [fppfLocally_iff, fppfLocally_iff]
