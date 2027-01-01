@@ -61,7 +61,7 @@ variable (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) (hp :
 
 /-- The normalized boundary character acts with the global multiplier
 and the signed local exponent. -/
-theorem ofRescale_lift_Z (i j : ℤ) (x : M) :
+theorem ofRescale_lift_Z_apply (i j : ℤ) (x : M) :
     (ofRescale hF hp).lift (Z q (i, j)) x =
       (↑(q ^ weight (i, j)) : R) • (unitX : R⸨X⸩ˣ) ^ (s * i) • (F ^ j) x := by
   rw [← characterAction_apply, characterAction_eq_ordered, toLinearEquiv_ofRescale_X,

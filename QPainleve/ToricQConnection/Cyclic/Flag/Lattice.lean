@@ -26,8 +26,7 @@ open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-local instance QPainleve.ToricQConnection.CyclicEndFlag.isScalarTower : IsScalarTower R R⸨X⸩ M :=
-  .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 open LinearEquiv
 
@@ -259,9 +258,7 @@ variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c �
 
 /-- A projective lattice flag is equivalently a coefficient flag for any chosen
 Bézout parameter. All of its lattices are recovered from their underlying submodules. -/
-def stageEquiv (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
-    (hb : (m : ℤ) * u + a * v = 1) :
+def stageEquiv (hb : (m : ℤ) * u + a * v = 1) :
     CyclicEndFlag p F m a t d L ≃ {C // HasCyclicFlag p Z F m a u v t d P C} :=
   Equiv.ofBijective (fun D ↦ ⟨_, D.hasCyclicFlag hb⟩) <| by
     constructor
@@ -279,23 +276,21 @@ def stageEquiv (hm : 0 < m)
 
 @[simp] theorem stageEquiv_apply (hb : (m : ℤ) * u + a * v = 1)
     (D : CyclicEndFlag p F m a t d L) (j : Fin (r + 1)) :
-    (stageEquiv t d hm hF hb D).val j = (D.stage j).toSubmodule.restrictScalars R := by rfl
+    (stageEquiv hm hF t d hb D).val j = (D.stage j).toSubmodule.restrictScalars R := by rfl
 
 @[simp] theorem stageEquiv_symm_apply (hb : (m : ℤ) * u + a * v = 1)
     (C : {C // HasCyclicFlag p Z F m a u v t d P C}) (j : Fin (r + 1)) :
-    (((stageEquiv t d hm hF hb).symm C).stage j).toSubmodule.restrictScalars R = C.val j := by
-  exact congrFun (congrArg Subtype.val ((stageEquiv t d hm hF hb).apply_symm_apply C)) j
+    (((stageEquiv hm hF t d hb).symm C).stage j).toSubmodule.restrictScalars R = C.val j := by
+  exact congrFun (congrArg Subtype.val ((stageEquiv hm hF t d hb).apply_symm_apply C)) j
 
 local notation "κ" => (a - 1) * ((m : ℤ) - 1) / 2
 
 /-- For any cyclic parameter, giving a projective lattice flag is
 equivalent to giving the ordered scalar flag on the first quotient. -/
-def quotientEquiv (hm : 0 < m)
-    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
-    (c : HasCyclicStep Z F m a u v P) (t : Fin r → R) (d : Fin r → ℕ) :
+def quotientEquiv :
     CyclicEndFlag p F m a t d L ≃ {B // IsScalarFlag (c.quotientTurn (mul_coordinate hF))
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B} :=
-  (stageEquiv t d hm hF c.bezout).trans (c.scalarFlagEquiv (mul_coordinate hF) t d).symm
+  (stageEquiv hm hF t d c.bezout).trans (c.scalarFlagEquiv (mul_coordinate hF) t d).symm
 
 @[simp] theorem quotientEquiv_apply (D : CyclicEndFlag p F m a t d L) (j : Fin (r + 1)) :
     (quotientEquiv hm hF c t d D).val j =

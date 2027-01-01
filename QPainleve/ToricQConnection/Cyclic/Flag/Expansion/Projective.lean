@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
 /-!
@@ -28,7 +28,7 @@ open QPainleve.IntegralTorus LinearMap.GeneralLinearGroup
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-attribute [local instance] QPainleve.ToricQConnection.CyclicEndFlag.isScalarTower
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
@@ -78,7 +78,7 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one] using c
   let e := zeroExpansionEquiv t d hf hc
     (le_sup_range_of_span_eq_top hf (zero_range hF hf) hsp u v) n
-  refine (stageEquiv t d hm hF c.bezout).trans
+  refine (stageEquiv hm hF t d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C
@@ -129,7 +129,7 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
   have hd := le_sup_range_of_span_eq_top (L := L) hf (infty_range hF hf) hsp (-u) v
   rw [zpow_neg, ← inv_zpow] at hd
   let e := inftyExpansionEquiv t d hf hc hd n
-  refine (stageEquiv _ d hm hF c.bezout).trans
+  refine (stageEquiv hm hF _ d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C

@@ -29,7 +29,7 @@ open QPainleve.IntegralTorus LinearMap.GeneralLinearGroup
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-attribute [local instance] QPainleve.ToricQConnection.CyclicEndFlag.isScalarTower
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
@@ -54,7 +54,7 @@ theorem expansionStep_eq_comap (k : ℤ) (j : Fin (r + 1)) :
 @[simp] theorem mem_expansionStep {k : ℤ} {j : Fin (r + 1)} {w : W} :
     w ∈ D.expansionStep f k j ↔ f w ∈ D.lattice k j := by rfl
 
-theorem expansionStep_mono (k : ℤ) : Monotone (D.expansionStep f k) :=
+theorem expansionStep_monotone (k : ℤ) : Monotone (D.expansionStep f k) :=
   fun _ _ h _ hw ↦ D.lattice_right_monotone k h hw
 
 theorem expansionStep_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.expansionStep f k j :=
