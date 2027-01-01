@@ -92,13 +92,12 @@ variable (h : ExactSquare A B K D) (hs : UniversalPatching A B K D)
     (hf : IsBaseChange D f)
 
 include h S hf in
-/-- In a patching square, scalar extension of an embedded lattice reflects
-membership. The ambient module need not be finite projective. -/
-theorem mem_span_image_iff (P : ProjectiveLattice A K V) (x : V) :
+/-- In a patching square, extension of a spanning submodule reflects
+membership. Neither the submodule nor the ambient module needs to be finite projective. -/
+theorem mem_span_image_iff (P : Submodule A V) (hP : span K (P : Set V) = ⊤) (x : V) :
     f x ∈ span B (f '' P) ↔ x ∈ P := by
-  have hp := P.toSubmodule.isBaseChange_subtype_of_span_eq_top S P.span_eq_top
-  simpa only [Set.range_comp, Submodule.range_subtype, ← LinearMap.coe_range,
-    ProjectiveLattice.coe_toSubmodule, ProjectiveLattice.mem_toSubmodule] using
+  have hp := P.isBaseChange_subtype_of_span_eq_top S hP
+  simpa only [Set.range_comp, Submodule.range_subtype, ← LinearMap.coe_range] using
     (h.symm.mem_range_iff_mem_span hp hf x).symm
 
 variable [IsLocalization (Algebra.algebraMapSubmonoid B S) D]
@@ -116,7 +115,8 @@ def projectiveLatticeOrderIso :
     (ProjectiveLattice.baseChange B S hf) fun P Q ↦ ⟨?_, ProjectiveLattice.baseChange_mono S hf⟩)
     ?_
   · intro hl x hx
-    rw [← h.mem_span_image_iff S hf Q x, ← ProjectiveLattice.toSubmodule_baseChange S hf,
+    apply (h.mem_span_image_iff S hf Q.toSubmodule Q.span_eq_top x).mp
+    rw [ProjectiveLattice.coe_toSubmodule, ← ProjectiveLattice.toSubmodule_baseChange S hf,
       ProjectiveLattice.mem_toSubmodule]
     exact hl (ProjectiveLattice.apply_mem_baseChange S hf hx)
   · intro L
@@ -136,8 +136,11 @@ def projectiveLatticeOrderIso :
 
 @[simp] theorem mem_projectiveLatticeOrderIso_symm (L : ProjectiveLattice B D W) (x : V) :
     x ∈ (h.projectiveLatticeOrderIso hs hc S hf).symm L ↔ f x ∈ L := by
-  rw [← h.mem_span_image_iff S hf, ← toSubmodule_projectiveLatticeOrderIso h hs hc S hf,
-    OrderIso.apply_symm_apply, ProjectiveLattice.mem_toSubmodule]
+  let P := (h.projectiveLatticeOrderIso hs hc S hf).symm L
+  simpa only [ProjectiveLattice.coe_toSubmodule,
+    ← toSubmodule_projectiveLatticeOrderIso h hs hc S hf, P, OrderIso.apply_symm_apply,
+    ProjectiveLattice.mem_toSubmodule] using
+    (h.mem_span_image_iff S hf P.toSubmodule P.span_eq_top x).symm
 
 end ExactSquare
 

@@ -87,9 +87,11 @@ end
 variable (R : Type u) [CommRing R]
 
 local notation "P" => projectiveLine R
-local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
-local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
-local notation "U" => D(0) ⊓ D(1)
+local notation "D₀(" A "," i ")" =>
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule A (Fin 2 → A)) (coord A i)
+local notation "U₀(" A ")" => D₀(A,0) ⊓ D₀(A,1)
+local notation "D(" i ")" => D₀(R,i)
+local notation "U" => U₀(R)
 
 attribute [local instance] Scheme.algebraOfOver
 
@@ -163,6 +165,8 @@ theorem isLocalizedModule_iff_span_eq_top (i : Fin 2) :
   exact iff_of_eq (congrArg (fun s : Set M ↦ Submodule.span Γ(P, U) s = ⊤) Subtype.range_coe)
 
 end
+
+section
 
 variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
@@ -277,6 +281,28 @@ theorem mem_chart_iff_mem_range (j : Fin 2) (x : M) :
   simp only [sectionsRestrictionLinear_apply]
   exact Set.mem_image_iff_of_inverse L.gluedLaurentEquiv.symm_apply_apply
     L.gluedLaurentEquiv.apply_symm_apply
+
+end
+
+section
+
+variable {M : (projectiveLine R).Modules} (J : PolynomialLattices R Γ(M, U₀(R)))
+
+local notation "V" => ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle J)
+
+/-- For lattices inside torus sections, the common Laurent identification
+is linear over the intrinsic ring of functions on the torus. -/
+def gluedSectionsEquiv : Γ(V, U) ≃ₗ[Γ(P, U)] Γ(M, U) :=
+  J.gluedLaurentEquiv.toAddEquiv.toLinearEquiv
+    (map_smul_of_laurentLinear R V M 0 J.gluedLaurentEquiv.toLinearMap)
+
+@[simp] theorem gluedSectionsEquiv_apply (x : Γ(V, U)) :
+    J.gluedSectionsEquiv R x = J.gluedLaurentEquiv x := by rfl
+
+@[simp] theorem gluedSectionsEquiv_symm_apply (x : Γ(M, U)) :
+    (J.gluedSectionsEquiv R).symm x = J.gluedLaurentEquiv.symm x := by rfl
+
+end
 
 end PolynomialLattices
 
