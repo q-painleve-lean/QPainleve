@@ -28,19 +28,19 @@ variable {R S M ι : Type*} [Semiring R] [CommRing S] [SMul R S]
   {I : Ideal S} {c : ∀ i, M →ₗ[R] V i} {J : ℕ → Set ι}
 
 /-- A coefficient determined at finite precision extends to the completion. -/
-def coefficient {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
+def coefficient {N : Type*} [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) :
     AdicCompletion I M →ₗ[R] N :=
   coefficientLift (I ^ n • ⊤ : Submodule S M) f hf ∘ₗ
     (eval I M n).restrictScalars R
 
-@[simp] theorem coefficient_of {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
+@[simp] theorem coefficient_of {N : Type*} [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) (x : M) :
     coefficient f n hf (of I M x) = f x := by
   exact coefficientLift_mk _ _ _ _
 
 /-- A representative at any sufficiently high order computes the coefficient. -/
-theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
+theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommMonoid N] [Module R N]
     {f : M →ₗ[R] N} {n m : ℕ} (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0)
     {x : AdicCompletion I M} {y : M} (h : n ≤ m)
     (hy : x.val m = Submodule.Quotient.mk y) :
@@ -50,7 +50,7 @@ theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
     eval_apply, he, coefficientLift_mk]
 
 /-- A coefficient computed at two different levels gives the same linear map. -/
-theorem coefficient_eq {N : Type*} [AddCommGroup N] [Module R N]
+theorem coefficient_eq {N : Type*} [AddCommMonoid N] [Module R N]
     {f : M →ₗ[R] N} {n m : ℕ} (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0)
     (hg : ∀ x ∈ (I ^ m • ⊤ : Submodule S M), f x = 0) :
     coefficient f n hf = coefficient f m hg := by

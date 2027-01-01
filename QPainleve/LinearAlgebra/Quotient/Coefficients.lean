@@ -21,7 +21,7 @@ namespace Submodule
 section
 
 variable {R S M N : Type*} [Semiring R] [Ring S] [SMul R S] [AddCommGroup M]
-    [Module S M] [Module R M] [IsScalarTower R S M] [AddCommGroup N] [Module R N]
+    [Module S M] [Module R M] [IsScalarTower R S M] [AddCommMonoid N] [Module R N]
     (P : Submodule S M) (f : M →ₗ[R] N) (hf : ∀ x ∈ P, f x = 0)
 
 /-- Descend a coefficient-linear map through a quotient over the larger ring. -/

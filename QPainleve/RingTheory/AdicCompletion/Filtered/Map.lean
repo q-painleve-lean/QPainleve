@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.AdicCompletion.Functoriality
 import QPainleve.RingTheory.AdicCompletion.Coefficients
 import TauCeti.RingTheory.AdicCompletion.Basic
+import TauCeti.GroupTheory.Perm.Basic
 
 /-!
 # Completion of coefficient-linear maps
@@ -84,11 +85,13 @@ variable {U P : Type*} [CommRing U] [SMul R U] [AddCommGroup P] [Module R P] [Mo
   intro n y hy
   rw [val_mapFiltered_of_eq _ _ hy, id_apply, id_apply, hy]
 
-theorem mapFiltered_comp_apply (g : N →ₗ[R] P)
-    (hg : ∀ n : ℕ, ∀ x ∈ (J ^ n • ⊤ : Submodule T N), g x ∈ (K ^ n • ⊤ : Submodule U P))
-    (x : AdicCompletion I M) :
-    mapFiltered g hg (mapFiltered f hf x) =
-      mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)) x := by
+/-- Completing filtered maps preserves composition as a linear map. -/
+theorem mapFiltered_comp (g : N →ₗ[R] P)
+    (hg : ∀ n : ℕ, ∀ x ∈ (J ^ n • ⊤ : Submodule T N), g x ∈ (K ^ n • ⊤ : Submodule U P)) :
+    (g.mapFiltered hg).comp (f.mapFiltered hf) =
+      mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)) := by
+  apply LinearMap.ext
+  intro x
   refine congrFun (AdicCompletion.ext_of_val_eq
     (g := fun y ↦ mapFiltered g hg (mapFiltered f hf y))
     (h := mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)))
@@ -96,6 +99,13 @@ theorem mapFiltered_comp_apply (g : N →ₗ[R] P)
     (fun _ _ _ ↦ val_mapFiltered_eq_of_eq _ _) ?_) x
   intro y
   simp
+
+theorem mapFiltered_comp_apply (g : N →ₗ[R] P)
+    (hg : ∀ n : ℕ, ∀ x ∈ (J ^ n • ⊤ : Submodule T N), g x ∈ (K ^ n • ⊤ : Submodule U P))
+    (x : AdicCompletion I M) :
+    mapFiltered g hg (mapFiltered f hf x) =
+      mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)) x :=
+  LinearMap.congr_fun (mapFiltered_comp f hf g hg) x
 
 /-- A filtered left inverse remains a left inverse after completion. -/
 theorem mapFiltered_leftInverse (g : N →ₗ[R] M)
@@ -221,12 +231,11 @@ variable {e : M ≃ₗ[R] M}
 theorem equivFiltered_zpow (k : ℤ) :
     equivFiltered e h ^ k = equivFiltered (e ^ k) (I := I) (J := I) (by
       intro n x
-      induction k using Int.induction_on generalizing x with
-      | zero => simp
-      | succ k ih => rw [zpow_add, zpow_one, mul_apply_eq_comp, ih, h]
-      | pred k ih =>
-        rw [zpow_sub, zpow_one, mul_apply_eq_comp, ih]
-        exact ((h n (e.symm x)).symm.trans (by rw [apply_symm_apply]))) := by
+      have he := Equiv.Perm.zpow_apply_iff_of_apply_iff
+        (MulAction.toPermHom (M ≃ₗ[R] M) M e)
+        (P := fun y ↦ y ∈ (I ^ n • ⊤ : Submodule S M)) (h n) k x
+      rw [← map_zpow] at he
+      exact he) := by
   induction k using Int.induction_on with
   | zero =>
     simp only [zpow_zero]

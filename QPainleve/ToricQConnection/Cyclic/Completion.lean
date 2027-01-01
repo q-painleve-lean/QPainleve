@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.AdicCompletion.Rescale
 import QPainleve.RingTheory.AdicCompletion.Period
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import QPainleve.LinearAlgebra.End.Scalar
-import QPainleve.Algebra.Regular.SMul
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.Algebra.Group.Action.Basic
 
@@ -157,7 +156,9 @@ theorem injective_completedParameter (hm : 0 < m) :
     Function.Injective T := by
   rw [completedParameter_eq_mapFiltered]
   exact LinearMap.injective_mapFiltered_of_period (c.parameterMap_smul h ht)
-    (Subtype.val_injective.isSMulRegular_of_comp_smul z.injective ht)
+    (Function.Injective.of_comp (show Function.Injective (Subtype.val ∘ (t • ·) : L → M) by
+      rw [show (Subtype.val ∘ (t • ·) : L → M) = z ∘ Subtype.val from funext ht]
+      exact z.injective.comp Subtype.val_injective))
     c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht) hm
 
 /-- A full period on the completion has precisely the coordinate image. -/
@@ -165,7 +166,9 @@ theorem range_completedParameter_pow_eq_range_lsmul :
     LinearMap.range ((T) ^ m) = LinearMap.range (DistribSMul.toLinearMap R W t) := by
   rw [completedParameter_eq_mapFiltered]
   exact LinearMap.range_mapFiltered_pow_eq_range_lsmul (c.parameterMap_smul h ht)
-    (Subtype.val_injective.isSMulRegular_of_comp_smul z.injective ht)
+    (Function.Injective.of_comp (show Function.Injective (Subtype.val ∘ (t • ·) : L → M) by
+      rw [show (Subtype.val ∘ (t • ·) : L → M) = z ∘ Subtype.val from funext ht]
+      exact z.injective.comp Subtype.val_injective))
     c.injective_parameterMap (c.range_parameterMap_pow_eq_range_lsmul h ht)
 
 /-- The first coordinate layer lies in the completed parameter image. -/
