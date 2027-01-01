@@ -53,7 +53,6 @@ of the global structure map. -/
     rw [toRational_obj_connectionIso, rationalIso_eq_mapIso_globalIso] at hd
     exact congrArg Iso.hom hd
 
-open RationalDifferenceConnection in
 /-- Recover the action on the generic fiber from pullback of a section
 followed by the inverse of the global connection map. -/
 theorem frobenius_toRational_sectionsToGenericFiber
@@ -62,11 +61,9 @@ theorem frobenius_toRational_sectionsToGenericFiber
     (A).toFrobeniusModule.obj.frobenius (E.sheaf.sectionsToGenericFiber U s) =
       E.sheaf.sectionsToGenericFiber V
         (E.globalIso.inv.hom.app V ((eqToHom (pullback_obj_obj σ.hom E.sheaf).symm).app V
-          (σ.hom.pullbackSectionsLE E.sheaf.obj U V h s))) := by
-  erw [toFrobeniusModule_frobenius_apply_eq_connectionIso_inv_pullbackGenericSemilinear,
-    toRational_obj_connectionIso, rationalIso_eq_mapIso_globalIso, Functor.mapIso_inv,
-    sectionsToGenericFiber_naturality, sectionsToGenericFiber_pullbackSectionsLE]
-  rfl
+          (σ.hom.pullbackSectionsLE E.sheaf.obj U V h s))) :=
+  (A).frobenius_sectionsToGenericFiber_of_mapIso_eq h E.globalIso
+    ((toRational_obj_connectionIso σ I E).trans (rationalIso_eq_mapIso_globalIso E)).symm s
 
 end RelativeDifferenceConnection
 

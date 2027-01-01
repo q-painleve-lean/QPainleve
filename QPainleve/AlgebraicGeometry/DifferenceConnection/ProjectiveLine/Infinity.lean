@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.PoleFree
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Shift.Compatibility
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.GenericFiber
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
@@ -134,9 +134,7 @@ theorem rationalInfinityLine_frobenius_sectionsToGenericFiber
 @[simp] theorem rationalInfinityLine_frobenius_zero :
     (B).toFrobeniusModule.obj.frobenius (g(U) e(0)) =
       g(U) e(0) := by
-  rw [rationalInfinityLine_frobenius_sectionsToGenericFiber R q n
-    (qShift_preimage_inf_basicOpen_coord R q).ge,
-    ← qShiftTorusSections_apply, qShiftTwistingSheafIso_hom_app_zero]
+  simpa only [map_one, one_smul] using rationalInfinityLine_frobenius_laurent R q n 1
 
 local notation "K" => Scheme.functionField P
 local notation "G" => genericFiber P
@@ -146,7 +144,7 @@ def rationalInfinityFrame : K ≃ₗ[K] ((G).obj (B).bundle).obj := by
   let v : ((G).obj (B).bundle).obj := g(U) e(0)
   let f := LinearMap.toSpanSingleton K _ v
   have hi : Function.Injective f := smul_left_injective K
-    (show v ≠ 0 from sectionsToGenericFiber_chartGenerator_ne_zero R n 0)
+    (show v ≠ 0 from sectionsToGenericFiber_chartGenerator_ne_zero R n 0 inf_le_left)
   have he : Module.finrank K K = Module.finrank K ((G).obj (B).bundle).obj := by
     rw [Module.finrank_self, finrank_genericFiber, rank_rationalInfinityLine]
   exact LinearEquiv.ofInjectiveOfFinrankEq f hi he

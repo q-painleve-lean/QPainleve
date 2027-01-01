@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Extension
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Transition
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Chart
-public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 
 /-! # Chart images and twists at zero and infinity -/
@@ -112,18 +111,5 @@ theorem iso_eq_of_app_eq_chartGenerator {M : (projectiveLine R).Modules} {f g : 
     (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R hL) i
   rw [Hom.comp_app, Hom.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ← hf, Iso.modules_hom_inv_id_app_apply, hf, hg]
-
-open FiniteLocallyFreeSheaf
-
-local notation "E" => (ObjectProperty.FullSubcategory.mk 𝒪(n)
-  (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) : FiniteLocallyFreeSheaf P)
-
-/-- The nonvanishing torus generator, viewed as an element of the generic fiber. -/
-theorem sectionsToGenericFiber_chartGenerator_ne_zero [IsDomain R] (i : Fin 2) :
-    sectionsToGenericFiber E T gen(i) ≠ 0 := by
-  apply (map_ne_zero_iff _ (sectionsToGenericFiber_injective E T)).mpr
-  have he := (chartSectionsLinearEquiv n _ (coord_mem R i) T
-    (inf_basicOpen_coord_le R i)).map_ne_zero_iff.mpr (one_ne_zero : (1 : Γ(P, T)) ≠ 0)
-  rwa [chartSectionsLinearEquiv_apply, one_smul] at he
 
 end TauCeti.AlgebraicGeometry.projectiveLine
