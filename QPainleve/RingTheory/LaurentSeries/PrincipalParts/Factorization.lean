@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import QPainleve.RingTheory.AdicCompletion.Factorization
 import QPainleve.LinearAlgebra.Span.Preimage
+import TauCeti.Algebra.Module.LocalizedModule.Submodule
 
 /-!
 # Detecting maps of Laurent factors on the uncompleted source
@@ -37,16 +37,16 @@ variable {R W V M N : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     {L : Submodule R⟦X⟧ M} {K : Submodule R⟦X⟧ N}
     (hL : span R⸨X⸩ (L : Set M) = ⊤) (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
 
-include hz hf hp hL
+include hz hf hL
 
-/-- Bounding just one projection of the expansion generates the full
-preimage lattice, including the entire kernel of the projection. -/
+/-- A bound along any Laurent-linear map generates its full preimage lattice,
+including the entire kernel of the map. -/
 theorem span_image_preimage_comap_of_span_eq_top :
     span R⟦X⟧ (f '' {w | π (f w) ∈ L}) = L.comap (π.restrictScalars R⟦X⟧) := by
   refine f.span_image_preimage_eq_of_span_eq hz (L := L.comap (π.restrictScalars R⟦X⟧)) ?_
-  change span R⸨X⸩ (π ⁻¹' (L : Set M)) = _
-  rw [span_preimage_eq L.nonempty (by rw [range_eq_top.mpr hp]; exact fun _ _ ↦ mem_top),
-    hL, comap_top, hf]
+  exact (span_comap_eq_top_of_isLocalization (Submonoid.powers PowerSeries.X) π hL).trans hf.symm
+
+include hp
 
 include hK in
 /-- Testing on the Laurent sections alone detects both factorization
@@ -57,7 +57,7 @@ theorem forall_mem_imp_of_expansion_iff_existsUnique :
   constructor
   · intro h
     have H := QPainleve.mapsTo_preimage_iff_of_commutes
-      (span_image_preimage_comap_of_span_eq_top hz hf hp hL)
+      (span_image_preimage_comap_of_span_eq_top (π := π) hz hf hL)
       (K := K) (a := f) (g := b) (b := b.restrictScalars R⟦X⟧) (fun _ ↦ rfl)
     exact existsUnique_comp_eq_of_mapsTo_preimage
       (congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm) hK hp L.zero_mem
