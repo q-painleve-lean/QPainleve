@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Jet.Simultaneous
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 import QPainleve.Algebra.Module.Filtration.Diagonal.Shift
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice

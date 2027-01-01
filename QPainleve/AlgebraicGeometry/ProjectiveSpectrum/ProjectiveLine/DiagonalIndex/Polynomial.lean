@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Rank
-import TauCeti.AlgebraicGeometry.Cohomology.Affine
 
 /-!
 # Cohomology of a bundle glued from polynomial lattices

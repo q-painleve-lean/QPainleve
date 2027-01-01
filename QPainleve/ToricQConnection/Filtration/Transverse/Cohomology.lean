@@ -147,6 +147,24 @@ theorem cokernelFiltrationDiagonalEquiv_mk (w z : M) (y : ∀ i, M ⧸ P i (c i)
   exact (L).cokernelEquivCohomologyOne_mk A pos h₀ h₁ su sv w z y hw
     (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i)))
 
+/-- The inverse sends a boundary to the principal parts of its Laurent
+section on the negative rays, with zero entries on the positive rays. -/
+@[simp] theorem cokernelFiltrationDiagonalEquiv_symm_boundary (s : Γ(E, U)) :
+    letI := act
+    (cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c).symm
+      (mayerVietorisBoundaryLinear E D(0) D(1) (basicOpen_coord_sup_eq_top R) s) =
+        Submodule.Quotient.mk (fun i ↦
+          if x (v i) < 0 then (P i (c i)).mkQ ((L).gluedLaurentEquiv s) else 0) := by
+  let := act
+  have := tower
+  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.symm_trans_apply,
+    PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
+    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+  congr 1
+  funext i
+  have := hb i
+  split_ifs <;> first | rfl | omega
+
 /-- Vanishing of first cohomology tests simultaneous approximation at `c`. -/
 theorem surjective_filtrationDiagonal_iff_cohomologyOne :
     Surjective (filtrationDiagonal P c) ↔ Subsingleton (Cohomology E 1) := by
