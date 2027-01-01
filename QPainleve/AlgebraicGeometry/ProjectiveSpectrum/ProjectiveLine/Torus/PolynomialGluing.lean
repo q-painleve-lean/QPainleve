@@ -68,6 +68,16 @@ structure PolynomialLattices where
   localized : ∀ i, letI := chartPolynomialModule R M i
                    IsLocalizedModule (Submonoid.powers Polynomial.X) (chart i).subtype
 
+variable {R M}
+
+/-- Two lattice pairs agree when their submodules agree in each chart. -/
+@[ext] theorem PolynomialLattices.ext {L K : PolynomialLattices R M}
+    (h : ∀ i, L.chart i = K.chart i) : L = K := by
+  cases L
+  cases K
+  congr
+  exact funext h
+
 end
 
 namespace PolynomialLattices
@@ -142,6 +152,15 @@ The overlap is the original module and both restriction maps are inclusions. -/
       exact Module.finite_projective_compHom (affineCoordinateAlgEquiv R i).symm.toRingEquiv
         (L.chart i)⟩
 
+/-- An overlap scalar acts through its Laurent expression in the coordinate at zero. -/
+theorem toTorusLattices_overlap_smul (r : Γ(P, U)) (x : L.toTorusLattices.obj.overlap) :
+    r • x = (torusCoordinateAlgEquiv R 0).symm r • (show M from x) := by rfl
+
+/-- A chart scalar acts through its polynomial expression in that chart's parameter. -/
+theorem toTorusLattices_chart_smul (i : Fin 2) (r : Γ(P, D(i)))
+    (x : L.toTorusLattices.obj.chart i) :
+    r • x = (affineCoordinateAlgEquiv R i).symm r • (show L.chart i from x) := by rfl
+
 @[simp] theorem toTorusLattices_res_apply (i : Fin 2) (x : L.chart i) :
     L.toTorusLattices.obj.res i x = x.val := rfl
 
@@ -158,10 +177,7 @@ def gluedLaurentEquiv : Γ(E, U) ≃ₗ[R[T;T⁻¹]] M :=
     map_smul' := by
       intro p x
       change f (p • x) = p • (show M from f x)
-      rw [laurentModule_smul, map_smul]
-      change (torusCoordinateAlgEquiv R 0).symm (torusCoordinateAlgEquiv R 0 p) •
-        (show M from f x) = _
-      rw [AlgEquiv.symm_apply_apply] }
+      rw [laurentModule_smul, map_smul, toTorusLattices_overlap_smul, AlgEquiv.symm_apply_apply] }
 
 theorem gluedLaurentEquiv_apply (x : Γ(E, U)) :
     L.gluedLaurentEquiv x = gluedTorusEquiv R L.toTorusLattices x := by rfl
