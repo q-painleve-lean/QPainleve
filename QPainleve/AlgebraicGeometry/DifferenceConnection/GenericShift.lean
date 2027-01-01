@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
-import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Semilinear.Equiv
+public import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Semilinear.Equiv
 
 /-! # Rational connections from a semilinear bijection on a prescribed generic fiber -/
 
@@ -27,20 +27,15 @@ variable {X : Scheme.{u}} [IsIntegral X] (σ : X ≅ X)
 
 local notation "W" => ObjectProperty.FullSubcategory.obj (Functor.obj (genericFiber X) B)
 
-/-- The linearization over pullback by an automorphism is invertible for a
-bijective generic shift. -/
-theorem isIso_linearization_of_bijective (hG : Function.Bijective G) :
-    IsIso ((ModuleCat.extendScalarsHomEquivSemilinearMap σ.hom.functionFieldMap.hom W W).symm G) :=
-  by
+/-- Invert the linearization of the given generic shift without changing
+the underlying bundle. -/
+@[expose] def ofGenericShift : RationalDifferenceConnection σ :=
+  haveI : IsIso ((ModuleCat.extendScalarsHomEquivSemilinearMap
+      σ.hom.functionFieldMap.hom W W).symm G) := by
     revert G
     rw [← Scheme.Hom.functionFieldEquiv_toRingHom σ.hom]
     exact fun g hg ↦ (ModuleCat.isIso_extendScalarsHomEquivSemilinearMap_symm_iff
       σ.hom.functionFieldEquiv g).mpr hg
-
-/-- Invert the linearization of the given generic shift without changing
-the underlying bundle. -/
-@[expose] def ofGenericShift : RationalDifferenceConnection σ :=
-  haveI := isIso_linearization_of_bijective σ B G hG
   ofGenericFiberIso B (FrobeniusModuleCat.ofFrobenius W G) (Iso.refl _)
 
 @[simp] theorem ofGenericShift_bundle : (ofGenericShift σ B G hG).bundle = B := by rfl
@@ -48,7 +43,12 @@ the underlying bundle. -/
 /-- Extracting the semilinear operator recovers the original shift. -/
 @[simp↓] theorem ofGenericShift_frobenius :
     (ofGenericShift σ B G hG).toFrobeniusModule.obj.frobenius = G := by
-  have := isIso_linearization_of_bijective σ B G hG
+  have : IsIso ((ModuleCat.extendScalarsHomEquivSemilinearMap
+      σ.hom.functionFieldMap.hom W W).symm G) := by
+    revert G
+    rw [← Scheme.Hom.functionFieldEquiv_toRingHom σ.hom]
+    exact fun g hg ↦ (ModuleCat.isIso_extendScalarsHomEquivSemilinearMap_symm_iff
+      σ.hom.functionFieldEquiv g).mpr hg
   let M := FrobeniusModuleCat.ofFrobenius W G
   let e := toFrobeniusModuleOfGenericFiberIso (σ := σ) B M (Iso.refl _)
   have he : e.hom.hom.f = 𝟙 W :=
