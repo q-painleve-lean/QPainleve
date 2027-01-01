@@ -30,8 +30,10 @@ punctured module. The map is defined without requiring injectivity. -/
 def liftLaurentCoefficients (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U) :
     S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V :=
   let g := f.restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
-    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
-      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
+    (by
+      intro a
+      exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
+        (algebraMap R S)) a)
   (g.comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
 
 @[simp] theorem liftLaurentCoefficients_tmul (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U)

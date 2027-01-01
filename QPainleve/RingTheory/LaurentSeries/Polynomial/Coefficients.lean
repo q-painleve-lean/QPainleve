@@ -22,11 +22,7 @@ to Laurent series gives the same expansion. -/
 @[simp] theorem mapRingHom_toLaurentSeries (φ : R →+* S) (p : R[T;T⁻¹]) :
     HahnSeries.mapRingHom φ (toLaurentSeries p) =
       toLaurentSeries (AddMonoidAlgebra.mapRingHom ℤ φ p) := by
-  induction p using AddMonoidAlgebra.induction_linear with
-  | zero => simp
-  | add p q hp hq => rw [map_add, map_add, hp, hq, map_add, map_add]
-  | single n r =>
-    rw [toLaurentSeries_single, HahnSeries.mapRingHom_single,
-      AddMonoidAlgebra.mapRingHom_single, toLaurentSeries_single]
+  ext n
+  simp only [HahnSeries.coeff_mapRingHom, coeff_toLaurentSeries, AddMonoidAlgebra.coeff_mapRingHom]
 
 end LaurentPolynomial

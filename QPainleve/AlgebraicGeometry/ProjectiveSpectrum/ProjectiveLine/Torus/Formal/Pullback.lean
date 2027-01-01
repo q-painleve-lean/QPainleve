@@ -40,8 +40,10 @@ arbitrary sheaf of modules. -/
 theorem mapsTo_baseChangeTorusExpansion_formalChart :
     Set.MapsTo (baseChangeTorusExpansion S M i) (formalChart R M i) (formalChart S B(M) i) := by
   let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
-    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
-      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
+    (by
+      intro a
+      exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
+        (algebraMap R S)) a)
   have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _
   rw [Set.mapsTo_iff_image_subset, formalChart_eq_span, ← hf, ← span_le (R := S⟦X⟧),
     span_image_span, span_le]
@@ -63,8 +65,10 @@ theorem formalChart_pullback_eq_span [M.IsQuasicoherent] :
   let := sectionsBaseModule S B(M) U(S)
   have := isScalarTower_laurentModule S B(M) i
   let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
-    (fun a ↦ (HahnSeries.mapRingHom_apply _ _).trans
-      (HahnSeries.map_ofPowerSeries (Γ := ℤ) (algebraMap R S) a))
+    (by
+      intro a
+      exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
+        (algebraMap R S)) a)
   let g := (torusExpansion S B(M) i).restrictScalars S
   rw [formalChart_eq_span, formalChart_eq_span, chartRange_pullback_eq_span_baseChangeTorusSections]
   have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _
