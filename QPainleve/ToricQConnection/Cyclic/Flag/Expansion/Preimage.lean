@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
+import QPainleve.RingTheory.Pure.Basic
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -171,7 +172,6 @@ after tensoring with an arbitrary module. -/
 theorem isPure_expansionStep (k : ℤ) (j : Fin (r + 1)) :
     (D.expansionStep g k j).subtype.IsPure := by
   have := D.projective_quotient_expansionStep hz hf k j
-  exact LinearMap.isPure_of_exact_of_flat (D.expansionStep g k j).subtype_injective
-    (LinearMap.exact_subtype_mkQ _) (D.expansionStep g k j).mkQ_surjective
+  exact Submodule.isPure_subtype_restrictScalars_of_flat_quotient (R := R) (D.expansionStep g k j)
 
 end QPainleve.ToricQConnection.CyclicEndFlag
