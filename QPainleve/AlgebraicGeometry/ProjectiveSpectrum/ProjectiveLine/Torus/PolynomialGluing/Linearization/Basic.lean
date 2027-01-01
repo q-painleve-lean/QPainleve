@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Morphism
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
-import QPainleve.Algebra.Module.Equiv.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Connection
 
 /-!
 # Linearizing a semilinear map between glued polynomial lattices
@@ -44,10 +43,13 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
+local notation "op(" L "," K "," f ")" =>
+  LinearMap.comp (LinearEquiv.toLinearMap (LinearEquiv.symm (gluedLaurentEquiv K)))
+    (LinearMap.comp f (LinearEquiv.toLinearMap (gluedLaurentEquiv L)))
+
 /-- Linearization in the intrinsic coordinates of the glued bundles on the torus. -/
 def gluedLinearization : Γ(σL, U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
-  qShiftTorusLinearization R q
-    (K.gluedLaurentEquiv.symm.toLinearMap.comp (f.comp L.gluedLaurentEquiv.toLinearMap))
+  qShiftTorusLinearization R q op(L,K,f)
 
 theorem gluedLinearization_qShiftTorusSections (z : Γ(E(L), U)) :
     L.gluedLinearization K f (σ z) = K.gluedLaurentEquiv.symm (f (L.gluedLaurentEquiv z)) :=
@@ -57,12 +59,16 @@ theorem gluedLinearization_qShiftTorusSections (z : Γ(E(L), U)) :
     K.gluedLaurentEquiv (L.gluedLinearization K f (σ z)) = f (L.gluedLaurentEquiv z) := by
   rw [gluedLinearization_qShiftTorusSections, LinearEquiv.apply_symm_apply]
 
+private theorem bijective_transport_iff :
+    Function.Bijective op(L,K,f) ↔ Function.Bijective f := by
+  change Function.Bijective (K.gluedLaurentEquiv.symm ∘ f ∘ L.gluedLaurentEquiv) ↔ _
+  rw [K.gluedLaurentEquiv.symm.bijective.of_comp_iff']
+  exact L.gluedLaurentEquiv.bijective.of_comp_iff f
+
 theorem bijective_gluedLinearization_iff :
     Function.Bijective (L.gluedLinearization K f) ↔ Function.Bijective f := by
-  rw [← (bijective_qShiftTorusSections R q E(L)).of_comp_iff,
-    ← K.gluedLaurentEquiv.bijective.of_comp_iff']
-  simp only [Function.comp_def, gluedLaurentEquiv_gluedLinearization_qShiftTorusSections]
-  exact L.gluedLaurentEquiv.bijective.of_comp_iff f
+  rw [gluedLinearization, bijective_qShiftTorusLinearization_iff]
+  exact L.bijective_transport_iff K f
 
 /-- Under the Laurent comparison the image of each pullback chart is just the
 image of the original polynomial lattice by the semilinear map. -/
@@ -92,14 +98,17 @@ variable (hf : Function.Bijective f)
 
 /-- Inverting the linearization gives the connection on torus sections. -/
 def gluedConnection : Γ(E(K), U) ≃ₗ[Γ(P, U)] Γ(σL, U) :=
-  (LinearEquiv.ofBijective (L.gluedLinearization K f)
-    ((L.bijective_gluedLinearization_iff K f).mpr hf)).symm
-
-@[simp] theorem gluedConnection_symm_toLinearMap :
-    (L.gluedConnection K f hf).symm.toLinearMap = L.gluedLinearization K f := by rfl
+  (qShiftTorusConnectionEquiv R q E(L) E(K)).symm ⟨op(L,K,f),
+    (L.bijective_transport_iff K f).mpr hf⟩
 
 @[simp↓] theorem gluedConnection_symm_apply (z : Γ(σL, U)) :
-    (L.gluedConnection K f hf).symm z = L.gluedLinearization K f z := by rfl
+    (L.gluedConnection K f hf).symm z = L.gluedLinearization K f z := by
+  rw [gluedConnection, qShiftTorusConnectionEquiv_symm_symm_apply]
+  rfl
+
+@[simp] theorem gluedConnection_symm_toLinearMap :
+    (L.gluedConnection K f hf).symm.toLinearMap = L.gluedLinearization K f := by
+  exact LinearMap.ext (L.gluedConnection_symm_apply K f hf)
 
 @[simp] theorem gluedConnection_gluedLinearization (z : Γ(σL, U)) :
     L.gluedConnection K f hf (L.gluedLinearization K f z) = z := by
@@ -160,18 +169,23 @@ variable {M' N' : Type u}
     (L' : PolynomialLattices R M') (K' : PolynomialLattices R N')
     (g : M' →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N')
 
+private theorem intertwines_transport_iff (φ : E(L) ⟶ E(L')) (ψ : E(K) ⟶ E(K')) :
+    (∀ z, ψ.appₗ U (op(L,K,f) z) = op(L',K',g) (φ.appₗ U z)) ↔
+      ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
+  rw [L.gluedLaurentEquiv.surjective.forall]
+  refine forall_congr' fun z ↦ ?_
+  rw [laurentMap_gluedLaurentEquiv, laurentMap_apply, ← LinearEquiv.eq_symm_apply]
+  simp only [Hom.appₗ_apply]
+  rfl
+
 /-- The square on the torus formed by two linearizations and two bundle
 maps commutes exactly when the original semilinear square does. -/
 theorem comp_gluedLinearization_eq_iff (φ : E(L) ⟶ E(L')) (ψ : E(K) ⟶ E(K')) :
     (ψ.appₗ U).comp (L.gluedLinearization K f) =
       (L'.gluedLinearization K' g).comp (((pullback (qShift R q).hom).map φ).appₗ U) ↔
       ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
-  rw [gluedLinearization, gluedLinearization, comp_qShiftTorusLinearization_eq_iff,
-    L.gluedLaurentEquiv.surjective.forall]
-  refine forall_congr' fun z ↦ ?_
-  rw [laurentMap_gluedLaurentEquiv, laurentMap_apply, ← LinearEquiv.eq_symm_apply]
-  simp only [Hom.appₗ_apply]
-  rfl
+  rw [gluedLinearization, gluedLinearization, comp_qShiftTorusLinearization_eq_iff]
+  exact L.intertwines_transport_iff K f L' K' g φ ψ
 
 /-- Inverting the two linearizations gives the horizontal square
 for the connections, in the order `σ(φ) A = A' ψ`. -/
@@ -180,8 +194,8 @@ theorem comp_gluedConnection_eq_iff (hf : Function.Bijective f) (hg : Function.B
     (((pullback (qShift R q).hom).map φ).appₗ U).comp (L.gluedConnection K f hf).toLinearMap =
       (L'.gluedConnection K' g hg).toLinearMap.comp (ψ.appₗ U) ↔
       ∀ x, K.laurentMap K' ψ (f x) = g (L.laurentMap L' φ x) := by
-  rw [LinearEquiv.comp_toLinearMap_eq_toLinearMap_comp_iff,
-    gluedConnection_symm_toLinearMap, gluedConnection_symm_toLinearMap,
-    L.comp_gluedLinearization_eq_iff]
+  rw [comp_qShiftTorusConnection_eq_iff, gluedConnection, gluedConnection,
+    Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact L.intertwines_transport_iff K f L' K' g φ ψ
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
