@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.Spectrum.Prime.RingHom
 public import TauCeti.RingTheory.FiniteType.FaithfullyFlatPoints
 
 /-! # Lifting geometric points through finite type morphisms -/
@@ -12,15 +13,6 @@ public import TauCeti.RingTheory.FiniteType.FaithfullyFlatPoints
 public section
 
 namespace PrimeSpectrum
-
-/-- A point factoring through an algebra has underlying prime in its image. -/
-theorem _root_.AlgHom.comap_mem_range_comap_algebraMap {R S A : Type*}
-    [CommSemiring R] [CommSemiring S] [CommSemiring A] [Algebra R S] [Algebra R A]
-    (f : S →ₐ[R] A) (p : PrimeSpectrum A) :
-    comap (algebraMap R A) p ∈ Set.range (comap (algebraMap R S)) := by
-  refine ⟨comap f.toRingHom p, ?_⟩
-  rw [← comap_comp_apply]
-  exact congrArg (fun g : R →+* A ↦ comap g p) f.comp_algebraMap
 
 variable {R S K : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Field K] [Algebra R K]

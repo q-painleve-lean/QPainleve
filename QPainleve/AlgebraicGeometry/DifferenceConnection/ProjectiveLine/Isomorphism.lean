@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Fi
 import TauCeti.Algebra.Algebra.Hom
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.Horizontal
 import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity

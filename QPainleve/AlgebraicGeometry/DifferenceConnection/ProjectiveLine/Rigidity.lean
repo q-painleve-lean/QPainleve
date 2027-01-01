@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.InvariantDegree
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.BaseChange
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Basic
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.Basic
 
 /-! # Rigidity on geometric fibers of a projective-line difference connection -/
 
@@ -75,7 +75,6 @@ theorem HasNonpositiveInvariantDegreesAt.existsUnique_smul_eq [IsAlgClosed K]
     (f : (D).obj E ⟶ (D).obj F) (hf : f ≠ 0) (g : (D).obj E ⟶ (D).obj F) :
     ∃! c : K, c • f.hom.hom.hom = g.hom.hom.hom := by
   have hn : Nonempty (I.comap (πK)).support.compl := hE.nonempty
-  have : (σK).hom.IsOver (Spec (.of K)) := ⟨qShift_hom_over K _⟩
   obtain ⟨hr, hd, hle⟩ := fiber_bounds hr hd hle
   exact RationalDifferenceConnection.existsUnique_smul_eq_of_horizontal K dimK
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hE)

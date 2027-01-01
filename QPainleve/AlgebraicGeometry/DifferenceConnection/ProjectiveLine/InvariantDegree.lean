@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.InvariantDegree
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Point
 import TauCeti.Algebra.Algebra.Hom
@@ -100,7 +101,7 @@ condition as taking its composite with the base change. -/
       HasNonpositiveInvariantDegreesAt q E K := by
   have hn : Nonempty ((IA).comap (baseChangeProjection A K)).support.compl ↔
       Nonempty IK(K).support.compl := by
-    rw [← Scheme.IdealSheafData.comap_comp, baseChangeProjection_comp]
+    rw [← Scheme.IdealSheafData.comap_comp, baseChangeProjection_comp_baseChangeProjection]
   rw [HasNonpositiveInvariantDegreesAt, HasNonpositiveInvariantDegreesAt,
     exists_prop_congr_dom (propext hn)]
   apply exists_congr
@@ -112,7 +113,7 @@ condition as taking its composite with the base change. -/
     (congrArg (qShift K)
       (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R A K) q))
     (baseChangeProjection_comp_qShift R K q)
-    (baseChangeProjection_comp R A K) E K dim(K)
+    (baseChangeProjection_comp_baseChangeProjection R A K) E K dim(K)
 
 variable {q E}
 

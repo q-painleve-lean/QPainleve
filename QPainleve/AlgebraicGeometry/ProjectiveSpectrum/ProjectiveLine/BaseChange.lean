@@ -31,6 +31,17 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine
 variable (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
   [hRA : Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
+/-- Extension along the identity fixes the projective line. -/
+@[simp] theorem baseChangeProjection_self : baseChangeProjection R R = 𝟙 _ := by
+  rw [baseChangeProjection_eq_map, ← Proj.map_id]
+  congr 1
+  apply GradedRingHom.toRingHom_injective
+  apply _root_.SymmetricAlgebra.ringHom_ext
+  · ext r
+    simp [GradedRingHom.coe_toRingHom]
+  · intro m
+    simp [GradedRingHom.coe_toRingHom]
+
 /-- Successive coefficient extensions induce the projection for the composite extension. -/
 @[reassoc (attr := simp)]
 theorem baseChangeProjection_comp_baseChangeProjection :
