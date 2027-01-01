@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Rational
-public import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
-public import QPainleve.Algebra.QuantumTorus.Projection.Basic
-public import TauCeti.Algebra.Algebra.Tower
+public import QPainleve.Algebra.QuantumTorus.Ray.Invariant
 
 /-!
 # Invariant submodules in oriented projection coordinates
@@ -27,51 +25,6 @@ namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {x : Dual ℤ N} {w : N} (hw : x w = 1)
-
-section
-
-variable {R M : Type*} [CommSemiring R] {q : Rˣ} [AddCommMonoid M] [Module R M]
-    (a : OrientedTorus o h q →ₐ[R] Module.End R M)
-
-local notation "p" => rayOperatorEquiv o h q hw a
-
-local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
-  (Orientation.projectionX o h q x)
-
-/-- In projection coordinates the Laurent variable acts by the first ray operator. -/
-theorem lsmul_T_one_eq_rayOperatorEquiv_X :
-    letI := Module.compHom M (laurentEval (R := R) X).toRingHom
-    haveI := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
-    Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = (p).X.val := by
-  let := Module.compHom M (laurentEval (R := R) X).toRingHom
-  have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
-  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
-  exact laurentEval_T_one (R := R) X
-
-/-- Invariance under the oriented torus is equivalent to stability under
-the representation in any ray coordinates. -/
-theorem forall_mem_invtSubmodule_iff_mapsTo_rayOperatorEquiv (S : Submodule R M) :
-    (∀ l, S ∈ (a l).invtSubmodule) ↔ ∀ l, Set.MapsTo ((p).lift l) S S := by
-  let e := coordinateEquiv o h q (o.rayBasis_orientation h hw)
-  conv_rhs => rw [e.surjective.forall]
-  simp only [e, ← rayOperatorEquiv_symm_apply, Equiv.symm_apply_apply,
-    End.mem_invtSubmodule_iff_forall_mem_of_mem, Set.MapsTo]
-  rfl
-
-/-- View the same invariant submodule in ray coordinates. -/
-def rayInvariantOrderIso : InvariantSubmodule a ≃o
-    {S : Submodule R M // ∀ l, Set.MapsTo ((p).lift l) S S} where
-  toEquiv := Equiv.subtypeEquivRight (forall_mem_invtSubmodule_iff_mapsTo_rayOperatorEquiv hw a)
-  map_rel_iff' := by intros; rfl
-
-@[simp] theorem rayInvariantOrderIso_apply (S : InvariantSubmodule a) :
-    (rayInvariantOrderIso hw a S).val = S.val := by rfl
-
-@[simp] theorem rayInvariantOrderIso_symm_apply
-    (S : {S : Submodule R M // ∀ l, Set.MapsTo ((p).lift l) S S}) :
-    ((rayInvariantOrderIso hw a).symm S).val = S.val := by rfl
-
-end
 
 variable {K M : Type*} [Field K] {q : Kˣ} [AddCommGroup M] [Module K M]
     {a : OrientedTorus o h q →ₐ[K] Module.End K M}
@@ -96,23 +49,23 @@ local notation "e" => projectionInvariantOrderIso hw hx hq he
 
 @[simp] theorem projectionInvariantOrderIso_apply (S : InvariantSubmodule a) :
     (e S).val = Submodule.span L (f '' S.val) := by
-  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_apply,
-    rayInvariantOrderIso_apply]
+  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_apply]
+  simp only [rayInvariantOrderIso_def, Subtype.orderIso_apply_coe]
 
 @[simp] theorem projectionInvariantOrderIso_symm_apply (V : stable) :
     ((e).symm V).val = ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K := by
-  rw [projectionInvariantOrderIso, OrderIso.symm_trans_apply, rayInvariantOrderIso_symm_apply,
-    Operators.rationalOrderIso_symm_apply]
+  rw [projectionInvariantOrderIso, OrderIso.symm_trans_apply, rayInvariantOrderIso_def]
+  exact (p).rationalOrderIso_symm_apply hx hq he V
 
 @[simp↓] theorem projectionInvariantOrderIso_eq_bot_iff (S : InvariantSubmodule a) :
     (e S).val = ⊥ ↔ S.val = ⊥ := by
-  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_eq_bot_iff,
-    rayInvariantOrderIso_apply]
+  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_eq_bot_iff]
+  simp only [rayInvariantOrderIso_def, Subtype.orderIso_apply_coe]
 
 @[simp↓] theorem projectionInvariantOrderIso_eq_top_iff (S : InvariantSubmodule a) :
     (e S).val = ⊤ ↔ S.val = ⊤ := by
-  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_eq_top_iff,
-    rayInvariantOrderIso_apply]
+  rw [projectionInvariantOrderIso, OrderIso.trans_apply, Operators.rationalOrderIso_eq_top_iff]
+  simp only [rayInvariantOrderIso_def, Subtype.orderIso_apply_coe]
 
 /-- Every invariant submodule is already saturated in the Laurent direction. -/
 @[simp↓] theorem mem_projectionInvariantOrderIso_iff (S : InvariantSubmodule a) (m : M) :

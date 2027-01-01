@@ -90,15 +90,6 @@ local notation "C" => transverseRationalConnection ha hex hD hq he hu hf hx hb c
 variable (hv : Function.Injective v)
 
 include hv in
-/-- The induced index is the untwisted saturated degree plus the dimension
-of the rational invariant subspace. -/
-theorem diagonalIndex_eq_degree_add_finrank_transverse (S : InvariantSubmodule a) :
-    diagonalIndex A S.val =
-      FiniteLocallyFreeSheaf.degree R sat((e S).val) + finrank F (e S).val := by
-  rw [(finite_and_diagonalIndex_eq_degree_transverse ha hex hD hq he hu hf hx hb c hw hv S).2.2,
-    degree_saturatedSubbundle_range_actionHomRight, eulerDegree_twistingSheaf, mul_one]
-
-include hv in
 /-- Rational form of the index test at any cut. -/
 theorem isIndexStable_iff_transverse_invariant_degrees :
     IsIndexStable a A ↔

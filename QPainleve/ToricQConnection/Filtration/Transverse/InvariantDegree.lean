@@ -133,4 +133,15 @@ theorem diagonalIndex_eq_eulerCharBelow_transverse :
     (FiniteLocallyFreeSheaf.whiskerLeftSaturatedIso hX (e S).val
       ((InvertibleSheaf.toFiniteLocallyFree (projectiveLine R)).obj 𝒪₁)).symm
 
+include hv in
+/-- The induced index is the untwisted saturated degree plus the dimension
+of the rational invariant subspace. -/
+theorem diagonalIndex_eq_degree_add_finrank_transverse :
+    diagonalIndex A S.val =
+      FiniteLocallyFreeSheaf.degree R sat((e S).val) +
+        finrank (Scheme.functionField (projectiveLine R)) (e S).val := by
+  rw [(finite_and_diagonalIndex_eq_degree_transverse ha hex hD hq he hu hf hx hb c hw hv S).2.2,
+    FiniteLocallyFreeSheaf.degree_saturatedSubbundle_range_actionHomRight,
+    eulerDegree_twistingSheaf, mul_one]
+
 end QPainleve.IntegralTorus

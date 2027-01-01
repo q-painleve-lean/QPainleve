@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Laurent.RationalShift
 public import QPainleve.Algebra.QuantumTorus.Projection.Invariant
+public import QPainleve.Algebra.QuantumTorus.Projection.Laurent
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.GenericFiber
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 import QPainleve.Algebra.Ring.Units
