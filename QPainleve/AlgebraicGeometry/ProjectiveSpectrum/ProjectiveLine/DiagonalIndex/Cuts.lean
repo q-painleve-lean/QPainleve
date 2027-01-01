@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Cuts
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Maps
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
@@ -22,56 +23,6 @@ open TauCeti.AlgebraicGeometry.Scheme.Modules
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
 
 universe u
-
-namespace QPainleve.IntegralTorus
-
-section
-
-variable {ι : Type*} (b c : ι → ℤ) (r s : ℤ)
-
-/-- Change of cut for the divisor `r[0] + s[∞]` with signed ray weights `b`. -/
-def transverseTwistCut (i : ι) : ℤ :=
-  c i + (if 0 < b i then -r else s) * b i
-
-@[simp] theorem transverseTwistCut_of_pos {i : ι} (h : 0 < b i) :
-    transverseTwistCut b c r s i = c i + -r * b i := by
-  simp [transverseTwistCut, h]
-
-@[simp] theorem transverseTwistCut_of_nonpos {i : ι} (h : b i ≤ 0) :
-    transverseTwistCut b c r s i = c i + s * b i := by
-  simp [transverseTwistCut, h.not_gt]
-
-@[simp] theorem transverseTwistCut_zero_zero :
-    transverseTwistCut b c 0 0 = c := by
-  ext i
-  simp [transverseTwistCut]
-
-@[simp] theorem transverseTwistCut_add (p q : ℤ) :
-    transverseTwistCut b (transverseTwistCut b c r s) p q =
-      transverseTwistCut b c (r + p) (s + q) := by
-  ext i
-  simp only [transverseTwistCut]
-  split <;> ring
-
-/-- An equal twist at the two ends moves every bound by the absolute weight. -/
-theorem transverseTwistCut_self :
-    transverseTwistCut b c r r = fun i ↦ c i - r * |b i| := by
-  funext i
-  rcases lt_or_ge 0 (b i) with h | h
-  · rw [transverseTwistCut_of_pos _ _ _ _ h, abs_of_pos h, neg_mul, sub_eq_add_neg]
-  · rw [transverseTwistCut_of_nonpos _ _ _ _ h, abs_of_nonpos h, mul_neg, sub_neg_eq_add]
-
-/-- For fixed orders at the two ends, twisting preserves the order of the
-original cuts. -/
-theorem monotone_transverseTwistCut :
-    Monotone fun l ↦ transverseTwistCut b l r s :=
-  fun _ _ h i ↦ add_le_add_left (h i) _
-
-end
-
-end QPainleve.IntegralTorus
-
-open QPainleve QPainleve.IntegralTorus
 
 namespace TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
 
@@ -140,12 +91,8 @@ def IsDiagonal.cohomologyZeroTwistEquiv (hb : ∀ i, b i ≠ 0) :
   refine cohomologyBaseLinearEquivOfIso R (IsDiagonal.twistIso hs hL c r s) 0 ≪≫ₗ
     (L c').cohomologyZeroEquivKer (fun i ↦ P i (c' i)) (fun i ↦ 0 < b i) ?_ ?_ ≪≫ₗ
       LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal])
-  · intro y
-    rw [← SetLike.mem_coe (p := (L c').chart 0), hL, ite_eq_left rfl]
-    rfl
-  · intro y
-    rw [← SetLike.mem_coe (p := (L c').chart 1), hL, ite_eq_right (by decide)]
-    exact forall_congr' fun i ↦ by rw [not_lt, le_iff_lt_or_eq, or_iff_left (hb i)]
+  · exact hL.forall_mem_iff_mem_chart_zero c'
+  · exact hL.forall_mem_iff_mem_chart_one hb c'
 
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "U" => Proj.basicOpen 𝒜 (coord R 0) ⊓ Proj.basicOpen 𝒜 (coord R 1)
@@ -179,8 +126,8 @@ theorem IsDiagonal.eq_twistIso_iff :
       (L c').gluedLaurentEquiv z := by
   let := act
   intro z
-  rw [← IsDiagonal.gluedLaurentEquiv_twistIso_hom_app hs hL c r s,
-    Iso.modules_inv_hom_id_app_apply]
+  rw [IsDiagonal.twistIso, PolynomialLattices.gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app]
+  rfl
 
 @[simp] theorem IsDiagonal.cohomologyZeroTwistEquiv_apply (hb : ∀ i, b i ≠ 0) :
     letI := act

@@ -58,7 +58,7 @@ def transverseLattices :
       (letI := Module.compHom M (laurentEval (R := R) X).toRingHom
        Projective R[T;T⁻¹] M) := by
     obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
-    refine ⟨fun i ↦ projectionX_smul_step (he i) hx, ?_⟩
+    refine ⟨fun i ↦ projectionX_smul_step (he i) x, ?_⟩
     unfold X
     erw [← o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
     have hs i := (he i).X_smul a hw
@@ -105,5 +105,24 @@ images of sections of the glued bundle. -/
   unfold transverseLattices
   ext s
   by_cases hj : j = 0 <;> simp [hj]
+
+local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
+
+theorem forall_mem_iff_mem_transverseLattices_chart_zero (s : M) :
+    letI := act
+    (∀ i, 0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 0 := by
+  let := act
+  exact PolynomialLattices.IsDiagonal.forall_mem_iff_mem_chart_zero
+    (coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb) c s
+
+theorem forall_mem_iff_mem_transverseLattices_chart_one (s : M) :
+    letI := act
+    (∀ i, ¬0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 1 := by
+  let := act
+  exact PolynomialLattices.IsDiagonal.forall_mem_iff_mem_chart_one
+    (coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb) hb c s
 
 end QPainleve.IntegralTorus

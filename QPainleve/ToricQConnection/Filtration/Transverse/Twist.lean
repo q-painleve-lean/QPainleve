@@ -57,7 +57,7 @@ local notation "U" => D(0) ⊓ D(1)
 local notation "c'" => transverseTwistCut (fun i ↦ x (v i)) c r s
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 
-local notation "hs" => fun i ↦ projectionX_smul_step (he i) hx
+local notation "hs" => fun i ↦ projectionX_smul_step (he i) x
 local notation "hL" => coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
 
 /-- Twisting by any two integral orders agrees with recomputing the bundle
@@ -87,7 +87,8 @@ theorem eq_transverseTwistIso_iff (φ : E(c) ⊗ 𝒪(r + s) ≅ E(c')) :
     letI := act
     (L(c)).gluedLaurentEquiv ((untwist) ((τ).inv.app U z)) = (L(c')).gluedLaurentEquiv z := by
   let := act
-  rw [← gluedLaurentEquiv_transverseTwistIso_hom_app, Iso.modules_inv_hom_id_app_apply]
+  exact PolynomialLattices.IsDiagonal.gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app
+    hs hL c r s z
 
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivCohomologyOneTwist :

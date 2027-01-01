@@ -121,6 +121,18 @@ abbrev IsDiagonal (P : ι → ℤ → Submodule R M) (b : ι → ℤ) : Prop :=
 variable {L} (hL : IsDiagonal L P b)
 
 include hL in
+theorem IsDiagonal.forall_mem_iff_mem_chart_zero (c : ι → ℤ) (s : M) :
+    (∀ i, 0 < b i → s ∈ P i (c i)) ↔ s ∈ (L c).chart 0 := by
+  rw [← SetLike.mem_coe (p := (L c).chart 0), hL, ite_eq_left rfl]
+  rfl
+
+include hL in
+theorem IsDiagonal.forall_mem_iff_mem_chart_one (hb : ∀ i, b i ≠ 0) (c : ι → ℤ) (s : M) :
+    (∀ i, ¬0 < b i → s ∈ P i (c i)) ↔ s ∈ (L c).chart 1 := by
+  rw [← SetLike.mem_coe (p := (L c).chart 1), hL, ite_eq_right one_ne_zero]
+  exact forall_congr' fun i ↦ by rw [not_lt, le_iff_lt_or_eq, or_iff_left (hb i)]
+
+include hL in
 theorem IsDiagonal.chart_le {c l : ι → ℤ} (h : ∀ i, P i (c i) ≤ P i (l i)) (j : Fin 2) :
     letI := chartPolynomialModule R M j
     (L c).chart j ≤ (L l).chart j := by
