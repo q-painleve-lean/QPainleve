@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Orders of semilinear maps on the formal charts
@@ -70,10 +69,9 @@ private theorem weighted_image (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
         ((torusExpansionMap R i F(f)).restrictScalars R⟦X⟧) : Set _) := by
   have he : torusExpansionMap R i F(f) =
       (z ^ n : R⸨X⸩ˣ) • torusExpansionMap R i (qShiftTorusLinearization R q f) := by
-    let := laurentModuleAt R σM i
-    apply LinearMap.ext_one_tmul
+    rw [eq_iff_comp_torusExpansion]
     intro x
-    rw [← torusExpansion_apply, LinearMap.smul_apply, torusExpansionMap_torusExpansion,
+    rw [LinearMap.smul_apply, torusExpansionMap_torusExpansion,
       torusExpansionMap_torusExpansion, LinearMap.smul_apply, torusExpansion_T_smul]
   rw [Submodule.map_coe, LinearMap.coe_restrictScalars,
     ← semilinearTorusExpansion_qShiftTorusSections_image_formalChart, Set.image_image,

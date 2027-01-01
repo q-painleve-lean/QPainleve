@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import TauCeti.Algebra.Module.Submodule.Map
 public import TauCeti.LinearAlgebra.End.MulGenerator
-import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.RingTheory.Length
 
 /-! # The polynomial lattice on the positive rows of a shift -/
 
@@ -89,5 +88,24 @@ theorem X_pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) (k : ℕ) :
     z ^ k • positiveStep ha hs i n = positiveStep ha hs i (n + k • b i) :=
   TauCeti.pow_smul_eq_add_nsmul (X_smul_positiveStep ha hs hz i) k n
+
+/-- The order-`k` bound lies in the deeper step as soon as its
+weighted width covers the interval. -/
+theorem pow_smul_top_le_range_inclusion_positiveStep (i : Pos) {n l : ℤ}
+    (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
+    {k : ℕ} (hk : l ≤ n + k • b i) :
+    Ideal.span (singleton z : Set R[X]) ^ k • (⊤ : Submodule R[X] (positiveStep ha hs i n)) ≤
+      LinearMap.range (Submodule.inclusion hl) := by
+  rw [range_inclusion, Ideal.span_singleton_pow, ideal_span_singleton_smul,
+    ← TauCeti.range_lsmul_eq_smul_top, ← TauCeti.comap_subtype_map_lsmul,
+    map_lsmul_eq_smul]
+  refine comap_mono (le_trans ?_ (antitone_positiveStep ha hs i hk))
+  clear hk
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', mul_smul, succ_nsmul, ← add_assoc, ← map_lsmul_eq_smul,
+      map_le_iff_le_comap, comap_lsmul_X_positiveStep]
+    exact ih
 
 end QPainleve

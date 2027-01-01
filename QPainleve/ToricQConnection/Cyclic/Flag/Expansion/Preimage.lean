@@ -105,6 +105,32 @@ theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ
     rw [mem_expansionStep, h]
     exact (D.lattice k j).toSubmodule.zero_mem
 
+section
+
+variable {f} {U : Type*} [AddCommMonoid U] [Module R U]
+    {T : W →ₗ[R] U} {g : U →ₗ[R] M} {b : ℤ}
+    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x) (n : ℤ) (j : Fin (r + 1))
+
+include h
+
+/-- Comparison under a coordinate monomial, with no injectivity or
+surjectivity assumption on the map of sections. -/
+theorem comap_expansionStep :
+    (D.expansionStep g (n + m * b) j).comap T = D.expansionStep f n j := by
+  ext x
+  rw [mem_comap, mem_expansionStep, mem_expansionStep, h,
+    ← ProjectiveLattice.mem_toSubmodule, ← ProjectiveLattice.mem_toSubmodule,
+    lattice_add_mul_period]
+  erw [mem_pointwise_smul_iff_inv_smul_mem (g := (unitX : R⸨X⸩ˣ) ^ b), inv_smul_smul]
+
+/-- A surjective comparison translates the row by the corresponding
+multiple of its own period. -/
+theorem map_expansionStep (hT : Function.Surjective T) :
+    (D.expansionStep f n j).map T = D.expansionStep g (n + m * b) j := by
+  rw [← D.comap_expansionStep h n j, map_comap_eq_of_surjective hT]
+
+end
+
 variable {f}
 
 /-- Every intermediate lattice is recovered by taking the power series span

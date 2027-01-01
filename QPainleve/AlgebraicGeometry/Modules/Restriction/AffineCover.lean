@@ -114,9 +114,48 @@ private theorem homEquiv_app_eq_unit_app {U : X.Opens} (h : T ≤ U)
   rw [he M, he N] at hf
   exact hf
 
+omit [M.IsQuasicoherent] in
+/-- A sheaf map preserves the images of restriction to any smaller open. -/
+theorem Hom.mapsTo_range_restrict (φ : M ⟶ N) {V : X.Opens} (h : T ≤ V) :
+    Set.MapsTo (φ.appₗ T) (Set.range (M.presheaf.map (homOfLE h).op))
+      (Set.range (N.presheaf.map (homOfLE h).op)) := by
+  rintro _ ⟨x, rfl⟩
+  rw [Hom.appₗ_apply]
+  exact ⟨φ.app V x, (φ.naturality_apply (homOfLE h) x).symm⟩
+
 variable [N.IsQuasicoherent] {ι : Type*} {U : ι → X.Opens}
   (hu : ∀ i, IsAffineOpen (U i)) (hc : ⨆ i, U i = ⊤)
   (ht : ∀ i, T ≤ U i)
+
+include hu hc in
+/-- If sections over each covering affine embed into sections over a common
+open, a morphism is invertible exactly when it gives bijections on all
+the images. The common open need not be affine. -/
+theorem Hom.isIso_iff_forall_bijOn_range_restrict (φ : M ⟶ N)
+    (hm : ∀ i, Function.Injective (M.presheaf.map (homOfLE (ht i)).op))
+    (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (ht i)).op)) :
+    IsIso φ ↔ ∀ i, Set.BijOn (φ.appₗ T) (Set.range (M.presheaf.map (homOfLE (ht i)).op))
+      (Set.range (N.presheaf.map (homOfLE (ht i)).op)) := by
+  constructor
+  · intro hφ i
+    have hb (W : X.Opens) := ConcreteCategory.bijective_of_isIso (φ.app W)
+    rw [Hom.coe_appₗ, ← Set.image_univ, ← Set.image_univ]
+    exact Set.bijOn_image_image (fun x ↦ (φ.naturality_apply (homOfLE (ht i)) x).symm)
+      (hb (U i)).bijOn_univ (hb T).injective.injOn
+  intro hf
+  refine φ.isIso_of_bijective_app hu hc fun i ↦ ?_
+  have he (x : Γ(M, U i)) : φ.appₗ T (M.presheaf.map (homOfLE (ht i)).op x) =
+      N.presheaf.map (homOfLE (ht i)).op (φ.app (U i) x) := by
+    rw [Hom.appₗ_apply]
+    exact φ.naturality_apply (homOfLE (ht i)) x
+  constructor
+  · intro x y heq
+    apply hm i
+    exact (hf i).injOn (Set.mem_range_self x) (Set.mem_range_self y)
+      (by rw [he, he, heq])
+  · intro y
+    obtain ⟨_, ⟨x, rfl⟩, hx⟩ := (hf i).surjOn (Set.mem_range_self y)
+    exact ⟨x, hn i ((he x).symm.trans hx)⟩
 
 include hT hu hc in
 /-- A linear map over the common affine open extends uniquely iff it
@@ -129,9 +168,8 @@ theorem existsUnique_appₗ_eq_iff_mapsTo
       ∀ i, Set.MapsTo f (Set.range (M.presheaf.map (homOfLE (ht i)).op))
         (Set.range (N.presheaf.map (homOfLE (ht i)).op)) := by
   constructor
-  · rintro ⟨φ, rfl, -⟩ i _ ⟨x, rfl⟩
-    rw [Hom.appₗ_apply]
-    exact ⟨φ.app (U i) x, (φ.naturality_apply (homOfLE (ht i)) x).symm⟩
+  · rintro ⟨φ, rfl, -⟩ i
+    exact φ.mapsTo_range_restrict (ht i)
   intro hf
   let e := fromSpecHomEquiv hT M N
   let F := restrictFunctor hT.fromSpec
@@ -166,28 +204,12 @@ theorem existsUnique_iso_appₗ_eq_iff_bijOn
       ∀ i, Set.BijOn f (Set.range (M.presheaf.map (homOfLE (ht i)).op))
         (Set.range (N.presheaf.map (homOfLE (ht i)).op)) := by
   constructor
-  · rintro ⟨φ, rfl, -⟩ i
-    have hb (W : X.Opens) := ConcreteCategory.bijective_of_isIso (φ.hom.app W)
-    rw [Hom.coe_appₗ, ← Set.image_univ, ← Set.image_univ]
-    exact Set.bijOn_image_image (fun x ↦ (φ.hom.naturality_apply (homOfLE (ht i)) x).symm)
-      (hb (U i)).bijOn_univ (hb T).injective.injOn
+  · rintro ⟨φ, rfl, -⟩
+    exact (φ.hom.isIso_iff_forall_bijOn_range_restrict hu hc ht hm hn).mp inferInstance
   intro hf
   obtain ⟨φ, rfl, hφ⟩ := (existsUnique_appₗ_eq_iff_mapsTo hT hu hc ht hn f).mpr
     fun i ↦ (hf i).mapsTo
-  have : IsIso φ := by
-    refine φ.isIso_of_bijective_app hu hc fun i ↦ ?_
-    have he (x : Γ(M, U i)) : φ.appₗ T (M.presheaf.map (homOfLE (ht i)).op x) =
-        N.presheaf.map (homOfLE (ht i)).op (φ.app (U i) x) := by
-      rw [Hom.appₗ_apply]
-      exact φ.naturality_apply (homOfLE (ht i)) x
-    constructor
-    · intro x y heq
-      apply hm i
-      exact (hf i).injOn (Set.mem_range_self x) (Set.mem_range_self y)
-        (by rw [he, he, heq])
-    · intro y
-      obtain ⟨_, ⟨x, rfl⟩, hx⟩ := (hf i).surjOn (Set.mem_range_self y)
-      exact ⟨x, hn i ((he x).symm.trans hx)⟩
+  have := (φ.isIso_iff_forall_bijOn_range_restrict hu hc ht hm hn).mpr hf
   exact ⟨asIso φ, rfl, fun ψ hψ ↦ Iso.ext (hφ ψ.hom hψ)⟩
 
 end AlgebraicGeometry.Scheme.Modules

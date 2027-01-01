@@ -41,7 +41,7 @@ local notation "Y" => toLinearEquiv B.F
 
 variable (D : CyclicEndFlag p F m a t d L)
 
-private theorem map_expansionStep (g : W ≃ₗ[R] W) (i j : ℤ)
+private theorem smul_expansionStep_of_intertwine (g : W ≃ₗ[R] W) (i j : ℤ)
     (hg : ∀ w, f (g • w) = (z ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
     g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l := by
   ext w
@@ -63,7 +63,7 @@ theorem map_character_expansionStep {e : ℤ}
   rw [← B.characterAction_toLinearMap]
   change B.characterAction (i, j) • D.expansionStep f k l = _
   rw [B.characterAction_smul]
-  apply D.map_expansionStep (i := e * i) (j := j)
+  apply D.smul_expansionStep_of_intertwine (i := e * i) (j := j)
   intro w
   rw [MulAction.apply_ordered_smul hX hY, zpow_mul]
 
