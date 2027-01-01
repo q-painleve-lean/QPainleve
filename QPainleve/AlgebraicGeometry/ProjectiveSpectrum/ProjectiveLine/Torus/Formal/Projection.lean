@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 
@@ -48,6 +47,37 @@ variable {M} {N : (projectiveLine R).Modules}
     {L : Submodule R⟦X⟧ A} {K : Submodule R⟦X⟧ B}
     (hL : span R⸨X⸩ (L : Set A) = ⊤)
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
+
+open scoped Pointwise in
+open TauCeti.LaurentSeries in
+include hp hL in
+/-- Detect translation by the local variable from its action on the
+torus. At infinity this is the inverse global coordinate. -/
+theorem unitX_smul_eq_of_torusExpansion
+    (K : Submodule R⟦X⟧ A) (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔
+      π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ K) :
+    (unitX : R⸨X⸩ˣ) • (L : Set A) = K := by
+  let := laurentModuleAt R M i
+  let := sectionsBaseModule R M U
+  have := isScalarTower_laurentModule R M i
+  let b := LinearEquiv.smulOfUnit (M := A) (unitX : R⸨X⸩ˣ)
+  have he : ∀ y, π y ∈ L ↔ b (π y) ∈ K := by
+    refine (LinearMap.forall_mem_iff_of_expansion_iff
+      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
+      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
+      (g := b.toLinearMap.comp π) (K := K)
+      (τ := RingHom.id _) (fun _ ↦ rfl)).mp ?_
+    intro x
+    have H := hx x
+    rw [torusExpansion_T_smul, zpow_one, Units.smul_def, _root_.map_smul] at H
+    exact H
+  ext w
+  obtain ⟨y, hy⟩ := hp (b.symm w)
+  rw [LinearEquiv.eq_symm_apply] at hy
+  subst w
+  change (unitX : R⸨X⸩ˣ) • π y ∈ (unitX : R⸨X⸩ˣ) • (L : Set A) ↔ _
+  rw [Set.smul_mem_smul_set_iff]
+  exact he y
 
 include hp hL hK
 

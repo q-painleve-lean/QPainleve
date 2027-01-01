@@ -18,7 +18,7 @@ import TauCeti.LinearAlgebra.LinearMap.Range
 /-!
 # Descent of the semilinear shift to punctured factors
 
-Testing one pair of lattice cuts on torus sections detects a shift
+Equality of two lattice tests on torus sections detects a shift
 on formal quotients. The local parameter is rescaled by the inverse
 unit at infinity. The two cuts may differ even for an endomorphism.
 -/
@@ -61,58 +61,9 @@ variable {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     (hL : span R⸨X⸩ (L : Set A) = ⊤)
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
 
-open scoped Pointwise in
-open TauCeti.LaurentSeries in
-include hp hL in
-/-- Detect translation by the local variable from its action on the
-torus. At infinity this is the inverse global coordinate. -/
-theorem unitX_smul_eq_of_torusExpansion
-    (K : Submodule R⟦X⟧ A) (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔
-      π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ K) :
-    (unitX : R⸨X⸩ˣ) • (L : Set A) = K := by
-  let := laurentModuleAt R M i
-  let := sectionsBaseModule R M U
-  have := isScalarTower_laurentModule R M i
-  let b := LinearEquiv.smulOfUnit (M := A) (unitX : R⸨X⸩ˣ)
-  have he : ∀ y, π y ∈ L ↔ b (π y) ∈ K := by
-    refine (LinearMap.forall_mem_iff_of_expansion_iff
-      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
-      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
-      (g := b.toLinearMap.comp π) (K := K)
-      (τ := RingHom.id _) (fun _ ↦ rfl)).mp ?_
-    intro x
-    have H := hx x
-    rw [torusExpansion_T_smul, zpow_one, Units.smul_def, _root_.map_smul] at H
-    exact H
-  ext w
-  obtain ⟨y, hy⟩ := hp (b.symm w)
-  rw [LinearEquiv.eq_symm_apply] at hy
-  subst w
-  change (unitX : R⸨X⸩ˣ) • π y ∈ (unitX : R⸨X⸩ˣ) • (L : Set A) ↔ _
-  rw [Set.smul_mem_smul_set_iff]
-  exact he y
-
 section
 
 include hp hL hK
-
-/-- A single inclusion of preimages along the shift suffices to induce
-a unique semilinear map of the punctured factors. -/
-theorem forall_mem_imp_semilinearTorusExpansion_iff_existsUnique
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
-    (∀ x, π (torusExpansion R M i x) ∈ L → ψ (torusExpansion R N i (g x)) ∈ K) ↔
-      ∃! c : A →ₛₗ[ρ] B, c.comp π = ψ.comp (semilinearTorusExpansion R q i g) ∧
-        Set.MapsTo c L K := by
-  let := laurentModuleAt R M i
-  let := sectionsBaseModule R M U
-  have := isScalarTower_laurentModule R M i
-  have h := LinearMap.forall_mem_imp_of_expansion_iff_existsUniqueₛₗ
-    (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
-    (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL hK
-    (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)
-    (g := ψ.comp (semilinearTorusExpansion R q i g))
-  simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-    semilinearTorusExpansion_torusExpansion] using h
 
 /-- If the expansion followed by the target projection is surjective, the two
 section tests agree exactly when the induced map identifies the lattices. -/
