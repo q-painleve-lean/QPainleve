@@ -42,6 +42,24 @@ def piQuotientBaseChange :
       quotientBaseChangeEquiv S (P i) (s ⊗ₜ[R] x i) := by
   simp [piQuotientBaseChange]
 
+/-- Extension also intertwines reduction along a family of different
+maps out of one source, with varying targets and denominators. -/
+theorem piQuotientBaseChange_comp_pi_mkQ_comp (g : ∀ i, M →ₗ[R] V i) :
+    (piQuotientBaseChange S P).toLinearMap ∘ₗ
+      (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i).baseChange S =
+        LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S := by
+  ext x i
+  simp
+
+/-- A family of quotient tests which is jointly surjective stays so
+after any change of coefficients. -/
+theorem surjective_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) :
+    Function.Surjective
+      (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) := by
+  rw [← piQuotientBaseChange_comp_pi_mkQ_comp]
+  exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
+
 end
 
 variable [Finite ι] (P : ι → Submodule R M)
@@ -52,8 +70,7 @@ local notation "ΔS" => (LinearMap.pi fun i ↦ mkQ (Submodule.baseChange S (P i
 /-- Under this identification the extended map is the new diagonal. -/
 theorem piQuotientBaseChange_comp :
     (piQuotientBaseChange S P).toLinearMap ∘ₗ (Δ).baseChange S = ΔS := by
-  ext x i
-  simp
+  simpa using piQuotientBaseChange_comp_pi_mkQ_comp S P (fun _ ↦ LinearMap.id)
 
 /-- Surjectivity persists for arbitrary extensions. -/
 theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
