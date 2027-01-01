@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
-/-! # Cancelling a map with spanning image in a base change -/
+/-! # Cancellation and restriction of scalars for base change -/
 
 public section
 
@@ -28,3 +28,17 @@ theorem IsBaseChange.comp_iff_of_span_range_eq_top
     IsBaseChange.iff_liftBaseChange_bijective, LinearMap.coe_comp]
   exact ⟨fun h ↦ ⟨⟨h.1.of_comp, hs⟩, h.1.of_comp_right hs, h.2.of_comp⟩,
     fun h ↦ h.2.comp h.1⟩
+
+/-- In a pushout square, scalar extension can be tested after
+restricting the source and target along the parallel sides. -/
+theorem IsBaseChange.restrictScalars_iff_of_isPushout
+    {R S R' S' M N : Type*} [CommSemiring R] [CommSemiring S] [CommRing R'] [CommRing S']
+    [Algebra R S] [Algebra R R'] [Algebra R S'] [Algebra S S'] [Algebra R' S']
+    [IsScalarTower R S S'] [IsScalarTower R R' S'] [Algebra.IsPushout R R' S S']
+    [AddCommGroup M] [Module R M] [Module R' M] [IsScalarTower R R' M]
+    [AddCommMonoid N] [Module R N] [Module S N] [Module R' N] [Module S' N]
+    [IsScalarTower S S' N] [IsScalarTower R' S' N] [IsScalarTower R S N] [IsScalarTower R R' N]
+    (f : M →ₗ[R'] N) :
+    IsBaseChange S (f.restrictScalars R) ↔ IsBaseChange S' f :=
+  ⟨of_restrictScalars (TensorProduct.isBaseChange _ _ _).restrictScalars_of_isPushout,
+    fun hf ↦ hf.restrictScalars_of_isPushout⟩

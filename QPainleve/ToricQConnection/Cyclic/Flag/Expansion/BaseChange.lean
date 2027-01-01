@@ -8,8 +8,6 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.BaseChange
 import QPainleve.ToricQConnection.Cyclic.Flag.Span
-import TauCeti.LinearAlgebra.Span.ScalarTower
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Detecting coefficient extension on joint bounds of cyclic flags
@@ -103,13 +101,10 @@ theorem jointPreimage_eq_span_image_iff
     (hj' : span S⸨X⸩ (Set.range j') = ⊤) :
     jointPreimage E j' k s = span S (i '' jointPreimage D j k s) ↔
       ∀ l, span S⟦X⟧ (f l '' st(D,l)) = st(E,l) := by
-  refine ⟨fun he l ↦ ?_, jointPreimage_eq_span_image D E hi hf h hz hj hF k s⟩
-  apply (span_image_translate_iff D E hF k s l).mp
-  rw [← span_image_jointPreimage D hz hj k s l, ← span_image_jointPreimage E hz' hj' k s l,
-    he, span_image_span]
-  let e := (LinearMap.proj l).comp j'
-  change _ = span S⟦X⟧ (e '' (span S (i '' jointPreimage D j k s) : Set W'))
-  rw [span_image_span, Set.image_image, Set.image_image]
-  simp only [e, LinearMap.comp_apply, LinearMap.proj_apply, h]
+  rw [jointPreimage_def, jointPreimage_def]
+  exact (hi.comap_pi_restrictScalars_eq_span_image_iff hf h hz hj
+    (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top) hz' hj'
+    (fun l ↦ ((E l).lattice (k l) (s l)).span_eq_top)).trans
+      (forall_congr' fun l ↦ span_image_translate_iff D E hF k s l)
 
 end QPainleve.ToricQConnection.CyclicEndFlag
