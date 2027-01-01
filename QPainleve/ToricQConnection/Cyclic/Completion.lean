@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Restriction
+public import QPainleve.Algebra.Module.Submodule.IntModule
 public import QPainleve.RingTheory.AdicCompletion.Rescale
 import QPainleve.RingTheory.AdicCompletion.Period
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
@@ -19,6 +20,12 @@ import TauCeti.Algebra.Group.Action.Basic
 The lattice can have a nontrivial intersection of all its translates.
 The completed turn and parameter act on the completion without a choice
 of splitting. They recover the original first quotient.
+
+Over a semiring, a submodule need not inherit additive inverses. The integer
+action used here is automatic over a ring. In general it is supplied by
+`Module.compHom L (Int.castRingHom S)` from the action of the ring of definition.
+Using `Submodule.addCommGroupOfIntModule` keeps the additive group of the lattice
+definitionally compatible with the one inherited over a coefficient ring.
 -/
 
 public noncomputable section
@@ -32,11 +39,15 @@ open LinearMap (mapFiltered mapFiltered_of mapFiltered_pow_of
 
 namespace QPainleve.ToricQConnection.HasCyclicStep
 
-variable {R S M : Type*} [CommRing R] [CommRing S] [SMul R S]
+variable {R S M : Type*} [CommSemiring R] [CommRing S] [SMul R S]
     [AddCommGroup M] [Module R M] {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
     {L : Submodule R M} [Module S L] [IsScalarTower R S L] {t : S}
     (c : HasCyclicStep z F m a u v L) (h : F * z = smulOfUnit p * z * F)
     (ht : ∀ x : L, (t • x).val = z x.val)
+
+variable [Module ℤ L]
+
+attribute [local instance] Submodule.addCommGroupOfIntModule
 
 local notation "I" => Ideal.span (singleton t : Set S)
 local notation "W" => AdicCompletion I L

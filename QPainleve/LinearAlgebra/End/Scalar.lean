@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Ideal.Operations
+import TauCeti.Algebra.Group.Action.Basic
 import TauCeti.RingTheory.Ideal.Operations
 
 /-! # The image of a scalar endomorphism as an ideal multiple -/
@@ -15,12 +16,16 @@ public section
 open scoped Pointwise
 open Submodule
 
+local instance {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M] :
+    SMulCommClass S R M := TauCeti.smulCommClass_of_isScalarTower S
+
 namespace LinearMap
 
 /-- The range of scalar multiplication is the principal ideal multiple
 viewed over the coefficient ring. -/
-theorem range_toLinearMap_smul {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
-    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M] [SMulCommClass S R M]
+theorem range_distribSMulToLinearMap {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
     (z : S) :
     range (DistribSMul.toLinearMap R M z) =
       (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R := by
@@ -31,7 +36,7 @@ theorem range_toLinearMap_smul {R S M : Type*} [Semiring R] [CommSemiring S] [SM
 principal ideal, in the form used for quotients and minors. -/
 theorem range_smul_id {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] (c : R) :
     range (c • (id : M →ₗ[R] M)) = (Ideal.span {c} : Ideal R) • (⊤ : Submodule R M) := by
-  exact range_toLinearMap_smul (R := R) (M := M) c
+  exact range_distribSMulToLinearMap (R := R) (M := M) c
 
 end LinearMap
 
@@ -39,7 +44,7 @@ end LinearMap
 corresponding ideal multiple is contained in the original range. -/
 theorem Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
     {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
-    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M] [SMulCommClass S R M]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
     {z : S} {f : Module.End R M} {m : ℕ}
     (h : LinearMap.range (DistribSMul.toLinearMap R M z) ≤ LinearMap.range (f ^ m))
     (hm : 0 < m) :
@@ -47,5 +52,5 @@ theorem Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
   have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
     (LinearMap.iterateRange f).monotone hm
   rw [pow_one] at he
-  rw [← LinearMap.range_toLinearMap_smul]
+  rw [← LinearMap.range_distribSMulToLinearMap]
   exact h.trans he
