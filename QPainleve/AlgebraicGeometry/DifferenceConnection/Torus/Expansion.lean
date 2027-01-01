@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Factor
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
-public import QPainleve.ToricQConnection.Torus.Operators
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Operators
 import QPainleve.Logic.Predicate
 import TauCeti.LinearAlgebra.Span.Basic
 
@@ -26,10 +26,10 @@ open scoped LaurentSeries
 open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 
-open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
+open TauCeti.AlgebraicGeometry
 open QPainleve.IntegralTorus
 
-namespace QPainleve.ToricQConnection
+namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 universe u
 
@@ -68,7 +68,7 @@ theorem mem_intertwiners_torusOperatorsEquiv_ofRescale_iff (α : Conn(M))
   have := isScalarTower_laurentModule R M 0
   rw [torusOperatorsEquiv_apply, Operators.mem_intertwiners_ofLaurentShift_ofRescale_iff,
     and_comm, ← existsUnique_comp_torusExpansion_iff R i u]
-  refine (existsUnique_and_iff fun π hπ ↦ ?_).symm
+  refine (QPainleve.existsUnique_and_iff fun π hπ ↦ ?_).symm
   let L : V →ₛₗ[((TauCeti.LaurentSeries.rescale p).toRingEquiv : R⸨X⸩ →+* R⸨X⸩)] V :=
     { toFun := G, map_add' := map_add G, map_smul' := hG }
   refine (semiconj_semilinearTorusExpansion_iff R q i F(α) L π).trans ?_
@@ -88,11 +88,11 @@ theorem mem_intertwiners_torusOperatorsEquiv_and_span_eq_top_iff (α : Conn(M))
           Function.Semiconj π (semilinearTorusExpansion R q i F(α)) G) ∧
         Function.Surjective π := by
   rw [mem_intertwiners_torusOperatorsEquiv_ofRescale_iff]
-  refine (existsUnique_and_iff fun π hπ ↦ ?_).symm
+  refine (QPainleve.existsUnique_and_iff fun π hπ ↦ ?_).symm
   let := laurentModuleAt R M i
   have he : π ∘ torusExpansion R M i = ⇑u := funext hπ.1
   rw [← he, ← Submodule.span_range_eq_span_range_comp_of_span_eq_top
     (isBaseChange_torusExpansion R M i).span_range_eq_top π,
     ← LinearMap.coe_range, Submodule.span_eq, LinearMap.range_eq_top]
 
-end QPainleve.ToricQConnection
+end TauCeti.AlgebraicGeometry.projectiveLine

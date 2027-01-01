@@ -23,10 +23,10 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 
-open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
+open TauCeti.AlgebraicGeometry
 open QPainleve.IntegralTorus
 
-namespace QPainleve.ToricQConnection
+namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 universe u
 
@@ -126,6 +126,6 @@ theorem existsUnique_horizontal_iff (α : Conn(M)) (β : Conn(N))
   rw [and_comm]
   refine Iff.trans (existsUnique_congr fun x ↦ (and_congr_right fun _ ↦
     and_comm).trans and_assoc.symm) ?_
-  exact existsUnique_and_iff fun x hx ↦ by rw [hx.1]
+  exact QPainleve.existsUnique_and_iff fun x hx ↦ by rw [hx.1]
 
-end QPainleve.ToricQConnection
+end TauCeti.AlgebraicGeometry.projectiveLine

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Extension
-public import QPainleve.ToricQConnection.Torus.Operators
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Operators
 
 /-!
 # Horizontal extension of quantum torus intertwiners
