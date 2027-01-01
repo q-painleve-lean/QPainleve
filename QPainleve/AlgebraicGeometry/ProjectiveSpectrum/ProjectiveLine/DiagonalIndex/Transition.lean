@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Maps
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Cokernel
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Map
 
 /-!
 # Cohomology transitions for glued polynomial lattices
@@ -62,15 +63,14 @@ variable {su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ)}
 theorem cokernelEquivCohomologyOne_symm_glueMap_id (s : Cohomology E(L) 1) :
     (K.cokernelEquivCohomologyOne B p hu' hv' su' sv').symm (cohomologyMap φ 1 s) =
       cokernelPiMap hAB ((L.cokernelEquivCohomologyOne A p hu hv su sv).symm s) := by
-  classical
-  have := L.bundle.property.2
-  obtain ⟨z, rfl⟩ := projectiveLine.mayerVietorisBoundaryLinear_surjective R E(L) s
-  rw [← coe_cohomologyMapLinear, mayerVietorisBoundaryLinear_naturality,
-    cokernelEquivCohomologyOne_symm_boundary, cokernelEquivCohomologyOne_symm_boundary,
-    gluedLaurentEquiv_glueMap_app, LinearMap.id_apply, toCokernelPi_apply, toCokernelPi_apply,
-    cokernelPiMap_mk]
-  congr 1
-  funext i
-  split <;> simp only [factor_mk, map_zero]
+  rw [cokernelEquivCohomologyOne_symm_apply, cokernelEquivCohomologyOne_symm_apply,
+    cokernelPiMap_def, ← coe_cohomologyMapBaseLinear R (projectiveLine R) φ 1]
+  symm
+  refine cohomologyOneToCokernelPi_naturality _ _ _ _ _ _ _ φ _root_.id ?_ _
+    (fun i ↦ factor (hAB i)) (fun i w ↦ factor_mk (hAB i) w) _ _ _ _ s
+  intro w
+  apply K.gluedLaurentEquiv.injective
+  rw [gluedLaurentEquiv_glueMap_app, gluedBaseEquiv_symm_apply, gluedBaseEquiv_symm_apply,
+    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, LinearMap.id_apply, id_eq]
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

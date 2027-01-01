@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Twist
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Splitting
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Detection
 
 /-! # Detecting the splitting of transverse bundles by intersections -/
 
@@ -20,48 +20,6 @@ open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
 universe u
 
 namespace QPainleve.IntegralTorus
-
-section
-
-variable {ι : Type*} [Finite ι] {R M : Type u} [CommRing R]
-    [AddCommGroup M] [Module R M] {q : Rˣ}
-    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
-    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (hD : Function.Surjective (filtrationDiagonal P d))
-    [Module.Finite R (intersectionStep P d)] [Module.Projective R (intersectionStep P d)]
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-
-variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hu : ∀ i, IsPrimitive (v i))
-    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
-    (hp : ∀ i, Module.Projective R ((P i 0).Subquotient (P i 1)))
-    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
-
-local notation "E" => ObjectProperty.FullSubcategory.obj
-  (transverseBundle ha hex hD hq he hu hf hp hx hb c)
-local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
-local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
-local notation "c(" t ")" => transverseTwistCut (fun i ↦ x (v i)) c 0 t
-
-/-- All twists can be read by moving the negative rays alone. -/
-theorem finrank_cohomologyZero_transverseBundle_twist (t : ℤ) :
-    finrank R (Cohomology (E ⊗ 𝒪(t)) 0) = finrank R (intersectionStep P c(t)) := by
-  exact PolynomialLattices.IsDiagonal.finrank_cohomologyZero_twist (projectionX_smul_step he hx)
-    (isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb) hb c t
-
-/-- For any given splitting, even over a nonreduced base, multiplicities
-are second differences of the dimensions of three intersections. -/
-theorem card_degree_transverseBundle_of_split [Nontrivial R] {J : Type*} [Fintype J]
-    (w : J → ℤ) (e : E ≅ ⨁ fun j ↦ 𝒪(w j)) (n : ℤ) :
-    Fintype.card {j // w j = n} =
-      finrank R (intersectionStep P c(-n)) + finrank R (intersectionStep P c(-n - 2)) -
-        2 * finrank R (intersectionStep P c(-n - 1)) := by
-  exact PolynomialLattices.IsDiagonal.card_degree_of_split (projectionX_smul_step he hx)
-    (isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb) hb c w n e
-
-end
 
 variable {ι : Type*} [Finite ι] {R M : Type u} [Field R]
     [AddCommGroup M] [Module R M] {q : Rˣ}
@@ -83,16 +41,6 @@ local notation "B" => transverseBundle ha hex hD hq he hu hf
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 local notation "c(" t ")" => transverseTwistCut (fun i ↦ x (v i)) c 0 t
-
-/-- Over a field the intersection dimensions determine the isomorphism
-class, allowing a comparison bundle of any rank. -/
-theorem nonempty_iso_transverseBundle_iff_finrank_intersectionStep
-    (V : FiniteLocallyFreeSheaf (projectiveLine R)) :
-    Nonempty ((B).obj ≅ V.obj) ↔ ∀ t : ℤ,
-      finrank R (intersectionStep P c(t)) = finrank R (Cohomology (V.obj ⊗ 𝒪(t)) 0) := by
-  exact PolynomialLattices.IsDiagonal.nonempty_iso_iff_finrank_intersectionStep
-    (projectionX_smul_step he hx)
-    (isDiagonal_transverseLattices ha hex hD hq he hu hf (fun _ ↦ inferInstance) hx hb) hb c V
 
 local notation "V" => transverseBundle ha hex hD hq he hu hf
   (fun _ ↦ Module.Projective.of_free) hx hb c(1)

@@ -237,6 +237,16 @@ theorem IsDiagonal.eq_twistIso_iff :
     cohomologyMapBaseLinear_apply, cohomologyZeroEquiv_naturality, ← Hom.naturality_apply,
     IsDiagonal.gluedLaurentEquiv_twistIso_hom_app]
 
+@[simp] theorem IsDiagonal.cohomologyZeroTwistEquiv_symm_apply (hb : ∀ i, b i ≠ 0)
+    (w : intersectionStep P c') :
+    letI := act
+    (untwist) ((E(c) ⊗ 𝒪(r + s)).presheaf.map (U).leTop.op (cohomologyZeroEquiv _
+      ((IsDiagonal.cohomologyZeroTwistEquiv hs hL c r s hb).symm w))) =
+        (L c).gluedLaurentEquiv.symm w.val := by
+  let := act
+  rw [LinearEquiv.eq_symm_apply,
+    ← IsDiagonal.cohomologyZeroTwistEquiv_apply hs hL c r s hb, LinearEquiv.apply_symm_apply]
+
 include hL hs in
 theorem IsDiagonal.nonempty_iso_infinityTwistDown :
     letI := act

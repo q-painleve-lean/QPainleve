@@ -30,55 +30,16 @@ universe u
 
 namespace QPainleve.IntegralTorus
 
-section
-
-variable {ι : Type*} [Finite ι] {R M : Type*} [CommRing R]
-    [AddCommGroup M] [Module R M] {q : Rˣ}
-    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
-    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (hD : Function.Surjective (filtrationDiagonal P d))
-    [Module.Finite R (intersectionStep P d)] [Module.Projective R (intersectionStep P d)]
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-
-variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+/-- The normalized projection translates a ray filtration by its signed weight. -/
+theorem projectionX_smul_step {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {q : Rˣ} {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hu : ∀ i, IsPrimitive (v i))
-    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
-    (hp : ∀ i, Module.Projective R ((P i 0).Subquotient (P i 1)))
-    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ) (r s : ℤ)
-
-local notation "L(" r ")" => transverseLattices ha hex hD hq he hu hf hp hx hb r
-local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
-  (Orientation.projectionX o h q x)
-local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
-local notation "c'" => transverseTwistCut (fun i ↦ x (v i)) c r s
-
-omit [Finite ι] in
-include he hx in
-theorem projectionX_smul_step (i : ι) (n : ℤ) :
-    X • P i n = P i (n + x (v i)) := by
+    {v : N} {P : ℤ → Submodule R M} (he : IsRayEquivariant a v P)
+    {x : Dual ℤ N} (hx : IsPrimitive x) (n : ℤ) :
+    Units.map a.toMonoidHom (o.projectionX h q x) • P n = P (n + x v) := by
   obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
   erw [← o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
-  exact (he i).X_smul a hw n
-
-theorem isDiagonal_transverseLattices :
-    letI := act
-    PolynomialLattices.IsDiagonal (transverseLattices ha hex hD hq he hu hf hp hx hb)
-      P (fun i ↦ x (v i)) :=
-  coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
-
-/-- The two shifted chart images are exactly the charts at the twisted cut,
-with no choice of splitting on the projective line. -/
-theorem image_T_smul_transverseLattices_chart (j : Fin 2) :
-    letI := act
-    (fun z : M ↦ (T (if j = 0 then -r else s) : R[T;T⁻¹]) • z) '' ((L(c)).chart j : Set M) =
-      ((L(c')).chart j : Set M) := by
-  let := act
-  exact PolynomialLattices.IsDiagonal.image_T_smul_chart (projectionX_smul_step he hx)
-    (isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb) c r s j
-
-end
+  exact he.X_smul a hw n
 
 variable {ι : Type*} [Finite ι] {R M : Type u} [CommRing R]
     [AddCommGroup M] [Module R M] {q : Rˣ}
@@ -109,61 +70,18 @@ local notation "U" => D(0) ⊓ D(1)
 local notation "c'" => transverseTwistCut (fun i ↦ x (v i)) c r s
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 
-local notation "hs" => projectionX_smul_step he hx
-local notation "hL" => isDiagonal_transverseLattices ha hex hD hq he hu hf hp hx hb
+local notation "hs" => fun i ↦ projectionX_smul_step (he i) hx
+local notation "hL" => coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
 
 /-- Twisting by any two integral orders agrees with recomputing the bundle
 at the corresponding cut. The comparison is the identity on the common
 Laurent module in the specified trivialization. -/
-def transverseTwistIso : E(c) ⊗ 𝒪(r + s) ≅ E(c') := by
+abbrev transverseTwistIso : E(c) ⊗ 𝒪(r + s) ≅ E(c') := by
   let := act
   exact PolynomialLattices.IsDiagonal.twistIso hs hL c r s
 
 local notation "τ" => transverseTwistIso ha hex hD hq he hu hf hp hx hb c r s
 local notation "untwist" => untwistOnTorus R E(c) r s
-
-theorem eq_transverseTwistIso_iff (φ : E(c) ⊗ 𝒪(r + s) ≅ E(c')) :
-    letI := act
-    φ = τ ↔ ∀ z : Γ(E(c) ⊗ 𝒪(r + s), U),
-      (L(c')).gluedLaurentEquiv (φ.hom.app U z) = (L(c)).gluedLaurentEquiv ((untwist) z) := by
-  let := act
-  exact PolynomialLattices.IsDiagonal.eq_twistIso_iff hs hL c r s φ
-
-@[simp] theorem gluedLaurentEquiv_transverseTwistIso_hom_app (z : Γ(E(c) ⊗ 𝒪(r + s), U)) :
-    letI := act
-    (L(c')).gluedLaurentEquiv ((τ).hom.app U z) = (L(c)).gluedLaurentEquiv ((untwist) z) := by
-  let := act
-  exact PolynomialLattices.IsDiagonal.gluedLaurentEquiv_twistIso_hom_app hs hL c r s z
-
-@[simp] theorem gluedLaurentEquiv_untwistOnTorus_transverseTwistIso_inv_app (z : Γ(E(c'), U)) :
-    letI := act
-    (L(c)).gluedLaurentEquiv ((untwist) ((τ).inv.app U z)) = (L(c')).gluedLaurentEquiv z := by
-  let := act
-  rw [← gluedLaurentEquiv_transverseTwistIso_hom_app, Iso.modules_inv_hom_id_app_apply]
-
-/-- Global sections of the twist are the intersection at the shifted cut. -/
-def cohomologyZeroTwistEquivIntersectionStep :
-    Cohomology (E(c) ⊗ 𝒪(r + s)) 0 ≃ₗ[R] intersectionStep P c' :=
-  PolynomialLattices.IsDiagonal.cohomologyZeroTwistEquiv hs hL c r s hb
-
-@[simp] theorem cohomologyZeroTwistEquivIntersectionStep_apply
-    (z : Cohomology (E(c) ⊗ 𝒪(r + s)) 0) :
-    letI := act
-    (cohomologyZeroTwistEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c r s z).val =
-      (L(c)).gluedLaurentEquiv ((untwist) ((E(c) ⊗ 𝒪(r + s)).presheaf.map (U).leTop.op
-        (cohomologyZeroEquiv _ z))) := by
-  let := act
-  exact PolynomialLattices.IsDiagonal.cohomologyZeroTwistEquiv_apply hs hL c r s hb z
-
-@[simp] theorem cohomologyZeroTwistEquivIntersectionStep_symm_apply (w : intersectionStep P c') :
-    letI := act
-    (untwist) ((E(c) ⊗ 𝒪(r + s)).presheaf.map (U).leTop.op (cohomologyZeroEquiv _
-      ((cohomologyZeroTwistEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c r s).symm w))) =
-        (L(c)).gluedLaurentEquiv.symm w.val := by
-  let := act
-  rw [LinearEquiv.eq_symm_apply,
-    ← cohomologyZeroTwistEquivIntersectionStep_apply ha hex hD hq he hu hf hp hx hb c r s,
-    LinearEquiv.apply_symm_apply]
 
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivCohomologyOneTwist :
@@ -191,7 +109,8 @@ theorem cokernelFiltrationDiagonalEquivCohomologyOneTwist_mk
     mayerVietorisBoundaryLinear_naturality]
   congr 1
   apply (L(c')).gluedLaurentEquiv.injective
-  rw [gluedLaurentEquiv_transverseTwistIso_hom_app, LinearEquiv.apply_symm_apply,
+  rw [transverseTwistIso, PolynomialLattices.IsDiagonal.gluedLaurentEquiv_twistIso_hom_app,
+    LinearEquiv.apply_symm_apply,
     LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-- On a boundary, untwist the Laurent representative and take its
@@ -208,7 +127,8 @@ principal parts on the negative rays. -/
   rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply, cohomologyMapBaseLinear_apply,
     ← cohomologyMapLinear_apply, mayerVietorisBoundaryLinear_naturality,
-    cokernelFiltrationDiagonalEquiv_symm_boundary, gluedLaurentEquiv_transverseTwistIso_hom_app]
+    cokernelFiltrationDiagonalEquiv_symm_boundary, transverseTwistIso,
+    PolynomialLattices.IsDiagonal.gluedLaurentEquiv_twistIso_hom_app]
 
 local notation "vCut" => transverseTwistCut (fun i ↦ x (v i)) c 0 1
 

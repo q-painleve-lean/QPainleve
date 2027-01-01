@@ -27,6 +27,11 @@ def cokernelPiMap :
   (range Δ(A)).mapQ (range Δ(B)) (piMap fun i ↦ factor (h i)) (by
     rw [← map_le_iff_le_comap, ← range_comp, Subquotient.piMap_factor_comp_pi_mkQ])
 
+theorem cokernelPiMap_def :
+    cokernelPiMap h =
+      (range Δ(A)).mapQ (range Δ(B)) (piMap fun i ↦ factor (h i)) (by
+        rw [← map_le_iff_le_comap, ← range_comp, Subquotient.piMap_factor_comp_pi_mkQ]) := by rfl
+
 @[simp] theorem cokernelPiMap_mk (y : ∀ i, M ⧸ A i) :
     cokernelPiMap h (Quotient.mk y) = Quotient.mk (fun i ↦ factor (h i) (y i)) :=
   by rw [cokernelPiMap, mapQ_apply]; rfl
