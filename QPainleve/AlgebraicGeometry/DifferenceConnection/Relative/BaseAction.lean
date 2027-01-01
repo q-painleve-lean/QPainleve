@@ -45,6 +45,44 @@ def scalarOfFixed (r : Γ(X, ⊤)) (hr : σ.appTop r = r) : E ⟶ E := by
   unfold scalarOfFixed
   rfl
 
+/-- Zero acts by the zero morphism. -/
+@[simp] theorem scalarOfFixed_zero :
+    scalarOfFixed E 0 (map_zero σ.appTop.hom) = 0 := by
+  apply hom_ext
+  apply ObjectProperty.hom_ext
+  change (scalarOfFixed E 0 (map_zero σ.appTop.hom)).hom.hom.hom = 0
+  simp only [scalarOfFixed_hom, globalSectionsSmul_zero]
+
+/-- One acts by the identity. -/
+@[simp] theorem scalarOfFixed_one :
+    scalarOfFixed E 1 (map_one σ.appTop.hom) = 𝟙 E := by
+  apply hom_ext
+  apply ObjectProperty.hom_ext
+  change (scalarOfFixed E 1 (map_one σ.appTop.hom)).hom.hom.hom = 𝟙 E.sheaf.obj
+  simp only [scalarOfFixed_hom, globalSectionsSmul_one]
+
+/-- Addition of scalars gives addition of horizontal morphisms. -/
+theorem scalarOfFixed_add (r s : Γ(X, ⊤)) (hr : σ.appTop r = r)
+    (hs : σ.appTop s = s) :
+    scalarOfFixed E (r + s) (by rw [map_add, hr, hs]) =
+      scalarOfFixed E r hr + scalarOfFixed E s hs := by
+  apply hom_ext
+  apply ObjectProperty.hom_ext
+  change (scalarOfFixed E (r + s) (by rw [map_add, hr, hs])).hom.hom.hom =
+    (scalarOfFixed E r hr).hom.hom.hom + (scalarOfFixed E s hs).hom.hom.hom
+  simp only [scalarOfFixed_hom, globalSectionsSmul_add]
+
+/-- Multiplication of scalars gives composition of horizontal morphisms. -/
+theorem scalarOfFixed_mul (r s : Γ(X, ⊤)) (hr : σ.appTop r = r)
+    (hs : σ.appTop s = s) :
+    scalarOfFixed E (r * s) (by rw [map_mul, hr, hs]) =
+      scalarOfFixed E s hs ≫ scalarOfFixed E r hr := by
+  apply hom_ext
+  apply ObjectProperty.hom_ext
+  change (scalarOfFixed E (r * s) (by rw [map_mul, hr, hs])).hom.hom.hom =
+    (scalarOfFixed E s hs).hom.hom.hom ≫ (scalarOfFixed E r hr).hom.hom.hom
+  simp only [scalarOfFixed_hom, globalSectionsSmul_mul]
+
 /-- Multiplication by a fixed function commutes with horizontal maps. -/
 @[reassoc] theorem scalarOfFixed_naturality {F : RelativeDifferenceConnection σ I}
     (f : E ⟶ F) (r : Γ(X, ⊤)) (hr : σ.appTop r = r) :
@@ -63,34 +101,22 @@ def baseAction (hp : σ ≫ p = p) : Γ(S, ⊤) →+* End E := by
     RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r
   exact {
     toFun r := .of (scalarOfFixed E (p.appTop r) (fixed r))
-    map_one' := by
-      apply End.ext
-      apply hom_ext
-      apply ObjectProperty.hom_ext
-      change (scalarOfFixed E _ (fixed 1)).hom.hom.hom = 𝟙 E.sheaf.obj
-      rw [scalarOfFixed_hom, map_one, globalSectionsSmul_one]
-    map_mul' r s := by
-      apply End.ext
-      apply hom_ext
-      apply ObjectProperty.hom_ext
-      change (scalarOfFixed E _ (fixed (r * s))).hom.hom.hom =
-        (scalarOfFixed E _ (fixed s)).hom.hom.hom ≫
-          (scalarOfFixed E _ (fixed r)).hom.hom.hom
-      rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_mul, globalSectionsSmul_mul]
     map_zero' := by
       apply End.ext
-      apply hom_ext
-      apply ObjectProperty.hom_ext
-      change (scalarOfFixed E _ (fixed 0)).hom.hom.hom = 0
-      rw [scalarOfFixed_hom, map_zero, globalSectionsSmul_zero]
+      simp only [map_zero]
+      exact scalarOfFixed_zero E
+    map_one' := by
+      apply End.ext
+      simp only [map_one]
+      exact scalarOfFixed_one E
     map_add' r s := by
       apply End.ext
-      apply hom_ext
-      apply ObjectProperty.hom_ext
-      change (scalarOfFixed E _ (fixed (r + s))).hom.hom.hom =
-        (scalarOfFixed E _ (fixed r)).hom.hom.hom +
-          (scalarOfFixed E _ (fixed s)).hom.hom.hom
-      rw [scalarOfFixed_hom, scalarOfFixed_hom, scalarOfFixed_hom, map_add, globalSectionsSmul_add]
+      simp only [map_add]
+      exact scalarOfFixed_add E _ _ (fixed r) (fixed s)
+    map_mul' r s := by
+      apply End.ext
+      simp only [map_mul]
+      exact scalarOfFixed_mul E _ _ (fixed r) (fixed s)
   }
 
 /-- The underlying module map multiplies by the pullback of the base function. -/
@@ -114,6 +140,12 @@ def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
       globalSectionsSmul E.sheaf.obj (p.appTop c) := by
   unfold baseAut
   exact baseAction_apply E p hp c
+
+/-- The inverse acts on the sheaf by the inverse unit. -/
+@[simp] theorem baseAut_inv_apply (c : Γ(S, ⊤)ˣ) :
+    (baseAut E p hp c).asIso.inv.hom.hom.hom =
+      globalSectionsSmul E.sheaf.obj (p.appTop ↑c⁻¹) := by
+  simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using baseAut_apply E p hp c⁻¹
 
 /-- The automorphism induced by a unit is natural in the connection. -/
 @[reassoc] theorem baseAut_naturality {F : RelativeDifferenceConnection σ I}

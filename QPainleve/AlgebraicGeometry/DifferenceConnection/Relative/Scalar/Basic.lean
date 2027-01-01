@@ -36,6 +36,34 @@ def scalarHom (c : R) : E ⟶ E :=
   rw [scalarHom, baseAction_apply, smul_eq_comp_globalSectionsSmul, Category.id_comp,
     baseRingToGlobalSections_apply]
 
+/-- Zero acts by the zero morphism. -/
+@[simp] theorem scalarHom_zero :
+    scalarHom E (0 : R) = 0 := by
+  unfold scalarHom
+  rw [map_zero, map_zero]
+  rfl
+
+/-- One acts by the identity. -/
+@[simp] theorem scalarHom_one :
+    scalarHom E (1 : R) = 𝟙 E := by
+  unfold scalarHom
+  rw [map_one, map_one]
+  rfl
+
+/-- Addition of scalars gives addition of horizontal morphisms. -/
+theorem scalarHom_add (r s : R) :
+    scalarHom E (r + s) = scalarHom E r + scalarHom E s := by
+  unfold scalarHom
+  rw [map_add, map_add]
+  rfl
+
+/-- Multiplication of scalars gives composition of horizontal morphisms. -/
+theorem scalarHom_mul (r s : R) :
+    scalarHom E (r * s) = scalarHom E s ≫ scalarHom E r := by
+  unfold scalarHom
+  rw [map_mul, map_mul]
+  rfl
+
 /-- The action of the units of the base ring on a relative difference connection. -/
 def scalarAut : Rˣ →* Aut E :=
   (baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
@@ -53,6 +81,11 @@ theorem scalarAut_apply (c : Rˣ) :
   rw [scalarHom_hom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
     baseRingToGlobalSections_apply, scalarAut_apply, baseAut_apply]
   rfl
+
+/-- The inverse automorphism acts by the inverse unit. -/
+@[simp] theorem scalarAut_inv (c : Rˣ) :
+    (scalarAut E c).asIso.inv = scalarHom E (↑c⁻¹ : R) := by
+  simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using scalarAut_hom E c⁻¹
 
 /-- Every horizontal morphism commutes with the action of the base ring. -/
 @[reassoc] theorem scalarHom_naturality {F : RelativeDifferenceConnection σ I} (f : E ⟶ F) (c : R) :

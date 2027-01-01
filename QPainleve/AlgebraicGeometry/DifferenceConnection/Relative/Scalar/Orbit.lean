@@ -36,6 +36,11 @@ variable {I}
     (baseScalarAction I p hp c).asIso.hom.app E = (baseAut E p hp c).asIso.hom := by
   simp [baseScalarAction]
 
+/-- Evaluation of the inverse action gives the inverse base automorphism. -/
+@[simp] theorem baseScalarAction_inv_app (E : C) (c : Γ(S, ⊤)ˣ) :
+    (baseScalarAction I p hp c).asIso.inv.app E = (baseAut E p hp c).asIso.inv := by
+  simp [baseScalarAction]
+
 /-- The subgroup removed by the orbit quotient is exactly the image of the base units. -/
 theorem scalarSubgroup_baseScalarAction (E : C) :
     (baseScalarAction I p hp).scalarSubgroup E = (baseAut E p hp).range := by
@@ -57,13 +62,19 @@ def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
   rw [scalarAction, MonoidHom.comp_apply, baseScalarAction_hom_app]
   rw [← scalarAut_hom, scalarAut_apply]
 
+/-- The inverse affine action evaluates to multiplication by the inverse unit. -/
+@[simp] theorem scalarAction_inv_app (E : C) (c : Rˣ) :
+    (scalarAction (σ := σ) R I c).asIso.inv.app E = scalarHom E (↑c⁻¹ : R) := by
+  simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using scalarAction_hom_app E c⁻¹
+
 /-- The affine scalar subgroup is the image of the units of the base ring. -/
 theorem scalarSubgroup_scalarAction (E : C) :
     (scalarAction (σ := σ) R I).scalarSubgroup E = (scalarAut E : Rˣ →* Aut E).range := by
-  ext z
-  rw [MonoidHom.mem_scalarSubgroup_iff, MonoidHom.mem_range]
-  exact exists_congr fun c ↦ by
-    rw [Aut.ext_iff, Iso.ext_iff, scalarAction_hom_app, scalarAut_hom]
+  rw [MonoidHom.scalarSubgroup_def, scalarAction, ← MonoidHom.comp_assoc, baseScalarAction,
+    Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
+  congr 1
+  ext c : 1
+  exact (scalarAut_apply E c).symm
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
 their underlying maps differ by multiplication by a base unit. -/
