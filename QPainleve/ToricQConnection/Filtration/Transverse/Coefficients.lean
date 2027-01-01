@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
-public import QPainleve.Algebra.QuantumTorus.Projection.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Coefficients
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat

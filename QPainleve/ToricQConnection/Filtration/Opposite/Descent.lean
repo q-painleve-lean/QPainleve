@@ -9,7 +9,7 @@ public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Finite
-public import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
 import TauCeti.RingTheory.Ideal.Operations
 
