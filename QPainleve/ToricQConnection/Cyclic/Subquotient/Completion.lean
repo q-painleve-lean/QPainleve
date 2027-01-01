@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Completion
 public import QPainleve.ToricQConnection.Cyclic.Subquotient.Turn
 import QPainleve.RingTheory.AdicCompletion.Filtered.Quotient
-import TauCeti.LinearAlgebra.LinearEquiv.Basic
+import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.Algebra.Group.Action.Basic
 
 /-! # The first cyclic quotient and its turn after completion -/
@@ -31,7 +31,7 @@ local instance : SMulCommClass S R L := TauCeti.smulCommClass_of_isScalarTower S
 local notation "I" => Ideal.span (singleton t : Set S)
 local notation "W" => AdicCompletion I L
 local notation "filtered" =>
-  LinearMap.mem_pow_smul_top_of_rescale (parameterMap_smul c h ht)
+  Function.mem_pow_smul_top_of_rescale (parameterMap_smul c h ht)
 local notation "G" => completedTurn c h ht
 local notation "Q" => LinearMap.range (completedParameter c h ht)
 local notation "P" => L.Subquotient ((z ^ u * F ^ v) • L)
@@ -40,10 +40,8 @@ local notation "P" => L.Subquotient ((z ^ u * F ^ v) • L)
 modulo the first parameter image. -/
 theorem range_of_sup_range_completedParameter_eq_top (hm : 0 < m) :
     LinearMap.range ((of I L).restrictScalars R) ⊔ Q = ⊤ := by
-  have hc := c.smul_top_le_range_completedParameter h ht hm
-  rw [completedParameter_eq_mapFiltered] at hc ⊢
-  exact c.parameterMap.range_of_sup_range_mapFiltered_eq_top filtered
-    (Submodule.fg_span_singleton t) hc
+  exact range_of_sup_eq_top_of_pow_smul_top_le (Submodule.fg_span_singleton t)
+    (c.smul_top_le_range_completedParameter h ht hm)
 
 /-- The completed parameter detects exactly the original first step. -/
 theorem of_mem_range_completedParameter_iff (hm : 0 < m) (x : L) :
@@ -78,11 +76,18 @@ local notation "E" => completedQuotientEquiv c h ht hm
     E (Submodule.Quotient.mk x) = Submodule.Quotient.mk (of I L x) :=
   (c.completedQuotientEquivWithMk h ht hm).property x
 
+/-- The completed turn preserves the parameter image in both directions. -/
+theorem map_range_completedParameter_completedTurn :
+    (Q).map (G).toLinearMap = Q := by
+  refine (smulOfUnit p * (G) : W ≃ₗ[R] W).map_range_of_intertwine (G)
+    (c.completedParameter h ht) (c.completedParameter h ht) ?_
+  intro x
+  change c.completedParameter h ht ((p : R) • (G) x) = (G) (c.completedParameter h ht x)
+  rw [_root_.map_smul, completedTurn_completedParameter]
+
 theorem range_completedParameter_le_comap_completedTurn :
-    Q ≤ (Q).comap (G).toLinearMap := by
-  rintro _ ⟨x, rfl⟩
-  rw [mem_comap, LinearEquiv.coe_toLinearMap, completedTurn_completedParameter]
-  exact (Q).smul_mem _ (LinearMap.mem_range_self _ _)
+    Q ≤ (Q).comap (G).toLinearMap :=
+  map_le_iff_le_comap.mp (c.map_range_completedParameter_completedTurn h ht).le
 
 /-- The turn on the completed first quotient. -/
 def completedQuotientTurn : Module.End R (W ⧸ Q) :=
@@ -101,12 +106,10 @@ def completedQuotientTurn : Module.End R (W ⧸ Q) :=
   exact congrArg (fun w : L ↦ Submodule.Quotient.mk (of I L w))
     (Subtype.ext (c.coe_turnEquiv y).symm)
 
-include hm in
-/-- The completed quotient turn is conjugate to the original automorphism. -/
-theorem completedQuotientTurn_bijective : Function.Bijective (c.completedQuotientTurn h ht) :=
-  (LinearEquiv.bijective_iff_of_comp_eq E E
-    (LinearMap.ext (c.completedQuotientEquiv_quotientTurn h ht hm))).mpr
-      (c.quotientTurn_bijective h)
+/-- The turn on the completed quotient is invertible for every period. -/
+theorem completedQuotientTurn_bijective : Function.Bijective (c.completedQuotientTurn h ht) := by
+  exact (Submodule.Quotient.equiv (Q) (Q) (G)
+    (c.map_range_completedParameter_completedTurn h ht)).bijective
 
 /-- Reduction from the completed lattice into the original first quotient. -/
 def firstReduction (hm : 0 < m) : W →ₗ[R] P :=
@@ -114,13 +117,20 @@ def firstReduction (hm : 0 < m) : W →ₗ[R] P :=
 
 local notation "π" => firstReduction c h ht hm
 
+theorem firstReduction_def :
+    π = (E).symm.toLinearMap.comp (Q).mkQ := by rfl
+
+@[simp] theorem completedQuotientEquiv_firstReduction (x : W) :
+    E (π x) = Submodule.Quotient.mk x :=
+  (E).apply_symm_apply _
+
 @[simp] theorem completedQuotientEquiv_symm_mk (x : W) :
     (E).symm (Submodule.Quotient.mk x) = π x := by rfl
 
 @[simp] theorem firstReduction_of (x : L) :
     π (of I L x) = Submodule.Quotient.mk x := by
-  rw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.symm_apply_eq, completedQuotientEquiv_mk]
+  apply (E).injective
+  rw [completedQuotientEquiv_firstReduction, completedQuotientEquiv_mk]
 
 @[simp] theorem ker_firstReduction : LinearMap.ker π = Q := by
   rw [firstReduction, LinearEquiv.ker_comp, ker_mkQ]
@@ -129,12 +139,10 @@ local notation "π" => firstReduction c h ht hm
 the original cyclic quotient class of an arbitrary completed vector. -/
 theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quotient.mk y) :
     π x = Submodule.Quotient.mk y := by
-  rw [← completedQuotientEquiv_symm_mk, LinearEquiv.symm_apply_eq, completedQuotientEquiv_mk,
-    Submodule.Quotient.eq, completedParameter_eq_mapFiltered]
-  exact c.parameterMap.sub_of_mem_range_mapFiltered_of_val_eq filtered
-    (Submodule.fg_span_singleton t) (by
-      rw [← completedParameter_eq_mapFiltered]
-      exact c.smul_top_le_range_completedParameter h ht hm) hy
+  apply (E).injective
+  rw [completedQuotientEquiv_firstReduction, completedQuotientEquiv_mk, Submodule.Quotient.eq]
+  exact sub_of_mem_of_val_eq (Submodule.fg_span_singleton t)
+    (c.smul_top_le_range_completedParameter h ht hm) hy
 
 theorem surjective_firstReduction : Function.Surjective π :=
   (E).symm.surjective.comp (Q).mkQ_surjective
@@ -142,7 +150,7 @@ theorem surjective_firstReduction : Function.Surjective π :=
 @[simp] theorem firstReduction_completedTurn (x : W) :
     π (G x) = c.quotientTurn h (π x) := by
   apply (E).injective
-  simp only [firstReduction, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, mkQ_apply,
-    completedQuotientEquiv_quotientTurn, apply_symm_apply, completedQuotientTurn_mk]
+  rw [completedQuotientEquiv_firstReduction, completedQuotientEquiv_quotientTurn,
+    completedQuotientEquiv_firstReduction, completedQuotientTurn_mk]
 
 end QPainleve.ToricQConnection.HasCyclicStep

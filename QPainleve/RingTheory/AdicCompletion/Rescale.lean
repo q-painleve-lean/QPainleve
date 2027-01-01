@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.AdicCompletion.Filtered.Map
 public import QPainleve.Algebra.Module.LinearMap.Rescale
-import TauCeti.Algebra.Group.Action.Basic
 
 /-!
 # Rescaling the parameter on a completed module
@@ -23,23 +22,17 @@ open AdicCompletion
 
 namespace LinearMap
 
-variable {R S M N : Type*} [Semiring R] [CommRing S] [SMul R S]
+variable {R S T M N : Type*} [Semiring R] [CommRing S] [CommRing T] [SMul R S] [SMul R T]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
-    [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
-    {z : S} {c : R}
+    [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]
+    {I : Ideal S} {J : Ideal T} {z : S} {w : T} {c : R} {f : M →ₗ[R] N}
 
-local instance : SMulCommClass S R N := TauCeti.smulCommClass_of_isScalarTower S
-
-local notation "I" => Ideal.span (singleton z : Set S)
-
-variable {f : M →ₗ[R] N} (h : ∀ x, f (z • x) = c • z • f x)
-
-include h
-
-/-- The extension obeys the same rescaling rule on the formal module. -/
-theorem mapFiltered_smul_of_rescale (x : AdicCompletion I M) :
-    mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h) (z • x) =
-      c • z • mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h) x := by
+/-- The extension obeys the same rescaling rule on the formal modules.
+Neither parameter has to generate its ideal of definition. -/
+theorem mapFiltered_smul_of_rescale
+    (hf : ∀ n : ℕ, ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x ∈ (J ^ n • ⊤ : Submodule T N))
+    (h : ∀ x, f (z • x) = c • w • f x) (x : AdicCompletion I M) :
+    mapFiltered f hf (z • x) = c • w • mapFiltered f hf x := by
   apply AdicCompletion.ext_of_val_mk x
   intro n y hy
   have he : (z • x).val n = Submodule.Quotient.mk (z • y) := by

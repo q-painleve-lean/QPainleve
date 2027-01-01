@@ -73,7 +73,7 @@ local notation "I" => Ideal.span (singleton z : Set S)
 local notation "W" => AdicCompletion I M
 
 variable (hp : LinearMap.range (f ^ m) = LinearMap.range (DistribSMul.toLinearMap R M z))
-local notation "F" => mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h)
+local notation "F" => mapFiltered f (Function.mem_pow_smul_top_of_rescale h)
 
 include hz hf hp in
 /-- On the completion a full period is still multiplication by the
@@ -82,8 +82,8 @@ theorem exists_equiv_mapFiltered_pow_eq_smul :
     ∃ e : W ≃ₗ[R] W, (F) ^ m = (DistribSMul.toLinearMap R W z).comp e.toLinearMap := by
   obtain ⟨e, he, hc⟩ := Module.End.exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul h hz hf hp
   rw [← Units.val_pow_eq_pow_val] at hc
-  exact ⟨_, mapFiltered_pow_eq_comp_equivFiltered (mem_pow_smul_top_of_rescale h)
-    (LinearEquiv.mem_pow_smul_top_iff_of_rescale hc) he⟩
+  exact ⟨_, mapFiltered_pow_eq_comp_equivFiltered (Function.mem_pow_smul_top_of_rescale h)
+    (Equiv.mem_pow_smul_top_iff_of_rescale (e := e.toEquiv) hc) he⟩
 
 include hz hf hp in
 /-- The full period image on the completion is the parameter image. -/

@@ -13,7 +13,6 @@ import QPainleve.LinearAlgebra.End.Scalar
 import QPainleve.Algebra.Regular.SMul
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.Algebra.Group.Action.Basic
-import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # The turn and parameter of a cyclic lattice after completion
@@ -27,7 +26,9 @@ public noncomputable section
 
 open scoped Pointwise
 open AdicCompletion LinearEquiv Submodule
-open LinearMap (mem_pow_smul_top_of_rescale mapFiltered mapFiltered_of mapFiltered_pow_of
+open Function (mem_pow_smul_top_of_rescale)
+open Equiv (mem_pow_smul_top_iff_of_rescale)
+open LinearMap (mapFiltered mapFiltered_of mapFiltered_pow_of
   mapFiltered_smul_of_rescale mapFiltered_comp_apply_eq_smul)
 
 namespace QPainleve.ToricQConnection.HasCyclicStep
@@ -54,7 +55,8 @@ def completedParameter (c : HasCyclicStep z F m a u v L)
 def completedTurn (c : HasCyclicStep z F m a u v L)
     (h : F * z = smulOfUnit p * z * F) (ht : ∀ x : L, (t • x).val = z x.val) :
     W ≃ₗ[R] W :=
-  equivFiltered c.turnEquiv (mem_pow_smul_top_iff_of_rescale (c.turnEquiv_smul h ht))
+  equivFiltered c.turnEquiv
+    (mem_pow_smul_top_iff_of_rescale (e := c.turnEquiv.toEquiv) (c.turnEquiv_smul h ht))
 
 local notation "T" => completedParameter c h ht
 local notation "G" => completedTurn c h ht
@@ -64,7 +66,8 @@ theorem completedParameter_eq_mapFiltered :
   by rfl
 
 theorem completedTurn_eq_equivFiltered :
-    G = equivFiltered c.turnEquiv (mem_pow_smul_top_iff_of_rescale (c.turnEquiv_smul h ht)) :=
+    G = equivFiltered c.turnEquiv
+      (mem_pow_smul_top_iff_of_rescale (e := c.turnEquiv.toEquiv) (c.turnEquiv_smul h ht)) :=
   by rfl
 
 @[simp] theorem completedParameter_of (x : L) :
@@ -81,12 +84,14 @@ theorem completedTurn_eq_equivFiltered :
 
 theorem completedParameter_smul (x : W) :
     T (t • x) = (↑(p ^ v) : R) • t • T x :=
-  mapFiltered_smul_of_rescale (c.parameterMap_smul h ht) x
+  mapFiltered_smul_of_rescale (mem_pow_smul_top_of_rescale (c.parameterMap_smul h ht))
+    (c.parameterMap_smul h ht) x
 
 theorem completedTurn_smul (x : W) :
     G (t • x) = (↑(p ^ (m : ℤ)) : R) • t • G x := by
   rw [completedTurn, equivFiltered_apply, equivFiltered_apply]
-  exact mapFiltered_smul_of_rescale (f := c.turnEquiv.toLinearMap) (c.turnEquiv_smul h ht) x
+  exact mapFiltered_smul_of_rescale (f := c.turnEquiv.toLinearMap)
+    (mem_pow_smul_top_of_rescale (c.turnEquiv_smul h ht)) (c.turnEquiv_smul h ht) x
 
 /-- The completed operators satisfy the quantum torus relation. -/
 theorem completedTurn_completedParameter (x : W) :
@@ -100,9 +105,8 @@ local notation "δ" => v * u * ((m : ℤ) * ((m : ℤ) - 1) / 2) +
   (m : ℤ) * a * (v * (v - 1) / 2)
 
 @[simp] theorem completedTurn_zpow_of (k : ℤ) (x : L) :
-    ((G) ^ k) (of I L x) = of I L ((c.turnEquiv ^ k) x) :=
-  (TauCeti.apply_zpow_smul (f := of I L) (a := c.turnEquiv) (b := G)
-    (fun y ↦ (c.completedTurn_of h ht y).symm) k x).symm
+    ((G) ^ k) (of I L x) = of I L ((c.turnEquiv ^ k) x) := by
+  rw [completedTurn, equivFiltered_zpow_of]
 
 @[simp] theorem completedParameter_pow_of (k : ℕ) (x : L) :
     ((T) ^ k) (of I L x) = of I L ((c.parameterMap ^ k) x) := by
@@ -121,7 +125,8 @@ theorem val_completedTurn_zpow_of_eq (k : ℤ) {n : ℕ} {x : W} {y : L}
     (hy : x.val n = Submodule.Quotient.mk y) :
     (((G) ^ k) x).val n = Submodule.Quotient.mk ((c.turnEquiv ^ k) y) :=
   val_equivFiltered_zpow_of_eq
-    (mem_pow_smul_top_iff_of_rescale (c.turnEquiv_smul h ht)) k hy
+    (mem_pow_smul_top_iff_of_rescale (e := c.turnEquiv.toEquiv)
+      (c.turnEquiv_smul h ht)) k hy
 
 /-- The full period factors through the same corrected turn on the completion. -/
 theorem completedParameter_pow_eq_comp :
@@ -167,8 +172,8 @@ theorem range_completedParameter_pow_eq_range_lsmul :
 theorem smul_top_le_range_completedParameter (hm : 0 < m) :
     ((I) ^ 1 • ⊤ : Submodule S W).restrictScalars R ≤ LinearMap.range T := by
   rw [pow_one]
-  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
-    (c.range_completedParameter_pow_eq_range_lsmul h ht) hm
+  exact Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
+    (c.range_completedParameter_pow_eq_range_lsmul h ht).ge hm
 
 theorem smul_mem_range_completedParameter (hm : 0 < m) (x : W) :
     t • x ∈ LinearMap.range T := by

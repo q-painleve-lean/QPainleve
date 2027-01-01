@@ -124,10 +124,10 @@ theorem parameterMap_pow_apply (x : L) :
 
 end
 
-variable {S : Type*} [CommSemiring S] [SMul R S] [Module S L] [IsScalarTower R S L]
-    {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
+section
 
-local instance : SMulCommClass S R L := TauCeti.smulCommClass_of_isScalarTower S
+variable {S : Type*} [DistribSMul S L] [SMulCommClass S R L]
+    {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
 
 include h ht in
 /-- The factor on the right of coordinate multiplication is a corrected turn power. -/
@@ -146,13 +146,20 @@ theorem range_parameterMap_pow_eq_range_lsmul :
     LinearMap.range (c.parameterMap ^ m) = LinearMap.range (DistribSMul.toLinearMap R L t) := by
   rw [c.parameterMap_pow_eq_comp h ht, LinearEquiv.range_comp]
 
+end
+
+variable {S : Type*} [CommSemiring S] [SMul R S] [Module S L] [IsScalarTower R S L]
+    {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
+
+local instance : SMulCommClass S R L := TauCeti.smulCommClass_of_isScalarTower S
+
 include h ht in
 /-- The first coordinate layer lies in the parameter image. -/
 theorem smul_top_le_range_parameterMap (hm : 0 < m) :
     (Ideal.span {t} ^ 1 • ⊤ : Submodule S L).restrictScalars R ≤
       LinearMap.range c.parameterMap := by
   rw [pow_one]
-  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
-    (c.range_parameterMap_pow_eq_range_lsmul h ht) hm
+  exact Module.End.smul_top_le_range_of_range_lsmul_le_range_pow
+    (c.range_parameterMap_pow_eq_range_lsmul h ht).ge hm
 
 end QPainleve.ToricQConnection.HasCyclicStep
