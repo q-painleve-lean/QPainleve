@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.RayModule.Rigidity
-import TauCeti.CategoryTheory.Aut.Torsor
+public import TauCeti.CategoryTheory.Linear.Automorphism
 
 /-!
 # Scalar automorphisms of stable index-one ray modules
@@ -46,21 +46,16 @@ theorem bijective_algebraMap_end :
   have := Module.finrank_pos_iff.mp hn
   have : Nontrivial X.carrier :=
     (LinearMap.ker (filtrationDiagonal X.step 0)).subtype_injective.nontrivial
-  have : Nontrivial (CategoryTheory.End X) := by
-    refine ⟨0, 1, fun h ↦ ?_⟩
-    have he := congrArg (fun e : CategoryTheory.End X ↦ e.asHom.linear) h
-    change (0 : X ⟶ X).linear = (𝟙 X : X ⟶ X).linear at he
-    rw [zero_linear, id_linear] at he
-    obtain ⟨x, hx⟩ := exists_ne (0 : X.carrier)
-    exact hx (DFunLike.congr_fun he.symm x)
-  refine ⟨(algebraMap K (CategoryTheory.End X)).injective, fun f ↦ ?_⟩
-  obtain ⟨r, hr⟩ := Module.End.filteredCentralizer_eq_bot_iff.mp
-    (filteredCentralizer_eq_bot hq hu hX hi) f.asHom.linear
-    (fun z ↦ LinearMap.ext (f.asHom.intertwine z))
-    (fun i ↦ map_le_iff_le_comap.mpr (f.asHom.mapsTo i 0))
-  refine ⟨r, CategoryTheory.End.ext (hom_ext ?_)⟩
-  rw [Algebra.algebraMap_eq_smul_one, CategoryTheory.End.smul_asHom, smul_linear]
-  exact hr.symm
+  refine CategoryTheory.End.bijective_algebraMap_iff.mpr ⟨fun f ↦ ?_, ?_⟩
+  · obtain ⟨r, hr⟩ := Module.End.filteredCentralizer_eq_bot_iff.mp
+      (filteredCentralizer_eq_bot hq hu hX hi) f.asHom.linear
+      (fun z ↦ LinearMap.ext (f.asHom.intertwine z))
+      (fun i ↦ map_le_iff_le_comap.mpr (f.asHom.mapsTo i 0))
+    refine ⟨r, CategoryTheory.End.ext (hom_ext ?_)⟩
+    rw [CategoryTheory.End.algebraMap_asHom, smul_linear, id_linear]
+    exact hr.symm
+  · rw [Limits.IsZero.iff_id_eq_zero, ← linear_eq_zero_iff, id_linear]
+    exact one_ne_zero
 
 /-- Scalar multiplication identifies the ground field with the endomorphism algebra. -/
 def scalarEndEquiv : K ≃ₐ[K] CategoryTheory.End X :=
@@ -70,30 +65,6 @@ local notation "E" => scalarEndEquiv hq hu hX hi
 
 @[simp] theorem scalarEndEquiv_apply (r : K) :
     E r = algebraMap K (CategoryTheory.End X) r := by rfl
-
-/-- The automorphism group over the ground field consists of the scalar units. -/
-def scalarAutEquiv : Kˣ ≃* Aut X :=
-  (Units.mapEquiv (E).toMulEquiv).trans (Aut.unitsEndEquivAut X)
-
-local notation "U" => scalarAutEquiv hq hu hX hi
-
-@[simp] theorem scalarAutEquiv_hom (r : Kˣ) :
-    (U r).asIso.hom = (r : K) • 𝟙 X := by rfl
-
-@[simp] theorem scalarAutEquiv_inv (r : Kˣ) :
-    (U r).asIso.inv = (↑r⁻¹ : K) • 𝟙 X := by rfl
-
-@[simp] theorem scalarAutEquiv_symm_smul (e : Aut X) :
-    (↑((U).symm e) : K) • 𝟙 X = e.asIso.hom := by
-  rw [← scalarAutEquiv_hom hq hu hX hi, MulEquiv.apply_symm_apply]
-
-include hq hu hX hi in
-/-- Each pair of isomorphisms differs by a unique scalar unit. -/
-theorem existsUnique_unit_smul (f g : X ≅ Y) :
-    ∃! r : Kˣ, (r : K) • f.hom = g.hom := by
-  refine ((U).toEquiv.existsUnique_congr fun r ↦ ?_).mpr (Iso.existsUnique_op_smul_eq f g)
-  rw [Iso.ext_iff, Aut.op_smul_iso_hom, MulOpposite.unop_op, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv, scalarAutEquiv_hom, Linear.smul_comp, Category.id_comp]
 
 /-- Trivialize the Hom space using a specified isomorphism. Stability
 and index one need only be known for its source. -/

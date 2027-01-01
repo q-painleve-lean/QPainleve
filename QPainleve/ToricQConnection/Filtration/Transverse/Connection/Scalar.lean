@@ -71,6 +71,17 @@ base scalar on the original connection. -/
       eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [← hid, ← Functor.map_comp, Linear.smul_comp, Category.id_comp]
 
+/-- The bijection on automorphisms sends each scalar unit to the
+corresponding automorphism of the relative difference connection. -/
+@[simp] theorem transverseFunctor_mapAut_unitsEquivAut
+    (he : Function.Bijective (algebraMap R (CategoryTheory.End X))) (r : Rˣ) :
+    (G).mapAut X (Aut.unitsEquivAut he r) = scalarAut ((G).obj X) R r := by
+  apply Aut.ext
+  apply Iso.ext
+  change (G).map _ = _
+  rw [Aut.unitsEquivAut_apply_asIso_hom, transverseFunctor_map_smul, (G).map_id, Category.comp_id,
+    scalarAut_hom]
+
 end
 
 variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {R : Type u} [Field R]
@@ -92,25 +103,15 @@ variable (hv : Function.Injective v) {X : RayModule.{u, u} o h q v}
 local notation "G" => transverseFunctor hq hu hb hy c hI hv
 local notation "h∞" => Units.not_isOfFinOrder_of_isUnit_pow_sub_one q hq
 
-/-- The bijection on automorphisms sends each scalar unit to the
-corresponding automorphism of the relative difference connection. -/
-@[simp] theorem mapAut_scalarAutEquiv (r : Rˣ) :
-    (G).mapAut X (scalarAutEquiv h∞ hu hX hi r) = scalarAut ((G).obj X) R r := by
-  apply Aut.ext
-  apply Iso.ext
-  change (G).map _ = _
-  rw [scalarAutEquiv_hom, transverseFunctor_map_smul, (G).map_id, Category.comp_id,
-    scalarAut_hom]
-
 include hX hi in
 /-- Every automorphism of the transverse realization of a stable index-one
 ray module over a field comes from a unique unit of that field. -/
 theorem bijective_scalarAut_transverseFunctor :
     Function.Bijective (scalarAut ((G).obj X) R) := by
+  have hEnd := bijective_algebraMap_end h∞ hu hX hi
   have he : Function.Bijective ((G).mapAut X) :=
-    (Aut.isoEquiv.trans ((fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).isoEquiv.trans
-      Aut.isoEquiv.symm)).bijective
-  rw [← funext (mapAut_scalarAutEquiv hq hu hb hy c hI hv hX hi)]
-  exact he.comp (scalarAutEquiv h∞ hu hX hi).bijective
+    ((fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).autMulEquivOfFullyFaithful X).bijective
+  rw [← funext (transverseFunctor_mapAut_unitsEquivAut hq hu hb hy c hI hv hEnd)]
+  exact he.comp (Aut.unitsEquivAut hEnd).bijective
 
 end QPainleve.IntegralTorus.RayModule
