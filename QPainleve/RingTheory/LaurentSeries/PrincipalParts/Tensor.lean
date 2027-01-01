@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.Pure.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
-import QPainleve.LinearAlgebra.TensorProduct.Preimage
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-!
@@ -28,28 +27,6 @@ open scoped PowerSeries LaurentSeries Pointwise
 open TauCeti TauCeti.LaurentSeries Submodule Module
 
 namespace QPainleve.LaurentSeries
-
-section
-
-variable {R W M : Type*} [CommRing R] [AddCommGroup W] [Module R W]
-    [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M]
-    {g : W →ₗ[R] M} {L : Submodule R⟦X⟧ M}
-    (hz : (unitX : R⸨X⸩ˣ) • Set.range g = Set.range g)
-    (hg : span R⸨X⸩ (Set.range g) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
-
-include hz hg hL
-
-/-- Extending a lattice test amounts to extending its denominator and
-testing the extended expansion. -/
-theorem baseChange_comap_lattice (S : Type*) [Ring S] [Algebra R S] :
-    ((L.restrictScalars R).comap g).baseChange S =
-      ((L.restrictScalars R).baseChange S).comap (g.baseChange S) := by
-  apply baseChange_comap_of_surjective_mkQ_comp
-  rw [← LinearMap.range_eq_top, LinearMap.range_comp, Submodule.map_mkQ_eq_top, sup_comm]
-  exact LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hg hL
-
-end
 
 variable {R ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
