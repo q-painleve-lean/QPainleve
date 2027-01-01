@@ -5,14 +5,42 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Map
-public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.LinearAlgebra.Span.Basic
 
 /-! # The submodule spanned by a semilinear image -/
 
 public section
 
 open Submodule
+
+/-- An additive map carrying every source scalar action to a target scalar
+action preserves the span of the image when the source set is enlarged to its span. -/
+theorem AddMonoidHom.span_image_span_of_map_smul {R S M N : Type*}
+    [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
+    (f : M →+ N)
+    (hf : ∀ r : R, ∃ t : S, ∀ x, f (r • x) = t • f x) (s : Set M) :
+    span S (f '' (span R s : Set M)) = span S (f '' s) := by
+  refine le_antisymm ?_ (span_mono (Set.image_mono subset_span))
+  refine span_le.mpr (Set.image_subset_iff.mpr fun x hx ↦ ?_)
+  change f x ∈ span S (f '' s)
+  induction hx using span_induction with
+  | mem x hx => exact subset_span ⟨x, hx, rfl⟩
+  | zero => simp
+  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
+  | smul r x _ hx =>
+    obtain ⟨t, ht⟩ := hf r
+    rw [ht]
+    exact Submodule.smul_mem _ _ hx
+
+open scoped Pointwise in
+/-- An intertwining function carries a scaled set to an image whose span
+is the corresponding translate. No additive structure on the source is needed. -/
+theorem Function.Semiconj.span_image_smul {M N A B : Type*} [SMul A M] [Monoid B]
+    [AddCommMonoid N] [DistribMulAction B N] {f : M → N} {u : A} {v : B}
+    (h : Function.Semiconj f (u • ·) (v • ·)) (S : Type*) [Semiring S] [Module S N]
+    [SMulCommClass B S N] (s : Set M) :
+    Submodule.span S (f '' (u • s)) = v • Submodule.span S (f '' s) := by
+  rw [← Set.image_smul, Set.image_comm h, Set.image_smul, Submodule.span_smul]
 
 variable {R S M N : Type*} [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module S N] {σ : R →+* S}

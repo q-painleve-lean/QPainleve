@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.SectionMap
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.BaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.CoordinateChange
@@ -64,6 +65,29 @@ variable {M} {N : (projectiveLine R).Modules}
       baseChangeTorusSections S N (f.app U(R) x) := by
   rw [baseChangeTorusSections_apply, baseChangeTorusSections_apply,
     Scheme.Hom.pullbackSectionsLE_naturality]
+
+section
+
+variable [M.IsQuasicoherent]
+
+local notation "aff(" A ")" => IsAffineOpen.inf
+  (isAffineOpen_basicOpen_coord A 0) (isAffineOpen_basicOpen_coord A 1)
+local notation "bc" => Scheme.Hom.pullbackSectionsHom π aff(R) aff(S) (Eq.ge e)
+local notation "bce" => Scheme.Hom.pullbackSectionsLinearEquiv π aff(R) aff(S) (Eq.ge e)
+
+@[simp] theorem pullbackSectionsHom_baseChangeTorusSections
+    (f : Γ(M, U(R)) →ₗ[Γ(projectiveLine R, U(R))] Γ(N, U(R))) (x : Γ(M, U(R))) :
+    bc f (baseChangeTorusSections S M x) = baseChangeTorusSections S N (f x) := by
+  rw [baseChangeTorusSections_apply, Scheme.Hom.pullbackSectionsHom_apply,
+    baseChangeTorusSections_apply]
+
+@[simp] theorem pullbackSectionsLinearEquiv_baseChangeTorusSections [N.IsQuasicoherent]
+    (a : Γ(M, U(R)) ≃ₗ[Γ(projectiveLine R, U(R))] Γ(N, U(R))) (x : Γ(M, U(R))) :
+    bce a (baseChangeTorusSections S M x) = baseChangeTorusSections S N (a x) := by
+  rw [baseChangeTorusSections_apply, Scheme.Hom.pullbackSectionsLinearEquiv_apply,
+    baseChangeTorusSections_apply]
+
+end
 
 section
 
