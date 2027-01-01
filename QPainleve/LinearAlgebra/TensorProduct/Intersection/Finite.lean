@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.Basic
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 import TauCeti.LinearAlgebra.TensorProduct.TensorKer
 
@@ -22,6 +23,8 @@ public section
 open LinearMap TensorProduct
 
 namespace Submodule
+
+section
 
 variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W] [Finite ι]
     (V : Type*) [AddCommMonoid V] [Module R V] {P : ι → Submodule R W}
@@ -48,5 +51,25 @@ theorem range_lTensor_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
     rw [range_eq_top.mpr hs]
     infer_instance
   exact range_lTensor_iInf_of_flat_cokernel_pi_mkQ V
+
+end
+
+variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (S : Type*) [Semiring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
+
+local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (P i))
+
+/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
+theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_flat_cokernel_pi_mkQ S)
+
+/-- For a surjective diagonal, extension of the intersection as an image
+commutes with recomputing the intersection. -/
+theorem baseChange_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_surjective_pi_mkQ S hs)
 
 end Submodule

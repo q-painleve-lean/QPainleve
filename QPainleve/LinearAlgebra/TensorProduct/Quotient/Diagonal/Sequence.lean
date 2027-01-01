@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 public import TauCeti.LinearAlgebra.Exact
 
 /-! # Exact presentations of finite intersections after scalar extension -/
