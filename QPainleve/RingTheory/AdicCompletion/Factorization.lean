@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
-import TauCeti.LinearAlgebra.Quotient.Lift
+import TauCeti.Algebra.Module.LinearMap.Descend
 
 /-!
 # Factoring through a projection by one lattice test
@@ -41,23 +41,61 @@ theorem Submodule.eq_bot_of_restrictScalars_le_isHausdorff {P : Submodule S N}
 
 namespace LinearMap
 
-variable {V M : Type*} [AddCommGroup V] [Module S V] [AddCommGroup M] [Module S M]
-    {π : V →ₗ[S] M} {b : V →ₗ[S] N}
+variable {T V M : Type*} [CommRing T] [AddCommGroup V] [Module T V] [AddCommGroup M] [Module T M]
+    {σ : T →+* S} {π : V →ₗ[T] M} {b : V →ₛₗ[σ] N}
 
 /-- A single bound on the preimage of a set containing zero detects a
-unique map on the quotient. Only the target bound needs separation. -/
-theorem existsUnique_comp_eq_of_mapsTo_preimage (hp : Function.Surjective π)
+unique semilinear map on the quotient. Only the target bound needs separation. -/
+theorem existsUnique_comp_eq_of_mapsTo_preimage [RingHomSurjective σ]
+    (hp : Function.Surjective π)
     {L : Set M} (hL : 0 ∈ L) (h : Set.MapsTo b (π ⁻¹' L) K) :
-    ∃! c : M →ₗ[S] N, c.comp π = b ∧ Set.MapsTo c L K := by
+    ∃! c : M →ₛₗ[σ] N, c.comp π = b ∧ Set.MapsTo c L K := by
   have he : (ker π).map b = ⊥ := by
     apply Submodule.eq_bot_of_restrictScalars_le_isHausdorff hI hK
     rintro _ ⟨x, hx, rfl⟩
     exact h (show π x ∈ L by rw [mem_ker.mp hx]; exact hL)
-  obtain ⟨c, hc, hu⟩ := (existsUnique_comp_eq_iff_ker_le b π hp).mpr (le_ker_iff_map.mpr he)
-  refine ⟨c, ⟨hc, ?_⟩, fun _ hd ↦ hu _ hd.1⟩
+  have hf (x y : V) (hxy : π x = π y) : b x = b y := by
+    rw [← sub_eq_zero, ← map_sub]
+    exact le_ker_iff_map.mpr he (by rw [mem_ker, map_sub, hxy, sub_self])
+  refine ⟨π.descend hp b hf, ⟨π.descend_comp hp b hf, ?_⟩,
+    fun k hk ↦ π.descend_unique hp b hf k hk.1⟩
   intro y hy
   obtain ⟨x, rfl⟩ := hp y
-  rw [← comp_apply, hc]
+  rw [descend_apply]
   exact h hy
+
+/-- If the preimages of two separated bounds coincide and the target
+map is surjective, the induced map is a semilinear isomorphism. -/
+theorem existsUnique_comp_eq_of_preimage_eq
+    {τ : S →+* T} [RingHomInvPair σ τ] [RingHomInvPair τ σ]
+    {A : Type*} [CommRing A] [Algebra A T] [Module A M] [IsScalarTower A T M]
+    {J : Ideal A} (hJ : J.map (algebraMap A T) = ⊤)
+    {L : Submodule A M} (hL : IsHausdorff J L)
+    (hp : Function.Surjective π) (hb : Function.Surjective b)
+    (h : ∀ x, π x ∈ L ↔ b x ∈ K) :
+    ∃! c : M ≃ₛₗ[σ] N, c.toLinearMap.comp π = b ∧ Set.BijOn c L K := by
+  obtain ⟨c, ⟨hc, hm⟩, _⟩ := existsUnique_comp_eq_of_mapsTo_preimage hI hK hp L.zero_mem
+    (b := b) (fun {x} hx ↦ (h x).mp hx)
+  have he : ker b ≤ ker π := by
+    apply le_ker_iff_map.mpr
+    apply Submodule.eq_bot_of_restrictScalars_le_isHausdorff hJ hL
+    rintro _ ⟨x, hx, rfl⟩
+    exact (h x).mpr (by rw [mem_ker.mp hx]; exact K.zero_mem)
+  have hi : Function.Injective c := by
+    apply (injective_iff_map_eq_zero _).mpr
+    intro y
+    obtain ⟨x, rfl⟩ := hp y
+    rw [← comp_apply, hc]
+    exact fun hx ↦ he hx
+  let e := LinearEquiv.ofBijective c ⟨hi, Function.Surjective.of_comp (hc.symm ▸ hb)⟩
+  refine ⟨e, ⟨hc, e.toEquiv.bijOn' hm ?_⟩, ?_⟩
+  · intro y hy
+    obtain ⟨x, rfl⟩ := hb y
+    have hu : e (π x) = b x := LinearMap.congr_fun hc x
+    change e.symm (b x) ∈ L
+    rw [← hu, LinearEquiv.symm_apply_apply]
+    exact (h x).mpr hy
+  · rintro e' ⟨he', _⟩
+    exact LinearEquiv.toLinearMap_injective ((cancel_right hp).mp (he'.trans hc.symm))
 
 end LinearMap
