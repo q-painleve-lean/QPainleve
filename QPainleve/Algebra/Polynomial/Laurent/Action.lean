@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.Algebra.Module.Submodule.Pointwise
@@ -23,6 +22,15 @@ open LaurentPolynomial TauCeti
     AlgHom.id_apply, AlgHom.id_comp] using
     (laurentEval_comp_toLaurentAlg (R := R)
       (laurentEvalEquiv.symm (AlgHom.id R R[T;T⁻¹]))).symm
+
+open scoped Polynomial in
+/-- The polynomial variable acts bijectively on every Laurent polynomial action. -/
+theorem QPainleve.laurentPolynomial_X_smul_bijective {R : Type*} [CommSemiring R] (V : Type*)
+    [MulAction R[X] V] [MulAction R[T;T⁻¹] V] [IsScalarTower R[X] R[T;T⁻¹] V] :
+    Function.Bijective (fun x : V ↦ (Polynomial.X : R[X]) • x) := by
+  simp_rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹] (Polynomial.X : R[X]),
+    algebraMap_eq_toLaurent, Polynomial.toLaurent_X]
+  exact (isUnit_T 1).smul_bijective
 
 /-- Polynomial functional calculus in the action of the Laurent generator
 is the restriction of the Laurent action along the polynomial inclusion. -/
