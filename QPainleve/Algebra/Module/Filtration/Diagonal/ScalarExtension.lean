@@ -30,25 +30,6 @@ variable {ι R S M W : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 include hf
 
-/-- A flat diagonal cokernel suffices for simultaneous bounds to commute
-with scalar extension, even at a cut where the diagonal is not onto. -/
-theorem span_image_intersectionStep_of_flat_cokernel
-    [h : Module.Flat R ((∀ i, M ⧸ P i (c i)) ⧸ LinearMap.range (filtrationDiagonal P c))] :
-    span S (f '' (intersectionStep P c : Set M)) =
-      intersectionStep (fun i n ↦ span S (f '' P i n)) c := by
-  rw [intersectionStep_def, intersectionStep_def]
-  rw [filtrationDiagonal_def] at h
-  exact hf.span_image_iInf_of_flat_cokernel_pi_mkQ _
-
-/-- Under surjectivity, imposing the extended bounds separately gives
-the scalar span of the old simultaneous bound. -/
-theorem span_image_intersectionStep (hs : Surjective (filtrationDiagonal P c)) :
-    span S (f '' (intersectionStep P c : Set M)) =
-      intersectionStep (fun i n ↦ span S (f '' P i n)) c := by
-  rw [intersectionStep_def, intersectionStep_def]
-  rw [filtrationDiagonal_def] at hs
-  exact hf.span_image_iInf_of_surjective_pi_mkQ _ hs
-
 /-- For crossing cuts, it suffices to compare each pair of endpoints with
 its tighter bound. No order assumption outside those endpoints is needed. -/
 theorem toSpanSubquotient_intersectionStep_of_injective

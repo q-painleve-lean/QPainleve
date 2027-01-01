@@ -16,7 +16,7 @@ public section
 open Module LaurentPolynomial TauCeti
 open scoped TensorProduct
 
-namespace QPainleve
+namespace Units
 
 /-- Extending an invertible operator intertwines all Laurent scalars on pure tensors.
 The target unit may be given independently, with compatibility on its forward map. -/
@@ -36,4 +36,4 @@ theorem tmul_laurent_smul_of_baseChange {R M : Type*} [CommSemiring R] [AddCommM
     (AddMonoidAlgebra.mapAlgHom ℤ (Algebra.ofId R S) (T 1)) (s ⊗ₜ[R] y)
   rw [mapAlgHom_T, laurentEval_T_one, laurentEval_T_one, hv, LinearMap.baseChange_tmul]
 
-end QPainleve
+end Units

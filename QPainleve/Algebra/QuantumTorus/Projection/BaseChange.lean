@@ -42,7 +42,7 @@ theorem tmul_laurent_smul_projection (s : S) (p : R[T;T⁻¹]) (z : M) :
       (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
     s ⊗ₜ[R] (p • z) =
       AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • (s ⊗ₜ[R] z) :=
-  tmul_laurent_smul_of_baseChange (Units.map a.toMonoidHom (o.projectionX h q x))
+  (Units.map a.toMonoidHom (o.projectionX h q x)).tmul_laurent_smul_of_baseChange
     (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))
     (baseChangeAction_projectionX a S x) s p z
 

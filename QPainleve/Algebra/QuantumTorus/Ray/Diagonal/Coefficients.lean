@@ -40,9 +40,9 @@ character commute with scalar extension. No other rays need to be equivariant. -
 theorem span_image_intersectionStep_of_positive_character (c : κ → ℤ) :
     span S (f '' (intersectionStep (fun i ↦ P (e i)) c : Set M)) =
       intersectionStep (fun i n ↦ span S (f '' P (e i) n)) c := by
-  apply hf.span_image_intersectionStep
-  rw [filtrationDiagonal_def]
-  exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c
+  rw [intersectionStep_def, intersectionStep_def]
+  exact hf.span_image_iInf_of_surjective_pi_mkQ _
+    (surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c)
 
 include hD hf in
 /-- Simultaneous bounds on any open half-space commute with arbitrary
