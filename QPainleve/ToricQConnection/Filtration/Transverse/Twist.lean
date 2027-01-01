@@ -97,6 +97,33 @@ def cokernelFiltrationDiagonalEquivCohomologyOneTwist :
   cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c' ≪≫ₗ
     (cohomologyBaseLinearEquivOfIso R (τ) 1).symm
 
+theorem cokernelFiltrationDiagonalEquivCohomologyOneTwist_def :
+    cokernelFiltrationDiagonalEquivCohomologyOneTwist ha hex hD hq he hu hf hp hx hb c r s =
+      cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c' ≪≫ₗ
+        (cohomologyBaseLinearEquivOfIso R (τ) 1).symm := by rfl
+
+/-- Transporting a twisted class to the shifted cut recovers the original obstruction. -/
+@[simp]
+theorem cohomologyMap_transverseTwistIso_hom_cokernelFiltrationDiagonalEquivCohomologyOneTwist
+    (z : (∀ i, M ⧸ P i (c' i)) ⧸ range (filtrationDiagonal P c')) :
+    cohomologyMap (τ).hom 1
+        (cokernelFiltrationDiagonalEquivCohomologyOneTwist ha hex hD hq he hu hf hp hx hb c r s z) =
+      cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c' z := by
+  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist_def, LinearEquiv.trans_apply]
+  rw [← coe_cohomologyMapBaseLinear R (projectiveLine R) (τ).hom 1,
+    ← cohomologyBaseLinearEquivOfIso_apply, LinearEquiv.apply_symm_apply]
+
+/-- The obstruction of an arbitrary twisted class can be read after transport. -/
+@[simp] theorem cokernelFiltrationDiagonalEquiv_symm_transverseTwistIso_hom
+    (z : Cohomology (E(c) ⊗ 𝒪(r + s)) 1) :
+    (cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c').symm
+        (cohomologyMap (τ).hom 1 z) =
+      (cokernelFiltrationDiagonalEquivCohomologyOneTwist ha hex hD hq he hu hf hp hx hb c r s).symm
+        z := by
+  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist_def, LinearEquiv.symm_trans_apply,
+    LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply,
+    ← coe_cohomologyMapBaseLinear R (projectiveLine R) (τ).hom 1]
+
 attribute [local instance] Scheme.algebraOfOver
 
 theorem cokernelFiltrationDiagonalEquivCohomologyOneTwist_mk
@@ -109,7 +136,7 @@ theorem cokernelFiltrationDiagonalEquivCohomologyOneTwist_mk
         mayerVietorisBoundaryLinear _ D(0) D(1) (basicOpen_coord_sup_eq_top R)
           ((untwist).symm ((L(c)).gluedLaurentEquiv.symm (z - w))) := by
   let := act
-  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist, LinearEquiv.trans_apply,
+  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist_def, LinearEquiv.trans_apply,
     cokernelFiltrationDiagonalEquiv_mk _ _ _ _ _ _ _ _ _ _ _ w z y hw hz,
     LinearEquiv.symm_apply_eq, cohomologyBaseLinearEquivOfIso_apply,
     cohomologyMapBaseLinear_apply, ← cohomologyMapLinear_apply,
@@ -131,7 +158,7 @@ principal parts on the negative rays. -/
           if x (v i) < 0 then (P i (c' i)).mkQ ((L(c)).gluedLaurentEquiv ((untwist) z))
           else 0) := by
   let := act
-  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist, LinearEquiv.symm_trans_apply,
+  rw [cokernelFiltrationDiagonalEquivCohomologyOneTwist_def, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply, cohomologyMapBaseLinear_apply,
     ← cohomologyMapLinear_apply, mayerVietorisBoundaryLinear_naturality,
     cokernelFiltrationDiagonalEquiv_symm_boundary,
