@@ -9,7 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.BaseChange
 import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
 import QPainleve.RingTheory.Localization.Module.Separated
-public import QPainleve.LinearAlgebra.Span.ScalarTower
+import QPainleve.RingTheory.Finiteness.ScalarTower
 import TauCeti.LinearAlgebra.Span.ScalarTower
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import Mathlib.LinearAlgebra.TensorProduct.Projective

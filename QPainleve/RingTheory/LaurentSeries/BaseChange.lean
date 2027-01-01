@@ -91,21 +91,20 @@ variable [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
   exact map_mapRingHom_unitX (algebraMap R S)
 
 variable {M N : Type*}
-    [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommMonoid M] [Module R⸨X⸩ M]
     [AddCommMonoid N] [Module S⟦X⟧ N] [Module S⸨X⸩ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     [Module R⸨X⸩ N] [IsScalarTower R⸨X⸩ S⸨X⸩ N]
 
-/-- Extending the coefficients of a power series submodule commutes with
+/-- Taking the power series span of an image commutes with
 any integral shift by the Laurent coordinate. -/
 theorem span_image_unitX_zpow (f : M →ₗ[R⸨X⸩] N) (a : ℤ)
-    (P : Submodule R⟦X⟧ M) :
-    span S⟦X⟧ (f '' (↑((unitX : R⸨X⸩ˣ) ^ a • P) : Set M)) =
-      (unitX : S⸨X⸩ˣ) ^ a • span S⟦X⟧ (f '' (P : Set M)) := by
+    (s : Set M) :
+    span S⟦X⟧ (f '' ((unitX : R⸨X⸩ˣ) ^ a • s)) =
+      (unitX : S⸨X⸩ˣ) ^ a • span S⟦X⟧ (f '' s) := by
   have he (x : M) : f ((unitX : R⸨X⸩ˣ) ^ a • x) = (unitX : S⸨X⸩ˣ) ^ a • f x := by
     rw [Units.smul_def, map_smul, ← algebraMap_smul S⸨X⸩,
       ← units_map_algebraMap_unitX (R := R) (S := S), ← map_zpow]
     rfl
-  change span S⟦X⟧ (f '' ((unitX : R⸨X⸩ˣ) ^ a • (P : Set M))) = _
   rw [← Set.image_smul, Set.image_comm he, Set.image_smul, span_smul]
   rfl
 

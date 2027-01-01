@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.Semilinear.Equiv
-public import QPainleve.Algebra.Module.Equiv.Basic
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-!
@@ -98,7 +97,7 @@ variable {M' N' : Type*}
 /-- A linear map becomes horizontal exactly when the two composites
 agree after applying the target comparison map. This test also works
 for a specialization that kills a nonzero difference. -/
-theorem lift_semilinearOperator_iff (b : M →ₗ[A] M') :
+theorem lift_semilinearOperator_commutes_iff (b : M →ₗ[A] M') :
     (∀ y, hi.lift (j.comp b) (hi.semilinearOperator hτ h hF y) =
       hj.semilinearOperator hτ h hG (hi.lift (j.comp b) y)) ↔
       ∀ x, j (b (F x)) = j (G (b x)) := by
