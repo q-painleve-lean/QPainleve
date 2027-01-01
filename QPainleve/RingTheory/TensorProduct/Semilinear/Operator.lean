@@ -51,7 +51,7 @@ private theorem coe_semilinearOperator :
   rw [semilinearOperator, LinearEquiv.coe_restrictScalarsOfAlgEquiv]
 
 /-- Semilinearity is preserved. -/
-theorem semilinearOperator_smul (b : B) (x : N) :
+@[simp] theorem semilinearOperator_smul (b : B) (x : N) :
     hi.semilinearOperator hτ h hF (b • x) = τ b • hi.semilinearOperator hτ h hF x := by
   rw [coe_semilinearOperator, LinearEquiv.map_smulₛₗ]
   rfl
@@ -68,7 +68,7 @@ theorem semilinearOperator_smul (b : B) (x : N) :
   exact congrArg i (EquivLike.right_inv F x).symm
 
 /-- The inverse operator is semilinear for the inverse automorphism. -/
-theorem semilinearOperator_symm_smul (b : B) (x : N) :
+@[simp] theorem semilinearOperator_symm_smul (b : B) (x : N) :
     (hi.semilinearOperator hτ h hF).symm (b • x) =
       τ.symm b • (hi.semilinearOperator hτ h hF).symm x := by
   rw [LinearEquiv.symm_apply_eq, semilinearOperator_smul, τ.apply_symm_apply,
