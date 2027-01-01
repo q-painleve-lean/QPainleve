@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 import TauCeti.RingTheory.LaurentSeries.Basic
+import TauCeti.RingTheory.Patching.Polynomial
 
 /-! # Extending projective polynomial lattices to the formal disc -/
 
@@ -23,12 +24,6 @@ variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R[X] M]
     [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
     {j : M →ₗ[R[T;T⁻¹]] V} (hj : IsBaseChange R⸨X⸩ j)
     (L : ProjectiveLattice R[X] R[T;T⁻¹] M)
-
-local instance : IsLocalization (Algebra.algebraMapSubmonoid R⟦X⟧
-    (Submonoid.powers (Polynomial.X : R[X]))) R⸨X⸩ := by
-  rw [Algebra.algebraMapSubmonoid_powers]
-  simpa [PowerSeries.algebraMap_apply'] using
-    (inferInstance : IsLocalization.Away (PowerSeries.X : R⟦X⟧) R⸨X⸩)
 
 /-- The projective lattice on the formal disc obtained by expanding a
 polynomial lattice in a Laurent module. -/
