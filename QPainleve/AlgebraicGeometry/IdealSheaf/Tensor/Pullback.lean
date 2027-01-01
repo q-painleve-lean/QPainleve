@@ -62,4 +62,15 @@ theorem isIso_pullback_map_pullback_map_tensorSheafι_of_comap_eq_top
   exact (NatIso.isIso_map_iff (pullbackCompIsoOfCommSq sq)
     (I.tensorSheafι M)).mp (by dsimp only [Functor.comp_map]; infer_instance)
 
+/-- After arbitrary base change the inclusion of any power twist becomes
+invertible off the pulled-back support. This includes the zeroth power. -/
+theorem isIso_pullback_map_pullback_map_tensorSheafι_pow (I : X.IdealSheafData)
+    (n : ℕ) (p : Y ⟶ X) (M : X.Modules) :
+    IsIso ((pullback (Scheme.Opens.ι (I.comap p).support.compl)).map
+      ((pullback p).map ((I ^ n).tensorSheafι M))) := by
+  refine (I ^ n).isIso_pullback_map_pullback_map_tensorSheafι_of_comap_eq_top
+    ⟨Scheme.Hom.resLE_comp_ι p (I.compl_support_comap p).le⟩ ?_ M
+  rw [comap_pow, (I.comap_eq_top_iff _).mpr (Scheme.Opens.ι_preimage_self _),
+    ← one_eq_top, one_pow]
+
 end AlgebraicGeometry.Scheme.IdealSheafData
