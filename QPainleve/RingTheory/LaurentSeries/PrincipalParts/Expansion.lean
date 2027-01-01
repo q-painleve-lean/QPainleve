@@ -83,12 +83,15 @@ theorem span_image_preimage_eq_of_span_eq
     rw [he]; exact subset_span (Set.mem_range_self w)), ← he]
   exact inf_eq_right.mpr fun _ hx ↦ subset_span hx
 
+omit [IsScalarTower R R⸨X⸩ M] in
 /-- A translate of the Laurent span can be approximated modulo the translated lattice
 as soon as the translation preserves the expansion range in the forward direction. -/
 theorem smul_span_range_restrictScalars_le_sup_range
     (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M))
     {e : M ≃ₗ[R] M} (he : e • f.range ≤ f.range) :
+    letI := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
     e • (span R⸨X⸩ (Set.range f)).restrictScalars R ≤ e • L.restrictScalars R ⊔ f.range := by
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
   refine le_trans (b := e • (L.restrictScalars R ⊔ f.range)) ?_ ?_
   · apply Submodule.map_mono
     intro x hx
@@ -104,7 +107,6 @@ theorem smul_restrictScalars_sup_range_eq_top_of_span_eq_top
     (hf : span R⸨X⸩ (Set.range f) = ⊤) (hL : span R⸨X⸩ (L : Set M) = ⊤)
     {e : M ≃ₗ[R] M} (he : e • f.range ≤ f.range) :
     e • L.restrictScalars R ⊔ f.range = ⊤ := by
-  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
   have h := smul_span_range_restrictScalars_le_sup_range hz (L := L) (by simp [hL]) he
   rw [hf, restrictScalars_top, show e • (⊤ : Submodule R M) = ⊤ from
     (Submodule.map_eq_top_iff (e := e)).mpr rfl] at h
