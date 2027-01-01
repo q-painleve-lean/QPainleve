@@ -7,6 +7,8 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.SpanQuotient
 public import QPainleve.Algebra.Module.Torsion.Basic
+import QPainleve.LinearAlgebra.Span.Image
+import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import TauCeti.RingTheory.FormalGlueing.Torsion
 
@@ -85,7 +87,10 @@ theorem map_quotientEquivOfIsTorsionBySet_map_mkQ (A : Submodule R M) :
   have hs : span S (f '' (P ⊔ A : Submodule R M)) =
       Q ⊔ span S (f '' A) := by
     rw [← he]
-    simp only [hf.span_image_eq_map_baseChange, baseChange_sup, Submodule.map_sup]
+    let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
+      (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
+    simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom] using
+      (g.gc_span_image_comap.l_sup (a₁ := P) (a₂ := A))
   have hc : ((Q ⊔ span S (f '' A)).restrictScalars R).comap f = P ⊔ A := by
     rw [← hs]
     apply hf.comap_span_image_eq_of_isTorsionBySet hi

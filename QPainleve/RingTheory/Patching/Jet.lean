@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import QPainleve.RingTheory.Ideal.Quotient.Operations
 import QPainleve.LinearAlgebra.Span.Image
+import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -17,15 +18,6 @@ public noncomputable section
 open Submodule
 open scoped Pointwise
 
-/-- The order-`n` vanishing submodule extends to the order-`n` one. -/
-theorem LinearMap.span_image_pow_smul_top {R S M N : Type*}
-    [CommSemiring R] [CommSemiring S] [Algebra R S]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
-    [IsScalarTower R S N] (f : M →ₗ[R] N) {z : R} {w : S}
-    (hspan : span S (Set.range f) = ⊤) (hw : algebraMap R S z = w) (n : ℕ) :
-    span S (f '' (z ^ n • ⊤ : Submodule R M)) = w ^ n • (⊤ : Submodule S N) := by
-  rw [f.span_image_smul_top hspan, map_pow, hw]
-
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R} {w : S}
@@ -33,6 +25,9 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 variable (hf : IsBaseChange S f)
     (hspan : span S (Set.range f) = ⊤)
     (hw : algebraMap R S z = w)
+
+local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
+  (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
 
 local notation "V(" n ")" => ((z ^ n) • (⊤ : Submodule R M))
 local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
@@ -46,7 +41,9 @@ include hspan hw in
 theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
     ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (n : ℕ) (y : N) : ∃ x, f x - y ∈ W(n) := by
-  rw [← f.span_image_pow_smul_top hspan hw n]
+  have he := (g).span_image_smul_top (by simpa using hspan) (z ^ n)
+  rw [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw] at he
+  rw [← he]
   apply f.exists_sub_mem_span_image hspan hs
   exact (isTorsion'_quotient_iff _ _).mpr fun x ↦
     ⟨z ^ n, ⟨n, rfl⟩, Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top⟩
@@ -62,14 +59,18 @@ include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
-  rw [← f.span_image_pow_smul_top hf.span_range_eq_top hw n]
+  have he := (g).span_image_smul_top (by simpa using hf.span_range_eq_top) (z ^ n)
+  rw [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw] at he
+  rw [← he]
   exact hf.comap_span_image_eq_of_isTorsionBySet hq
     ((Module.isTorsionBySet_span_singleton_iff _).mpr
       (Module.isTorsionBy_quotient_element_smul M _))
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.quotientEquivOfIsTorsionBySet (f.span_image_pow_smul_top hf.span_range_eq_top hw n) hq
+  hf.quotientEquivOfIsTorsionBySet (by
+    simpa only [map_pow, hw, LinearMap.coe_toSemilinearMapOfCompHom] using
+      (g).span_image_smul_top (by simpa using hf.span_range_eq_top) (z ^ n)) hq
     ((Module.isTorsionBySet_span_singleton_iff _).mpr
       (Module.isTorsionBy_quotient_element_smul M _))
 

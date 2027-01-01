@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Torsion.Basic
+import TauCeti.Algebra.Module.Submodule.Saturation
 
 /-! # Torsion of quotients under extension and contraction of submodules -/
 
@@ -34,26 +35,15 @@ theorem isTorsion'_quotient_span_image {R S M N : Type*} [CommRing R] [CommRing 
     (hspan : span S (Set.range f) = ⊤) {T : Submonoid R}
     (ht : Module.IsTorsion' (M ⧸ P) T) :
     Module.IsTorsion' (N ⧸ span S (f '' P)) (Algebra.algebraMapSubmonoid S T) := by
-  refine (Submodule.isTorsion'_quotient_iff _ _).mpr fun y ↦ ?_
-  have hy : y ∈ span S (Set.range f) := by rw [hspan]; exact mem_top
-  induction hy using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨x, rfl⟩ := hy
-    obtain ⟨r, hr, h⟩ := (Submodule.isTorsion'_quotient_iff _ _).mp ht x
-    refine ⟨algebraMap R S r, ⟨r, hr, rfl⟩, ?_⟩
+  have hs : span S (Set.range f) ≤ saturation (Algebra.algebraMapSubmonoid S T)
+      (span S (f '' P)) := by
+    refine span_le.mpr ?_
+    rintro _ ⟨x, rfl⟩
+    obtain ⟨r, hr, h⟩ := (isTorsion'_quotient_iff _ _).mp ht x
+    refine mem_saturation_iff.mpr ⟨algebraMap R S r, ⟨r, hr, rfl⟩, ?_⟩
     rw [IsScalarTower.algebraMap_smul, ← map_smul]
     exact subset_span ⟨_, h, rfl⟩
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | add x y _ _ hx hy =>
-    obtain ⟨r, hr, hx⟩ := hx
-    obtain ⟨s, hs, hy⟩ := hy
-    refine ⟨r * s, mul_mem hr hs, ?_⟩
-    rw [smul_add, mul_smul, mul_smul, smul_comm r s x]
-    exact (span S _).add_mem ((span S _).smul_mem _ hx) ((span S _).smul_mem _ hy)
-  | smul a x _ hx =>
-    obtain ⟨r, hr, hx⟩ := hx
-    refine ⟨r, hr, ?_⟩
-    rw [smul_comm]
-    exact (span S _).smul_mem _ hx
+  rw [hspan] at hs
+  exact (isTorsion'_quotient_iff _ _).mpr fun _ ↦ mem_saturation_iff.mp (hs mem_top)
 
 end LinearMap
