@@ -42,19 +42,16 @@ local notation "t" => (PowerSeries.X : R⟦X⟧)
 local notation "V(" n ")" => (p ^ n • (⊤ : Submodule (Polynomial R) (L.chart i)))
 local notation "W(" n ")" => (t ^ n • (⊤ : Submodule R⟦X⟧ F))
 
-private theorem parameter_eq : algebraMap (Polynomial R) R⟦X⟧ p = t := by
-  exact Polynomial.coe_X
-
 /-- At each end, the quotient by the `n`th power of the polynomial parameter
 is the corresponding quotient in the formal chart. -/
 def formalJetEquiv (n : ℕ) : (L.chart i ⧸ V(n)) ≃ₗ[Polynomial R] (F ⧸ W(n)) :=
   (L.isBaseChange_formalExpansion i).jetEquiv
-    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n)
+    (Polynomial.coe_X (R := R)) ((glueingPair_powerSeries_X R).quotientMap_bijective n)
 
 @[simp] theorem formalJetEquiv_mk (n : ℕ) (x : L.chart i) :
     L.formalJetEquiv i n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (j x) :=
   (L.isBaseChange_formalExpansion i).jetEquiv_mk
-    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) x
+    (Polynomial.coe_X (R := R)) ((glueingPair_powerSeries_X R).quotientMap_bijective n) x
 
 @[simp] theorem formalJetEquiv_symm_mk (n : ℕ) (x : L.chart i) :
     (L.formalJetEquiv i n).symm (Submodule.Quotient.mk (j x)) = Submodule.Quotient.mk x :=
@@ -66,7 +63,7 @@ theorem formalJetEquiv_factor {m n : ℕ} (h : m ≤ n) (x : L.chart i ⧸ V(n))
     L.formalJetEquiv i m (factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow p h)) x) =
       factor (smul_top_le_smul_top_of_dvd (pow_dvd_pow t h)) (L.formalJetEquiv i n x) :=
   (L.isBaseChange_formalExpansion i).jetEquiv_factor
-    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) h x
+    (Polynomial.coe_X (R := R)) ((glueingPair_powerSeries_X R).quotientMap_bijective n) h x
 
 /-- Jets of extended submodules, including every step in a flag,
 are the images under the same comparison. -/
@@ -74,13 +71,13 @@ theorem map_formalJetEquiv_map_mkQ (n : ℕ) (P : Submodule (Polynomial R) (L.ch
     (P.map V(n).mkQ).map (L.formalJetEquiv i n).toLinearMap =
       ((Submodule.span R⟦X⟧ (j '' P)).map W(n).mkQ).restrictScalars (Polynomial R) :=
   (L.isBaseChange_formalExpansion i).map_jetEquiv_map_mkQ
-    parameter_eq ((glueingPair_powerSeries_X R).quotientMap_bijective n) P
+    (Polynomial.coe_X (R := R)) ((glueingPair_powerSeries_X R).quotientMap_bijective n) P
 
 /-- A formal section admits a polynomial approximation to every order. -/
 theorem exists_formalExpansion_sub_mem (n : ℕ) (y : F) :
     ∃ x : L.chart i, j x - y ∈ W(n) :=
   (j).exists_sub_mem_pow_smul_top (L.isBaseChange_formalExpansion i).span_range_eq_top
-    parameter_eq
+    (Polynomial.coe_X (R := R))
     (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) n y
 
 /-- Contracting an extended polynomial condition with power-torsion quotient
@@ -104,7 +101,7 @@ from the polynomial sections that satisfy it. -/
 theorem span_formalExpansion_comap {Q : Submodule R⟦X⟧ F}
     (ht : Module.IsTorsion' (F ⧸ Q) (Submonoid.powers t)) :
     Submodule.span R⟦X⟧ (j '' ((Q.restrictScalars (Polynomial R)).comap j)) = Q := by
-  rw [← parameter_eq] at ht
+  rw [← show algebraMap (Polynomial R) R⟦X⟧ p = t from Polynomial.coe_X] at ht
   exact (j).span_image_comap_eq_of_isTorsion' (L.isBaseChange_formalExpansion i).span_range_eq_top
     (pow_one p ▸ ((glueingPair_powerSeries_X R).quotientMap_bijective 1).2) ht
 
