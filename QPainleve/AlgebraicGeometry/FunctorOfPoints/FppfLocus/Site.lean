@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Closed
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
 public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
 import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
@@ -21,7 +22,6 @@ universe u
 namespace TauCeti.CommAlgCat
 
 variable {R : Type u} [CommRing R] {A : CommAlgCat.{u} R}
-    {Q : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop}
 
 /-- A sieve on an affine test object over a second coefficient ring `K`
 covers exactly when its condition on `K`-algebras holds fppf locally.
@@ -67,12 +67,38 @@ theorem mem_fppfTopologyAlgebraic_iff_fppfLocally_of_comp {S : Sieve (op A)}
 /-- When membership in a sieve depends only on the test algebra, the sieve
 covers exactly when that condition holds fppf locally around each prime.
 Openness of flat maps of finite presentation gives a finite subcover. -/
-theorem mem_fppfTopologyAlgebraic_iff_fppfLocally {S : Sieve (op A)}
+theorem mem_fppfTopologyAlgebraic_iff_fppfLocally
+    {Q : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {S : Sieve (op A)}
     (hS : ∀ ⦃B : CommAlgCat.{u} R⦄ (f : A ⟶ B), S f.op ↔ Q B) :
     S ∈ fppfTopologyAlgebraic R (op A) ↔ FppfLocally Q A := by
   apply mem_fppfTopologyAlgebraic_iff_fppfLocally_of_comp
   intro B f
   rw [hS, show f.hom.toRingHom.comp (algebraMap R A) = algebraMap R B from
     f.hom.comp_algebraMap, toAlgebra_algebraMap]
+
+variable {Q : ∀ (T : Type u) [CommRing T] [Algebra A T], Prop} {S : Sieve (op A)}
+    (hS : ∀ ⦃B : CommAlgCat.{u} R⦄ (f : A ⟶ B), S f.op ↔ @Q B _ f.hom.toRingHom.toAlgebra)
+
+include hS
+
+/-- The pullback of a sieve on `A` along `f` covers precisely when the
+corresponding condition on `A`-algebras is locally satisfied over `f`. -/
+theorem mem_close_iff_fppfLocally {B : CommAlgCat.{u} R} (f : A ⟶ B) :
+    (fppfTopologyAlgebraic R).close S f.op ↔
+      @FppfLocally A _ Q B _ f.hom.toRingHom.toAlgebra := by
+  let : Algebra A B := f.hom.toRingHom.toAlgebra
+  exact mem_fppfTopologyAlgebraic_iff_fppfLocally_of_comp (S := S.pullback f.op)
+    (P := Q) fun _ g ↦ hS (f ≫ g)
+
+/-- Evaluate local membership at an algebra with a compatible ground
+structure, without changing its given algebra instance. -/
+theorem mem_close_ofHom_iff_fppfLocally (B : Type u) [CommRing B]
+    [Algebra A B] [Algebra R B] [IsScalarTower R A B] :
+    let f : A ⟶ CommAlgCat.of R B := CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B)
+    (fppfTopologyAlgebraic R).close S f.op ↔ FppfLocally Q B := by
+  intro f
+  have he := mem_close_iff_fppfLocally hS f
+  change _ ↔ @FppfLocally A _ Q B _ (algebraMap A B).toAlgebra at he
+  rwa [toAlgebra_algebraMap] at he
 
 end TauCeti.CommAlgCat

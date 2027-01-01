@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Basic
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Descent
 public import QPainleve.CategoryTheory.Sites.EqualizerSieve
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fpqc.FiniteGeneration
 
 /-! # Equations for equality on covering sieves -/
 
@@ -44,13 +45,13 @@ theorem isAgreementIdeal_iff_equalizerSieve_eq :
 
 /-- Descent of agreement ideals on a covering sieve. There need not be a
 single covering algebra on which the equations are given. -/
-theorem existsUnique_isAgreementIdeal_of_cover (hle : J ≤ fpqcTopology R)
+theorem existsUnique_isAgreementIdeal_of_cover (hTfpqc : T ∈ fpqcTopology R (op A))
     (hG : Presieve.IsSeparated J G) (hT : T ∈ J (op A))
     (h : ∀ ⦃B : CommAlgCat.{u} R⦄ (f : A ⟶ B), T f.op →
       ∃ I, (H).IsAgreementIdeal U (G.map f.op.op x) (G.map f.op.op y) I) :
     ∃! I, (H).IsAgreementIdeal U x y I := by
   simp only [isAgreementIdeal_iff_equalizerSieve_eq]
-  refine existsUnique_vanishingSieve_of_cover hle
+  refine existsUnique_vanishingSieve_of_cover hTfpqc
     (isClosed_equalizerSieve (F := G) (by exact hG) x y) hT fun B f hf ↦ ?_
   obtain ⟨I, hi⟩ := h f hf
   refine ⟨I, ?_⟩

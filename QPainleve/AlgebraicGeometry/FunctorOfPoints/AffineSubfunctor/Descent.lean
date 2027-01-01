@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Vanishing
 import QPainleve.CategoryTheory.Sites.Sieves.Closed
-import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
+import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Equations
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Descent of the equations of a sieve -/
@@ -15,8 +15,6 @@ import TauCeti.RingTheory.Flat.Pi
 public section
 
 open CategoryTheory Opposite
-
-open scoped TensorProduct
 
 universe u
 
@@ -37,16 +35,24 @@ theorem map_iInf_comap_eq_of_pullback_eq_vanishingSieve
   let (j : ι) : Algebra A (B j) := (f j).hom.toRingHom.toAlgebra
   have (j : ι) : IsScalarTower R A (B j) := IsScalarTower.of_algHom (f j).hom
   have : Module.Flat A (B i) := hi
-  refine Ideal.map_iInf_comap_eq_of_map_includeLeft_le (R := A) K i fun j ↦ ?_
-  let C := CommAlgCat.of R (B i ⊗[A] B j)
-  let l : B i ⟶ C := CommAlgCat.ofHom Algebra.TensorProduct.includeLeft
-  let r : B j ⟶ C := CommAlgCat.ofHom (Algebra.TensorProduct.includeRight.restrictScalars R)
-  have he : f i ≫ l = f j ≫ r := CommAlgCat.hom_ext <| AlgHom.ext fun a ↦
-    Algebra.TensorProduct.algebraMap_apply' (R := A) (A := B i) (B := B j) a
-  suffices hh : (K i).map l.hom.toRingHom = (K j).map r.hom.toRingHom from hh.le
-  apply vanishingSieve_injective C
-  rw [← pullback_vanishingSieve, ← pullback_vanishingSieve, ← h, ← h,
-    ← Sieve.pullback_comp, ← Sieve.pullback_comp, ← op_comp, ← op_comp, he]
+  let P (T : Type u) [CommRing T] [Algebra A T] : Prop :=
+    let : Algebra R T := ((algebraMap A T).comp (algebraMap R A)).toAlgebra
+    have : IsScalarTower R A T := .of_algebraMap_eq' rfl
+    S (CommAlgCat.ofHom (IsScalarTower.toAlgHom R A T)).op
+  refine Ideal.CutsOutOn.map_iInf_comap_eq (P := P) (K := K) (fun j ↦ ?_) i
+  apply Ideal.CutsOutOn.of_isScalarTower
+  intro T _ _ _ _
+  let : Algebra R T := ((algebraMap A T).comp (algebraMap R A)).toAlgebra
+  have : IsScalarTower R A T := .of_algebraMap_eq' rfl
+  have := IsScalarTower.to₁₃₄ R A (B j) T
+  let g : B j ⟶ CommAlgCat.of R T := CommAlgCat.ofHom (IsScalarTower.toAlgHom R (B j) T)
+  have he : f j ≫ g = CommAlgCat.ofHom (IsScalarTower.toAlgHom R A T) :=
+    CommAlgCat.hom_ext <| AlgHom.ext fun x ↦ (IsScalarTower.algebraMap_apply A (B j) T x).symm
+  change S (CommAlgCat.ofHom (IsScalarTower.toAlgHom R A T)).op ↔ _
+  rw [← he, op_comp]
+  change S.pullback (f j).op g.op ↔ _
+  rw [h, mem_vanishingSieve_iff]
+  rfl
 
 /-- Equations on a finite fpqc family descend to a unique ideal. It is
 finitely generated exactly when the local ideals are. -/
@@ -73,9 +79,9 @@ theorem existsUnique_vanishingSieve_of_faithfullyFlat_pi
 
 variable {J : GrothendieckTopology (CommAlgCat.{u} R)ᵒᵖ} {T : Sieve (op A)}
 
-/-- Being cut out by an ideal descends on a cover for any topology
-coarser than fpqc, provided the sieve is closed for that topology. -/
-theorem existsUnique_vanishingSieve_of_cover (hle : J ≤ fpqcTopology R)
+/-- Being cut out by an ideal descends on a common cover for fpqc and
+any topology under which the sieve is closed. -/
+theorem existsUnique_vanishingSieve_of_cover (hTfpqc : T ∈ fpqcTopology R (op A))
     (hS : J.IsClosed S) (hT : T ∈ J (op A))
     (h : ∀ ⦃D : CommAlgCat.{u} R⦄ (g : A ⟶ D), T g.op →
       ∃ I : Ideal D, S.pullback g.op = vanishingSieve D I) :
@@ -85,19 +91,9 @@ theorem existsUnique_vanishingSieve_of_cover (hle : J ≤ fpqcTopology R)
     obtain ⟨I, hi⟩ := h g.unop hg
     rw [← Quiver.Hom.op_unop g, hi]
     exact isClosed_vanishingSieve _ _
-  obtain ⟨n, D, g, hg, ht⟩ := mem_fpqcTopology_iff.mp (hle _ hT)
+  obtain ⟨n, D, g, hg, ht⟩ := mem_fpqcTopology_iff.mp hTfpqc
   choose L hl using fun i ↦ h (g i) (ht i)
   obtain ⟨I, ⟨hi, -⟩, -⟩ := existsUnique_vanishingSieve_of_faithfullyFlat_pi g hc hg hl
   exact ⟨I, hi, fun K hk ↦ vanishingSieve_injective A (hk.symm.trans hi)⟩
-
-/-- Finite generation can be checked on the members of any fpqc covering sieve. -/
-theorem fg_iff_forall_map_of_mem_fpqcTopology (hT : T ∈ fpqcTopology R (op A)) (I : Ideal A) :
-    I.FG ↔ ∀ ⦃D : CommAlgCat.{u} R⦄ (g : A ⟶ D), T g.op → (I.map g.hom.toRingHom).FG := by
-  refine ⟨fun h _ _ _ ↦ h.map _, fun h ↦ ?_⟩
-  obtain ⟨n, D, g, hg, ht⟩ := mem_fpqcTopology_iff.mp hT
-  let (j : Fin n) : Algebra A (D j) := (g j).hom.toRingHom.toAlgebra
-  have : Module.FaithfullyFlat A (∀ i, D i) := hg
-  exact (Ideal.fg_iff_forall_map_of_faithfullyFlat_pi (fun i ↦ D i) I).mpr
-    fun i ↦ h (g i) (ht i)
 
 end TauCeti.FunctorOfPoints

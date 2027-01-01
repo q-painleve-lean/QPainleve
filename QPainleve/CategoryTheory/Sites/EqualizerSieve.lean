@@ -38,12 +38,13 @@ no separatedness assumption on either presheaf. -/
 theorem close_equalizerSieve_app (p : F ⟶ G) [IsLocallyInjective J p]
     (x y : ToType (F.obj X)) :
     J.close (equalizerSieve (p.app X x) (p.app X y)) = J.close (equalizerSieve x y) := by
-  refine le_antisymm (J.le_close_of_isClosed ?_ (J.close_isClosed _)) (J.monotone_close ?_)
+  refine le_antisymm ?_ (J.monotone_close ?_)
   · intro Y f hf
-    change G.map f.op (p.app X x) = G.map f.op (p.app X y) at hf
+    change J.Covers (equalizerSieve (p.app X x) (p.app X y)) f at hf
+    change J.Covers (equalizerSieve x y) f
+    rw [GrothendieckTopology.covers_iff, ← Quiver.Hom.unop_op f, pullback_equalizerSieve] at hf ⊢
     rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply] at hf
-    have h := equalizerSieve_mem J p _ _ hf
-    rwa [← pullback_equalizerSieve] at h
+    exact equalizerSieve_mem_of_equalizerSieve_app_mem J p _ _ hf
   · intro Y f hf
     change G.map f.op (p.app X x) = G.map f.op (p.app X y)
     rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply]

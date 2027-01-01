@@ -23,11 +23,17 @@ open TauCeti.CommAlgCat
 variable {R : Type u} [CommRing R] {A B : CommAlgCat.{u} R} {I : Ideal A}
 
 /-- The arrows into the affine test object which factor through its closed subscheme. -/
-@[expose] def vanishingSieve (A : CommAlgCat.{u} R) (I : Ideal A) : Sieve (op A) :=
+def vanishingSieve (A : CommAlgCat.{u} R) (I : Ideal A) : Sieve (op A) :=
   (closedSubfunctor A I).sieveOfSection (U := op (op A)) (𝟙 A).op
 
+/-- The vanishing sieve tests the universal point of the affine scheme for
+membership in the closed subfunctor defined by the ideal. -/
+theorem vanishingSieve_def (A : CommAlgCat.{u} R) (I : Ideal A) :
+    vanishingSieve A I = (closedSubfunctor A I).sieveOfSection (U := op (op A)) (𝟙 A).op := by
+  rfl
+
 /-- Membership tests the entire ideal, including its nilpotent elements. -/
-theorem mem_vanishingSieve_iff (f : A ⟶ B) :
+@[simp] theorem mem_vanishingSieve_iff (f : A ⟶ B) :
     vanishingSieve A I f.op ↔ I ≤ RingHom.ker f.hom.toRingHom := by
   rw [vanishingSieve, Subfunctor.mem_sieveOfSection_op_iff, Category.id_comp]
   exact mem_closedSubfunctor_iff_le_ker f

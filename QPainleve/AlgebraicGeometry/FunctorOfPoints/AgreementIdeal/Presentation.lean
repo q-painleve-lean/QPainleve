@@ -42,9 +42,9 @@ theorem isSeparated_of_exists_isAgreementIdeal_app
     (h : ∀ ⦃B : CommAlgCat.{u} R⦄ (x y : F.obj (op (op B))),
       ∃ I, (H).IsAgreementIdeal U (p.app _ x) (p.app _ y) I) :
     (H).IsSeparated U := by
-  refine Functor.isSeparated_iff_existsUnique_isAgreementIdeal.mpr fun B x y ↦
-    existsUnique_isAgreementIdeal_of_cover hle hG
-      (J.intersection_covering (imageSieve_mem J p x) (imageSieve_mem J p y)) ?_
+  refine Functor.isSeparated_iff_existsUnique_isAgreementIdeal.mpr fun B x y ↦ ?_
+  have hT := J.intersection_covering (imageSieve_mem J p x) (imageSieve_mem J p y)
+  refine existsUnique_isAgreementIdeal_of_cover (hle _ hT) hG hT ?_
   rintro C f ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
   rw [← ha, ← hb]
   exact h a b
