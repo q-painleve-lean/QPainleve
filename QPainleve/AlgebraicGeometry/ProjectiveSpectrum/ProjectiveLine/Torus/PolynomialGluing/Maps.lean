@@ -66,7 +66,7 @@ def gluedTorusMap : Γ(E(L), U) →ₗ[Γ(P, U)] Γ(E(K), U) :=
     (L.overlapMap K f) (K.overlapMap J g)).symm
 
 /-- A Laurent map extends uniquely exactly when it preserves both lattices. -/
-theorem existsUnique_appₗ_eq_gluedTorusMap_iff :
+theorem existsUnique_appₗ_eq_gluedTorusMap_iff_mapsTo_chart :
     (∃! φ : E(L) ⟶ E(K), φ.appₗ U = L.gluedTorusMap K f) ↔
       ∀ i, Set.MapsTo f (L.chart i : Set M) (K.chart i : Set N) := by
   have := L.bundle.property.2
@@ -132,7 +132,7 @@ theorem glueMap_shortExact_and_baseChange {R M N : Type u} [CommRing R]
 theorem eq_glueMap_iff (φ : E(L) ⟶ E(K)) :
     φ = L.glueMap K f hf ↔ φ.appₗ U = L.gluedTorusMap K f := by
   refine ⟨fun h ↦ h ▸ L.glueMap_appₗ K f hf, fun h ↦ ?_⟩
-  exact ((L.existsUnique_appₗ_eq_gluedTorusMap_iff K f).mpr hf).unique h
+  exact ((L.existsUnique_appₗ_eq_gluedTorusMap_iff_mapsTo_chart K f).mpr hf).unique h
     (L.glueMap_appₗ K f hf)
 
 @[simp] theorem glueMap_id :
@@ -177,7 +177,7 @@ private theorem bijOn_iff (i : Fin 2) (n : ℤ) :
 
 /-- A Laurent equivalence identifies the twist by `a[0] + b[∞]` with the
 second bundle precisely for these two weighted chart equalities. -/
-theorem existsUnique_iso_appₗ_eq_gluedTorusMap_untwist_iff :
+theorem existsUnique_twistIso_iff_chart_image_eq :
     (∃! φ : E(L) ⊗ 𝒪(a + b) ≅ E(K),
       φ.hom.appₗ U = (L.gluedTorusMap K e.toLinearMap) ∘ₗ
         (untwistOnTorus R E(L) a b).toLinearMap) ↔
@@ -196,12 +196,12 @@ variable (h₀ : (fun z ↦ (T (-a) : R[T;T⁻¹]) • e z) '' (L.chart 0 : Set 
 /-- The unique comparison induced by the specified Laurent equivalence
 in the torus trivialization for the two marked divisors. -/
 def twistIso : E(L) ⊗ 𝒪(a + b) ≅ E(K) :=
-  ((L.existsUnique_iso_appₗ_eq_gluedTorusMap_untwist_iff K e a b).mpr ⟨h₀, h₁⟩).choose
+  ((L.existsUnique_twistIso_iff_chart_image_eq K e a b).mpr ⟨h₀, h₁⟩).choose
 
 @[simp] theorem twistIso_hom_appₗ :
     (L.twistIso K e a b h₀ h₁).hom.appₗ U =
       (L.gluedTorusMap K e.toLinearMap) ∘ₗ (untwistOnTorus R E(L) a b).toLinearMap :=
-  ((L.existsUnique_iso_appₗ_eq_gluedTorusMap_untwist_iff K e a b).mpr ⟨h₀, h₁⟩).choose_spec.1
+  ((L.existsUnique_twistIso_iff_chart_image_eq K e a b).mpr ⟨h₀, h₁⟩).choose_spec.1
 
 @[simp] theorem gluedLaurentEquiv_twistIso_hom_app (s : Γ(E(L) ⊗ 𝒪(a + b), U)) :
     K.gluedLaurentEquiv ((L.twistIso K e a b h₀ h₁).hom.app U s) =
@@ -220,7 +220,7 @@ theorem eq_twistIso_iff (φ : E(L) ⊗ 𝒪(a + b) ≅ E(K)) :
       φ.hom.appₗ U = (L.gluedTorusMap K e.toLinearMap) ∘ₗ
         (untwistOnTorus R E(L) a b).toLinearMap := by
   refine ⟨fun h ↦ h ▸ L.twistIso_hom_appₗ K e a b h₀ h₁, fun h ↦ ?_⟩
-  exact ((L.existsUnique_iso_appₗ_eq_gluedTorusMap_untwist_iff K e a b).mpr ⟨h₀, h₁⟩).unique h
+  exact ((L.existsUnique_twistIso_iff_chart_image_eq K e a b).mpr ⟨h₀, h₁⟩).unique h
     (L.twistIso_hom_appₗ K e a b h₀ h₁)
 
 @[simp] theorem twistIso_inv_appₗ :
