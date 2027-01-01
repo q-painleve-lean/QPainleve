@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Equalizer
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Finite
 
 /-! # Closed diagonal from a local presentation -/
 

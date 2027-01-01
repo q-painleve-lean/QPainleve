@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Basic
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AffineSubfunctor.Descent
 public import QPainleve.CategoryTheory.Sites.EqualizerSieve
-public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fpqc.FiniteGeneration
 
 /-! # Equations for equality on covering sieves -/
 
@@ -59,26 +58,3 @@ theorem existsUnique_isAgreementIdeal_of_cover (hTfpqc : T ∈ fpqcTopology R (o
   exact isAgreementIdeal_iff_equalizerSieve_eq.mp hi
 
 end TauCeti.FunctorOfPoints
-
-namespace CategoryTheory.Functor.IsAgreementIdeal
-
-open TauCeti.CommAlgCat TauCeti.FunctorOfPoints
-
-variable {R : Type u} [CommRing R] {G : CommAlgCat.{u} R ⥤ Type v}
-    {A : CommAlgCat.{u} R} {x y : G.obj A} {I : Ideal A} {T : Sieve (op A)}
-
-local notation "U" => forget₂ (CommAlgCat R) CommRingCat
-
-/-- Finite generation of an agreement ideal is local on any fpqc covering
-sieve, even if the ideals are specified independently on its members. -/
-theorem fg_iff_of_cover (h : G.IsAgreementIdeal U x y I) (hT : T ∈ fpqcTopology R (op A)) :
-    I.FG ↔ ∀ ⦃B : CommAlgCat.{u} R⦄ (f : A ⟶ B), T f.op →
-      ∃ L : Ideal B, L.FG ∧ G.IsAgreementIdeal U (G.map f x) (G.map f y) L := by
-  rw [fg_iff_forall_map_of_mem_fpqcTopology hT]
-  refine ⟨fun hf B f ht ↦ ⟨_, hf f ht, h.map f⟩, ?_⟩
-  intro hf B f ht
-  obtain ⟨L, hl, hL⟩ := hf f ht
-  have he : I.map f.hom.toRingHom = L := (h.map f).unique hL
-  rwa [he]
-
-end CategoryTheory.Functor.IsAgreementIdeal

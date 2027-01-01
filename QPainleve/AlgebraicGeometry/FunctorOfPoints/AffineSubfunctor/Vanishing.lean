@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.FunctorOfPoints.OpenClosed.Fpqc
-public import QPainleve.CategoryTheory.Subfunctor.SieveOfSection
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.OpenClosed.Fpqc
 
 /-! # The sieve of algebra maps killing an ideal -/
 
@@ -86,18 +85,6 @@ theorem vanishingSieve_antitone (A : CommAlgCat.{u} R) : Antitone (vanishingSiev
 /-- The zero ideal is the only ideal whose sieve contains every arrow. -/
 @[simp] theorem vanishingSieve_eq_top_iff : vanishingSieve A I = ⊤ ↔ I = ⊥ := by
   rw [← vanishingSieve_bot A, vanishingSieve_inj]
-
-/-- The sieve on which a section belongs to a closed subfunctor
-is closed for the fpqc topology. -/
-theorem IsClosedSubfunctor.isClosed_sieveOfSection
-    {F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type*} {G : Subfunctor F}
-    (hG : IsClosedSubfunctor G) (x : F.obj (op (op A))) :
-    (fpqcTopology R).IsClosed (G.sieveOfSection x) := by
-  intro B f hf
-  apply hG.mem_of_sieveOfSection_mem_fpqcTopology (x := F.map f.op x)
-  rw [GrothendieckTopology.covers_iff] at hf
-  rw [← G.pullback_sieveOfSection]
-  exact hf
 
 /-- Vanishing of an ideal is local for the fpqc topology. -/
 theorem isClosed_vanishingSieve (A : CommAlgCat.{u} R) (I : Ideal A) :
