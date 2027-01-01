@@ -41,8 +41,79 @@ local notation "z" => (Polynomial.X : R[X])
 local notation "I" => Ideal.span (singleton z : Set R[X])
 local notation "J" => {i : ι // 0 < ε * x (v i)}
 
+variable (ha : ∀ i, Antitone (P i))
+
+local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
+  (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
+
+local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
+
+attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
+  Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
+
+section Single
+
+variable (i : {i : ι // 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i)})
+    (hex : ⨆ n, P i n = ⊤) (n : ℤ) (hu : IsPrimitive (v i))
+    [Module.Finite R ((P i 0).Subquotient (P i 1))]
+    [Projective R ((P i 0).Subquotient (P i 1))]
+
+local notation "ray" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
+  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+
+/-- The projective lattice at a cut of a single ray. Only this ray
+needs to be exhaustive and have finite projective graded pieces. -/
+def transverseRayLattice (l : ℤ) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ProjectiveLattice R⟦X⟧ R⸨X⸩ (R⸨X⸩ ⊗[R⟦X⟧] AdicCompletion I (rows i n)) := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
+  have := fun l ↦ (ht l).1
+  have := fun l ↦ (ht l).2
+  exact positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
+    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
+
+local notation "Λ" => transverseRayLattice (x := x) he j ha i hex n hu
+
+@[simp] theorem toSubmodule_transverseRayLattice (l : ℤ) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    (Λ l).toSubmodule = span R⟦X⟧ (ray '' (P i l : Set M)) := by
+  simp only [transverseRayLattice, toSubmodule_positiveStepLaurentLattice]
+
+@[simp] theorem mem_transverseRayLattice_iff (l : ℤ) (y : M) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ray y ∈ Λ l ↔ y ∈ P i l := by
+  simp only [transverseRayLattice, positiveStepLaurentExpansion_mem_lattice_iff]
+
+theorem antitone_transverseRayLattice : Antitone Λ := by
+  intro l m hl
+  rw [← ProjectiveLattice.toSubmodule_le_toSubmodule, toSubmodule_transverseRayLattice,
+    toSubmodule_transverseRayLattice]
+  exact span_mono (Set.image_mono (ha i hl))
+
+/-- Integral powers of the chart coordinate translate the lattice by
+the signed weight at this end. -/
+theorem map_smulOfUnit_transverseRayLattice (l k : ℤ) :
+    (Λ l).map (LinearEquiv.smulOfUnit ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)) =
+      Λ (l + k • (ε * x (v i))) := by
+  simp only [transverseRayLattice, map_smulOfUnit_positiveStepLaurentLattice]
+
+end Single
+
 variable [Finite ι] {d : ι → ℤ}
-    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hex : ∀ i, ⨆ n, P i n = ⊤)
     (hD : Function.Surjective (filtrationDiagonal P d))
     [Module.Finite R (intersectionStep P d)] [Projective R (intersectionStep P d)]
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
@@ -53,45 +124,11 @@ variable (hu : ∀ i, IsPrimitive (v i))
     (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
 
 local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
-local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
-  (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
-
 local notation "cut" => transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c
-local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
 local notation "E(" i "," n ")" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
   (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i (hex i) n
 local notation "expand" => LinearMap.pi (fun i : J ↦ E(i, c i))
 local notation "splitChart" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb c
-
-attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
-  Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
-
-omit [Finite ι] [Module.Finite R (intersectionStep P d)]
-    [Projective R (intersectionStep P d)] in
-/-- Each ray at the chosen end has a family of projective lattices.
-Pullback along its single expansion recovers the original filtration
-at every index, without assumptions on the other graded pieces. -/
-theorem exists_transverseRayLattices (i : J) (n : ℤ) (hu : IsPrimitive (v i))
-    [Module.Finite R ((P i 0).Subquotient (P i 1))]
-    [Projective R ((P i 0).Subquotient (P i 1))] :
-    letI := act
-    letI := tower
-    letI := chartPolynomialModule R M j
-    letI := isScalarTower_chartPolynomialModule R M j
-    ∃ Λ : ℤ → ProjectiveLattice R⟦X⟧ R⸨X⸩ (R⸨X⸩ ⊗[R⟦X⟧] AdicCompletion I (rows i n)),
-      ∀ l, (Λ l).toSubmodule = span R⟦X⟧ (E(i, n) '' (P i l : Set M)) ∧
-        ∀ y : M, E(i, n) y ∈ Λ l ↔ y ∈ P i l := by
-  let := act
-  have := tower
-  let := chartPolynomialModule R M j
-  have := isScalarTower_chartPolynomialModule R M j
-  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
-  have := fun l ↦ (ht l).1
-  have := fun l ↦ (ht l).2
-  exact ⟨positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
-    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i (hex i) n,
-    fun l ↦ ⟨toSubmodule_positiveStepLaurentLattice _ _ _ _ _ _ l,
-      positiveStepLaurentExpansion_mem_lattice_iff _ _ _ _ _ _ l⟩⟩
 
 include hx hD hq hu hf hp hb in
 /-- After extension to Laurent series, simultaneous expansion identifies

@@ -65,6 +65,12 @@ theorem positiveStepLaurentExpansion_def :
   positiveStepExpansion_apply_coe ha hs hz i hex n j
     (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) x
 
+/-- The prescribed values on the completed cut determine the Laurent expansion. -/
+theorem eq_positiveStepLaurentExpansion {f : M →ₗ[R[X]] W}
+    (hf : ∀ x : P i n, f x.val = 1 ⊗ₜ[R⟦X⟧] of I _ x) : f = e :=
+  eq_positiveStepExpansion ha hs hz i hex n j
+    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) hf
+
 local notation "extn" => positiveStepExpansion_comp_subtype ha hs hz i hex n j
   (TauCeti.LaurentSeries.bijective_X_smul (R := R) W)
 
@@ -82,8 +88,8 @@ private theorem injective_tmul : Function.Injective (j) := by
 /-- Only the infinite intersection of this ray is lost in Laurent expansion. -/
 theorem ker_positiveStepLaurentExpansion :
     LinearMap.ker (e) = ⨅ l, P i l :=
-  ker_eq_iInf_positiveStep ha hs i hex ((j).restrictScalars R[X])
-    (injective_tmul ha hs hz i n) extn hz.2
+  ker_positiveStepExpansion ha hs hz i hex n j
+    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) (injective_tmul ha hs hz i n)
 
 /-- Each cut spans the same punctured module, however far it lies from
 the cut used to construct the expansion. -/
@@ -111,9 +117,7 @@ theorem span_image_positiveStepLaurentExpansion_eq_top
       exact (mem_positiveStep ha hs).mp y.property
   exact (hspan l).trans ((hspan n).symm.trans hn)
 
-/-- Multiplication by a coordinate power carries the span of a step
-onto the span of the corresponding translated step. -/
-theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : ℕ) :
+private theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat (l : ℤ) (k : ℕ) :
     let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
     (L(l)).map (u.restrictScalars R⟦X⟧).toLinearMap = L(l + k • b i) := by
   intro u
@@ -128,6 +132,21 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
   rw [hrow (l + k • b i), ← X_pow_smul_positiveStep ha hs hz.2,
     Submodule.coe_pointwise_smul, ← Set.image_smul, Set.image_image, hrow l]
   exact congrArg (fun g : M → W ↦ g '' (P i l : Set M)) (funext hu)
+
+/-- Multiplication by a coordinate power carries the span of a step
+onto the span of the corresponding translated step. -/
+theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : ℤ) :
+    let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
+    (L(l)).map (u.restrictScalars R⟦X⟧).toLinearMap = L(l + k • b i) := by
+  obtain ⟨t, rfl | rfl⟩ := Int.eq_nat_or_neg k
+  · rw [zpow_natCast, natCast_zsmul]
+    exact map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n l t
+  · rw [zpow_neg, zpow_natCast, neg_smul, natCast_zsmul]
+    let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ t)
+    apply (Submodule.map_symm_eq_iff (u.restrictScalars R⟦X⟧)).mpr
+    simpa only [add_assoc, neg_add_cancel, add_zero] using
+      map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n
+        (l + -(t • b i)) t
 
 private theorem finite_projective_span_of_le
     {l : ℤ} (hl : P i l ≤ P i n)
@@ -144,25 +163,33 @@ private theorem finite_projective_span_of_le
 
 section Lattice
 
-variable [hfin : ∀ l, Module.Finite R⟦X⟧
+variable (l : ℤ) [Module.Finite R⟦X⟧
       (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
-    [hproj : ∀ l, Module.Projective R⟦X⟧
+    [Module.Projective R⟦X⟧
       (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
 
-/-- If all cuts have finite projective completions, their spans are
-finite projective even outside the cut used for Laurent expansion. -/
-theorem finite_projective_span_image_positiveStepLaurentExpansion (l : ℤ) :
+/-- A single finite projective completion suffices for its cut to have
+finite projective span, even outside the cut used for Laurent expansion. -/
+theorem finite_projective_span_image_positiveStepLaurentExpansion :
     Module.Finite R⟦X⟧ ↥L(l) ∧ Module.Projective R⟦X⟧ ↥L(l) := by
   let k := (n - l).toNat
   have hl := antitone_positiveStep ha hs i (Int.le_add_toNat_sub_nsmul l n i.prop)
+  have shift := nonempty_completion_positiveStep_add_zsmul ha hs hz i l (k : ℤ)
+  rw [natCast_zsmul] at shift
+  obtain ⟨g⟩ := shift
+  have := Module.Finite.equiv g
+  have := Module.Projective.of_equiv g
   obtain ⟨hf, hp⟩ := finite_projective_span_of_le ha hs hz i hex n hl
   let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
   let f := (u.restrictScalars R⟦X⟧).ofSubmodules L(l) L(l + k • b i)
-    (map_smulOfUnit_span_image_positiveStepLaurentExpansion ha hs hz i hex n l k)
+    (map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n l k)
   exact ⟨Module.Finite.equiv f.symm, Module.Projective.of_equiv f.symm⟩
 
-/-- All cuts of the row as projective lattices in one Laurent module. -/
-def positiveStepLaurentLattice (l : ℤ) : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where
+variable [Module.Finite R⟦X⟧
+    (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n))]
+
+/-- The projective lattice of a single cut in the Laurent module. -/
+def positiveStepLaurentLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where
   toSubmodule := L(l)
   fg := Module.Finite.iff_fg.mp
     (finite_projective_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).1
@@ -170,33 +197,42 @@ def positiveStepLaurentLattice (l : ℤ) : TauCeti.ProjectiveLattice R⟦X⟧ R�
   span_eq_top := (span_span_of_tower _ _ _).trans
     (span_image_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l)
 
-@[simp] theorem toSubmodule_positiveStepLaurentLattice (l : ℤ) :
+@[simp] theorem toSubmodule_positiveStepLaurentLattice :
     (positiveStepLaurentLattice ha hs hz i hex n l).toSubmodule = L(l) := by rfl
 
-@[simp] theorem positiveStepLaurentExpansion_mem_lattice_iff (l : ℤ) (x : M) :
+@[simp] theorem positiveStepLaurentExpansion_mem_lattice_iff (x : M) :
     e x ∈ positiveStepLaurentLattice ha hs hz i hex n l ↔ x ∈ F i l :=
   positiveStepLaurentExpansion_mem_span_image_iff ha hs hz i hex n l x
 
-/-- The projective lattices decrease with the cut. -/
-theorem antitone_positiveStepLaurentLattice :
-    Antitone (positiveStepLaurentLattice ha hs hz i hex n) := by
-  intro l m hl
-  rw [← TauCeti.ProjectiveLattice.toSubmodule_le_toSubmodule,
-    toSubmodule_positiveStepLaurentLattice, toSubmodule_positiveStepLaurentLattice]
-  exact span_mono (Set.image_mono (ha i i.prop hl))
-
 /-- Multiplication by the Laurent coordinate realizes the prescribed
 weight of the filtration on its projective lattices. -/
-theorem map_smulOfUnit_positiveStepLaurentLattice (l : ℤ) (k : ℕ) :
+theorem map_smulOfUnit_positiveStepLaurentLattice (k : ℤ) :
+    let g := (nonempty_completion_positiveStep_add_zsmul ha hs hz i l k).some
+    letI := Module.Finite.equiv g
+    letI := Module.Projective.of_equiv g
     (positiveStepLaurentLattice ha hs hz i hex n l).map
       (LinearEquiv.smulOfUnit ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)) =
         positiveStepLaurentLattice ha hs hz i hex n (l + k • b i) := by
+  intro g
   apply TauCeti.ProjectiveLattice.toSubmodule_injective
   rw [TauCeti.ProjectiveLattice.toSubmodule_map, toSubmodule_positiveStepLaurentLattice,
     toSubmodule_positiveStepLaurentLattice]
   exact map_smulOfUnit_span_image_positiveStepLaurentExpansion ha hs hz i hex n l k
 
 end Lattice
+
+variable [hfin : ∀ l, Module.Finite R⟦X⟧
+      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
+    [hproj : ∀ l, Module.Projective R⟦X⟧
+      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
+
+/-- The projective lattices decrease with the cut. -/
+theorem antitone_positiveStepLaurentLattice :
+    Antitone (fun l ↦ positiveStepLaurentLattice ha hs hz i hex n l) := by
+  intro l m hl
+  rw [← TauCeti.ProjectiveLattice.toSubmodule_le_toSubmodule,
+    toSubmodule_positiveStepLaurentLattice, toSubmodule_positiveStepLaurentLattice]
+  exact span_mono (Set.image_mono (ha i i.prop hl))
 
 end Single
 
@@ -218,18 +254,10 @@ theorem span_image_pi_positiveStepLaurentExpansion
     (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
     span R⟦X⟧ ((LinearMap.pi fun i ↦ E(i)) '' (H : Set M)) =
-      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (E(i) '' (F i (c i) : Set M))) := by
-  have hspl := span_image_pi_positiveStepExpansion ha hs hz hex c
+      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (E(i) '' (F i (c i) : Set M))) :=
+  span_image_pi_positiveStepExpansion_eq_pi_span ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
     (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) hH h
-  refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
-  · rintro _ ⟨x, hx, rfl⟩ i _
-    exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.le.trans (iInf_le _ i)) hx), rfl⟩
-  · intro y hy i _
-    refine span_le.mpr ?_ (hy i (Set.mem_univ _))
-    rintro _ ⟨x, hx, rfl⟩
-    let u : row(i) := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
-    exact ⟨of I _ u, (positiveStepLaurentExpansion_apply_coe ha hs hz i (hex i) (c i) u).symm⟩
 
 include hH in
 /-- The Laurent expansions at the different rays jointly exhibit scalar
@@ -239,8 +267,7 @@ theorem isBaseChange_pi_positiveStepLaurentExpansion
     IsBaseChange R⸨X⸩ (LinearMap.pi fun i ↦ E(i)) :=
   isBaseChange_pi_positiveStepExpansion ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
-    (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) _ hH
-    TauCeti.LaurentSeries.isUnit_X
+    _ hH TauCeti.LaurentSeries.isUnit_X
     (fun _ ↦ TensorProduct.isBaseChange _ _ _) h
 
 end QPainleve

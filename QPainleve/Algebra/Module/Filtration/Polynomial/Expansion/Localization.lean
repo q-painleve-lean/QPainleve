@@ -67,6 +67,18 @@ theorem positiveStepExpansion_comp_subtype :
     E x.val = j (of I _ x) :=
   LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) x
 
+/-- The restriction to the chosen cut determines the expansion uniquely. -/
+theorem eq_positiveStepExpansion {f : M →ₗ[R[X]] V}
+    (hf : ∀ x : P i n, f x.val = j (of I _ x)) : f = E :=
+  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
+    ((j.restrictScalars R[X]).comp (of I _)) hv).choose_spec.2 f (LinearMap.ext hf)
+
+/-- An injective realization of the completion kills exactly the intersection of the row. -/
+theorem ker_positiveStepExpansion (hj : Function.Injective j) :
+    LinearMap.ker (E) = ⨅ l, P i l :=
+  ker_eq_iInf_positiveStep ha hs i hex (j.restrictScalars R[X]) hj
+    (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) hz.2
+
 /-- Preimages of the power series spans of the expansions recover every
 cut, also those strictly larger than the one used for completion. -/
 @[simp] theorem positiveStepExpansion_mem_span_image_iff (hj : Function.Injective j)
@@ -116,12 +128,33 @@ theorem span_image_pi_positiveStepExpansion
   rw [he, ← Submodule.map_span, show span R⟦X⟧ (Set.range f) = ⊤ from h, Submodule.map_top,
     LinearMap.range_piMap]
 
+omit [Finite {i // 0 < b i}] in
+include hH in
+/-- The simultaneous span is the product of the individual cut spans,
+even when the index set is infinite. -/
+theorem span_image_pi_positiveStepExpansion_eq_pi_span
+    (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
+      (of I ↥row(i)).comp toRow(i))) = ⊤) :
+    span R⟦X⟧ ((LinearMap.pi fun i ↦ e(i)) '' (H : Set M)) =
+      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (e(i) '' (F i (c i) : Set M))) := by
+  have hspl := span_image_pi_positiveStepExpansion ha hs hz hex c j hv hH h
+  refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
+  · rintro _ ⟨x, hx, rfl⟩ i _
+    exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.le.trans (iInf_le _ i)) hx), rfl⟩
+  · intro y hy i _
+    refine span_le.mpr ?_ (hy i (Set.mem_univ _))
+    rintro _ ⟨x, hx, rfl⟩
+    let u : row(i) := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
+    exact ⟨of I _ u, (positiveStepExpansion_apply_coe ha hs hz i (hex i) (c i) (j i) (hv i) u).symm⟩
+
 include hH hK hj in
 /-- Puncturing the split polynomial chart gives the simultaneous expansion
 as a scalar extension over any algebra inverting the coordinate. -/
 theorem isBaseChange_pi_positiveStepExpansion
     (h : IsBaseChange R⟦X⟧ (LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp toRow(i))) :
-    IsBaseChange K (LinearMap.pi fun i ↦ e(i)) := by
+    IsBaseChange K (LinearMap.pi fun i ↦
+      positiveStepExpansion ha hs hz i (hex i) (c i) (j i)
+        (by simpa only [algebraMap_smul] using hK.smul_bijective (β := V i))) := by
   have hloc : IsLocalizedModule (Submonoid.powers z) H.subtype := by
     subst H
     exact isLocalizedModule_iInf_positiveStep ha hs hz hex c
@@ -133,7 +166,7 @@ theorem isBaseChange_pi_positiveStepExpansion
   rw [← IsBaseChange.comp_iff_of_isLocalizedModule _ H.subtype _ hu]
   convert h.comp (IsBaseChange.pi j hj) using 1
   ext x i
-  exact positiveStepExpansion_apply_coe ha hs hz i (hex i) (c i) (j i) (hv i)
-    (toRow(i) x)
+  exact LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i) (j i)
+    (by simpa only [algebraMap_smul] using hK.smul_bijective (β := V i))) (toRow(i) x)
 
 end QPainleve
