@@ -119,6 +119,13 @@ theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
   let := laurentModuleAt R M 0
   rw [laurentModuleAt_smul R M 0, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
 
+/-- Finite projectivity on the torus suffices in either Laurent coordinate. -/
+theorem finite_projective_laurentModuleAt (i : Fin 2)
+    [Module.Finite Γ(P, U) Γ(M, U)] [Module.Projective Γ(P, U) Γ(M, U)] :
+    letI := laurentModuleAt R M i
+    Module.Finite R[T;T⁻¹] Γ(M, U) ∧ Module.Projective R[T;T⁻¹] Γ(M, U) :=
+  Module.finite_projective_compHom (torusCoordinateAlgEquiv R i).toRingEquiv Γ(M, U)
+
 /-- A bundle gives a finite projective module over the Laurent ring of the base. -/
 theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)
     (i : Fin 2 := 0) :
@@ -127,7 +134,7 @@ theorem finite_projective_laurentModule (h : isFiniteLocallyFree P M)
   have := h.2
   obtain ⟨hf, hp⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp h) _
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
-  exact Module.finite_projective_compHom (torusCoordinateAlgEquiv R i).toRingEquiv Γ(M, U)
+  exact finite_projective_laurentModuleAt R M i
 
 variable (i : Fin 2)
 
