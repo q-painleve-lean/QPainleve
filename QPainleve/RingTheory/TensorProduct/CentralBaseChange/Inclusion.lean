@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
@@ -36,12 +35,13 @@ variable {A B M N : Type*} [Semiring A] [Algebra R A] [Ring B] [Algebra R B]
     [AddCommGroup N] [Module R N] [Module B N] [IsScalarTower R B N]
 
 /-- Restrict a family to an algebra-finite source bound and test its
-projection to the target quotient by finitely many scalar equations. -/
+projection to the target quotient by finitely many scalar equations.
+Only the projected maps need to be semilinear on the source bound. -/
 theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
     (U : Submodule A M) (V : Submodule B N)
     [Module.Finite A U] [Module.Projective R (N ⧸ V)]
     (b : P →ₗ[R] M →ₗ[R] N) [Module.Finite R b.range] {σ : A →ₐ[R] B}
-    (h : ∀ p, ∀ a : A, ∀ x ∈ U, b p (a • x) = σ a • b p x) :
+    (h : ∀ p, ∀ a : A, ∀ x ∈ U, V.mkQ (b p (a • x)) = σ a • V.mkQ (b p x)) :
     ∃ (n : ℕ) (δ : P →ₗ[R] Fin n → R), ∀ (S : Type u) [CommRing S] [Algebra R S]
       (z : S ⊗[R] P), δ.baseChange S z = 0 ↔
         ((U.restrictScalars R).baseChange S).map (b.baseChange₂ S z) ≤
@@ -55,9 +55,8 @@ theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
     change Module.Finite R (a.comp b).range
     rw [range_comp]
     infer_instance
-  have hf (p) (a : A) (x : U) : f p (a • x) = σ a • f p x := by
-    change V.mkQ (b p (a • (x : M))) = σ a • V.mkQ (b p x)
-    rw [h p a x x.property, map_smul]
+  have hf (p) (a : A) (x : U) : f p (a • x) = σ a • f p x :=
+    h p a x x.property
   obtain ⟨n, δ, hδ⟩ := f.exists_baseChange_apply_eq_zero_iff_of_semilinear.{u} hf
   refine ⟨n, δ, fun S _ _ z ↦ ?_⟩
   rw [hδ]
@@ -70,21 +69,23 @@ theorem exists_baseChange_apply_eq_zero_iff_map_le_of_semilinear
 
 end
 
-variable {ι : Type*} [Finite ι] {A B : Type*} [Semiring A] [Algebra R A]
-    [Ring B] [Algebra R B] {M N : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [∀ i, Module A (M i)]
-    [∀ i, IsScalarTower R A (M i)]
-    [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)] [∀ i, Module B (N i)]
-    [∀ i, IsScalarTower R B (N i)]
+variable {ι : Type*} [Finite ι] {A B : ι → Type*}
+    [∀ i, Semiring (A i)] [∀ i, Algebra R (A i)]
+    [∀ i, Ring (B i)] [∀ i, Algebra R (B i)] {M N : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [∀ i, Module (A i) (M i)]
+    [∀ i, IsScalarTower R (A i) (M i)]
+    [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)] [∀ i, Module (B i) (N i)]
+    [∀ i, IsScalarTower R (B i) (N i)]
 
 /-- Simultaneous incidence for a finite collection of bounds, with
-a separate finite block of equations for each index. -/
+a separate finite block of equations and acting algebras for each index. -/
 theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear
-    (U : ∀ i, Submodule A (M i)) (V : ∀ i, Submodule B (N i))
-    [∀ i, Module.Finite A (U i)] [∀ i, Module.Projective R (N i ⧸ V i)]
+    (U : ∀ i, Submodule (A i) (M i)) (V : ∀ i, Submodule (B i) (N i))
+    [∀ i, Module.Finite (A i) (U i)] [∀ i, Module.Projective R (N i ⧸ V i)]
     (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i) [∀ i, Module.Finite R (b i).range]
-    {σ : ι → A →ₐ[R] B}
-    (h : ∀ i p, ∀ a : A, ∀ x ∈ U i, b i p (a • x) = σ i a • b i p x) :
+    {σ : ∀ i, A i →ₐ[R] B i}
+    (h : ∀ i p, ∀ a : A i, ∀ x ∈ U i,
+      (V i).mkQ (b i p (a • x)) = σ i a • (V i).mkQ (b i p x)) :
     ∃ (n : ι → ℕ) (δ : P →ₗ[R] ∀ i, Fin (n i) → R),
       ∀ (S : Type u) [CommRing S] [Algebra R S] (z : S ⊗[R] P),
         δ.baseChange S z = 0 ↔ ∀ i,

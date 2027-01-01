@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.RingTheory.PowerSeries.BaseChange
 
 /-!

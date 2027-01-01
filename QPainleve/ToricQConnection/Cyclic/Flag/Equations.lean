@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Incidence
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
@@ -86,7 +85,8 @@ variable {ι P Q : Type*} [Finite ι] [AddCommMonoid P] [Module R P] [AddCommMon
 They work simultaneously over all test algebras and for all realizations
 of the transported bounds as cyclic flags. Compatibility of the evaluated
 maps with the expansions and the shifts is required only on solutions
-of the original differential. -/
+of the original differential. Semilinearity of the candidates is only
+required modulo the corresponding target stage. -/
 theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     {r : ι → ℕ} (d : P →ₗ[R] Q)
     (U : ∀ i, Fin (r i + 1) → Submodule R⟦X⟧ (M i))
@@ -95,7 +95,8 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     (hv : ∀ i j, span R⸨X⸩ (V i j : Set (N i)) = ⊤)
     (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i) [∀ i, Module.Finite R (b i).range]
     {σ : ι → R⟦X⟧ →ₐ[R] R⟦X⟧}
-    (hb : ∀ i j p, ∀ c : R⟦X⟧, ∀ x ∈ U i j, b i p (c • x) = σ i c • b i p x) :
+    (hb : ∀ i j p, ∀ c : R⟦X⟧, ∀ x ∈ U i j,
+      (V i j).mkQ (b i p (c • x)) = σ i c • (V i j).mkQ (b i p x)) :
     ∃ (n : (Σ i, Fin (r i + 1)) → ℕ) (δ : P →ₗ[R] ∀ l, Fin (n l) → R),
     ∀ (S : Type u) [CommRing S] [Algebra R S] (z : S ⊗[R] P)
       {M' : ι → Type v} {N' : ι → Type w}

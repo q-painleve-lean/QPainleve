@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.RingTheory.PowerSeries.Incidence
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Inclusion
@@ -49,7 +48,8 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_lattice
     (hv : ∀ i, span R⸨X⸩ (V i : Set (N i)) = ⊤)
     (b : ∀ i, P →ₗ[R] M i →ₗ[R] N i) [∀ i, Module.Finite R (b i).range]
     {σ : ι → R⟦X⟧ →ₐ[R] R⟦X⟧}
-    (h : ∀ i p, ∀ a : R⟦X⟧, ∀ x ∈ U i, b i p (a • x) = σ i a • b i p x) :
+    (h : ∀ i p, ∀ a : R⟦X⟧, ∀ x ∈ U i,
+      (V i).mkQ (b i p (a • x)) = σ i a • (V i).mkQ (b i p x)) :
     ∃ (n : ι → ℕ) (δ : P →ₗ[R] ∀ i, Fin (n i) → R),
       ∀ (S : Type u) [CommRing S] [Algebra R S] (z : S ⊗[R] P),
         δ.baseChange S z = 0 ↔ ∀ i,
@@ -57,7 +57,8 @@ theorem exists_baseChange_apply_eq_zero_iff_forall_map_le_of_lattice
             ((V i).restrictScalars R).baseChange S := by
   have (i : ι) : Module.Projective R (N i ⧸ V i) :=
     projective_quotient_restrictScalars (hv i)
-  exact exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear U V b h
+  exact exists_baseChange_apply_eq_zero_iff_forall_map_le_of_semilinear
+    (A := fun _ ↦ R⟦X⟧) (B := fun _ ↦ R⟦X⟧) U V b h
 
 end LinearMap
 

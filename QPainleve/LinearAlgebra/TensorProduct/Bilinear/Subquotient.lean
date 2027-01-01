@@ -76,17 +76,4 @@ theorem map₂_subquotient₂_baseChange_eq_iff
       (baseChange_surjective _ (Submodule.mkQ_surjective _))).eq_iff] at he
   exact he
 
-/-- Vanishing of the induced map on the extended subquotients detects
-inclusion in the extended target denominator. It suffices that the
-kernel of the target inclusion die in the extended subquotient. -/
-theorem subquotient₂_baseChange₂_apply_eq_zero_iff
-    (hi : ker (P'.subtype.baseChange S) ≤ ker ((Q'.comap P'.subtype).mkQ.baseChange S))
-    (x : S ⊗[R] M) :
-    (b.subquotient₂ hp hq).baseChange₂ S x = 0 ↔
-      (P.baseChange S).map (b.baseChange₂ S x) ≤ (P' ⊓ Q').baseChange S := by
-  have he := b.map₂_subquotient₂_baseChange_eq_iff hp hq (span S {x}) ⊤ ⊥ hi
-  rwa [Submodule.baseChange_top, Submodule.baseChange_bot, map₂_span_singleton_eq_map,
-    Submodule.map_top, range_eq_bot, intermediate_top, intermediate_bot, map₂_span_singleton_eq_map,
-    sup_eq_right] at he
-
 end LinearMap
