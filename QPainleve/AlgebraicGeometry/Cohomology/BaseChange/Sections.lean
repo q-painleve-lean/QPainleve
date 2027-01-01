@@ -90,6 +90,7 @@ theorem globalSectionsBaseChangeLinearMap_apply (M : X.Modules) (v : S ⊗[R] Γ
     LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
 
 /-- The underlying linear map of the comparison equivalence is the forward comparison. -/
+@[simp]
 theorem globalSectionsBaseChangeLinearEquiv_toLinearMap (M : X.Modules)
     (hM : Function.Bijective (cohomologyBaseChange H M 0)) :
     (globalSectionsBaseChangeLinearEquiv H M hM).toLinearMap =
