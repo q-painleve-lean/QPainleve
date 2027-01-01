@@ -108,28 +108,25 @@ theorem finite_projective_transverseRow (i : J) :
     (surjective_diagonal_chart (v := v) (x := x) j hD) _ _ cut i
 
 local notation "splitChart" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb c
-local notation "incl(" i "," hl ")" => Submodule.inclusion
-  (antitone_positiveStep (b := fun k ↦ ε * x (v k)) (fun k _ ↦ ha k)
-    (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i hl)
 
-/-- Recover every deeper ray condition by testing just its completed
+/-- Recover every included ray condition by testing just its completed
 factor on the formal expansion of a polynomial section. -/
-theorem transverseChart_equiv_tmul_mem_range_iff (i : J) {l : ℤ} (hl : c i ≤ l) :
+@[simp↓] theorem transverseChart_equiv_tmul_mem_range_iff (i : J) {l : ℤ} :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
     letI := fun k : J ↦ Polynomial.powerSeriesModuleAdicCompletion R ↥row(k)
     letI := fun k : J ↦ Polynomial.isScalarTower_powerSeriesModuleAdicCompletion R ↥row(k)
-    ∀ s : (L).chart j, (splitChart).equiv (1 ⊗ₜ[R[X]] s) i ∈
-      LinearMap.range (AdicCompletion.map I incl(i,hl)) ↔ s.val ∈ P i l := by
+    ∀ (hl : rows i l ≤ row(i)) (s : (L).chart j), (splitChart).equiv (1 ⊗ₜ[R[X]] s) i ∈
+      LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ↔ s.val ∈ P i l := by
   let := act
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
   let := fun k : J ↦ Polynomial.powerSeriesModuleAdicCompletion R ↥row(k)
   have := fun k : J ↦ Polynomial.isScalarTower_powerSeriesModuleAdicCompletion R ↥row(k)
-  intro s
+  intro hl s
   rw [IsBaseChange.equiv_tmul, one_smul, LinearMap.pi_apply, LinearMap.comp_apply,
     of_mem_range_map_inclusion_positiveStep_iff _ _ i hl]
   rfl

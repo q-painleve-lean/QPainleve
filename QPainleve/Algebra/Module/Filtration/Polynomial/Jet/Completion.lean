@@ -51,12 +51,20 @@ theorem injective_map_inclusion_positiveStep :
       (Int.le_add_toNat_sub_nsmul h i.property))
     (Submodule.inclusion_injective _)
 
-/-- Recover any deeper step on the original module, including in the
-presence of a nonzero common intersection. -/
-theorem of_mem_range_map_inclusion_positiveStep_iff (x : P i n) :
-    of I _ x ∈ LinearMap.range (AdicCompletion.map I incl(i,h)) ↔ x.val ∈ F i l := by
-  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i h
-    (Int.le_add_toNat_sub_nsmul h i.property)
+/-- Recover an included step on the original module, even when the common
+intersection is nonzero. The inclusion itself suffices for the membership
+test, so the simplifier need not reconstruct an inequality of indices. -/
+@[simp↓] theorem of_mem_range_map_inclusion_positiveStep_iff
+    (hl : P i l ≤ P i n) (x : P i n) :
+    of I _ x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ↔ x.val ∈ F i l := by
+  obtain ⟨k, hb⟩ : ∃ k : ℕ, (I) ^ k • (⊤ : Submodule R[X] (P i n)) ≤
+      LinearMap.range (Submodule.inclusion hl) := by
+    rcases le_total n l with hnl | hln
+    · exact ⟨_, pow_smul_top_le_range_inclusion_positiveStep ha hs i hnl
+        (Int.le_add_toNat_sub_nsmul hnl i.property)⟩
+    refine ⟨0, ?_⟩
+    rw [pow_zero, one_smul, range_inclusion]
+    exact fun y _ ↦ antitone_positiveStep ha hs i hln y.property
   rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
     coe_subtype, mem_positiveStep]
 
