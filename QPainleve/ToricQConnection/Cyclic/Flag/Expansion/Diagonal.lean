@@ -69,24 +69,37 @@ private theorem unitX_smul_range_negative : z • Set.range (π₁) = Set.range 
   simpa only [zpow_neg_one, inv_inv] using MulAction.zpow_smul_range T.surjective h (-1)
 
 include h₀ h₁ hm in
-/-- Fix the degrees and the flag steps at infinity. Relaxing just the degrees
-at zero makes the two modules of admissible sections cover the torus.
-The positive expansions need not span for this assertion. -/
-theorem exists_sup_intersectionStep_expansionStep_eq_top
-    (c : ι → ℤ) (s : ∀ i, Fin (r i + 1)) :
-    ∃ n : ℕ, intersectionStep (fun (i : I₀) k ↦ P(i.val,k,s i.val))
-          (fun i ↦ c i.val - n) ⊔
-        intersectionStep (fun (i : I₁) k ↦ P(i.val,k,s i.val)) (fun i ↦ c i.val) = ⊤ := by
+/-- Relaxing the degrees at zero makes the two modules of admissible
+sections cover the torus. One bound works for every flag position and
+every weaker cut, without a spanning assumption at zero. -/
+theorem exists_sup_intersectionStep_expansionStep_eq_top (c : ι → ℤ) :
+    ∃ n : ℕ, ∀ l : ι → ℤ, (∀ i, e i → l i ≤ c i - n) → (∀ i, ¬e i → l i ≤ c i) →
+      ∀ s : ∀ i, Fin (r i + 1),
+      intersectionStep (fun (i : I₀) k ↦ P(i.val,k,s i.val)) (fun i ↦ l i.val) ⊔
+        intersectionStep (fun (i : I₁) k ↦ P(i.val,k,s i.val)) (fun i ↦ l i.val) = ⊤ := by
+  let s : ∀ i, Fin (r i + 1) := fun _ ↦ 0
   let b (i : I₁) := -(m i.val : ℤ)
   have hb (i : I₁) : b i < 0 := neg_neg_of_pos (Int.natCast_pos.mpr (D i.val).m_pos)
-  refine exists_sup_intersectionStep_eq_top_of_finite
+  refine Exists.imp ?_ (exists_sup_intersectionStep_eq_top_of_finite
     (F := fun (i : I₀) k ↦ P(i.val,k,s i.val))
     (G := fun (i : I₁) k ↦ P(i.val,k,s i.val))
     (fun i ↦ (D i.val).expansionStep_antitone _ _)
     (fun i ↦ (D i.val).iSup_expansionStep _ _)
     (fun i ↦ (D i.val).expansionStep_antitone _ _)
     (fun i ↦ (D i.val).iSup_expansionStep _ _) (T := T) hb ?_ ?_
-    (fun i ↦ c i.val) (fun i ↦ c i.val) ?_
+    (fun i ↦ c i.val) (fun i ↦ c i.val) ?_)
+  · intro n hn l h g j
+    apply top_unique
+    rw [← hn]
+    refine sup_le_sup (fun x hx ↦ ?_) (fun x hx ↦ ?_)
+    · exact (mem_intersectionStep _).mpr fun i ↦
+        (D i.val).expansionStep_monotone _ _ (Fin.zero_le (j i.val))
+          ((D i.val).expansionStep_antitone _ _ (h i.val i.property)
+            ((mem_intersectionStep _).mp hx i))
+    · exact (mem_intersectionStep _).mpr fun i ↦
+        (D i.val).expansionStep_monotone _ _ (Fin.zero_le (j i.val))
+          ((D i.val).expansionStep_antitone _ _ (g i.val i.property)
+            ((mem_intersectionStep _).mp hx i))
   · intro i k
     rw [map_expansionStep (D i.val) (T := T.toLinearMap) (f := f i.val) (g := f i.val)
       (b := 1) (by rw [zpow_one]; exact h₀ i.val i.property) k (s i.val) T.surjective]
@@ -136,9 +149,7 @@ At infinity even the original degrees are allowed. -/
 theorem exists_forall_surjective_filtrationDiagonal_expansionStep (c : ι → ℤ) :
     ∃ n : ℕ, ∀ l : ι → ℤ, (∀ i, e i → l i ≤ c i - n) → (∀ i, ¬e i → l i ≤ c i) →
       ∀ s : ∀ i, Fin (r i + 1), Function.Surjective Δ(l,s) := by
-  classical
-  obtain ⟨n, hu⟩ := exists_sup_intersectionStep_expansionStep_eq_top D e h₀ h₁ hm c (fun _ ↦ 0)
-  let a i := if e i then c i - n else c i
+  obtain ⟨n, hu⟩ := exists_sup_intersectionStep_expansionStep_eq_top D e h₀ h₁ hm c
   have hs : span R⸨X⸩ (Set.range (π₁)) =
       Submodule.pi Set.univ (fun i ↦ (span R⸨X⸩ (Set.range (π₁))).map (LinearMap.proj i)) := by
     rw [hm]
@@ -149,21 +160,8 @@ theorem exists_forall_surjective_filtrationDiagonal_expansionStep (c : ι → �
   have hz : z • Set.range (π₀) = Set.range (π₀) := by
     have h : ∀ x, π₀ (T x) = z • π₀ x := fun x ↦ funext fun i ↦ h₀ _ i.property x
     simpa only [zpow_one] using MulAction.zpow_smul_range T.surjective h 1
-  have hn := (surjective_filtrationDiagonal_expansionStep_iff D e hp hs hz
-    (unitX_smul_range_negative e h₁) a (fun _ ↦ 0)).mpr
-    (by
-      have h (i : I₀) : e i.val := i.property
-      have g (i : I₁) : ¬e i.val := i.property
-      simpa only [a, h, g, ↓reduceIte] using hu)
-  refine ⟨n, fun l h g s ↦ ?_⟩
-  rw [filtrationDiagonal_def] at hn ⊢
-  refine Subquotient.surjective_pi_mkQ_of_le _ _ (fun i ↦ ?_) hn
-  refine le_trans ((D i).expansionStep_monotone (f i) _ (Fin.zero_le (s i))) ?_
-  apply (D i).expansionStep_antitone
-  unfold a
-  split
-  · exact h i ‹_›
-  · exact g i ‹_›
+  exact ⟨n, fun l h g s ↦ (surjective_filtrationDiagonal_expansionStep_iff D e hp hs hz
+    (unitX_smul_range_negative e h₁) l s).mpr (hu l h g s)⟩
 
 include h₀ h₁ hp hm in
 /-- One bound at zero suffices for surjectivity and base change of the

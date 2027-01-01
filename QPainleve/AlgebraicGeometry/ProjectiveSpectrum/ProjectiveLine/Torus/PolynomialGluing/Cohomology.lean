@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.One
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
 
 /-!
 # Cohomology of the sum of the two polynomial charts
@@ -36,6 +37,30 @@ local notation "U" => D(0) ⊓ D(1)
 local notation "H" => basicOpen_coord_sup_eq_top R
 
 attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
+
+/-- Global sections are exactly the Laurent sections in both charts. -/
+def cohomologyZeroEquivInfBaseChart :
+    Cohomology E 0 ≃ₗ[R] ↥(L.baseChart 0 ⊓ L.baseChart 1) :=
+  (cohomologyZeroEquivKerProd H L.gluedBaseEquiv.symm
+    (f := (L.baseChart 0).mkQ) (g := (L.baseChart 1).mkQ)
+    (fun x ↦ by simpa using L.mem_chart_iff_mem_range 0 x)
+    (fun x ↦ by simpa using L.mem_chart_iff_mem_range 1 x)
+    (injective_restrict_top_torus R
+      (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R
+        (ObjectProperty.FullSubcategory.property (bundle L))))) ≪≫ₗ
+    LinearEquiv.ofEq _ _ (by rw [LinearMap.ker_prod, Submodule.ker_mkQ, Submodule.ker_mkQ])
+
+@[simp] theorem cohomologyZeroEquivInfBaseChart_apply (x : Cohomology E 0) :
+    (L.cohomologyZeroEquivInfBaseChart x).val =
+      L.gluedLaurentEquiv ((E).presheaf.map (U).leTop.op (cohomologyZeroEquiv E x)) := by
+  simp [cohomologyZeroEquivInfBaseChart]
+
+@[simp] theorem cohomologyZeroEquivInfBaseChart_symm_apply (w : ↥(L.baseChart 0 ⊓ L.baseChart 1)) :
+    (E).presheaf.map (U).leTop.op (cohomologyZeroEquiv E
+      (L.cohomologyZeroEquivInfBaseChart.symm w)) = L.gluedLaurentEquiv.symm w.val := by
+  apply L.gluedLaurentEquiv.injective
+  rw [← cohomologyZeroEquivInfBaseChart_apply,
+    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-- The obstruction to decomposing a Laurent section into the two charts
 is its Mayer–Vietoris boundary in the glued bundle. -/
