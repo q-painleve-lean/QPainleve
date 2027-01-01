@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing
-public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-public import QPainleve.Algebra.QuantumTorus.Projection.Basic
+public import QPainleve.Algebra.QuantumTorus.Projection.Equivariant
 import QPainleve.Algebra.QuantumTorus.Laurent.Projective
 import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
@@ -59,12 +58,13 @@ def transverseLattices :
       (letI := Module.compHom M (laurentEval (R := R) X).toRingHom
        Projective R[T;T⁻¹] M) := by
     obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
+    refine ⟨fun i ↦ projectionX_smul_step (he i) x, ?_⟩
     unfold X
     erw [← o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
     have hs i := (he i).X_smul a hw
-    exact ⟨hs, Operators.projective_laurent_of_diagonal ha hex hD hb
+    exact Operators.projective_laurent_of_diagonal ha hex hD hb
       (rayOperatorEquiv o h q hw a) hq hs (fun i _ j _ _ ↦ hfin i j)
-      (fun i _ j _ _ ↦ hproj i j)⟩
+      (fun i _ j _ _ ↦ hproj i j)
   exact PolynomialLattices.ofDiagonal ha hex hD hb X hX.1 (fun i j _ _ ↦ hfin i j)
     (fun i j _ _ ↦ hproj i j) hX.2 c
 
@@ -105,5 +105,36 @@ images of sections of the glued bundle. -/
   unfold transverseLattices
   ext s
   by_cases hj : j = 0 <;> simp [hj]
+
+local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
+
+theorem forall_mem_iff_mem_transverseLattices_chart_zero (s : M) :
+    letI := act
+    (∀ i, 0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 0 := by
+  let := act
+  exact PolynomialLattices.IsDiagonal.forall_mem_iff_mem_chart_zero
+    (coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb) c s
+
+theorem forall_mem_iff_mem_transverseLattices_chart_one (s : M) :
+    letI := act
+    (∀ i, ¬0 < x (v i) → s ∈ P i (c i)) ↔ s ∈ (L).chart 1 := by
+  let := act
+  exact PolynomialLattices.IsDiagonal.forall_mem_iff_mem_chart_one
+    (coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb) hb c s
+
+variable {c}
+
+/-- Lowering any of the bounds enlarges both polynomial lattices. -/
+theorem transverseLattices_chart_le {l : ι → ℤ} (hl : l ≤ c) (i : Fin 2) :
+    letI := act
+    letI := chartPolynomialModule R M i
+    (L).chart i ≤ (transverseLattices ha hex hD hq he hu hf hp hx hb l).chart i := by
+  let := act
+  have hL : PolynomialLattices.IsDiagonal (transverseLattices ha hex hD hq he hu hf hp hx hb)
+      P (fun i ↦ x (v i)) := coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
+  exact hL.chart_le (c := c) (l := l) (fun j ↦ ha j (hl j)) i
 
 end QPainleve.IntegralTorus
