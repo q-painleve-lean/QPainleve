@@ -59,8 +59,8 @@ theorem existsUnique_isBaseChange_range (hb : IsBaseChange S⸨X⸩ f) :
         range (d.conj (restrictProj (M := N) S⸨X⸩ (fun j ↦ t j ∈ U))),
       IsBaseChange S⸨X⸩ u ∧ ∀ x, (u x : W) = f x := by
   have hc := semiconj_conj_restrictProj hs hf hx ht hg hφ he hd h U
-  have hp := isProj_conj_restrictProj e (fun i ↦ s i ∈ U)
-  have hq := isProj_conj_restrictProj d (fun j ↦ t j ∈ U)
+  have hp := e.isProj_conj_restrictProj (fun i ↦ s i ∈ U)
+  have hq := d.isProj_conj_restrictProj (fun j ↦ t j ∈ U)
   exact hb.existsUnique_of_isProj hp hq hc
 
 end QPainleve.LaurentSeries.HasLatticeSlope

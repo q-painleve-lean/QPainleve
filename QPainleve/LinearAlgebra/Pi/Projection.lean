@@ -74,19 +74,6 @@ variable {s : ι → Prop} {i : ι}
   funext i
   by_cases hs : s i <;> by_cases ht : t i <;> simp [hs, ht]
 
-/-- Transporting a projection to selected factors gives a projection
-onto the corresponding summand in the ambient module. -/
-theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module K (M i)] [AddCommMonoid V] [Module K V]
-    (e : (∀ i, M i) ≃ₗ[K] V)
-    (p : ι → Prop) [DecidablePred p] :
-    IsProj (range (e.conj (restrictProj (M := M) K p)))
-      (e.conj (restrictProj (M := M) K p)) := by
-  apply (isProj_range_iff_isIdempotentElem _).mpr
-  change (e.conj _).comp (e.conj _) = _
-  rw [← LinearEquiv.conj_comp, restrictProj_comp]
-  simp only [and_self]
-
 /-- The selected coordinates are characterized by vanishing off the set. -/
 theorem range_restrictProj (s : ι → Prop) [DecidablePred s] :
     range (restrictProj (M := M) R s) =
@@ -141,6 +128,21 @@ theorem comp_restrictProj_eq_iff [Finite ι] (f : (∀ i, M i) →ₗ[R] (∀ j,
 end LinearMap
 
 namespace LinearEquiv
+
+open LinearMap in
+open TauCeti (restrictProj) in
+/-- Transporting a projection to selected factors gives a projection
+onto the corresponding summand in the ambient module. -/
+theorem isProj_conj_restrictProj {K ι V : Type*} [CommSemiring K] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module K (M i)] [AddCommMonoid V] [Module K V]
+    (e : (∀ i, M i) ≃ₗ[K] V)
+    (p : ι → Prop) [DecidablePred p] :
+    IsProj (range (e.conj (restrictProj (M := M) K p)))
+      (e.conj (restrictProj (M := M) K p)) := by
+  apply (isProj_range_iff_isIdempotentElem _).mpr
+  change (e.conj _).comp (e.conj _) = _
+  rw [← conj_comp, restrictProj_comp]
+  simp only [and_self]
 
 variable (R : Type*) [Semiring R] {ι : Type*} (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {a b : ι} (hab : a ≠ b)
