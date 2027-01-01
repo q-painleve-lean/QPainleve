@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import QPainleve.RingTheory.AdicCompletion.Factorization
 import QPainleve.LinearAlgebra.Span.Preimage
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
 # Detecting maps of Laurent factors on the uncompleted source
@@ -80,9 +81,8 @@ theorem forall_mem_iff_of_expansion_iff_existsUnique
       hz hf hp hL hK (b := b)).mp fun w ↦ (h w).mp
     have hk : span R⸨X⸩ (K : Set N) = ⊤ := by
       have hs := Submodule.span_mono (R := R⸨X⸩) hc'.image_subset
-      rw [← Submodule.map_span, hL, Submodule.map_top, range_eq_top.mpr
-        (Function.Surjective.of_comp (hc.symm ▸ hb))] at hs
-      exact top_unique hs
+      exact top_unique ((Submodule.span_image_eq_top_of_surjective (f := c) hL
+        (Function.Surjective.of_comp (hc.symm ▸ hb))).ge.trans hs)
     obtain ⟨d, ⟨hd, hd'⟩, _⟩ := (forall_mem_imp_of_expansion_iff_existsUnique
       hz hf hb hk hl (b := π)).mp fun w ↦ (h w).mpr
     let e : M ≃ₗ[R⸨X⸩] N := LinearEquiv.ofLinearMap c d

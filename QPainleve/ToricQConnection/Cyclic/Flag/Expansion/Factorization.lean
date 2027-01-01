@@ -11,6 +11,7 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import QPainleve.Logic.Predicate
 import TauCeti.LinearAlgebra.Span.AddMonoidHom
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -71,9 +72,8 @@ private theorem semiconj_of_comp_eq
     rw [← LinearMap.comp_apply, hc, LinearMap.comp_apply, torusExpansionMap_torusExpansion]
   let := laurentModuleAt R M i
   have hs : span R⸨X⸩ (π '' Set.range (torusExpansion R M i)) = ⊤ := by
-    rw [← map_span, (isBaseChange_torusExpansion R M i).span_range_eq_top,
-      Submodule.map_top,
-      LinearMap.range_eq_top.mpr hp]
+    exact Submodule.span_image_eq_top_of_surjective
+      (isBaseChange_torusExpansion R M i).span_range_eq_top hp
   intro y
   refine DFunLike.congr_fun (AddMonoidHom.ext_of_span_eq_top hs
     (f := c.toAddMonoidHom.comp F.toLinearMap.toAddMonoidHom)
