@@ -48,16 +48,18 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M]
 
 include h
 
-/-- Each principal part of a vector in the series span has a representative
-in the original Laurent polynomial submodule. -/
-theorem exists_sub_mem_of_mem_laurentSeries_span {x : M}
-    (hx : x ∈ span R⸨X⸩ (Q : Set M)) : ∃ y ∈ Q, x - y ∈ L := by
+/-- The error in Laurent approximation can be chosen in the power series
+span of the vectors of the original polynomial module lying in the lattice. -/
+theorem exists_sub_mem_span_inter_of_mem_laurentSeries_span {x : M}
+    (hx : x ∈ span R⸨X⸩ (Q : Set M)) :
+    ∃ y ∈ Q, x - y ∈ span R⟦X⟧ ((Q : Set M) ∩ L) := by
+  let P := span R⟦X⟧ ((Q : Set M) ∩ L)
   induction hx using Submodule.closure_induction with
   | zero => exact ⟨0, Q.zero_mem, by simp⟩
   | add x y _ _ hx hy =>
     obtain ⟨a, ha, ha'⟩ := hx
     obtain ⟨b, hb, hb'⟩ := hy
-    exact ⟨a + b, Q.add_mem ha hb, by rw [add_sub_add_comm]; exact L.add_mem ha' hb'⟩
+    exact ⟨a + b, Q.add_mem ha hb, by rw [add_sub_add_comm]; exact P.add_mem ha' hb'⟩
   | smul_mem c x hx =>
     have hz : (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X :=
       congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
@@ -72,7 +74,26 @@ theorem exists_sub_mem_of_mem_laurentSeries_span {x : M}
     rw [Units.smul_def, smul_smul, ← algebraMap_smul R⸨X⸩ (LaurentSeries.trunc 0 d),
       ← sub_smul, algebraMap_eq_toLaurentSeries, toLaurentSeries_trunc, ← ha]
     rw [← coe_algebraMap, algebraMap_smul]
-    exact L.smul_mem a hy
+    exact P.smul_mem a (subset_span ⟨hq, hy⟩)
+
+/-- Each principal part of a vector in the series span has a representative
+in the original Laurent polynomial submodule. -/
+theorem exists_sub_mem_of_mem_laurentSeries_span {x : M}
+    (hx : x ∈ span R⸨X⸩ (Q : Set M)) : ∃ y ∈ Q, x - y ∈ L := by
+  obtain ⟨y, hy, hv⟩ := exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx
+  exact ⟨y, hy, span_le.mpr Set.inter_subset_right hv⟩
+
+/-- Intersecting with a power series lattice commutes with passing from
+Laurent polynomials to series, provided the lattice spans the generators.
+Neither module needs to be finitely generated. -/
+theorem span_inter_eq_restrictScalars_inf :
+    span R⟦X⟧ ((Q : Set M) ∩ L) = (span R⸨X⸩ (Q : Set M)).restrictScalars R⟦X⟧ ⊓ L := by
+  have he : span R⟦X⟧ ((Q : Set M) ∩ L) ≤ L := span_le.mpr Set.inter_subset_right
+  refine le_antisymm (le_inf (span_le.mpr fun _ hx ↦ subset_span hx.1) he) ?_
+  intro x hx
+  obtain ⟨y, hy, hv⟩ := exists_sub_mem_span_inter_of_mem_laurentSeries_span h hx.1
+  have hl : y ∈ L := by simpa using L.sub_mem hx.2 (he hv)
+  exact (sub_add_cancel x y) ▸ add_mem hv (subset_span ⟨hy, hl⟩)
 
 /-- Representatives may be chosen at any prescribed precision. -/
 theorem exists_sub_mem_unitX_zpow_smul_of_mem_laurentSeries_span {x : M}
