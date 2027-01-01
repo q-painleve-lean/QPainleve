@@ -55,18 +55,18 @@ def transverseLattices :
   have ht i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
   have hfin i := finite_grade_of_lattice_shifts (ht i) (isPrimitive_def.mp (hu i))
   have hproj i := projective_grade_of_lattice_shifts (ht i) (isPrimitive_def.mp (hu i))
-  have hs (i n) : X • P i n = P i (n + x (v i)) := by
+  have hX : (∀ i n, X • P i n = P i (n + x (v i))) ∧
+      (letI := Module.compHom M (laurentEval (R := R) X).toRingHom
+       Projective R[T;T⁻¹] M) := by
     obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
     unfold X
     erw [← o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
-    exact (he i).X_smul a hw n
-  refine PolynomialLattices.ofDiagonal ha hex hD hb X hs (fun i j _ _ ↦ hfin i j)
-    (fun i j _ _ ↦ hproj i j) ?_ c
-  obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
-  unfold X
-  erw [← o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
-  exact Operators.projective_laurent_of_diagonal ha hex hD hb (rayOperatorEquiv o h q hw a) hq
-    (fun i ↦ (he i).X_smul a hw) (fun i _ j _ _ ↦ hfin i j) (fun i _ j _ _ ↦ hproj i j)
+    have hs i := (he i).X_smul a hw
+    exact ⟨hs, Operators.projective_laurent_of_diagonal ha hex hD hb
+      (rayOperatorEquiv o h q hw a) hq hs (fun i _ j _ _ ↦ hfin i j)
+      (fun i _ j _ _ ↦ hproj i j)⟩
+  exact PolynomialLattices.ofDiagonal ha hex hD hb X hX.1 (fun i j _ _ ↦ hfin i j)
+    (fun i j _ _ ↦ hproj i j) hX.2 c
 
 /-- In the common Laurent module, the chart at zero imposes the positive bounds
 and the chart at infinity imposes the negative ones. Together with

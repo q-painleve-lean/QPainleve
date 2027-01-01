@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Polynomial.Punctured
+import QPainleve.Algebra.Polynomial.Laurent.Action
 import TauCeti.Algebra.Algebra.Tower
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 public import TauCeti.Algebra.Polynomial.Laurent.Polynomial
@@ -102,9 +103,7 @@ theorem projective_laurent_of_diagonal {q : Rˣ} (p : Operators q (Module.End R 
   have ht (i n) (x : M) : (Polynomial.X : Polynomial R) • x ∈ P i (n + b i) ↔ x ∈ P i n := by
     rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹], algebraMap_eq_toLaurent, Polynomial.toLaurent_X]
     change laurentEval (R := R) p.X (T 1) x ∈ _ ↔ _
-    rw [laurentEval_T_one, ← hs]
-    change p.X • x ∈ p.X • P i n ↔ _
-    erw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+    simpa only [one_smul] using (Submodule.laurentEval_T_mem_iff_of_shift (hs i) 1 n x)
   obtain ⟨hfp, hflat⟩ := finitePresentation_and_flat_of_diagonal ha ht hb hD hf hp hex R[T;T⁻¹]
   exact (p.projective_laurent_iff (laurentEval_T_one p.X) hq).mpr hflat
 

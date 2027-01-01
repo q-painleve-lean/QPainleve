@@ -5,9 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
+import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.Algebra.Module.Submodule.Pointwise
 
-/-! # Polynomial evaluation at the Laurent generator -/
+/-! # Laurent polynomial actions and shifts -/
 
 public section
 
@@ -33,3 +36,14 @@ is the restriction of the Laurent action along the polynomial inclusion. -/
     (p : Polynomial R) : invert p.toLaurent = Polynomial.aeval (T (-1) : R[T;T⁻¹]) p := by
   rw [← Polynomial.toLaurentAlg_apply, ← Polynomial.aeval_T_one,
     ← AlgEquiv.coe_toAlgHom, ← Polynomial.aeval_algHom_apply, AlgEquiv.coe_toAlgHom, invert_T]
+
+open scoped Pointwise in
+/-- If the Laurent generator translates the indices of a family of submodules,
+each Laurent monomial detects membership at the corresponding translated index. -/
+theorem Submodule.laurentEval_T_mem_iff_of_shift {R M ι : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddGroup ι] {X : (Module.End R M)ˣ}
+    {P : ι → Submodule R M} {b : ι} (hs : ∀ n, X • P n = P (n + b)) (k : ℤ) (n : ι) (x : M) :
+    laurentEval (R := R) X (T k) x ∈ P (n + k • b) ↔ x ∈ P n := by
+  rw [laurentEval_T, ← zpow_smul_eq_add_zsmul hs k n]
+  change X ^ k • x ∈ X ^ k • P n ↔ _
+  erw [Submodule.mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]

@@ -60,14 +60,10 @@ private theorem exists_chart (j : Fin 2) :
   let := Module.compHom M (laurentEval (R := R) X).toRingHom
   have := (laurentEval (R := R) X).isScalarTower_compHom (M := M)
   let := chartPolynomialModule R M j
-  have := (Polynomial.aeval (R := R) (T k : R[T;T⁻¹])).isScalarTower_compHom (M := M)
+  have := isScalarTower_chartPolynomialModule R M j
   have ht (i n) (x : M) : (Polynomial.X : Polynomial R) • x ∈ P i (n + a i) ↔ x ∈ P i n := by
-    rw [chartPolynomialModule_smul_X]
-    change laurentEval (R := R) X (T k) x ∈ _ ↔ _
-    rw [laurentEval_T, show P i (n + a i) = X ^ k • P i n from
-      (zpow_smul_eq_add_zsmul (hs i) k n).symm]
-    change X ^ k • x ∈ X ^ k • P i n ↔ _
-    erw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+    rw [chartPolynomialModule_X_smul]
+    exact Submodule.laurentEval_T_mem_iff_of_shift (hs i) k n x
   let coord : R[T;T⁻¹] ≃ₐ[R] R[T;T⁻¹] := if j = 0 then AlgEquiv.refl else invert
   have hloc := (IsLocalization.isLocalization_iff_of_ringEquiv
     (Submonoid.powers (Polynomial.X : Polynomial R)) coord.toRingEquiv).mp inferInstance
@@ -75,6 +71,7 @@ private theorem exists_chart (j : Fin 2) :
   have : IsScalarTower (Polynomial R) R[T;T⁻¹] M := by
     apply IsScalarTower.of_algebraMap_smul
     intro f x
+    rw [chartPolynomialModule_smul]
     change coord (Polynomial.toLaurent f) • x =
       Polynomial.aeval (T k : R[T;T⁻¹]) f • x
     by_cases hj : j = 0 <;> simp [coord, hj, k]
