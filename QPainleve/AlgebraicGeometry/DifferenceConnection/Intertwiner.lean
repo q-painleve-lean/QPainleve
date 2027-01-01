@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
 public import TauCeti.CategoryTheory.Inserter.Preadditive
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Intertwiner
 import TauCeti.AlgebraicGeometry.VectorBundle.Saturated.Degree
@@ -25,14 +25,6 @@ universe u
 
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     {E F : RationalDifferenceConnection σ}
-
-/-- A regular horizontal morphism intertwines the semilinear operators
-on the two generic fibers. -/
-theorem semiconj_frobenius (f : E ⟶ F) :
-    Function.Semiconj ((genericFiber X).map f.hom.hom).hom
-      E.toFrobeniusModule.obj.frobenius F.toFrobeniusModule.obj.frobenius := by
-  rw [← toWithRationalHom_map_fiberMap, WithRationalHom.fiberMap_hom]
-  exact FrobeniusModuleCat.map_frobenius ((toWithRationalHom σ).map f).hom.hom
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     [IsLocallyNoetherian X] [IsNormalScheme X] (hX : topologicalKrullDim X ≤ 1)
@@ -70,5 +62,20 @@ theorem isIso_of_hasNonpositiveInvariantDegrees
   by_cases hz : W = ⊥
   · rw [hz, degree_saturatedSubbundle_bot]
   exact hE W hw hz ht
+
+local notation "U" => forgetBundle σ ⋙ ObjectProperty.ι (Scheme.Modules.isFiniteLocallyFree X)
+
+/-- A nonzero underlying regular map of connections satisfying the degree
+bounds is an isomorphism of sheaves. -/
+theorem isIso_map_of_ne_zero
+    (hE : E.HasNonpositiveInvariantDegrees k hX)
+    (hF : F.HasNonpositiveInvariantDegrees k hX)
+    (hr : E.bundle.rank (genericPoint X) ≤ F.bundle.rank (genericPoint X))
+    (hd : 0 < degree k E.bundle) (hle : degree k F.bundle ≤ degree k E.bundle)
+    (g : E ⟶ F) (hg : (U).map g ≠ 0) :
+    IsIso ((U).map g) := by
+  have := isIso_of_hasNonpositiveInvariantDegrees k hX hE hF hr hd hle g
+    (mt (U).map_eq_zero_iff.mpr hg)
+  exact (U).map_isIso g
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection

@@ -6,9 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-import TauCeti.LinearAlgebra.Span.AddMonoidHom
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
+import QPainleve.LinearAlgebra.Span.AddMonoidHom
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-! # Semilinear maps after extending the coefficient ring -/
 
@@ -67,11 +69,61 @@ theorem _root_.LinearMap.baseChange₂_apply_eq_zero_iff_of_span_eq_top
   simp_rw [he]
   refine ⟨fun hz _ _ ↦ by rw [hz, LinearMap.zero_apply], fun hz ↦ ?_⟩
   let g := (f.baseChange₂ S z).toAddMonoidHom.comp (TensorProduct.mk R S M 1).toAddMonoidHom
-  have hg : g = 0 := by
-    refine AddMonoidHom.ext_of_span_eq_top hs fun a m hm ↦ ?_
-    change f.baseChange₂ S z ((1 : S) ⊗ₜ[R] (a • m)) = 0
+  have hg (a : A) (m : M) : g (a • m) = ((1 : S) ⊗ₜ[R] σ a) • g m := by
+    change f.baseChange₂ S z ((1 : S) ⊗ₜ[R] (a • m)) = _
     rw [← one_mul (1 : S), ← tmul_smul_tmul, f.baseChange₂_apply_smul_of_semilinear S h,
-      hz m hm, smul_zero]
-  exact LinearMap.ext_one_tmul fun m ↦ DFunLike.congr_fun hg m
+      Algebra.TensorProduct.map_tmul, one_mul]
+    rfl
+  have hg0 := (g.eq_zero_iff_of_span_eq_top (σ := fun a ↦ (1 : S) ⊗ₜ[R] σ a) hg hs).mpr hz
+  exact LinearMap.ext_one_tmul fun m ↦ DFunLike.congr_fun hg0 m
 
 end TauCeti.CentralBaseChange
+
+namespace LinearMap
+
+section
+
+variable {R : Type*} [CommSemiring R] {A B : Type*} [Semiring A] [Algebra R A]
+    [Semiring B] [Algebra R B] {M N P : Type*}
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
+    [AddCommMonoid N] [Module R N] [Module B N] [IsScalarTower R B N]
+    [AddCommMonoid P] [Module R P]
+
+/-- Evaluation on generators presents the kernel of the extended family as
+the kernel of the extension of a single linear map. No flatness is needed. -/
+theorem ker_baseChange₂_eq_ker_baseChange_pi_of_span_eq_top
+    (S : Type*) [CommSemiring S] [Algebra R S]
+    {σ : A →ₐ[R] B} (f : P →ₗ[R] M →ₗ[R] N)
+    (h : ∀ p, ∀ a : A, ∀ x, f p (a • x) = σ a • f p x)
+    {ι : Type*} [Finite ι] {m : ι → M} (hm : Submodule.span A (Set.range m) = ⊤) :
+    ker (f.baseChange₂ S) = ker ((LinearMap.pi fun i ↦ f.flip (m i)).baseChange S) := by
+  ext z
+  rw [mem_ker, mem_ker, f.baseChange₂_apply_eq_zero_iff_of_span_eq_top S h hm,
+    Set.forall_mem_range, baseChange_eq_lTensor]
+  simpa only [zero_tmul, baseChange_eq_lTensor] using
+    (lTensor_pi_eq_tmul_iff (fun i ↦ f.flip (m i)) z (0 : S) (fun _ ↦ 0)).symm
+
+end
+
+/-- Flat extension preserves the kernel of a semilinear family when
+its second argument is finite over the acting algebra. No finiteness
+over the ground ring or projectivity of the target is required. -/
+theorem ker_baseChange₂_of_flat_of_semilinear
+    {R A B M N P : Type*} [CommRing R] [Semiring A] [Algebra R A] [Semiring B] [Algebra R B]
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M] [Module.Finite A M]
+    [AddCommGroup N] [Module R N] [Module B N] [IsScalarTower R B N]
+    [AddCommGroup P] [Module R P] (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S]
+    {σ : A →ₐ[R] B} (f : P →ₗ[R] M →ₗ[R] N)
+    (h : ∀ p, ∀ a : A, ∀ x, f p (a • x) = σ a • f p x) :
+    ker (f.baseChange₂ S) = (ker f).baseChange S := by
+  obtain ⟨k, m, hm⟩ := Module.Finite.exists_fin (R := A) (M := M)
+  rw [f.ker_baseChange₂_eq_ker_baseChange_pi_of_span_eq_top S h hm, ker_baseChange_of_flat]
+  congr 1
+  ext p
+  rw [mem_ker, mem_ker]
+  have he := (f p).toAddMonoidHom.eq_zero_iff_of_span_eq_top (σ := σ) (h p) hm
+  rw [Set.forall_mem_range] at he
+  rw [← LinearMap.toAddMonoidHom_injective.eq_iff (a := f p)]
+  exact funext_iff.trans he.symm
+
+end LinearMap

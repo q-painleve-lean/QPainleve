@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.Generation
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
 
 /-!

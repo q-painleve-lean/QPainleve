@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.GlobalSections
+public import TauCeti.AlgebraicGeometry.Modules.Linear
 
 /-! # Relative scalar multiplication in a commuting square -/
 
@@ -35,3 +35,19 @@ theorem pullback_map_globalSectionsSmul (H : CommSq p q f g)
   rw [Scheme.Modules.pullback_map_globalSectionsSmul, H.appTop_apply]
 
 end CategoryTheory.CommSq
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {R S : Type u} [CommRing R] [CommRing S]
+    {X Y : Scheme.{u}} [X.Over (Spec (.of R))] [Y.Over (Spec (.of S))]
+    {g : Y ⟶ X} {φ : R →+* S}
+
+/-- Pullback carries multiplication by a base scalar to multiplication by its image. -/
+theorem pullback_map_smul_of_comp_eq
+    (h : g ≫ X ↘ Spec (.of R) = Y ↘ Spec (.of S) ≫ Spec.map (CommRingCat.ofHom φ))
+    {M N : X.Modules} (r : R) (f : M ⟶ N) :
+    (pullback g).map (r • f) = φ r • (pullback g).map f := by
+  rw [smul_eq_comp_globalSectionsSmul, Functor.map_comp, pullback_map_globalSectionsSmul,
+    Scheme.Hom.appTop_baseRingToGlobalSections_of_comp_eq h, smul_eq_comp_globalSectionsSmul]
+
+end AlgebraicGeometry.Scheme.Modules

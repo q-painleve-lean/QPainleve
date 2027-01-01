@@ -108,4 +108,38 @@ theorem existsUnique_bijective_semilinear_of_map_eq (hm : p.map σ = q)
   obtain ⟨r, hr, rfl⟩ := hm.ge ht
   exact ⟨r, hr, dvd_refl _⟩
 
+/-- On localized modules with faithful target scalar action, an intertwining
+semilinear map is bijective whenever the original map is bijective and
+every target denominator divides an image denominator. Surjectivity of
+the scalar map descends to the induced map of localizations. -/
+theorem bijective_and_surjective_of_surjective_of_semiconj
+    [FaithfulSMul B N']
+    {σ : R →+* A} {F : M →ₛₗ[σ] N} {τ : S →+* B} {G : M' →ₛₗ[τ] N'}
+    (hm : p ≤ q.comap σ) (hs : ∀ t ∈ q, ∃ r ∈ p, t ∣ σ r)
+    (hf : Function.Bijective F)
+    (he : ∀ x, g (F x) = G (f x)) :
+    Function.Bijective G ∧ (Function.Surjective σ → Function.Surjective τ) := by
+  have hτ (r : R) : τ (algebraMap R S r) = algebraMap A B (σ r) := by
+    apply eq_of_smul_eq_smul (α := N')
+    intro y
+    obtain ⟨⟨n, t⟩, ht⟩ := IsLocalizedModule.surj q g y
+    obtain ⟨x, rfl⟩ := hf.surjective n
+    change t • y = g (F x) at ht
+    apply (smul_inj g t _ _).mp
+    rw [smul_comm t, smul_comm t, ht, he x, ← G.map_smulₛₗ, algebraMap_smul, ← map_smul,
+      ← he, F.map_smulₛₗ, map_smul, algebraMap_smul, he]
+  have heq := IsLocalization.map_unique hm τ hτ (S := S)
+  subst τ
+  rw [(eq_mapSemilinear_iff S B f g hm F G).mpr fun z ↦ (he z).symm]
+  refine ⟨⟨mapSemilinear_injective S B f g hm F hs hf.1,
+    mapSemilinear_surjective S B f g hm F hs hf.2⟩, ?_⟩
+  intro hσ
+  have : IsLocalization (p.map σ) B := by
+    refine (IsLocalization.iff_of_le_of_exists_dvd _ q
+      (Submonoid.map_le_iff_le_comap.mpr hm) ?_).mpr inferInstance
+    intro t ht
+    obtain ⟨r, hr, htr⟩ := hs t ht
+    exact ⟨σ r, ⟨r, hr, rfl⟩, htr⟩
+  exact IsLocalization.map_surjective_of_surjective p S B hσ
+
 end IsLocalizedModule

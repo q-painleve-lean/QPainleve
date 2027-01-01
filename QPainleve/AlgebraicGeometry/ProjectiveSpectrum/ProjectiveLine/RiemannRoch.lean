@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.Degree
+public import QPainleve.AlgebraicGeometry.VectorBundle.Degree.Action
 import TauCeti.AlgebraicGeometry.VectorBundle.RiemannRoch
 
 /-! # Euler characteristics of twisted vector bundles on the projective line -/
@@ -41,5 +41,18 @@ theorem finrank_cohomology_tensor_sub (E : FiniteLocallyFreeSheaf.FixedRank P n)
   rw [show InvertibleSheaf.eulerDegree k L = t from eulerDegree_twistingSheaf k t] at h
   convert h using 1
   ring
+
+open MonoidalLeftAction FiniteLocallyFreeSheaf in
+/-- Euler characteristic on the projective line computes the degree of
+the twist by one, for bundles of any rank. -/
+theorem eulerCharBelow_eq_degree_twist_one (F : FiniteLocallyFreeSheaf P) :
+    let N : InvertibleSheaf P := ObjectProperty.FullSubcategory.mk (𝒪(1)) inferInstance
+    eulerCharBelow k P F.obj 2 = degree k (N ⊙ₗ F) := by
+  dsimp only
+  rw [degree_actionObj k (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := P) k).le,
+    degree_def, eulerDegree_twistingSheaf,
+    eulerCharBelow_trivial_eq_one_sub_genus_of_surjective k
+      (bijective_baseRingToGlobalSections k).surjective, genus_eq_zero]
+  simp
 
 end TauCeti.AlgebraicGeometry.projectiveLine

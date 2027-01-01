@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-import TauCeti.RingTheory.Ideal.TensorProduct
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Family
 
 /-! # Descent of ideals from their two extensions to the overlap -/
 
@@ -24,10 +24,8 @@ theorem map_comap_eq_of_map_includeLeft_le [Ring S] [Algebra R S] [Module.Flat R
     (I : Ideal S) [I.IsTwoSided]
     (h : I.map (includeLeftRingHom (R := R) (B := S)) ≤ I.map includeRightRingHom) :
     (I.comap (algebraMap R S)).map (algebraMap R S) = I := by
-  refine le_antisymm Ideal.map_comap_le ?_
-  rw [Ideal.map_comap_algebraMap_eq_of_flat (R := R) (S := S) I,
-    ← Ideal.map_le_iff_le_comap]
-  exact h
+  simpa using map_iInf_comap_eq_of_map_includeLeft_le (R := R) (A := fun _ : Unit ↦ S)
+    (fun _ ↦ I) () (fun _ ↦ h)
 
 /-- An ideal with compatible pullbacks to the twofold overlap descends uniquely
 along a faithfully flat map. One containment suffices. -/

@@ -29,6 +29,15 @@ namespace Subquotient
 
 variable {P Q : Submodule R M}
 
+/-- Extend an intermediate stage by pulling back along the extended quotient
+map and taking the image under the extended inclusion. -/
+theorem baseChange_intermediate_eq_map (A : Submodule R (P.Subquotient Q)) :
+    (intermediate P Q A).baseChange S =
+      ((A.baseChange S).comap ((Q.comap P.subtype).mkQ.baseChange S)).map
+        (P.subtype.baseChange S) := by
+  rw [intermediate_def, baseChange_map, baseChange_comap_of_surjective_mkQ_comp S A _
+    (A.mkQ_surjective.comp (Q.comap P.subtype).mkQ_surjective)]
+
 /-- Extending an intermediate stage is the same as taking the intermediate
 stage of the extended flag in the recomputed subquotient. Only the numerator
 needs to remain embedded. -/
@@ -41,8 +50,7 @@ theorem baseChange_intermediate (hi : Function.Injective (P.subtype.lTensor S))
       (P.baseChange S).subtype ∘ₗ (P.baseChangeEquivOfInjective hi).toLinearMap := by
     ext x
     simp [baseChangeEquivOfInjective_apply]
-  rw [intermediate_def, baseChange_map, baseChange_comap_of_surjective_mkQ_comp _ _ _
-    (A.mkQ_surjective.comp (Q.comap P.subtype).mkQ_surjective), he, Submodule.map_comp,
+  rw [baseChange_intermediate_eq_map A, he, Submodule.map_comp,
     intermediate_def, map_equiv_eq_comap_symm, map_equiv_eq_comap_symm,
     ← comap_comp, ← comap_comp]
   congr 2
@@ -60,8 +68,7 @@ theorem tmul_mem_baseChange_intermediate_iff (hi : Function.Injective (P.subtype
     (A : Submodule R (P.Subquotient Q)) (s : S) (x : P) :
     s ⊗ₜ[R] x.val ∈ (intermediate P Q A).baseChange S ↔
       s ⊗ₜ[R] (Quotient.mk x : P.Subquotient Q) ∈ A.baseChange S := by
-  rw [intermediate_def, baseChange_map, baseChange_comap_of_surjective_mkQ_comp S A _
-    (A.mkQ_surjective.comp (Q.comap P.subtype).mkQ_surjective)]
+  rw [baseChange_intermediate_eq_map A]
   change Function.Injective (P.subtype.baseChange S) at hi
   change P.subtype.baseChange S (s ⊗ₜ[R] x) ∈ _ ↔ _
   rw [← mem_comap, comap_map_eq_of_injective hi, mem_comap, LinearMap.baseChange_tmul]

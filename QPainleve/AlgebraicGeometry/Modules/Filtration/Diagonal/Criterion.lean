@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
 import QPainleve.Algebra.Category.ModuleCat.Subobject

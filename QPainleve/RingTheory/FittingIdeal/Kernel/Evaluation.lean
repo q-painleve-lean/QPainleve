@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Dual.Kernel.Pairing
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Geometric
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Faithful
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 
 /-! # Evaluation over the closed locus of a line of solutions
 

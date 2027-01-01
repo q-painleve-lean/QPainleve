@@ -9,7 +9,7 @@ public import QPainleve.ToricQConnection.Moduli.Ordered.Rigidification
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Thin
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Thin
 public import QPainleve.CategoryTheory.Sites.Descent.Stackification.Faithful
-public import QPainleve.CategoryTheory.Sites.Descent.Moduli
+public import QPainleve.CategoryTheory.Sites.Descent.Moduli.Basic
 
 /-! # The sheaf of rigidified stable objects over a configuration
 
@@ -66,8 +66,18 @@ theorem faithful_stableScalarFamilyProjection_iff :
   exact forall_congr' (isThin_scalarDiagram_obj_iff (P))
 
 -- Fix the universe of the local bijectivity criterion on slices of the big site.
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
-  GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
+attribute [local instance] wEqualsLocallyBijective_fppfOver
+
+/-- If the vertical automorphisms are scalar, arrows of the rigidification
+are determined by their underlying arrows of configurations. -/
+theorem faithful_stableRigidificationProjection
+    (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
+      Function.Surjective (labelledScalars _ V)) (i : LocallyDiscrete Sᵒᵖ) :
+    ((stableRigidificationProjection k o v d roots s r).app i).toFunctor.Faithful := by
+  let : (J).HasCofinalSmallCovers.{1} :=
+    GrothendieckTopology.hasCofinalSmallCovers_of_small.{1} J
+  have := (faithful_stableScalarFamilyProjection_iff k o v d roots s r).mpr h
+  exact faithful_stackificationOfPseudofunctorLift_app.{1, 1, 2} J (π) i
 
 /-- For a configuration parametrized by any thin fppf stack, isomorphism
 classes in the relative rigidification form a sheaf provided all vertical
@@ -76,12 +86,9 @@ theorem isSheaf_moduliFunctor_twoFiberProduct_stableRigidificationProjection
     (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
       Function.Surjective (labelledScalars _ V))
     {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}} [T.IsStack J] [∀ a, Quiver.IsThin (T.obj a)]
-    (α : T ⟶ Ω) : Presieve.IsSheaf J (twoFiberProduct.{2, 1, 0, 1} α
-      (stableRigidificationProjection k o v d roots s r)).moduliFunctor := by
-  let : (J).HasCofinalSmallCovers.{1} :=
-    GrothendieckTopology.hasCofinalSmallCovers_of_small.{1} J
-  have := (faithful_stableScalarFamilyProjection_iff k o v d roots s r).mpr h
-  have := faithful_stackificationOfPseudofunctorLift_app.{1, 1, 2} J (π)
+    (α : T ⟶ Ω) :
+    Presieve.IsSheaf J (stableRigidificationOver k o v d roots s r α).moduliFunctor := by
+  have := faithful_stableRigidificationProjection k o v d roots s r h
   exact Pseudofunctor.isSheaf_moduliFunctor_of_isThin _ J
 
 end QPainleve.ToricQConnection.configurationStack
