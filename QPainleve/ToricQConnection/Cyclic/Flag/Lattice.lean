@@ -26,7 +26,8 @@ open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+local instance QPainleve.ToricQConnection.CyclicEndFlag.isScalarTower : IsScalarTower R R⸨X⸩ M :=
+  .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
 
 open LinearEquiv
 
