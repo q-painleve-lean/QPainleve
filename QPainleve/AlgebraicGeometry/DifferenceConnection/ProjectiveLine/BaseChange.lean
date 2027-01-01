@@ -69,11 +69,26 @@ def qShiftPullbackIdEquiv (I : (projectiveLine R).IdealSheafData) :
       (I.comap (baseChangeProjection R R)) ≌ RelativeDifferenceConnection (qShift R q).hom I :=
   equivOfEqOfComplEq (by simp) (by rw [baseChangeProjection_self, Scheme.IdealSheafData.comap_id])
 
+/-- Re-identifying the identity extension preserves the underlying bundle functor. -/
+-- Match the composite before simp normalizes the scalar map in its source category.
+@[simp↓] theorem qShiftPullbackIdEquiv_functor_comp_forget :
+    (qShiftPullbackIdEquiv q I).functor ⋙ forget (qShift R q).hom I =
+      forget (qShift R (q.map (algebraMap R R))).hom (I.comap (baseChangeProjection R R)) :=
+  equivOfEqOfComplEq_functor_comp_forget _ _
+
 @[simp] theorem qShiftPullbackIdEquiv_obj_sheaf
     (M : RelativeDifferenceConnection (qShift R (q.map (algebraMap R R))).hom
       (I.comap (baseChangeProjection R R))) :
     ((qShiftPullbackIdEquiv q I).functor.obj M).sheaf = M.sheaf :=
   equivOfEqOfComplEq_obj_sheaf _ _ M
+
+@[simp] theorem qShiftPullbackIdEquiv_map_hom
+    {M N : RelativeDifferenceConnection (qShift R (q.map (algebraMap R R))).hom
+      (I.comap (baseChangeProjection R R))} (f : M ⟶ N) :
+    ((qShiftPullbackIdEquiv q I).functor.map f).hom.hom =
+      eqToHom (qShiftPullbackIdEquiv_obj_sheaf q M) ≫ f.hom.hom ≫
+        eqToHom (qShiftPullbackIdEquiv_obj_sheaf q N).symm :=
+  equivOfEqOfComplEq_map_hom _ _ f
 
 /-- Extension along the identity compares naturally with the original connection,
 including its horizontal morphisms. -/
@@ -115,6 +130,14 @@ def qShiftPullbackCompEquiv (I : (projectiveLine R).IdealSheafData) :
       (Scheme.IdealSheafData.comap IA (baseChangeProjection A T))) :
     ((qShiftPullbackCompEquiv q A T I).functor.obj M).sheaf = M.sheaf :=
   equivOfEqOfComplEq_obj_sheaf _ _ M
+
+@[simp] theorem qShiftPullbackCompEquiv_map_hom
+    {M N : RelativeDifferenceConnection (qShift T qAT).hom
+      (Scheme.IdealSheafData.comap IA (baseChangeProjection A T))} (f : M ⟶ N) :
+    ((qShiftPullbackCompEquiv q A T I).functor.map f).hom.hom =
+      eqToHom (qShiftPullbackCompEquiv_obj_sheaf q A T M) ≫ f.hom.hom ≫
+        eqToHom (qShiftPullbackCompEquiv_obj_sheaf q A T N).symm :=
+  equivOfEqOfComplEq_map_hom _ _ f
 
 /-- A horizontal map pulled back through an intermediate algebra agrees naturally
 with its direct pullback after identifying the shifts and the poles. -/

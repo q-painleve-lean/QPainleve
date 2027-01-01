@@ -45,6 +45,18 @@ def equivOfEqOfComplEq {X : Scheme.{u}} {σ τ : X ⟶ X} {I J : X.IdealSheafDat
   subst τ
   simp only [equivOfEqOfComplEq, Equivalence.changeFunctor_functor, enlarge_obj_sheaf]
 
+/-- Re-expressing the shift and pole complement transports the original bundle map
+along the identifications on source and target. -/
+@[simp] theorem equivOfEqOfComplEq_map_hom {X : Scheme.{u}} {σ τ : X ⟶ X}
+    {I J : X.IdealSheafData} (h : σ = τ) (e : I.support.compl = J.support.compl)
+    {E F : RelativeDifferenceConnection σ I} (f : E ⟶ F) :
+    ((equivOfEqOfComplEq h e).functor.map f).hom.hom =
+      eqToHom (equivOfEqOfComplEq_obj_sheaf h e E) ≫ f.hom.hom ≫
+        eqToHom (equivOfEqOfComplEq_obj_sheaf h e F).symm := by
+  subst τ
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact enlarge_map_hom σ e.ge f
+
 /-- Identify pullback by a map equal to the identity with the identity functor,
 allowing for a different expression for the shift on the source. -/
 def pullbackIdOfEq {X : Scheme.{u}} {σ τ : X ⟶ X} (p : X ⟶ X)
