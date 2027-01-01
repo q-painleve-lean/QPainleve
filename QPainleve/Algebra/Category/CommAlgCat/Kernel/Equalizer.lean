@@ -86,7 +86,7 @@ end
 
 variable {R : Type u} [CommRing R] {M M' : Type v} {N N' : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    [AddCommGroup M'] [Module R M'] [AddCommMonoid N'] [Module R N']
+    [AddCommMonoid M'] [Module R M'] [AddCommMonoid N'] [Module R N']
     (d : M →ₗ[R] N) (d' : M' →ₗ[R] N')
     (τ σ : d.kerBaseChangeFunctor.{max u v} ⟶ d'.kerBaseChangeFunctor)
 variable [Module.Finite R M] [Projective R M] [Projective R N]
@@ -107,6 +107,7 @@ theorem exists_prod_baseChange_apply_eq_zero_iff_app_eq :
   obtain ⟨a, b, h, he⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' τ).mpr hτ
   obtain ⟨a', b', h', he'⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' σ).mpr hσ
   rw [← he, ← he']
+  let : AddCommGroup M' := Module.addCommMonoidToAddCommGroup R
   exact d.exists_prod_baseChange_apply_eq_zero_iff_kerBaseChangeFunctorMap_app_eq d' h h'
 
 include hτ hσ in

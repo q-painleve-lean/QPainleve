@@ -28,7 +28,7 @@ universe u v t
 namespace LinearMap
 
 variable {R : Type v} {P Q W : Type*} [CommRing R] [AddCommGroup P] [Module R P]
-    [AddCommGroup Q] [Module R Q] [AddCommGroup W] [Module R W]
+    [AddCommGroup Q] [Module R Q] [AddCommMonoid W] [Module R W]
     [Module.Finite R P] [Projective R P] [Projective R Q] [Projective R W]
     (d : P →ₗ[R] Q) (a : P →ₗ[R] W) (S : Type u) [CommRing S] [Algebra R S]
 
@@ -68,6 +68,7 @@ precisely when it is the entire old kernel and that kernel is invertible. -/
 theorem invertible_ker_baseChange_prod_iff :
     Module.Invertible S (ker ((d.prod a).baseChange S)) ↔
       Module.Invertible S (ker (d.baseChange S)) ∧ ker (d.baseChange S) ≤ ker (a.baseChange S) := by
+  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup R
   rw [← fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible_and_ker_le d a S hd]
   apply invertible_ker_baseChange_iff_fittingIdeal_le_ker_of_map_eq_top
   rw [map_fittingIdeal_coker_dualMap_eq_top_iff]
@@ -82,7 +83,6 @@ given by vanishing of a linear map into a projective module cuts out a
 finitely generated ideal on the invertible-kernel locus. The ideal is unique
 among all ideals with the same test-algebra criterion. -/
 theorem existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_of_baseChange_eq_zero
-    {T : Type*} [AddCommMonoid T] [Module R T] [Projective R T] (a : P →ₗ[R] T)
     (hd : ∀ (I : Ideal R) [I.IsMaximal],
       finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
     (A : ∀ S : CommAlgCat.{max v t} R, ker (d.baseChange S) → Prop)
@@ -93,7 +93,7 @@ theorem existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_of_baseChange_eq_
         ∀ x : ker (d.baseChange S), A S x
     ∃ I : Ideal R, I.FG ∧ cutsOut I ∧ ∀ J : Ideal R, cutsOut J → J = I := by
   intro cutsOut
-  let : AddCommGroup T := Module.addCommMonoidToAddCommGroup R
+  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup R
   have := (d.prod a).finitePresentation_coker_dualMap
   let I := fittingIdeal R (Dual R P ⧸ range (d.prod a).dualMap) 0
   have hI : cutsOut I := by
