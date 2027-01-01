@@ -58,7 +58,7 @@ theorem existsUnique_decomposition_of_isBaseChange
         ∀ i, (∀ b : S⸨X⸩, ∀ y, G i (b • y) = rescale q b • G i y) ∧
           Semiconj (g i) (F i) (G i) ∧ HasLatticeSlope S (G i) (s i) := by
   choose G hG using fun i ↦
-    ((hs i).existsUnique_rescale_of_isBaseChange (hg i) (hF i)).exists
+    ((hs i).existsUnique_rescale_operator_of_isBaseChange (hg i) (hF i)).exists
   have hp := IsBaseChange.pi g hg
   let d := hp.semilinearEquiv hf (τ := RingHom.id S⸨X⸩) (fun _ ↦ rfl) e
   have hd (x : ∀ i, M i) : d (fun i ↦ g i (x i)) = f (e x) :=

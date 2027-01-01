@@ -88,13 +88,13 @@ variable [Module S N] [IsScalarTower S S⸨X⸩ N]
 /-- The unique coefficient extension of a rescaled operator on a
 projective Laurent module carries the same slope, including when
 the new coefficient ring has nilpotents. -/
-theorem existsUnique_rescale_of_isBaseChange [Module.Projective R⸨X⸩ M]
+theorem existsUnique_rescale_operator_of_isBaseChange [Module.Projective R⸨X⸩ M]
     (hs : HasLatticeSlope R T s) (hb : IsBaseChange S⸨X⸩ f)
     (ht : ∀ c : R⸨X⸩, ∀ x, T (c • x) = rescale p c • T x) :
     ∃! U : N ≃ₗ[S] N, (∀ c : S⸨X⸩, ∀ y, U (c • y) =
       rescale (Units.map (algebraMap R S : R →* S) p) c • U y) ∧
         (∀ x, f (T x) = U (f x)) ∧ HasLatticeSlope S U s := by
-  obtain ⟨U, ⟨hu, hc⟩, huniq⟩ := hb.existsUnique_rescale ht
+  obtain ⟨U, ⟨hu, hc⟩, huniq⟩ := hb.existsUnique_rescale_operator ht
   have : Module.Projective S⸨X⸩ N := Module.Projective.of_equiv hb.equiv
   refine ⟨U, ⟨hu, hc, ?_⟩, fun V hV ↦ huniq V ⟨hV.1, hV.2.1⟩⟩
   exact hs.of_span_range_eq_top (G := U) hb.span_range_eq_top hu hc

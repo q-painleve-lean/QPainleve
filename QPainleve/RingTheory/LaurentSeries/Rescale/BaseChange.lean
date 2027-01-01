@@ -57,7 +57,7 @@ local notation "q" => Units.map (algebraMap R S : R →* S) p
 include hf hF in
 /-- The extension is characterized jointly by rescaling in the target
 coordinate and compatibility on the original module. -/
-theorem existsUnique_rescale :
+theorem existsUnique_rescale_operator :
     ∃! G : N ≃ₗ[S] N, (∀ c : S⸨X⸩, ∀ y, G (c • y) = rescale q c • G y) ∧
       ∀ x, f (F x) = G (f x) := by
   have h : ∀ a, (rescale q).toRingEquiv (algebraMap R⸨X⸩ S⸨X⸩ a) =
