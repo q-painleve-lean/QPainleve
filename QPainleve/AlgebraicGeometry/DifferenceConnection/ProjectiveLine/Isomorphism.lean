@@ -5,14 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.Fitting
-import TauCeti.Algebra.Algebra.Hom
-import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LocalIso
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.Horizontal
-import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Pullback
+import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.AffineOpen
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.AffineOpen
+import QPainleve.AlgebraicGeometry.Modules.HorizontalOperator.Pullback
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Hom
+import QPainleve.CategoryTheory.Linear.MapScalar
+import TauCeti.Algebra.Algebra.Hom
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 
 /-! # The isomorphism locus of two relative projective-line shift connections -/
@@ -78,8 +81,6 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
     rw [baseChangeProjection_comp_qShift]
     exact congrArg (fun u ↦ (qShift T u).hom ≫ baseChangeProjection S T)
       (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R S T) q)
-  have ho : ∀ (S : Type u) [CommRing S] [Algebra R S], (s S).IsOver (Spec (.of S)) :=
-    fun S _ _ ↦ ⟨qShift_hom_over S _⟩
   let sq (S : Type u) [CommRing S] [Algebra R S] :
       CommSq (s S) (baseChangeProjection R S) (baseChangeProjection R S) i :=
     ⟨(baseChangeProjection_comp_qShift R S q).symm⟩
@@ -153,6 +154,86 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
     ← Linear.comp_smul, ← Linear.smul_comp, cancel_epi, cancel_mono]
   rfl
 
+private theorem exists_isAffineOpen_isomorphism_and_scalar
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hr : ∀ p, fiberRank E.sheaf p ≤ fiberRank F.sheaf p)
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p)
+    (hle : ∀ p, fiberDegree F.sheaf p ≤ fiberDegree E.sheaf p)
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hs' : HasNonpositiveGeometricInvariantDegrees q F) (x : Spec (.of R)) :
+    ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+    let A := Γ(Spec (.of R), U)
+    let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+    ∃ J : Ideal A, J.FG ∧
+      J.CutsOutOn (FppfLocallyIsomorphic (q.map (algebraMap R A : R →* A))
+        (D(A).obj E) (D(A).obj F)) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        (i j : E ≅ F), ∃! c : Tˣ,
+          (c : T) • (Scheme.Modules.pullback (baseChangeProjection R T)).map i.hom.hom.hom.hom =
+            (Scheme.Modules.pullback (baseChangeProjection R T)).map j.hom.hom.hom.hom := by
+  obtain ⟨U, hx, hu, P, Q, d, hP, hp, _, hq, h⟩ :=
+    exists_isAffineOpen_presentsPullbackHom R E.sheaf F.sheaf x
+  refine ⟨U, hx, hu, ?_⟩
+  let A := Γ(Spec (.of R), U)
+  let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+  have : Module.Finite A P := hP
+  have : Module.Free A P := hp
+  have : Module.Free A Q := hq
+  have : Module.Projective A P := Module.Projective.of_free
+  have : Module.Projective A Q := Module.Projective.of_free
+  obtain ⟨J, ⟨hfg, hj, -, hS⟩, -⟩ :=
+    existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
+      (E := D(A).obj E) (F := D(A).obj F) (d := d)
+      (by rw [qShiftPullback_obj_sheaf, qShiftPullback_obj_sheaf]; exact h)
+      (iSup_coordinateOpens_eq_top A)
+      (hrI.comap_of_isPullback (isPullback_baseChangeProjection R A))
+      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberRank_pullback]; exact hr _)
+      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hd _)
+      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hle _)
+      (hs.qShiftPullback A) (hs'.qShiftPullback A)
+  refine ⟨J, hfg, hj, ?_⟩
+  intro T _ _ _ _ i j
+  let B := D(A) ⋙ qShiftPullback (q.map (algebraMap R A : R →* A)) T
+    (I.comap (baseChangeProjection R A))
+  refine (existsUnique_congr ?_).mp ((hS T).2 (B.mapIso i) (B.mapIso j))
+  intro c
+  let e := Functor.isoWhiskerRight (qShiftPullbackCompForget q A T I)
+    (Scheme.Modules.isFiniteLocallyFree (projectiveLine T)).ι
+  refine (e.smul_map_eq_map_iff (c : T) i.hom j.hom).trans ?_
+  simp only [Functor.comp_map, forget_map]
+  rw [qShiftPullback_def, pullback_map_hom, pullback_map_hom]
+  exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R T)).smul_map_eq_map_iff
+    (c : T) i.hom.hom.hom j.hom.hom.hom
+
+/-- For a connection of positive fiber degree, the base units are exactly its
+automorphisms if, on every geometric fiber, each nonzero proper invariant generic
+subspace has saturation of nonpositive degree. -/
+theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarAut
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p) :
+    Function.Bijective (scalarAut E R) := by
+  rw [bijective_scalarAut_iff]
+  intro j
+  apply Scheme.Modules.existsUnique_units_smul_eq_of_isAffineOpen
+    (fun T _ _ ↦ projectiveLine T) (fun T _ _ ↦ baseChangeProjection R T)
+    (fun T _ _ ↦ isPullback_baseChangeProjection R T)
+  intro x
+  obtain ⟨U, hx, hu, J, _, _, h⟩ :=
+    exists_isAffineOpen_isomorphism_and_scalar hrI (fun _ ↦ le_rfl) hd (fun _ ↦ le_rfl) hs hs x
+  refine ⟨U, hx, hu, ?_⟩
+  intro A _
+  exact ⟨(h A (Iso.refl E) j).exists, fun T _ _ _ _ _ _ _ ↦ (h T (Iso.refl E) j).unique⟩
+
+/-- Two horizontal isomorphisms over an arbitrary affine base differ by a unique
+unit of the base. Only the source connection needs the fiberwise hypotheses. -/
+theorem HasNonpositiveGeometricInvariantDegrees.existsUnique_scalarHom_comp_eq
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p) (i j : E ≅ F) :
+    ∃! c : Rˣ, scalarHom E (c : R) ≫ i.hom = j.hom :=
+  (bijective_scalarAut_iff_existsUnique E i).mp (hs.bijective_scalarAut hrI hd) j
+
 /-- On an arbitrary affine base, the fppf isomorphism locus of the two connections
 is defined by a unique finitely generated ideal. The rank, degree and invariant
 subspace conditions are fiberwise. No global presentation of relative Hom is needed. -/
@@ -174,26 +255,11 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
   apply exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
   · exact fun T _ _ B _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F T B
   intro x
-  obtain ⟨U, hx, hu, P, Q, d, hP, hp, _, hq, h⟩ :=
-    exists_isAffineOpen_presentsPullbackHom R E.sheaf F.sheaf x
+  obtain ⟨U, hx, hu, J, hfg, hj, -⟩ :=
+    exists_isAffineOpen_isomorphism_and_scalar hrI hr hd hle hs hs' x
   refine ⟨U, hx, hu, ?_⟩
   let A := Γ(Spec (.of R), U)
   let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-  have : Module.Finite A P := hP
-  have : Module.Free A P := hp
-  have : Module.Free A Q := hq
-  have : Module.Projective A P := Module.Projective.of_free
-  have : Module.Projective A Q := Module.Projective.of_free
-  obtain ⟨J, ⟨hfg, hj, -⟩, -⟩ :=
-    existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
-      (E := D(A).obj E) (F := D(A).obj F) (d := d)
-      (by rw [qShiftPullback_obj_sheaf, qShiftPullback_obj_sheaf]; exact h)
-      (iSup_coordinateOpens_eq_top A)
-      (hrI.comap_of_isPullback (isPullback_baseChangeProjection R A))
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberRank_pullback]; exact hr _)
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hd _)
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hle _)
-      (hs.qShiftPullback A) (hs'.qShiftPullback A)
   refine ⟨J, hfg, Ideal.CutsOutOn.of_isScalarTower ?_⟩
   intro T _ _ _ _
   exact (fppfLocallyIsomorphic_iff q E F T).symm.trans
