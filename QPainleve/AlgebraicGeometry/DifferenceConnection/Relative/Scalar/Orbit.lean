@@ -69,7 +69,7 @@ theorem functor_map_eq_iff_exists_base_units_smul_eq {E F : C} (f g : E ⟶ F) :
   rw [CategoryTheory.Quotient.functor_map_eq_iff, MonoidHom.scalarOrbit_iff]
   refine exists_congr fun c ↦ ?_
   rw [baseScalarAction_hom_app, ← baseAut_naturality,
-    ← baseAction_apply E p hp (c : Γ(S, ⊤)), ← baseAut_hom E p hp c]
+    ← baseAction_asHom_hom E p hp (c : Γ(S, ⊤)), ← baseAut_hom E p hp c]
   exact ⟨fun h ↦ congrArg (fun k ↦ k.hom.hom.hom) h,
     fun h ↦ hom_ext (ObjectProperty.hom_ext _ h)⟩
 

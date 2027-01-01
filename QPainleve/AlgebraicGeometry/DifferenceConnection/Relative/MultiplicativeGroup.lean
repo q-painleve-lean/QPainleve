@@ -33,7 +33,7 @@ is scalar multiplication on the pullback of the original module. -/
     toModuleHom k e E E (baseAction ((pullback k e I).obj E) b hb c).asHom =
       globalSectionsSmul ((Scheme.Modules.pullback k).obj E.sheaf.obj) (b.appTop c) := by
   rw [toModuleHom_def]
-  erw [FiniteLocallyFreeSheaf.toModuleHom_def, baseAction_apply]
+  erw [FiniteLocallyFreeSheaf.toModuleHom_def, baseAction_asHom_hom]
   erw [globalSectionsSmul_naturality, ← Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.id_comp]
 

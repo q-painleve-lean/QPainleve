@@ -38,7 +38,7 @@ theorem scalarHom_def (c : R) :
 /-- Its underlying morphism is the corresponding multiple of the identity. -/
 @[simp] theorem scalarHom_hom (c : R) :
     (scalarHom E c).hom.hom.hom = c • 𝟙 E.sheaf.obj := by
-  rw [scalarHom, baseAction_apply, smul_eq_comp_globalSectionsSmul, Category.id_comp,
+  rw [scalarHom, baseAction_asHom_hom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
     baseRingToGlobalSections_apply]
 
 /-- Zero acts by the zero morphism. -/

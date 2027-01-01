@@ -122,7 +122,7 @@ theorem baseAction_asHom (r : Γ(S, ⊤)) :
       (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r) := by rfl
 
 /-- The underlying module map multiplies by the pullback of the base function. -/
-@[simp] theorem baseAction_apply (r : Γ(S, ⊤)) :
+@[simp] theorem baseAction_asHom_hom (r : Γ(S, ⊤)) :
     (baseAction E p hp r).asHom.hom.hom.hom = globalSectionsSmul E.sheaf.obj (p.appTop r) := by
   rw [baseAction_asHom, scalarOfFixed_hom]
 
@@ -161,8 +161,8 @@ theorem map_baseAction {Z : Scheme.{u}} {τ : Y ⟶ Y} {q : Y ⟶ Z}
   apply ObjectProperty.hom_ext
   have hf : (baseAction E p hp r).asHom.hom.hom =
       ObjectProperty.homMk (globalSectionsSmul E.sheaf.obj (p.appTop r)) :=
-    ObjectProperty.hom_ext _ (baseAction_apply E p hp r)
-  rw [hf, FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul, baseAction_apply]
+    ObjectProperty.hom_ext _ (baseAction_asHom_hom E p hp r)
+  rw [hf, FiniteLocallyFreeSheaf.pullback_map_globalSectionsSmul, baseAction_asHom_hom]
   rw [sq.appTop_apply]
   rfl
 

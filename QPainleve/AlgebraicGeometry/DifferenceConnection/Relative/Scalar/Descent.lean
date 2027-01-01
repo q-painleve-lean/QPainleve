@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.AffineOpen
 
 public noncomputable section
 
+open scoped TensorProduct
 open CategoryTheory AlgebraicGeometry TauCeti.AlgebraicGeometry
 
 universe u
@@ -39,13 +40,12 @@ variable (Y : ∀ (T : Type u) [CommRing T] [Algebra R T], Scheme.{u})
 include hp
 
 /-- Automorphisms are precisely scalars if the action is surjective on
-a finite affine fpqc cover and remains injective over the members of the
-cover. -/
+a finite affine fpqc cover and injective on its pairwise overlaps. -/
 theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
     (hs : ∀ i, let D := pullback (p (A i)) (e (A i)) I
       Function.Surjective (scalarAut (D.obj E) (A i)))
-    (hi : ∀ i (T : Type u) [CommRing T] [Algebra R T] (_ : A i →ₐ[R] T),
+    (hi : ∀ i j, let T := A i ⊗[R] A j
       let D := pullback (p T) (e T) I
       Function.Injective (scalarAut (D.obj E) T)) :
     Function.Bijective (scalarAut E R) := by
@@ -64,38 +64,48 @@ theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : �
   · intro i
     obtain ⟨c, hc⟩ := hs i ((pullback (p (A i)) (e (A i)) I).mapAut E (.of j))
     exact ⟨c, (he _ c).mp hc⟩
-  · intro i T _ _ φ a b ha hb
-    exact hi i T φ (((he T a).mpr ha).trans ((he T b).mpr hb).symm)
+  · intro i k a b ha hb
+    exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
 
 /-- A unique unit comparing two horizontal morphisms descends from affine
-neighbourhoods on which such a comparison exists uniquely after any base change. -/
+neighbourhoods if the comparison exists there and is unique after flat base change. -/
 theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T],
-      let D := pullback (p T) (e T) I
-      ∃! c : Tˣ, scalarHom (D.obj E) (c : T) ≫ D.map i = D.map j) :
+      let D := pullback (p A) (e A) I
+      (∃ c : Aˣ, scalarHom (D.obj E) (c : A) ≫ D.map i = D.map j) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T] (a b : Tˣ),
+        let D := pullback (p T) (e T) I
+        scalarHom (D.obj E) (a : T) ≫ D.map i = D.map j →
+        scalarHom (D.obj E) (b : T) ≫ D.map i = D.map j → a = b) :
     ∃! c : Rˣ, scalarHom E (c : R) ≫ i = j := by
   simp only [scalarHom_comp_eq_iff]
   apply Scheme.Modules.existsUnique_units_smul_eq_of_isAffineOpen Y p hp
   intro x
   obtain ⟨U, hx, hu, h⟩ := hl x
   refine ⟨U, hx, hu, ?_⟩
-  intro _ _ T _ _ _ _
-  exact (existsUnique_congr fun c : Tˣ ↦
-    scalarHom_comp_map_eq_iff E (p T) (e T) i j (c : T)).mp (h T)
+  intro A _
+  refine ⟨?_, ?_⟩
+  · obtain ⟨c, hc⟩ := h.1
+    exact ⟨c, (scalarHom_comp_map_eq_iff E (p A) (e A) i j (c : A)).mp hc⟩
+  · intro T _ _ _ _ _ a b ha hb
+    exact h.2 T a b ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (a : T)).mpr ha)
+      ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (b : T)).mpr hb)
 
-/-- It suffices to identify the automorphisms with the base units on
-test algebras over affine neighbourhoods. The given models of the base
-changes need no coherence data. -/
+/-- Surjectivity on affine neighbourhoods and injectivity after flat extension
+suffice for bijectivity of the global action. -/
 theorem bijective_scalarAut_of_isAffineOpen
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T],
-      let D := pullback (p T) (e T) I
-      Function.Bijective (scalarAut (D.obj E) T)) :
+      let D := pullback (p A) (e A) I
+      Function.Surjective (scalarAut (D.obj E) A) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T],
+        let D := pullback (p T) (e T) I
+        Function.Injective (scalarAut (D.obj E) T)) :
     Function.Bijective (scalarAut E R) := by
   rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
   intro j
@@ -103,9 +113,14 @@ theorem bijective_scalarAut_of_isAffineOpen
   intro x
   obtain ⟨U, hx, hu, h⟩ := hl x
   refine ⟨U, hx, hu, ?_⟩
-  intro _ _ T _ _ _ _
-  let D := pullback (p T) (e T) I
-  exact (bijective_scalarAut_iff_existsUnique (D.obj E) (D.mapIso (Iso.refl E))).mp (h T)
-    (D.mapIso j)
+  intro A _ D
+  refine ⟨?_, ?_⟩
+  · obtain ⟨c, hc⟩ := h.1 (D.mapAut E (.of j))
+    refine ⟨c, ?_⟩
+    rw [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id, ← scalarAut_hom]
+    exact congrArg (fun a ↦ a.asIso.hom) hc
+  · intro T _ _ _ _ _ a b D' ha hb
+    rw [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id, ← scalarAut_hom] at ha hb
+    exact h.2 T (Aut.ext (Iso.ext (ha.trans hb.symm)))
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

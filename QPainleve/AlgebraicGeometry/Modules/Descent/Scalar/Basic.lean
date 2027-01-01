@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
-import QPainleve.Algebra.Category.CommAlgCat.Descent.Units
+import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fpqc.Units
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 import TauCeti.AlgebraicGeometry.Sites.Flat
 
@@ -15,6 +15,7 @@ import TauCeti.AlgebraicGeometry.Sites.Flat
 public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
+open scoped TensorProduct
 
 universe u
 
@@ -32,20 +33,29 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 include hp
 
 /-- Given a local unit identifying two morphisms on each member of
-a finite affine fpqc cover, uniqueness on all further test algebras makes the
-units agree on overlaps. Their common descent identifies the morphisms. -/
+a finite affine fpqc cover, uniqueness on the pairwise overlaps makes the
+units compatible. Their common descent identifies the morphisms. -/
 theorem existsUnique_units_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
     (hex : ∀ i, ∃ a : (A i)ˣ, (a : A i) • (pullback (p (A i))).map f = (pullback (p (A i))).map g)
-    (huniq : ∀ i (T : Type u) [CommRing T] [Algebra R T] (_ : A i →ₐ[R] T) (a b : Tˣ),
-      (a : T) • (pullback (p T)).map f = (pullback (p T)).map g →
-      (b : T) • (pullback (p T)).map f = (pullback (p T)).map g → a = b) :
+    (huniq : ∀ i j (a b : (A i ⊗[R] A j)ˣ),
+      (a : A i ⊗[R] A j) • (pullback (p (A i ⊗[R] A j))).map f =
+        (pullback (p (A i ⊗[R] A j))).map g →
+      (b : A i ⊗[R] A j) • (pullback (p (A i ⊗[R] A j))).map f =
+        (pullback (p (A i ⊗[R] A j))).map g → a = b) :
     ∃! c : Rˣ, (c : R) • f = g := by
   choose a ha using hex
+  have agree (i j : ι) (u : (A i)ˣ)
+      (hu : (u : A i) • (pullback (p (A i))).map f = (pullback (p (A i))).map g) :
+      (u : A i) ⊗ₜ[R] (1 : A j) = (1 : A i) ⊗ₜ[R] (a j : A j) := by
+    let l : A i →ₐ[R] A i ⊗[R] A j := Algebra.TensorProduct.includeLeft
+    let r : A j →ₐ[R] A i ⊗[R] A j := Algebra.TensorProduct.includeRight
+    exact congrArg Units.val (huniq i j (u.map l.toRingHom.toMonoidHom)
+      ((a j).map r.toRingHom.toMonoidHom)
+      ((hp _).smul_pullback_map_eq (hp _).w l hu)
+      ((hp _).smul_pullback_map_eq (hp _).w r (ha j)))
   obtain ⟨c, hc, hu⟩ := TauCeti.CommAlgCat.existsUnique_unitsMap_eq_of_compatible A a
-    fun i j T _ _ φ ψ ↦ huniq i T φ _ _
-      ((hp _).smul_pullback_map_eq (hp T).w φ (ha i))
-      ((hp _).smul_pullback_map_eq (hp T).w ψ (ha j))
+    fun i j ↦ agree i j (a i) (ha i)
   refine ⟨c, ?_, fun d hd ↦ hu d fun i ↦ ?_⟩
   · have H := (TauCeti.faithfullyFlat_pi_iff_mem_flat_precoverage
         (fun i ↦ CommRingCat.ofHom (algebraMap R (A i)))).mp
@@ -60,8 +70,12 @@ theorem existsUnique_units_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι]
     refine (jointlyFaithful_pullback_of_flat (fun i ↦ p (A i)) hc').map_injective fun i ↦ ?_
     rw [pullback_map_smul_of_comp_eq (hp (A i)).w,
       show algebraMap R (A i) (c : R) = (a i : A i) from congrArg Units.val (hc i), ha]
-  · refine huniq i _ (AlgHom.id R (A i)) _ _ ?_ (ha i)
-    change algebraMap R (A i) (d : R) • _ = _
-    rw [← pullback_map_smul_of_comp_eq (hp (A i)).w, hd]
+  · have hd' : algebraMap R (A i) (d : R) • (pullback (p (A i))).map f =
+        (pullback (p (A i))).map g := by
+      rw [← pullback_map_smul_of_comp_eq (hp (A i)).w, hd]
+    -- Multiplication retracts both inclusions into the self-overlap.
+    apply Units.ext
+    simpa only [LinearMap.mul'_apply, mul_one, one_mul] using
+      congrArg (LinearMap.mul' R (A i)) (agree i i (d.map (algebraMap R (A i)).toMonoidHom) hd')
 
 end AlgebraicGeometry.Scheme.Modules

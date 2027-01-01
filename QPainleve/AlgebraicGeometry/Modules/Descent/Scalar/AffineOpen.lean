@@ -13,6 +13,7 @@ import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 
 public noncomputable section
 
+open scoped TensorProduct
 open CategoryTheory AlgebraicGeometry
 
 universe u
@@ -30,14 +31,17 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 include hp
 
-/-- A unit relating two morphisms exists uniquely if it does so on
-all test algebras over some affine neighbourhood of every base point. -/
+/-- A unit relating two morphisms descends if it exists on affine neighbourhoods
+and is unique after flat extensions of their coordinate algebras. -/
 theorem existsUnique_units_smul_eq_of_isAffineOpen
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T],
-      ∃! c : Tˣ, (c : T) • (pullback (p T)).map f = (pullback (p T)).map g) :
+      (∃ c : Aˣ, (c : A) • (pullback (p A)).map f = (pullback (p A)).map g) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T] (a b : Tˣ),
+        (a : T) • (pullback (p T)).map f = (pullback (p T)).map g →
+        (b : T) • (pullback (p T)).map f = (pullback (p T)).map g → a = b) :
     ∃! c : Rˣ, (c : R) • f = g := by
   choose U hx hu hU using hl
   let A (i : PrimeSpectrum R) : Type u := Γ(Spec (.of R), U i)
@@ -48,9 +52,7 @@ theorem existsUnique_units_smul_eq_of_isAffineOpen
   have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) := hfp i
   obtain ⟨t, ht⟩ := Module.FaithfullyFlat.exists_finset_pi A hc
   refine existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp (fun i : t ↦ A i)
-    (fun i ↦ (hU i.val (A i)).exists) fun i T _ _ φ ↦ ?_
-  let : Algebra (A i) T := φ.toRingHom.toAlgebra
-  have : IsScalarTower R (A i) T := IsScalarTower.of_algHom φ
-  exact fun _ _ ↦ (hU i.val T).unique
+    (fun i ↦ (hU i.val).1) fun i j ↦ ?_
+  exact (hU i.val).2 (A i ⊗[R] A j)
 
 end AlgebraicGeometry.Scheme.Modules
