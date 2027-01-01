@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Power
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.Power
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Vanishing
 
 /-!

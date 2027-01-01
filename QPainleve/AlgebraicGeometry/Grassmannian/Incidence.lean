@@ -22,7 +22,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable {X Y X' : Scheme.{u}} {j : Y ⟶ X} {p : X' ⟶ X}
+variable {X Y X' : Scheme.{u}} (j : Y ⟶ X) {p : X' ⟶ X}
     [IsClosedImmersion j] [IsAffine Y]
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))] [j.IsOver (Spec (.of R))]
@@ -51,7 +51,7 @@ theorem pulled_factors_iff_map_restrictionGrassmannian_le
       ((P).toSubmodule.baseChange S).map (j.evaluateAffineRestriction H a) ≤
         (Q).toSubmodule.baseChange S := by
   rw [restrictionGrassmannian_toSubmodule, restrictionGrassmannian_toSubmodule]
-  exact pulled_factors_iff_map_evaluateAffineRestriction_le H U V
+  exact j.pulled_factors_iff_map_evaluateAffineRestriction_le H U V
     ((j.kernelSubobject_unit_le_iff_isIso_unit_cokernel V).mpr inferInstance) a
 
 variable [M.IsQuasicoherent] (hW : isVectorBundleOfRank (Spec (.of R)) k
@@ -70,9 +70,9 @@ theorem mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
   have h := ((P).baseChange S).map_toSubmodule_le_iff_eq_of_surjective
     ((j.restrictionGrassmannian V.arrow R hW).baseChange S) hi
   rw [Module.Grassmannian.toSubmodule_baseChange, Module.Grassmannian.toSubmodule_baseChange] at h
-  rw [pulled_factors_iff_map_restrictionGrassmannian_le (j := j) H U V hU hW, h,
+  rw [j.pulled_factors_iff_map_restrictionGrassmannian_le H U V hU hW, h,
     restrictionGrassmannian_toSubmodule, restrictionGrassmannian_toSubmodule]
-  exact mapIso_pulled_eq_iff_map_evaluateAffineRestriction_eq H U V
+  exact j.mapIso_pulled_eq_iff_map_evaluateAffineRestriction_eq H U V
     ((j.kernelSubobject_unit_le_iff_isIso_unit_cokernel U).mpr inferInstance)
     ((j.kernelSubobject_unit_le_iff_isIso_unit_cokernel V).mpr inferInstance) a
 

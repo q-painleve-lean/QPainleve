@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.Subo
 public import QPainleve.RingTheory.FittingIdeal.Inclusion
 import QPainleve.AlgebraicGeometry.Modules.Sections.Finite
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
-import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
 /-! # Equations for transport of subobjects by a fixed morphism -/
 
@@ -41,6 +40,20 @@ theorem restrictionTransportIdeal_def :
     j.restrictionTransportIdeal R f U V = ((A U).map (b f)).inclusionIdeal (A V) := by
   rfl
 
+/-- The transport ideal consists of finite linear combinations of values of
+functionals vanishing on the target range, evaluated on transported source sections. -/
+theorem mem_restrictionTransportIdeal_iff {r : R} :
+    r ∈ j.restrictionTransportIdeal R f U V ↔
+      ∃ l : {a : R | ∃ φ : Γ((pullback j).obj N, ⊤) →ₗ[R] R, A V ≤ LinearMap.ker φ ∧
+        ∃ x, φ ((b f) ((b U.arrow) x)) = a} →₀ R,
+        Finsupp.linearCombination R (↑) l = r := by
+  rw [restrictionTransportIdeal_def, ← LinearMap.range_comp, Submodule.mem_inclusionIdeal_iff,
+    ← Finsupp.mem_span_iff_linearCombination, ← Finsupp.mem_span_iff_linearCombination]
+  refine SetLike.ext_iff.mp ?_ r
+  congr 1
+  ext a
+  exact exists_congr fun φ ↦ and_congr_right fun _ ↦ Set.exists_range_iff
+
 /-- Finiteness of the restricted source step suffices when the dual of the
 target quotient is finite. The ambient modules need not be of finite type. -/
 theorem restrictionTransportIdeal_fg_of_isFiniteType [IsFinite (Y ↘ Spec (.of R))]
@@ -69,7 +82,7 @@ theorem restrictionTransportIdeal_le_ker_iff
     j.restrictionTransportIdeal R f U V ≤ RingHom.ker (algebraMap R S) ↔
       (pulled p V).Factors ((pulled p U).arrow ≫ (pullback p).map f) := by
   rw [restrictionTransportIdeal_def, Submodule.inclusionIdeal_le_ker_iff,
-    Submodule.baseChange_map, pulled_factors_iff_map_evaluateAffineRestriction_le H U V hV,
+    Submodule.baseChange_map, j.pulled_factors_iff_map_evaluateAffineRestriction_le H U V hV,
     evaluateAffineRestriction_map]
 
 /-- The incidence ideal cuts out a condition independent of the chosen restriction.

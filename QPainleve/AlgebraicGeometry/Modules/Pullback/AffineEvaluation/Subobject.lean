@@ -21,7 +21,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable {X Y X' : Scheme.{u}} {j : Y ⟶ X} {p : X' ⟶ X}
+variable {X Y X' : Scheme.{u}} (j : Y ⟶ X) {p : X' ⟶ X}
     [IsClosedImmersion j] [IsAffine Y]
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))] [j.IsOver (Spec (.of R))]
@@ -79,9 +79,9 @@ theorem mapIso_pulled_eq_iff_map_evaluateAffineRestriction_eq [M.IsQuasicoherent
   have hi := (j.bijective_evaluateAffineRestriction H a.hom).injective
   refine and_congr ?_ ?_
   · exact (Iff.intro Subobject.factors_of_exists_le Subobject.exists_le_of_factors).trans
-      (pulled_factors_iff_map_evaluateAffineRestriction_le H U V hV _)
+      (j.pulled_factors_iff_map_evaluateAffineRestriction_le H U V hV _)
   · refine (Iff.intro Subobject.factors_of_exists_le Subobject.exists_le_of_factors).trans ?_
-    rw [pulled_factors_iff_map_evaluateAffineRestriction_le H V U hU,
+    rw [j.pulled_factors_iff_map_evaluateAffineRestriction_le H V U hU,
       ← Submodule.map_le_map_iff_of_injective hi, ← Submodule.map_comp,
       ← j.evaluateAffineRestriction_comp H, a.inv_hom_id, evaluateAffineRestriction_id,
       Submodule.map_id]

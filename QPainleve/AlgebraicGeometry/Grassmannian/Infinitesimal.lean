@@ -66,9 +66,13 @@ theorem existsUnique_fg_cutsOutOn_forall_pulled_factors [M.IsFiniteType] (f : M 
     exact Ideal.CutsOutOn.iSup (fun i ↦
       (j(i,n)).cutsOutOn_restrictionTransportIdeal_of_isVectorBundleOfRank
         f (U i) (V i) (hV i))
-  exact ⟨_, ⟨Submodule.fg_iSup J (fun i ↦
-    (j(i,n)).restrictionTransportIdeal_fg f (U i) (V i) (hU i) (hV i)), hc⟩,
-    fun _ h ↦ h.2.unique hc⟩
+  refine ⟨_, ⟨Submodule.fg_iSup J ?_, hc⟩, fun _ h ↦ h.2.unique hc⟩
+  intro i
+  have : Module.Finite R (Module.Dual R (Γ((pullback j(i,n)).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j(i,n)).map (V i).arrow).globalSectionsMap R))) := by
+    rw [← (j(i,n)).restrictionGrassmannian_toSubmodule (V i).arrow R (hV i)]
+    infer_instance
+  exact (j(i,n)).restrictionTransportIdeal_fg f (U i) (V i) (hU i)
 
 variable (hW : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
     ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
@@ -93,7 +97,7 @@ theorem forall_mapIso_pulled_eq_iff_forall_factors
   obtain ⟨hf, hu, hv⟩ := hn n le_rfl ()
   have : IsAffine (D i ^ n).subscheme :=
     isAffine_of_isAffineHom ((D i ^ n).subscheme ↘ Spec (.of R))
-  exact Scheme.Hom.mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
-    (j := j(i,n)) H (U i) (V i) (hU i) (hW i) a
+  exact (j(i,n)).mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
+    H (U i) (V i) (hU i) (hW i) a
 
 end AlgebraicGeometry.Scheme.IdealSheafData

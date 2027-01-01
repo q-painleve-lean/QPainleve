@@ -99,7 +99,6 @@ theorem evaluateAffineRestriction_comp {G : U.Modules} [G.IsQuasicoherent]
     tensorSectionsMap_comp _ (j.bijective_cohomologyBaseChange_zero_pullback H F)]
 
 /-- Evaluating a map defined on the original scheme just extends its action on sections. -/
-@[simp]
 theorem evaluateAffineRestriction_map_tmul (f : E ⟶ F) (s : S) (v : Γ((pullback j).obj E, ⊤)) :
     evaluateAffineRestriction j H ((pullback p).map f) (s ⊗ₜ[R] v) =
       s ⊗ₜ[R] ((pullback j).map f).app ⊤ v := by
@@ -107,6 +106,7 @@ theorem evaluateAffineRestriction_map_tmul (f : E ⟶ F) (s : S) (v : Γ((pullba
 
 /-- On morphisms from the original scheme, evaluation is the scalar extension
 of the restricted map on global sections. -/
+@[simp]
 theorem evaluateAffineRestriction_map (f : E ⟶ F) :
     evaluateAffineRestriction j H ((pullback p).map f) =
       (((pullback j).map f).globalSectionsMap R).baseChange S := by

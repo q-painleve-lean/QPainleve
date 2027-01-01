@@ -54,17 +54,22 @@ theorem restrictionTransportIdeal_eq_mapIncidenceLocus :
   rw [restrictionTransportIdeal_def, Module.Grassmannian.mapIncidenceLocus_eq_inclusionIdeal,
     restrictionGrassmannian_toSubmodule, restrictionGrassmannian_toSubmodule]
 
-include hU hV in
+end
+
+omit [((pullback j).obj V).IsQuasicoherent]
+  [IsIso ((pullbackPushforwardAdjunction j).unit.app (cokernel V.arrow))] in
+include hU in
 /-- Finiteness of the restriction over the base and finite type of the restricted
-ambient source suffice for finite generation of the transport ideal. -/
+ambient source suffice when the dual of the target quotient is finite. -/
 theorem restrictionTransportIdeal_fg [IsFinite (Y ↘ Spec (.of R))]
-    [((pullback j).obj M).IsFiniteType] :
+    [((pullback j).obj M).IsFiniteType]
+    [Module.Finite R (Module.Dual R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map V.arrow).globalSectionsMap R)))] :
     (j.restrictionTransportIdeal R f U V).FG := by
   have := finite_globalSections_of_isFiniteType_pushforward R ((pullback j).obj M)
-  rw [j.restrictionTransportIdeal_eq_mapIncidenceLocus f U V hU hV]
-  exact Module.Grassmannian.mapIncidenceLocus_fg _ _ _ ((P).fg_toSubmodule.map _)
-
-end
+  rw [restrictionTransportIdeal_def, ← j.restrictionGrassmannian_toSubmodule U.arrow R hU]
+  exact Submodule.inclusionIdeal_fg _ _
+    ((j.restrictionGrassmannian U.arrow R hU).fg_toSubmodule.map _)
 
 variable [IsClosedImmersion j] [N.IsQuasicoherent]
 

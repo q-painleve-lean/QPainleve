@@ -56,18 +56,6 @@ theorem map_globalSectionsBaseChangeLinearMap_range
   intro s _
   exact (H.globalSectionsBaseChangeLinearMap_tmul N 1 s).trans (one_smul _ _)
 
-/-- The same range formula in the coordinates of the base change equivalence. -/
-theorem map_baseChange_range_globalSectionsMap
-    (hM : Function.Surjective (cohomologyBaseChange H M 0))
-    (hN : Function.Bijective (cohomologyBaseChange H N 0)) :
-    ((LinearMap.range (f.globalSectionsMap R)).baseChange S).map
-      (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
-        LinearMap.range (((pullback g).map f).globalSectionsMap S) := by
-  rw [show (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
-    H.globalSectionsBaseChangeLinearMap N from
-      LinearMap.ext (H.globalSectionsBaseChangeLinearEquiv_apply N hN)]
-  exact H.map_globalSectionsBaseChangeLinearMap_range f hM
-
 /-- A morphism over the new base transports the two ranges exactly when the same
 containment holds on their scalar extensions. No comparison hypothesis on the
 ambient source is needed. -/
@@ -87,7 +75,10 @@ theorem map_tensorSectionsMap_le_iff {A B : X.Modules} (u : A ⟶ M) (v : B ⟶ 
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Hom.globalSectionsMap_apply]
       exact H.globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app hN a x
   rw [← Submodule.map_le_map_iff_of_injective (f := e.toLinearMap) e.injective,
-    H.map_baseChange_range_globalSectionsMap v hB hN, ← Submodule.map_comp, he,
+    ← Submodule.map_comp, he, show (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
+      H.globalSectionsBaseChangeLinearMap N from
+        LinearMap.ext (H.globalSectionsBaseChangeLinearEquiv_apply N hN),
+    H.map_globalSectionsBaseChangeLinearMap_range v hB,
     Submodule.map_comp, H.map_globalSectionsBaseChangeLinearMap_range u hA,
     ← LinearMap.range_comp, ← Hom.globalSectionsMap_comp]
 

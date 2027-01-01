@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.FittingIdeal.Inclusion
 public import TauCeti.RingTheory.Grassmannian.Incidence
-import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
 /-! # Equations for transport of Grassmannian points -/
 
@@ -31,7 +30,7 @@ theorem mapIncidenceLocus_fg (h : (P.toSubmodule.map f).FG) :
   exact Submodule.inclusionIdeal_fg _ _ h
 
 /-- Ideal containment tests incidence over an arbitrary algebra. -/
-theorem mapIncidenceLocus_le_ker_iff (S : Type*) [CommRing S] [Algebra R S] :
+theorem mapIncidenceLocus_le_ker_iff (S : Type*) [Semiring S] [Algebra R S] :
     P.mapIncidenceLocus f Q ≤ RingHom.ker (algebraMap R S) ↔
       (P.toSubmodule.baseChange S).map (f.baseChange S) ≤ Q.toSubmodule.baseChange S := by
   rw [mapIncidenceLocus_eq_inclusionIdeal, Submodule.inclusionIdeal_le_ker_iff,
