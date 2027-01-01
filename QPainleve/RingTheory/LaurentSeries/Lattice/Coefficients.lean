@@ -57,7 +57,7 @@ def extendCoefficients : ProjectiveLattice S⟦X⟧ S⸨X⸩ N := by
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [extendCoefficients, toSubmodule_baseChange]
 
-theorem mem_extendCoefficients_iff {x : N} :
+@[simp] theorem mem_extendCoefficients_iff {x : N} :
     x ∈ L.extendCoefficients hf ↔ x ∈ span S⟦X⟧ (f '' L) := by
   rw [← mem_toSubmodule, toSubmodule_extendCoefficients]
 

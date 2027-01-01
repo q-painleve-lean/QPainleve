@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
@@ -39,24 +38,16 @@ local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (exten
 operator need only be linear over the coefficients and preserve the
 extended lower lattice. -/
 theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (h : K ≤ L) {c : R} (hc : ∀ x ∈ L, T x - c • x ∈ K)
-    (ht : ∀ x, f (T x) = T' (f x)) (hK : large(K) ≤ large(K).comap T') :
+    (h : K ≤ L) {c : R}
+    (hc : ∀ x ∈ L, T' (f x) - algebraMap R S c • f x ∈ K.extendCoefficients hf)
+    (hK : large(K) ≤ large(K).comap T') :
     ∀ x ∈ L.extendCoefficients hf, T' x - algebraMap R S c • x ∈ K.extendCoefficients hf := by
   let g : Module.End S N := T' - algebraMap R S c • LinearMap.id
   change large(L) ≤ large(K).comap g
   rw [← sup_span_image_eq_extendCoefficients hf h]
   refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
     (span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦ ?_)
-  let := Module.compHom N (algebraMap R S)
-  have := IsScalarTower.of_compHom R S N
-  have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
-  have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
-  have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  have he : f (c • x) = algebraMap R S c • f x :=
-    ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul c x
-  change T' (f x) - algebraMap R S c • f x ∈ K.extendCoefficients hf
-  rw [← ht, ← he, ← map_sub]
-  exact K.apply_mem_extendCoefficients hf (hc x hx)
+  exact hc x hx
 
 /-- Extend an ordered scalar flag of lattices without freeness or
 flatness assumptions. The two endpoints are transported by taking
@@ -84,8 +75,18 @@ theorem isScalarFlag_extendCoefficients {r : ℕ} {c : Fin r → R} {d : Fin r �
   · rw [← h.last, toSubmodule_extendCoefficients]
     rfl
   · exact ((pieces i).2.2 x).trans (h.rank i _)
-  · have step (b : Fin r) :=
-      scalar_extendCoefficients hf (hle (Fin.castSucc_le_succ b)) (h.scalar b) ht
+  · let := Module.compHom N (algebraMap R S)
+    have := IsScalarTower.of_compHom R S N
+    have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
+    have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
+    have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    have step (b : Fin r) := scalar_extendCoefficients hf (T' := T') (c := c b)
+      (hle (Fin.castSucc_le_succ b)) (by
+        intro x hx
+        have he : f (c b • x) = algebraMap R S (c b) • f x :=
+          ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul (c b) x
+        rw [← ht, ← he, ← map_sub]
+        exact (K b.castSucc).apply_mem_extendCoefficients hf (h.scalar b x hx))
     have stable (j : Fin (r + 1)) : large(K j) ≤ large(K j).comap T' := by
       induction j using Fin.induction with
       | zero => exact hK (Fin.pos i)
