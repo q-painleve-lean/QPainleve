@@ -106,6 +106,19 @@ theorem of_isScalarTower (h : F.IsomorphicOver T x y B) (D : Type u) [CommRing D
   rw [← IsScalarTower.algebraMap_eq, toAlgebra_algebraMap] at hd
   exact hd
 
+open scoped StrongTrans in
+/-- A strong transformation preserves isomorphism over every test algebra. -/
+theorem map {G : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v, w}} (η : F ⟶ G)
+    (h : F.IsomorphicOver T x y B) :
+    G.IsomorphicOver T ((η.app _).toFunctor.obj x) ((η.app _).toFunctor.obj y) B := by
+  let : Algebra R B := ((algebraMap A B).comp (algebraMap R A)).toAlgebra
+  have : IsScalarTower R A B := .of_algebraMap_eq' rfl
+  let f : A ⟶ CommAlgCat.of R B := CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B)
+  let g := (T.map f.op).op.toLoc
+  obtain ⟨e⟩ := h
+  exact ⟨(η.naturalityObjIso g x).symm ≪≫ (η.app _).toFunctor.mapIso e ≪≫
+    η.naturalityObjIso g y⟩
+
 end IsomorphicOver
 
 /-- A map locally injective on classes preserves and reflects local

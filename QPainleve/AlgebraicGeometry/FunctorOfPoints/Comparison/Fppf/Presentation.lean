@@ -48,6 +48,24 @@ theorem isSeparated_algSpec_fppfTopologyAlgebraic (hG : Presieve.IsSeparated J G
   rw [fppfTopologyAlgebraic_eq_fppfTopology]
   exact (Functor.IsDenseSubsite.coverPreserving _ _ _).isSeparated hG
 
+/-- Restriction to affine schemes preserves and reflects local injectivity
+for the big fppf topology. -/
+theorem isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff :
+    Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) P ↔
+      Presheaf.IsLocallyInjective J p := by
+  rw [fppfTopologyAlgebraic_eq_fppfTopology]
+  exact Presheaf.isLocallyInjective_whisker_iff _ J _ p
+    (Functor.IsDenseSubsite.coverPreserving (fppfTopology R) J (Sp))
+
+/-- Restriction to affine schemes preserves and reflects local surjectivity
+for the big fppf topology. -/
+theorem isLocallySurjective_algSpec_fppfTopologyAlgebraic_iff :
+    Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) P ↔
+      Presheaf.IsLocallySurjective J p := by
+  rw [fppfTopologyAlgebraic_eq_fppfTopology]
+  exact Presheaf.isLocallySurjective_whisker_iff _ J _ p
+    (Functor.IsDenseSubsite.coverPreserving (fppfTopology R) J (Sp))
+
 /-- Single fppf extensions witnessing equality and lifting on affines suffice
 for a map of arbitrary presheaves to become an isomorphism after sheafification. -/
 theorem W_over_fppfTopology_of_exists
@@ -61,11 +79,9 @@ theorem W_over_fppfTopology_of_exists
           f.hom.toRingHom.FinitePresentation ∧
             ∃ x, p.app _ x = G.map ((Sp).map f.op).op y) :
     GrothendieckTopology.W J p := by
-  have hc := Functor.IsDenseSubsite.coverPreserving (fppfTopology R) J (Sp)
   rw [GrothendieckTopology.W_iff_isLocallyBijective,
-    ← Presheaf.isLocallyInjective_whisker_iff _ _ _ p hc,
-    ← Presheaf.isLocallySurjective_whisker_iff _ _ _ p hc,
-    ← fppfTopologyAlgebraic_eq_fppfTopology]
+    ← isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff p,
+    ← isLocallySurjective_algSpec_fppfTopologyAlgebraic_iff p]
   exact ⟨isLocallyInjective_fppfTopologyAlgebraic_of_exists (P) hi,
     isLocallySurjective_fppfTopologyAlgebraic_of_exists (P) hs⟩
 
@@ -84,11 +100,9 @@ theorem W_over_fppfTopology_iff_of_injectivePiMap
         ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
           f.hom.toRingHom.FinitePresentation ∧
             ∃ x, p.app _ x = G.map ((Sp).map f.op).op y := by
-  have hc := Functor.IsDenseSubsite.coverPreserving (fppfTopology R) J (Sp)
   rw [GrothendieckTopology.W_iff_isLocallyBijective,
-    ← Presheaf.isLocallyInjective_whisker_iff _ _ _ p hc,
-    ← Presheaf.isLocallySurjective_whisker_iff _ _ _ p hc,
-    ← fppfTopologyAlgebraic_eq_fppfTopology]
+    ← isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff p,
+    ← isLocallySurjective_algSpec_fppfTopologyAlgebraic_iff p]
   rw [isLocallyInjective_fppfTopologyAlgebraic_iff (P)
       (injectivePiMap_of_preservesFiniteProducts _),
     isLocallySurjective_fppfTopologyAlgebraic_iff (P)
@@ -105,9 +119,7 @@ theorem app_eq_iff_exists_fppf_algSpec [Presheaf.IsLocallyInjective J p]
       ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
         f.hom.toRingHom.FinitePresentation ∧
           F.map ((Sp).map f.op).op x = F.map ((Sp).map f.op).op y := by
-  have : Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) P := by
-    rw [fppfTopologyAlgebraic_eq_fppfTopology]
-    exact Presheaf.isLocallyInjective_whisker _ J _ p
+  have := (isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff p).mpr inferInstance
   exact app_eq_iff_exists_fppf (P) hF hG x y
 
 /-- Finitely many affine sections of a presheaf on the big fppf site lift
@@ -120,9 +132,7 @@ theorem exists_lifts_of_isLocallySurjective_algSpec [Presheaf.IsLocallySurjectiv
       f.hom.toRingHom.FinitePresentation ∧
       ∃ x : ι → F.obj (op ((Sp).obj (op B))),
         ∀ i, p.app _ (x i) = G.map ((Sp).map f.op).op (y i) := by
-  have : Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) P := by
-    rw [fppfTopologyAlgebraic_eq_fppfTopology]
-    exact Presheaf.isLocallySurjective_whisker _ J _ p
+  have := (isLocallySurjective_algSpec_fppfTopologyAlgebraic_iff p).mpr inferInstance
   exact exists_lifts_of_isLocallySurjective_fppfTopologyAlgebraic (P) hF hG y
 
 end TauCeti.CommAlgCat

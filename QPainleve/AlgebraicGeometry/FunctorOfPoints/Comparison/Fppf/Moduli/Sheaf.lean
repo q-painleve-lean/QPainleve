@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Moduli
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf.Presentation
 public import TauCeti.CategoryTheory.Sites.Descent.Moduli
-import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Affine diagonal of the moduli sheaf on the big fppf site -/
 
@@ -40,10 +39,8 @@ theorem fppfLocally_isomorphicOver_iff
     (B : Type u) [CommRing B] [Algebra A B] :
     FppfLocally (G.IsomorphicOver (Sp) ((η.app _).toFunctor.obj x)
       ((η.app _).toFunctor.obj y)) B ↔ FppfLocally (F.IsomorphicOver (Sp) x y) B := by
-  let q := Functor.whiskerLeft (Sp).op η.moduliFunctorMap
-  have : Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) q := by
-    rw [fppfTopologyAlgebraic_eq_fppfTopology]
-    exact Presheaf.isLocallyInjective_whisker _ Jbig _ η.moduliFunctorMap
+  have := (isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff η.moduliFunctorMap).mpr
+    inferInstance
   exact η.fppfLocally_isomorphicOver_iff_of_whisker (Sp) x y B
 
 private theorem moduliSheaf_presentation
@@ -53,16 +50,11 @@ private theorem moduliSheaf_presentation
     Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) q ∧
     Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) q ∧
     Presieve.IsSeparated (fppfTopologyAlgebraic R) ((Sp).op ⋙ (M).obj) := by
-  intro q
-  have hi : Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) q := by
-    rw [fppfTopologyAlgebraic_eq_fppfTopology]
-    exact Presheaf.isLocallyInjective_whisker _ Jbig _ p
-  have hs : Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) q := by
-    rw [fppfTopologyAlgebraic_eq_fppfTopology]
-    exact Presheaf.isLocallySurjective_whisker _ Jbig _ p
   have hM : Presieve.IsSheaf Jbig (M).obj :=
     (isSheaf_iff_isSheaf_of_type Jbig _).mp (G.moduliSheaf Jbig).property
-  exact ⟨hi, hs, isSeparated_algSpec_fppfTopologyAlgebraic hM.isSeparated⟩
+  exact ⟨(isLocallyInjective_algSpec_fppfTopologyAlgebraic_iff p).mpr inferInstance,
+    (isLocallySurjective_algSpec_fppfTopologyAlgebraic_iff p).mpr inferInstance,
+    isSeparated_algSpec_fppfTopologyAlgebraic hM.isSeparated⟩
 
 /-- The moduli sheaf has closed affine diagonal exactly when local
 isomorphism in the source is cut out by ideals on affine tests. -/
