@@ -5,8 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.AdicCompletion.Coefficients
+public import QPainleve.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.AdicCompletion.Functoriality
+import TauCeti.Algebra.Category.ModuleCat.Tower.Quotient
+import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.RingTheory.AdicCompletion.Basic
 
 /-!
 # Completion of coefficient-linear maps
@@ -31,64 +34,94 @@ variable {R S T M N : Type*} [Semiring R] [CommRing S] [CommRing T]
 
 namespace LinearMap
 
-local notation "red(" n ")" => LinearMap.comp
-  (LinearMap.restrictScalars R (Submodule.mkQ (J ^ n • ⊤ : Submodule T N))) f
+open TauCeti.ModuleTower
 
-omit [SMul R S] [IsScalarTower R S M] in
-include hf in
-private theorem reduce_eq_zero (n : ℕ) :
-    ∀ x ∈ (I ^ n • ⊤ : Submodule S M), red(n) x = 0 :=
-  fun x hx ↦ (Submodule.Quotient.mk_eq_zero _).mpr (hf n x hx)
+private abbrev layers (I : Ideal S) (M : Type*) [AddCommGroup M] [Module S M] (n : ℕ) :=
+  (I ^ n • ⊤ : Submodule S M).restrictScalars ℤ
 
-/-- Extend a filtration-preserving linear map by reducing at the
-requested precision. -/
+private theorem anti_layers (I : Ideal S) (M : Type*) [AddCommGroup M] [Module S M] :
+    Antitone (layers I M) :=
+  fun _ _ h _ hx ↦ Submodule.smul_mono_left (Ideal.pow_le_pow_right h) hx
+
+local notation "tower(" I ", " M ")" => quotients (layers I M) (anti_layers I M)
+local notation "coord(" I ", " M ")" => quotientsObjEquiv (layers I M) (anti_layers I M)
+
+private def asTower (x : AdicCompletion I M) : (tower(I, M)).lim :=
+  ⟨fun n ↦ (coord(I, M) n).symm (x.val n), by
+    apply ((tower(I, M)).mem_lim).mpr
+    intro n
+    obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
+    have hz := AdicCompletion.val_eq_mk_of_le I (Nat.le_succ n) hy.symm
+    erw [← hy, hz, quotientsObjEquiv_symm_mk, quotientsObjEquiv_symm_mk, transition_quotientsπ]⟩
+
+private def fromTower (x : (tower(I, M)).lim) : AdicCompletion I M :=
+  ⟨fun n ↦ coord(I, M) n ((tower(I, M)).limπ n x), by
+    intro m n h
+    obtain ⟨y, hy⟩ := quotientsπ_surjective _ _ n ((tower(I, M)).limπ n x)
+    dsimp only
+    rw [← hy, ← quotientsπ_eq_limπ_of_le h hy, quotientsObjEquiv_quotientsπ,
+      quotientsObjEquiv_quotientsπ]
+    rfl⟩
+
+private def transport (x : AdicCompletion I M)
+    (hf : ∀ n : ℕ, ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x ∈ (J ^ n • ⊤ : Submodule T N)) :
+    AdicCompletion J N :=
+  fromTower (limQuotientsMap (anti_layers I M) (anti_layers J N)
+    f.toAddMonoidHom.toIntLinearMap (fun n ↦ ⟨n, fun x ↦ hf n x⟩) (asTower x))
+
+omit [SMul R S] [SMul R T] [IsScalarTower R S M] [IsScalarTower R T N] in
+private theorem val_transport {n : ℕ} {x : AdicCompletion I M} {y : M}
+    (hy : x.val n = Submodule.Quotient.mk y) :
+    (transport f x hf).val n = Submodule.Quotient.mk (f y) := by
+  have he : quotientsπ _ (anti_layers I M) n y = (tower(I, M)).limπ n (asTower x) := by
+    rw [TauCeti.ModuleTower.limπ_apply]
+    change _ = (coord(I, M) n).symm (x.val n)
+    rw [hy]
+    exact (quotientsObjEquiv_symm_mk _ _ n y).symm
+  unfold transport fromTower
+  dsimp only
+  rw [limπ_limQuotientsMap _ _ _ _ (n := n) (fun z ↦ hf n z) he,
+    quotientsObjEquiv_quotientsπ]
+  rfl
+
+/-- Extend a filtration-preserving linear map via the tower of additive quotients. -/
 def mapFiltered
     (hf : ∀ n : ℕ, ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x ∈ (J ^ n • ⊤ : Submodule T N)) :
-    AdicCompletion I M →ₗ[R] AdicCompletion J N := by
-  let g := LinearMap.pi fun n ↦ coefficient red(n) n (reduce_eq_zero f hf n)
-  refine g.codRestrict ((AdicCompletion.submodule J N).restrictScalars R) fun x ↦ ?_
-  intro m n h
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  dsimp only [g, pi_apply]
-  rw [coefficient_eq_of_eval_eq (reduce_eq_zero f hf n) le_rfl hy.symm,
-    coefficient_eq_of_eval_eq (reduce_eq_zero f hf m) h hy.symm]
-  rfl
+    AdicCompletion I M →ₗ[R] AdicCompletion J N where
+  toFun x := transport f x hf
+  map_add' x y := by
+    apply AdicCompletion.ext
+    intro n
+    obtain ⟨u, hu⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
+    obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _ (y.val n)
+    have h : (x + y).val n = Submodule.Quotient.mk (u + v) := by
+      rw [val_add_apply, ← hu, ← hv]; rfl
+    rw [val_transport _ _ h, val_add_apply, val_transport _ _ hu.symm,
+      val_transport _ _ hv.symm, map_add]
+    rfl
+  map_smul' a x := by
+    apply AdicCompletion.ext
+    intro n
+    obtain ⟨u, hu⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
+    have h : (a • x).val n = Submodule.Quotient.mk (a • u) := by
+      rw [val_smul_apply, ← hu]; rfl
+    rw [val_transport _ _ h, val_smul_apply, val_transport _ _ hu.symm, map_smul]
+    rfl
 
 @[simp] theorem mapFiltered_of (x : M) :
     mapFiltered f hf (of I M x) = of J N (f x) := by
-  exact AdicCompletion.ext fun n ↦ coefficient_of red(n) n (reduce_eq_zero f hf n) x
+  exact AdicCompletion.ext fun _ ↦ val_transport f hf (x := of I M x) (y := x) rfl
 
 /-- At every precision the extended map is computed on any representative. -/
 theorem val_mapFiltered_of_eq {n : ℕ} {x : AdicCompletion I M} {y : M}
     (hy : x.val n = Submodule.Quotient.mk y) :
     (mapFiltered f hf x).val n = Submodule.Quotient.mk (f y) :=
-  coefficient_eq_of_eval_eq (f := red(n)) (reduce_eq_zero f hf n) le_rfl hy
+  val_transport f hf hy
 
 theorem val_mapFiltered_eq_of_eq {n : ℕ} {x y : AdicCompletion I M} (h : x.val n = y.val n) :
     (mapFiltered f hf x).val n = (mapFiltered f hf y).val n := by
   obtain ⟨z, hz⟩ := Submodule.Quotient.mk_surjective _ (y.val n)
   rw [val_mapFiltered_of_eq f hf (h.trans hz.symm), val_mapFiltered_of_eq f hf hz.symm]
-
-/-- To compare two outputs at a completed input, one may choose a representative
-of that input separately at each precision. -/
-theorem _root_.AdicCompletion.ext_of_val_mk (x : AdicCompletion I M)
-    {u v : AdicCompletion J N}
-    (h : ∀ n y, x.val n = Submodule.Quotient.mk y → u.val n = v.val n) : u = v := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  exact h n y hy.symm
-
-/-- Two maps of completions preserving every precision agree if they
-agree on the original module. -/
-theorem _root_.AdicCompletion.ext_of_val_eq {g h : AdicCompletion I M → AdicCompletion J N}
-    (hg : ∀ n x y, x.val n = y.val n → (g x).val n = (g y).val n)
-    (hh : ∀ n x y, x.val n = y.val n → (h x).val n = (h y).val n)
-    (e : ∀ x, g (of I M x) = h (of I M x)) : g = h := by
-  funext x
-  apply AdicCompletion.ext_of_val_mk x
-  intro n y hy
-  rw [hg n x (of I M y) hy, hh n x (of I M y) hy, e]
 
 section
 
@@ -166,11 +199,20 @@ theorem mapFiltered_comp_apply_eq_smul (h : ∀ x, f (g x) = c • g (f x))
 theorem val_mapFiltered_pow_of_eq (m : ℕ) {n : ℕ} {x : AdicCompletion J M} {y : M}
     (hy : x.val n = Submodule.Quotient.mk y) :
     ((mapFiltered f hf ^ m) x).val n = Submodule.Quotient.mk ((f ^ m) y) := by
-  induction m with
-  | zero => simpa using hy
-  | succ m ih =>
-    rw [pow_succ', pow_succ' f, mul_apply_eq_comp, mul_apply_eq_comp]
-    exact val_mapFiltered_of_eq _ _ ih
+  let P : Submodule S M := J ^ n • ⊤
+  let g : M ⧸ P → M ⧸ P := Quotient.map f fun a b hab ↦ by
+    change P.quotientRel (f a) (f b)
+    rw [P.quotientRel_def, ← map_sub]
+    exact hf n _ (P.quotientRel_def.mp hab)
+  have he : Function.Semiconj (fun z : AdicCompletion J M ↦ z.val n) (mapFiltered f hf) g := by
+    intro z
+    obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (z.val n)
+    change (mapFiltered f hf z).val n = g (z.val n)
+    rw [val_mapFiltered_of_eq _ _ ha.symm, ← ha]
+    rfl
+  have hp : Function.Semiconj (Submodule.Quotient.mk (p := P)) f g := fun _ ↦ rfl
+  rw [FunLike.coe_pow_eq_iterate, FunLike.coe_pow_eq_iterate]
+  exact (he.iterate_right m x).trans ((congrArg (g^[m]) hy).trans (hp.iterate_right m y).symm)
 
 @[simp] theorem mapFiltered_pow_of (m : ℕ) (x : M) :
     (mapFiltered f hf ^ m) (of J M x) = of J M ((f ^ m) x) :=
@@ -220,15 +262,18 @@ variable {e : M ≃ₗ[R] M}
 theorem val_equivFiltered_zpow_of_eq (k : ℤ) {n : ℕ} {x : AdicCompletion I M} {y : M}
     (hy : x.val n = Submodule.Quotient.mk y) :
     ((equivFiltered e h ^ k) x).val n = Submodule.Quotient.mk ((e ^ k) y) := by
-  induction k using Int.induction_on with
-  | zero => simpa using hy
-  | succ k ih =>
-    rw [add_comm, zpow_add, zpow_one, zpow_add, zpow_one, mul_apply_eq_comp, mul_apply_eq_comp,
-      equivFiltered_apply, val_mapFiltered_of_eq _ _ ih, LinearEquiv.coe_toLinearMap]
-  | pred k ih =>
-    rw [sub_eq_add_neg, add_comm, zpow_add, zpow_neg_one, zpow_add, zpow_neg_one,
-      mul_apply_eq_comp, mul_apply_eq_comp, show (equivFiltered e h)⁻¹ =
-        (equivFiltered e h).symm by rfl, show e⁻¹ = e.symm by rfl,
-      equivFiltered_symm_apply, val_mapFiltered_of_eq _ _ ih, LinearEquiv.coe_toLinearMap]
+  let P : Submodule S M := I ^ n • ⊤
+  let g : Equiv.Perm (M ⧸ P) := Quotient.congr e.toEquiv fun a b ↦ by
+    rw [P.quotientRel_def, P.quotientRel_def, LinearEquiv.coe_toEquiv, ← map_sub]
+    exact (h n (a - b)).symm
+  have he (z : AdicCompletion I M) : (equivFiltered e h z).val n = g (z.val n) := by
+    obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (z.val n)
+    rw [equivFiltered_apply, val_mapFiltered_of_eq _ _ ha.symm, ← ha]
+    rfl
+  have hp (a : M) : (Submodule.Quotient.mk (e a) : M ⧸ P) = g (Submodule.Quotient.mk a) := rfl
+  exact (TauCeti.apply_zpow_smul (f := fun z : AdicCompletion I M ↦ z.val n)
+    (a := equivFiltered e h) (b := g) he k x).trans
+      ((congrArg (g ^ k) hy).trans (TauCeti.apply_zpow_smul
+        (f := Submodule.Quotient.mk (p := P)) (a := e) (b := g) hp k y).symm)
 
 end LinearEquiv

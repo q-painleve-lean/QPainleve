@@ -8,7 +8,8 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Step
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.End.Basic
-import QPainleve.LinearAlgebra.End.Power.Factorization
+import QPainleve.LinearAlgebra.End.Scalar
+import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # The two operators on a cyclic lattice
@@ -42,6 +43,12 @@ def turnEquiv (c : HasCyclicStep z F m a u v L) : L ≃ₗ[R] L :=
 
 @[simp] theorem coe_parameterMap (x : L) :
     (c.parameterMap x).val = (T) x.val := by rfl
+
+theorem injective_parameterMap : Function.Injective c.parameterMap := by
+  intro x y he
+  apply Subtype.ext
+  apply (T).injective
+  rw [← c.coe_parameterMap, ← c.coe_parameterMap, he]
 
 @[simp] theorem coe_turnEquiv (x : L) :
     (c.turnEquiv x).val = (G) x.val := by rfl
@@ -123,13 +130,30 @@ variable {S : Type*} [CommSemiring S] [Algebra R S] [Module S L] [IsScalarTower 
     {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
 
 include h ht in
-/-- A period of the restricted parameter has precisely the coordinate image. -/
-theorem range_parameterMap_pow_eq :
-    LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by
-  apply c.parameterMap.range_pow_eq_range_of_apply
-    (smulOfUnit (p ^ δ) * c.turnEquiv ^ v).surjective
+/-- The factor on the right of coordinate multiplication is a corrected turn power. -/
+theorem parameterMap_pow_eq_comp :
+    c.parameterMap ^ m = (Algebra.lsmul R R L t).comp
+      (smulOfUnit (p ^ δ) * c.turnEquiv ^ v).toLinearMap := by
+  apply LinearMap.ext
   intro x
-  rw [c.parameterMap_pow_apply h ht, Algebra.lsmul_apply, smul_comm (↑(p ^ δ) : R) t]
+  rw [c.parameterMap_pow_apply h ht, LinearMap.comp_apply, Algebra.lsmul_apply,
+    smul_comm (↑(p ^ δ) : R) t]
   rfl
+
+include h ht in
+/-- A period of the restricted parameter has precisely the coordinate image. -/
+theorem range_parameterMap_pow_eq_range_lsmul :
+    LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by
+  rw [c.parameterMap_pow_eq_comp h ht, LinearEquiv.range_comp]
+
+include h ht in
+/-- The first coordinate layer lies in the parameter image. -/
+theorem smul_top_le_range_parameterMap (hm : 0 < m) :
+    (Ideal.span {t} ^ 1 • ⊤ : Submodule S L).restrictScalars R ≤
+      LinearMap.range c.parameterMap := by
+  rw [pow_one]
+  refine Module.End.smul_top_le_range_of_smul_top_le_range_pow ?_ hm
+  rw [c.range_parameterMap_pow_eq_range_lsmul h ht]
+  exact fun _ hx ↦ mem_span_singleton_smul_top_iff.mp hx
 
 end QPainleve.ToricQConnection.HasCyclicStep

@@ -19,6 +19,24 @@ public noncomputable section
 
 namespace Submodule
 
+section
+
+variable {R S M N : Type*} [Semiring R] [Ring S] [SMul R S] [AddCommGroup M]
+    [Module S M] [Module R M] [IsScalarTower R S M] [AddCommGroup N] [Module R N]
+    (P : Submodule S M) (f : M →ₗ[R] N) (hf : ∀ x ∈ P, f x = 0)
+
+/-- Descend a coefficient-linear map through a quotient over the larger ring. -/
+def coefficientLift (hf : ∀ x ∈ P, f x = 0) : (M ⧸ P) →ₗ[R] N :=
+  { QuotientAddGroup.lift P.toAddSubgroup f.toAddMonoidHom (fun _ hx ↦ hf _ hx) with
+    map_smul' r x := by
+      obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+      exact map_smul f r y }
+
+@[simp] theorem coefficientLift_mk (x : M) :
+    P.coefficientLift f hf (Submodule.Quotient.mk x) = f x := by rfl
+
+end
+
 variable {R S M ι : Type*} [Ring R] [Ring S] [SMul R S] [AddCommGroup M] [Module S M]
     [Module R M] [IsScalarTower R S M]
     {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Basic
+import QPainleve.LinearAlgebra.Quotient.Coefficients
 
 /-!
 # Coordinates on a completion from finite precision data
@@ -26,24 +27,17 @@ variable {R S M ι : Type*} [Semiring R] [CommRing S] [SMul R S]
   {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
   {I : Ideal S} {c : ∀ i, M →ₗ[R] V i} {J : ℕ → Set ι}
 
-private def coefficientLift {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
-    (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) :
-    (M ⧸ (I ^ n • ⊤ : Submodule S M)) →ₗ[R] N :=
-  { QuotientAddGroup.lift (I ^ n • ⊤ : Submodule S M).toAddSubgroup
-    f.toAddMonoidHom (fun _ hx ↦ hf _ hx) with
-    map_smul' r x := by
-      obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      exact map_smul f r y }
-
 /-- A coefficient determined at finite precision extends to the completion. -/
 def coefficient {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) :
     AdicCompletion I M →ₗ[R] N :=
-  coefficientLift f n hf ∘ₗ (eval I M n).restrictScalars R
+  coefficientLift (I ^ n • ⊤ : Submodule S M) f hf ∘ₗ
+    (eval I M n).restrictScalars R
 
 @[simp] theorem coefficient_of {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) (x : M) :
-    coefficient f n hf (of I M x) = f x := by rfl
+    coefficient f n hf (of I M x) = f x := by
+  exact coefficientLift_mk _ _ _ _
 
 /-- A representative at any sufficiently high order computes the coefficient. -/
 theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
@@ -52,7 +46,8 @@ theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
     (hy : x.val m = Submodule.Quotient.mk y) :
     coefficient f n hf x = f y := by
   have he := val_eq_mk_of_le I h hy
-  exact congrArg (coefficientLift f n hf) he
+  rw [coefficient, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+    eval_apply, he, coefficientLift_mk]
 
 /-- A coefficient computed at two different levels gives the same linear map. -/
 theorem coefficient_eq {N : Type*} [AddCommGroup N] [Module R N]
@@ -76,7 +71,8 @@ def coefficients (hex : ∀ i, ∃ n, i ∈ J n)
     (fun x hx ↦ (hk _ x).mp hx i (hex i).choose_spec)
 
 @[simp] theorem coefficients_of (x : M) (i : ι) :
-    coefficients hex hk (of I M x) i = c i x := by rfl
+    coefficients hex hk (of I M x) i = c i x := by
+  simp only [coefficients, LinearMap.pi_apply, coefficient_of]
 
 theorem coefficients_eq_of_eval_eq {x : AdicCompletion I M} {n : ℕ} {y : M}
     (hy : x.val n = Submodule.Quotient.mk y) {i : ι} (hi : i ∈ J n) :

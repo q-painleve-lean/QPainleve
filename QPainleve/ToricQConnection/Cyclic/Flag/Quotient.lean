@@ -30,24 +30,33 @@ local notation "G" => z ^ (-a) * F ^ (m : ℤ)
 local notation "T" => z ^ u * F ^ v
 local notation "κ" => (a - 1) * ((m : ℤ) - 1) / 2
 
+-- Rewrite the opaque quotient operator once for both the equivalence and
+-- its action on the underlying flags.
+private def scalarFlagEquivWithApply :
+    {e : {B // IsScalarFlag (c.quotientTurn rel) (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B} ≃
+        {C // HasCyclicFlag p z F m a u v t d L C} //
+      ∀ B (j : Fin (r + 1)), (e B).val j = Subquotient.intermediate L ((T) • L) (B.val j)} := by
+  rw [c.quotientTurn_eq_map rel]
+  refine ⟨(Subquotient.scalarFlagEquiv (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
+      (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
+        (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
+      (fun i ↦ (↑(p ^ κ) : R) * t i) d c.step).trans
+    (Equiv.subtypeEquivRight fun _ ↦ ⟨fun h ↦ ⟨rel, c, h⟩, fun h ↦ h.flag⟩), ?_⟩
+  intro B j
+  exact Subquotient.scalarFlagEquiv_apply ..
+
 /-- Flags on the first quotient are equivalent to refinements of the
 cyclic lattice, including the normalization of all graded values. -/
 def scalarFlagEquiv :
     {B // IsScalarFlag (c.quotientTurn rel)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B} ≃ {C // HasCyclicFlag p z F m a u v t d L C} :=
-  (Equiv.subtypeEquivRight fun B ↦ by rw [c.quotientTurn_eq_map rel]).trans
-    ((Subquotient.scalarFlagEquiv (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
-      (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
-        (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
-      (fun i ↦ (↑(p ^ κ) : R) * t i) d c.step).trans
-      (Equiv.subtypeEquivRight fun _ ↦ ⟨fun h ↦ ⟨rel, c, h⟩, fun h ↦ h.flag⟩))
+  (c.scalarFlagEquivWithApply rel t d).val
 
 @[simp] theorem scalarFlagEquiv_apply
     (B : {B // IsScalarFlag (c.quotientTurn rel)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B}) (j : Fin (r + 1)) :
-    (c.scalarFlagEquiv rel t d B).val j = Subquotient.intermediate L ((T) • L) (B.val j) := by
-  rw [scalarFlagEquiv, Equiv.trans_apply, Equiv.trans_apply]
-  exact Subquotient.scalarFlagEquiv_apply ..
+    (c.scalarFlagEquiv rel t d B).val j = Subquotient.intermediate L ((T) • L) (B.val j) :=
+  (c.scalarFlagEquivWithApply rel t d).property B j
 
 @[simp] theorem scalarFlagEquiv_symm_apply (C : {C // HasCyclicFlag p z F m a u v t d L C})
     (j : Fin (r + 1)) :
@@ -55,12 +64,14 @@ def scalarFlagEquiv :
       iccOrderIsoQuotientOfMapEq (((T) • L).comap L.subtype)
         (by rw [map_comap_subtype, inf_eq_right.mpr c.step])
         ⟨C.val j, C.property.flag.mem_Icc j⟩ := by
-  rw [scalarFlagEquiv, Equiv.symm_trans_apply, Equiv.symm_trans_apply]
-  exact Subquotient.scalarFlagEquiv_symm_apply c.step (G).toLinearMap
-    (map_le_iff_le_comap.mp c.turn.le)
-    (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
-      (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
-    (fun i ↦ (↑(p ^ κ) : R) * t i) d ⟨C.val, C.property.flag⟩ j
+  obtain ⟨B, rfl⟩ := (c.scalarFlagEquiv rel t d).surjective C
+  rw [Equiv.symm_apply_apply]
+  apply (iccOrderIsoQuotientOfMapEq (((T) • L).comap L.subtype)
+    (by rw [map_comap_subtype, inf_eq_right.mpr c.step])).symm.injective
+  rw [OrderIso.symm_apply_apply]
+  apply Subtype.ext
+  exact (Subquotient.coe_iccOrderIsoQuotientOfMapEq_symm c.step (B.val j)).trans
+    (c.scalarFlagEquiv_apply rel t d B j).symm
 
 end HasCyclicStep
 

@@ -33,25 +33,47 @@ local notation "G" => completedTurn c h ht
 local notation "Q" => LinearMap.range (completedParameter c h ht)
 local notation "P" => L.Subquotient ((z ^ u * F ^ v) • L)
 
-/-- Comparison from the original first quotient to the completed one. -/
-def completedQuotientEquiv (hm : 0 < m) : P ≃ₗ[R] W ⧸ Q :=
-  (quotEquivOfEq _ _ (show ((z ^ u * F ^ v) • L).comap L.subtype =
+/-- Representatives from the original lattice fill the completion
+modulo the first parameter image. -/
+theorem range_of_sup_range_completedParameter_eq_top (hm : 0 < m) :
+    LinearMap.range ((of I L).restrictScalars R) ⊔ Q = ⊤ := by
+  have hc := c.smul_top_le_range_completedParameter h ht hm
+  rw [completedParameter_eq_mapFiltered] at hc ⊢
+  exact c.parameterMap.range_of_sup_range_mapFiltered_eq_top filtered
+    (Submodule.fg_span_singleton t) hc
+
+/-- The completed parameter detects exactly the original first step. -/
+theorem of_mem_range_completedParameter_iff (hm : 0 < m) (x : L) :
+    of I L x ∈ Q ↔ x.val ∈ (z ^ u * F ^ v) • L := by
+  rw [completedParameter_eq_mapFiltered]
+  exact (c.parameterMap.of_mem_range_mapFiltered_iff filtered
+    (c.smul_top_le_range_parameterMap h ht hm) x).trans (c.mem_range_parameterMap_iff x)
+
+-- Rewrite the opaque parameter and its range once, together with the
+-- representative formula, so the equivalence needs no final transport.
+private def completedQuotientEquivWithMk (hm : 0 < m) :
+    {e : P ≃ₗ[R] W ⧸ Q // ∀ x : L,
+      e (Submodule.Quotient.mk x) = Submodule.Quotient.mk (of I L x)} := by
+  have hc := c.smul_top_le_range_completedParameter h ht hm
+  rw [completedParameter_eq_mapFiltered] at hc ⊢
+  refine ⟨(quotEquivOfEq _ _ (show ((z ^ u * F ^ v) • L).comap L.subtype =
       LinearMap.range c.parameterMap by
     ext x
     exact (c.mem_range_parameterMap_iff x).symm)).trans
-      ((c.parameterMap.quotientRangeMapFilteredEquiv filtered (Submodule.fg_span_singleton t)
-        (c.smul_top_le_range_parameterMap h ht hm)
-        (by
-          rw [← completedParameter_eq_mapFiltered]
-          exact c.smul_top_le_range_completedParameter h ht hm)).trans
-        (quotEquivOfEq _ _ (by rw [completedParameter_eq_mapFiltered])))
+      (c.parameterMap.quotientRangeMapFilteredEquiv filtered (Submodule.fg_span_singleton t)
+        (c.smul_top_le_range_parameterMap h ht hm) hc), ?_⟩
+  intro x
+  erw [LinearEquiv.trans_apply, quotEquivOfEq_mk, LinearMap.quotientRangeMapFilteredEquiv_mk]
+
+/-- Comparison from the original first quotient to the completed one. -/
+def completedQuotientEquiv (hm : 0 < m) : P ≃ₗ[R] W ⧸ Q :=
+  (c.completedQuotientEquivWithMk h ht hm).val
 
 local notation "E" => completedQuotientEquiv c h ht hm
 
 @[simp] theorem completedQuotientEquiv_mk (x : L) :
-    E (Submodule.Quotient.mk x) = Submodule.Quotient.mk (of I L x) := by
-  erw [completedQuotientEquiv, LinearEquiv.trans_apply, quotEquivOfEq_mk,
-    LinearEquiv.trans_apply, LinearMap.quotientRangeMapFilteredEquiv_mk, quotEquivOfEq_mk]
+    E (Submodule.Quotient.mk x) = Submodule.Quotient.mk (of I L x) :=
+  (c.completedQuotientEquivWithMk h ht hm).property x
 
 theorem completedQuotientEquiv_symm_mk_of (x : L) :
     (E).symm (Submodule.Quotient.mk (of I L x)) = Submodule.Quotient.mk x :=
@@ -72,7 +94,7 @@ def completedQuotientTurn : Module.End R (W ⧸ Q) :=
   rw [completedQuotientTurn, mapQ_apply, LinearEquiv.coe_toLinearMap]
 
 /-- Comparison intertwines the actual operators, without any extra scalar. -/
-theorem completedQuotientEquiv_quotientTurn (x : P) :
+@[simp] theorem completedQuotientEquiv_quotientTurn (x : P) :
     E (c.quotientTurn h x) = c.completedQuotientTurn h ht (E x) := by
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rw [quotientTurn_mk, completedQuotientEquiv_mk, completedQuotientEquiv_mk,
@@ -108,19 +130,17 @@ local notation "π" => firstReduction c h ht hm
 the original cyclic quotient class of an arbitrary completed vector. -/
 theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quotient.mk y) :
     π x = Submodule.Quotient.mk y := by
-  rw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
-    completedQuotientEquiv, LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply]
-  rw [LinearEquiv.symm_apply_eq, quotEquivOfEq_mk]
-  exact c.parameterMap.quotientRangeMapFilteredEquiv_symm_mk_of_val_eq filtered
-    (Submodule.fg_span_singleton t) (c.smul_top_le_range_parameterMap h ht hm)
-    (by
+  rw [← completedQuotientEquiv_symm_mk, LinearEquiv.symm_apply_eq, completedQuotientEquiv_mk,
+    Submodule.Quotient.eq, completedParameter_eq_mapFiltered]
+  exact c.parameterMap.sub_of_mem_range_mapFiltered_of_val_eq filtered
+    (Submodule.fg_span_singleton t) (by
       rw [← completedParameter_eq_mapFiltered]
       exact c.smul_top_le_range_completedParameter h ht hm) hy
 
 theorem surjective_firstReduction : Function.Surjective π :=
   (E).symm.surjective.comp (Q).mkQ_surjective
 
-theorem firstReduction_completedTurn (x : W) :
+@[simp] theorem firstReduction_completedTurn (x : W) :
     π (G x) = c.quotientTurn h (π x) := by
   apply (E).injective
   simp only [firstReduction, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, mkQ_apply,

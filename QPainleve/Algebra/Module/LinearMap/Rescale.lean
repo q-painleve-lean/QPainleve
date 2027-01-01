@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Algebra.Tower
 public import Mathlib.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Ideal.Operations
 import QPainleve.Algebra.Module.LinearMap.Factor
+import TauCeti.Algebra.Group.Action.Basic
 
 /-! # Linear maps rescaling the parameter and their periods -/
 
@@ -76,27 +77,12 @@ theorem pow_apply_smul_of_rescale (n : ℕ) (x : M) :
   rw [FunLike.coe_pow_eq_iterate]
   simpa using Function.Semiconj.iterate_left hs n 0 x
 
-end Module.End
-
-namespace Module.End
-
-variable {R S M : Type*} [CommSemiring R] [CommSemiring S]
-    [AddCommMonoid M] [Module R M] [Module S M] {z : S} {c : R}
-    {f : Module.End R M} {m : ℕ} (h : ∀ x, f (z • x) = c • z • f x)
-    [Algebra R S] [IsScalarTower R S M]
+variable {m : ℕ} [SMul R S] [IsScalarTower R S M]
     (hz : IsSMulRegular M z) (hf : Function.Injective f)
-    (hp : LinearMap.range (f ^ m) = LinearMap.range (Algebra.lsmul R R M z))
 
-/-- If a positive power covers the image of scalar multiplication, the
-image of the operator contains the corresponding principal layer. -/
-theorem smul_top_le_range_of_range_lsmul_le_range_pow
-    (hle : LinearMap.range (Algebra.lsmul R R M z) ≤ LinearMap.range (f ^ m)) (hm : 0 < m) :
-    (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range f := by
-  have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
-    (LinearMap.iterateRange f).monotone hm
-  rw [pow_one] at he
-  intro x hx
-  exact hle.trans he (mem_span_singleton_smul_top_iff.mp hx)
+local instance : SMulCommClass S R M := TauCeti.smulCommClass_of_isScalarTower S
+
+variable (hp : LinearMap.range (f ^ m) = LinearMap.range (DistribSMul.toLinearMap R M z))
 
 include h hz hf hp in
 /-- Dividing one period by the parameter gives an automorphism rescaling
@@ -108,7 +94,7 @@ theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul :
     rw [FunLike.coe_pow_eq_iterate]
     exact hf.iterate m
   obtain ⟨g, ⟨hg, hcomp⟩, -⟩ := (LinearMap.existsUnique_bijective_comp_eq_iff_range_eq
-    (RingHom.id R) (f ^ m) (Algebra.lsmul R R M z) hz hi).mpr
+    (RingHom.id R) (f ^ m) (DistribSMul.toLinearMap R M z) hz hi).mpr
       (by rw [← LinearMap.coe_range, ← LinearMap.coe_range, hp])
   let e := LinearEquiv.ofBijective g hg
   have he (x : M) : (f ^ m) x = z • e x := (LinearMap.congr_fun hcomp x).symm

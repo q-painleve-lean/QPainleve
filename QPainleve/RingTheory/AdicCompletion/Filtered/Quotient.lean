@@ -24,7 +24,9 @@ open AdicCompletion Submodule
 
 namespace LinearMap
 
-variable {R S T M N : Type*} [Ring R] [CommRing S] [CommRing T] [SMul R S] [SMul R T]
+section
+
+variable {R S T M N : Type*} [Semiring R] [CommRing S] [CommRing T] [SMul R S] [SMul R T]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]
     {I : Ideal S} {J : Ideal T} (f : M →ₗ[R] N)
@@ -47,7 +49,7 @@ theorem of_mem_range_mapFiltered_iff (y : N) :
     obtain ⟨z, hz⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
     have he := f.val_mapFiltered_of_eq hf hz.symm
     rw [hx, of_apply, mkQ_apply, Submodule.Quotient.eq] at he
-    exact ((range f).sub_mem_iff_left (mem_range_self f z)).mp (h he)
+    simpa using (range f).add_mem (h he) (mem_range_self f z)
   · rintro ⟨x, rfl⟩
     exact ⟨of I M x, f.mapFiltered_of hf x⟩
 
@@ -64,6 +66,22 @@ theorem range_of_sup_range_mapFiltered_eq_top : range j ⊔ Q = ⊤ := by
     (sup_pow_smul_top_eq_top (AdicCompletion.range_of_sup_smul_top_eq_top hJ N) n)
   rw [restrictScalars_sup, restrictScalars_top, ← range_restrictScalars] at hd
   exact top_le_iff.mp (hd.ge.trans (sup_le_sup_left hc _))
+
+end
+
+variable {R S T M N : Type*} [Ring R] [CommRing S] [CommRing T] [SMul R S] [SMul R T]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]
+    {I : Ideal S} {J : Ideal T} (f : M →ₗ[R] N)
+    (hf : ∀ n : ℕ, ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x ∈ (J ^ n • ⊤ : Submodule T N))
+
+local notation "Q" => range (mapFiltered f hf)
+local notation "j" => LinearMap.restrictScalars R (of J N)
+
+variable {n : ℕ} (hJ : J.FG)
+    (h : (J ^ n • ⊤ : Submodule T N).restrictScalars R ≤ range f)
+    (hc : (J ^ n • ⊤ : Submodule T (AdicCompletion J N)).restrictScalars R ≤
+      range (mapFiltered f hf))
 
 /-- The map to the completion induces an equivalence on cokernels
 as soon as both image conditions are determined at order `n`. -/
