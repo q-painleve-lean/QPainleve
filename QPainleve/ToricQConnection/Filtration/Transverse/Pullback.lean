@@ -84,7 +84,7 @@ local notation "ht" => one_tmul_T_one_smul_projectionX a S x
 
 /-- On the two charts the rebuilt lattices impose exactly the extended
 positive and negative bounds. -/
-theorem isDiagonal_tensorTransverseLattices :
+@[simp] theorem isDiagonal_tensorTransverseLattices :
     letI := actS
     PolynomialLattices.IsDiagonal K Q (fun i ↦ x (v i)) := by
   let := actS
