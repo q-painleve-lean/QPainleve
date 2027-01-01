@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.LinearAlgebra.Span.Basic
 
@@ -113,6 +113,11 @@ def ofBundle (f : Γ(M, U) ≃ₗ[R[T;T⁻¹]] N) : PolynomialLattices R N where
 @[simp] theorem coe_ofBundle_chart (f : Γ(M, U) ≃ₗ[R[T;T⁻¹]] N) (i : Fin 2) :
     ((ofBundle hM f).chart i : Set N) = f '' chartRange R M i :=
   coe_range_chartMap f i
+
+@[simp] theorem mem_ofBundle_chart (f : Γ(M, U) ≃ₗ[R[T;T⁻¹]] N) (i : Fin 2) {x : N} :
+    x ∈ (ofBundle hM f).chart i ↔ f.symm x ∈ chartRange R M i := by
+  rw [← SetLike.mem_coe, coe_ofBundle_chart]
+  exact Set.mem_image_iff_of_inverse f.symm_apply_apply f.apply_symm_apply
 
 @[simp] theorem ofBundle_gluedLaurentEquiv :
     ofBundle ((torusLatticeEquivalence R).inverse.obj K.toTorusLattices).property

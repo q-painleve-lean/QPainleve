@@ -34,7 +34,7 @@ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
 local notation "N" => Functor.obj (pullback g) M
 
 /-- Pull sections to a specified inverse image, linearly over the old base. -/
-def pullbackSectionsOfEq :
+def pullbackSectionsBaseLinearOfEq :
     letI := sectionsBaseModule R M U
     letI := sectionsBaseModule S N V
     letI := Module.compHom Γ(N, V) (algebraMap R S)
@@ -48,10 +48,11 @@ def pullbackSectionsOfEq :
   have := IsScalarTower.of_compHom R S Γ(N, g ⁻¹ᵁ U)
   exact g.pullbackSectionsBaseLinear M U C
 
-@[simp] theorem pullbackSectionsOfEq_apply (x : Γ(M, U)) :
-    g.pullbackSectionsOfEq M C e x = g.pullbackSectionsLE M U V e.ge x := by
+@[simp] theorem pullbackSectionsBaseLinearOfEq_apply (x : Γ(M, U)) :
+    g.pullbackSectionsBaseLinearOfEq M C e x = g.pullbackSectionsLE M U V e.ge x := by
   subst V
-  simp only [pullbackSectionsOfEq, pullbackSectionsBaseLinear_apply, pullbackSectionsLE_self]
+  simp only [pullbackSectionsBaseLinearOfEq, pullbackSectionsBaseLinear_apply,
+    pullbackSectionsLE_self]
 
 variable (H : IsPullback g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R))
       (Spec.map (CommRingCat.ofHom (algebraMap R S))))
@@ -59,12 +60,12 @@ variable (H : IsPullback g (Y ↘ Spec (.of S)) (X ↘ Spec (.of R))
 
 /-- Quasi-coherent sections over an affine open commute with arbitrary
 base change to the identified inverse image. -/
-theorem isBaseChange_pullbackSectionsOfEq (hU : IsAffineOpen U) :
+theorem isBaseChange_pullbackSectionsBaseLinearOfEq (hU : IsAffineOpen U) :
     letI := sectionsBaseModule R M U
     letI := sectionsBaseModule S N V
     letI := Module.compHom Γ(N, V) (algebraMap R S)
     letI := IsScalarTower.of_compHom R S Γ(N, V)
-    IsBaseChange S (g.pullbackSectionsOfEq M H.toCommSq e) := by
+    IsBaseChange S (g.pullbackSectionsBaseLinearOfEq M H.toCommSq e) := by
   subst V
   let := sectionsBaseModule R M U
   let := sectionsBaseModule S N (g ⁻¹ᵁ U)
@@ -76,15 +77,15 @@ theorem isBaseChange_pullbackSectionsOfEq (hU : IsAffineOpen U) :
 
 include H in
 /-- Pullbacks of sections generate already over the new base ring. -/
-theorem span_range_pullbackSectionsLE_of_eq (hU : IsAffineOpen U) :
+theorem span_range_pullbackSectionsLE_of_isPullback (hU : IsAffineOpen U) :
     letI := sectionsBaseModule S N V
     Submodule.span S (Set.range (g.pullbackSectionsLE M U V e.ge)) = ⊤ := by
   let := sectionsBaseModule R M U
   let := sectionsBaseModule S N V
   let := Module.compHom Γ(N, V) (algebraMap R S)
   have := IsScalarTower.of_compHom R S Γ(N, V)
-  have hs := (g.isBaseChange_pullbackSectionsOfEq M e H hU).span_range_eq_top
-  simpa only [show ⇑(g.pullbackSectionsOfEq M H.toCommSq e) = _ from
-    funext (g.pullbackSectionsOfEq_apply M H.toCommSq e)] using hs
+  have hs := (g.isBaseChange_pullbackSectionsBaseLinearOfEq M e H hU).span_range_eq_top
+  simpa only [show ⇑(g.pullbackSectionsBaseLinearOfEq M H.toCommSq e) = _ from
+    funext (g.pullbackSectionsBaseLinearOfEq_apply M H.toCommSq e)] using hs
 
 end AlgebraicGeometry.Scheme.Hom

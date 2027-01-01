@@ -34,6 +34,29 @@ variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (D : CyclicEndFlag p F m a t d L)
 
+/-- The jet between nested flag positions separated by `n` degrees is finite
+projective. In a stationary degree, inclusion suffices even for reversed indices,
+when the lattices coincide and the interval has rank zero. -/
+theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (i j : Fin (r + 1))
+    (hj : n = 0 → D.lattice k j ≤ D.lattice k i) :
+    let U := (D.lattice k i).toSubmodule.restrictScalars R
+    let V := (D.lattice (k + n) j).toSubmodule.restrictScalars R
+    D.lattice (k + n) j ≤ D.lattice k i ∧ Module.Finite R (U.Subquotient V) ∧
+      Module.Projective R (U.Subquotient V) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x = cyclicJetRank d n i j := by
+  obtain ⟨u, v, h⟩ := D.flag
+  dsimp only
+  cases n with
+  | zero =>
+    rw [Nat.cast_zero, add_zero, cyclicJetRank_zero]
+    exact ⟨hj rfl, (D.shift h.cyclic.bezout k).flag.finite_projective_rankAtStalk_subquotient j i⟩
+  | succ n =>
+    rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega]
+    change (D.lattice (k + 1 + n) j).toSubmodule ≤ (D.lattice k i).toSubmodule ∧ _
+    rw [← Submodule.restrictScalars_le R, D.restrictScalars_lattice h.cyclic.bezout,
+      D.restrictScalars_lattice h.cyclic.bezout]
+    exact h.finite_projective_rankAtStalk_stage_subquotient k n i j
+
 /-- Each complete period, starting from any step, has coefficient rank
 `m * ∑ i, d i`. The two partial flags at its ends are complementary. -/
 theorem finite_projective_rankAtStalk_period (k : ℤ) (j : Fin (r + 1)) :

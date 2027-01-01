@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.LaurentBaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Recovery
 import QPainleve.Algebra.Polynomial.Laurent.BaseChange
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
@@ -117,19 +116,8 @@ theorem pullbackLaurent_hom_ext {Y : (projectiveLine S).Modules}
     (hy : ∀ i, Function.Injective (Y.presheaf.map (homOfLE (inf_basicOpen_coord_le S i)).op))
     {φ ψ : V ⟶ Y} (h : ∀ x, φ.app U(S) (L.pullbackLaurent S x) =
       ψ.app U(S) (L.pullbackLaurent S x)) : φ = ψ := by
-  let := sectionsBaseModule S V U(S)
-  let := Module.compHom Γ(V, U(S)) (algebraMap R S)
-  let := sectionsBaseModule S Y U(S)
-  have := IsScalarTower.of_compHom R S Γ(V, U(S))
-  let a (g : V ⟶ Y) : Γ(V, U(S)) →ₗ[S] Γ(Y, U(S)) :=
-    (((sectionsBasePresheafFunctor S).map g).app (Opposite.op U(S))).hom
-  have he := (L.isBaseChange_pullbackLaurent S).algHom_ext (a φ) (a ψ) h
-  refine hom_ext_of_iSup_eq_top_of_isAffineOpen (iSup_basicOpen_coord_eq_top S)
-    (isAffineOpen_basicOpen_coord S) fun i ↦ ?_
-  ext x
-  apply hy i
-  rw [← φ.naturality_apply, ← ψ.naturality_apply]
-  exact LinearMap.congr_fun he _
+  refine baseChangeTorusSections_hom_ext S E(R,L) hy (fun x ↦ ?_)
+  simpa only [pullbackLaurent_apply, LinearEquiv.symm_apply_apply] using h (L.gluedLaurentEquiv x)
 
 variable {N : Type u} [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
     [Module S[T;T⁻¹] N] [IsScalarTower S S[T;T⁻¹] N]
@@ -179,6 +167,10 @@ def baseChange : PolynomialLattices S N :=
     ((L.baseChange S hf ht).chart i : Set N) =
       (Submodule.span S (f '' (L.chart i : Set M)) : Set N) := by
   rw [baseChange, coe_ofBundle_chart, pullbackLaurentEquiv_image_chartRange]
+
+@[simp] theorem mem_baseChange_chart (i : Fin 2) {x : N} :
+    x ∈ (L.baseChange S hf ht).chart i ↔ x ∈ Submodule.span S (f '' (L.chart i : Set M)) :=
+  Set.ext_iff.mp (L.coe_baseChange_chart S hf ht i) x
 
 /-- The extension map preserves regularity on either chart. -/
 theorem mapsTo_baseChange_chart (i : Fin 2) :

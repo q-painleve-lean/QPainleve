@@ -97,7 +97,9 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
-variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
+section
+
+variable {R} {M : Type*} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
 variable [Module R M] [IsScalarTower R R[T;T⁻¹] M] in
 /-- Each lattice embeds purely over the coefficient ring. In particular,
@@ -143,6 +145,10 @@ theorem isLocalizedModule_iff_span_eq_top (i : Fin 2) :
   rw [LinearMap.isLocalizedModule_iff_span_range_eq_top (A := Γ(P, U))
     (Submonoid.powers Polynomial.X) A.subtype Subtype.val_injective]
   exact iff_of_eq (congrArg (fun s : Set M ↦ Submodule.span Γ(P, U) s = ⊤) Subtype.range_coe)
+
+end
+
+variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
 /-- Transport polynomial lattices to the restriction maps of the structure sheaf.
 The overlap is the original module and both restriction maps are inclusions. -/
@@ -195,8 +201,11 @@ theorem toTorusLattices_chart_smul (i : Fin 2) (r : Γ(P, D(i)))
 @[simp] theorem range_toTorusLattices_res (i : Fin 2) :
     Set.range (L.toTorusLattices.obj.res i) = (L.chart i : Set M) := Subtype.range_coe
 
-local notation "E" => ObjectProperty.FullSubcategory.obj
-  (Functor.obj (Equivalence.inverse (torusLatticeEquivalence R)) (toTorusLattices L))
+/-- The bundle obtained by gluing the two polynomial charts. -/
+abbrev bundle : FiniteLocallyFreeSheaf P :=
+  (torusLatticeEquivalence R).inverse.obj L.toTorusLattices
+
+local notation "E" => ObjectProperty.FullSubcategory.obj (bundle L)
 
 /-- The canonical torus comparison for the glued bundle, linear over Laurent polynomials. -/
 def gluedLaurentEquiv : Γ(E, U) ≃ₗ[R[T;T⁻¹]] M :=
@@ -218,6 +227,33 @@ theorem gluedLaurentEquiv_symm_apply (x : M) :
 @[simp] theorem gluedLaurentEquiv_image_chartRange (i : Fin 2) :
     L.gluedLaurentEquiv '' chartRange R E i = (L.chart i : Set M) :=
   (gluedTorusEquiv_image_chartRange R L.toTorusLattices i).trans (L.range_toTorusLattices_res i)
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
+
+variable [Module R M] [IsScalarTower R R[T;T⁻¹] M]
+
+/-- The glued Laurent comparison over the coefficient ring. -/
+def gluedBaseEquiv : Γ(E, U) ≃ₗ[R] M := by
+  have := isScalarTower_laurentModule R E
+  exact L.gluedLaurentEquiv.restrictScalars R
+
+@[simp] theorem gluedBaseEquiv_apply (s : Γ(E, U)) :
+    L.gluedBaseEquiv s = L.gluedLaurentEquiv s := by rfl
+
+@[simp] theorem gluedBaseEquiv_symm_apply (x : M) :
+    L.gluedBaseEquiv.symm x = L.gluedLaurentEquiv.symm x := by rfl
+
+open _root_.AlgebraicGeometry.Scheme.Modules LinearMap in
+/-- Testing chart membership on Laurent sections is the same as
+testing membership in the image of the corresponding restriction. -/
+theorem mem_chart_iff_mem_range (j : Fin 2) (x : M) :
+    x ∈ L.chart j ↔ L.gluedBaseEquiv.symm x ∈ range
+      (sectionsRestrictionLinear E (homOfLE (inf_basicOpen_coord_le R j))) := by
+  rw [← SetLike.mem_coe, ← L.gluedLaurentEquiv_image_chartRange, gluedBaseEquiv_symm_apply,
+    LinearMap.mem_range]
+  simp only [sectionsRestrictionLinear_apply]
+  exact Set.mem_image_iff_of_inverse L.gluedLaurentEquiv.symm_apply_apply
+    L.gluedLaurentEquiv.apply_symm_apply
 
 end PolynomialLattices
 

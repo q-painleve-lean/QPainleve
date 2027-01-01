@@ -93,7 +93,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.range_map_pullback_eq_span_image_of_
   let r : Γ(B, V) →ₗ[S] Γ(B, W) :=
     (((sectionsBasePresheafFunctor S).obj B).map (homOfLE hw).op).hom
   exact p.range_map_pullback_eq_span_image_of_span_eq_top M e.ge hp ht hw r rfl
-    (p.span_range_pullbackSectionsLE_of_eq M e H hU)
+    (p.span_range_pullbackSectionsLE_of_isPullback M e H hU)
 
 end
 

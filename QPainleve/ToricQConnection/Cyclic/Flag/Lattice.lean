@@ -211,6 +211,38 @@ formal coordinate. -/
     coordinate_apply_eq_X_smul] at he
   exact restrictScalars_injective R _ _ he.symm
 
+section
+
+open Set
+
+variable {S N : Type*} [CommRing S] [AddCommGroup N] [Module S N] [Module S⟦X⟧ N]
+    [Module S⸨X⸩ N] [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
+    {p' : Sˣ} {F' : N ≃ₗ[S] N} {t' : Fin r → S} {d' : Fin r → ℕ}
+    {L' : ProjectiveLattice S⟦X⟧ S⸨X⸩ N} (E : CyclicEndFlag p' F' m a t' d' L')
+
+local notation "Z'" => coordinate S N
+
+/-- Intertwining the two generators propagates membership tests from a
+single flag to every translated lattice, in either direction. -/
+theorem mapsTo_lattice_iff {b : M → N}
+    (hZ : ∀ x, b ((unitX : R⸨X⸩ˣ) • x) = (unitX : S⸨X⸩ˣ) • b x)
+    (hF : ∀ x, b (F x) = F' (b x))
+    (k : ℤ) (j : Fin (r + 1)) :
+    MapsTo b (D.lattice k j) (E.lattice k j) ↔ MapsTo b (D.stage j) (E.stage j) := by
+  have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ N
+  obtain ⟨u, v, h⟩ := D.flag
+  have hc (x : M) : b (Z x) = Z' (b x) := by simpa only [coordinate_apply] using hZ x
+  change MapsTo b ((D.lattice k j).toSubmodule.restrictScalars R)
+    ((E.lattice k j).toSubmodule.restrictScalars S) ↔ _
+  rw [mapsTo_iff_image_subset, D.restrictScalars_lattice h.cyclic.bezout,
+    E.restrictScalars_lattice h.cyclic.bezout,
+    image_parameter_zpow_smul (z' := Z') (F' := F') (f := b) h.relation
+      h.cyclic.bezout (h.turn j) h.cyclic.bezout hc hF,
+    coe_pointwise_smul, Set.smul_set_subset_smul_set_iff, mapsTo_iff_image_subset]
+  rfl
+
+end
+
 variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
     (t : Fin r → R) (d : Fin r → ℕ)

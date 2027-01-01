@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.CoordinateChange
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Preimage
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 
 /-!
 # Laurent sections under a change of base
@@ -48,11 +49,11 @@ def baseChangeTorusSections :
     letI := sectionsBaseModule S B(M) U(S)
     letI := Module.compHom Γ(B(M), U(S)) (algebraMap R S)
     Γ(M, U(R)) →ₗ[R] Γ(B(M), U(S)) :=
-  (π).pullbackSectionsOfEq M (isPullback_baseChangeProjection R S).toCommSq e
+  (π).pullbackSectionsBaseLinearOfEq M (isPullback_baseChangeProjection R S).toCommSq e
 
 theorem baseChangeTorusSections_apply (x : Γ(M, U(R))) :
     baseChangeTorusSections S M x = (π).pullbackSectionsLE M U(R) U(S) (e).ge x :=
-  (π).pullbackSectionsOfEq_apply M (isPullback_baseChangeProjection R S).toCommSq e x
+  (π).pullbackSectionsBaseLinearOfEq_apply M (isPullback_baseChangeProjection R S).toCommSq e x
 
 /-- Scalar extension acts coefficientwise on Laurent polynomials. -/
 theorem baseChangeTorusSections_smul (p : R[T;T⁻¹]) (x : Γ(M, U(R))) :
@@ -83,8 +84,29 @@ theorem isBaseChange_baseChangeTorusSections :
     letI := IsScalarTower.of_compHom R S Γ(B(M), U(S))
     IsBaseChange S (baseChangeTorusSections S M) := by
   unfold baseChangeTorusSections
-  exact (π).isBaseChange_pullbackSectionsOfEq M e (isPullback_baseChangeProjection R S)
+  exact (π).isBaseChange_pullbackSectionsBaseLinearOfEq M e (isPullback_baseChangeProjection R S)
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
+
+/-- Maps from the pullback of a quasicoherent module agree if they agree on the
+original torus sections and the target restricts injectively from each chart. -/
+theorem baseChangeTorusSections_hom_ext {Y : (projectiveLine S).Modules}
+    (hy : ∀ i, Function.Injective (Y.presheaf.map (homOfLE (inf_basicOpen_coord_le S i)).op))
+    {φ ψ : B(M) ⟶ Y} (h : ∀ x, φ.app U(S) (baseChangeTorusSections S M x) =
+      ψ.app U(S) (baseChangeTorusSections S M x)) : φ = ψ := by
+  let := sectionsBaseModule R M U(R)
+  let := sectionsBaseModule S B(M) U(S)
+  let := Module.compHom Γ(B(M), U(S)) (algebraMap R S)
+  let := sectionsBaseModule S Y U(S)
+  have := IsScalarTower.of_compHom R S Γ(B(M), U(S))
+  let a (g : B(M) ⟶ Y) : Γ(B(M), U(S)) →ₗ[S] Γ(Y, U(S)) :=
+    (((sectionsBasePresheafFunctor S).map g).app (Opposite.op U(S))).hom
+  have he := (isBaseChange_baseChangeTorusSections S M).algHom_ext (a φ) (a ψ) h
+  refine hom_ext_of_iSup_eq_top_of_isAffineOpen (iSup_basicOpen_coord_eq_top S)
+    (isAffineOpen_basicOpen_coord S) fun i ↦ ?_
+  ext x
+  apply hy i
+  rw [← φ.naturality_apply, ← ψ.naturality_apply]
+  exact LinearMap.congr_fun he _
 
 /-- Each new chart image is the coefficient span of the old one.
 This also applies when the restrictions have kernels. -/
