@@ -81,7 +81,7 @@ theorem ker_positiveStepExpansion (hj : Function.Injective j) :
 
 /-- Preimages of the power series spans of the expansions recover every
 cut, also those strictly larger than the one used for completion. -/
-@[simp] theorem positiveStepExpansion_mem_span_image_iff (hj : Function.Injective j)
+@[simp↓] theorem positiveStepExpansion_mem_span_image_iff (hj : Function.Injective j)
     (l : ℤ) (x : M) :
     E x ∈ span R⟦X⟧ (E '' (F i l : Set M)) ↔ x ∈ F i l :=
   mem_span_image_positiveStep_iff ha hs i hj

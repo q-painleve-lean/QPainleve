@@ -89,7 +89,7 @@ local notation "Λ" => transverseRayLattice (x := x) he j ha i hex n hu
     (Λ l).toSubmodule = span R⟦X⟧ (ray '' (P i l : Set M)) := by
   simp only [transverseRayLattice, toSubmodule_positiveStepLaurentLattice]
 
-@[simp] theorem mem_transverseRayLattice_iff (l : ℤ) (y : M) :
+@[simp↓] theorem mem_transverseRayLattice_iff (l : ℤ) (y : M) :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
@@ -98,10 +98,15 @@ local notation "Λ" => transverseRayLattice (x := x) he j ha i hex n hu
   simp only [transverseRayLattice, positiveStepLaurentExpansion_mem_lattice_iff]
 
 theorem antitone_transverseRayLattice : Antitone Λ := by
-  intro l m hl
-  rw [← ProjectiveLattice.toSubmodule_le_toSubmodule, toSubmodule_transverseRayLattice,
-    toSubmodule_transverseRayLattice]
-  exact span_mono (Set.image_mono (ha i hl))
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
+  have := fun l ↦ (ht l).1
+  have := fun l ↦ (ht l).2
+  exact antitone_positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
+    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
 
 /-- Integral powers of the chart coordinate translate the lattice by
 the signed weight at this end. -/
