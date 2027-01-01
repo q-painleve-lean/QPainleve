@@ -21,12 +21,10 @@ namespace TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 
 /-- Rationalization is additive since it preserves the underlying bundle maps. -/
 instance {X : Scheme.{u}} [IsIntegral X] (σ : X ≅ X)
-    (I : X.IdealSheafData) [Nonempty I.support.compl] : (toRational σ I).Additive where
-  map_add {E F} f g := by
-    apply (RationalDifferenceConnection.forgetBundle σ).map_injective
-    rw [(RationalDifferenceConnection.forgetBundle σ).map_add]
-    simp only [RationalDifferenceConnection.forgetBundle_map, toRational_map_hom_hom]
-    exact (forget σ.hom I).map_add (f := f) (g := g)
+    (I : X.IdealSheafData) [Nonempty I.support.compl] : (toRational σ I).Additive := by
+  have : (toRational σ I ⋙ RationalDifferenceConnection.forgetBundle σ).Additive :=
+    inferInstanceAs (forget σ.hom I).Additive
+  exact Functor.additive_of_comp_faithful _ (RationalDifferenceConnection.forgetBundle σ)
 
 variable {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ≅ Y} {I D : X.IdealSheafData}
     (p : Y ⟶ X) (e : p ≫ σ = τ.hom ≫ p) (E F : RelativeDifferenceConnection σ I)

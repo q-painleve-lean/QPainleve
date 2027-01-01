@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
-public import QPainleve.RingTheory.Spectrum.Prime.GeometricPoint
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Point
 
 /-! # The invariant degree condition on geometric fibers -/
 
@@ -25,7 +25,7 @@ variable {R : Type u} [CommRing R] {I : (projectiveLine R).IdealSheafData}
     (A T : Type u) [CommRing A] [Algebra R A] [CommRing T] [Algebra A T] [Algebra R T]
     [IsScalarTower R A T]
 
-local notation "qA" => Units.map (RingHom.toMonoidHom (algebraMap R A)) q
+local notation "qA" => Units.map (algebraMap R A : R →* A) q
 local notation "IA" => Scheme.IdealSheafData.comap I (baseChangeProjection R A)
 local notation "D(" S ")" => qShiftPullback q S I
 local notation "qK(" K ")" => Units.map (RingHom.toMonoidHom (algebraMap R K)) q
@@ -88,7 +88,7 @@ variable (q E)
 
 /-- Taking a field-valued point after arbitrary base change tests the same degree
 condition as taking its composite with the base change. -/
-theorem hasNonpositiveInvariantDegreesAt_qShiftPullback_iff (K : Type u)
+@[simp] theorem hasNonpositiveInvariantDegreesAt_qShiftPullback_iff (K : Type u)
     [Field K] [Algebra A K] [Algebra R K] [IsScalarTower R A K] :
     HasNonpositiveInvariantDegreesAt qA (D(A).obj E) K ↔
       HasNonpositiveInvariantDegreesAt q E K := by
@@ -100,6 +100,7 @@ theorem hasNonpositiveInvariantDegreesAt_qShiftPullback_iff (K : Type u)
   apply exists_congr
   intro h
   have := hn.mpr h
+  simp only [qShiftPullback_def]
   exact hasNonpositiveInvariantDegrees_pullback_pullback_iff _ _
     (baseChangeProjection_comp_qShift R A q) (baseChangeProjection_comp_qShift A K qA)
     (qShift_map_map q A K) (baseChangeProjection_comp_qShift R K q)

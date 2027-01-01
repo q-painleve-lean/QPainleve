@@ -74,11 +74,11 @@ theorem baseChangeProjection_comp :
     RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq A B C]
 
 /-- In a tower, either way of extending the parameter gives the same shift. -/
-theorem qShift_map_map {R : Type u} [CommRing R] (q : Rˣ)
+@[simp] theorem qShift_map_map {R : Type u} [CommRing R] (q : Rˣ)
     (S T : Type u) [CommRing S] [Algebra R S] [CommRing T] [Algebra S T] [Algebra R T]
     [IsScalarTower R S T] :
-    qShift T ((q.map (algebraMap R S).toMonoidHom).map (algebraMap S T).toMonoidHom) =
-      qShift T (q.map (algebraMap R T).toMonoidHom) := by
+    qShift T ((q.map (algebraMap R S : R →* S)).map (algebraMap S T : S →* T)) =
+      qShift T (q.map (algebraMap R T : R →* T)) := by
   apply congrArg (qShift T)
   ext
   exact (IsScalarTower.algebraMap_apply R S T (q : R)).symm

@@ -51,6 +51,8 @@ theorem HasNonpositiveInvariantDegreesAt.isIso_of_ne_zero
     fiberRank_comap_bot F.sheaf K (genericPoint (projectiveLine K))] at hr
   rw [fiberDegree_comap_bot E.sheaf K] at hd hle
   rw [fiberDegree_comap_bot F.sheaf K] at hle
+  rw [← qShiftPullback_obj_sheaf q E K] at hr hd hle
+  rw [← qShiftPullback_obj_sheaf q F K] at hr hle
   exact RationalDifferenceConnection.isIso_of_hasNonpositiveInvariantDegrees K dimK
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hE)
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hF) hr hd hle _
@@ -67,6 +69,8 @@ theorem HasNonpositiveInvariantDegreesAt.existsUnique_smul_eq [IsAlgClosed K]
     fiberRank_comap_bot F.sheaf K (genericPoint (projectiveLine K))] at hr
   rw [fiberDegree_comap_bot E.sheaf K] at hd hle
   rw [fiberDegree_comap_bot F.sheaf K] at hle
+  rw [← qShiftPullback_obj_sheaf q E K] at hr hd hle
+  rw [← qShiftPullback_obj_sheaf q F K] at hr hle
   exact RationalDifferenceConnection.existsUnique_smul_eq_of_horizontal K dimK
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hE)
     ((hasNonpositiveInvariantDegreesAt_iff K).mp hF) hr hd hle _

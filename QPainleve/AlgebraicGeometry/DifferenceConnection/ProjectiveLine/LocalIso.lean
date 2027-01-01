@@ -26,7 +26,7 @@ variable {R : Type u} [CommRing R] {I : (projectiveLine R).IdealSheafData}
     (A T : Type u) [CommRing A] [Algebra R A] [CommRing T] [Algebra A T] [Algebra R T]
     [IsScalarTower R A T]
 
-local notation "qA" => Units.map (RingHom.toMonoidHom (algebraMap R A)) q
+local notation "qA" => Units.map (algebraMap R A : R →* A) q
 local notation "IA" => Scheme.IdealSheafData.comap I (baseChangeProjection R A)
 local notation "D(" S ")" => qShiftPullback q S I
 
@@ -42,7 +42,7 @@ theorem fppfLocallyIsomorphic_iff :
   rfl
 
 /-- The local isomorphism test commutes with arbitrary coefficient changes. -/
-theorem fppfLocallyIsomorphic_qShiftPullback_iff :
+@[simp] theorem fppfLocallyIsomorphic_qShiftPullback_iff :
     FppfLocallyIsomorphic qA (D(A).obj E) (D(A).obj F) T ↔
       FppfLocallyIsomorphic q E F T := by
   rw [fppfLocallyIsomorphic_iff, fppfLocallyIsomorphic_iff]

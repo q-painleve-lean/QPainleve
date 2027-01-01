@@ -46,17 +46,17 @@ theorem hasNonpositiveInvariantDegrees_iff (E : RationalDifferenceConnection σ)
           degree k (E.bundle.saturatedSubbundle W hX) ≤ 0 := by
   rfl
 
-/-- The degree bound passes to a connection embedded by a regular horizontal map.
-The saturated image of a proper invariant subspace is still proper. -/
-theorem HasNonpositiveInvariantDegrees.of_mono
-    (hF : F.HasNonpositiveInvariantDegrees k hX)
-    (f : E ⟶ F) [Mono f.hom.hom.hom] : E.HasNonpositiveInvariantDegrees k hX := by
+omit [IsProper (X ↘ Spec (.of k))] in
+private theorem of_mono_of_degree_le (hF : F.HasNonpositiveInvariantDegrees k hX)
+    (f : E ⟶ F) [Mono f.hom.hom.hom]
+    (hd : ∀ W, degree k (E.bundle.saturatedSubbundle W hX) ≤
+      degree k (F.bundle.saturatedSubbundle (W.map ((genericFiber X).map f.hom.hom).hom.hom) hX)) :
+    E.HasNonpositiveInvariantDegrees k hX := by
   rw [hasNonpositiveInvariantDegrees_iff] at hF ⊢
   intro W hW hbot htop
   let g := ((genericFiber X).map f.hom.hom).hom.hom
   have hi : Function.Injective g := genericFiber_map_injective f.hom.hom
-  refine (degree_saturatedSubbundle_le_degree_saturatedSubbundle_map hX f.hom.hom
-    (W := W) k).trans (hF _ ?_ ?_ ?_)
+  refine (hd W).trans (hF _ ?_ ?_ ?_)
   · exact (semiconj_frobenius f).mapsTo_image hW
   · intro h
     apply hbot
@@ -65,14 +65,28 @@ theorem HasNonpositiveInvariantDegrees.of_mono
     apply htop
     rw [← Submodule.comap_map_eq_of_injective hi W, h, Submodule.comap_top]
 
+/-- The degree bound passes to a connection embedded by a regular horizontal map.
+The saturated image of a proper invariant subspace is still proper. -/
+theorem HasNonpositiveInvariantDegrees.of_mono
+    (hF : F.HasNonpositiveInvariantDegrees k hX)
+    (f : E ⟶ F) [Mono f.hom.hom.hom] : E.HasNonpositiveInvariantDegrees k hX := by
+  exact of_mono_of_degree_le k hX hF f fun W ↦
+    degree_saturatedSubbundle_le_degree_saturatedSubbundle_map hX f.hom.hom (W := W) k
+
+omit [IsProper (X ↘ Spec (.of k))] in
 /-- A horizontal isomorphism preserves the invariant degree bound. -/
 theorem hasNonpositiveInvariantDegrees_iff_of_iso (i : E ≅ F) :
     E.HasNonpositiveInvariantDegrees k hX ↔ F.HasNonpositiveInvariantDegrees k hX := by
+  suffices ∀ {E F : RationalDifferenceConnection σ}, (E ≅ F) →
+      F.HasNonpositiveInvariantDegrees k hX → E.HasNonpositiveInvariantDegrees k hX from
+    ⟨this i.symm, this i⟩
+  intro E F i hF
   have : IsIso i.hom.hom.hom.hom := inferInstanceAs (IsIso
     (((forgetBundle σ) ⋙ (Scheme.Modules.isFiniteLocallyFree X).ι).map i.hom))
-  have : IsIso i.inv.hom.hom.hom := inferInstanceAs (IsIso
-    (((forgetBundle σ) ⋙ (Scheme.Modules.isFiniteLocallyFree X).ι).map i.inv))
-  exact ⟨fun h ↦ h.of_mono k hX i.inv, fun h ↦ h.of_mono k hX i.hom⟩
+  refine of_mono_of_degree_le k hX hF i.hom fun W ↦ ?_
+  have hw := (Submodule.comap_map_eq_of_injective (genericFiber_map_injective i.hom.hom.hom) W).symm
+  have := (isPullback_saturatedSubbundleMap hX i.hom.hom.hom hw).isIso_fst_of_isIso
+  exact (degree_congr k (asIso (saturatedSubbundleMap hX i.hom.hom.hom hw.le).hom)).le
 
 /-- If the source has positive degree, the target has no larger degree,
 and both satisfy the invariant-subspace test, then any nonzero regular

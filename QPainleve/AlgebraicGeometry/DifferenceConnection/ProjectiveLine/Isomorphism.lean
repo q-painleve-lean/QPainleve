@@ -90,7 +90,7 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
     have := (I.comap (baseChangeProjection R T)).isAffineHom_support_compl_ι_of_locallyPrincipal
       (hT T).locallyPrincipal
     have := (hT T).isSchemeTheoreticallyDominant_support_compl_ι
-    simp only [op, horizontalOperator_eq_zero_iff]
+    simp only [Iso, qShiftPullback_def, op, horizontalOperator_eq_zero_iff]
     exact nonempty_iso_iff_exists_isClearedHorizontal_and_isIso _
       (baseChangeProjection_comp_qShift R T q) E F a b (by
         have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n
@@ -109,7 +109,10 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
         have := ((hasNonpositiveGeometricInvariantDegrees_iff _ _).mp hs K).nonempty
         have := I.isIso_pullback_map_pullback_map_tensorSheafι_pow n
           (baseChangeProjection R K) E.sheaf.obj
-        refine ⟨_, _, _, ?_, ?_, hs.toRational K, hs'.toRational K, ?_⟩
+        have hE := hs.toRational K
+        have hF := hs'.toRational K
+        rw [qShiftPullback_def] at hE hF
+        refine ⟨_, _, _, ?_, ?_, hE, hF, ?_⟩
         · exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R K)).app E.sheaf
         · exact (FiniteLocallyFreeSheaf.pullbackCompιIso (baseChangeProjection R K)).app F.sheaf
         · exact exists_toRational_of_isClearedHorizontal _
@@ -127,10 +130,11 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
   intro S _ _
   obtain ⟨hz, hscalar⟩ := hS S
   refine ⟨by rw [he']; exact hz, ?_⟩
+  rw [qShiftPullback_def]
   let p := baseChangeProjection R S
   have e := baseChangeProjection_comp_qShift R S q
   let g := RelativeDifferenceConnection.toModuleHom p e E F
-  have H (i : D(S).obj E ≅ D(S).obj F) :
+  have H (i : (pullback p e I).obj E ≅ (pullback p e I).obj F) :
       op S (g i.hom) = 0 ∧ IsIso (g i.hom) := by
     have := (I.comap p).isAffineHom_support_compl_ι_of_locallyPrincipal (hT S).locallyPrincipal
     have := (hT S).isSchemeTheoreticallyDominant_support_compl_ι
@@ -181,7 +185,9 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
   have : Module.Projective A Q := Module.Projective.of_free
   obtain ⟨J, ⟨hfg, hj, -⟩, -⟩ :=
     existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
-      (E := D(A).obj E) (F := D(A).obj F) (d := d) h (iSup_coordinateOpens_eq_top A)
+      (E := D(A).obj E) (F := D(A).obj F) (d := d)
+      (by rw [qShiftPullback_obj_sheaf, qShiftPullback_obj_sheaf]; exact h)
+      (iSup_coordinateOpens_eq_top A)
       (hrI.comap_of_isPullback (isPullback_baseChangeProjection R A))
       (by intro p; simp only [qShiftPullback_obj_sheaf, fiberRank_pullback]; exact hr _)
       (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hd _)
@@ -198,7 +204,7 @@ for the pulled-back connections over any coefficient algebra. -/
 theorem _root_.Ideal.CutsOutOn.qShiftPullback {J : Ideal R}
     (h : J.CutsOutOn (FppfLocallyIsomorphic q E F)) (A : Type u) [CommRing A] [Algebra R A] :
     (J.map (algebraMap R A)).CutsOutOn
-      (FppfLocallyIsomorphic (q.map (algebraMap R A).toMonoidHom) (D(A).obj E) (D(A).obj F)) := by
+      (FppfLocallyIsomorphic (q.map (algebraMap R A : R →* A)) (D(A).obj E) (D(A).obj F)) := by
   apply Ideal.CutsOutOn.self_iff.mpr
   intro T _ _
   let : Algebra R T := ((algebraMap A T).comp (algebraMap R A)).toAlgebra

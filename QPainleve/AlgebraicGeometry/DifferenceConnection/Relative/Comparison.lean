@@ -76,7 +76,7 @@ include hυ w in
 connection is pulled back in one or two steps. The intermediate schemes need not
 be curves or integral. -/
 theorem hasNonpositiveInvariantDegrees_pullback_pullback_iff
-    (k : Type u) [Field k] [Z.Over (Spec (.of k))] [IsProper (Z ↘ Spec (.of k))]
+    (k : Type u) [Field k] [Z.Over (Spec (.of k))]
     [IsLocallyNoetherian Z] [IsNormalScheme Z] (hZ : topologicalKrullDim Z ≤ 1) :
     ((toRational υ _).obj ((pullback q hq (I.comap p)).obj
       ((pullback p hp I).obj E))).HasNonpositiveInvariantDegrees k hZ ↔

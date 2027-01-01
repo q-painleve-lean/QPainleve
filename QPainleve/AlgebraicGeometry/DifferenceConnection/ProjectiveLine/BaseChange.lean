@@ -24,17 +24,22 @@ variable {R : Type u} [CommRing R] {I : (projectiveLine R).IdealSheafData}
     (A T : Type u) [CommRing A] [Algebra R A] [CommRing T] [Algebra A T] [Algebra R T]
     [IsScalarTower R A T]
 
-local notation "qA" => Units.map (RingHom.toMonoidHom (algebraMap R A)) q
+local notation "qA" => Units.map (algebraMap R A : R →* A) q
 local notation "IA" => Scheme.IdealSheafData.comap I (baseChangeProjection R A)
 
 /-- Equivariant pullback along the change of coefficients of the projective line,
 with the shift and the pole ideal transported together. -/
-@[expose] def qShiftPullback (I : (projectiveLine R).IdealSheafData) :
+def qShiftPullback (I : (projectiveLine R).IdealSheafData) :
     RelativeDifferenceConnection (qShift R q).hom I ⥤
       RelativeDifferenceConnection (qShift A qA).hom (I.comap (baseChangeProjection R A)) :=
   pullback (baseChangeProjection R A) (baseChangeProjection_comp_qShift R A q) I
 
 local notation "D(" S ")" => qShiftPullback q S I
+
+/-- Express coefficient extension as equivariant pullback along the projection. -/
+theorem qShiftPullback_def :
+    D(A) = pullback (baseChangeProjection R A) (baseChangeProjection_comp_qShift R A q) I :=
+  (rfl)
 
 /-- The underlying bundle is the ordinary pullback. -/
 @[simp] theorem qShiftPullback_obj_sheaf :
@@ -45,8 +50,11 @@ local notation "D(" S ")" => qShiftPullback q S I
 @[simp] theorem qShiftPullback_map_hom {E F : RelativeDifferenceConnection (qShift R q).hom I}
     (f : E ⟶ F) :
     (D(A).map f).hom.hom =
-      (FiniteLocallyFreeSheaf.pullback (baseChangeProjection R A)).map f.hom.hom :=
-  pullback_map_hom ..
+      eqToHom (qShiftPullback_obj_sheaf q E A) ≫
+        (FiniteLocallyFreeSheaf.pullback (baseChangeProjection R A)).map f.hom.hom ≫
+        eqToHom (qShiftPullback_obj_sheaf q F A).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact pullback_map_hom ..
 
 /-- The isomorphism test at the original coefficient ring detects exactly
 isomorphisms of the original connections. -/
@@ -57,10 +65,10 @@ isomorphisms of the original connections. -/
 
 /-- Testing for an isomorphism after scalar extension is unchanged by
 an intermediate extension. This also applies over nonreduced algebras. -/
-theorem nonempty_iso_qShiftPullback_qShiftPullback_iff :
+@[simp] theorem nonempty_iso_qShiftPullback_qShiftPullback_iff :
     Nonempty ((qShiftPullback qA T IA).obj (D(A).obj E) ≅
       (qShiftPullback qA T IA).obj (D(A).obj F)) ↔ Nonempty (D(T).obj E ≅ D(T).obj F) := by
-  simp only [qShiftPullback]
+  simp only [qShiftPullback_def]
   exact nonempty_iso_pullback_pullback_iff _ _ (baseChangeProjection_comp_qShift R A q)
     (baseChangeProjection_comp_qShift A T qA) (congrArg Iso.hom (qShift_map_map q A T))
     (baseChangeProjection_comp_qShift R T q) (baseChangeProjection_comp R A T) E F

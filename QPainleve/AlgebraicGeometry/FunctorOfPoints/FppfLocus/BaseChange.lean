@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Basic
-public import QPainleve.RingTheory.Spectrum.Prime.GeometricPoint
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Point
 
 /-! # Changing the coefficient ring of a local condition -/
 

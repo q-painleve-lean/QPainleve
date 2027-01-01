@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.IsoLocus
-public import QPainleve.RingTheory.Spectrum.Prime.Geometric
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Basic
 
 /-! # Perfect objects on geometric fibres -/
 
