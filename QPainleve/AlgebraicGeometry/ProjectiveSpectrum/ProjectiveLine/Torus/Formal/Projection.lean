@@ -65,8 +65,7 @@ theorem unitX_smul_eq_of_torusExpansion
     refine (LinearMap.forall_mem_iff_of_expansion_iff
       (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
       (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
-      (g := b.toLinearMap.comp π) (K := K)
-      (τ := RingHom.id _) (fun _ ↦ rfl)).mp ?_
+      (g := (b.toLinearMap.comp π).restrictScalars R⟦X⟧) (K := K)).mp ?_
     intro x
     have H := hx x
     rw [torusExpansion_T_smul, zpow_one, Units.smul_def, _root_.map_smul] at H

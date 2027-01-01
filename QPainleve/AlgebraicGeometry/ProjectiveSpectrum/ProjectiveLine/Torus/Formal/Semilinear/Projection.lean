@@ -7,12 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
-public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import QPainleve.Logic.Predicate
-import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
-import TauCeti.RingTheory.AdicCompletion.Finite
 import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-!
@@ -95,13 +92,15 @@ open TauCeti QPainleve.LaurentSeries
 attribute [local instance] isScalarTower_of_powerSeries
 
 variable [Module R A] [IsScalarTower R R⟦X⟧ A]
-    (L : ℤ → ProjectiveLattice R⟦X⟧ R⸨X⸩ A) {a : ℤ}
+    (L : ℤ → Submodule R⟦X⟧ A)
+    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤)
+    (hhaus : ∀ n, IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n)) {a : ℤ}
 
 local notation "j" => π ∘ torusExpansion R M i
 local notation "cut(" n ")" =>
-  Submodule.restrictScalars R (ProjectiveLattice.toSubmodule (L n))
+  Submodule.restrictScalars R (L n)
 
-include hp in
+include hp hspan hhaus in
 /-- There is a unique semilinear shift on the projected factor.
 It carries all cuts by the prescribed degree and is expressed over
 the base ring so it can be used in the cyclic flag equations. -/
@@ -115,10 +114,8 @@ theorem existsUnique_semiconj_of_torusExpansion
     (isBaseChange_torusExpansion R M i).span_range_eq_top (fun y ↦ by
       obtain ⟨x, rfl⟩ := hg y
       exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g x⟩)
-  have hs (n : ℤ) := (IsAdicComplete.of_finite_projective
-    (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n).toSubmodule).toIsHausdorff
   have ht (n : ℤ) := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    R q i hp π (L n).span_eq_top (hs (n + a)) (hs n) g (hp.comp hsurj)).mp (h n)
+    R q i hp π (hspan n) (hhaus (n + a)) (hhaus n) g (hp.comp hsurj)).mp (h n)
   obtain ⟨e, ⟨he, he'⟩, _⟩ := QPainleve.existsUnique_forall_of_subsingleton
     (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
       ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)

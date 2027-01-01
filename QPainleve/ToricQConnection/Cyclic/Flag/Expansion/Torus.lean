@@ -5,18 +5,21 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Descent
 public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
+import Mathlib.RingTheory.AdicCompletion.Completeness
+import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
 # Reconstruction of one ordered end from the torus connection
 
-Fix a projection on the punctured module and a decreasing chain of
-projective lattices with the two prescribed translations on sections.
+Fix a projection on the punctured module and projective lattices
+with the two prescribed translations on sections.
 The connection determines the factor operator. One ordered scalar
-flag on the sections determines its complete cyclic end flag.
+flag on the sections forces the family to be decreasing and determines
+its complete cyclic end flag.
 -/
 
 public noncomputable section
@@ -71,7 +74,7 @@ to the existence of a unique compatible factor operator and a unique
 ordered flag inducing the test and the entire prescribed chain. -/
 theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
     (α : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(S(M), U))
-    (hm : 0 < m) (ha : Antitone L) {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1)
+    (hm : 0 < m) {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1)
     (hx : ∀ n x, j x ∈ L n ↔ j (torusCoordinateAlgEquiv R i (T 1) • x) ∈ L (n + m))
     (h : ∀ n x, j x ∈ L n ↔ j (g(α) x) ∈ L (n + a))
     (f : Γ(M, U) →ₗ[R] A) (hf : ∀ x, j x = f x)
@@ -84,9 +87,43 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
           D.expansionStep f (n + offset) = C ∧
             ∀ l, D.lattice (l + offset) (Fin.last r) = L l := by
   have hg := (qShiftTorusConnectionEquiv R q M M α).property
-  obtain ⟨F, ⟨hF, hcomm, hc, ht⟩, _⟩ :=
-    (forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep R q i hp L g(α)
-      hg.surjective ha hb (-offset)).mp ⟨hx, h⟩
+  have hs (l : ℤ) := (IsAdicComplete.of_finite_projective
+    (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L l).toSubmodule).toIsHausdorff
+  have step (k : ℤ) (hk : cut(k + 1) ≤ cut(k)) :=
+    (forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep R q i hp (fun l ↦ (L l).toSubmodule)
+      (fun l ↦ (L l).span_eq_top) hs g(α) hg.surjective hb k hk).mp ⟨hx, h⟩
+  by_cases hk : cut(-offset + 1) ≤ cut(-offset)
+  case neg =>
+    apply iff_of_false
+    · intro hC
+      apply hk
+      have hle : (cut(n + 1)).comap f ≤ (cut(n)).comap f := by
+        rw [← hC.first, ← hC.last]
+        exact hC.monotone (Fin.zero_le _)
+      let := laurentModuleAt R M i
+      have := isScalarTower_laurentModule R M i
+      have ht := (LinearMap.forall_mem_imp_of_expansion_iff
+        (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
+        (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) (L (n + 1)).span_eq_top
+        (g := π.restrictScalars R⟦X⟧) (K := (L n).toSubmodule)).mp (fun x ↦ by
+          change j x ∈ cut(n + 1) → j x ∈ cut(n)
+          rw [hf]
+          exact fun h ↦ hle h)
+      have hn : cut(n + 1) ≤ cut(n) := by
+        intro y hy
+        obtain ⟨x, rfl⟩ := hp y
+        exact ht x hy
+      obtain ⟨F, ⟨_, _, hc, ht'⟩, _⟩ := step n hn
+      have hanti := hc.antitone (show -offset - n ≤ -offset + 1 - n by omega)
+      simpa only [ht', add_sub_cancel] using hanti
+    · rintro ⟨_, ⟨_, D, ⟨_, hD⟩, _⟩, _⟩
+      apply hk
+      have hle := D.lattice_left_antitone (Fin.last r)
+        (show -offset + offset ≤ (-offset + 1) + offset by omega)
+      dsimp only at hle
+      rw [hD, hD] at hle
+      exact restrictScalars_mono R (ProjectiveLattice.toSubmodule_le_toSubmodule.mpr hle)
+  obtain ⟨F, ⟨hF, hcomm, hc, ht⟩, _⟩ := step (-offset) hk
   have hi := mem_intertwiners_torusOperatorsEquiv_and_span_eq_top_iff R q i α hF f
   let ρ := ((TauCeti.LaurentSeries.rescale p).toRingEquiv : R⸨X⸩ →+* R⸨X⸩)
   have hπ : Function.Semiconj π (semilinearTorusExpansion R q i g(α)) F := by

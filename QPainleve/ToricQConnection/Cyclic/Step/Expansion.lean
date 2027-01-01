@@ -13,9 +13,9 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 /-!
 # Cyclic steps detected on uncompleted torus sections
 
-A test on torus sections produces the rescaled operator on a quotient
-of a punctured expansion. The two shift formulas on the preimages
-then force the turn and parameter identities on every cut.
+Two shift tests on torus sections and a single inclusion at the origin
+reconstruct a cyclic step for a family of spanning, separated submodules
+in a quotient of the punctured expansion.
 -/
 
 public noncomputable section
@@ -52,12 +52,14 @@ attribute [local instance] isScalarTower_of_powerSeries
 variable {A : Type*} [AddCommGroup A] [Module R A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     [IsScalarTower R R⟦X⟧ A] [IsScalarTower R⟦X⟧ R⸨X⸩ A]
     {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
-    (L : ℤ → ProjectiveLattice R⟦X⟧ R⸨X⸩ A) {m : ℕ} {a : ℤ}
+    (L : ℤ → Submodule R⟦X⟧ A)
+    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤)
+    (hhaus : ∀ n, IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n))
+    {m : ℕ} {a : ℤ}
 
 local notation "j" => π ∘ torusExpansion R M i
 local notation "z" => coordinate R A
-local notation "cut(" n ")" =>
-  Submodule.restrictScalars R (ProjectiveLattice.toSubmodule (L n))
+local notation "cut(" n ")" => Submodule.restrictScalars R (L n)
 
 private theorem variable_apply (x : Γ(M, U)) :
     j (torusCoordinateAlgEquiv R i (T 1) • x) = z (j x) := by
@@ -65,13 +67,13 @@ private theorem variable_apply (x : Γ(M, U)) :
     coordinate_apply, Units.smul_def, _root_.map_smul]
   rfl
 
-include hp in
+include hp hspan hhaus in
 /-- The two shift formulas on the preimages are equivalent to a unique
 semilinear operator giving a cyclic step and generating the entire chain.
-The origin and Bézout coefficients are arbitrary. -/
+The family need only satisfy the inclusion at the chosen origin. -/
 theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g) (ha : Antitone L)
-    {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
+    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g)
+    {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (hk : L (k + 1) ≤ L k) :
     ((∀ n x, j x ∈ L n ↔ j (torusCoordinateAlgEquiv R i (T 1) • x) ∈ L (n + m)) ∧
       ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) ↔
       ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
@@ -86,17 +88,14 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
       (mul_coordinate hs) (smulOfUnit_smul p _) ht
   constructor
   · rintro ⟨hx, h⟩
-    obtain ⟨F, ⟨hs, hc, hF⟩, hu⟩ := existsUnique_semiconj_of_torusExpansion R q i hp L g hg h
+    obtain ⟨F, ⟨hs, hc, hF⟩, hu⟩ :=
+      existsUnique_semiconj_of_torusExpansion R q i hp L hspan hhaus g hg h
     have hz (n : ℤ) : z • cut(n) = cut(n + m) := by
       apply SetLike.coe_injective
       rw [coe_pointwise_smul, ← Set.image_smul]
       simp only [LinearEquiv.smul_def, coordinate_apply, Set.image_smul]
-      exact unitX_smul_eq_of_torusExpansion R i hp (L n).span_eq_top
-        (L (n + m)).toSubmodule (hx n)
-    have hanti : Antitone (fun l ↦ cut(l)) :=
-      fun _ _ hle ↦ restrictScalars_mono R
-        (ProjectiveLattice.toSubmodule_le_toSubmodule.mpr (ha hle))
-    refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb hanti k,
+      exact unitX_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) (hx n)
+    refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb (restrictScalars_mono R hk),
       fun t ↦ MonomialFiber.parameter_zpow_smul_eq_add_of_shift hz hF hb t k⟩, ?_⟩
     rintro G ⟨hs', hc', hG, ht⟩
     exact hu G ⟨hs', hc', (recover G hs' hG ht).2⟩

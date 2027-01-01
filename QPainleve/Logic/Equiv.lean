@@ -14,7 +14,7 @@ public section
 
 /-- A value admits a unique representative under a parametrization
 of a subtype exactly when it satisfies the defining predicate. -/
-theorem Equiv.existsUnique_val_eq_iff {X Y : Type*} {P : X → Prop}
+theorem Equiv.existsUnique_val_eq_iff {X Y : Sort*} {P : X → Prop}
     (e : Y ≃ {x // P x}) (x : X) : (∃! y, (e y).val = x) ↔ P x := by
   constructor
   · rintro ⟨y, rfl, _⟩

@@ -27,16 +27,15 @@ open Submodule TauCeti.LaurentSeries
 
 namespace LinearMap
 
-variable {R W V M N : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
+variable {R W V M : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     [AddCommGroup V] [Module R V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
     [IsScalarTower R R⟦X⟧ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
     [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
-    [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ R⸨X⸩ N]
     {f : W →ₗ[R] V} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
     (hf : span R⸨X⸩ (Set.range f) = ⊤)
     {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π)
-    {L : Submodule R⟦X⟧ M} {K : Submodule R⟦X⟧ N}
-    (hL : span R⸨X⸩ (L : Set M) = ⊤) (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
+    {L : Submodule R⟦X⟧ M}
+    (hL : span R⸨X⸩ (L : Set M) = ⊤)
 
 include hz hf hL
 
@@ -47,40 +46,30 @@ theorem span_image_preimage_comap_of_span_eq_top :
   refine f.span_image_preimage_eq_of_span_eq hz (L := L.comap (π.restrictScalars R⟦X⟧)) ?_
   exact (span_comap_eq_top_of_isLocalization (Submonoid.powers PowerSeries.X) π hL).trans hf.symm
 
-include hp
+section
 
-variable {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
-    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
-    {g : V →ₛₗ[σ] N}
+variable {S N : Type*} [Semiring S] {τ : R⟦X⟧ →+* S} [AddCommMonoid N] [Module S N]
+    {g : V →ₛₗ[τ] N} {K : Submodule S N}
 
-include hσ
-omit hp in
-/-- A semilinear map carries the full inverse image of a lattice into
-a target bound exactly when it does so on the original vectors. -/
-theorem forall_mem_imp_of_expansion_iff
-    {K : Submodule R⟦X⟧ N} :
+/-- A bound on the original vectors propagates to the full inverse image
+of a lattice. Only the source needs Laurent scalars. -/
+theorem forall_mem_imp_of_expansion_iff :
     (∀ w, π (f w) ∈ L → g (f w) ∈ K) ↔ ∀ x, π x ∈ L → g x ∈ K := by
   have H := QPainleve.mapsTo_preimage_iff_of_commutes
     (span_image_preimage_comap_of_span_eq_top (π := π) hz hf hL)
-    (K := K) (a := f) (g := g) (b := g.restrictScalarsₛₗ hσ) (fun _ ↦ by
-      rw [coe_restrictScalarsₛₗ])
-  rw [coe_restrictScalarsₛₗ] at H
+    (K := K) (a := f) (g := g) (b := g) (fun _ ↦ rfl)
   exact ⟨fun h x hx ↦ H.mp (fun {w} hw ↦ h w hw) hx, fun h w ↦ h (f w)⟩
 
-omit hp in
 /-- Equality of bounds on the expansion range propagates to all vectors.
 The larger inverse image spans because it contains the first one. -/
-theorem forall_mem_iff_of_expansion_iff
-    {K : Submodule R⟦X⟧ N} :
+theorem forall_mem_iff_of_expansion_iff :
     (∀ w, π (f w) ∈ L ↔ g (f w) ∈ K) ↔ ∀ x, π x ∈ L ↔ g x ∈ K := by
   refine ⟨fun h ↦ ?_, fun h w ↦ h (f w)⟩
-  have hm := (forall_mem_imp_of_expansion_iff hz hf hL hσ (π := π) (g := g) (K := K)).mp
+  have hm := (forall_mem_imp_of_expansion_iff hz hf hL (π := π) (g := g) (K := K)).mp
     (fun w ↦ (h w).mp)
   let A := L.comap (π.restrictScalars R⟦X⟧)
-  let B := K.comap (g.restrictScalarsₛₗ hσ)
-  have hB (x : V) : x ∈ B ↔ g x ∈ K := by
-    simp only [B, mem_comap, coe_restrictScalarsₛₗ]
-  have he : A ≤ B := fun {x} hx ↦ (hB x).mpr (hm x hx)
+  let B := K.comap g
+  have he : A ≤ B := fun {x} hx ↦ hm x hx
   have hs : span R⸨X⸩ (B : Set V) = span R⸨X⸩ (Set.range f) := by
     rw [hf]
     exact top_unique ((span_comap_eq_top_of_isLocalization
@@ -88,11 +77,22 @@ theorem forall_mem_iff_of_expansion_iff
   have heq : A = B := by
     rw [← f.span_image_preimage_eq_of_span_eq hz hs]
     rw [show f ⁻¹' (B : Set V) = {w | π (f w) ∈ L} from
-      Set.ext fun w ↦ (hB (f w)).trans (h w).symm]
+      Set.ext fun w ↦ (h w).symm]
     exact (span_image_preimage_comap_of_span_eq_top hz hf hL).symm
   intro x
-  rw [← hB, ← heq]
-  rfl
+  change x ∈ A ↔ x ∈ B
+  rw [heq]
+
+end
+
+variable {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] {K : Submodule R⟦X⟧ N}
+    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
+    {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
+    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
+    {g : V →ₛₗ[σ] N}
+
+include hp hσ
 
 include hK in
 /-- Testing on the Laurent sections alone detects both factorization
@@ -100,7 +100,9 @@ of the semilinear map and preservation of the specified lattice. -/
 theorem forall_mem_imp_of_expansion_iff_existsUniqueₛₗ [RingHomSurjective σ] :
     (∀ w, π (f w) ∈ L → g (f w) ∈ K) ↔
       ∃! c : M →ₛₗ[σ] N, c.comp π = g ∧ Set.MapsTo c L K := by
-  rw [forall_mem_imp_of_expansion_iff hz hf hL hσ]
+  have H := forall_mem_imp_of_expansion_iff hz hf hL (π := π) (g := g.restrictScalarsₛₗ hσ) (K := K)
+  rw [coe_restrictScalarsₛₗ] at H
+  rw [H]
   constructor
   · intro h
     refine existsUnique_comp_eq_of_mapsTo_preimage ?_ hK hp L.zero_mem (fun {x} hx ↦ h x hx)
@@ -119,7 +121,9 @@ theorem forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K) :
     (∀ w, π (f w) ∈ L ↔ g (f w) ∈ K) ↔
       ∃! e : M ≃ₛₗ[σ] N, e.toLinearMap.comp π = g ∧ Set.BijOn e L K := by
-  rw [forall_mem_iff_of_expansion_iff hz hf hL hσ]
+  have H := forall_mem_iff_of_expansion_iff hz hf hL (π := π) (g := g.restrictScalarsₛₗ hσ) (K := K)
+  rw [coe_restrictScalarsₛₗ] at H
+  rw [H]
   constructor
   · intro h
     have hu : (Ideal.span {(PowerSeries.X : R⟦X⟧)}).map (algebraMap R⟦X⟧ R⸨X⸩) = ⊤ := by
