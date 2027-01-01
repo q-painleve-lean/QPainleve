@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
+import TauCeti.Algebra.BigOperators.Fin
 
 /-! # The finite jet spaces for cyclic flag tests
 
@@ -22,9 +23,50 @@ public section
 open scoped Pointwise
 open Submodule Module LinearEquiv
 
-namespace QPainleve.ToricQConnection.HasCyclicFlag
+namespace QPainleve.ToricQConnection
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {r : ℕ}
+variable {r : ℕ}
+
+/-- Count the grades between stage `i` and stage `j` at distance `n`.
+The multiplicities need not be positive. -/
+def cyclicJetRank (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) : ℕ :=
+  if n = 0 then ∑ l : Fin r with j ≤ l.castSucc ∧ l.succ ≤ i, d l
+  else (∑ l : Fin r with l.succ ≤ i, d l) + (n - 1) * (∑ l, d l) +
+    ∑ l : Fin r with j ≤ l.castSucc, d l
+
+/-- The two endpoint contributions and the full intermediate degrees,
+with a separate interval count when both steps are in one degree. -/
+theorem cyclicJetRank_def (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) :
+    cyclicJetRank d n i j =
+      if n = 0 then ∑ l : Fin r with j ≤ l.castSucc ∧ l.succ ≤ i, d l
+      else (∑ l : Fin r with l.succ ≤ i, d l) + (n - 1) * (∑ l, d l) +
+        ∑ l : Fin r with j ≤ l.castSucc, d l := (rfl)
+
+@[simp] theorem cyclicJetRank_zero (d : Fin r → ℕ) (i j : Fin (r + 1)) :
+    cyclicJetRank d 0 i j = ∑ l : Fin r with j ≤ l.castSucc ∧ l.succ ≤ i, d l := by
+  simp [cyclicJetRank_def]
+
+@[simp] theorem cyclicJetRank_succ (d : Fin r → ℕ) (n : ℕ) (i j : Fin (r + 1)) :
+    cyclicJetRank d (n + 1) i j =
+      (∑ l : Fin r with l.succ ≤ i, d l) + n * (∑ l, d l) +
+        ∑ l : Fin r with j ≤ l.castSucc, d l := by
+  simp [cyclicJetRank_def]
+
+/-- At the same position in both flags only full degrees contribute. -/
+@[simp high] theorem cyclicJetRank_self (d : Fin r → ℕ) (n : ℕ) (i : Fin (r + 1)) :
+    cyclicJetRank d n i i = n * (∑ l, d l) := by
+  cases n with
+  | zero =>
+    rw [cyclicJetRank_zero, zero_mul]
+    exact Fin.sum_filter_le_castSucc_and_succ_le_eq_zero_of_le le_rfl d
+  | succ n =>
+    have hs := Finset.sum_filter_add_sum_filter_not Finset.univ (fun l : Fin r ↦ l.succ ≤ i) d
+    simp only [not_le, ← Fin.le_castSucc_iff] at hs
+    rw [cyclicJetRank_succ, add_right_comm, hs, add_comm, Nat.succ_mul]
+
+namespace HasCyclicFlag
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : Submodule R M} {C : Fin (r + 1) → Submodule R M}
     (h : HasCyclicFlag p z F m a u v t d L C)
@@ -71,8 +113,7 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
     let V := (T) ^ (k + 1 + n) • C j
     V ≤ U ∧ Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
       ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
-        (∑ l : Fin r with l.succ ≤ i, d l) + n * (∑ l, d l) +
-          ∑ l : Fin r with j ≤ l.castSucc, d l := by
+        cyclicJetRank d (n + 1) i j := by
   dsimp only
   obtain ⟨hl, hf, ht, hr⟩ := h.finite_projective_rankAtStalk_lattice_subquotient (k + 1) n j
   have H := (h.shift k).flag
@@ -83,7 +124,7 @@ theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j
   obtain ⟨hf', ht', hr'⟩ := e
   obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans (R := R) hu hl
   refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
-  rw [hadd, hr, hr']
+  rw [hadd, hr, hr', cyclicJetRank_succ]
   simp
   ac_rfl
 
@@ -99,9 +140,8 @@ theorem finite_projective_rankAtStalk_period (hm : 0 < m) (k : ℤ) (j : Fin (r 
   dsimp only at H ⊢
   rw [show k + 1 + (↑(m - 1 : ℕ) : ℤ) = k + m by omega, ← he] at H
   refine ⟨H.2.1, H.2.2.1, fun x ↦ ?_⟩
-  rw [H.2.2.2]
-  have hs := Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin r ↦ i.succ ≤ j) d
-  simp only [not_le, ← Fin.le_castSucc_iff] at hs
-  rw [add_right_comm, hs, add_comm, ← Nat.succ_mul, show (m - 1).succ = m by omega]
+  rw [H.2.2.2, cyclicJetRank_self, Nat.sub_add_cancel hm]
 
-end QPainleve.ToricQConnection.HasCyclicFlag
+end HasCyclicFlag
+
+end QPainleve.ToricQConnection

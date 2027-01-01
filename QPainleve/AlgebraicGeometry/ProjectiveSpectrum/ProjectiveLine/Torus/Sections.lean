@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.Algebra.Algebra.Tower
-import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # The two polynomial lattices in Laurent sections -/
 
@@ -41,6 +40,28 @@ theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
     p • x = torusCoordinateAlgEquiv R i p • x := by rfl
 
+/-- The Laurent action in chart `i` is restriction of the action of regular
+functions on the torus. -/
+theorem isScalarTower_laurentModuleAt_sections (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+    IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(M, U) := by
+  let := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+  exact IsScalarTower.of_compHom R[T;T⁻¹] Γ(P, U) Γ(M, U)
+
+/-- Laurent linearity in either coordinate implies linearity over
+regular functions on the torus. -/
+theorem map_smul_of_laurentLinear (N : (projectiveLine R).Modules) (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt R N i
+    ∀ (g : Γ(M, U) →ₗ[R[T;T⁻¹]] Γ(N, U)) (c : Γ(P, U)) (x : Γ(M, U)),
+      g (c • x) = c • g x := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt R N i
+  intro g c x
+  obtain ⟨p, rfl⟩ := (torusCoordinateAlgEquiv R i).surjective c
+  rw [← laurentModuleAt_smul R M i, ← laurentModuleAt_smul R N i, g.map_smul]
+
 /-- A linear map on the overlap respects Laurent scalars in either chart. -/
 theorem compatibleSMul_laurentModuleAt (N : (projectiveLine R).Modules) (i : Fin 2) :
     letI := laurentModuleAt R M i
@@ -51,6 +72,27 @@ theorem compatibleSMul_laurentModuleAt (N : (projectiveLine R).Modules) (i : Fin
   exact LinearMap.CompatibleSMul.of_compHom
     (σ := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom)
     (laurentModuleAt_smul R M i) (laurentModuleAt_smul R N i)
+
+open scoped Polynomial in
+/-- Polynomial scalars on the overlap in the coordinate of chart `i`. -/
+@[instance_reducible] def torusPolynomialModuleAt (i : Fin 2) : Module R[X] Γ(M, U) :=
+  letI := laurentModuleAt R M i
+  Module.compHom _ (algebraMap R[X] R[T;T⁻¹])
+
+open scoped Polynomial in
+theorem isScalarTower_torusPolynomialModuleAt (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := torusPolynomialModuleAt R M i
+    IsScalarTower R[X] R[T;T⁻¹] Γ(M, U) := by
+  let := laurentModuleAt R M i
+  exact IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(M, U)
+
+open scoped Polynomial in
+theorem torusPolynomialModuleAt_smul (i : Fin 2) (p : R[X]) (x : Γ(M, U)) :
+    letI := torusPolynomialModuleAt R M i
+    p • x = torusCoordinateAlgEquiv R i (Polynomial.toLaurent p) • x := by
+  let := laurentModuleAt R M i
+  exact laurentModuleAt_smul R M i _ x
 
 namespace TorusAtZero
 

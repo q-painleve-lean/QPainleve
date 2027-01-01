@@ -48,6 +48,100 @@ theorem mapsTo_frobenius_genericFiberTensorOrderIso_iff
     μ_tmul_mem_genericFiberTensorOrderIso_iff hL W hn]
   rfl
 
+section Frame
+
+open WithRationalHom
+
+variable (e : X.functionField ≃ₗ[X.functionField] ((genericFiber X).obj L.bundle).obj)
+    (he : L.toFrobeniusModule.obj.frobenius (e 1) = e 1)
+
+local notation "d(" M ")" => genericFiberTensorEquiv e (RationalDifferenceConnection.bundle M)
+
+include he in
+/-- Inserting a fixed frame of the generic line intertwines Frobenius. -/
+theorem semiconj_frobenius_genericFiberTensorEquiv :
+    Function.Semiconj d(E) E.toFrobeniusModule.obj.frobenius
+      (L ⊗ E).toFrobeniusModule.obj.frobenius := by
+  intro v
+  erw [genericFiberTensorEquiv_apply, genericFiberTensorEquiv_apply,
+    tensor_frobenius_tmul, he]
+
+local notation "H" => toWithRationalHom σ
+
+/-- A horizontal frame trivializes a line twist in the category with
+rational morphisms. Its extension over the whole scheme is not required. -/
+noncomputable def tensorIsoOfFrame (he : L.toFrobeniusModule.obj.frobenius (e 1) = e 1) :
+    (H).obj E ≅ (H).obj (L ⊗ E) :=
+  WithRationalHom.isoMk (ObjectProperty.isoMk _ (d(E)).toModuleIso)
+    ((comm_iff_semiconj_frobenius _ _ _).mpr
+      (semiconj_frobenius_genericFiberTensorEquiv L E e he))
+
+@[simp] theorem fiberMap_tensorIsoOfFrame_hom :
+    fiberMap (tensorIsoOfFrame L E e he).hom =
+      ObjectProperty.homMk (d(E)).toModuleIso.hom := by
+  rw [tensorIsoOfFrame, fiberMap_isoMk_hom]
+  rfl
+
+@[simp] theorem fiberMap_tensorIsoOfFrame_inv :
+    fiberMap (tensorIsoOfFrame L E e he).inv =
+      ObjectProperty.homMk (d(E)).toModuleIso.inv := by
+  rw [tensorIsoOfFrame, fiberMap_isoMk_inv]
+  rfl
+
+theorem eq_tensorIsoOfFrame_iff (b : (H).obj E ≅ (H).obj (L ⊗ E)) :
+    b = tensorIsoOfFrame L E e he ↔
+      ∀ v, (fiberMap b.hom).hom v = (μ (G) L.bundle E.bundle).hom.hom (e 1 ⊗ₜ[K] v) := by
+  constructor
+  · rintro rfl v
+    rw [fiberMap_tensorIsoOfFrame_hom]
+    exact genericFiberTensorEquiv_apply e v
+  · intro h
+    apply Iso.ext
+    apply WithRationalHom.hom_ext
+    rw [fiberMap_tensorIsoOfFrame_hom]
+    apply ObjectProperty.hom_ext
+    exact ModuleCat.hom_ext (LinearMap.ext fun v ↦
+      (h v).trans (genericFiberTensorEquiv_apply e v).symm)
+
+open Functor.OplaxMonoidal Functor.Monoidal in
+/-- The identification for a fixed frame is natural for all rational horizontal maps. -/
+@[reassoc] theorem tensorIsoOfFrame_hom_naturality {D : RationalDifferenceConnection σ}
+    (f : (H).obj E ⟶ (H).obj D) :
+    f ≫ (tensorIsoOfFrame L D e he).hom =
+      (tensorIsoOfFrame L E e he).hom ≫ (H).obj L ◁ f := by
+  apply WithRationalHom.hom_ext
+  erw [fiberMap_comp, fiberMap_comp, fiberMap_whiskerLeft]
+  apply ObjectProperty.hom_ext
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro v
+  have ht D := (eq_tensorIsoOfFrame_iff L D e he _).mp rfl
+  change (fiberMap (tensorIsoOfFrame L D e he).hom).hom ((fiberMap f).hom v) =
+    (μ (G) L.bundle D.bundle).hom.hom
+      (((G).obj L.bundle ◁ fiberMap f).hom.hom
+        ((δ (G) L.bundle E.bundle).hom.hom ((fiberMap (tensorIsoOfFrame L E e he).hom).hom v)))
+  erw [ht D, ht E]
+  have hid := congrArg (fun m ↦ m.hom.hom (e 1 ⊗ₜ[K] v)) (μ_δ (G) L.bundle E.bundle)
+  change (δ (G) L.bundle E.bundle).hom.hom
+    ((μ (G) L.bundle E.bundle).hom.hom (e 1 ⊗ₜ[K] v)) = e 1 ⊗ₜ[K] v at hid
+  rw [hid]
+  rfl
+
+/-- Tensoring by a line with a horizontal rational frame is naturally
+isomorphic to the identity when rational horizontal maps are allowed. -/
+noncomputable def tensorLeftIsoOfFrame (he : L.toFrobeniusModule.obj.frobenius (e 1) = e 1) :
+    𝟭 (WithRationalHom σ) ≅ tensorLeft ((H).obj L) :=
+  NatIso.ofComponents (fun D ↦ tensorIsoOfFrame L D e he)
+    (fun {D _} f ↦ tensorIsoOfFrame_hom_naturality L D e he f)
+
+@[simp] theorem tensorLeftIsoOfFrame_hom_app (D : WithRationalHom σ) :
+    (tensorLeftIsoOfFrame L e he).hom.app D = (tensorIsoOfFrame L D e he).hom := by rfl
+
+@[simp] theorem tensorLeftIsoOfFrame_inv_app (D : WithRationalHom σ) :
+    (tensorLeftIsoOfFrame L e he).inv.app D = (tensorIsoOfFrame L D e he).inv := by rfl
+
+end Frame
+
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     [IsLocallyNoetherian X] [IsNormalScheme X] (hX : topologicalKrullDim X ≤ 1)
 

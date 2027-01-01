@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Rank
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 
@@ -53,21 +53,21 @@ local notation "hU" => basicOpen_coord_sup_eq_top R
 local notation "e" => LinearEquiv.symm (gluedBaseEquiv L)
 
 include hu in
-private theorem zero_test (x : M) :
+theorem forall_mkQ_eq_zero_iff_mem_range_zero (x : M) :
     (∀ i, p i → (A i).mkQ x = 0) ↔ e x ∈ range
       (sectionsRestrictionLinear E (homOfLE (inf_le_left : U ≤ D(0)))) := by
   simpa only [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] using
     (hu x).trans (L.mem_chart_iff_mem_range 0 x)
 
 include hv in
-private theorem one_test (x : M) :
+theorem forall_mkQ_eq_zero_iff_mem_range_one (x : M) :
     (∀ i, ¬p i → (A i).mkQ x = 0) ↔ e x ∈ range
       (sectionsRestrictionLinear E (homOfLE (inf_le_right : U ≤ D(1)))) := by
   simpa only [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] using
     (hv x).trans (L.mem_chart_iff_mem_range 1 x)
 
-local notation "h₀" => zero_test L A p hu
-local notation "h₁" => one_test L A p hv
+local notation "h₀" => forall_mkQ_eq_zero_iff_mem_range_zero L A p hu
+local notation "h₁" => forall_mkQ_eq_zero_iff_mem_range_one L A p hv
 local notation "hinj" => injective_restrict_top_torus R
   (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R
     (ObjectProperty.FullSubcategory.property (bundle L)))
@@ -104,6 +104,11 @@ theorem cokernelEquivCohomologyOne_mk (w z : M) (y : ∀ i, M ⧸ A i)
       mayerVietorisBoundaryLinear E D(0) D(1) hU (L.gluedLaurentEquiv.symm (z - w)) := by
   rw [cokernelEquivCohomologyOne, cokernelPiEquivCohomologyOne_mk hU e a p h₀ h₁
     hδ su sv w z y hw hz, gluedBaseEquiv_symm_apply]
+
+theorem cokernelEquivCohomologyOne_symm_apply (s : Cohomology E 1) :
+    (L.cokernelEquivCohomologyOne A p hu hv su sv).symm s =
+      cohomologyOneToCokernelPi hU e a p h₀ h₁ hδ s := by
+  rw [cokernelEquivCohomologyOne, cokernelPiEquivCohomologyOne_symm_apply]
 
 @[simp] theorem cokernelEquivCohomologyOne_symm_boundary (s : Γ(E, U)) :
     (L.cokernelEquivCohomologyOne A p hu hv su sv).symm

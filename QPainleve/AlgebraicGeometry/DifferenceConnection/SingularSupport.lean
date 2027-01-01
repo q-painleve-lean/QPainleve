@@ -23,6 +23,16 @@ universe u
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     (A : RationalDifferenceConnection σ) {U V : X.Opens} [Nonempty U] [Nonempty V]
 
+/-- Empty singular support characterizes the existence of a unique global
+linear connection isomorphism on the given bundle. -/
+theorem existsUnique_mapIso_eq_connectionIso_iff :
+    (∃! d : A.bundle ≅ (FiniteLocallyFreeSheaf.pullback σ.hom).obj A.bundle,
+      (genericFiber X).mapIso d = A.connectionIso) ↔
+      A.singularSupport = ∅ := by
+  rw [existsUnique_genericFiber_mapIso_eq_iff_forall_point, Set.eq_empty_iff_forall_notMem]
+  exact forall_congr' fun x ↦ (connectionIso_map_localLattice_eq_iff_image_frobenius_eq A x).trans
+    (A.notMem_singularSupport_iff x).symm
+
 /-- Inside any prescribed nonempty open there is a nonempty affine
 open on which all the shifts in a finite family are regular, with
 regular inverses, and whose image lies in the prescribed source open. -/

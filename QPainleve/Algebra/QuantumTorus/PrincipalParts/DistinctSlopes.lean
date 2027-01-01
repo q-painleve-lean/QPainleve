@@ -8,12 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.PrincipalParts
 
-/-! # Principal parts of torus submodules at one end
-
-An expansion at zero can use the coordinate operator, and one at
-infinity its inverse. The result concerns a single end. The
-submodule need not have finite rank or carry a chosen Laurent basis.
--/
+/-! # Simultaneous principal parts of torus submodules at distinct slopes -/
 
 public section
 

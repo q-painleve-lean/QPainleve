@@ -88,10 +88,9 @@ include hD hi heq hanti hm in
 /-- The diagonal at the common refinement supplies independent lifts for either cut. -/
 theorem independentLifts_of_positive_character (c l : κ → ℤ) :
     Subquotient.IndependentLifts (fun i ↦ P (e i) (c i)) (fun i ↦ P (e i) (l i)) := by
-  apply Subquotient.independentLifts_of_surjective_pi_mkQ_inf
-  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ P (e i) ((c ⊔ l) i))
-    (fun i ↦ ((hanti i).map_sup _ _).le)
-    (surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l))
+  apply independentLifts_of_surjective_filtrationDiagonal_sup (fun i ↦ (hanti i).map_sup _ _)
+  rw [filtrationDiagonal_def]
+  exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
 
 private theorem subsingleton_grade_of_le {F : ℤ → Submodule R M} (ha : Antitone F)
     {c l j : ℤ} (h : F c ≤ F l) (hj : j ∈ Set.Ico c l) :

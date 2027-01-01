@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
-import QPainleve.RingTheory.Pure.Basic
 
 /-! # Scalar extension of simultaneous filtration intervals
 
@@ -45,14 +44,6 @@ private theorem span_image_inf_of_cut_sup
   · rw [sup_eq_left.mpr h] at hi
     exact (hne (inf_eq_left.mp hi.symm)).elim
 
-omit [Finite ι] in
-private theorem surjective_of_cut_sup
-    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
-    (hs : Surjective (filtrationDiagonal P (c ⊔ l))) :
-    Surjective (LinearMap.pi fun i ↦ (P i (c i) ⊓ P i (l i)).mkQ) := by
-  rw [filtrationDiagonal_def] at hs
-  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ P i ((c ⊔ l) i)) (fun i ↦ (he i).le) hs
-
 include hf
 
 /-- For crossing cuts, a flat diagonal cokernel at the tighter bound suffices.
@@ -82,9 +73,7 @@ theorem toSpanSubquotient_intersectionStep_of_injective_rows
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
   rw [intersectionStep_def, intersectionStep_def]
   exact hf.toSpanSubquotient_iInf_of_injective_rows _ _
-    (Subquotient.independentLifts_of_surjective_pi_mkQ_inf _ _ (surjective_of_cut_sup he hs))
-    hi
-    (span_image_inf_of_cut_sup he)
+    (independentLifts_of_surjective_filtrationDiagonal_sup he hs) hi (span_image_inf_of_cut_sup he)
 
 /-- Only rows with nonzero intervals need flat principal parts at the first cut. -/
 theorem toSpanSubquotient_intersectionStep
@@ -92,9 +81,9 @@ theorem toSpanSubquotient_intersectionStep
     (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
     (hflat : ∀ i, ¬ P i (c i) ≤ P i (l i) → Module.Flat R (M ⧸ P i (c i))) :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  apply hf.toSpanSubquotient_intersectionStep_of_injective_rows he hs
-  intro i hi
-  have := hflat i hi
-  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (P i (c i))).lTensor_injective S
+  rw [intersectionStep_def, intersectionStep_def]
+  exact hf.toSpanSubquotient_iInf _ _
+    (independentLifts_of_surjective_filtrationDiagonal_sup he hs) hflat
+    (span_image_inf_of_cut_sup he)
 
 end IsBaseChange

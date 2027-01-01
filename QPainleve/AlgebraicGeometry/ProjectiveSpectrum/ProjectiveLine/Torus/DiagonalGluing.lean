@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Polynomial.Punctured
 import QPainleve.Algebra.Polynomial.Laurent.Action
@@ -102,5 +102,68 @@ def ofDiagonal :
     s ∈ (ofDiagonal ha hex hD hb X hs hf hp hproj c).chart j ↔
       ∀ i, 0 < (if j = 0 then 1 else -1) * b i → s ∈ P i (c i) :=
   (exists_chart ha hex hD hb X hs hf hp hproj c j).choose_spec.1 s
+
+section
+
+variable {ι R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
+
+variable [Module R[T;T⁻¹] M] (L : (ι → ℤ) → PolynomialLattices R M)
+
+/-- A family whose two charts impose the positive and negative rows at each cut. -/
+abbrev IsDiagonal (P : ι → ℤ → Submodule R M) (b : ι → ℤ) : Prop :=
+  ∀ c j, ((L c).chart j : Set M) =
+    if j = 0 then {s | ∀ i, 0 < b i → s ∈ P i (c i)}
+    else {s | ∀ i, b i < 0 → s ∈ P i (c i)}
+
+variable {L} (hL : IsDiagonal L P b)
+
+include hL in
+theorem IsDiagonal.forall_mem_iff_mem_chart_zero (c : ι → ℤ) (s : M) :
+    (∀ i, 0 < b i → s ∈ P i (c i)) ↔ s ∈ (L c).chart 0 := by
+  rw [← SetLike.mem_coe (p := (L c).chart 0), hL, ite_eq_left rfl]
+  rfl
+
+include hL in
+theorem IsDiagonal.forall_mem_iff_mem_chart_one (hb : ∀ i, b i ≠ 0) (c : ι → ℤ) (s : M) :
+    (∀ i, ¬0 < b i → s ∈ P i (c i)) ↔ s ∈ (L c).chart 1 := by
+  rw [← SetLike.mem_coe (p := (L c).chart 1), hL, ite_eq_right one_ne_zero]
+  exact forall_congr' fun i ↦ by rw [not_lt, le_iff_lt_or_eq, or_iff_left (hb i)]
+
+include hL in
+theorem IsDiagonal.chart_le {c l : ι → ℤ} (h : ∀ i, P i (c i) ≤ P i (l i)) (j : Fin 2) :
+    letI := chartPolynomialModule R M j
+    (L c).chart j ≤ (L l).chart j := by
+  let := chartPolynomialModule R M j
+  rw [← SetLike.coe_subset_coe, hL, hL]
+  split <;> exact fun _ hy i hi ↦ h i (hy i hi)
+
+end
+
+section
+
+variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
+
+theorem isDiagonal_ofDiagonal [Finite ι] {d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hD : Function.Surjective (filtrationDiagonal P d))
+    [Module.Finite R (intersectionStep P d)] [Projective R (intersectionStep P d)]
+    (hb : ∀ i, b i ≠ 0) (X : (Module.End R M)ˣ)
+    (hs : ∀ i n, X • P i n = P i (n + b i))
+    (hf : ∀ i j, d i - |b i| ≤ j → j < d i →
+      Module.Finite R ((P i j).Subquotient (P i (j + 1))))
+    (hp : ∀ i j, d i - |b i| ≤ j → j < d i →
+      Projective R ((P i j).Subquotient (P i (j + 1))))
+    (hproj : letI := Module.compHom M (laurentEval (R := R) X).toRingHom
+             Projective R[T;T⁻¹] M) :
+    letI := Module.compHom M (laurentEval (R := R) X).toRingHom
+    IsDiagonal (ofDiagonal ha hex hD hb X hs hf hp hproj) P b := by
+  let := Module.compHom M (laurentEval (R := R) X).toRingHom
+  intro c j
+  ext s
+  by_cases hj : j = 0 <;> simp [hj]
+
+end
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices

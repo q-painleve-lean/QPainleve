@@ -1,0 +1,132 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.QuantumTorus.Projection.Invariant
+public import QPainleve.ToricQConnection.Filtration.Transverse.RationalShift
+import QPainleve.Algebra.Ring.Units
+
+/-!
+# Rational subspaces of the transverse bundle
+
+Work in the coordinate `X = q Zₓ` and take the complementary character
+`y = det(w, -)`, where `x(w) = 1`. The shift on the actual generic fiber
+is determined by its action on the Laurent sections. Its invariant subspaces
+correspond to all invariant coefficient submodules by span and preimage.
+-/
+
+public noncomputable section
+
+open scoped nonZeroDivisors
+open CategoryTheory LinearMap Module Submodule
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+open LaurentPolynomial Multiplicative TauCeti TwistedMonoidAlgebra
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
+open TauCeti.AlgebraicGeometry.projectiveLine
+
+universe u
+
+namespace QPainleve.IntegralTorus
+
+variable {ι : Type*} [Finite ι] {R M : Type u} [Field R]
+    [AddCommGroup M] [Module R M] {q : Rˣ}
+    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hD : Function.Surjective (filtrationDiagonal P d))
+    [Module.Finite R (intersectionStep P d)]
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+
+variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {v : ι → N} (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    (hu : ∀ i, IsPrimitive (v i))
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    {x : Dual ℤ N} (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
+
+local notation "E(" l ")" => transverseBundle ha hex hD hq he hu hf
+  (fun _ ↦ Module.Projective.of_free) hx hb l
+local notation "L" => transverseLattices ha hex hD hq he hu hf
+  (fun _ ↦ Module.Projective.of_free) hx hb c
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
+local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
+local notation "F" => Scheme.functionField (projectiveLine R)
+local notation "V" => ModuleCat.carrier (ObjectProperty.FullSubcategory.obj
+  (Functor.obj (FiniteLocallyFreeSheaf.genericFiber (projectiveLine R)) E(c)))
+
+open scoped TorusAtZero
+
+variable {w : N} (hw : x w = 1)
+
+local notation "p" => rayOperatorEquiv o h q hw a
+local notation "hT" => lsmul_T_one_eq_rayOperatorEquiv_X hw a
+
+local notation "G" => transverseRationalShift ha hex hD hq he hu hf hx hb c hw
+
+private theorem semiconj_fiber :
+    letI := act
+    Function.Semiconj (L).toGenericFiber (p).F.val G := by
+  let := act
+  intro m
+  rw [rayOperatorEquiv_F, transverseRationalShift_toGenericFiber]
+
+local notation "stable" => {W : Submodule F V // Set.MapsTo G W W}
+local notation "h∞" => Units.not_isOfFinOrder_of_isUnit_pow_sub_one q hq
+local notation "hs" => semiconj_fiber ha hex hD hq he hu hf hx hb c hw
+local notation "fin" => And.left (PolynomialLattices.finite_projective_laurent L)
+
+/-- Rationalization of invariant submodules on the actual generic fiber.
+No submodule has to be replaced by its saturation. -/
+def transverseInvariantOrderIso : InvariantSubmodule a ≃o stable :=
+  letI := act
+  haveI := tower
+  haveI := fin
+  projectionInvariantOrderIso hw hT h∞ hs
+
+local notation "e" => transverseInvariantOrderIso ha hex hD hq he hu hf hx hb c hw
+
+@[simp] theorem transverseInvariantOrderIso_apply (S : InvariantSubmodule a) :
+    letI := act
+    (e S).val = span F ((L).toGenericFiber '' S.val) := by
+  let := act
+  have := tower
+  have := fin
+  exact projectionInvariantOrderIso_apply hw hT h∞ hs S
+
+@[simp] theorem transverseInvariantOrderIso_symm_apply (W : stable) :
+    letI := act
+    haveI := tower
+    ((e).symm W).val =
+      ((W.val.restrictScalars R[T;T⁻¹]).comap (L).toGenericFiber).restrictScalars R := by
+  let := act
+  have := tower
+  have := fin
+  exact projectionInvariantOrderIso_symm_apply hw hT h∞ hs W
+
+@[simp↓] theorem mem_transverseInvariantOrderIso_iff (S : InvariantSubmodule a) (m : M) :
+    letI := act
+    (L).toGenericFiber m ∈ (e S).val ↔ m ∈ S.val := by
+  let := act
+  have := tower
+  have := fin
+  exact mem_projectionInvariantOrderIso_iff hw hT h∞ hs S m
+
+@[simp↓] theorem transverseInvariantOrderIso_eq_bot_iff (S : InvariantSubmodule a) :
+    (e S).val = ⊥ ↔ S.val = ⊥ := by
+  let := act
+  have := tower
+  have := fin
+  exact projectionInvariantOrderIso_eq_bot_iff hw hT h∞ hs S
+
+@[simp↓] theorem transverseInvariantOrderIso_eq_top_iff (S : InvariantSubmodule a) :
+    (e S).val = ⊤ ↔ S.val = ⊤ := by
+  let := act
+  have := tower
+  have := fin
+  exact projectionInvariantOrderIso_eq_top_iff hw hT h∞ hs S
+
+end QPainleve.IntegralTorus
