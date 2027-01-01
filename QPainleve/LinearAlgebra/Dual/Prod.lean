@@ -24,6 +24,15 @@ theorem dualMap_prod_comp_dualProdDualEquivDual {R M N P : Type*} [CommSemiring 
       f.dualMap.coprod g.dualMap :=
   rfl
 
+/-- The equations of a column generate the sum of the two row spaces. -/
+theorem range_dualMap_prod {R M N P : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    [AddCommMonoid P] [Module R P] (f : M →ₗ[R] N) (g : M →ₗ[R] P) :
+    range (f.prod g).dualMap = range f.dualMap ⊔ range g.dualMap := by
+  rw [← range_comp_of_range_eq_top (f.prod g).dualMap
+    (dualProdDualEquivDual R N P).range, dualMap_prod_comp_dualProdDualEquivDual,
+    range_coprod]
+
 open Submodule
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]

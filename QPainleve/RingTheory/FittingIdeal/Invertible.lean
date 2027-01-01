@@ -54,12 +54,13 @@ theorem invertible_of_faithfulSMul_dual (h : fittingIdeal R M 1 = ⊤)
   exact annihilator_le_annihilator_linearMap (R := R) (M := M) (N := R)
 
 /-- The dual of the extended module is a line exactly on test algebras
-killing the original zeroth Fitting ideal. No flatness is required. -/
-theorem invertible_dual_baseChange_iff (h : fittingIdeal R M 1 = ⊤)
-    (S : Type*) [CommRing S] [Algebra R S] :
+killing the original zeroth Fitting ideal. The first Fitting ideal only
+has to become the unit ideal over the test algebra. -/
+theorem invertible_dual_baseChange_iff (S : Type*) [CommRing S] [Algebra R S]
+    (h : Ideal.map (algebraMap R S) (fittingIdeal R M 1) = ⊤) :
     Module.Invertible S (Dual S (S ⊗[R] M)) ↔
       fittingIdeal R M 0 ≤ RingHom.ker (algebraMap R S) := by
-  have ht : fittingIdeal S (S ⊗[R] M) 1 = ⊤ := by rw [fittingIdeal_baseChange, h, Ideal.map_top]
+  have ht : fittingIdeal S (S ⊗[R] M) 1 = ⊤ := by rwa [fittingIdeal_baseChange]
   rw [← Ideal.map_eq_bot_iff_le_ker, ← fittingIdeal_baseChange]
   constructor
   · intro hi

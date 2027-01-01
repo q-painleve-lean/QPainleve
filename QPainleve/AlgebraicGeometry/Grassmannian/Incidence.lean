@@ -67,7 +67,7 @@ theorem mapIso_pulled_eq_iff_factors_of_isVectorBundleOfRank
     Subobject.mapIsoToOrderIso a (pulled p U) = pulled p V ↔
       (pulled p V).Factors ((pulled p U).arrow ≫ a.hom) := by
   have hi := (j.bijective_evaluateAffineRestriction H a.hom).surjective
-  have h := ((P).baseChange S).map_toSubmodule_le_iff_eq_of_surjective
+  have h := ((P).baseChange S).map_le_iff_map_eq_of_surjective
     ((j.restrictionGrassmannian V.arrow R hW).baseChange S) hi
   rw [Module.Grassmannian.toSubmodule_baseChange, Module.Grassmannian.toSubmodule_baseChange] at h
   rw [j.pulled_factors_iff_map_restrictionGrassmannian_le H U V hU hW, h,
