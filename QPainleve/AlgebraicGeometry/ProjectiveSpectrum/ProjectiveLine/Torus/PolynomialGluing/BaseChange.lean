@@ -7,11 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.LaurentBaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Recovery
-public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.Algebra.Polynomial.Laurent.BaseChange
-import QPainleve.RingTheory.Pure.Localization
-import QPainleve.RingTheory.Pure.Polynomial
-import QPainleve.RingTheory.Pure.ScalarAction
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
@@ -81,7 +78,7 @@ theorem pullbackLaurent_smul (p : R[T;T⁻¹]) (x : M) :
 
 /-- Pulling back a bundle morphism commutes with the maps from the
 original Laurent modules. -/
-theorem pullbackLaurent_naturality {M' : Type u} [AddCommGroup M'] [Module R M']
+@[simp] theorem pullbackLaurent_naturality {M' : Type u} [AddCommGroup M'] [Module R M']
     [Module R[T;T⁻¹] M'] [IsScalarTower R R[T;T⁻¹] M'] (L' : PolynomialLattices R M')
     (φ : E(R,L) ⟶ E(R,L')) (x : M) :
     ((pullback π).map φ).app U(S) (L.pullbackLaurent S x) =
@@ -116,7 +113,7 @@ theorem chartRange_pullback_eq_span_pullbackLaurent (i : Fin 2) :
 
 /-- Maps from the pullback agree if they agree on the original common
 module. The target need only have injective restrictions to the torus. -/
-theorem pullbackLaurent_hom_ext {Y : (projectiveLine S).Modules} [Y.IsQuasicoherent]
+theorem pullbackLaurent_hom_ext {Y : (projectiveLine S).Modules}
     (hy : ∀ i, Function.Injective (Y.presheaf.map (homOfLE (inf_basicOpen_coord_le S i)).op))
     {φ ψ : V ⟶ Y} (h : ∀ x, φ.app U(S) (L.pullbackLaurent S x) =
       ψ.app U(S) (L.pullbackLaurent S x)) : φ = ψ := by
@@ -127,15 +124,12 @@ theorem pullbackLaurent_hom_ext {Y : (projectiveLine S).Modules} [Y.IsQuasicoher
   let a (g : V ⟶ Y) : Γ(V, U(S)) →ₗ[S] Γ(Y, U(S)) :=
     (((sectionsBasePresheafFunctor S).map g).app (Opposite.op U(S))).hom
   have he := (L.isBaseChange_pullbackLaurent S).algHom_ext (a φ) (a ψ) h
-  have he' : φ.appₗ U(S) = ψ.appₗ U(S) := by
-    ext x
-    rw [Hom.appₗ_apply, Hom.appₗ_apply]
-    exact LinearMap.congr_fun he x
-  have hu := (existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange S hy (ψ.appₗ U(S))).mpr (by
-    rintro i _ ⟨x, rfl⟩
-    rw [Hom.appₗ_apply]
-    exact ⟨ψ.app D(S,i) x, (ψ.naturality_apply (homOfLE (inf_basicOpen_coord_le S i)) x).symm⟩)
-  exact hu.unique he' rfl
+  refine hom_ext_of_iSup_eq_top_of_isAffineOpen (iSup_basicOpen_coord_eq_top S)
+    (isAffineOpen_basicOpen_coord S) fun i ↦ ?_
+  ext x
+  apply hy i
+  rw [← φ.naturality_apply, ← ψ.naturality_apply]
+  exact LinearMap.congr_fun he _
 
 variable {N : Type u} [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
     [Module S[T;T⁻¹] N] [IsScalarTower S S[T;T⁻¹] N]
@@ -185,21 +179,6 @@ def baseChange : PolynomialLattices S N :=
     ((L.baseChange S hf ht).chart i : Set N) =
       (Submodule.span S (f '' (L.chart i : Set M)) : Set N) := by
   rw [baseChange, coe_ofBundle_chart, pullbackLaurentEquiv_image_chartRange]
-
-/-- Each lattice embeds purely over the coefficient ring. In particular,
-tensoring with a nonflat algebra still preserves both inclusions. -/
-theorem isPure_chart_subtype (i : Fin 2) :
-    letI := chartPolynomialModule R M i
-    letI := isScalarTower_chartPolynomialModule R M i
-    ((L.chart i).restrictScalars R).subtype.IsPure := by
-  let := chartPolynomialModule R M i
-  have := isScalarTower_chartPolynomialModule R M i
-  have := L.projective i
-  have := L.localized i
-  change ((L.chart i).subtype.restrictScalars R).IsPure
-  rw [IsLocalizedModule.isPure_away_iff Polynomial.X (L.chart i).subtype]
-  exact ((Polynomial.isPure_lsmul_iff_contentIdeal_eq_top _).mpr
-    Polynomial.contentIdeal_X).lsmul_of_flat
 
 /-- The extension map preserves regularity on either chart. -/
 theorem mapsTo_baseChange_chart (i : Fin 2) :

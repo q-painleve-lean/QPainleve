@@ -7,8 +7,12 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Gluing
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Sections
+public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Span
 import QPainleve.Algebra.Module.Projective.CompHom
+import QPainleve.RingTheory.Pure.Localization
+import QPainleve.RingTheory.Pure.Polynomial
+import QPainleve.RingTheory.Pure.ScalarAction
 import TauCeti.Algebra.Algebra.Tower
 
 /-!
@@ -94,6 +98,22 @@ attribute [local instance] Scheme.algebraOfOver
 open scoped TorusAtZero
 
 variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
+
+variable [Module R M] [IsScalarTower R R[T;T⁻¹] M] in
+/-- Each lattice embeds purely over the coefficient ring. In particular,
+tensoring with a nonflat algebra still preserves both inclusions. -/
+theorem isPure_chart_subtype (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := isScalarTower_chartPolynomialModule R M i
+    ((L.chart i).restrictScalars R).subtype.IsPure := by
+  let := chartPolynomialModule R M i
+  have := isScalarTower_chartPolynomialModule R M i
+  have := L.projective i
+  have := L.localized i
+  change ((L.chart i).subtype.restrictScalars R).IsPure
+  rw [IsLocalizedModule.isPure_away_iff Polynomial.X (L.chart i).subtype]
+  exact ((Polynomial.isPure_lsmul_iff_contentIdeal_eq_top _).mpr
+    Polynomial.contentIdeal_X).lsmul_of_flat
 
 /-- A polynomial submodule localizes to the common module precisely
 when it spans over the functions on the torus. This holds in either

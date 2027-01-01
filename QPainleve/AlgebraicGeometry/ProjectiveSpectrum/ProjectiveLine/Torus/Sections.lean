@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.Algebra.Algebra.Tower
-import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # The two polynomial lattices in Laurent sections -/
 

@@ -93,7 +93,7 @@ theorem chartRange_pullback_eq_span_baseChangeTorusSections (i : Fin 2) :
     chartRange S B(M) i =
       (Submodule.span S (baseChangeTorusSections S M '' chartRange R M i) :
         Set Γ(B(M), U(S))) := by
-  have he := range_map_pullback_eq_span_image_of_isPullback π M
+  have he := (π).range_map_pullback_eq_span_image_of_isPullback M
     (isAffineOpen_basicOpen_coord R i) (e).ge (isPullback_baseChangeProjection R S)
     (baseChangeProjection_preimage_basicOpen_coord R S i)
     (inf_basicOpen_coord_le R i) (inf_basicOpen_coord_le S i)
