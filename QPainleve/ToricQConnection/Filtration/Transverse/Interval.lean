@@ -69,8 +69,9 @@ theorem finite_projective_rankAtStalk_transverseLattices_chart_subquotient
   let I := {i // 0 < (m(j)) (v i)}
   exact finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_character
     hD Subtype.val_injective
-    (fun i : I ↦ he i) (fun i ↦ ha i) (fun i ↦ isPrimitive_def.mp (hu i))
-    (m(j)) (fun i ↦ i.property) (fun i ↦ hf i) (fun i ↦ hp i) (fun i ↦ c i) (fun i ↦ l i)
+    (fun i : I ↦ he i) (fun i ↦ ha i) (m(j)) (fun i ↦ i.property)
+    (fun i ↦ c i) (fun i ↦ l i) (fun i _ ↦ isPrimitive_def.mp (hu i))
+    (fun i _ ↦ hf i) (fun i _ ↦ hp i)
 
 /-- The map on chart jets induced by any scalar extension of the ambient
 module realizes extension of scalars. No ordering of the cuts is required. -/

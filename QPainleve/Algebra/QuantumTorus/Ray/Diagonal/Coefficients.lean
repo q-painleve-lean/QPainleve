@@ -64,8 +64,7 @@ theorem mem_span_image_halfSpace_iff (m : Dual ℤ N) [Finite {i // 0 < m (v i)}
     (fun i ↦ he i i.property) (fun i ↦ ha i i.property) m (fun i ↦ i.property) b]
   simp [intersectionStep_def, I, b]
 
-include hD hi heq hanti hu hm
-
+include hD hi heq hanti hu hm in
 /-- On any finite selection in an open half-space, all simultaneous jet
 subquotients extend, even when some bounds move in opposite directions.
 Exhaustivity and flat grades are required only on the selected rays. -/
@@ -80,13 +79,14 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
   rw [filtrationDiagonal_def]
   exact surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm (c ⊔ l)
 
-/-- With finite projective initial grades, the jets are finite projective.
-Only increases contribute to the rank. Neither exhaustivity nor finiteness
-of the reference kernel is needed. -/
+include hD hi heq hanti hm in
+/-- Only rows with increasing bounds need primitive vectors and finite projective
+initial grades. Other rows contribute zero, even when the bounds cross. -/
 theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_character
-    (hfin : ∀ i, Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
-    (hproj : ∀ i, Projective R ((P (e i) 0).Subquotient (P (e i) 1)))
-    (c l : κ → ℤ) :
+    (c l : κ → ℤ)
+    (hu : ∀ i, c i < l i → ∃ t : Dual ℤ N, t (w i) = 1)
+    (hfin : ∀ i, c i < l i → Module.Finite R ((P (e i) 0).Subquotient (P (e i) 1)))
+    (hproj : ∀ i, c i < l i → Projective R ((P (e i) 0).Subquotient (P (e i) 1))) :
     let F i := P (e i)
     let J := (intersectionStep F c).Subquotient (intersectionStep F l)
     Module.Finite R J ∧ Projective R J ∧ ∀ p : PrimeSpectrum R,
@@ -105,14 +105,25 @@ theorem finite_projective_rankAtStalk_intersectionStep_subquotient_of_positive_c
   have hstep (i : κ) (j : ℤ) (_ : min (c i) (l i) ≤ j) (_ : j < max (c i) (l i)) :
       F i (j + 1) ≤ F i j := hanti i (Int.le_add_one le_rfl)
   have ht i (t : Dual ℤ N) := (exists_ray_shift (F := F) heq t).imp fun _ h ↦ h.1 i
-  have hfi i := finite_grade_of_lattice_shifts (ht i) (hu i)
-  have hpr i := projective_grade_of_lattice_shifts (ht i) (hu i)
-  refine ⟨finite_intersectionStep_subquotient hstep hl (fun i j _ ↦ hfi i j),
-    projective_intersectionStep_subquotient hstep hl (fun i j _ ↦ hpr i j), fun p ↦ ?_⟩
-  rw [rankAtStalk_intersectionStep_subquotient hstep hl (fun i j _ ↦ hfi i j)
-    (fun i j _ ↦ by have := hpr i j; infer_instance)]
+  have hfi i j (hj : j ∈ Set.Ico (c i) (l i)) :
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))) := by
+    have hij := hj.1.trans_lt hj.2
+    have := hfin i hij
+    exact finite_grade_of_lattice_shifts (ht i) (hu i hij) j
+  have hpr i j (hj : j ∈ Set.Ico (c i) (l i)) :
+      Projective R ((F i j).Subquotient (F i (j + 1))) := by
+    have hij := hj.1.trans_lt hj.2
+    have := hproj i hij
+    exact projective_grade_of_lattice_shifts (ht i) (hu i hij) j
+  refine ⟨finite_intersectionStep_subquotient hstep hl hfi,
+    projective_intersectionStep_subquotient hstep hl hpr, fun p ↦ ?_⟩
+  rw [rankAtStalk_intersectionStep_subquotient hstep hl hfi
+    (fun i j hj ↦ by have := hpr i j hj; infer_instance)]
   refine finsum_congr fun i ↦ ?_
   dsimp only [F]
-  simp [rankAtStalk_grade_of_lattice_shifts (F := P (e i)) (ht i) (hu i), Int.card_Ico]
+  by_cases hlt : c i < l i
+  · simp [rankAtStalk_grade_of_lattice_shifts (F := P (e i)) (ht i) (hu i hlt), Int.card_Ico]
+  · rw [Int.toNat_eq_zero.mpr (sub_nonpos.mpr (not_lt.mp hlt)), zero_mul]
+    exact Finset.sum_eq_zero fun j _ ↦ (hlt (j.property.1.trans_lt j.property.2)).elim
 
 end QPainleve.IntegralTorus
