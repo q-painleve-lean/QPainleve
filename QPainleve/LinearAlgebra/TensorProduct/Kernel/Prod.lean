@@ -36,7 +36,7 @@ theorem ker_prod_baseChange_le : ker ((d.prod a).baseChange S) ≤ ker (d.baseCh
   fun x hx ↦ ((d.prod_baseChange_apply_eq_zero_iff a S x).mp hx).1
 
 /-- Among the old solutions, the inclusion picks out the zeros of the new equation. -/
-theorem mem_range_inclusion_ker_prod_baseChange (x : ker (d.baseChange S)) :
+@[simp↓] theorem mem_range_inclusion_ker_prod_baseChange (x : ker (d.baseChange S)) :
     x ∈ Set.range (Submodule.inclusion (d.ker_prod_baseChange_le a S)) ↔
       a.baseChange S x.val = 0 := by
   constructor
