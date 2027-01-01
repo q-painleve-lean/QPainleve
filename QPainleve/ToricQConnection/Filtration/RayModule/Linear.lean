@@ -34,10 +34,17 @@ def homSpace (X Y : RayModule.{u, w} o h q v) :
     (LinearMap.compRight R (Y.action z))) ⊓
   ⨅ i, ⨅ n, (X.step i n).compatibleMaps (Y.step i n)
 
+/-- The intertwining equations and the filtration constraints as an intersection. -/
+theorem homSpace_def (X Y : RayModule.{u, w} o h q v) :
+    homSpace X Y =
+      (⨅ z, (LinearMap.lcomp R Y.carrier (X.action z)).eqLocus
+        (LinearMap.compRight R (Y.action z))) ⊓
+      ⨅ i, ⨅ n, (X.step i n).compatibleMaps (Y.step i n) := by rfl
+
 @[simp] theorem mem_homSpace_iff (f : X.carrier →ₗ[R] Y.carrier) :
     f ∈ homSpace X Y ↔ (∀ z, Function.Semiconj f (X.action z) (Y.action z)) ∧
       ∀ i n, Set.MapsTo f (X.step i n) (Y.step i n) := by
-  simp only [homSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_eqLocus,
+  simp only [homSpace_def, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_eqLocus,
     LinearMap.ext_iff, mem_compatibleMaps]
   rfl
 
