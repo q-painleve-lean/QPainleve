@@ -129,19 +129,28 @@ local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "z" => (Polynomial.X : R[X])
 local notation "J" => {i : ι // 0 < ε * x (v i)}
 
-include he hx in
-/-- The parameter of either chart shifts by the signed projection weight. -/
-theorem chart_X_smul_mem_iff (i : ι) (n : ℤ) (s : M) :
+section
+
+variable (x)
+
+/-- The parameter of either chart shifts an equivariant row by the signed
+weight of the character, including when that weight vanishes. -/
+theorem chart_X_smul_mem_iff {v : N} {P : ℤ → Submodule R M} (he : IsRayEquivariant a v P)
+    (n : ℤ) (s : M) :
     letI := act
     letI := chartPolynomialModule R M j
-    z • s ∈ P i (n + ε * x (v i)) ↔ s ∈ P i n := by
+    z • s ∈ P (n + ε * x v) ↔ s ∈ P n := by
   let := act
   let := chartPolynomialModule R M j
-  obtain ⟨w, hw⟩ := Dual.isPrimitive_iff_exists_apply_eq_one.mp hx
   rw [chartPolynomialModule_X_smul]
-  have hX := (he i).X_smul a hw
-  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a] at hX
+  have hX (k : ℤ) : X₀ • P k = P (k + x v) := by
+    change a (o.projectionX h q x) • P k = _
+    rw [o.coe_projectionX, map_smul, Algebra.smul_def, mul_smul,
+      (isRayEquivariant_def _ _ _).mp he x k]
+    exact Submodule.units_map_algebraMap_smul (A := Module.End R M) q _
   exact Submodule.laurentEval_T_mem_iff_of_shift hX ε n s
+
+end
 
 variable [Finite ι] {d : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
@@ -156,7 +165,7 @@ variable (hu : ∀ i, IsPrimitive (v i))
 
 local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
 local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
-  (fun i _ ↦ chart_X_smul_mem_iff he hx j i)
+  (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
 
 theorem transverseLattices_chart_eq_iInf :
     letI := act

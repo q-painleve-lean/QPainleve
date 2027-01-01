@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Trunc
+import TauCeti.RingTheory.PowerSeries.Trunc
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.PowerSeries.Expansion
@@ -53,6 +54,21 @@ def adicCompletionEquivPowerSeries : AdicCompletion I R[X] ≃ₐ[R[X]] R⟦X⟧
 @[simp] theorem adicCompletionEquivPowerSeries_symm_X :
     (adicCompletionEquivPowerSeries R).symm PowerSeries.X = of I _ X := by
   simpa only [coe_X] using adicCompletionEquivPowerSeries_symm_coe R X
+
+/-- The order-`n` residue of a formal power series is represented by its truncation. -/
+@[simp↓] theorem eval_adicCompletionEquivPowerSeries_symm (n : ℕ) (p : R⟦X⟧) :
+    AdicCompletion.eval I R[X] n ((adicCompletionEquivPowerSeries R).symm p) =
+      Submodule.Quotient.mk (PowerSeries.trunc n p) := by
+  obtain ⟨q, hq⟩ := PowerSeries.X_pow_dvd_sub_trunc n p
+  rw [← Submodule.mkQ_apply, ← eval_of, ← adicCompletionEquivPowerSeries_symm_coe,
+    ← sub_eq_zero, ← map_sub, ← map_sub, hq, map_mul, map_pow,
+    adicCompletionEquivPowerSeries_symm_X, ← LinearMap.mem_ker]
+  apply pow_smul_top_le_ker_eval
+  change algebraMap R[X] (AdicCompletion I R[X]) X ^ n *
+    (adicCompletionEquivPowerSeries R).symm q ∈ _
+  rw [← map_pow, ← Algebra.smul_def]
+  exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self X) n)
+    Submodule.mem_top
 
 variable (M : Type*) [AddCommGroup M] [Module R[X] M]
 

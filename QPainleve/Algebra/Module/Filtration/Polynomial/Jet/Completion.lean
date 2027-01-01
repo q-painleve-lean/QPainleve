@@ -10,7 +10,6 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Completio
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import QPainleve.Order.Int
-import TauCeti.RingTheory.Length
 
 /-!
 # Completed positive steps
@@ -43,22 +42,6 @@ local notation "incl(" i "," h ")" => Submodule.inclusion (antitone_positiveStep
 section Interval
 
 variable (i : {i // 0 < b i}) {n l : ℤ} (h : n ≤ l)
-
-/-- The order-`k` bound lies in the deeper step as soon as its
-weighted width covers the interval. -/
-theorem pow_smul_top_le_range_inclusion_positiveStep {k : ℕ} (hk : l ≤ n + k • b i) :
-    (I) ^ k • (⊤ : Submodule R[X] (P i n)) ≤ LinearMap.range incl(i,h) := by
-  rw [range_inclusion, Ideal.span_singleton_pow, ideal_span_singleton_smul,
-    ← TauCeti.range_lsmul_eq_smul_top, ← TauCeti.comap_subtype_map_lsmul,
-    map_lsmul_eq_smul]
-  refine comap_mono (le_trans ?_ (antitone_positiveStep ha hs i hk))
-  clear hk
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', mul_smul, succ_nsmul, ← add_assoc, ← map_lsmul_eq_smul,
-      map_le_iff_le_comap, comap_lsmul_X_positiveStep]
-    exact ih
 
 /-- All deeper steps still embed after completion. -/
 theorem injective_map_inclusion_positiveStep :

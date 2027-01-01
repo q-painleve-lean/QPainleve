@@ -68,11 +68,11 @@ def adicCompletionEquivPi (hz : Function.Injective fun x : M ↦ z • x)
 
 local notation "E" => adicCompletionEquivPi P z hz he hs
 
-theorem adicCompletionEquivPi_apply (x : AdicCompletion I ↥U) (i : ι) :
+@[simp] theorem adicCompletionEquivPi_apply (x : AdicCompletion I ↥U) (i : ι) :
     E x i = AdicCompletion.map I f(i) x := by
   rw [adicCompletionEquivPi, LinearEquiv.ofBijective_apply, LinearMap.pi_apply]
 
-@[simp] theorem adicCompletionEquivPi_of (x : ↥U) (i : ι) :
+@[simp↓] theorem adicCompletionEquivPi_of (x : ↥U) (i : ι) :
     E (of I _ x) i = of I _ (f(i) x) := by
   rw [adicCompletionEquivPi_apply, map_of]
 

@@ -53,7 +53,7 @@ variable (hu : ∀ i, IsPrimitive (v i))
 
 local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
 local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
-  (fun i _ ↦ chart_X_smul_mem_iff he hx j i)
+  (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
 
 local notation "row(" i ")" => rows i (c i)
 local notation "cut" => transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c
@@ -87,7 +87,7 @@ theorem isBaseChange_transverseChart :
   exact isBaseChange_positiveStepCompletion _ _ (bijective_chartPolynomialModule_X_smul R M j)
     (surjective_diagonal_chart (v := v) (x := x) j hD) _ _ cut
 
-include hex hD hq hu hf hp hb in
+include hx hex hD hq hu hf hp hb in
 /-- Each row at the chosen end gives a finite projective module over
 power series. The other end uses the inverse Laurent coordinate. -/
 theorem finite_projective_transverseRow (i : J) :
@@ -110,7 +110,7 @@ theorem finite_projective_transverseRow (i : J) :
 local notation "splitChart" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb c
 local notation "incl(" i "," hl ")" => Submodule.inclusion
   (antitone_positiveStep (b := fun k ↦ ε * x (v k)) (fun k _ ↦ ha k)
-    (fun k _ ↦ chart_X_smul_mem_iff he hx j k) i hl)
+    (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i hl)
 
 /-- Recover every deeper ray condition by testing just its completed
 factor on the formal expansion of a polynomial section. -/
