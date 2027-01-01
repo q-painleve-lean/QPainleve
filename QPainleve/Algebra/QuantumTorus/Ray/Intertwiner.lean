@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 import QPainleve.Algebra.QuantumTorus.Intertwiner
+import TauCeti.Algebra.Module.Submodule.Pointwise
 
 /-! # Testing intertwiners and preservation of equivariant families on a ray -/
 
@@ -68,5 +69,20 @@ theorem IsRayEquivariant.map_eq_iff (hp : IsRayEquivariant a v P)
   refine ⟨fun H ↦ H 0, fun h₀ i ↦ ?_⟩
   exact ((hp.map he).eq_zpow_smul b hm i).trans
     ((congrArg (fun L ↦ (p').X ^ i • L) h₀).trans (hq.eq_zpow_smul b hm i).symm)
+
+/-- For an intertwiner, an inclusion on a primitive ray propagates through
+the whole chain with a fixed offset between the indexings. -/
+theorem IsRayEquivariant.mapsTo_add_iff (hp : IsRayEquivariant a v P)
+    (hq : IsRayEquivariant b v Q) (he : ∀ z, Function.Semiconj e (a z) (b z))
+    (hu : IsPrimitive v) (c d n : ℤ) :
+    Set.MapsTo e (P (c + n)) (Q (d + n)) ↔ Set.MapsTo e (P c) (Q d) := by
+  obtain ⟨l, hl⟩ := isPrimitive_def.mp hu
+  have hn : (n • l) v = n := by simp [hl]
+  have hi := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (n • l))).map b
+  change P (c + n) ≤ (Q (d + n)).comap e ↔ P c ≤ (Q d).comap e
+  rw [← Submodule.map_le_iff_le_comap, ← Submodule.map_le_iff_le_comap, ← hn,
+    ← (isRayEquivariant_def _ _ _).mp (hp.map he) (n • l) c,
+    ← (isRayEquivariant_def _ _ _).mp hq (n • l) d]
+  exact Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)
 
 end QPainleve.IntegralTorus
