@@ -11,8 +11,9 @@ public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
 
 /-! # Scalar extension of simultaneous filtration intervals
 
-A single surjective diagonal at the pointwise maximum of two cuts
-controls all three intersections involved in their subquotient.
+A flat diagonal cokernel at the pointwise maximum of two cuts
+suffices when the numerator remains embedded. With surjectivity
+at that cut one can instead check individual rows.
 The two cuts need not be comparable.
 -/
 
@@ -53,17 +54,23 @@ private theorem surjective_of_cut_sup
 
 include hf
 
-/-- For crossing cuts, it suffices to compare each pair of endpoints with
-its tighter bound. No order assumption outside those endpoints is needed. -/
+/-- For crossing cuts, a flat diagonal cokernel at the tighter bound suffices.
+No order assumption outside those endpoints is needed. -/
 theorem toSpanSubquotient_intersectionStep_of_injective
     (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i))
-    (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
+    [hk : Module.Flat R ((∀ i, M ⧸ P i ((c ⊔ l) i)) ⧸
+      LinearMap.range (filtrationDiagonal P (c ⊔ l)))]
     (hi : Injective ((intersectionStep P c).subtype.lTensor S)) :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
   rw [intersectionStep_def, intersectionStep_def]
   rw [intersectionStep_def] at hi
-  exact hf.toSpanSubquotient_iInf_of_injective _ _ (surjective_of_cut_sup he hs)
-    hi (span_image_inf_of_cut_sup he)
+  let D (A : ι → Submodule R M) :=
+    Module.Flat R ((∀ i, M ⧸ A i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (A i).mkQ))
+  rw [filtrationDiagonal_def] at hk
+  change D (fun i ↦ P i ((c ⊔ l) i)) at hk
+  rw [funext he] at hk
+  unfold D at hk
+  exact hf.toSpanSubquotient_iInf_of_injective _ _ hi (span_image_inf_of_cut_sup he)
 
 /-- Tensoring need only preserve the individual numerator inclusions on rows
 where the first endpoint is not contained in the second. -/

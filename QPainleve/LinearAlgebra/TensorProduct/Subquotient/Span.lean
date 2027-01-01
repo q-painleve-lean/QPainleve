@@ -71,18 +71,18 @@ theorem toSpanSubquotient_iInf_of_span_image_iInf {ι : Sort*}
   rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq]
   exact span_image_iInf_inf_of_span_image_iInf U V hd he
 
-/-- For two finite families, simultaneous lifting modulo the pairwise
-intersections reduces scalar extension of the interval to extension of
-each pairwise intersection. The latter is automatic for comparable pairs. -/
+/-- For two finite families, flatness of the diagonal cokernel for the
+pairwise intersections suffices when each intersection extends correctly. -/
 theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))
+    [Module.Flat R ((∀ i, M ⧸ (U i ⊓ V i : Submodule R M)) ⧸
+      range (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))]
     (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   exact hf.toSpanSubquotient_iInf_of_span_image_iInf U V
-    (hf.span_image_iInf_of_surjective_pi_mkQ _ hs) hi he
+    (hf.span_image_iInf_of_flat_cokernel_pi_mkQ _) hi he
 
 /-- Independent lifts in the source identify the simultaneous subquotient
 with the product of the rows. If each row extends, the simultaneous one does too.
