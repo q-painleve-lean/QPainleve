@@ -42,9 +42,10 @@ open scoped TorusAtZero
 /-- Embedding the polynomial lattice into Laurent expansions of the glued bundle. -/
 def chartExpansion : L.chart i →ₗ[Polynomial R] torusExpansionModule R E i := by
   let := chartPolynomialModule R M i
+  let := chartPolynomialModule R Γ(E, U) i
   let := laurentModuleAt R E i
-  let := Module.compHom Γ(E, U) (algebraMap (Polynomial R) R[T;T⁻¹])
-  have := IsScalarTower.of_compHom (Polynomial R) R[T;T⁻¹] Γ(E, U)
+  have : IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(E, U) :=
+    isScalarTower_chartPolynomialModule_laurentModuleAt R E i
   exact ((torusExpansion R E i).restrictScalars (Polynomial R)).comp
     ((L.gluedPolynomialEquiv i).symm.toLinearMap.comp (L.chart i).subtype)
 
@@ -82,33 +83,17 @@ theorem isBaseChange_formalExpansion : IsBaseChange R⟦X⟧ (L.formalExpansion 
   let := chartPolynomialModule R M i
   let := chartPolynomialModule R Γ(E, U) i
   let := laurentModuleAt R E i
-  have := isScalarTower_chartPolynomialModule_laurentModuleAt R E i
+  have : IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(E, U) :=
+    isScalarTower_chartPolynomialModule_laurentModuleAt R E i
   let Λ := chartPolynomialLattice L.bundle.property i
-  have hmem (x : L.chart i) : (L.gluedPolynomialEquiv i).symm x.val ∈ Λ.toSubmodule := by
-    rw [ProjectiveLattice.mem_toSubmodule, ← SetLike.mem_coe, coe_chartPolynomialLattice,
-      L.gluedPolynomialEquiv_symm_apply]
-    have hx : x.val ∈ L.gluedLaurentEquiv '' chartRange R E i := by
-      rw [L.gluedLaurentEquiv_image_chartRange]
-      exact x.property
-    obtain ⟨y, hy, hxy⟩ := hx
-    rwa [← hxy, L.gluedLaurentEquiv.symm_apply_apply]
-  have hmem' (y : Λ.toSubmodule) : L.gluedPolynomialEquiv i y.val ∈ L.chart i := by
-    rw [L.gluedPolynomialEquiv_apply, ← SetLike.mem_coe, ← L.gluedLaurentEquiv_image_chartRange]
-    refine ⟨y.val, ?_, rfl⟩
-    rw [← coe_chartPolynomialLattice L.bundle.property i]
-    exact y.property
-  let eSource : L.chart i ≃ₗ[Polynomial R] Λ.toSubmodule :=
-    { toFun := fun x ↦ ⟨(L.gluedPolynomialEquiv i).symm x.val, hmem x⟩
-      invFun := fun y ↦ ⟨L.gluedPolynomialEquiv i y.val, hmem' y⟩
-      left_inv := fun x ↦ Subtype.ext ((L.gluedPolynomialEquiv i).apply_symm_apply x.val)
-      right_inv := fun y ↦ Subtype.ext ((L.gluedPolynomialEquiv i).symm_apply_apply y.val)
-      map_add' := fun x y ↦ Subtype.ext ((L.gluedPolynomialEquiv i).symm.map_add x.val y.val)
-      map_smul' := fun p x ↦ Subtype.ext <| by
-        change (L.gluedPolynomialEquiv i).symm (p • x.val) =
-          p • (L.gluedPolynomialEquiv i).symm x.val
-        have h := (L.gluedPolynomialEquiv i).symm.map_smul p x.val
-        rw [← algebraMap_smul R[T;T⁻¹] p ((L.gluedPolynomialEquiv i).symm x.val)]
-        exact h }
+  have h : Λ.toSubmodule.map (L.gluedPolynomialEquiv i).toLinearMap = L.chart i := by
+    apply SetLike.coe_injective
+    rw [Submodule.map_coe, LinearEquiv.coe_toLinearMap,
+      show ⇑(L.gluedPolynomialEquiv i) = ⇑L.gluedLaurentEquiv from
+        funext (L.gluedPolynomialEquiv_apply i)]
+    change L.gluedLaurentEquiv '' (Λ : Set Γ(E, U)) = (L.chart i : Set M)
+    rw [coe_chartPolynomialLattice, L.gluedLaurentEquiv_image_chartRange]
+  let eSource := ((L.gluedPolynomialEquiv i).ofSubmodules Λ.toSubmodule (L.chart i) h).symm
   let mkBase {V : Type u} [AddCommGroup V] [Module R[T;T⁻¹] V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
       [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
       {j : Γ(E, U) →ₗ[R[T;T⁻¹]] V} (hj : IsBaseChange R⸨X⸩ j) :

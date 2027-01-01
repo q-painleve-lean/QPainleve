@@ -247,18 +247,16 @@ def torsionQuotientSubmoduleOrderIso :
     {B : Submodule S N // Module.IsTorsion' (N ⧸ B) (Submonoid.powers (algebraMap R S z))} :=
   let eL : {A : Submodule R M // Module.IsTorsion' (M ⧸ A) (Submonoid.powers z)} ≃o
       {A : Submodule R M // (Ideal.span {z}).primaryComponent (M ⧸ A) = ⊤} :=
-    { toEquiv := Equiv.subtypeEquivRight fun A ↦ by
-        simp only [eq_top_iff', Ideal.mem_primaryComponent_span_singleton_iff,
-          isTorsion'_powers_iff]
-      map_rel_iff' := Iff.rfl }
+    Subtype.orderIso fun A ↦ by
+      simp only [eq_top_iff', Ideal.mem_primaryComponent_span_singleton_iff,
+        isTorsion'_powers_iff]
   let eR : {B : Submodule S N //
-        ((Ideal.span {z}).map (algebraMap R S)).primaryComponent (N ⧸ B) = ⊤} ≃o
+      ((Ideal.span {z}).map (algebraMap R S)).primaryComponent (N ⧸ B) = ⊤} ≃o
       {B : Submodule S N // Module.IsTorsion' (N ⧸ B) (Submonoid.powers (algebraMap R S z))} :=
-    { toEquiv := Equiv.subtypeEquivRight fun B ↦ by
-        rw [Ideal.map_span, Set.image_singleton]
-        simp only [eq_top_iff', Ideal.mem_primaryComponent_span_singleton_iff,
-          isTorsion'_powers_iff]
-      map_rel_iff' := Iff.rfl }
+    Subtype.orderIso fun B ↦ by
+      rw [Ideal.map_span, Set.image_singleton]
+      simp only [eq_top_iff', Ideal.mem_primaryComponent_span_singleton_iff,
+        isTorsion'_powers_iff]
   (eL.trans (hf.primaryComponentSubmoduleOrderIso (I := Ideal.span {z})
     (fun n ↦ Ideal.span_singleton_pow z n ▸ hq n))).trans eR
 

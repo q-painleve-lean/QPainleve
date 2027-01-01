@@ -96,6 +96,31 @@ structure PolynomialLattices where
 
 variable {R M}
 
+namespace PolynomialLattices
+
+variable [Module R M] [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
+
+/-- The chart over the common coefficient ring, forgetting the choice of
+polynomial coordinate. -/
+def baseChart (i : Fin 2) : Submodule R M :=
+  letI := chartPolynomialModule R M i
+  letI := isScalarTower_chartPolynomialModule R M i
+  (L.chart i).restrictScalars R
+
+/-- Express the base chart as the restriction of the polynomial lattice. -/
+theorem baseChart_eq_restrictScalars (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := isScalarTower_chartPolynomialModule R M i
+    L.baseChart i = (L.chart i).restrictScalars R := by rfl
+
+@[simp] theorem mem_baseChart (i : Fin 2) {x : M} : x ∈ L.baseChart i ↔ x ∈ L.chart i :=
+  by rfl
+
+@[simp] theorem coe_baseChart (i : Fin 2) : (L.baseChart i : Set M) = (L.chart i : Set M) :=
+  by rfl
+
+end PolynomialLattices
+
 /-- Two lattice pairs agree when their submodules agree in each chart. -/
 @[ext] theorem PolynomialLattices.ext {L K : PolynomialLattices R M}
     (h : ∀ i, L.chart i = K.chart i) : L = K := by
@@ -280,15 +305,19 @@ theorem gluedLaurentEquiv_symm_apply (x : M) :
 /-- In either chart coordinate the gluing comparison is polynomial-linear. -/
 def gluedPolynomialEquiv (i : Fin 2) :
     letI := chartPolynomialModule R M i
+    letI := chartPolynomialModule R Γ(E, U) i
     letI := laurentModuleAt R E i
-    letI := Module.compHom Γ(E, U) (algebraMap (Polynomial R) R[T;T⁻¹])
     Γ(E, U) ≃ₗ[Polynomial R] M := by
   let e := L.gluedLaurentEquiv.symm.toAddEquiv
   let := chartPolynomialModule R M i
+  let := chartPolynomialModule R Γ(E, U) i
   let := laurentModuleAt R E i
-  let := Module.compHom Γ(E, U) (algebraMap (Polynomial R) R[T;T⁻¹])
+  have : IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(E, U) :=
+    isScalarTower_chartPolynomialModule_laurentModuleAt R E i
   exact LinearEquiv.symm (e.toLinearEquiv
     (R := Polynomial R) fun p x ↦ by
+      change L.gluedLaurentEquiv.symm (p • x) = p • L.gluedLaurentEquiv.symm x
+      rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹] p (L.gluedLaurentEquiv.symm x)]
       change L.gluedLaurentEquiv.symm (p • x) =
         Polynomial.toLaurent p • L.gluedLaurentEquiv.symm x
       rw [chartPolynomialModule_smul,
