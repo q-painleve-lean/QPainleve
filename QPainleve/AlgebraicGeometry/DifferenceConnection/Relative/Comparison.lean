@@ -96,7 +96,7 @@ instance isEquivalence_pullback (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p
 
 /-- Pullback by an equivariant isomorphism of schemes preserves and reflects
 isomorphism of relative difference connections. -/
-theorem nonempty_iso_pullback_iff_of_isIso (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p)
+@[simp] theorem nonempty_iso_pullback_iff_of_isIso (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p)
     (E F : RelativeDifferenceConnection σ I) :
     Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔ Nonempty (E ≅ F) :=
   (Functor.FullyFaithful.ofFullyFaithful (pullback p e I)).nonempty_iso_obj_iff

@@ -117,9 +117,9 @@ theorem FppfLocallyIsomorphic.hasNonpositiveGeometricInvariantDegrees_qShiftPull
     ((fppfLocallyIsomorphic_qShiftPullback_iff q E F A A).mpr h)
 
 /-- The geometric degree test itself is fppf local on every test algebra. -/
-theorem fppfLocally_hasNonpositiveGeometricInvariantDegrees_iff :
+@[simp] theorem fppfLocally_hasNonpositiveGeometricInvariantDegrees_iff :
     FppfLocally (R := R) (fun B _ _ ↦
-      HasNonpositiveGeometricInvariantDegrees (q.map (algebraMap R B).toMonoidHom)
+      HasNonpositiveGeometricInvariantDegrees (q.map (algebraMap R B : R →* B))
         (D(B).obj E)) A ↔
       HasNonpositiveGeometricInvariantDegrees qA (D(A).obj E) := by
   refine ⟨fun h ↦ ?_, fun h ↦ HasFppfWitness.fppfLocally _ (HasFppfWitness.of _ h)⟩
