@@ -219,7 +219,7 @@ formal coordinate. -/
   have he := D.lattice_add_mul_period k 1 j
   rw [mul_one, zpow_one] at he
   exact he.trans (units_smul_eq_smul_of_val_eq
-    (congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm) _)
+    (val_unitX.trans PowerSeries.coe_X.symm) _)
 
 section
 

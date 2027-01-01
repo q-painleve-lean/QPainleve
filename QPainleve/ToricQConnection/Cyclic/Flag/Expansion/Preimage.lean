@@ -64,17 +64,14 @@ theorem expansionStep_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.expansio
     D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
   rw [expansionStep, expansionStep, lattice_first]
 
-private theorem val_unitX_eq :
-    (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) = algebraMap R⟦X⟧ R⸨X⸩ PowerSeries.X :=
-  congrArg Units.val algebraMap_isUnit_X_unit_eq_unitX.symm
-
 /-- All refinements are exhaustive, even for an arbitrary expansion. -/
 theorem iSup_expansionStep (j : Fin (r + 1)) :
     ⨆ k : ℤ, D.expansionStep f k j = ⊤ := by
   apply top_unique
   intro w _
   obtain ⟨i, hi⟩ := (fg_span_singleton (R := R⟦X⟧) (f w)).exists_le_zpow_smul
-    val_unitX_eq (Q := lat(0,j)) (by rw [(D.lattice 0 j).span_eq_top]; exact Set.subset_univ _)
+    (val_unitX.trans PowerSeries.coe_X.symm) (Q := lat(0,j)) (by
+      rw [(D.lattice 0 j).span_eq_top]; exact Set.subset_univ _)
   apply le_iSup (fun k ↦ D.expansionStep f k j) (0 + m * i)
   change f w ∈ lat(0 + m * i,j)
   rw [lattice_add_mul_period]
@@ -90,7 +87,8 @@ theorem iInf_expansionStep (j : Fin (r + 1)) :
   constructor
   · intro h
     apply (mem_bot R⟦X⟧).mp
-    rw [← iInf_zpow_smul_eq_bot val_unitX_eq hc.toIsHausdorff]
+    rw [← iInf_zpow_smul_eq_bot («z» := z)
+      (val_unitX.trans PowerSeries.coe_X.symm) hc.toIsHausdorff]
     exact (mem_iInf _).mpr fun i ↦ by
       rw [← D.lattice_add_mul_period 0 i j]
       exact h (0 + m * i)
