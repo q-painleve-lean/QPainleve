@@ -38,6 +38,15 @@ namespace CutsOutOn
 
 variable {P : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {I J : Ideal A}
 
+/-- The sum of defining ideals cuts out the simultaneous conditions. -/
+theorem iSup {ι : Type*} {K : ι → Ideal A}
+    {Q : ι → ∀ (T : Type u) [CommRing T] [Algebra R T], Prop}
+    (h : ∀ i, (K i).CutsOutOn (Q i)) :
+    (⨆ i, K i).CutsOutOn (R := R) (fun T _ _ ↦ ∀ i, Q i T) := by
+  intro T _ _ f
+  rw [iSup_le_iff]
+  exact forall_congr' fun i ↦ h i f
+
 /-- It suffices to test on scalar towers. -/
 theorem of_isScalarTower (h : ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T]
     [IsScalarTower R A T], P T ↔ I ≤ RingHom.ker (algebraMap A T)) : I.CutsOutOn P := by

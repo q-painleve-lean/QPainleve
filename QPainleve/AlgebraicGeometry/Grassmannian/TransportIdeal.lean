@@ -1,0 +1,88 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Grassmannian.Incidence
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineEvaluation.TransportIdeal
+public import QPainleve.RingTheory.Grassmannian.MapIncidence
+import QPainleve.AlgebraicGeometry.Modules.Sections.Finite
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
+
+/-! # Incidence ideals for transport on a closed restriction -/
+
+public noncomputable section
+
+open CategoryTheory AlgebraicGeometry TauCeti.AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
+open CategoryTheory.Limits hiding pullback
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+variable {X Y : Scheme.{u}} (j : Y ⟶ X)
+    [IsAffine Y]
+    {R : Type u} [CommRing R]
+    [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))] [j.IsOver (Spec (.of R))]
+    {M N : X.Modules} (f : M ⟶ N)
+    [((pullback j).obj M).IsQuasicoherent]
+    (U : Subobject M) (V : Subobject N)
+    [((pullback j).obj U).IsQuasicoherent] [((pullback j).obj V).IsQuasicoherent]
+
+variable [IsIso ((pullbackPushforwardAdjunction j).unit.app (cokernel U.arrow))]
+    [IsIso ((pullbackPushforwardAdjunction j).unit.app (cokernel V.arrow))]
+    {k l : ℕ} (hU : isVectorBundleOfRank (Spec (.of R)) k
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel U.arrow)))
+    (hV : isVectorBundleOfRank (Spec (.of R)) l
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel V.arrow)))
+
+section
+
+variable [((pullback j).obj N).IsQuasicoherent]
+
+local notation "P" => restrictionGrassmannian j U.arrow R hU
+local notation "Q" => restrictionGrassmannian j V.arrow R hV
+
+/-- When both quotients have constant rank over the base, the transport ideal is
+the incidence ideal of the two associated Grassmannian points. -/
+theorem restrictionTransportIdeal_eq_mapIncidenceLocus :
+    j.restrictionTransportIdeal R f U V =
+      (P).mapIncidenceLocus (((pullback j).map f).globalSectionsMap R) (Q) := by
+  rw [restrictionTransportIdeal_def, Module.Grassmannian.mapIncidenceLocus_eq_inclusionIdeal,
+    restrictionGrassmannian_toSubmodule, restrictionGrassmannian_toSubmodule]
+
+include hU hV in
+/-- Finiteness of the restriction over the base and finite type of the restricted
+ambient source suffice for finite generation of the transport ideal. -/
+theorem restrictionTransportIdeal_fg [IsFinite (Y ↘ Spec (.of R))]
+    [((pullback j).obj M).IsFiniteType] :
+    (j.restrictionTransportIdeal R f U V).FG := by
+  have := finite_globalSections_of_isFiniteType_pushforward R ((pullback j).obj M)
+  rw [j.restrictionTransportIdeal_eq_mapIncidenceLocus f U V hU hV]
+  exact Module.Grassmannian.mapIncidenceLocus_fg _ _ _ ((P).fg_toSubmodule.map _)
+
+end
+
+variable [IsClosedImmersion j] [N.IsQuasicoherent]
+
+omit [((pullback j).obj M).IsQuasicoherent]
+  [IsIso ((pullbackPushforwardAdjunction j).unit.app (cokernel U.arrow))] in
+include hV in
+/-- For the universal test only the target stage needs to define a
+Grassmannian point on the restriction. -/
+theorem cutsOutOn_restrictionTransportIdeal_of_isVectorBundleOfRank :
+    (j.restrictionTransportIdeal R f U V).CutsOutOn
+      (R := R) (fun S _ _ ↦
+        let p := Limits.pullback.fst (X ↘ Spec (.of R)) (Spec.algebraMap R S)
+        (pulled p V).Factors ((pulled p U).arrow ≫ (pullback p).map f)) := by
+  have : Module.Projective R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map V.arrow).globalSectionsMap R)) := by
+    rw [← j.restrictionGrassmannian_toSubmodule V.arrow R hV]
+    infer_instance
+  exact j.cutsOutOn_restrictionTransportIdeal R f U V
+    ((j.kernelSubobject_unit_le_iff_isIso_unit_cokernel V).mpr inferInstance)
+
+end AlgebraicGeometry.Scheme.Hom
