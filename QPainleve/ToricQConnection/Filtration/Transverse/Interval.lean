@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Coefficients
 public import TauCeti.Algebra.Algebra.Tower
-import QPainleve.LinearAlgebra.Dual.Primitive
 
 /-! # Jets between transverse charts at arbitrary cuts -/
 

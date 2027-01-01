@@ -24,16 +24,16 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
     (hD : Surjective (filtrationDiagonal P d))
-    (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (ha : ∀ i, Antitone (P i))
     {S W : Type*} [CommRing S] [Algebra R S] [AddCommGroup W]
     [Module R W] [Module S W] [IsScalarTower R S W]
     {f : M →ₗ[R] W} (hf : IsBaseChange S f)
 
-include hD he ha hf in
+include hD hf in
 /-- Simultaneous bounds on any open half-space commute with arbitrary
 coefficient change. Only the rays in the open half-space need be finite. -/
 theorem mem_span_image_halfSpace_iff (m : Dual ℤ N) [Finite {i // 0 < m (v i)}]
+    (he : ∀ i, 0 < m (v i) → IsRayEquivariant a (v i) (P i))
+    (ha : ∀ i, 0 < m (v i) → Antitone (P i))
     (c : ι → ℤ) (y : W) :
     y ∈ span S (f '' {z | ∀ i, 0 < m (v i) → z ∈ P i (c i)}) ↔
       ∀ i, 0 < m (v i) → y ∈ span S (f '' P i (c i)) := by
@@ -43,7 +43,7 @@ theorem mem_span_image_halfSpace_iff (m : Dual ℤ N) [Finite {i // 0 < m (v i)}
   have hs : Surjective (filtrationDiagonal F b) := by
     rw [filtrationDiagonal_def]
     exact surjective_pi_mkQ_of_positive_character hD Subtype.val_injective
-      (fun i : I ↦ he i) (fun i ↦ ha i) m (fun i ↦ i.property) (fun i ↦ c i)
+      (fun i : I ↦ he i i.property) (fun i ↦ ha i i.property) m (fun i ↦ i.property) b
   have eq : {z | ∀ i, 0 < m (v i) → z ∈ P i (c i)} = (intersectionStep F b : Set M) := by
     ext z
     simp [intersectionStep_def, I, F, b]

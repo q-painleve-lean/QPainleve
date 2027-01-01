@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Polynomial.Laurent.Basic
+public import QPainleve.Algebra.Polynomial.Laurent.TensorProduct
 public import QPainleve.Algebra.QuantumTorus.Projection.Basic
 public import QPainleve.Algebra.QuantumTorus.WeightAction.BaseChange
 
@@ -33,20 +33,17 @@ theorem baseChangeAction_projectionX :
     baseChangeAction_of, LinearMap.baseChange_smul, Units.coe_map]
   exact algebraMap_smul S (q : R) _
 
-/-- On the two Laurent modules the coefficient map intertwines the
-variable. No complementary character or primitivity is required. -/
-theorem one_tmul_T_one_smul_projection (z : M) :
+/-- The coefficient map intertwines the full transverse Laurent action.
+No complementary character or primitivity is required. -/
+theorem one_tmul_laurent_smul_projection (p : R[T;T⁻¹]) (z : M) :
     letI := Module.compHom M
       (laurentEval (R := R) (Units.map a.toMonoidHom (o.projectionX h q x))).toRingHom
     letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
       (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
-    (1 : S) ⊗ₜ[R] ((T 1 : R[T;T⁻¹]) • z) = (T 1 : S[T;T⁻¹]) • ((1 : S) ⊗ₜ[R] z) := by
-  change _ ⊗ₜ[R] ((laurentEval (R := R)
-    (Units.map a.toMonoidHom (o.projectionX h q x)) (T 1)) z) =
-    (laurentEval (R := S)
-      (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x)) (T 1)) _
-  rw [laurentEval_T_one, laurentEval_T_one]
-  change _ ⊗ₜ[R] (a (o.projectionX h q x) z) = baseChangeAction a S (o.projectionX h qS x) _
-  rw [baseChangeAction_projectionX, LinearMap.baseChange_tmul]
+    (1 : S) ⊗ₜ[R] (p • z) =
+      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • ((1 : S) ⊗ₜ[R] z) :=
+  tmul_laurent_smul_of_baseChange (Units.map a.toMonoidHom (o.projectionX h q x))
+    (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))
+    (baseChangeAction_projectionX a S x) 1 p z
 
 end QPainleve.IntegralTorus

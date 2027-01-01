@@ -11,7 +11,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Coefficients
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
 import QPainleve.Algebra.Ring.Units
-import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.RingTheory.Pure.Basic
 import TauCeti.RingTheory.Flat.Pi
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
@@ -92,13 +91,50 @@ theorem mem_span_image_transverseLattices_chart_iff
       else ∀ i, x (v i) < 0 → z ∈ span S (f '' P i (c i)) := by
   rw [coe_transverseLattices_chart]
   split
-  · exact mem_span_image_halfSpace_iff hD he ha hsc x c z
-  · simpa using mem_span_image_halfSpace_iff hD he ha hsc (-x) c z
+  · exact mem_span_image_halfSpace_iff hD hsc x (fun i _ ↦ he i) (fun i _ ↦ ha i) c z
+  · simpa using mem_span_image_halfSpace_iff hD hsc (-x) (fun i _ ↦ he i) (fun i _ ↦ ha i) c z
 
-/-- Recomputing a transverse chart gives precisely the span of the old
-chart. Together with `one_tmul_T_one_smul_projection` this identifies
-the lattices in the same Laurent module. -/
+/-- Each extended chart imposes the extended bounds on its own half-space. -/
 @[simp] theorem coe_transverseLatticesBaseChange_chart (j : Fin 2) :
+    letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
+      (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
+    ((transverseLatticesBaseChange ha hex hD hq he hu hf hp hx hb c S).chart j :
+        Set (S ⊗[R] M)) =
+      if j = 0 then {z | ∀ i, 0 < x (v i) → z ∈ (P i (c i)).baseChange S}
+      else {z | ∀ i, x (v i) < 0 → z ∈ (P i (c i)).baseChange S} := by
+  dsimp only [transverseLatticesBaseChange]
+  erw [coe_transverseLattices_chart]
+
+@[simp] theorem mem_transverseLatticesBaseChange_chart (j : Fin 2) {z : S ⊗[R] M} :
+    letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
+      (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
+    z ∈ (transverseLatticesBaseChange ha hex hD hq he hu hf hp hx hb c S).chart j ↔
+      if j = 0 then ∀ i, 0 < x (v i) → z ∈ (P i (c i)).baseChange S
+      else ∀ i, x (v i) < 0 → z ∈ (P i (c i)).baseChange S := by
+  rw [← SetLike.mem_coe, coe_transverseLatticesBaseChange_chart]
+  split <;> rfl
+
+local notation "G" => fun i n ↦ Submodule.baseChange S (P i n)
+
+/-- Any witnesses for the extended hypotheses give the same lattice pair
+as recomputation from the original data. -/
+theorem transverseLatticesBaseChange_eq
+    (ha' : ∀ i, Antitone (G i)) (hex' : ∀ i, ⨆ n, G i n = ⊤)
+    (hD' : Function.Surjective (filtrationDiagonal G d))
+    [Module.Finite S (intersectionStep G d)] [Projective S (intersectionStep G d)]
+    (hq' : ∀ n : ℕ, 0 < n → IsUnit ((qS : S) ^ n - 1))
+    (he' : ∀ i, IsRayEquivariant (baseChangeAction a S) (v i) (G i))
+    (hf' : ∀ i, Module.Finite S ((G i 0).Subquotient (G i 1)))
+    (hp' : ∀ i, Projective S ((G i 0).Subquotient (G i 1))) :
+    letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
+      (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
+    transverseLatticesBaseChange ha hex hD hq he hu hf hp hx hb c S =
+      transverseLattices ha' hex' hD' hq' he' hu hf' hp' hx hb c := by
+  unfold transverseLatticesBaseChange
+  rfl
+
+/-- Recomputing a transverse chart gives precisely the span of the old chart. -/
+theorem coe_transverseLatticesBaseChange_chart_eq_span (j : Fin 2) :
     letI := Module.compHom M (laurentEval (R := R) X).toRingHom
     letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
       (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
@@ -110,8 +146,7 @@ the lattices in the same Laurent module. -/
   rw [SetLike.mem_coe, SetLike.mem_coe,
     mem_span_image_transverseLattices_chart_iff ha hex hD hq he hu hf hp hx hb c S
       (TensorProduct.isBaseChange R M S)]
-  dsimp only [transverseLatticesBaseChange]
-  erw [← SetLike.mem_coe, coe_transverseLattices_chart]
-  split <;> simp only [Set.mem_ofPred, baseChange_eq_span, Submodule.map_coe]
+  rw [mem_transverseLatticesBaseChange_chart]
+  simp only [baseChange_eq_span, Submodule.map_coe]
 
 end QPainleve.IntegralTorus

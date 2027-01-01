@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
-import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import TauCeti.RingTheory.TensorProduct.BaseChange.Kernel
+import Mathlib.RingTheory.TensorProduct.IsBaseChangeRightExact
 
 /-! # Scalar extension of quotient presentations -/
 
@@ -30,19 +31,14 @@ relations generate the new ones. No flatness is required. -/
 theorem quotient_iff_ker_eq_span_image (hp : Surjective p) (hq : Surjective q)
     (h : ∀ x, g (p x) = q (f x)) :
     IsBaseChange S g ↔ ker q = span S (f '' ker p) := by
-  have hc : (g.liftBaseChange S).comp (p.baseChange S) = q.comp hf.equiv.toLinearMap := by
-    rw [hf.equiv_toLinearMap]
-    exact liftBaseChange_comp_baseChange S (LinearMap.ext h)
-  have hs : Surjective (g.liftBaseChange S) := by
-    have := hq.comp hf.equiv.surjective
-    change Surjective (q.comp hf.equiv.toLinearMap) at this
-    rw [← hc, LinearMap.coe_comp] at this
-    exact Surjective.of_comp this
-  rw [IsBaseChange.iff_liftBaseChange_bijective, Bijective, and_iff_left hs,
-    ← ker_eq_bot, ← (comap_injective_of_surjective (p.baseChange_surjective S hp)).eq_iff,
-    ← ker_comp, hc, comap_bot, ker_comp, ker_baseChange_of_surjective S p hp,
-    hf.span_image_eq_map_baseChange,
-    ← (comap_injective_of_surjective (f := hf.equiv.toLinearMap) hf.equiv.surjective).eq_iff,
-    comap_map_eq_of_injective hf.equiv.injective]
+  refine ⟨fun hg ↦ hf.ker_eq_span_image_ker_of_surjective hg hp q (fun x ↦ (h x).symm), ?_⟩
+  intro hk
+  refine IsBaseChange.of_right_exact S (TensorProduct.mk R S (ker p) 1) f g
+    (f' := (f.comp (ker p).subtype).liftBaseChange S) (g' := q) ?_ (LinearMap.ext h)
+    (TensorProduct.isBaseChange R (ker p) S) hf (exact_subtype_ker_map p) hp ?_ hq
+  · ext x
+    simp
+  · rw [LinearMap.exact_iff, range_liftBaseChange, LinearMap.range_comp,
+      Submodule.range_subtype, Submodule.map_coe, hk]
 
 end IsBaseChange
