@@ -45,8 +45,9 @@ def ofRescale (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     rw [rescale_val_unitX_zpow, hp, ← PowerSeries.algebraMap_eq,
       ← IsScalarTower.algebraMap_apply, mul_comm]
   · intro r
-    rw [algebraMap_eq_C]
-    exact rescale_C p r
+    change rescale p (algebraMap R R⸨X⸩ r) = _
+    rw [← mul_one (algebraMap R R⸨X⸩ r), TauCeti.laurentSeries_algebraMap_mul_eq_smul,
+      _root_.map_smul, map_one]
 
 variable (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) (hp : p ^ s = q)
 
