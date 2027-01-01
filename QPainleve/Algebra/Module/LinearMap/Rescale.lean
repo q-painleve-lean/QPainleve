@@ -17,12 +17,12 @@ public section
 
 open Submodule
 
-variable {R S M N : Type*} [Semiring R] [CommSemiring S]
-    [AddCommMonoid M] [Module R M] [Module S M]
-    [AddCommMonoid N] [Module R N] [Module S N] [SMulCommClass S R N]
-    {z : S} {c : R}
+section
 
-local notation "I" => Ideal.span (singleton z : Set S)
+variable {R S M N : Type*} [Semiring R] [Monoid S]
+    [AddCommMonoid M] [Module R M] [MulAction S M]
+    [AddCommMonoid N] [Module R N] [MulAction S N] [SMulCommClass S R N]
+    {z : S} {c : R}
 
 namespace LinearMap
 
@@ -36,6 +36,23 @@ theorem map_pow_smul_of_rescale (n : ℕ) (x : M) :
   have hc : Function.Commute (fun x : N ↦ c • x) (z • ·) := fun x ↦
     (smul_comm z c x).symm
   simpa only [hc.comp_iterate, smul_iterate, Function.comp_apply] using hs.iterate_right n x
+
+end LinearMap
+
+end
+
+variable {R S M N : Type*} [Semiring R] [CommSemiring S]
+    [AddCommMonoid M] [Module R M] [Module S M]
+    [AddCommMonoid N] [Module R N] [Module S N] [SMulCommClass S R N]
+    {z : S} {c : R}
+
+local notation "I" => Ideal.span (singleton z : Set S)
+
+namespace LinearMap
+
+variable {f : M →ₗ[R] N} (h : ∀ x, f (z • x) = c • z • f x)
+
+include h
 
 /-- Parameter rescaling preserves all powers of the principal ideal. -/
 theorem mem_pow_smul_top_of_rescale (n : ℕ) (x : M)
@@ -67,8 +84,9 @@ namespace Module.End
 variable {f : Module.End R M}
     (h : ∀ x, f (z • x) = c • z • f x)
 
-include h in
-theorem pow_apply_smul_of_rescale (n : ℕ) (x : M) :
+theorem pow_apply_smul_of_rescale {R S M : Type*} [Semiring R] [AddCommMonoid M]
+    [Module R M] [SMul S M] {z : S} {c : R} {f : Module.End R M}
+    (h : ∀ x, f (z • x) = c • z • f x) (n : ℕ) (x : M) :
     (f ^ n) (z • x) = c ^ n • z • (f ^ n) x := by
   have hs (k : ℕ) : Function.Semiconj f (fun y ↦ c ^ k • z • y)
       (fun y ↦ c ^ (k + 1) • z • y) := fun y ↦ by

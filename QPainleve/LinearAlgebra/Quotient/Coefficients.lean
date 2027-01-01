@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.Tactic.Lift
 
 /-!
 # Coordinates on a submodule quotient over a smaller ring
@@ -34,6 +33,19 @@ def coefficientLift (hf : ∀ x ∈ P, f x = 0) : (M ⧸ P) →ₗ[R] N :=
 
 @[simp] theorem coefficientLift_mk (x : M) :
     P.coefficientLift f hf (Submodule.Quotient.mk x) = f x := by rfl
+
+@[simp] theorem coefficientLift_mkQ :
+    (P.coefficientLift f hf).comp (P.mkQ.restrictScalars R) = f := by
+  ext x
+  exact P.coefficientLift_mk f hf x
+
+/-- The factorization through the quotient determines the descended map. -/
+theorem eq_coefficientLift_iff (g : (M ⧸ P) →ₗ[R] N) :
+    g = P.coefficientLift f hf ↔ g.comp (P.mkQ.restrictScalars R) = f := by
+  refine ⟨fun h ↦ h.symm ▸ P.coefficientLift_mkQ f hf, fun h ↦ ?_⟩
+  ext x
+  obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  exact LinearMap.congr_fun h y
 
 end
 

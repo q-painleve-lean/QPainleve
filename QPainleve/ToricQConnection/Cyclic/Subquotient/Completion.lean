@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Cyclic.Completion
 public import QPainleve.ToricQConnection.Cyclic.Subquotient.Turn
 import QPainleve.RingTheory.AdicCompletion.Filtered.Quotient
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
+import TauCeti.Algebra.Group.Action.Basic
 
 /-! # The first cyclic quotient and its turn after completion -/
 
@@ -19,11 +20,13 @@ open AdicCompletion LinearEquiv Submodule
 
 namespace QPainleve.ToricQConnection.HasCyclicStep
 
-variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S M : Type*} [CommRing R] [CommRing S] [SMul R S]
     [AddCommGroup M] [Module R M] {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
     {L : Submodule R M} [Module S L] [IsScalarTower R S L] {t : S}
     (c : HasCyclicStep z F m a u v L) (h : F * z = smulOfUnit p * z * F)
     (ht : ∀ x : L, (t • x).val = z x.val) (hm : 0 < m)
+
+local instance : SMulCommClass S R L := TauCeti.smulCommClass_of_isScalarTower S
 
 local notation "I" => Ideal.span (singleton t : Set S)
 local notation "W" => AdicCompletion I L

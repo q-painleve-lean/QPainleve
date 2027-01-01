@@ -24,7 +24,7 @@ open AdicCompletion LinearEquiv Submodule
 
 namespace QPainleve.ToricQConnection.HasCyclicStep
 
-variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S M : Type*} [CommRing R] [CommRing S] [SMul R S]
     [AddCommGroup M] [Module R M] {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
     {L : Submodule R M} [Module S L] [IsScalarTower R S L] {t : S}
     (c : HasCyclicStep z F m a u v L) (h : F * z = smulOfUnit p * z * F)

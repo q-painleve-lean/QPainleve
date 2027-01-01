@@ -30,11 +30,14 @@ variable {R S M : Type*} [Semiring R] [CommRing S] [SMul R S]
     (h : ∀ x, f (z • x) = (q : R) • z • f x)
     (hz : IsSMulRegular M z) (hf : Function.Injective f)
 
-local notation "I" => Ideal.span (singleton z : Set S)
-local notation "W" => AdicCompletion I M
-
 local instance : SMulCommClass S R M := TauCeti.smulCommClass_of_isScalarTower S
-local instance : SMulCommClass S R W := TauCeti.smulCommClass_of_isScalarTower S
+local instance {I : Ideal S} : SMulCommClass S R (AdicCompletion I M) :=
+  TauCeti.smulCommClass_of_isScalarTower S
+
+section
+
+variable {I : Ideal S}
+local notation "W" => AdicCompletion I M
 
 /-- A factorization by a scalar and a map with a specified action on
 finite residues extends with that same action on the completion. -/
@@ -63,6 +66,11 @@ theorem mapFiltered_pow_eq_comp_equivFiltered
   intro n x y hy
   rw [LinearEquiv.coe_toLinearMap, equivFiltered_apply, val_mapFiltered_of_eq _ _ hy,
     LinearEquiv.coe_toLinearMap]
+
+end
+
+local notation "I" => Ideal.span (singleton z : Set S)
+local notation "W" => AdicCompletion I M
 
 variable (hp : LinearMap.range (f ^ m) = LinearMap.range (DistribSMul.toLinearMap R M z))
 local notation "F" => mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h)

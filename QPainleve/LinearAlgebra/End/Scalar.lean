@@ -26,15 +26,12 @@ theorem range_smul_id {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R
 
 end LinearMap
 
-/-- If the range of a positive power contains a principal layer, so
-does the range of the operator itself. -/
-theorem Module.End.smul_top_le_range_of_smul_top_le_range_pow
-    {R S M : Type*} [Semiring R] [CommSemiring S] [SMul R S]
-    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
-    {z : S} {f : Module.End R M} {m : ℕ}
-    (hle : (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range (f ^ m))
-    (hm : 0 < m) :
-    (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range f := by
+/-- The range of an operator contains every submodule contained in
+the range of a positive power. -/
+theorem Module.End.le_range_of_le_range_pow
+    {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    {P : Submodule R M} {f : Module.End R M} {m : ℕ}
+    (hle : P ≤ LinearMap.range (f ^ m)) (hm : 0 < m) : P ≤ LinearMap.range f := by
   have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
     (LinearMap.iterateRange f).monotone hm
   rw [pow_one] at he
