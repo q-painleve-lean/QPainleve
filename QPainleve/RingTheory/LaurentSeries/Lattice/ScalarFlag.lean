@@ -8,8 +8,8 @@ module
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.RingTheory.LaurentSeries.Localization
+import QPainleve.RingTheory.PowerSeries.BaseChange
 import TauCeti.LinearAlgebra.Dimension.BaseChange
-import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
 import TauCeti.RingTheory.PowerSeries.Operator
 import TauCeti.RingTheory.Spectrum.Prime.Rank.BaseChange
@@ -22,34 +22,6 @@ open scoped PowerSeries LaurentSeries
 open Submodule TauCeti
 
 namespace TauCeti.ProjectiveLattice
-
-section
-
-variable {R S M N : Type*} [CommSemiring R] [CommRing S] [Algebra R S]
-    [AddCommMonoid M] [Module R⟦X⟧ M]
-    [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [IsScalarTower S S⟦X⟧ N]
-    [Module R⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    {f : M →ₗ[R⟦X⟧] N} {T' : Module.End S N}
-
-local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
-
-/-- The scalar identity descends to the extended interval. The target
-operator need only be linear over the coefficients and preserve the
-extended lower submodule. -/
-theorem scalar_span {K L : Submodule R⟦X⟧ M}
-    (h : K ≤ L) (ht : ∀ x ∈ L, ∃ n : ℕ, (PowerSeries.X : R⟦X⟧) ^ n • x ∈ K) {c : S}
-    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
-    (hK : large(K) ≤ large(K).comap T') :
-    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
-  let g : Module.End S N := T' - c • LinearMap.id
-  change large(L) ≤ large(K).comap g
-  rw [← sup_span_image_eq_restrictScalars_span (f := f) h ht]
-  refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
-    (Submodule.span_image_le_iff.mpr hc)
-
-end
-
-section
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
@@ -114,7 +86,7 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
       obtain ⟨_, ⟨n, rfl⟩, hLK⟩ :=
         exists_smul_mem (Submonoid.powers (PowerSeries.X : R⟦X⟧)) (K b.succ) (K b.castSucc)
       exact fun x hx ↦ ⟨n, hLK x hx⟩
-    have step (b : Fin r) := scalar_span (f := f.restrictScalars R⟦X⟧) (T' := T')
+    have step (b : Fin r) := QPainleve.scalar_span (f := f.restrictScalars R⟦X⟧) (T' := T')
       (c := algebraMap R S (c b)) (hle (Fin.castSucc_le_succ b)) (htor b) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
@@ -128,7 +100,5 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
         exact T'.le_comap_of_scalar
           (hm (Fin.castSucc_le_succ b)) (algebraMap R S (c b)) (step b ih)
     exact step i (stable i.castSucc)
-
-end
 
 end TauCeti.ProjectiveLattice
