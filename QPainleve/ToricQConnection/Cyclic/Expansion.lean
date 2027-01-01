@@ -45,12 +45,7 @@ theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
   change T ^ (m : ℤ) • U.restrictScalars R ≤ T ^ (1 : ℤ) • U.restrictScalars R at h
   rw [zpow_natCast, c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F)
     hF (smulOfUnit_smul p _), zpow_one] at h
-  refine top_unique (le_trans ?_ (sup_le_sup_right h _))
-  have he := LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top
-    (f.coordinate_smul_range_eq_iff.mp hz) hf hU
-  rw [sup_comm, ← hz, ← Submodule.smul_sup', he]
-  intro x _
-  exact ⟨_, mem_top, smul_inv_smul _ _⟩
+  exact LinearMap.sup_range_eq_top_of_coordinate_smul_le h hU hz hf
 
 /-- Approximation on the first cyclic quotient forces spanning on the punctured
 factor. Only forward stability under the cyclic step is needed. -/
@@ -66,8 +61,7 @@ theorem HasCyclicStep.span_range_eq_top {U : Submodule R⟦X⟧ M}
     rw [← SetLike.mem_coe, Submodule.coe_coordinate_smul] at hx
     obtain ⟨y, hy, rfl⟩ := hx
     change (unitX : R⸨X⸩ˣ) • y ∈ Ring.jacobson R⟦X⟧ • U
-    rw [Units.smul_def, val_unitX, ← PowerSeries.coe_X, ← LaurentSeries.coe_algebraMap,
-      IsScalarTower.algebraMap_smul]
+    rw [← coordinate_apply, coordinate_apply_eq_X_smul]
     exact smul_mem_smul (PowerSeries.mem_jacobson_iff.mpr (by simp)) hy
   have hl := hfg.le_span_of_le_smul_sup hd ht hp
   have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)

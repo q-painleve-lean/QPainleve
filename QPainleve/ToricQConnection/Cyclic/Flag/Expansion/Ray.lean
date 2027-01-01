@@ -76,10 +76,8 @@ private theorem generators_and_approximation (D : CyclicEndFlag p F m a t d L)
     (∀ w, f (toLinearEquiv B.X • w) = coordinate R M ^ s • f w) ∧
     (∀ w, f (toLinearEquiv B.F • w) = F • f w) ∧
     L.toSubmodule.restrictScalars R ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range := by
-  obtain ⟨hY, hX⟩ := (B.mem_intertwiners_iff _ f).mp hf
-  refine ⟨?_, fun w ↦ (hY w).trans (Operators.ofRescale_F_apply D.semilinear hp _), ?_⟩
-  · rw [← Operators.toLinearEquiv_ofRescale_X D.semilinear hp]
-    exact hX
+  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear hp B f).mp hf
+  refine ⟨hX, hY, ?_⟩
   have hz : coordinate R M • f.range = f.range := by
     apply f.coordinate_smul_range_eq_iff.mpr
     simpa only [hi, zpow_one] using Operators.unitX_zpow_smul_range_of_mem_intertwiners hf i

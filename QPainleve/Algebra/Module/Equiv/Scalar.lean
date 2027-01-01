@@ -38,17 +38,4 @@ theorem smulOfUnit_ordered (a b : Rˣ) (e g : M ≃ₗ[R] M) (i j : ℤ) :
   simpa only [smulOfUnit_zpow, smulOfUnit_mul] using
     (smulOfUnit_commute a e).ordered_rescale (smulOfUnit_commute b g) (smulOfUnit_commute b e) i j
 
-/-- The commutation scalar for integral powers depends on the product of the exponents. -/
-theorem zpow_mul_zpow_of_mul_eq_smulOfUnit {z g : M ≃ₗ[R] M} {q : Rˣ}
-    (h : g * z = smulOfUnit q * z * g) (i j : ℤ) :
-    g ^ i * z ^ j = smulOfUnit (q ^ (i * j)) * z ^ j * g ^ i := by
-  simpa only [smulOfUnit_zpow] using
-    (smulOfUnit_commute q z).zpow_mul_zpow_of_mul_eq (smulOfUnit_commute q g) h i j
-
-/-- Reversing the coordinate reverses the commutation scalar. -/
-theorem mul_inv_of_mul_eq_smulOfUnit {z g : M ≃ₗ[R] M} {q : Rˣ}
-    (h : g * z = smulOfUnit q * z * g) :
-    g * z⁻¹ = smulOfUnit q⁻¹ * z⁻¹ * g := by
-  simpa only [one_mul, zpow_one, zpow_neg_one] using zpow_mul_zpow_of_mul_eq_smulOfUnit h 1 (-1)
-
 end LinearEquiv

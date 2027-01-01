@@ -81,6 +81,17 @@ and the signed local exponent. -/
 
 variable {W : Type*} [AddCommMonoid W] [Module R W] (B : Operators q (Module.End R W))
 
+/-- Intertwining a rescaled pair amounts to compatibility with the signed
+coordinate and the given semilinear automorphism. -/
+theorem mem_intertwiners_ofRescale_iff (f : W →ₗ[R] M) :
+    f ∈ B.intertwiners (ofRescale hF hp) ↔
+      (∀ w, f (toLinearEquiv B.X • w) = z ^ s • f w) ∧
+      (∀ w, f (toLinearEquiv B.F • w) = F • f w) := by
+  rw [mem_intertwiners_iff, and_comm]
+  change ((∀ w, f (toLinearEquiv B.X • w) = toLinearEquiv (ofRescale hF hp).X • f w) ∧
+    (∀ w, f (toLinearEquiv B.F • w) = toLinearEquiv (ofRescale hF hp).F • f w)) ↔ _
+  rw [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F]
+
 open scoped LaurentPolynomial
 
 /-- For Laurent sections, intertwining is exactly horizontality and linearity

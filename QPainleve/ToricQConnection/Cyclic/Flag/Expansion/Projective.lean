@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
 import QPainleve.Algebra.Group.Action.Pow
+import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 import TauCeti.Algebra.Module.Equiv.Basic
 import QPainleve.ToricQConnection.Cyclic.Expansion
 
@@ -78,24 +79,23 @@ def zeroEquiv (hm : 0 < m)
     CyclicEndFlag q F m a t d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C} := by
-  let A := Operators.ofLinearEquivs (mul_coordinate hF)
+  let A := Operators.ofRescale hF (zpow_one q)
   have hi : f ∈ B.intertwiners A := by
-    rw [B.mem_intertwiners_iff, show A.X = ofLinearEquiv z from Operators.ofLinearEquivs_X _,
-      show A.F = ofLinearEquiv F from Operators.ofLinearEquivs_F _]
-    exact ⟨hY, hX⟩
+    rw [Operators.mem_intertwiners_ofRescale_iff hF (zpow_one q), zpow_one]
+    exact ⟨hX, hY⟩
   have hc : HasCyclicStep (toLinearEquiv A.X) (toLinearEquiv A.F) m a u v P := by
-    simpa only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv] using c
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one] using c
   have hl : P ≤ ((toLinearEquiv A.X) ^ u * toLinearEquiv A.F ^ v) • P ⊔ f.range := by
-    simpa only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv] using hd
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one] using hd
   refine (stageEquiv (L := L) hm hF t d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans ((Operators.zeroExpansionEquiv t d hi hc hl n).trans
       (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C
-    simp only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv]
+    simp only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one]
 
 @[simp] theorem zeroEquiv_apply (n : ℤ)
     (D : CyclicEndFlag q F m a t d L) :
@@ -104,8 +104,8 @@ def zeroEquiv (hm : 0 < m)
   rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
     ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [zeroEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
-    Operators.zeroExpansionEquiv_apply, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-    toLinearEquiv_ofLinearEquiv]
+    Operators.zeroExpansionEquiv_apply, Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_one]
 
 @[simp] theorem zeroEquiv_symm_apply (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
@@ -115,7 +115,8 @@ def zeroEquiv (hm : 0 < m)
   simp only [zeroEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply,
     Equiv.subtypeEquivRight_symm_apply,
     Operators.zeroExpansionEquiv_symm_apply,
-    Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F, toLinearEquiv_ofLinearEquiv]
+    Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_one]
 
 /-- Recover the translated lattice by spanning the corresponding torus step. -/
 @[simp↓] theorem lattice_zeroEquiv_symm (n : ℤ)
@@ -171,26 +172,24 @@ def inftyEquiv (hm : 0 < m)
     CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
       {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
         ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
-  have h := LinearEquiv.mul_inv_of_mul_eq_smulOfUnit (mul_coordinate hF)
-  rw [inv_inv q] at h
-  let A := Operators.ofLinearEquivs h
+  let A := Operators.ofRescale hF ((zpow_neg_one q⁻¹).trans (inv_inv q))
   have hi : f ∈ B.intertwiners A := by
-    rw [B.mem_intertwiners_iff, show A.X = ofLinearEquiv z⁻¹ from Operators.ofLinearEquivs_X _,
-      show A.F = ofLinearEquiv F from Operators.ofLinearEquivs_F _]
-    exact ⟨hY, hX⟩
+    rw [Operators.mem_intertwiners_ofRescale_iff hF ((zpow_neg_one q⁻¹).trans (inv_inv q)),
+      zpow_neg_one]
+    exact ⟨hX, hY⟩
   have hc : HasCyclicStep (toLinearEquiv A.X)⁻¹ (toLinearEquiv A.F) m a u v P := by
-    simpa only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv, inv_inv] using c
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv] using c
   have hl : P ≤ ((toLinearEquiv A.X)⁻¹ ^ u * toLinearEquiv A.F ^ v) • P ⊔ f.range := by
-    simpa only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv, inv_inv] using hd
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv] using hd
   refine (stageEquiv (L := L) hm hF (fun i ↦ ↑(t i)⁻¹) d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans ((Operators.inftyExpansionEquiv t d hi hc hl n).trans
       (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C
-    simp only [A, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-      toLinearEquiv_ofLinearEquiv, inv_inv]
+    simp only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
 @[simp] theorem inftyEquiv_apply (n : ℤ)
     (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) :
@@ -199,8 +198,8 @@ def inftyEquiv (hm : 0 < m)
   rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
     ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [inftyEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
-    Operators.inftyExpansionEquiv_apply, Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
-    toLinearEquiv_ofLinearEquiv, inv_inv]
+    Operators.inftyExpansionEquiv_apply, Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
 @[simp] theorem inftyEquiv_symm_apply (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
@@ -210,7 +209,8 @@ def inftyEquiv (hm : 0 < m)
   simp only [inftyEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply,
     Equiv.subtypeEquivRight_symm_apply,
     Operators.inftyExpansionEquiv_symm_apply,
-    Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F, toLinearEquiv_ofLinearEquiv, inv_inv]
+    Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
 /-- Recover the translated lattice by spanning the corresponding torus step. -/
 @[simp↓] theorem lattice_inftyEquiv_symm (n : ℤ)
