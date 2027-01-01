@@ -50,6 +50,14 @@ theorem chartPolynomialModule_X_smul (i : Fin 2) (x : M) :
     (Polynomial.X : Polynomial R) • x = (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) • x := by
   rw [chartPolynomialModule_smul, Polynomial.aeval_X]
 
+/-- Either chart parameter acts invertibly on the Laurent module. -/
+theorem bijective_chartPolynomialModule_X_smul (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    Function.Bijective fun x : M ↦ (Polynomial.X : Polynomial R) • x := by
+  let := chartPolynomialModule R M i
+  simp only [chartPolynomialModule_X_smul]
+  exact MulAction.bijective (unitOfInvertible (T (if i = 0 then 1 else -1) : R[T;T⁻¹]))
+
 /-- The chart action is compatible with the original base scalars. -/
 theorem isScalarTower_chartPolynomialModule [Module R M] [IsScalarTower R R[T;T⁻¹] M]
     (i : Fin 2) :
