@@ -40,7 +40,6 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation �
 
 local notation "B" => Function.extend v P (fun _ ↦ ⊤)
 local notation "H" => (B u 0 ⊓ B (-u) 0 : Submodule K M)
-local notation "κ" => {i // x (v i) ≠ 0}
 local notation "P¹" => projectiveLine K
 local notation "hX" => le_of_eq (Scheme.IsCurveOver.topologicalKrullDim_eq_one
   (X := projectiveLine K) K)
@@ -82,23 +81,6 @@ local notation "A" => (fun i ↦ P i 0)
 local notation "dZ" => FiniteLocallyFreeSheaf.degree K
   (saturatedSubbundle E Z hX) + finrank (Scheme.functionField (P¹)) Z
 
-omit [Finite ι] [IsLocalization K[T;T⁻¹]⁰ (projectiveLine K).functionField]
-    [IsLocalizedModule K[T;T⁻¹]⁰ f] in
-include hd in
-/-- At nonvertical cuts `c` the index equals the saturated degree after
-twisting by one. Here the submodule is the inverse image under localization. -/
-theorem diagonalIndex_inf_comap_eq_degree_add_finrank [Finite κ] (c : κ → ℤ)
-    (hl : ∀ y : H, f y.val ∈ Z → ((∀ i : κ, 0 < x (v i.val) → y.val ∈ P i.val (c i)) ↔
-      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U)))))
-    (hr : ∀ y : H, f y.val ∈ Z → ((∀ i : κ, x (v i.val) < 0 → y.val ∈ P i.val (c i)) ↔
-      e y ∈ LinearMap.range (sectionsRestrictionLinear E.obj
-        (homOfLE (inf_le_right : U ⊓ V ≤ V)))))
-    (hgen : ∀ y : H, f y.val ∈ Z ↔ E.sectionsToGenericFiber (U ⊓ V) (e y) ∈ Z)
-    (hinj : Set.InjOn v {i | x (v i) ≠ 0}) :
-    diagonalIndex (fun i : κ ↦ P i.val (c i)) ((H) ⊓ (D)) = dZ :=
-  (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu
-    hUV hU hV hinj hd Z e c hl hr hgen).2.2
-
 include hv hl hr hgen hx hn
 
 /-- Two losses separate a representative from the saturated degree after twisting.
@@ -115,8 +97,8 @@ theorem finite_and_diagonalIndex_eq_degree_add_finrank_sub_sub (hne : u ≠ -u)
   have hk := finite_intersectionStep_zero_of_opposite (x := x) hUV e.toLinearMap e.injective
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   have hd := forall_mem_invtSubmodule_comap_of_span_image_eq hx f hs hS
-  rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-    f Z hd e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn]
+  rw [← (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
+    hv.injOn hd Z e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen).2.2]
   exact (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hs hS hp hf
     hu hn hv hk hne).2.2
 
@@ -140,8 +122,8 @@ theorem isFiniteLength_and_diagonalIndex_eq_degree_add_finrank_sub_length
     ha he hex hx f hp hf hu hn hv hk hne hi hY
   dsimp only at ht
   rw [restrictScalars_inf, restrictScalars_span_inf_opposite he hx hu,
-    diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-      f Z hd e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn] at ht
+    (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
+      hv.injOn hd Z e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen).2.2] at ht
   exact ht
 
 include hd in
@@ -157,8 +139,8 @@ theorem isGreatest_diagonalIndex_degree_add_finrank {m : Dual ℤ N} (hm : m u =
     (fun y ↦ (hl y).mp) (fun y ↦ (hr y).mp)
   obtain ⟨hmax, hmin, -⟩ := isGreatest_diagonalIndex_and_isLeast_of_span_image_eq
     ha he hex hx f hp hf hu hn hv hk hd hm
-  rw [← diagonalIndex_inf_comap_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
-    f Z hd e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen hv.injOn]
+  rw [← (finite_and_diagonalIndex_inf_opposite_eq_degree_add_finrank ha he hex hp hf hu hUV hU hV
+    hv.injOn hd Z e (fun _ ↦ 0) (fun y _ ↦ hl y) (fun y _ ↦ hr y) hgen).2.2]
   exact ⟨hmax, hmin⟩
 
 end QPainleve.IntegralTorus
