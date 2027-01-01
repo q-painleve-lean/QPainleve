@@ -208,6 +208,18 @@ def gluedBaseEquiv : Γ(E, U) ≃ₗ[R] M := by
 @[simp] theorem gluedBaseEquiv_symm_apply (x : M) :
     L.gluedBaseEquiv.symm x = L.gluedLaurentEquiv.symm x := by rfl
 
+open _root_.AlgebraicGeometry.Scheme.Modules LinearMap in
+/-- Testing chart membership on Laurent sections is the same as
+testing membership in the image of the corresponding restriction. -/
+theorem mem_chart_iff_mem_range (j : Fin 2) (x : M) :
+    x ∈ L.chart j ↔ L.gluedBaseEquiv.symm x ∈ range
+      (sectionsRestrictionLinear E (homOfLE (inf_basicOpen_coord_le R j))) := by
+  rw [← SetLike.mem_coe, ← L.gluedLaurentEquiv_image_chartRange, gluedBaseEquiv_symm_apply,
+    LinearMap.mem_range]
+  simp only [sectionsRestrictionLinear_apply]
+  exact Set.mem_image_iff_of_inverse L.gluedLaurentEquiv.symm_apply_apply
+    L.gluedLaurentEquiv.apply_symm_apply
+
 end PolynomialLattices
 
 end TauCeti.AlgebraicGeometry.projectiveLine

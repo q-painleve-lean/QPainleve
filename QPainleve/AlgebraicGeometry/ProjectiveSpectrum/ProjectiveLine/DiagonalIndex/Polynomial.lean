@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Rank
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 
 /-!
 # Cohomology of a bundle glued from polynomial lattices
@@ -41,17 +42,6 @@ variable {R} {M : Type u} [AddCommGroup M] [Module R M] [Module R[T;T⁻¹] M]
     [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
 local notation "E" => ObjectProperty.FullSubcategory.obj (bundle L)
-
-/-- Testing chart membership on Laurent sections is the same as
-testing membership in the image of the corresponding restriction. -/
-theorem mem_chart_iff_mem_range (j : Fin 2) (x : M) :
-    x ∈ L.chart j ↔ L.gluedBaseEquiv.symm x ∈ range
-      (sectionsRestrictionLinear E (homOfLE (inf_basicOpen_coord_le R j))) := by
-  rw [← SetLike.mem_coe, ← L.gluedLaurentEquiv_image_chartRange, gluedBaseEquiv_symm_apply,
-    LinearMap.mem_range]
-  simp only [sectionsRestrictionLinear_apply]
-  exact Set.mem_image_iff_of_inverse L.gluedLaurentEquiv.symm_apply_apply
-    L.gluedLaurentEquiv.apply_symm_apply
 
 variable {ι : Type*} (A : ι → Submodule R M) (p : ι → Prop)
     (hu : ∀ x, (∀ i, p i → x ∈ A i) ↔ x ∈ L.chart 0)
@@ -97,13 +87,8 @@ def cohomologyZeroEquivKer : Cohomology E 0 ≃ₗ[R] ker Δ :=
       ((L.cohomologyZeroEquivKer A p hu hv).symm w)) = L.gluedLaurentEquiv.symm w.val := by
   rw [cohomologyZeroEquivKer, cohomologyZeroEquivKerPi_symm_apply, gluedBaseEquiv_symm_apply]
 
-omit [Module R M] [IsScalarTower R R[T;T⁻¹] M] in
-private theorem boundary_surjective :
-    Surjective (mayerVietorisBoundaryLinear E D(0) D(1) hU) := by
-  have := L.bundle.property.2
-  exact mayerVietorisBoundaryLinear_surjective E _ _ hU
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen E (isAffineOpen_basicOpen_coord R 0) 0)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen E (isAffineOpen_basicOpen_coord R 1) 0)
+local notation "hδ" => @projectiveLine.mayerVietorisBoundaryLinear_surjective R _ E
+  (isQuasicoherent_of_isFiniteLocallyFree E (ObjectProperty.FullSubcategory.property (bundle L)))
 
 variable (su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ))
     (sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (A i.val).mkQ))
@@ -111,14 +96,14 @@ variable (su : Surjective (LinearMap.pi fun i : Subtype p ↦ (A i.val).mkQ))
 /-- The obstruction to simultaneous approximation is first cohomology. -/
 def cokernelEquivCohomologyOne :
     ((∀ i, M ⧸ A i) ⧸ range Δ) ≃ₗ[R] Cohomology E 1 :=
-  cokernelPiEquivCohomologyOne hU e a p h₀ h₁ L.boundary_surjective su sv
+  cokernelPiEquivCohomologyOne hU e a p h₀ h₁ hδ su sv
 
 theorem cokernelEquivCohomologyOne_mk (w z : M) (y : ∀ i, M ⧸ A i)
     (hw : ∀ i, p i → (A i).mkQ w = y i) (hz : ∀ i, ¬p i → (A i).mkQ z = y i) :
     L.cokernelEquivCohomologyOne A p hu hv su sv (Submodule.Quotient.mk y) =
       mayerVietorisBoundaryLinear E D(0) D(1) hU (L.gluedLaurentEquiv.symm (z - w)) := by
   rw [cokernelEquivCohomologyOne, cokernelPiEquivCohomologyOne_mk hU e a p h₀ h₁
-    L.boundary_surjective su sv w z y hw hz, gluedBaseEquiv_symm_apply]
+    hδ su sv w z y hw hz, gluedBaseEquiv_symm_apply]
 
 @[simp] theorem cokernelEquivCohomologyOne_symm_boundary (s : Γ(E, U)) :
     (L.cokernelEquivCohomologyOne A p hu hv su sv).symm
@@ -131,7 +116,7 @@ include hu hv su sv in
 /-- The diagonal realizes arbitrary data exactly when first cohomology vanishes. -/
 theorem surjective_iff_subsingleton_cohomologyOne :
     Surjective Δ ↔ Subsingleton (Cohomology E 1) := by
-  rw [surjective_pi_iff_cohomologyOne hU e a p h₀ h₁ L.boundary_surjective,
+  rw [surjective_pi_iff_cohomologyOne hU e a p h₀ h₁ hδ,
     and_iff_right su, and_iff_right sv]
 
 include hu hv su sv in
@@ -143,7 +128,7 @@ theorem hasDiagonalRank_iff (r : ℕ) :
         ∀ q : PrimeSpectrum R, Module.rankAtStalk (Cohomology E 0) q = r := by
   rw [hasDiagonalRank_iff_cohomology hU e A p
     (fun x ↦ (hu x).trans (L.mem_chart_iff_mem_range 0 x))
-    (fun x ↦ (hv x).trans (L.mem_chart_iff_mem_range 1 x)) hinj L.boundary_surjective,
+    (fun x ↦ (hv x).trans (L.mem_chart_iff_mem_range 1 x)) hinj hδ,
     and_iff_right su, and_iff_right sv]
 
 end PolynomialLattices

@@ -7,7 +7,6 @@ module
 
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.Order.Int

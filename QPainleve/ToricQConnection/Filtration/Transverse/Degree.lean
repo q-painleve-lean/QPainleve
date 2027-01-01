@@ -9,7 +9,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
-import QPainleve.LinearAlgebra.Dual.Primitive
 
 /-!
 # Index and degree for a transverse projection
