@@ -90,7 +90,7 @@ namespace RationalDifferenceConnection
 
 /-- A rational connection is induced by a pole-free connection on this
 scheme precisely when its singular support is empty. -/
-theorem mem_range_toRational_top_iff (D : RationalDifferenceConnection σ) :
+@[simp↓] theorem mem_range_toRational_top_iff (D : RationalDifferenceConnection σ) :
     D ∈ Set.range (toRational σ I).obj ↔ D.singularSupport = ∅ := by
   constructor
   · rintro ⟨E, rfl⟩

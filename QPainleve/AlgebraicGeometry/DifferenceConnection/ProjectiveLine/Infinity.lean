@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.PoleFree
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Shift.Compatibility
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
@@ -50,25 +51,29 @@ local notation "E" => (ObjectProperty.FullSubcategory.mk L
 local notation "A" => qShiftTwistingSheafIso R q n
 
 /-- The normalized line with divisor `n[∞]` as a pole-free connection. -/
-@[expose] def infinityLine :
+def infinityLine :
     RelativeDifferenceConnection σ (⊤ : (P).IdealSheafData) :=
   ofGlobalIso E (ObjectProperty.isoMk _
     ((A).symm ≪≫ eqToIso (pullback_obj_obj σ E).symm))
 
 local notation "J" => infinityLine R q n
 
+theorem infinityLine_def :
+    J = ofGlobalIso E (ObjectProperty.isoMk _
+      ((A).symm ≪≫ eqToIso (pullback_obj_obj σ E).symm)) := by rfl
+
 @[simp] theorem infinityLine_sheaf : (J).sheaf = E := by rfl
 
 @[simp] theorem infinityLine_globalIso_hom :
     (J).globalIso.hom.hom =
-      (A).inv ≫ eqToHom (pullback_obj_obj σ E).symm := by
+      (infinityLine_sheaf R q n).symm ▸ ((A).inv ≫ eqToHom (pullback_obj_obj σ E).symm) := by
   unfold infinityLine
   erw [globalIso_ofGlobalIso]
   rfl
 
 @[simp] theorem infinityLine_globalIso_inv :
     (J).globalIso.inv.hom =
-      eqToHom (pullback_obj_obj σ E) ≫ (A).hom := by
+      (infinityLine_sheaf R q n).symm ▸ (eqToHom (pullback_obj_obj σ E) ≫ (A).hom) := by
   unfold infinityLine
   erw [globalIso_ofGlobalIso]
   rfl
@@ -81,10 +86,13 @@ section Domain
 variable [IsDomain R]
 
 /-- The corresponding rational difference connection over a domain. -/
-@[expose] def rationalInfinityLine : RationalDifferenceConnection (qShift R q) :=
+def rationalInfinityLine : RationalDifferenceConnection (qShift R q) :=
   (toRational (qShift R q) ⊤).obj J
 
 local notation "B" => rationalInfinityLine R q n
+
+theorem rationalInfinityLine_def :
+    B = (toRational (qShift R q) ⊤).obj J := by rfl
 
 @[simp] theorem rationalInfinityLine_bundle : (B).bundle = E := by rfl
 
@@ -95,14 +103,20 @@ local notation "B" => rationalInfinityLine R q n
   singularSupport_toRational _ _
 
 @[simp] theorem rationalInfinityLine_connectionIso :
-    (B).connectionIso = (genericFiber P).mapIso (J).globalIso :=
+    (B).connectionIso = (rationalInfinityLine_def R q n).symm ▸
+      (genericFiber P).mapIso (J).globalIso :=
   (toRational_obj_connectionIso _ _ J).trans (rationalIso_eq_mapIso_globalIso J)
+
+local notation "g(" W ")" => cast (congrArg (fun D : FiniteLocallyFreeSheaf P ↦
+  Γ(L, W) →ₛₗ[CommRingCat.Hom.hom (Scheme.germToFunctionField P W)]
+    ModuleCat.carrier (ObjectProperty.FullSubcategory.obj (Functor.obj (genericFiber P) D)))
+  (Eq.symm (rationalInfinityLine_bundle R q n))) (sectionsToGenericFiber E W)
 
 /-- The generic action on sections over any two compatible opens. -/
 theorem rationalInfinityLine_frobenius_sectionsToGenericFiber
     {W V : (P).Opens} [Nonempty W] [Nonempty V] (h : V ≤ σ ⁻¹ᵁ W) (s : Γ(L, W)) :
-    (B).toFrobeniusModule.obj.frobenius (sectionsToGenericFiber E W s) =
-      sectionsToGenericFiber E V ((A).hom.app V ((σ).pullbackSectionsLE L W V h s)) := by
+    (B).toFrobeniusModule.obj.frobenius (g(W) s) =
+      g(V) ((A).hom.app V ((σ).pullbackSectionsLE L W V h s)) := by
   have he := frobenius_toRational_sectionsToGenericFiber (qShift R q) J h s
   have hi : eqToHom (pullback_obj_obj σ (J).sheaf).symm ≫ (J).globalIso.inv.hom = (A).hom := by
     erw [infinityLine_globalIso_inv, eqToHom_trans_assoc]
@@ -111,15 +125,15 @@ theorem rationalInfinityLine_frobenius_sectionsToGenericFiber
   exact he
 
 @[simp] theorem rationalInfinityLine_frobenius_laurent (p : R[T;T⁻¹]) :
-    (B).toFrobeniusModule.obj.frobenius (sectionsToGenericFiber E U (p • e(0))) =
-      sectionsToGenericFiber E U (rescale R q p • e(0)) := by
+    (B).toFrobeniusModule.obj.frobenius (g(U) (p • e(0))) =
+      g(U) (rescale R q p • e(0)) := by
   rw [rationalInfinityLine_frobenius_sectionsToGenericFiber R q n
     (qShift_preimage_inf_basicOpen_coord R q).ge,
     ← qShiftTorusSections_apply, qShiftTwistingSheafIso_hom_app_laurent]
 
 @[simp] theorem rationalInfinityLine_frobenius_zero :
-    (B).toFrobeniusModule.obj.frobenius (sectionsToGenericFiber E U e(0)) =
-      sectionsToGenericFiber E U e(0) := by
+    (B).toFrobeniusModule.obj.frobenius (g(U) e(0)) =
+      g(U) e(0) := by
   rw [rationalInfinityLine_frobenius_sectionsToGenericFiber R q n
     (qShift_preimage_inf_basicOpen_coord R q).ge,
     ← qShiftTorusSections_apply, qShiftTwistingSheafIso_hom_app_zero]
@@ -127,17 +141,9 @@ theorem rationalInfinityLine_frobenius_sectionsToGenericFiber
 local notation "K" => Scheme.functionField P
 local notation "G" => genericFiber P
 
-/-- The nonvanishing torus generator, viewed as an element of the generic fiber. -/
-theorem sectionsToGenericFiber_chartGenerator_ne_zero (i : Fin 2) :
-    sectionsToGenericFiber E U e(i) ≠ 0 := by
-  apply (map_ne_zero_iff _ (sectionsToGenericFiber_injective E U)).mpr
-  have he := (chartSectionsLinearEquiv n _ (coord_mem R i) U
-    (inf_basicOpen_coord_le R i)).map_ne_zero_iff.mpr (one_ne_zero : (1 : Γ(P, U)) ≠ 0)
-  rwa [chartSectionsLinearEquiv_apply, one_smul] at he
-
 /-- The rational frame of the infinity line whose coordinate at zero is one. -/
 def rationalInfinityFrame : K ≃ₗ[K] ((G).obj (B).bundle).obj := by
-  let v : ((G).obj (B).bundle).obj := sectionsToGenericFiber E U e(0)
+  let v : ((G).obj (B).bundle).obj := g(U) e(0)
   let f := LinearMap.toSpanSingleton K _ v
   have hi : Function.Injective f := smul_left_injective K
     (show v ≠ 0 from sectionsToGenericFiber_chartGenerator_ne_zero R n 0)
@@ -146,7 +152,7 @@ def rationalInfinityFrame : K ≃ₗ[K] ((G).obj (B).bundle).obj := by
   exact LinearEquiv.ofInjectiveOfFinrankEq f hi he
 
 @[simp] theorem rationalInfinityFrame_apply (c : K) :
-    rationalInfinityFrame R q n c = c • sectionsToGenericFiber E U e(0) := by
+    rationalInfinityFrame R q n c = c • g(U) e(0) := by
   rfl
 
 theorem frobenius_rationalInfinityFrame (c : K) :
@@ -154,12 +160,11 @@ theorem frobenius_rationalInfinityFrame (c : K) :
       rationalInfinityFrame R q n ((σ).functionFieldMap.hom c) := by
   erw [rationalInfinityFrame_apply, map_smulₛₗ, rationalInfinityLine_frobenius_zero,
     rationalInfinityFrame_apply]
-  rfl
 
 /-- A linear frame is the normalized one precisely when it takes one to the
 generator on the torus in the chart at zero. -/
 theorem eq_rationalInfinityFrame_iff (d : K ≃ₗ[K] ((G).obj (B).bundle).obj) :
-    d = rationalInfinityFrame R q n ↔ d 1 = sectionsToGenericFiber E U e(0) := by
+    d = rationalInfinityFrame R q n ↔ d 1 = g(U) e(0) := by
   constructor
   · rintro rfl
     rw [rationalInfinityFrame_apply, one_smul]
@@ -175,12 +180,25 @@ theorem frobenius_rationalInfinityFrame_one :
       rationalInfinityFrame R q n 1 := by
   rw [frobenius_rationalInfinityFrame, map_one]
 
-open RationalDifferenceConnection in
+open RationalDifferenceConnection
+
 /-- The infinity twist preserves the rational difference module naturally
 in all rational horizontal maps. Its component inserts the frame at zero. -/
-abbrev rationalInfinityTwistIso :
+def rationalInfinityTwistIso :
     𝟭 (WithRationalHom (qShift R q)) ≅ tensorLeft ((toWithRationalHom _).obj B) :=
   tensorLeftIsoOfFrame B (rationalInfinityFrame R q n) (frobenius_rationalInfinityFrame_one R q n)
+
+@[simp] theorem rationalInfinityTwistIso_hom_app (D : WithRationalHom (qShift R q)) :
+    (rationalInfinityTwistIso R q n).hom.app D =
+      (tensorIsoOfFrame B D (rationalInfinityFrame R q n)
+        (frobenius_rationalInfinityFrame_one R q n)).hom := by
+  rw [rationalInfinityTwistIso, tensorLeftIsoOfFrame_hom_app]
+
+@[simp] theorem rationalInfinityTwistIso_inv_app (D : WithRationalHom (qShift R q)) :
+    (rationalInfinityTwistIso R q n).inv.app D =
+      (tensorIsoOfFrame B D (rationalInfinityFrame R q n)
+        (frobenius_rationalInfinityFrame_one R q n)).inv := by
+  rw [rationalInfinityTwistIso, tensorLeftIsoOfFrame_inv_app]
 
 end Domain
 
@@ -200,7 +218,7 @@ local notation "hP" => le_of_eq (Scheme.IsCurveOver.topologicalKrullDim_eq_one
   (X := projectiveLine k) k)
 
 /-- Twisting at infinity adds the rank times the twist to the degree. -/
-theorem degree_rationalInfinityLine_tensor :
+@[simp↓] theorem degree_rationalInfinityLine_tensor :
     degree k (rationalInfinityLine k u n ⊗ D).bundle =
       degree k D.bundle + D.bundle.rank (genericPoint (projectiveLine k)) * n := by
   rw [RationalDifferenceConnection.tensorObj_bundle, degree_tensor k hP,
