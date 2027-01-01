@@ -93,17 +93,15 @@ theorem isBaseChange_jointPreimage
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ (span_image_translate_iff D E hF k s l).mpr (hs l)) hg
 
-/-- When both expansion maps span and are stable under the local
-coordinate, testing a single joint cut detects coefficient extension of
-all selected stages, including intermediate steps. -/
-theorem jointPreimage_eq_span_image_iff
-    (hz' : (unitX : S⸨X⸩ˣ) • Set.range j' = Set.range j')
-    (hj' : span S⸨X⸩ (Set.range j') = ⊤) :
+/-- Testing a single joint cut detects coefficient extension of all
+selected stages, including intermediate steps. The source expansion
+suffices to check stability and spanning. -/
+theorem jointPreimage_eq_span_image_iff :
     jointPreimage E j' k s = span S (i '' jointPreimage D j k s) ↔
       ∀ l, span S⟦X⟧ (f l '' st(D,l)) = st(E,l) := by
   rw [jointPreimage_def, jointPreimage_def]
   exact (hi.comap_pi_restrictScalars_eq_span_image_iff hf h hz hj
-    (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top) hz' hj'
+    (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ ((E l).lattice (k l) (s l)).span_eq_top)).trans
       (forall_congr' fun l ↦ span_image_translate_iff D E hF k s l)
 

@@ -18,8 +18,6 @@ public section
 open scoped PowerSeries
 open PowerSeries
 
-namespace IsBaseChange
-
 variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M]
 
@@ -30,11 +28,11 @@ variable {N : Type*} [AddCommMonoid N] [Module R N] [Module S N] [Module R⟦X�
 
 /-- Scalar extension over power series agrees with ordinary coefficient
 extension on elementwise `X`-power torsion, with no uniform exponent. -/
-theorem restrictScalars_iff_of_isTorsion'_X (f : M →ₗ[R⟦X⟧] N)
+theorem LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X (f : M →ₗ[R⟦X⟧] N)
     (ht : Module.IsTorsion' M (Submonoid.powers (X : R⟦X⟧)))
     [IsScalarTower R R⟦X⟧ N] :
     IsBaseChange S (f.restrictScalars R) ↔ IsBaseChange S⟦X⟧ f := by
-  refine restrictScalars_iff_of_isTorsion'_powers f ht ?_ ?_ ?_ ?_
+  refine LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_powers f ht ?_ ?_ ?_ ?_
   · rw [← isSMulRegular_algebraMap_iff S⟦X⟧, algebraMap_X]
     exact X_mul_injective
   · intro b
@@ -44,6 +42,8 @@ theorem restrictScalars_iff_of_isTorsion'_X (f : M →ₗ[R⟦X⟧] N)
     exact ⟨constantCoeff c, by simp [X_dvd_iff]⟩
 
 end
+
+namespace IsBaseChange
 
 open Submodule
 
@@ -68,7 +68,7 @@ theorem quotient_iff_span_image_eq_of_isTorsion'_X (hf : IsBaseChange S⟦X⟧ f
   let g' : (M ⧸ P) →ₗ[R⟦X⟧] (N ⧸ Q) := P.mapQ (Q.restrictScalars R⟦X⟧) f hp
   have he : g'.restrictScalars R = g :=
     (P.restrictScalars R).quot_hom_ext _ _ fun x ↦ (h x).symm
-  rw [← he, restrictScalars_iff_of_isTorsion'_X _ ht]
+  rw [← he, LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _ ht]
   exact hf.quotient_iff_span_image_eq (Q := Q) (fun x ↦ mapQ_apply _ _ _ x)
 
 /-- Passing to the quotient by the power series span of the transported

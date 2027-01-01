@@ -28,8 +28,6 @@ theorem Algebra.isPushout_laurentSeries :
     exact LaurentSeries.of_powerSeries_localization
   exact Algebra.isPushout_of_isLocalization T _ _ _
 
-namespace IsBaseChange
-
 variable {M N : Type*} [AddCommGroup M] [AddCommMonoid N]
     [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     [Module R⟦X⟧ N] [Module R⸨X⸩ N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
@@ -38,9 +36,7 @@ variable {M N : Type*} [AddCommGroup M] [AddCommMonoid N]
 
 /-- On punctured modules, Laurent scalar extension is equivalent to
 power series scalar extension of the restricted map. -/
-theorem restrictScalars_powerSeries_iff (f : M →ₗ[R⸨X⸩] N) :
+theorem LinearMap.isBaseChange_restrictScalars_powerSeries_iff (f : M →ₗ[R⸨X⸩] N) :
     IsBaseChange S⟦X⟧ (f.restrictScalars R⟦X⟧) ↔ IsBaseChange S⸨X⸩ f := by
   have : Algebra.IsPushout R⟦X⟧ R⸨X⸩ S⟦X⟧ S⸨X⸩ := Algebra.isPushout_laurentSeries.symm
-  exact restrictScalars_iff_of_isPushout f
-
-end IsBaseChange
+  exact LinearMap.isBaseChange_restrictScalars_iff_of_isPushout f

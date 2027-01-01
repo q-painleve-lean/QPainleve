@@ -22,8 +22,6 @@ public section
 
 open TensorProduct Function
 
-namespace IsBaseChange
-
 variable {R S B C : Type*} [CommRing R] [CommRing S] [CommRing B] [CommRing C]
     [Algebra R S] [Algebra R B] [Algebra R C] [Algebra S C] [Algebra B C]
     [IsScalarTower R B C] [IsScalarTower R S C] {x : B}
@@ -38,7 +36,7 @@ variable {M N : Type*} [AddCommGroup M] [Module R M] [Module B M] [IsScalarTower
 /-- If coefficients cover the source residue ring and identify the target
 residue ring, extending a power-torsion module to the target parameter
 ring is the same as extending just the coefficients. -/
-private theorem restrictScalars_of_isTorsion'_powers (hf : IsBaseChange C f)
+private theorem IsBaseChange.restrictScalars_of_isTorsion'_powers (hf : IsBaseChange C f)
     (ht : Module.IsTorsion' M (Submonoid.powers x)) (hreg : IsSMulRegular C x)
     (hB : ∀ b : B, ∃ r : R, x ∣ b - algebraMap R B r)
     (hinj : ∀ s : S, algebraMap B C x ∣ algebraMap S C s → s = 0)
@@ -75,15 +73,13 @@ private theorem restrictScalars_of_isTorsion'_powers (hf : IsBaseChange C f)
 /-- A square that preserves the residue rings in the indicated sense
 detects as well as preserves scalar extension on power torsion.
 No torsion hypothesis on the comparison target is necessary. -/
-theorem restrictScalars_iff_of_isTorsion'_powers (f : M →ₗ[B] N)
+theorem LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_powers (f : M →ₗ[B] N)
     (ht : Module.IsTorsion' M (Submonoid.powers x)) (hreg : IsSMulRegular C x)
     (hB : ∀ b : B, ∃ r : R, x ∣ b - algebraMap R B r)
     (hinj : ∀ s : S, algebraMap B C x ∣ algebraMap S C s → s = 0)
     (hsurj : ∀ c : C, ∃ s : S, algebraMap B C x ∣ c - algebraMap S C s) :
     IsBaseChange S (f.restrictScalars R) ↔ IsBaseChange C f := by
-  refine ⟨of_restrictScalars ?_, fun hf ↦ hf.restrictScalars_of_isTorsion'_powers ht hreg
-    hB hinj hsurj⟩
+  refine ⟨IsBaseChange.of_restrictScalars ?_, fun hf ↦ hf.restrictScalars_of_isTorsion'_powers ht
+    hreg hB hinj hsurj⟩
   exact (TensorProduct.isBaseChange B M C).restrictScalars_of_isTorsion'_powers
     ht hreg hB hinj hsurj
-
-end IsBaseChange

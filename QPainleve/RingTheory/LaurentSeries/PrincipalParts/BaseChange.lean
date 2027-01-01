@@ -134,18 +134,45 @@ theorem restrict_comap_pi_of_projective [∀ a, Module.Projective R⟦X⟧ (P a)
       hi.liftBaseChange_injective.injOn, hi.comap_pi_restrictScalars_eq_span_image hf h hz hj hp hq⟩
 
 omit hq in
-/-- If both expansions and all proposed bounds span on the punctured
-disc, then generation of the new simultaneous cut is equivalent to
-generation of each local bound. -/
+/-- If the proposed bounds span on the punctured disc, generation
+of the new simultaneous cut is equivalent to generation of each local
+bound. Stability and spanning of the target expansion follow by base change. -/
 theorem comap_pi_restrictScalars_eq_span_image_iff
     [∀ a, Module S⸨X⸩ (N a)] [∀ a, IsScalarTower S⟦X⟧ S⸨X⸩ (N a)]
-    (hz' : (unitX : S⸨X⸩ˣ) • Set.range j' = Set.range j')
-    (hj' : span S⸨X⸩ (Set.range j') = ⊤)
     (hq' : ∀ a, span S⸨X⸩ (Q a : Set (N a)) = ⊤) :
     V = span S (i '' U) ↔ ∀ a, span S⟦X⟧ (f a '' P a) = Q a := by
   let g (a : ι) := (f a).toSemilinearMapOfCompHom (σ := algebraMap R⟦X⟧ S⟦X⟧)
     (fun c x ↦ (algebraMap_smul S⟦X⟧ c x).symm)
   refine ⟨fun he a ↦ ?_, hi.comap_pi_restrictScalars_eq_span_image hf h hz hj hp⟩
+  let F := LinearMap.pi fun a ↦ (f a).comp (proj a)
+  have heF : F '' Set.range j = j' '' Set.range i := by
+    rw [← Set.range_comp, ← Set.range_comp]
+    exact congrArg Set.range (funext fun w ↦ funext fun a ↦ (h w a).symm)
+  have hr : span S (F '' Set.range j) = LinearMap.range j' := by
+    rw [heF, ← Submodule.map_span, hi.span_range_eq_top, Submodule.map_top]
+  have hz' : (unitX : S⸨X⸩ˣ) • Set.range j' = Set.range j' := by
+    have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ (∀ a, N a)
+    have hX : (unitX : S⸨X⸩ˣ) • (F '' Set.range j) = F '' Set.range j := by
+      conv_rhs => rw [← hz]
+      change (fun z ↦ (unitX : S⸨X⸩ˣ) • z) '' (F '' Set.range j) =
+        F '' ((fun z ↦ (unitX : R⸨X⸩ˣ) • z) '' Set.range j)
+      rw [Set.image_image, Set.image_image]
+      apply congrArg (· '' Set.range j)
+      funext z
+      rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
+        ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
+        algebraMap_smul, algebraMap_smul, map_smul,
+        ← algebraMap_smul S⟦X⟧ (PowerSeries.X : R⟦X⟧),
+        PowerSeries.algebraMap_X]
+    rw [← LinearMap.coe_range, ← hr, ← coe_pointwise_smul, smul_span, hX]
+  have hj' : span S⸨X⸩ (Set.range j') = ⊤ := by
+    have htop : span R⟦X⟧ (Set.range j) = ⊤ := by
+      simpa using j.span_image_preimage_eq_of_span_eq (L := ⊤) hz (by simp [hj])
+    have hspan : span S⟦X⟧ (F '' Set.range j) = ⊤ := by
+      rw [← span_image_span, htop, top_coe, Set.image_univ]
+      exact (IsBaseChange.pi f hf).span_range_eq_top
+    apply span_eq_top_of_span_eq_top (R := S⟦X⟧)
+    rw [← LinearMap.coe_range, ← hr, span_span_of_tower, hspan]
   have hg (a : ι) : ⇑(g a) = f a := coe_toSemilinearMapOfCompHom _ _
   rw [← hg]
   exact span_image_eq_of_comap_pi_eq_span_image (f := g) (i := i)
