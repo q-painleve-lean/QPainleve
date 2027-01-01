@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Span.Pi
+import TauCeti.LinearAlgebra.Submodule.Pi.Coordinate
 
 /-! # Spanning a finite product coordinate by coordinate -/
 
@@ -35,5 +36,16 @@ theorem span_pi_of_zero_mem {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i) :
   · subst j
     simpa using hv
   · simpa [hj] using h j
+
+/-- Generation of a product by coordinatewise images can be checked
+on each factor. No scalar action on the source sets is required. -/
+theorem span_piMap_image_univ_pi_eq_iff {A : ι → Type*} {s : ∀ i, Set (A i)}
+    (f : ∀ i, A i → M i) (h : ∀ i, 0 ∈ f i '' s i) (P : ∀ i, Submodule R (M i)) :
+    span R (Pi.map f '' Set.pi Set.univ s) = pi Set.univ P ↔
+      ∀ i, span R (f i '' s i) = P i := by
+  classical
+  rw [Set.piMap_image_univ_pi, span_pi_of_zero_mem h]
+  refine ⟨fun he i ↦ ?_, fun he ↦ by simp only [he]⟩
+  rw [← comap_single_pi P (Set.mem_univ i), ← he, comap_single_pi _ (Set.mem_univ i)]
 
 end Submodule
