@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Algebra.Tower
 public import Mathlib.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Ideal.Operations
+import QPainleve.Algebra.Module.LinearMap.Factor
 
 /-! # Linear maps rescaling the parameter and their periods -/
 
@@ -106,13 +107,11 @@ theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_lsmul :
   have hi : Function.Injective (f ^ m) := by
     rw [FunLike.coe_pow_eq_iterate]
     exact hf.iterate m
-  let e := ((LinearEquiv.ofInjective _ hi).trans (LinearEquiv.ofEq _ _ hp)).trans
-    (LinearEquiv.ofInjective (Algebra.lsmul R R M z) hz).symm
-  have he (x : M) : (f ^ m) x = z • e x := by
-    change (f ^ m) x = Algebra.lsmul R R M z (e x)
-    dsimp only [e, LinearEquiv.trans_apply]
-    erw [LinearEquiv.ofInjective_symm_apply]
-    rfl
+  obtain ⟨g, ⟨hg, hcomp⟩, -⟩ := (LinearMap.existsUnique_bijective_comp_eq_iff_range_eq
+    (RingHom.id R) (f ^ m) (Algebra.lsmul R R M z) hz hi).mpr
+      (by rw [← LinearMap.coe_range, ← LinearMap.coe_range, hp])
+  let e := LinearEquiv.ofBijective g hg
+  have he (x : M) : (f ^ m) x = z • e x := (LinearMap.congr_fun hcomp x).symm
   refine ⟨e, he, fun x ↦ hz ?_⟩
   dsimp only
   rw [← he, smul_comm z (c ^ m), ← he, pow_apply_smul_of_rescale h]

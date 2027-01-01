@@ -58,9 +58,6 @@ def turnEquiv (c : HasCyclicStep z F m a u v L) : L ≃ₗ[R] L :=
   simpa only [FunLike.coe_pow_eq_iterate] using!
     (Module.End.pow_apply_of_comp_eq he k x).symm
 
-theorem injective_parameterMap : Function.Injective c.parameterMap :=
-  fun _ _ hxy ↦ Subtype.ext ((T).injective (congrArg Subtype.val hxy))
-
 theorem mem_range_parameterMap_pow_iff (k : ℕ) (x : L) :
     x ∈ LinearMap.range (c.parameterMap ^ k) ↔ x.val ∈ (T) ^ k • L := by
   rw [parameterMap, Module.End.pow_restrict, LinearMap.range_restrict, mem_comap,

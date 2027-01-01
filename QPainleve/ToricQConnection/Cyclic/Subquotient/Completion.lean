@@ -106,11 +106,11 @@ the original cyclic quotient class of an arbitrary completed vector. -/
 theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quotient.mk y) :
     π x = Submodule.Quotient.mk y := by
   have hc := c.smul_top_le_range_completedParameter h ht hm
+  rw [← c.firstReduction_of h ht hm y, ← LinearMap.sub_mem_ker_iff, ker_firstReduction,
+    completedParameter_eq_mapFiltered]
   rw [completedParameter_eq_mapFiltered] at hc
-  erw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
-    completedQuotientEquiv, LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply]
-  exact congrArg _ (c.parameterMap.quotientRangeMapFilteredEquiv_symm_mk_of_val_eq filtered
-    (Submodule.fg_span_singleton t) (c.smul_top_le_range_parameterMap h ht hm) hc hy)
+  exact c.parameterMap.sub_of_mem_range_mapFiltered_of_val_eq filtered
+    (Submodule.fg_span_singleton t) hc hy
 
 theorem surjective_firstReduction : Function.Surjective π :=
   (E).symm.surjective.comp (Q).mkQ_surjective
