@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.CategoryTheory.Functor.Aut
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Scalar
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Scalar
@@ -69,32 +70,22 @@ def labelledScalars : Γ(Y, ⊤)ˣ →* Aut M where
   rw [labelledScalars_hom, labelledScalars_hom, globalSectionsSmul_naturality]
 
 /-- The uniform action of global units, natural in the labelled module. -/
-def labelledScalarAction : Γ(Y, ⊤)ˣ →* Aut (𝟭 P.FullSubcategory) where
-  toFun u := .of (NatIso.ofComponents (fun M ↦ (labelledScalars P M u).asIso)
-    (fun f ↦ (labelledScalars_naturality P _ f u).symm))
-  map_one' := by
-    apply Aut.ext
-    apply Iso.ext
-    ext M : 2
-    change (labelledScalars P M 1).asIso.hom = 𝟙 M
-    simp
-  map_mul' u v := by
-    apply Aut.ext
-    apply Iso.ext
-    ext M : 2
-    change (labelledScalars P M (u * v)).asIso.hom =
-      (labelledScalars P M v).asIso.hom ≫ (labelledScalars P M u).asIso.hom
-    simp
+def labelledScalarAction : Γ(Y, ⊤)ˣ →* Aut (𝟭 P.FullSubcategory) :=
+  (𝟭 P.FullSubcategory).autMonoidHomOfComponents (labelledScalars P)
+    (fun f u ↦ labelledScalars_naturality P _ f u)
 
 @[simp] theorem labelledScalarAction_hom_app (u : Γ(Y, ⊤)ˣ) (V : P.FullSubcategory) :
-    (labelledScalarAction P u).asIso.hom.app V = (labelledScalars P V u).asIso.hom := by rfl
+    (labelledScalarAction P u).asIso.hom.app V = (labelledScalars P V u).asIso.hom := by
+  simp [labelledScalarAction]
 
 @[simp] theorem labelledScalarAction_inv_app (u : Γ(Y, ⊤)ˣ) (V : P.FullSubcategory) :
-    (labelledScalarAction P u).asIso.inv.app V = (labelledScalars P V u).asIso.inv := by rfl
+    (labelledScalarAction P u).asIso.inv.app V = (labelledScalars P V u).asIso.inv := by
+  simp [labelledScalarAction]
 
 @[simp] theorem evaluation_mapAut_comp_labelledScalarAction (V : P.FullSubcategory) :
     (((CategoryTheory.evaluation _ _).obj V).mapAut (𝟭 P.FullSubcategory)).comp
       (labelledScalarAction P) =
-      labelledScalars P V := by rfl
+      labelledScalars P V := by
+  rw [labelledScalarAction, Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
 
 end AlgebraicGeometry.Scheme.Modules

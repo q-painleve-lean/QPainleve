@@ -40,7 +40,9 @@ theorem toSubmodule_grassmannianCongr_baseChange_rangeGrassmannian
       ((f.rangeGrassmannian R h).baseChange S)).toSubmodule =
         LinearMap.range (((pullback g).map f).globalSectionsMap S) := by
   rw [LinearEquiv.toSubmodule_grassmannianCongr_apply, Module.Grassmannian.toSubmodule_baseChange,
-    Hom.rangeGrassmannian_toSubmodule, H.map_baseChange_range_globalSectionsMap f hM hN]
+    Hom.rangeGrassmannian_toSubmodule,
+    H.globalSectionsBaseChangeLinearEquiv_toLinearMap N hN,
+    H.map_globalSectionsBaseChangeLinearMap_range f hM]
 
 /-- Over a second affine scheme the direct image of the new cokernel has the same
 rank, even for a non-cartesian square satisfying the two comparison conditions. -/

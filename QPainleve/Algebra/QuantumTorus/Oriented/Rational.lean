@@ -43,6 +43,18 @@ theorem comap_span_image_eq_invariantSaturation (S : InvariantSubmodule a) :
       (invariantSaturation hx S).val := by
   rw [coe_invariantSaturation, ← comap_localized' L _ f, localized'_eq_span, coe_invariantLaurent]
 
+variable {L} in
+include hx in
+/-- The inverse image of the rational span of an invariant submodule is invariant,
+even without a specified action on the localization. -/
+theorem forall_mem_invtSubmodule_comap_of_span_image_eq
+    {S : Submodule K M} {V : Submodule L W}
+    (hs : ∀ l, S ∈ (a l).invtSubmodule) (hV : span L (f '' S) = V) :
+    ∀ l, ((V.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K ∈ (a l).invtSubmodule := by
+  subst V
+  rw [comap_span_image_eq_invariantSaturation hx f L ⟨S, hs⟩]
+  exact (invariantSaturation hx ⟨S, hs⟩).property
+
 /-- Equality of rational spans is precisely equality of saturations,
 independently of any action on the localization. -/
 theorem span_image_eq_iff_invariantSaturation_eq (S U : InvariantSubmodule a) :

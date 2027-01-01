@@ -56,6 +56,21 @@ theorem baseChangeProjection_comp_baseChangeProjection :
   · intro m
     simp [GradedRingHom.coe_toRingHom, ← IsScalarTower.algebraMap_apply R A B]
 
+/-- Endomorphisms over two stages of an algebra tower commute with projection
+if both lie over the same endomorphism of the original projective line. -/
+theorem commSq_baseChangeProjection {σ : projectiveLine R ⟶ projectiveLine R}
+    {τA : projectiveLine A ⟶ projectiveLine A} {τB : projectiveLine B ⟶ projectiveLine B}
+    [τA.IsOver (Spec (.of A))] [τB.IsOver (Spec (.of B))]
+    (eA : baseChangeProjection R A ≫ σ = τA ≫ baseChangeProjection R A)
+    (eB : baseChangeProjection R B ≫ σ = τB ≫ baseChangeProjection R B) :
+    CommSq τB (baseChangeProjection A B) (baseChangeProjection A B) τA := by
+  constructor
+  apply (isPullback_baseChangeProjection R A).hom_ext
+  · rw [Category.assoc, Category.assoc, ← eA, ← Category.assoc (baseChangeProjection A B),
+      baseChangeProjection_comp_baseChangeProjection, eB]
+  · rw [Category.assoc, Category.assoc, HomIsOver.comp_over (f := τA),
+      (isPullback_baseChangeProjection A B).w, ← Category.assoc, HomIsOver.comp_over (f := τB)]
+
 section
 
 open CategoryTheory.MonoidalCategory _root_.AlgebraicGeometry.Scheme.Modules

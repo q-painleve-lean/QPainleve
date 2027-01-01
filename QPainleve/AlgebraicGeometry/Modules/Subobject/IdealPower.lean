@@ -5,12 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Power
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Stalk
-public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
-import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Vanishing
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
 # Uniform bounds for subobjects with supported quotient
@@ -76,11 +74,9 @@ theorem exists_forall_kernelSubobject_unit_pow_le [CompactSpace X]
     (hs : ∀ i, ((cokernel (P i).arrow).annihilator (hf i)).support ≤ I.support) :
     ∃ n : ℕ, 0 < n ∧ ∀ m ≥ n, ∀ i, kernelSubobject
       ((pullbackPushforwardAdjunction (I ^ m).subschemeι).unit.app (E i)) ≤ P i := by
-  choose k hk using fun i ↦ IdealSheafData.exists_pow_le_of_support_le hI (hs i)
-  obtain ⟨b, hb⟩ := (Set.finite_range k).bddAbove
-  refine ⟨b + 1, Nat.succ_pos _, fun m hm i ↦ ?_⟩
-  rw [Hom.kernelSubobject_unit_le_iff_ker_le_annihilator _ _ (hf i), IdealSheafData.ker_subschemeι]
-  exact (I.pow_le_pow_right ((hb (Set.mem_range_self i)).trans
-    ((Nat.le_succ b).trans hm))).trans (hk i)
+  obtain ⟨n, hn, H⟩ := exists_forall_isIso_unit_pow_of_support_le (fun _ ↦ I)
+    (fun _ ↦ hI) (fun i ↦ cokernel (P i).arrow) hf hs
+  exact ⟨n, hn, fun m hm i ↦
+    ((I ^ m).subschemeι.kernelSubobject_unit_le_iff_isIso_unit_cokernel (P i)).mpr (H m hm i)⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData
