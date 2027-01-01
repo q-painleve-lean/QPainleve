@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.Algebra.Polynomial.Laurent.BaseChange
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -59,31 +58,21 @@ def rescaleLift : M' →ₛₗ[(rescaleEquiv qS).toRingEquiv.toRingHom] N' :=
 /-- The extension is characterized by its values on the original module. -/
 theorem eq_rescaleLift_iff (G : M' →ₛₗ[(rescaleEquiv qS).toRingEquiv.toRingHom] N') :
     G = hu.rescaleLift htu htv F ↔ ∀ x, v (F x) = G (u x) := by
-  refine ⟨fun h x ↦ by rw [h, rescaleLift_apply], fun h ↦ ?_⟩
-  have he := hu.algHom_ext
-    (G.restrictScalarsₛₗ (τ := RingHom.id S) (rescaleEquiv qS).commutes)
-    ((hu.rescaleLift htu htv F).restrictScalarsₛₗ (τ := RingHom.id S)
-      (rescaleEquiv qS).commutes)
-    (fun x ↦ by
-      erw [LinearMap.restrictScalarsₛₗ_apply, LinearMap.restrictScalarsₛₗ_apply,
-        rescaleLift_apply, h])
-  ext x
-  have hx := DFunLike.congr_fun he x
-  erw [LinearMap.restrictScalarsₛₗ_apply, LinearMap.restrictScalarsₛₗ_apply] at hx
-  exact hx
+  unfold rescaleLift
+  refine (hu.eq_laurentLiftₛₗ_iff (g := v.comp (F.restrictScalarsₛₗ (τ := RingHom.id R)
+    (rescaleEquiv q).commutes)) htu (rescaleEquiv qS).toAlgHom _ G).trans ?_
+  refine forall_congr' fun x ↦ ?_
+  erw [LinearMap.comp_apply, LinearMap.restrictScalarsₛₗ_apply]
+  exact Iff.rfl
 
+/-- An invertible rescaling operator stays invertible on any coefficient extension. -/
 theorem bijective_rescaleLift (hv : IsBaseChange S v) (hF : Function.Bijective F) :
     Function.Bijective (hu.rescaleLift htu htv F) := by
   let f := F.restrictScalarsₛₗ (τ := RingHom.id R) (rescaleEquiv q).commutes
   have hf : ⇑f = F := LinearMap.coe_restrictScalarsₛₗ _ F
   let e := LinearEquiv.ofBijective f (hf.symm ▸ hF)
-  let g := (hu.rescaleLift htu htv F).restrictScalarsₛₗ (τ := RingHom.id S)
-    (rescaleEquiv qS).commutes
-  have hg : ⇑g = hu.rescaleLift htu htv F := LinearMap.coe_restrictScalarsₛₗ _ _
-  rw [← hg]
-  apply (hu.bijective_iff_of_comp_eq (g := v.comp e.toLinearMap) g ?_).mpr (hv.comp_equiv e v)
-  intro x
-  change g (u x) = v (f x)
-  rw [hg, hf, rescaleLift_apply]
+  unfold rescaleLift
+  erw [bijective_laurentLiftₛₗ_iff]
+  exact hv.comp_equiv e v
 
 end IsBaseChange

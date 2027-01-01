@@ -58,6 +58,21 @@ def laurentLiftₛₗ : N →ₛₗ[σ.toRingHom] P where
 @[simp↓] theorem laurentLiftₛₗ_apply (x : M) :
     hf.laurentLiftₛₗ hT σ hσ (f x) = g x := hf.lift_eq g x
 
+/-- A semilinear extension is unique as soon as its values on the original
+coefficient module are fixed. -/
+theorem eq_laurentLiftₛₗ_iff (G : N →ₛₗ[σ.toRingHom] P) :
+    G = hf.laurentLiftₛₗ hT σ hσ ↔ ∀ x, g x = G (f x) := by
+  refine ⟨fun h x ↦ by rw [h, laurentLiftₛₗ_apply], fun h ↦ ?_⟩
+  exact LinearMap.ext_on_range
+    (Submodule.span_eq_top_of_span_eq_top S _ _ hf.span_range_eq_top)
+    fun x ↦ by rw [laurentLiftₛₗ_apply, h]
+
+/-- Bijectivity of the lift depends only on the underlying coefficient
+extension, even if the Laurent algebra map is not invertible. -/
+theorem bijective_laurentLiftₛₗ_iff :
+    Function.Bijective (hf.laurentLiftₛₗ hT σ hσ) ↔ IsBaseChange S g :=
+  hf.bijective_iff_of_comp_eq (hf.lift g) (hf.lift_eq g)
+
 end
 
 variable [Module S[T;T⁻¹] P] [IsScalarTower S S[T;T⁻¹] P]
@@ -79,8 +94,7 @@ variable (hg : IsBaseChange S g)
 respecting their structure maps. -/
 def laurentEquiv : N ≃ₗ[S[T;T⁻¹]] P :=
   LinearEquiv.ofBijective (hf.laurentLift hT hU)
-    ((hf.bijective_iff_of_comp_eq ((hf.laurentLift hT hU).restrictScalars S)
-      (hf.laurentLift_apply hT hU)).mpr hg)
+    ((hf.bijective_laurentLiftₛₗ_iff hT (AlgHom.id _ _) hU).mpr hg)
 
 @[simp] theorem laurentEquiv_toLinearMap :
     (hf.laurentEquiv hT hU hg).toLinearMap = hf.laurentLift hT hU := by rfl
