@@ -96,6 +96,17 @@ private theorem homEquiv_app_eq_unit_app {U : X.Opens} (h : T ≤ U)
   rw [he M, he N] at hf
   exact hf
 
+/-- A common affine open contained in every member of an affine cover
+defines an affine morphism from the spectrum of its sections. -/
+theorem _root_.AlgebraicGeometry.IsAffineOpen.isAffineHom_fromSpec_of_iSup_eq_top
+    (hT : IsAffineOpen T) {ι : Type*} {U : ι → X.Opens} (hu : ∀ i, IsAffineOpen (U i))
+    (hc : ⨆ i, U i = ⊤) (hle : ∀ i, T ≤ U i) : IsAffineHom hT.fromSpec := by
+  refine isAffineHom_of_forall_exists_isAffineOpen _ fun x ↦ ?_
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (show x ∈ ⨆ i, U i by rw [hc]; trivial)
+  refine ⟨U i, hi, hu i, ?_⟩
+  rw [hT.fromSpec.preimage_eq_top_of_opensRange_le (hT.opensRange_fromSpec.trans_le (hle i))]
+  exact isAffineOpen_top _
+
 variable [N.IsQuasicoherent] {ι : Type*} {U : ι → X.Opens}
   (hu : ∀ i, IsAffineOpen (U i)) (hc : ⨆ i, U i = ⊤)
   (ht : ∀ i, T ≤ U i)
@@ -118,12 +129,7 @@ theorem existsUnique_appₗ_eq_iff_mapsTo
   let e := fromSpecHomEquiv hT M N
   let F := restrictFunctor hT.fromSpec
   let a := restrictAdjunction hT.fromSpec
-  have : IsAffineHom hT.fromSpec := by
-    refine isAffineHom_of_forall_exists_isAffineOpen _ fun x ↦ ?_
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (show x ∈ ⨆ i, U i by rw [hc]; trivial)
-    refine ⟨U i, hi, hu i, ?_⟩
-    rw [hT.fromSpec.preimage_eq_top_of_opensRange_le (hT.opensRange_fromSpec.trans_le (ht i))]
-    exact isAffineOpen_top _
+  have := hT.isAffineHom_fromSpec_of_iSup_eq_top hu hc ht
   have := isQuasicoherent_pushforward (F.obj N) hT.fromSpec
   have := isQuasicoherent_kernel (M := N) (N := (pushforward hT.fromSpec).obj (F.obj N))
     (a.unit.app N)
