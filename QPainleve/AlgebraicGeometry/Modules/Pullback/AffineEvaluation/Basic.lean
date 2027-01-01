@@ -440,11 +440,11 @@ theorem MapsToAffineRestrictionSteps.smul {f : (pullback p).obj E ⟶ (pullback 
   have h : k ≫ V ↘ Spec (.of S) =
       Limits.pullback (j i) p ↘ Spec (.of S) ≫ Spec.map (CommRingCat.ofHom (RingHom.id S)) := by
     simp
-  rw [pullback_map_smul_of_comp_eq h, RingHom.id_apply, smul_eq_comp_globalSectionsSmul,
-    Modules.Hom.comp_app, ConcreteCategory.comp_apply, globalSectionsSmul_app_apply,
-    show (⊤ : (Limits.pullback (j i) p).Opens).leTop = 𝟙 _ from rfl, op_id,
-    CategoryTheory.Functor.map_id,
-    ConcreteCategory.id_apply, ← base_smul_globalSections]
+  let := sectionsBaseModule S ((pullback k).obj ((pullback p).obj E)) ⊤
+  let := sectionsBaseModule S ((pullback k).obj ((pullback p).obj F)) ⊤
+  rw [pullback_map_smul_of_comp_eq h, RingHom.id_apply, ← appBaseLinearMap_apply S,
+    _root_.map_smul, LinearMap.smul_apply, appBaseLinearMap_apply]
+  erw [← base_smul_globalSections_eq_baseRingToStructurePresheaf_smul S _ _ r]
   exact (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).smul_mem r (hf i hx)
 
 /-- Step preservation is closed under composition on the changed base. -/

@@ -31,7 +31,11 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
 
 include hp
 
-private theorem existsUnique_smul_eq_of_predicate {ι : Type*} [Finite ι] (A : ι → Type u)
+/-- Descend a unique coefficient relating two sheaf maps along a finite
+faithfully flat family. The predicate on coefficients must be preserved
+by ring homomorphisms and descend along the given family. Existence is
+local on the cover and uniqueness is tested on its pairwise overlaps. -/
+theorem existsUnique_smul_eq_of_predicate {ι : Type*} [Finite ι] (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
     (P : ∀ (T : Type u) [CommRing T], T → Prop)
     (hmap : ∀ {B C : Type u} [CommRing B] [CommRing C] (φ : B →+* C) (a : B), P B a → P C (φ a))

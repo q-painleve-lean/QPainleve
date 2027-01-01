@@ -183,8 +183,14 @@ theorem bijective_scalarAut_of_bijective_scalarHom
     (h : Function.Bijective (scalarHom E (R := R))) :
     Function.Bijective (scalarAut E R) := by
   let a := (scalarEndEquiv E h).toMonoidHom
-  unfold scalarAut baseAut
-  rw [MonoidHom.comp_assoc, ← Units.map_comp]
+  have he : scalarAut E R = (Aut.unitsEndEquivAut E).toMonoidHom.comp (Units.map a) := by
+    apply MonoidHom.ext
+    intro c
+    apply Aut.ext
+    apply Iso.ext
+    change (scalarAut E R c).asIso.hom = (scalarEndEquiv E h (c : R)).asHom
+    rw [scalarAut_hom, scalarEndEquiv_apply_asHom]
+  rw [he]
   exact (Aut.unitsEndEquivAut E).bijective.comp (Units.map_bijective (f := a)
     (scalarEndEquiv E h).bijective)
 

@@ -89,10 +89,9 @@ theorem IsIsoLocus.existsUnique_smul_eq
     {S : Type u} [CommRing S] [Algebra R S] (h : IsIsoLocus (E := E) (F := F) d e S)
     (x y : Sol(d,S)) (hx : IsIso (e S x)) (hy : IsIso (e S y)) :
     ∃! c : Sˣ, c • x = y := by
-  have := h.invertible_ker ((h.isIso_iff x).mp hx).1
-  exact Submodule.existsUnique_units_smul_eq_of_span_singleton_eq_top
-    (LinearMap.bijective_toSpanSingleton_iff.mp (h.bijective_toSpanSingleton hx))
-    ((h.isIso_iff y).mp hy).2
+  obtain ⟨hl, hg⟩ := (h.isIso_iff x).mp hx
+  have := h.invertible_ker hl
+  exact Submodule.existsUnique_units_smul_eq_of_span_singleton_eq_top hg ((h.isIso_iff y).mp hy).2
 
 variable [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
 
