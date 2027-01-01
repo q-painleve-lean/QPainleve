@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Defect
-import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-!
 # Maximizing the diagonal index with two distinguished rows

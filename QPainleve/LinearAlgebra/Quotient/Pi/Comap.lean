@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-! # Simultaneous reduction along a linear map -/
 

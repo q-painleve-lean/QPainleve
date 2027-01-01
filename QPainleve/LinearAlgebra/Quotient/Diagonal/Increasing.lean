@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 
-public import QPainleve.LinearAlgebra.Quotient.PiComap
+public import QPainleve.LinearAlgebra.Quotient.Pi.Comap
 import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.Algebra.Module.Submodule.Directed.Cover
 

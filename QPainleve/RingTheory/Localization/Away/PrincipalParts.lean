@@ -28,25 +28,6 @@ open Module
 
 namespace Submodule
 
-section
-
-variable {B K M : Type*} [CommSemiring B] [CommSemiring K] [Algebra B K]
-    [AddCommMonoid M] [Module B M] [Module K M] [IsScalarTower B K M]
-    {r : B} {z : Kˣ} (hz : (z : K) = algebraMap B K r)
-    {P : Submodule B M}
-
-include hz in
-/-- The order filtration of a spanning submodule is exhaustive. -/
-theorem iSup_zpow_smul_eq_top_of_span_eq_top [IsLocalization.Away r K]
-    (hp : span K (P : Set M) = ⊤) : ⨆ n : ℤ, z ^ n • P = ⊤ := by
-  apply top_unique
-  intro x _
-  obtain ⟨i, hi⟩ := (fg_span_singleton (R := B) x).exists_le_zpow_smul hz (Q := P)
-    (by rw [hp]; exact fun _ _ ↦ mem_top)
-  exact le_iSup (fun n : ℤ ↦ z ^ n • P) i (hi (mem_span_singleton_self x))
-
-end
-
 variable {B K M : Type*} [CommRing B] [CommRing K] [Algebra B K]
     [AddCommGroup M] [Module B M] [Module K M] [IsScalarTower B K M]
     {r : B} {P : Submodule B M} {R : Type*} [Ring R] [SMul R B] [Module R M] [IsScalarTower R B M]
@@ -61,12 +42,8 @@ theorem projective_quotient_of_span_eq_top [IsLocalization.Away r K]
   let F (i : ℤ) := (z ^ i • P).restrictScalars R
   have he (i : ℤ) : z ^ (i + 1) • P = z ^ i • (r • P) := by
     rw [zpow_add_one, mul_smul, units_smul_eq_smul_of_val_eq hz]
-  have ha : Antitone F := by
-    apply antitone_int_of_succ_le
-    intro i
-    unfold F
-    rw [he]
-    exact restrictScalars_mono R (map_mono (smul_le_self_of_tower r P))
+  have ha : Antitone F := fun _ _ hij ↦
+    restrictScalars_mono R (zpow_smul_le_zpow_smul hz hij P)
   have hex : ⨆ i, F i = ⊤ := by
     unfold F
     rw [← restrictScalars_iSup, iSup_zpow_smul_eq_top_of_span_eq_top hz hp,

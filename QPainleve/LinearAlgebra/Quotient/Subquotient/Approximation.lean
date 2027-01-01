@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 
 /-!
 # Subquotients computed by simultaneous approximation

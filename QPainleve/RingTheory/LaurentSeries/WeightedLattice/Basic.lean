@@ -8,7 +8,7 @@ module
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import QPainleve.RingTheory.LaurentSeries.Lattice
 public import TauCeti.Data.Matrix.Basic
-public import QPainleve.LinearAlgebra.Quotient.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.LinearAlgebra.Dimension.Pi
 
