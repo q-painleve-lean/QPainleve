@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.Algebra.Module.Submodule.Pointwise
@@ -26,7 +25,7 @@ open LaurentPolynomial TauCeti
 
 open scoped Polynomial in
 /-- The polynomial variable acts bijectively on every Laurent polynomial action. -/
-theorem LaurentPolynomial.bijective_X_smul {R : Type*} [CommSemiring R] (V : Type*)
+theorem QPainleve.laurentPolynomial_X_smul_bijective {R : Type*} [CommSemiring R] (V : Type*)
     [MulAction R[X] V] [MulAction R[T;T⁻¹] V] [IsScalarTower R[X] R[T;T⁻¹] V] :
     Function.Bijective (fun x : V ↦ (Polynomial.X : R[X]) • x) := by
   simp_rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹] (Polynomial.X : R[X]),

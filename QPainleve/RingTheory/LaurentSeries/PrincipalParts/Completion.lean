@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.AdicCompletion.Preimage
-public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
+public import QPainleve.RingTheory.PowerSeries.Completion
 import QPainleve.Algebra.Polynomial.Laurent.Action
 import QPainleve.RingTheory.LaurentSeries.Approximation
-import TauCeti.RingTheory.AdicCompletion.Basic
 
 /-!
 # Recovering a power series lattice by completing Laurent sections
@@ -24,30 +24,24 @@ public noncomputable section
 open scoped PowerSeries LaurentSeries LaurentPolynomial Polynomial Pointwise
 open LaurentPolynomial Submodule Function TauCeti.LaurentSeries
 
-/-- Polynomial scalars compatible with power series are also compatible
-with Laurent polynomial scalars on a Laurent series module. -/
-theorem LaurentPolynomial.isScalarTower_of_laurentSeries (R V : Type*) [CommSemiring R]
-    [AddCommMonoid V] [Module R[X] V] [Module R[T;T⁻¹] V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
-    [IsScalarTower R[X] R⟦X⟧ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
-    [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] : IsScalarTower R[X] R[T;T⁻¹] V := by
-  have : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ := .of_algebraMap_eq fun p ↦ by simp; rfl
-  have := IsScalarTower.to₁₃₄ R[X] R⟦X⟧ R⸨X⸩ V
-  exact IsScalarTower.to₁₂₄ R[X] R[T;T⁻¹] R⸨X⸩ V
+attribute [local instance] QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries
 
 namespace LinearMap
 
 variable {R W M : Type*} [CommRing R] [AddCommGroup W]
     [Module R[X] W] [Module R[T;T⁻¹] W] [IsScalarTower R[X] R[T;T⁻¹] W]
     [AddCommGroup M] [Module R[X] M] [Module R[T;T⁻¹] M]
-    [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R[X] R[T;T⁻¹] M]
+    [Module R⟦X⟧ M] [Module R⸨X⸩ M]
     [IsScalarTower R[X] R⟦X⟧ M] [IsScalarTower R[T;T⁻¹] R⸨X⸩ M]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ M] {f : W →ₗ[R[T;T⁻¹]] M} {L : Submodule R⟦X⟧ M}
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] (f : W →ₗ[R[T;T⁻¹]] M) {L : Submodule R⟦X⟧ M}
     (h : span R⸨X⸩ (L : Set M) = span R⸨X⸩ (Set.range f))
 
 local notation "X₀" => (Polynomial.X : R[X])
 local notation "I" => Ideal.span {X₀}
 local notation "P" => Submodule.restrictScalars R[X] L
 local notation "j" => LinearMap.restrictScalars R[X] f
+
+local notation "bijX(" V ")" => QPainleve.laurentPolynomial_X_smul_bijective (R := R) V
 
 include h
 
@@ -71,52 +65,59 @@ theorem restrictScalars_le_range_sup_X_smul :
 preimage with those of the lattice, even without completeness. -/
 theorem bijective_quotSMulTop_map_laurentPreimage (n : ℕ) :
     Bijective (QuotSMulTop.map (X₀ ^ n) ((j).submoduleComap (P))) :=
-  bijective_quotSMulTop_map_submoduleComap (bijective_X_smul (R := R) W).2
-    (bijective_X_smul (R := R) M).1 (restrictScalars_le_range_sup_X_smul h) n
+  (j).bijective_quotSMulTop_map_submoduleComap
+    bijX(W).2 bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h) n
 
-variable [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L]
+/-- The restricted expansion induces a bijection on completions without
+assuming that the lattice itself is complete. -/
+theorem bijective_adicCompletion_map_laurentPreimage :
+    Bijective (AdicCompletion.map I ((j).submoduleComap (P))) :=
+  (j).bijective_adicCompletion_map_submoduleComap
+    bijX(W).2 bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h)
 
-omit h [Module R[T;T⁻¹] M] [Module R⸨X⸩ M] [IsScalarTower R[X] R[T;T⁻¹] M]
-  [IsScalarTower R[T;T⁻¹] R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M] in
-private theorem complete_restrictScalars : IsAdicComplete I (P) := by
-  apply (IsAdicComplete.span_algebraMap_iff (S := R⟦X⟧) X₀).mp
-  rw [PowerSeries.algebraMap_apply', Polynomial.coe_X, PowerSeries.map_X]
-  exact (inferInstance : IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
+variable [hL : IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L]
 
 /-- The polynomial preimage of a complete lattice has that lattice
 as its parameter-adic completion. -/
 def laurentCompletionEquiv :
     AdicCompletion I ((P).comap j) ≃ₗ[R[X]] P := by
-  have := complete_restrictScalars (L := L)
-  exact adicCompletionComapEquiv (bijective_X_smul (R := R) W).2
-    (bijective_X_smul (R := R) M).1 (restrictScalars_le_range_sup_X_smul h)
+  have := (IsAdicComplete.span_powerSeries_X_iff R (P)).mp hL
+  exact (j).adicCompletionComapEquiv bijX(W).2
+    bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h)
 
 @[simp] theorem laurentCompletionEquiv_of (x : (P).comap j) :
-    (laurentCompletionEquiv h (AdicCompletion.of _ _ x) : M) = f x := by
-  have := complete_restrictScalars (L := L)
-  exact congrArg Subtype.val (adicCompletionComapEquiv_of (bijective_X_smul (R := R) W).2
-    (bijective_X_smul (R := R) M).1 (restrictScalars_le_range_sup_X_smul h) x)
+    (f.laurentCompletionEquiv h (AdicCompletion.of _ _ x) : M) = f x := by
+  have := (IsAdicComplete.span_powerSeries_X_iff R (P)).mp hL
+  exact congrArg Subtype.val ((j).adicCompletionComapEquiv_of bijX(W).2
+    bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h) x)
+
+@[simp] theorem of_laurentCompletionEquiv (x : AdicCompletion I ((P).comap j)) :
+    AdicCompletion.of I (P) (f.laurentCompletionEquiv h x) =
+      AdicCompletion.map I ((j).submoduleComap (P)) x := by
+  have := (IsAdicComplete.span_powerSeries_X_iff R (P)).mp hL
+  exact (j).of_adicCompletionComapEquiv bijX(W).2
+    bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h) x
 
 /-- Completing a map of Laurent preimages recovers the prescribed map
 of lattices whenever their restrictions to sections agree. -/
 theorem laurentCompletionEquiv_map {V N : Type*}
     [AddCommGroup V] [Module R[X] V] [Module R[T;T⁻¹] V] [IsScalarTower R[X] R[T;T⁻¹] V]
     [AddCommGroup N] [Module R[X] N] [Module R[T;T⁻¹] N]
-    [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R[X] R[T;T⁻¹] N]
+    [Module R⟦X⟧ N] [Module R⸨X⸩ N]
     [IsScalarTower R[X] R⟦X⟧ N] [IsScalarTower R[T;T⁻¹] R⸨X⸩ N] [IsScalarTower R⟦X⟧ R⸨X⸩ N]
     {f' : V →ₗ[R[T;T⁻¹]] N} {K : Submodule R⟦X⟧ N}
-    [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K]
+    [hK : IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K]
     (h' : span R⸨X⸩ (K : Set N) = span R⸨X⸩ (Set.range f'))
     (u : (P).comap j →ₗ[R[X]] (K.restrictScalars R[X]).comap (f'.restrictScalars R[X]))
     (b : (P) →ₗ[R[X]] K.restrictScalars R[X])
     (he : ∀ x : (P).comap j, f' (u x) = (b ⟨f x, x.property⟩ : N))
     (x : AdicCompletion I ((P).comap j)) :
-    laurentCompletionEquiv h' (AdicCompletion.map I u x) = b (laurentCompletionEquiv h x) := by
-  have := complete_restrictScalars (L := L)
-  have := complete_restrictScalars (L := K)
-  exact adicCompletionComapEquiv_map (bijective_X_smul (R := R) W).2
-    (bijective_X_smul (R := R) M).1 (restrictScalars_le_range_sup_X_smul h)
-    (bijective_X_smul (R := R) V).2 (bijective_X_smul (R := R) N).1
-    (restrictScalars_le_range_sup_X_smul h') u b he x
+    f'.laurentCompletionEquiv h' (AdicCompletion.map I u x) = b (f.laurentCompletionEquiv h x) := by
+  have := (IsAdicComplete.span_powerSeries_X_iff R (P)).mp hL
+  have := (IsAdicComplete.span_powerSeries_X_iff R (K.restrictScalars R[X])).mp hK
+  exact (j).adicCompletionComapEquiv_map bijX(W).2
+    bijX(M).1 (f.restrictScalars_le_range_sup_X_smul h)
+    bijX(V).2 bijX(N).1
+    (f'.restrictScalars_le_range_sup_X_smul h') u b he x
 
 end LinearMap

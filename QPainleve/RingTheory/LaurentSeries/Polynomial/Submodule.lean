@@ -16,6 +16,18 @@ public section
 open scoped LaurentSeries LaurentPolynomial Pointwise
 open LaurentPolynomial TauCeti.LaurentSeries
 
+open scoped Polynomial PowerSeries in
+/-- Polynomial scalars compatible with power series are also compatible
+with Laurent polynomial scalars on a Laurent series module. -/
+theorem QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries (R V : Type*)
+    [CommSemiring R]
+    [AddCommMonoid V] [Module R[X] V] [Module R[T;T⁻¹] V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
+    [IsScalarTower R[X] R⟦X⟧ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
+    [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] : IsScalarTower R[X] R[T;T⁻¹] V := by
+  have : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ := .of_algebraMap_eq fun p ↦ by simp; rfl
+  have := IsScalarTower.to₁₃₄ R[X] R⟦X⟧ R⸨X⸩ V
+  exact IsScalarTower.to₁₂₄ R[X] R[T;T⁻¹] R⸨X⸩ V
+
 namespace Submodule
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M]

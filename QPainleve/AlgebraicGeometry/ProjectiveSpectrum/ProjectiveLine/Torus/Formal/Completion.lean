@@ -11,9 +11,9 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Completion
 /-!
 # Recovering a formal factor from a bound on torus sections
 
-In either chart, impose a lattice condition after a surjective
+In either chart, impose a lattice condition after a linear
 projection from the punctured module. Completing just those sections
-recovers the specified lattice in the factor. Neither regularity on
+recovers the lattice when its span equals the image. Neither regularity on
 the chart nor injectivity of the projected expansion is needed.
 -/
 
@@ -29,7 +29,6 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
@@ -37,17 +36,6 @@ local notation "U" => D(0) ⊓ D(1)
 attribute [local instance] Scheme.algebraOfOver
 
 variable (M : (projectiveLine R).Modules) (i : Fin 2)
-
-/-- Polynomial scalars on the overlap in the coordinate of chart `i`. -/
-@[instance_reducible] def torusPolynomialModuleAt : Module R[X] Γ(M, U) :=
-  letI := laurentModuleAt R M i
-  Module.compHom _ (algebraMap R[X] R[T;T⁻¹])
-
-theorem torusPolynomialModuleAt_smul (p : R[X]) (x : Γ(M, U)) :
-    letI := torusPolynomialModuleAt R M i
-    p • x = torusCoordinateAlgEquiv R i (Polynomial.toLaurent p) • x := by
-  let := laurentModuleAt R M i
-  exact laurentModuleAt_smul R M i _ x
 
 variable {M} {A : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     [IsScalarTower R⟦X⟧ R⸨X⸩ A]
@@ -60,19 +48,53 @@ local notation "I" => Ideal.span {(Polynomial.X : R[X])}
 local notation "j" => LinearMap.comp (LinearMap.restrictScalars R[T;T⁻¹] π)
   (torusExpansion R M i)
 
-/-- The polynomial submodule cut out by a single projected lattice bound. -/
-def torusLatticePreimage :
+/-- The projected expansion, linear over the chart polynomial ring. -/
+def projectedTorusExpansion (π : torusExpansionModule R M i →ₗ[R⸨X⸩] A) :
     letI := torusPolynomialModuleAt R M i
-    Submodule R[X] Γ(M, U) := by
+    letI := act(A)
+    Γ(M, U) →ₗ[R[X]] A := by
   let := laurentModuleAt R M i
   let := torusPolynomialModuleAt R M i
   let := laur(A)
   let := act(A)
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
-  have := IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(M, U)
+  have := isScalarTower_torusPolynomialModuleAt R M i
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
-  have := isScalarTower_of_laurentSeries R A
-  exact (L.restrictScalars R[X]).comap ((j).restrictScalars R[X])
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
+  exact ((π.restrictScalars R[T;T⁻¹]).comp (torusExpansion R M i)).restrictScalars R[X]
+
+@[simp] theorem projectedTorusExpansion_apply (x : Γ(M, U)) :
+    projectedTorusExpansion R i π x = π (torusExpansion R M i x) := by rfl
+
+/-- The polynomial submodule cut out by a single projected lattice bound. -/
+def torusLatticePreimage (π : torusExpansionModule R M i →ₗ[R⸨X⸩] A)
+    (L : Submodule R⟦X⟧ A) :
+    letI := torusPolynomialModuleAt R M i
+    Submodule R[X] Γ(M, U) := by
+  let := torusPolynomialModuleAt R M i
+  let := act(A)
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+  exact (L.restrictScalars R[X]).comap (projectedTorusExpansion R i π)
+
+theorem torusLatticePreimage_def :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(A)
+    letI := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+    torusLatticePreimage R i π L =
+      (L.restrictScalars R[X]).comap (projectedTorusExpansion R i π) := by rfl
+
+/-- The projected expansion restricted to sections satisfying the bound. -/
+def torusLatticeMap :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(↥L)
+    torusLatticePreimage R i π L →ₗ[R[X]] L := by
+  let := torusPolynomialModuleAt R M i
+  let := act(A)
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+  exact (projectedTorusExpansion R i π).submoduleComap (L.restrictScalars R[X])
+
+@[simp] theorem torusLatticeMap_apply (x : torusLatticePreimage R i π L) :
+    (torusLatticeMap R i π L x : A) = π (torusExpansion R M i x) := by rfl
 
 @[simp] theorem mem_torusLatticePreimage {x : Γ(M, U)} :
     x ∈ torusLatticePreimage R i π L ↔ π (torusExpansion R M i x) ∈ L := Iff.rfl
@@ -87,9 +109,9 @@ theorem torusLatticePreimage_mono (π : torusExpansionModule R M i →ₗ[R⸨X�
   let := torusPolynomialModuleAt R M i
   exact fun _ hx ↦ h hx
 
-variable (hp : Function.Surjective π) (hL : span R⸨X⸩ (L : Set A) = ⊤)
+variable (hL : span R⸨X⸩ (L : Set A) = LinearMap.range π)
 
-include hp hL
+include hL
 
 omit [IsScalarTower R⟦X⟧ R⸨X⸩ A] in
 private theorem span_eq_span_projected :
@@ -103,14 +125,30 @@ private theorem span_eq_span_projected :
   rw [show Set.range (j) = π '' Set.range (torusExpansion R M i) from
     Set.range_comp π (torusExpansion R M i),
     ← map_span, (isBaseChange_torusExpansion R M i).span_range_eq_top, Submodule.map_top,
-    LinearMap.range_eq_top.mpr hp, hL]
+    hL]
+
+/-- The comparison of completions does not require the lattice itself to be complete. -/
+theorem bijective_adicCompletion_map_torusLatticeMap :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(↥L)
+    Function.Bijective (AdicCompletion.map I (torusLatticeMap R i π L)) := by
+  let := laurentModuleAt R M i
+  let := torusPolynomialModuleAt R M i
+  let := laur(A)
+  let := act(A)
+  have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
+  have := isScalarTower_torusPolynomialModuleAt R M i
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
+  exact LinearMap.bijective_adicCompletion_map_laurentPreimage (j)
+    (span_eq_span_projected R i hL)
 
 variable [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L]
 
 /-- At either end, completing the polynomial preimage recovers the complete
 lattice in the projected factor. -/
-def torusLatticeCompletionEquiv (hp : Function.Surjective π)
-    (hL : span R⸨X⸩ (L : Set A) = ⊤) :
+def torusLatticeCompletionEquiv
+    (hL : span R⸨X⸩ (L : Set A) = LinearMap.range π) :
     letI := torusPolynomialModuleAt R M i
     letI := act(↥L)
     AdicCompletion I (torusLatticePreimage R i π L) ≃ₗ[R[X]] L := by
@@ -119,24 +157,39 @@ def torusLatticeCompletionEquiv (hp : Function.Surjective π)
   let := laur(A)
   let := act(A)
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
-  have := IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(M, U)
+  have := isScalarTower_torusPolynomialModuleAt R M i
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
-  have := isScalarTower_of_laurentSeries R A
-  exact LinearMap.laurentCompletionEquiv (span_eq_span_projected R i hp hL)
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
+  exact LinearMap.laurentCompletionEquiv (j) (span_eq_span_projected R i hL)
 
 @[simp] theorem torusLatticeCompletionEquiv_of (x : torusLatticePreimage R i π L) :
     letI := torusPolynomialModuleAt R M i
-    (torusLatticeCompletionEquiv R i hp hL (AdicCompletion.of _ _ x) : A) =
+    (torusLatticeCompletionEquiv R i hL (AdicCompletion.of _ _ x) : A) =
       π (torusExpansion R M i x) := by
   let := laurentModuleAt R M i
   let := torusPolynomialModuleAt R M i
   let := laur(A)
   let := act(A)
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
-  have := IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(M, U)
+  have := isScalarTower_torusPolynomialModuleAt R M i
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
-  have := isScalarTower_of_laurentSeries R A
-  exact LinearMap.laurentCompletionEquiv_of (span_eq_span_projected R i hp hL) x
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
+  exact LinearMap.laurentCompletionEquiv_of (j) (span_eq_span_projected R i hL) x
+
+@[simp] theorem of_torusLatticeCompletionEquiv :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(↥L)
+    ∀ x, AdicCompletion.of I L (torusLatticeCompletionEquiv R i hL x) =
+      AdicCompletion.map I (torusLatticeMap R i π L) x := by
+  let := laurentModuleAt R M i
+  let := torusPolynomialModuleAt R M i
+  let := laur(A)
+  let := act(A)
+  have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
+  have := isScalarTower_torusPolynomialModuleAt R M i
+  have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
+  exact LinearMap.of_laurentCompletionEquiv (j) (span_eq_span_projected R i hL)
 
 /-- The comparison respects maps between the constrained section
 modules and the formal factors. Agreement on sections suffices. -/
@@ -144,50 +197,50 @@ theorem torusLatticeCompletionEquiv_map {N : (projectiveLine R).Modules} {B : Ty
     [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B] [IsScalarTower R⟦X⟧ R⸨X⸩ B]
     {ρ : torusExpansionModule R N i →ₗ[R⸨X⸩] B} {K : Submodule R⟦X⟧ B}
     [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K]
-    (hr : Function.Surjective ρ) (hK : span R⸨X⸩ (K : Set B) = ⊤)
+    (hK : span R⸨X⸩ (K : Set B) = LinearMap.range ρ)
     (b : A →ₗ[R⸨X⸩] B) (hb : Set.MapsTo b L K) :
     letI := torusPolynomialModuleAt R M i
     letI := torusPolynomialModuleAt R N i
     ∀ (u : torusLatticePreimage R i π L →ₗ[R[X]] torusLatticePreimage R i ρ K),
       (∀ y, ρ (torusExpansion R N i (u y)) = b (π (torusExpansion R M i y))) →
-      ∀ x, (torusLatticeCompletionEquiv R i hr hK (AdicCompletion.map I u x) : B) =
-        b (torusLatticeCompletionEquiv R i hp hL x) := by
+      ∀ x, (torusLatticeCompletionEquiv R i hK (AdicCompletion.map I u x) : B) =
+        b (torusLatticeCompletionEquiv R i hL x) := by
   let := laurentModuleAt R M i
   let := torusPolynomialModuleAt R M i
   let := laur(A)
   let := act(A)
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ A
-  have := IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(M, U)
+  have := isScalarTower_torusPolynomialModuleAt R M i
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
-  have := isScalarTower_of_laurentSeries R A
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R A
   let := laurentModuleAt R N i
   let := torusPolynomialModuleAt R N i
   let := laur(B)
   let := act(B)
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ B
-  have := IsScalarTower.of_compHom R[X] R[T;T⁻¹] Γ(N, U)
+  have := isScalarTower_torusPolynomialModuleAt R N i
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ B
-  have := isScalarTower_of_laurentSeries R B
+  have := QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries R B
   intro u he x
   let d : L.restrictScalars R[X] →ₗ[R[X]] K.restrictScalars R[X] :=
     (b.restrictScalars R⟦X⟧ |>.restrictScalars R[X]).restrict (fun _ hx ↦ hb hx)
-  exact congrArg Subtype.val (LinearMap.laurentCompletionEquiv_map
-    (span_eq_span_projected R i hp hL) (span_eq_span_projected R i hr hK) u d he x)
+  exact congrArg Subtype.val (LinearMap.laurentCompletionEquiv_map (j)
+    (span_eq_span_projected R i hL) (span_eq_span_projected R i hK) u d he x)
 
 /-- Completion preserves the inclusion of two bounds. Its image is
 exactly the smaller lattice inside the recovered larger one. -/
-theorem bijOn_map_inclusion_torusLatticePreimage
+theorem bijOn_adicCompletion_map_inclusion_torusLatticePreimage
     {K : Submodule R⟦X⟧ A} [IsAdicComplete (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K]
-    (hK : span R⸨X⸩ (K : Set A) = ⊤) (h : L ≤ K) :
+    (hK : span R⸨X⸩ (K : Set A) = LinearMap.range π) (h : L ≤ K) :
     letI := torusPolynomialModuleAt R M i
     Set.BijOn (AdicCompletion.map I (inclusion (torusLatticePreimage_mono R i π h)))
-      Set.univ {x | (torusLatticeCompletionEquiv R i hp hK x : A) ∈ L} := by
+      Set.univ {x | (torusLatticeCompletionEquiv R i hK x : A) ∈ L} := by
   let := torusPolynomialModuleAt R M i
   let f := AdicCompletion.map I (inclusion (torusLatticePreimage_mono R i π h))
-  let e := torusLatticeCompletionEquiv R i hp hL
-  let d := torusLatticeCompletionEquiv R i hp hK
+  let e := torusLatticeCompletionEquiv R i hL
+  let d := torusLatticeCompletionEquiv R i hK
   have he (x) : (d (f x) : A) = e x :=
-    torusLatticeCompletionEquiv_map R i hp hL hp hK LinearMap.id (fun _ hx ↦ h hx)
+    torusLatticeCompletionEquiv_map R i hL hK LinearMap.id (fun _ hx ↦ h hx)
       (inclusion (torusLatticePreimage_mono R i π h)) (fun _ ↦ rfl) x
   refine ⟨fun x _ ↦ show (d (f x) : A) ∈ L from (he x).symm ▸ (e x).property, ?_, ?_⟩
   · intro x _ y _ hxy
