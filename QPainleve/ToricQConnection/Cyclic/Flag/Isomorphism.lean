@@ -68,14 +68,25 @@ the upper steps correspond and the target interval is at least as
 long as the source interval. The map need not intertwine the shifts. -/
 theorem map_lattice_eq_of_cyclicJetRank_le
     {k l : ℤ} {n n' : ℕ} {i j : Fin (r + 1)} {i' j' : Fin (r' + 1)}
-    (hd : n = 0 → D.lattice k j ≤ D.lattice k i)
     (he : n' = 0 → B.lattice l j' ≤ B.lattice l i')
     (hi : (D.lattice k i).toSubmodule.map f = (B.lattice l i').toSubmodule)
     (hj : (D.lattice (k + n) j).toSubmodule.map f ≤ (B.lattice (l + n') j').toSubmodule)
     (hr : cyclicJetRank d n i j ≤ cyclicJetRank c n' i' j') :
     (D.lattice (k + n) j).toSubmodule.map f = (B.lattice (l + n') j').toSubmodule := by
-  obtain ⟨_, hfin, hp, hU⟩ :=
-    D.finite_projective_rankAtStalk_lattice_subquotient k n i j hd
+  have hsource :
+      let U := (D.lattice k i).toSubmodule.restrictScalars R
+      let V := (D.lattice (k + n) j).toSubmodule.restrictScalars R
+      Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
+        ∀ x : PrimeSpectrum R, Module.rankAtStalk (U.Subquotient V) x = cyclicJetRank d n i j := by
+    cases n with
+    | zero =>
+      obtain ⟨u, v, h⟩ := D.flag
+      dsimp only
+      rw [Nat.cast_zero, add_zero, cyclicJetRank_zero]
+      exact (D.shift h.cyclic.bezout k).flag.finite_projective_rankAtStalk_subquotient j i
+    | succ n =>
+      exact (D.finite_projective_rankAtStalk_lattice_subquotient k (n + 1) i j (by simp)).2
+  obtain ⟨hfin, hp, hU⟩ := hsource
   obtain ⟨hl, _, hq, hV⟩ :=
     B.finite_projective_rankAtStalk_lattice_subquotient l n' i' j' he
   refine le_antisymm hj ?_
@@ -111,7 +122,7 @@ theorem bijective_and_forall_map_lattice_eq_iff_map_lattice_eq
     map_le_iff_le_comap.mpr (hm j)
   simpa only [Nat.cast_one, neg_add_cancel, lattice_zero] using
     D.map_lattice_eq_of_cyclicJetRank_le E' (n := 1) (n' := 1) (j := j) (j' := j)
-      (by simp) (by simp) htop
+      (by simp) htop
       (by simpa only [Nat.cast_one, neg_add_cancel, lattice_zero] using hl) le_rfl
 
 include hF in
@@ -153,14 +164,14 @@ theorem bijective_and_forall_map_lattice_eq_iff_bijective_subquotient :
         (Subquotient.map (f.restrictScalars R) (h i.succ) (h i.castSucc)) := by
   constructor
   · rintro ⟨hb, he⟩ i
-    refine ⟨?_, (D.forall_map_lattice_eq_iff_surjective E hF h).mp he i⟩
+    refine ⟨?_, (D.forall_map_lattice_eq_iff_surjective_subquotient E hF h).mp he i⟩
     rw [Subquotient.map_injective_iff]
     have hi := (D.map_lattice_eq_iff E hF 0 i.castSucc i.castSucc).mp (he 0 i.castSucc)
     rw [← hi, restrictScalars_map, comap_map_eq_of_injective
       (show Function.Injective (f.restrictScalars R) from hb.1)]
     exact inf_le_right
   intro hs
-  have he := (D.forall_map_lattice_eq_iff_surjective E hF h).mpr fun i ↦ (hs i).2
+  have he := (D.forall_map_lattice_eq_iff_surjective_subquotient E hF h).mpr fun i ↦ (hs i).2
   refine ⟨?_, he⟩
   rcases subsingleton_or_nontrivial R with hs' | _
   · have := Module.subsingleton R M

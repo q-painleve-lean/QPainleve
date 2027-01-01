@@ -69,7 +69,7 @@ private theorem map_top_eq_of_surjective
 /-- For an intertwiner preserving the ordered steps, surjectivity on
 all translated lattices is equivalent to surjectivity on the successive
 quotients at degree zero. The two multiplicity lists may differ. -/
-theorem forall_map_lattice_eq_iff_surjective :
+theorem forall_map_lattice_eq_iff_surjective_subquotient :
     (∀ k j, (D.lattice k j).toSubmodule.map f = (E.lattice k j).toSubmodule) ↔
       ∀ i : Fin r, Function.Surjective
         (Subquotient.map (f.restrictScalars R) (h i.succ) (h i.castSucc)) := by
@@ -97,7 +97,7 @@ theorem forall_map_lattice_eq_iff_surjective_lTensor_residueField :
       ∀ (i : Fin r) (x : PrimeSpectrum R), Function.Surjective
         ((Subquotient.map (f.restrictScalars R) (h i.succ) (h i.castSucc)).lTensor
           x.asIdeal.ResidueField) := by
-  rw [D.forall_map_lattice_eq_iff_surjective E hF h]
+  rw [D.forall_map_lattice_eq_iff_surjective_subquotient E hF h]
   refine forall_congr' fun i ↦ ?_
   obtain ⟨_, _, hE⟩ := E.flag
   have := hE.flag.finite i
