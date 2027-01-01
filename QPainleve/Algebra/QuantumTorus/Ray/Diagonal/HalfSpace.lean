@@ -13,6 +13,7 @@ import QPainleve.Algebra.Module.Filtration.Diagonal.Shift
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-! # Principal parts of an invariant submodule in an open half-space
 
@@ -52,6 +53,27 @@ theorem surjective_pi_mkQ_of_positive_character {d : ι → ℤ}
     (fun i n ↦ (ht i n).le) c (fun i h ↦ ((hm i).ne' h).elim)
   rw [filtrationDiagonal_def] at hs
   exact hs
+
+include he ha hex hinj hp hx in
+/-- Simultaneous approximation on an invariant submodule over a half-space.
+Only the initial ambient grades need to be Noetherian. -/
+theorem surjective_pi_mkQ_comap_of_halfSpace [Finite ι]
+    (hd : ∀ l, D ∈ (a l).invtSubmodule)
+    (hf : ∀ i, IsNoetherian R ((P i 0).Subquotient (P i 1))) (c : ι → ℤ) :
+    Surjective (LinearMap.pi fun i ↦ ((P i (c i)).comap D.subtype).mkQ) := by
+  let _ := Fintype.ofFinite ι
+  apply (surjective_pi_mkQ_iff_exists_sub_mem _).mpr
+  intro z
+  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace_of_noetherian_grades
+    (F := fun i n ↦ (P i n).comap D.subtype) Finset.univ
+    (fun m ↦ (exists_ray_shift_on_submodule he hd m).imp fun _ h i _ ↦ h i)
+    (fun i _ _ _ h ↦ comap_mono (ha i h))
+    (fun i _ ↦ by rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top])
+    (fun i _ ↦ by
+      have := hf i
+      exact Subquotient.isNoetherian_comap (P i 0) (P i 1) D.subtype)
+    hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
+  exact ⟨y, fun i ↦ hy i (Finset.mem_univ _)⟩
 
 section
 
