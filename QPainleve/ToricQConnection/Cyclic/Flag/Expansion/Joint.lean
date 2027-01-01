@@ -57,6 +57,13 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
 
+/-- The simultaneous bound is the intersection of the individual tests. -/
+theorem jointPreimage_eq_iInf
+    (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
+    jointPreimage D f k j = ⨅ i, (step(i,k,j)).comap ((LinearMap.proj i).comp f) := by
+  rw [jointPreimage_def, ← Submodule.iInf_comap_proj, Submodule.comap_iInf]
+  rfl
+
 section
 
 variable {p' : ι → Rˣ} {F' : ∀ i, M i ≃ₗ[R] M i}

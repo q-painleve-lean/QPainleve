@@ -75,8 +75,7 @@ theorem piQuotientBaseChange_comp :
 /-- Surjectivity persists for arbitrary extensions. -/
 theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
     Function.Surjective ΔS := by
-  rw [← piQuotientBaseChange_comp]
-  exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
+  simpa using surjective_pi_mkQ_comp_baseChange S P (g := fun _ ↦ LinearMap.id) hs
 
 /-- The diagonal intersection commutes with base change when its cokernel is flat. -/
 theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :

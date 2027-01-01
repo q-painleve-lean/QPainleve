@@ -37,14 +37,15 @@ variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
   [∀ i, Module R (M i)]
 
 open LinearMap in
-/-- The product of the quotient comparisons intertwines the two diagonals. -/
+/-- The product of quotient comparisons identifies the diagonal on preimages
+with reduction along a family of maps with possibly different targets. -/
 theorem piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ
-    {A B : Type*} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
-    (P : ι → Submodule R A) (f : B →ₗ[R] A) (hf : ∀ i, range f ⊔ P i = ⊤) :
+    {W : Type*} [AddCommGroup W] [Module R W]
+    (P : ∀ i, Submodule R (M i)) (g : ∀ i, W →ₗ[R] M i) (hg : ∀ i, range (g i) ⊔ P i = ⊤) :
     (LinearEquiv.piCongrRight fun i ↦
-      quotientComapEquivOfSupEqTop f (P i) (hf i)).toLinearMap ∘ₗ
-        (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) =
-      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ f := by
+      quotientComapEquivOfSupEqTop (g i) (P i) (hg i)).toLinearMap ∘ₗ
+        (LinearMap.pi fun i ↦ ((P i).comap (g i)).mkQ) =
+      LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i := by
   apply LinearMap.ext
   intro x
   funext i
@@ -59,7 +60,7 @@ theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
     ∃ b : (∀ i, B ⧸ (P i).comap f) ≃ₗ[R] ∀ i, A ⧸ P i,
       (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ f =
         b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) :=
-  ⟨_, (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ P f hf).symm⟩
+  ⟨_, (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ P (fun _ ↦ f) hf).symm⟩
 
 /-- Surjectivity of the diagonal is unchanged by pullback along a map
 whose image spans the ambient module modulo the intersection of the rows. -/

@@ -96,7 +96,7 @@ noncomputable def cokernelPiMkQEquivSubtype (ha : Surjective A)
     (quotEquivOfEq _ _ (by rw [ker_pi, iInf_congr fun i : Subtype p ↦ ker_mkQ (P i.val)])).symm ≪≫ₗ
     (cokerEquivOfComp (f := E) (g := (LinearMap.pi fun i : J ↦ (P i.val).mkQ) ∘ₗ (H).subtype)
       (LinearEquiv.refl R _) _
-      (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ B (H).subtype
+      (piCongrRight_quotientComapEquivOfSupEqTop_comp_pi_mkQ B (fun _ ↦ (H).subtype)
         (by simpa using ht))).symm
 
 /-- After subtracting a lift of the selected residues, pull the remaining differences

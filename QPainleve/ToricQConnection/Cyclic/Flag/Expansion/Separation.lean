@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Tensor
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 
 /-!
 # Universal separation by the cyclic flags at a single end
@@ -34,7 +33,6 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
@@ -125,7 +123,8 @@ theorem ker_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π)
   have hf := (span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs)
   rw [LinearMap.ker_pi, baseChange_jointPreimage D hz hf]
   refine iInf_congr fun a ↦ ?_
-  rw [LinearMap.ker_comp, Submodule.ker_mkQ, baseChange_comap_lattice D hz hf]
+  rw [LinearMap.ker_comp, Submodule.ker_mkQ, QPainleve.LaurentSeries.baseChange_comap_lattice hz hf
+    (fun a ↦ ((D a).lattice (k a) (j a)).span_eq_top)]
 
 omit hp in
 /-- At each fixed index the individual classes still admit a common
@@ -136,10 +135,10 @@ theorem surjective_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π
     Function.Surjective (tests(S,k,j)) := by
   let := sectionsBaseModule R M U
   apply Submodule.surjective_pi_mkQ_comp_baseChange
-  exact LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top
+  exact surjective_local_reduction D
     (unitX_smul_range_torusExpansionComponents R i π)
     ((span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs))
-    (fun a ↦ ((D a).lattice (k a) (j a)).span_eq_top)
+    k j
 
 /-- After arbitrary scalar extension, all principal-part tests on
 one end together give an injective map. -/
@@ -151,12 +150,10 @@ theorem injective_pi_pi_mkQ_baseChange_torusExpansion
     letI := sectionsBaseModule R M U
     Function.Injective (LinearMap.pi fun t ↦ tests(S,(k t),(j t))) := by
   let := sectionsBaseModule R M U
-  intro x y he
-  apply sub_eq_zero.mp
-  rw [← Submodule.mem_bot S, ← iInf_baseChange_jointPreimage_eq_bot R i D hp hm k j hk S]
-  refine (Submodule.mem_iInf _).mpr fun t ↦ ?_
-  have h : (tests(S,(k t),(j t))) x = (tests(S,(k t),(j t))) y := congrFun he t
-  rw [← ker_pi_mkQ_baseChange_torusExpansion R i D hp.2, LinearMap.mem_ker, map_sub, h]
-  exact sub_self ((tests(S,(k t),(j t))) y)
+  have h : LinearMap.ker (LinearMap.pi fun t ↦ tests(S,(k t),(j t))) = ⊥ := by
+    rw [LinearMap.ker_pi]
+    exact (iInf_congr fun t ↦ ker_pi_mkQ_baseChange_torusExpansion R i D hp.2 (k t) (j t) S).trans
+      (iInf_baseChange_jointPreimage_eq_bot R i D hp hm k j hk S)
+  exact (injective_iff_map_eq_zero _).mpr (LinearMap.ker_eq_bot'.mp h)
 
 end QPainleve.ToricQConnection.CyclicEndFlag

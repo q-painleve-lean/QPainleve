@@ -23,7 +23,7 @@ open LinearMap TensorProduct
 namespace Submodule
 
 variable {R W ι : Type*} [CommRing R] [AddCommGroup W] [Module R W] [Finite ι]
-    (V : Type*) [AddCommGroup V] [Module R V] {P : ι → Submodule R W}
+    (V : Type*) [AddCommMonoid V] [Module R V] {P : ι → Submodule R W}
 
 local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (P i))
 
@@ -32,6 +32,7 @@ intersection is the intersection of the images of the tensors. -/
 theorem range_lTensor_iInf_of_flat_cokernel_pi_mkQ
     [Module.Flat R ((∀ i, W ⧸ P i) ⧸ range Δ)] :
     range ((⨅ i, P i).subtype.lTensor V) = ⨅ i, range ((P i).subtype.lTensor V) := by
+  let : AddCommGroup V := Module.addCommMonoidToAddCommGroup R
   have he : Function.Exact (⨅ i, P i).subtype Δ := by
     simp only [LinearMap.exact_iff, ker_pi, ker_mkQ, range_subtype]
   rw [← (exact_lTensor_of_flat_quotient_range V he).linearMap_ker_eq]
