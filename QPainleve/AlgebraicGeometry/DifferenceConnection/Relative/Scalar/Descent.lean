@@ -94,6 +94,46 @@ theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : �
   · intro i k a b ha hb
     exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
 
+omit hp in
+private theorem existsUnique_scalarHom_comp_eq_of_cover (i j : E ⟶ F)
+    (C : ∀ (T : Type u) [CommRing T], Type u)
+    (val : ∀ (T : Type u) [CommRing T], C T → T)
+    (descend : (∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+      let A := Γ(Spec (.of R), U)
+      let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+      (∃ c : C A, val A c • (Scheme.Modules.pullback (p A)).map i.hom.hom.hom =
+        (Scheme.Modules.pullback (p A)).map j.hom.hom.hom) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T] (a b : C T),
+        val T a • (Scheme.Modules.pullback (p T)).map i.hom.hom.hom =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom →
+        val T b • (Scheme.Modules.pullback (p T)).map i.hom.hom.hom =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom → a = b) →
+      ∃! c : C R, val R c • i.hom.hom.hom = j.hom.hom.hom)
+    (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+      let A := Γ(Spec (.of R), U)
+      let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+      let D := pullback (p A) (e A) I
+      (∃ c : C A, scalarHom (D.obj E) (val A c) ≫ D.map i = D.map j) ∧
+      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T] (a b : C T),
+        let D := pullback (p T) (e T) I
+        scalarHom (D.obj E) (val T a) ≫ D.map i = D.map j →
+        scalarHom (D.obj E) (val T b) ≫ D.map i = D.map j → a = b) :
+    ∃! c : C R, scalarHom E (val R c) ≫ i = j := by
+  simp only [scalarHom_comp_eq_iff]
+  apply descend
+  intro x
+  obtain ⟨U, hx, hu, h⟩ := hl x
+  refine ⟨U, hx, hu, ?_⟩
+  intro A _
+  refine ⟨?_, ?_⟩
+  · obtain ⟨c, hc⟩ := h.1
+    exact ⟨c, (scalarHom_comp_map_eq_iff E (p A) (e A) i j (val A c)).mp hc⟩
+  · intro T _ _ _ _ _ a b ha hb
+    exact h.2 T a b ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (val T a)).mpr ha)
+      ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (val T b)).mpr hb)
+
 /-- A unique scalar comparing two horizontal morphisms descends from affine
 neighbourhoods if the comparison exists there and is unique after flat base change. -/
 theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
@@ -107,19 +147,10 @@ theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
         let D := pullback (p T) (e T) I
         scalarHom (D.obj E) a ≫ D.map i = D.map j →
         scalarHom (D.obj E) b ≫ D.map i = D.map j → a = b) :
-    ∃! c : R, scalarHom E c ≫ i = j := by
-  simp only [scalarHom_comp_eq_iff]
-  apply Scheme.Modules.existsUnique_smul_eq_of_isAffineOpen Y p hp
-  intro x
-  obtain ⟨U, hx, hu, h⟩ := hl x
-  refine ⟨U, hx, hu, ?_⟩
-  intro A _
-  refine ⟨?_, ?_⟩
-  · obtain ⟨c, hc⟩ := h.1
-    exact ⟨c, (scalarHom_comp_map_eq_iff E (p A) (e A) i j c).mp hc⟩
-  · intro T _ _ _ _ _ a b ha hb
-    exact h.2 T a b ((scalarHom_comp_map_eq_iff E (p T) (e T) i j a).mpr ha)
-      ((scalarHom_comp_map_eq_iff E (p T) (e T) i j b).mpr hb)
+    ∃! c : R, scalarHom E c ≫ i = j :=
+  existsUnique_scalarHom_comp_eq_of_cover E Y p τ e i j
+    (fun T _ ↦ T) (fun _ _ ↦ id)
+    (Scheme.Modules.existsUnique_smul_eq_of_isAffineOpen Y p hp) hl
 
 /-- A unique unit comparing two horizontal morphisms descends from affine
 neighbourhoods if the comparison exists there and is unique after flat base change. -/
@@ -134,19 +165,10 @@ theorem existsUnique_unit_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
         let D := pullback (p T) (e T) I
         scalarHom (D.obj E) (a : T) ≫ D.map i = D.map j →
         scalarHom (D.obj E) (b : T) ≫ D.map i = D.map j → a = b) :
-    ∃! c : Rˣ, scalarHom E (c : R) ≫ i = j := by
-  simp only [scalarHom_comp_eq_iff]
-  apply Scheme.Modules.existsUnique_units_smul_eq_of_isAffineOpen Y p hp
-  intro x
-  obtain ⟨U, hx, hu, h⟩ := hl x
-  refine ⟨U, hx, hu, ?_⟩
-  intro A _
-  refine ⟨?_, ?_⟩
-  · obtain ⟨c, hc⟩ := h.1
-    exact ⟨c, (scalarHom_comp_map_eq_iff E (p A) (e A) i j (c : A)).mp hc⟩
-  · intro T _ _ _ _ _ a b ha hb
-    exact h.2 T a b ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (a : T)).mpr ha)
-      ((scalarHom_comp_map_eq_iff E (p T) (e T) i j (b : T)).mpr hb)
+    ∃! c : Rˣ, scalarHom E (c : R) ≫ i = j :=
+  existsUnique_scalarHom_comp_eq_of_cover E Y p τ e i j
+    (fun T _ ↦ Tˣ) (fun _ _ ↦ Units.val)
+    (Scheme.Modules.existsUnique_units_smul_eq_of_isAffineOpen Y p hp) hl
 
 /-- Surjectivity on affine neighbourhoods and injectivity after flat extension
 suffice for bijectivity of the global scalar map. -/

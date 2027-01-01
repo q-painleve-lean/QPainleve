@@ -82,9 +82,6 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ f g, Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • toModuleHom (p(S)) (e S) E F f.hom =
-          toModuleHom (p(S)) (e S) E F g.hom) ∧
       ∀ f g, IsIso f → Preserves S f → Preserves S g →
         ∃! c : S, c • toModuleHom (p(S)) (e S) E F f = toModuleHom (p(S)) (e S) E F g := by
   intro Preserves Identifies Iso
@@ -140,7 +137,7 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
     (fun T _ _ ↦ (D T).map_smul) j L M hfg
   refine ⟨J, hfin, ?_⟩
   intro S _ _ hp hi
-  obtain ⟨hw, hcover, hu, hmul⟩ := hJ S hp (by
+  obtain ⟨hw, hcover, hmul⟩ := hJ S hp (by
     intro K _ _ _ _ _ g hg hflag hne
     obtain ⟨f, rfl, _⟩ := existsUnique_of_isClearedHorizontal (p(K)) (e K) E F a b
       (hD K) ha hb ((horizontalOperator_eq_zero_iff ..).mp hg)
@@ -156,18 +153,13 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
       D S (toModuleHom (p(S)) (e S) E F u) = 0 :=
     (horizontalOperator_eq_zero_iff ..).mpr
       (isClearedHorizontal_toModuleHom (p(S)) (e S) E F a b ha hb u)
-  refine ⟨hw, hcover, ?_, ?_⟩
-  · intro f g hf hg
-    exact hu _ _ (hz f.hom) (hz g.hom) ((isIso_toModuleHom_iff ..).mpr inferInstance)
-      ((isIso_toModuleHom_iff ..).mpr inferInstance) hf hg
-  · intro f g hfi hf hg
-    exact hmul _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr hfi) hf hg
+  exact ⟨hw, hcover, fun f g hfi hf hg ↦
+    hmul _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr hfi) hf hg⟩
 
 /-- If every nonzero horizontal map respecting the steps on a geometric fibre
 is invertible, a single finitely generated ideal detects the existence of a
 local horizontal isomorphism identifying the steps on all finite restrictions.
-Each such isomorphism freely generates all horizontal maps preserving the steps,
-and the other isomorphisms are precisely its unit multiples. -/
+Each such isomorphism freely generates all horizontal maps preserving the steps. -/
 theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F.sheaf p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
@@ -189,9 +181,6 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
-        (∀ f g, Identifies S f → Identifies S g →
-          ∃! c : Sˣ, (c : S) • toModuleHom (p(S)) (e S) E F f.hom =
-            toModuleHom (p(S)) (e S) E F g.hom) ∧
         ∀ f g, IsIso f → Preserves S f → Preserves S g →
           ∃! c : S, c • toModuleHom (p(S)) (e S) E F f = toModuleHom (p(S)) (e S) E F g := by
   intro Preserves Identifies Iso

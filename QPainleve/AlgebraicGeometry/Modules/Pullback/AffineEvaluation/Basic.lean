@@ -431,21 +431,41 @@ theorem MapsToAffineRestrictionSteps.add {f g : (pullback p).obj E ⟶ (pullback
   rw [Functor.map_add, Modules.Hom.add_app, AddCommGrpCat.hom_add_apply]
   exact (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).add_mem (hf i hx) (hg i hx)
 
+private theorem pullback_map_smul_app_top {W : Scheme.{u}} [W.Over (Spec (.of S))]
+    (k : W ⟶ V) [k.IsOver (Spec (.of S))] {M N : V.Modules} (f : M ⟶ N)
+    (r : S) (x : Γ((pullback k).obj M, ⊤)) :
+    let := sectionsBaseModule S ((pullback k).obj N) ⊤
+    ((pullback k).map (r • f)).app ⊤ x = r • ((pullback k).map f).app ⊤ x := by
+  have h : k ≫ V ↘ Spec (.of S) = W ↘ Spec (.of S) ≫ Spec.map
+      (CommRingCat.ofHom (RingHom.id S)) := by simp
+  let := sectionsBaseModule S ((pullback k).obj M) ⊤
+  let := sectionsBaseModule S ((pullback k).obj N) ⊤
+  rw [pullback_map_smul_of_comp_eq h, RingHom.id_apply, ← appBaseLinearMap_apply S,
+    _root_.map_smul, LinearMap.smul_apply, appBaseLinearMap_apply]
+
 /-- Scalar multiples of maps preserving the steps preserve the steps. -/
 theorem MapsToAffineRestrictionSteps.smul {f : (pullback p).obj E ⟶ (pullback p).obj F}
     (hf : MapsToAffineRestrictionSteps (S := S) (p := p) f j A B) (r : S) :
     MapsToAffineRestrictionSteps (S := S) (p := p) (r • f) j A B := by
   intro i x hx
-  let k := Limits.pullback.snd (j i) p
-  have h : k ≫ V ↘ Spec (.of S) =
-      Limits.pullback (j i) p ↘ Spec (.of S) ≫ Spec.map (CommRingCat.ofHom (RingHom.id S)) := by
-    simp
-  let := sectionsBaseModule S ((pullback k).obj ((pullback p).obj E)) ⊤
-  let := sectionsBaseModule S ((pullback k).obj ((pullback p).obj F)) ⊤
-  rw [pullback_map_smul_of_comp_eq h, RingHom.id_apply, ← appBaseLinearMap_apply S,
-    _root_.map_smul, LinearMap.smul_apply, appBaseLinearMap_apply]
-  erw [← base_smul_globalSections_eq_baseRingToStructurePresheaf_smul S _ _ r]
+  erw [pullback_map_smul_app_top _ f r,
+    ← base_smul_globalSections_eq_baseRingToStructurePresheaf_smul S _ _ r]
   exact (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).smul_mem r (hf i hx)
+
+/-- Multiplication by a unit preserves the image of every step, for arbitrary maps. -/
+theorem MapsOntoAffineRestrictionSteps.units_smul {f : (pullback p).obj E ⟶ (pullback p).obj F}
+    (hf : MapsOntoAffineRestrictionSteps (S := S) (p := p) f j A B) (u : Sˣ) :
+    MapsOntoAffineRestrictionSteps (S := S) (p := p) ((u : S) • f) j A B := by
+  intro i
+  refine Set.Subset.antisymm (Set.mapsTo_iff_image_subset.mp ((hf.mapsTo.smul u.val) i)) ?_
+  intro y hy
+  have hu := (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).smul_mem
+    (↑u⁻¹ : S) hy
+  obtain ⟨x, hx, he⟩ := (hf i).ge hu
+  refine ⟨x, hx, ?_⟩
+  erw [pullback_map_smul_app_top _ f (u : S),
+    ← base_smul_globalSections_eq_baseRingToStructurePresheaf_smul S _ _ (u : S), he,
+    smul_smul, Units.mul_inv, one_smul]
 
 /-- Step preservation is closed under composition on the changed base. -/
 theorem MapsToAffineRestrictionSteps.comp {G : U.Modules}
@@ -483,5 +503,12 @@ theorem mapsOntoAffineRestrictionSteps_iff_mapsTo_and_mapsTo_inv
   refine and_congr_right fun _ ↦ ⟨Set.LeftInvOn.mapsTo ?_, Set.RightInvOn.surjOn ?_⟩
   · exact fun x _ ↦ Iso.modules_hom_inv_id_app_apply e _ x
   · exact fun y _ ↦ Iso.modules_inv_hom_id_app_apply e _ y
+
+/-- The inverse of an isomorphism identifying two families identifies them in reverse. -/
+theorem MapsOntoAffineRestrictionSteps.inv {f : (pullback p).obj E ⟶ (pullback p).obj F} [IsIso f]
+    (hf : MapsOntoAffineRestrictionSteps (S := S) (p := p) f j A B) :
+    MapsOntoAffineRestrictionSteps (S := S) (p := p) (CategoryTheory.inv f) j B A := by
+  rw [mapsOntoAffineRestrictionSteps_iff_mapsTo_and_mapsTo_inv, IsIso.inv_inv]
+  exact ((mapsOntoAffineRestrictionSteps_iff_mapsTo_and_mapsTo_inv f).mp hf).symm
 
 end AlgebraicGeometry.Scheme.Modules.Hom

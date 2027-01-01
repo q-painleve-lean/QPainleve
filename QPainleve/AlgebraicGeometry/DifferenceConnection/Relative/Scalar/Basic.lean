@@ -145,6 +145,12 @@ variable {E} (h : Function.Bijective (scalarHom E (R := R)))
     scalarHom E ((scalarEndEquiv E h).symm f) = f.asHom := by
   rw [← scalarEndEquiv_apply_asHom h, RingEquiv.apply_symm_apply]
 
+@[simp] theorem scalarEndEquiv_symm_of_scalarHom (c : R) :
+    (scalarEndEquiv E h).symm (.of (scalarHom E c)) = c := by
+  apply (scalarEndEquiv E h).injective
+  rw [RingEquiv.apply_symm_apply]
+  exact End.ext (scalarEndEquiv_apply_asHom h c).symm
+
 /-- An endomorphism is invertible exactly when its coefficient is a unit. -/
 theorem isUnit_scalarEndEquiv_symm_iff (f : End E) :
     IsUnit ((scalarEndEquiv E h).symm f) ↔ IsIso f.asHom := by

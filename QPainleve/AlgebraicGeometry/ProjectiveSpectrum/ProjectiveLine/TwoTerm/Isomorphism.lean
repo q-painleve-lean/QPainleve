@@ -58,7 +58,6 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker_of_range
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ f g, A S f → A S g → IsIso f → IsIso g → ∃! c : Sˣ, (c : S) • f = g) ∧
       ∀ f g, A S f → A S g → IsIso f → ∃! c : S, c • f = g := by
   have := LinearMap.finitePresentation_coker_dualMap d
   refine ⟨fittingIdeal R (Dual R P ⧸ LinearMap.range d.dualMap) 0, fittingIdeal_fg 0, ?_⟩
@@ -70,20 +69,17 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker_of_range
         rwa [Ne, map_eq_zero_iff _ (he K)]))
   have hIso (T : Type u) [CommRing T] [Algebra R T] : Iso T ↔ ∃ x, IsIso (e T x) := by
     simp only [Iso, ← hA, Set.exists_range_iff]
-  have compare (f g) (hf : A S f) (hg : A S g) (hfi : IsIso f) :
-      (IsIso g → ∃! c : Sˣ, (c : S) • f = g) ∧ ∃! c : S, c • f = g := by
-    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
-    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
-    simp only [← LinearMap.map_smul, (he S).eq_iff]
-    refine ⟨fun hgi ↦ ?_, (hL.bijective_toSpanSingleton hfi).existsUnique y⟩
-    exact hL.existsUnique_smul_eq x y hfi hgi
-  refine ⟨?_, ?_, fun f g hf hg hfi ↦ (compare f g hf hg hfi).1,
-    fun f g hf hg hfi ↦ (compare f g hf hg hfi).2⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [hasFppfWitness_iff]
     simp only [hIso]
     exact (hasFppfWitness_iff _ S).symm.trans hL.hasFppfWitness_iff
   · simp only [hIso]
     exact hL.exists_finset_iff
+  · intro f g hf hg hfi
+    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
+    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
+    simp only [← LinearMap.map_smul, (he S).eq_iff]
+    exact (hL.bijective_toSpanSingleton hfi).existsUnique y
 
 variable {ι : Type*} {U : ι → (projectiveLine R).Opens} {d : P →ₗ[R] Q}
     {B C : FiniteLocallyFreeSheaf (projectiveLine R)}
@@ -91,8 +87,7 @@ variable {ι : Type*} {U : ι → (projectiveLine R).Opens} {d : P →ₗ[R] Q}
 /-- The same finite equations test fppf and Zariski local existence of
 isomorphisms satisfying the condition. They work on any test algebra where the
 target has positive rank and all nonzero geometric solutions are isomorphisms.
-One invertible solution generates all solutions freely and the invertible ones
-are precisely its unit multiples. -/
+Each invertible solution freely generates all solutions. -/
 theorem exists_fg_hasFppfWitness_isIso_iff_le_ker
     (h : PresentsPullbackHom U E F.obj d) (hc : ⨆ i, U i = ⊤)
     (D : ∀ (S : Type u) [CommRing S] [Algebra R S],
@@ -112,7 +107,6 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → ∃! c : Sˣ, (c : S) • f = g) ∧
       ∀ f g, D S f = 0 → D S g = 0 → IsIso f → ∃! c : S, c • f = g := by
   obtain ⟨m, a, e, he, hD, hnat⟩ :=
     exists_range_ker_prod_eq_of_presentsPullbackHom (B := B) (C := C) h hc D hn hs

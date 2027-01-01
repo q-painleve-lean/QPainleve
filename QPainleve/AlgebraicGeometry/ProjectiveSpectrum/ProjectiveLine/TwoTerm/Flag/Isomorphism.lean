@@ -80,8 +80,6 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ f g, A S f → A S g → IsIso f → IsIso g → Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • f = g) ∧
       ∀ f g, A S f → A S g → IsIso f → Preserves S f → Preserves S g →
         ∃! c : S, c • f = g := by
   intro Preserves Identifies Iso
@@ -124,12 +122,8 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
   rw [heq]
   refine ⟨J, hfgJ, ?_⟩
   intro S _ _ hp hi
-  obtain ⟨hw, hz, hu, hmul⟩ := hJ S hp fun K _ _ _ _ _ f hf ↦ hi K f hf.1 hf.2
-  refine ⟨hw, hz, ?_, ?_⟩
-  · intro f g hf hg hfi hgi hfl hgl
-    exact hu f g ⟨hf, (flag S f).mpr hfl⟩ ⟨hg, (flag S g).mpr hgl⟩ hfi hgi
-  · intro f g hf hg hfi hfl hgl
-    exact hmul f g ⟨hf, hfl⟩ ⟨hg, hgl⟩ hfi
+  obtain ⟨hw, hz, hmul⟩ := hJ S hp fun K _ _ _ _ _ f hf ↦ hi K f hf.1 hf.2
+  exact ⟨hw, hz, fun f g hf hg hfi hfl hgl ↦ hmul f g ⟨hf, hfl⟩ ⟨hg, hgl⟩ hfi⟩
 
 variable
     (h : PresentsPullbackHom U E F.obj d) (hc : ⨆ i, U i = ⊤)
@@ -175,8 +169,6 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • f = g) ∧
       ∀ f g, D S f = 0 → D S g = 0 → IsIso f → Preserves S f → Preserves S g →
         ∃! c : S, c • f = g := by
   intro Preserves Identifies Iso
@@ -190,9 +182,8 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
 /-- The unique finitely generated ideal for local existence of an isomorphism
 satisfying a homogeneous equation and identifying all prescribed steps on
 affine restrictions. Each source step is finitely generated, and the two
-steps in each pair have the same quotient rank. Any two solutions giving
-such isomorphisms differ by a unique scalar unit. Every solution preserving
-the steps is a unique scalar multiple of any such isomorphism. -/
+steps in each pair have the same quotient rank. Every solution preserving the
+steps is a unique scalar multiple of any such isomorphism. -/
 theorem existsUnique_fg_cutsOutOn_isIso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] f, D K f = 0 →
@@ -211,8 +202,6 @@ theorem existsUnique_fg_cutsOutOn_isIso_image_eq_of_isIso_of_ne_zero
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
-        (∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → Identifies S f → Identifies S g →
-          ∃! c : Sˣ, (c : S) • f = g) ∧
         ∀ f g, D S f = 0 → D S g = 0 → IsIso f → Preserves S f → Preserves S g →
           ∃! c : S, c • f = g := by
   intro Preserves Identifies Iso

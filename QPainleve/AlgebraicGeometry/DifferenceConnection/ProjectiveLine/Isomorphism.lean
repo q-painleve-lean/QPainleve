@@ -34,9 +34,8 @@ local notation "D(" S ")" => qShiftPullback q S I
 
 /-- On a chart with a presentation of relative Hom, local isomorphism of the two
 connections is cut out by a unique finitely generated ideal. The same test works
-Zariski locally and with one faithfully flat witness. On every test algebra the
-isomorphisms, when they exist, differ by unique scalar units. Each of them
-freely generates the full module of horizontal morphisms. -/
+Zariski locally and with one faithfully flat witness. On every test algebra each horizontal
+isomorphism freely generates the full module of horizontal morphisms. -/
 theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
     {P : Type u} {Q : Type*} [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
     [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
@@ -55,8 +54,6 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       ∀ (S : Type u) [CommRing S] [Algebra R S],
       ((∃ t : Finset S, Ideal.span (t : Set S) = ⊤ ∧ ∀ r ∈ t, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      (∀ i j : D(S).obj E ≅ D(S).obj F,
-        ∃! c : Sˣ, (c : S) • i.hom.hom.hom.hom = j.hom.hom.hom.hom) ∧
       ∀ i j : D(S).obj E ⟶ D(S).obj F, IsIso i →
         ∃! c : S, c • i.hom.hom.hom = j.hom.hom.hom := by
   intro Iso
@@ -92,15 +89,11 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
   rw [← he] at hJ
   refine ⟨J, ⟨hfg, hJ, hW, ?_⟩, fun I hI ↦ hI.2.1.unique hJ⟩
   intro S _ _
-  obtain ⟨hz, hscalar, hmul⟩ := hS S
-  refine ⟨hz, ?_, ?_⟩
-  · rw [qShiftPullback_def]
-    intro i j
-    refine (existsUnique_congr ?_).mp (hscalar i j)
-    exact fun c ↦ smul_toModuleHom_eq_iff _ _ E F (c : S) i.hom j.hom
-  · rw [qShiftPullback_def]
-    intro i j hi
-    exact (existsUnique_congr fun c ↦ smul_toModuleHom_eq_iff _ _ E F c i j).mp (hmul i j hi)
+  obtain ⟨hz, hmul⟩ := hS S
+  refine ⟨hz, ?_⟩
+  rw [qShiftPullback_def]
+  intro i j hi
+  exact (existsUnique_congr fun c ↦ smul_toModuleHom_eq_iff _ _ E F c i j).mp (hmul i j hi)
 
 private theorem exists_isAffineOpen_isomorphism_and_scalar
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
@@ -147,7 +140,7 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
   obtain ⟨j', hj'⟩ := W.map_surjective (a.hom ≫ j ≫ b.inv)
   have : IsIso (W.map i') := by rw [hi']; infer_instance
   have : IsIso i' := isIso_of_reflects_iso _ W
-  refine (existsUnique_congr ?_).mp ((hS T).2.2 i' j' inferInstance)
+  refine (existsUnique_congr ?_).mp ((hS T).2 i' j' inferInstance)
   intro c
   rw [scalarHom_comp_eq_iff]
   let e := Functor.isoWhiskerRight
@@ -203,9 +196,18 @@ theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarAut
     Function.Bijective (scalarAut E R) :=
   bijective_scalarAut_of_bijective_scalarHom E (hs.bijective_scalarHom hrI hd)
 
+/-- A horizontal isomorphism freely generates all horizontal maps to its
+target under the fiberwise hypotheses on the source. -/
+theorem HasNonpositiveGeometricInvariantDegrees.existsUnique_scalarHom_comp_eq
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p) (i : E ≅ F) (j : E ⟶ F) :
+    ∃! c : R, scalarHom E c ≫ i.hom = j :=
+  (bijective_scalarHom_iff_existsUnique E i).mp (hs.bijective_scalarHom hrI hd) j
+
 /-- Two horizontal isomorphisms over an arbitrary affine base differ by a unique
 unit of the base. Only the source connection needs the fiberwise hypotheses. -/
-theorem HasNonpositiveGeometricInvariantDegrees.existsUnique_scalarHom_comp_eq
+theorem HasNonpositiveGeometricInvariantDegrees.existsUnique_unit_scalarHom_comp_eq
     (hs : HasNonpositiveGeometricInvariantDegrees q E)
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
     (hd : ∀ p, 0 < fiberDegree E.sheaf p) (i j : E ≅ F) :
