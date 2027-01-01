@@ -18,15 +18,9 @@ variable {C D G : Type*} [Category* C] [Category* D] [Monoid G] (F : C ⥤ D)
 
 /-- Assemble natural objectwise actions into an action by automorphisms of a functor. -/
 def autMonoidHomOfComponents (h : ∀ {X Y : C} (f : X ⟶ Y) (g : G),
-    (s X g).asIso.hom ≫ F.map f = F.map f ≫ (s Y g).asIso.hom) : G →* Aut F where
-  toFun g := .of (NatIso.ofComponents (fun X ↦ (s X g).asIso) (fun f ↦ (h f g).symm))
-  map_one' := by
-    apply Aut.ext
-    apply Iso.ext
-    ext X : 2
-    change (s X 1).asIso.hom = 𝟙 _
-    simp
-  map_mul' g k := by
+    (s X g).asIso.hom ≫ F.map f = F.map f ≫ (s Y g).asIso.hom) : G →* Aut F :=
+  MonoidHom.mk'
+    (fun g ↦ .of (NatIso.ofComponents (fun X ↦ (s X g).asIso) (fun f ↦ (h f g).symm))) fun g k ↦ by
     apply Aut.ext
     apply Iso.ext
     ext X : 2
