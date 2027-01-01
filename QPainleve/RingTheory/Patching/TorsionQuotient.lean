@@ -8,8 +8,8 @@ module
 public import QPainleve.RingTheory.TensorProduct.SpanQuotient
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
-import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.LinearAlgebra.TensorProduct.Quotient.BaseChange
 import TauCeti.RingTheory.FormalGlueing.Torsion
 
 /-!
@@ -82,10 +82,7 @@ theorem map_quotientEquivOfIsTorsionBySet_map_mkQ (A : Submodule R M) :
   have hs : span S (f '' (P ⊔ A : Submodule R M)) =
       Q ⊔ span S (f '' A) := by
     rw [← he]
-    let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
-      (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
-    simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom] using
-      (g.gc_span_image_comap.l_sup (a₁ := P) (a₂ := A))
+    simp only [hf.span_image_eq_map_baseChange, Submodule.baseChange_sup, Submodule.map_sup]
   have hc : ((Q ⊔ span S (f '' A)).restrictScalars R).comap f = P ⊔ A := by
     rw [← hs]
     apply hf.comap_span_image_eq_of_isTorsionBySet hi
@@ -121,10 +118,7 @@ include hf hq hp in
 /-- Contraction recovers every submodule with power-torsion quotient. -/
 theorem comap_span_image_eq_of_isTorsion' :
     ((span S (f '' P)).restrictScalars R).comap f = P :=
-  hf.comap_span_image_eq_of_primaryComponent_eq_top (I := Ideal.span {z})
-    (fun n ↦ Ideal.span_singleton_pow z n ▸ hq n)
-    (eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
-      ((isTorsion'_powers_iff z).mp hp m))
+  hf.comap_span_image_eq_of_injective (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp).1
 
 include hf in
 /-- Surjectivity modulo an ideal suffices to find representatives in the
@@ -133,12 +127,14 @@ private theorem exists_sub_mem_span_image_aux {I : Ideal R}
     (hI : Function.Surjective (Ideal.quotientMap
       (I.map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (ht : I.primaryComponent (M ⧸ P) = ⊤) (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
-  obtain ⟨a, ha⟩ := (hf.spanQuotientEquiv (P := P) rfl).surjective.comp
+  let e := P.baseChangeQuotientEquiv hf.equiv (N' := span S (f '' P)) (by
+    rw [restrictScalars_self, restrictScalars_self, ← hf.span_image_eq_map_baseChange])
+  obtain ⟨a, ha⟩ := e.surjective.comp
     (TauCeti.tensorProduct_mk_surjective_of_primaryComponent_eq_top hI ht)
     (Submodule.Quotient.mk y)
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective P a
   refine ⟨x, (Submodule.Quotient.eq _).mp ?_⟩
-  simpa using ha
+  simpa [e, -LinearMap.restrictScalars_self] using ha
 
 end IsBaseChange
 
