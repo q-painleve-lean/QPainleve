@@ -193,9 +193,8 @@ the original coordinate to its pure tensor. -/
   have := tower
   let := actS
   have := towerS
-  rw [LinearEquiv.eq_symm_apply, gluedLaurentEquiv_transversePullbackIso_hom_app]
-  erw [PolynomialLattices.pullbackLaurentEquiv_apply]
-  rfl
+  unfold transversePullbackIso
+  exact PolynomialLattices.pullbackIso_hom_app_pullbackLaurent ..
 
 @[simp↓] theorem transversePullbackIso_inv_app_gluedLaurentEquiv_symm_one_tmul (m : M) :
     letI := act
@@ -206,8 +205,9 @@ the original coordinate to its pure tensor. -/
   let := act
   have := tower
   let := actS
-  rw [← transversePullbackIso_hom_app_pullbackLaurent]
-  exact (e(c)).modules_hom_inv_id_app_apply U _
+  have := towerS
+  unfold transversePullbackIso
+  exact PolynomialLattices.pullbackIso_inv_app_gluedLaurentEquiv_symm ..
 
 variable {c} {l : ι → ℤ} (hl : l ≤ c)
 
