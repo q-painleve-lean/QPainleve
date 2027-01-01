@@ -93,21 +93,16 @@ noncomputable def shiftEquiv (q : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : 
     (t : Fin r → R) (d : Fin r → ℕ) (L : Submodule R M) (k : ℤ) :
     {C // HasCyclicFlag q z F m a u v t d L C} ≃
       {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
-        ((z ^ u * F ^ v) ^ k • L) C} where
-  toFun C := ⟨_, C.property.shift k⟩
-  invFun C := ⟨fun j ↦ (z ^ u * F ^ v) ^ (-k) • C.val j, by
+        ((z ^ u * F ^ v) ^ k • L) C} :=
+  (MulAction.toPerm ((z ^ u * F ^ v) ^ k)).subtypeEquiv <| by
+    intro C
+    refine ⟨fun h ↦ h.shift k, fun h ↦ ?_⟩
+    have H := h.shift (-k)
+    change HasCyclicFlag _ _ _ _ _ _ _ _ _
+      ((z ^ u * F ^ v) ^ (-k) • (z ^ u * F ^ v) ^ k • L)
+      ((z ^ u * F ^ v) ^ (-k) • (z ^ u * F ^ v) ^ k • C) at H
     simpa only [zpow_neg, inv_smul_smul, ← mul_assoc, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, one_mul] using C.property.shift (-k)⟩
-  left_inv C := by
-    apply Subtype.ext
-    funext j
-    exact show (z ^ u * F ^ v) ^ (-k) • (z ^ u * F ^ v) ^ k • C.val j = C.val j by
-      rw [zpow_neg, inv_smul_smul]
-  right_inv C := by
-    apply Subtype.ext
-    funext j
-    exact show (z ^ u * F ^ v) ^ k • (z ^ u * F ^ v) ^ (-k) • C.val j = C.val j by
-      rw [zpow_neg, smul_inv_smul]
+      Units.val_one, one_mul] using H
 
 @[simp] theorem shiftEquiv_apply (k : ℤ)
     (C : {C // HasCyclicFlag q z F m a u v t d L C}) (j) :
@@ -116,7 +111,9 @@ noncomputable def shiftEquiv (q : Rˣ) (z F : M ≃ₗ[R] M) (m : ℕ) (a u v : 
 @[simp] theorem shiftEquiv_symm_apply (k : ℤ)
     (C : {C // HasCyclicFlag q z F m a u v (fun i ↦ (↑(q ^ k) : R) * t i) d
       ((T) ^ k • L) C}) (j) :
-    ((shiftEquiv q z F m a u v t d L k).symm C).val j = (T) ^ (-k) • C.val j := by rfl
+    ((shiftEquiv q z F m a u v t d L k).symm C).val j = (T) ^ (-k) • C.val j := by
+  rw [zpow_neg]
+  rfl
 
 end HasCyclicFlag
 

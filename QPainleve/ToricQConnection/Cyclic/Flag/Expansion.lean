@@ -37,36 +37,6 @@ local notation "F" => (toLinearEquiv A.F)
 local notation "U" => (X ^ u * F ^ v)
 local notation "V" => ((X⁻¹) ^ u * F ^ v)
 
-section
-
-variable (f : W →ₗ[R] M) {T : M ≃ₗ[R] M}
-
-/-- First-quotient approximation propagates to every degree whose
-translating operator preserves the expansion image. -/
-private theorem le_sup_range_of_le_smul_sup_range (k : ℤ) (hr : T ^ k • f.range = f.range)
-    (hd : L ≤ T • L ⊔ f.range) :
-    T ^ k • L ≤ T ^ (k + 1) • L ⊔ f.range := by
-  have h := smul_mono_right (T ^ k) hd
-  rwa [smul_sup', hr, ← mul_smul, ← zpow_add_one] at h
-
-private def expansionEquiv {D : Module.End R W} {E : Module.End R M}
-    (he : Function.Semiconj f D E) (hd : L ≤ T • L ⊔ f.range)
-    (hs : T • L ≤ L) (k : ℤ) (hr : T ^ k • f.range = f.range)
-    (hq : T ^ (k + 1) • L ≤ (T ^ (k + 1) • L).comap E)
-    (t : Fin r → R) (d : Fin r → ℕ) :
-    {C // IsScalarFlag E t d (T ^ (k + 1) • L) (T ^ k • L) C} ≃
-      {C // IsScalarFlag D t d ((T ^ (k + 1) • L).comap f) ((T ^ k • L).comap f) C} := by
-  have h : T ^ (k + 1) • L ≤ T ^ k • L := by
-    rw [zpow_add_one, mul_smul]
-    exact smul_mono_right _ hs
-  have heq : T ^ (k + 1) • L ⊔ ((T ^ k • L).comap f).map f = T ^ k • L := by
-    rw [map_comap_eq, ← sup_inf_assoc_of_le _ h,
-      inf_eq_right.mpr (le_sup_range_of_le_smul_sup_range f k hr hd)]
-  exact (LinearMap.scalarFlagSupMapEquiv (T := D) f (comap_mono h) rfl heq hq
-    (fun x _ ↦ by rw [he x, sub_self]; exact zero_mem _) t d).symm
-
-end
-
 section Zero
 
 variable (t : Fin r → R) (d : Fin r → ℕ) (hf : f ∈ B.intertwiners A)
@@ -81,29 +51,30 @@ def zeroExpansionEquiv (hf : f ∈ B.intertwiners A) (c : HasCyclicStep X F m a 
     {C // HasCyclicFlag q X F m a u v t d L C} ≃
       {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
         ((U ^ (n + 1) • L).comap f) ((U ^ n • L).comap f) C} := by
-  refine (A.zeroCharacterEquiv t d c n).trans
-    (expansionEquiv f ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step n
+  refine (A.zeroScalarFlagEquiv t d c n).trans
+    (LinearMap.scalarFlagComapZPowEquiv f
+      ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step n
       (ordered_zpow_smul_range hf u v n) ?_ _ _)
   have cs := c.shift (smulOfUnit_commute q X) (smulOfUnit_commute q F)
     A.F_mul_X (smulOfUnit_smul q _) (n + 1)
   apply map_le_iff_le_comap.mp
-  rw [← character_toLinearMap]
-  change A.character (-a, m) • (U ^ (n + 1) • L) ≤ _
-  rw [character_smul, cs.turn]
+  rw [← characterAction_toLinearMap]
+  change A.characterAction (-a, m) • (U ^ (n + 1) • L) ≤ _
+  rw [characterAction_smul, cs.turn]
 
 @[simp] theorem zeroExpansionEquiv_apply (n : ℤ)
     (C : {C // HasCyclicFlag q X F m a u v t d L C}) (j) :
     (zeroExpansionEquiv t d hf c hd n C).val j = (U ^ n • C.val j).comap f := by
-  simp only [zeroExpansionEquiv, Equiv.trans_apply, expansionEquiv,
-    LinearMap.scalarFlagSupMapEquiv_symm_apply, zeroCharacterEquiv_apply]
+  simp only [zeroExpansionEquiv, Equiv.trans_apply, LinearMap.scalarFlagComapZPowEquiv_apply,
+    zeroScalarFlagEquiv_apply]
 
 @[simp] theorem zeroExpansionEquiv_symm_apply (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       ((U ^ (n + 1) • L).comap f) ((U ^ n • L).comap f) C}) (j) :
     ((zeroExpansionEquiv t d hf c hd n).symm C).val j =
       U ^ (-n) • (U ^ (n + 1) • L ⊔ (C.val j).map f) := by
-  simp only [zeroExpansionEquiv, Equiv.symm_trans_apply, expansionEquiv,
-    LinearMap.scalarFlagSupMapEquiv_apply, Equiv.symm_symm, zeroCharacterEquiv_symm_apply]
+  simp only [zeroExpansionEquiv, Equiv.symm_trans_apply,
+    LinearMap.scalarFlagComapZPowEquiv_symm_apply, zeroScalarFlagEquiv_symm_apply]
 
 end Zero
 
@@ -122,31 +93,32 @@ def inftyExpansionEquiv (hf : f ∈ B.intertwiners A) (c : HasCyclicStep X⁻¹ 
     {C // HasCyclicFlag q⁻¹ X⁻¹ F m a u v (fun i ↦ ↑(t i)⁻¹) d L C} ≃
       {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ ↑(q ^ n * t i)) d
         ((V ^ (n + m + 1) • L).comap f) ((V ^ (n + m) • L).comap f) C} := by
-  refine (A.inftyCharacterEquiv t d c n).trans
-    (expansionEquiv f ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step (n + m)
+  refine (A.inftyScalarFlagEquiv t d c n).trans
+    (LinearMap.scalarFlagComapZPowEquiv f
+      ((B.mem_intertwiners_iff_semiconj_lift A f).mp hf _) hd c.step (n + m)
       ?_ ?_ _ _)
   · rw [inv_zpow, ← zpow_neg]
     exact ordered_zpow_smul_range hf (-u) v _
   · have cs := c.shift (smulOfUnit_commute q⁻¹ X⁻¹) (smulOfUnit_commute q⁻¹ F)
       A.F_mul_inv_X (smulOfUnit_smul q⁻¹ _) (n + m + 1)
     apply map_le_iff_le_comap.mp
-    rw [← character_toLinearMap]
-    change A.character (-a, -(m : ℤ)) • (V ^ (n + m + 1) • L) ≤ _
-    exact ((A.character_neg_neg_smul_eq_iff _ _ _).mpr cs.turn).le
+    rw [← characterAction_toLinearMap]
+    change A.characterAction (-a, -(m : ℤ)) • (V ^ (n + m + 1) • L) ≤ _
+    exact ((A.characterAction_neg_neg_smul_eq_iff _ _ _).mpr cs.turn).le
 
 @[simp] theorem inftyExpansionEquiv_apply (n : ℤ)
     (C : {C // HasCyclicFlag q⁻¹ X⁻¹ F m a u v (fun i ↦ ↑(t i)⁻¹) d L C}) (j) :
     (inftyExpansionEquiv t d hf c hd n C).val j = (V ^ (n + m) • C.val j).comap f := by
-  simp only [inftyExpansionEquiv, Equiv.trans_apply, expansionEquiv,
-    LinearMap.scalarFlagSupMapEquiv_symm_apply, inftyCharacterEquiv_apply]
+  simp only [inftyExpansionEquiv, Equiv.trans_apply, LinearMap.scalarFlagComapZPowEquiv_apply,
+    inftyScalarFlagEquiv_apply]
 
 @[simp] theorem inftyExpansionEquiv_symm_apply (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ ↑(q ^ n * t i)) d
       ((V ^ (n + m + 1) • L).comap f) ((V ^ (n + m) • L).comap f) C}) (j) :
     ((inftyExpansionEquiv t d hf c hd n).symm C).val j =
       V ^ (-(n + m)) • (V ^ (n + m + 1) • L ⊔ (C.val j).map f) := by
-  simp only [inftyExpansionEquiv, Equiv.symm_trans_apply, expansionEquiv,
-    LinearMap.scalarFlagSupMapEquiv_apply, Equiv.symm_symm, inftyCharacterEquiv_symm_apply]
+  simp only [inftyExpansionEquiv, Equiv.symm_trans_apply,
+    LinearMap.scalarFlagComapZPowEquiv_symm_apply, inftyScalarFlagEquiv_symm_apply]
 
 end Infinity
 

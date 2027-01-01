@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
+import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-!
 # Scalar flags on an interval and its inverse image
@@ -23,6 +24,14 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGrou
     {A B : Submodule R M} {Q P : Submodule R N} (f : M →ₗ[R] N)
 
 namespace Submodule
+
+/-- An interval covered by the range modulo its lower endpoint is
+recovered by taking the image of the preimage and adding that endpoint. -/
+theorem sup_map_comap_eq_of_le_sup_range {S V W : Type*} [Ring S]
+    [AddCommGroup V] [AddCommGroup W] [Module S V] [Module S W]
+    {P Q : Submodule S W} (g : V →ₗ[S] W) (h : Q ≤ P) (hp : P ≤ Q ⊔ g.range) :
+    Q ⊔ (P.comap g).map g = P := by
+  rw [map_comap_eq, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr hp]
 
 /-- Pull a flag back along a map that fills the upper endpoint modulo
 the lower. The map can have a kernel. -/
@@ -89,15 +98,46 @@ def scalarFlagSupMapEquiv :
   right_inv G := by
     apply Subtype.ext
     funext j
-    change Q ⊔ ((G.val j).comap f).map f = _
-    rw [map_comap_eq, ← sup_inf_assoc_of_le _ (G.property.mem_Icc j).1,
-      inf_eq_right.mpr ((G.property.mem_Icc j).2.trans
-        (hb.ge.trans (sup_le_sup_left LinearMap.map_le_range _)))]
+    exact sup_map_comap_eq_of_le_sup_range f (G.property.mem_Icc j).1
+      ((G.property.mem_Icc j).2.trans (hb.ge.trans (sup_le_sup_left LinearMap.map_le_range _)))
 
 @[simp] theorem scalarFlagSupMapEquiv_apply (L : {L // IsScalarFlag T c d A B L}) (j) :
     (scalarFlagSupMapEquiv f h ha hb hq he c d L).val j = Q ⊔ (L.val j).map f := by rfl
 
 @[simp] theorem scalarFlagSupMapEquiv_symm_apply (G : {G // IsScalarFlag U c d Q P G}) (j) :
     ((scalarFlagSupMapEquiv f h ha hb hq he c d).symm G).val j = (G.val j).comap f := by rfl
+
+section
+
+open scoped Pointwise
+
+variable {g : N ≃ₗ[R] N} (hc : Function.Semiconj f T U) (hd : P ≤ g • P ⊔ f.range)
+    (hs : g • P ≤ P) (k : ℤ) (hr : g ^ k • f.range = f.range)
+    (hu : g ^ (k + 1) • P ≤ (g ^ (k + 1) • P).comap U)
+
+/-- Pull back a flag on any translated interval. It suffices to fill the
+first interval modulo its lower bound and preserve the range at degree k. -/
+def scalarFlagComapZPowEquiv (hc : Function.Semiconj f T U) (hd : P ≤ g • P ⊔ f.range)
+    (hs : g • P ≤ P) (k : ℤ) (hr : g ^ k • f.range = f.range)
+    (hu : g ^ (k + 1) • P ≤ (g ^ (k + 1) • P).comap U) (c : Fin n → R) (d : Fin n → ℕ) :
+    {C // IsScalarFlag U c d (g ^ (k + 1) • P) (g ^ k • P) C} ≃
+      {C // IsScalarFlag T c d ((g ^ (k + 1) • P).comap f) ((g ^ k • P).comap f) C} := by
+  have h : g ^ (k + 1) • P ≤ g ^ k • P := by
+    rw [zpow_add_one, mul_smul]
+    exact smul_mono_right _ hs
+  have heq := sup_map_comap_eq_of_le_sup_range f h (zpow_smul_le_sup_of_le_smul_sup k hr hd)
+  exact (scalarFlagSupMapEquiv (T := T) f (comap_mono h) rfl heq hu
+    (fun x _ ↦ by rw [hc x, sub_self]; exact zero_mem _) c d).symm
+
+@[simp] theorem scalarFlagComapZPowEquiv_apply
+    (C : {C // IsScalarFlag U c d (g ^ (k + 1) • P) (g ^ k • P) C}) (j) :
+    (scalarFlagComapZPowEquiv f hc hd hs k hr hu c d C).val j = (C.val j).comap f := by rfl
+
+@[simp] theorem scalarFlagComapZPowEquiv_symm_apply
+    (C : {C // IsScalarFlag T c d ((g ^ (k + 1) • P).comap f) ((g ^ k • P).comap f) C}) (j) :
+    ((scalarFlagComapZPowEquiv f hc hd hs k hr hu c d).symm C).val j =
+      g ^ (k + 1) • P ⊔ (C.val j).map f := by rfl
+
+end
 
 end LinearMap

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
-public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 import TauCeti.LinearAlgebra.Submodule.EqOn
 import TauCeti.Algebra.Module.Equiv.Basic
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
