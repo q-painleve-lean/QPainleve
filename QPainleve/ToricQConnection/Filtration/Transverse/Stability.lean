@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.InvariantDegree
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.GenericShift
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
+import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Index
 import QPainleve.LinearAlgebra.Dual.Transverse
 import QPainleve.ToricQConnection.Filtration.Transverse.Degree
 
@@ -112,12 +113,10 @@ theorem isIndexStable_iff_transverse_invariant_degrees :
     rw [ne_eq, ← transverseInvariantOrderIso_eq_top_iff ha hex hD hq he hu hf hx hb c hw S, heq]
     exact ht'
   · intro h
-    rw [isIndexStable_iff]
+    refine (isIndexStable_iff_of_rayEquivariant he ha hex hf hv
+      (fun i ↦ isPrimitive_def.mp (hu i)) (b := d) inferInstance c).mpr ?_
     intro S hb' ht' hs
     let T' : InvariantSubmodule a := ⟨S, hs⟩
-    obtain ⟨hk, hc, -⟩ :=
-      finite_and_diagonalIndex_eq_degree_transverse ha hex hD hq he hu hf hx hb c hw hv T'
-    refine ⟨hk, hc, ?_⟩
     change diagonalIndex A T'.val ≤ 0
     rw [diagonalIndex_eq_degree_add_finrank_transverse ha hex hD hq he hu hf hx hb c hw hv]
     exact h _ (e T').property

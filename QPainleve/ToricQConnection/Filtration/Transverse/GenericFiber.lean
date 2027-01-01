@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.Laurent.RationalShift
 public import QPainleve.Algebra.QuantumTorus.Projection.Invariant
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.GenericFiber
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
-public import TauCeti.Algebra.Algebra.Tower
 import QPainleve.Algebra.Ring.Units
 
 /-!
@@ -69,16 +68,7 @@ local notation "p" => rayOperatorEquiv o h q hw a
 local notation "ρ" => CommRingCat.Hom.hom (Scheme.Hom.functionFieldMap (Iso.hom (qShift R q)))
 local notation "ht" => TorusAtZero.qShift_functionFieldMap_algebraMap R q
 
-private theorem projection_variable :
-    letI := act
-    haveI := tower
-    Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = (p).X.val := by
-  let := act
-  have := tower
-  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
-  exact laurentEval_T_one (R := R) X
-
-local notation "hT" => projection_variable (a := a) hw
+local notation "hT" => lsmul_T_one_eq_rayOperatorEquiv_X hw a
 
 /-- Extend the complementary monomial to the generic fiber of the bundle
 at an arbitrary cut. The scalar map is the extension of `T ↦ qT`. -/
@@ -119,18 +109,10 @@ private theorem semiconj_fiber :
   intro m
   rw [rayOperatorEquiv_F, transverseRationalShift_toGenericFiber]
 
-include ha hex hD hq he hu hf hx hb c in
-private theorem finite_laurent :
-    letI := act
-    Module.Finite R[T;T⁻¹] M := by
-  let := act
-  have := (finite_projective_laurentModule R (E(c)).obj (E(c)).property).1
-  exact Module.Finite.equiv (L).gluedLaurentEquiv
-
 local notation "stable" => {W : Submodule F V // Set.MapsTo G W W}
 local notation "h∞" => Units.not_isOfFinOrder_of_isUnit_pow_sub_one q hq
 local notation "hs" => semiconj_fiber ha hex hD hq he hu hf hx hb c hw
-local notation "fin" => finite_laurent ha hex hD hq he hu hf hx hb c
+local notation "fin" => And.left (PolynomialLattices.finite_projective_laurent L)
 
 /-- Rationalization of invariant submodules on the actual generic fiber.
 No submodule has to be replaced by its saturation. -/

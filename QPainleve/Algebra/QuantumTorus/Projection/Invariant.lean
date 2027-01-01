@@ -7,7 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Rational
 public import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
-public import QPainleve.Algebra.QuantumTorus.Ray.Operators
+public import QPainleve.Algebra.QuantumTorus.Projection.Basic
+public import TauCeti.Algebra.Algebra.Tower
 
 /-!
 # Invariant submodules in oriented projection coordinates
@@ -33,6 +34,19 @@ variable {R M : Type*} [CommSemiring R] {q : Rˣ} [AddCommMonoid M] [Module R M]
     (a : OrientedTorus o h q →ₐ[R] Module.End R M)
 
 local notation "p" => rayOperatorEquiv o h q hw a
+
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+
+/-- In projection coordinates the Laurent variable acts by the first ray operator. -/
+theorem lsmul_T_one_eq_rayOperatorEquiv_X :
+    letI := Module.compHom M (laurentEval (R := R) X).toRingHom
+    haveI := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
+    Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = (p).X.val := by
+  let := Module.compHom M (laurentEval (R := R) X).toRingHom
+  have := AlgHom.isScalarTower_compHom (laurentEval (R := R) X) (M := M)
+  rw [o.rayOperatorEquiv_X_eq_map_projectionX h q hw a]
+  exact laurentEval_T_one (R := R) X
 
 /-- Invariance under the oriented torus is equivalent to stability under
 the representation in any ray coordinates. -/
