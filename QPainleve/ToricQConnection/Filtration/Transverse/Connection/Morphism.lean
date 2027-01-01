@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Basic
 import QPainleve.Algebra.QuantumTorus.Projection.Intertwiner
-public import QPainleve.ToricQConnection.Filtration.Transverse.ChartOrder
+public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Order
 public import QPainleve.ToricQConnection.Filtration.Transverse.Morphism
 
 /-!
