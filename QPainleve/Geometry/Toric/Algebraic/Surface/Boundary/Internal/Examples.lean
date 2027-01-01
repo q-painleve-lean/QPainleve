@@ -247,6 +247,7 @@ theorem intersectionBilinForm_projectivePlaneThreePointsCharge_self
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
+  -- The three rays are listed in clockwise order, so `α² = -orderedForm((1,1,1), (1,1,1)) = -2`.
   have hmono : Monotone ((TauCeti.zmodTorsorClockwiseEquiv (0 : ZMod 3)).symm ∘
       (Fan.projectivePlaneCyclicRays b hi).symm ∘ projectivePlaneClockwiseRays b hi) := by
     have hid : ((TauCeti.zmodTorsorClockwiseEquiv (0 : ZMod 3)).symm ∘
@@ -496,6 +497,7 @@ theorem intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
+  -- The two opposite rays are clockwise-monotone, so `α² = -orderedForm((1,1), (1,1)) = -2`.
   have hmono : Monotone ((TauCeti.zmodTorsorClockwiseEquiv (0 : ZMod 4)).symm ∘
       (Fan.hirzebruchCyclicRays b 0 hi).symm ∘ hirzebruchZeroOppositeRays b hi) := by
     intro j l hjl

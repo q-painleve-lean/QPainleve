@@ -216,6 +216,7 @@ theorem image_nefCone_eq_of_isRootFree (Q : CyclePair k n)
       TauCeti.ModuleTopology.t2Space (Module.Free.chooseBasis ℝ _)
     (e.baseChange ℝ) '' (Chow.nefCone k (X := P.surface) : Set _) =
       Chow.nefCone k (X := Q.surface) := by
+  -- Step 1: match total boundary and canonical classes from the permuted boundary components.
   have hD : e (Additive.ofMul P.boundaryLineBundleClass) =
       Additive.ofMul Q.boundaryLineBundleClass := by
     rw [P.ofMul_boundaryLineBundleClass_eq_sum, Q.ofMul_boundaryLineBundleClass_eq_sum, map_sum]
@@ -230,6 +231,7 @@ theorem image_nefCone_eq_of_isRootFree (Q : CyclePair k n)
         rw [Q.boundaryLineBundleClass_eq_canonical_inv, ofMul_inv, neg_neg]
       rw [hp, hq, map_neg, hD]
     exact congrArg Additive.toMul hK'
+  -- Step 2: identify the real sets of boundary prime classes under `e ⊗ ℝ`.
   have hbound :
       (e.baseChange ℝ) '' ((c) '' {p : CodimensionOnePoint P.surface |
           (p : P.surface) ∈ P.boundaryIdeal.support}) =

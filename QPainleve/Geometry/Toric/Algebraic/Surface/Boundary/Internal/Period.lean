@@ -192,6 +192,8 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
         (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))) :=
     LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
+  -- Reduce both `CyclePair.period` evaluations to `Fan.orderedBoundaryPeriod` on the common
+  -- charge-kernel coordinate `(Fan.rayChargeKernelEquiv s).symm x`.
   dsimp only
   rw [period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s c,
     period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s d]

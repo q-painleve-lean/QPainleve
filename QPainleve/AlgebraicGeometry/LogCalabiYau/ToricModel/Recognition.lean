@@ -114,6 +114,8 @@ theorem exists_toric_iso_of_hasBoundaryComplexity_zero [NeZero (2 : K)]
   let : Scheme.IsRationalOver g(Y) := hRat
   let f := e.hom ≫ T.toBase
   let : f.IsOver S := ⟨he⟩
+  -- Descend to the minimal model `Y` (`ℙ²` or a Hirzebruch surface `𝔽_k`) and lift the resulting
+  -- toric structure back through the nodal blow-up tower.
   rcases Y.exists_iso_projectivePlane_or_hirzebruch K b hi hmin with
     ⟨a, ha⟩ | ⟨Φ, hΦ, hc, k, r, a, -, hr, ha⟩
   · obtain ⟨Ψ, hΨ, hcΨ, -, -, u, -, -, -, hu, hU⟩ :=

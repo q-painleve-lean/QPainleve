@@ -293,6 +293,8 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
     (LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k)) x
   let y' : (Chow.intersectionBilinForm k X).orthogonal _ :=
     (LinearEquiv.ofEq _ _ (D.boundaryOrthogonal_def k)) y
+  -- Identify `boundaryOrthogonalEquivRelation` with `boundaryOrthogonalToRelation` via `e₂`,
+  -- then transport Tau Ceti's clockwise ordered-form identity back across `e₂`.
   have hval (z : D.boundaryOrthogonal k) :
       (P.boundaryOrthogonalEquivRelation z).val =
         (Fan.boundaryOrthogonalToRelation k P.regular P.rays

@@ -244,6 +244,7 @@ theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.hasToricPresentation_of_a
   have hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S) := by
     rw [← D.over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
+  -- Pull back a toric presentation from the minimal model `Y` (`ℙ²` or `𝔽_k`) along `T`.
   refine hT.hasToricPresentation_of_closedPointTower_of_iso k₀ e he hD hN hK ?_
   rcases Y.exists_iso_projectivePlane_or_hirzebruch k₀ b hi hmin with
     ⟨a, ha⟩ | ⟨Φ, hΦ, hc, k, r, a, -, hr, ha⟩

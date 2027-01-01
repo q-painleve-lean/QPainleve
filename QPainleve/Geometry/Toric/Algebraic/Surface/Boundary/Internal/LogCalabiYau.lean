@@ -529,6 +529,7 @@ theorem classIntersectionNumber_ofInternalBlowup_boundaryPrime_self (hΦ : Φ.Is
     isNoetherian_of_finiteType (Φ.finiteFanScheme F ↘ Spec (.of F))
   let hU : IsClosedPointTower (Φ.finiteFanScheme F) (Φ.internalBlowupTower F b s c).2.toTower :=
     Φ.isClosedPointTower_internalBlowupTower F b s c
+  -- Transport `D_j²` across the blow-up Picard marking to the marked toric pairing.
   have hcl := picardHom_markedBoundaryMap_single_eq_ofInternalBlowup F hΦ hc b u hu s c j
   have hpair := (hU.picardMarkingIsometry F).map_app
     (Fan.markedBoundaryMap F hΦ s (Pi.single (u j) 1))
@@ -585,6 +586,7 @@ theorem classIntersectionNumber_ofInternalBlowup_boundary_boundaryPrime (hΦ : �
   let : Fintype Φ.Ray := Fintype.ofEquiv (ZMod n) u
   let hU : IsClosedPointTower (Φ.finiteFanScheme F) (Φ.internalBlowupTower F b s c).2.toTower :=
     Φ.isClosedPointTower_internalBlowupTower F b s c
+  -- Express `[D] = ∑_l [D_l]` via `markedBoundaryMap (fun _ ↦ 1)` and pair with `[D_j]`.
   have hsum_one : (∑ l : ZMod n, Pi.single (u l) (1 : ℤ)) = (fun _ : Φ.Ray ↦ (1 : ℤ)) := by
     ext ρ
     rw [Finset.sum_apply]
