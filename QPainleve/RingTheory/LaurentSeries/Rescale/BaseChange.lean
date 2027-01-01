@@ -31,7 +31,7 @@ variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
 variable [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
 
 /-- Compatibility of rescaling with Laurent coefficient extension. -/
-theorem rescale_algebraMap (p : Rˣ) (c : R⸨X⸩) :
+theorem _root_.Units.rescale_algebraMap (p : Rˣ) (c : R⸨X⸩) :
     rescale (Units.map (algebraMap R S : R →* S) p) (algebraMap R⸨X⸩ S⸨X⸩ c) =
       algebraMap R⸨X⸩ S⸨X⸩ (rescale p c) := by
   rw [isScalarTower_iff_algebraMap_eq_mapRingHom.mp inferInstance, mapRingHom_rescale]
@@ -61,7 +61,7 @@ theorem existsUnique_rescale :
     ∃! G : N ≃ₗ[S] N, (∀ c : S⸨X⸩, ∀ y, G (c • y) = rescale q c • G y) ∧
       ∀ x, f (F x) = G (f x) := by
   have h : ∀ a, (rescale q).toRingEquiv (algebraMap R⸨X⸩ S⸨X⸩ a) =
-      algebraMap R⸨X⸩ S⸨X⸩ ((rescale p).toRingEquiv a) := rescale_algebraMap p
+      algebraMap R⸨X⸩ S⸨X⸩ ((rescale p).toRingEquiv a) := p.rescale_algebraMap
   have hc : ∀ s, (rescale q).toRingEquiv (algebraMap S S⸨X⸩ s) = algebraMap S S⸨X⸩ s := by
     intro s
     rw [algebraMap_eq_C]
