@@ -20,14 +20,14 @@ namespace TauCeti.ProjectiveLattice
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
-    [AddCommGroup M] [Module R M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
-    [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower S S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N]
     [Module R⟦X⟧ N] [Module R⸨X⸩ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
     [IsScalarTower R⸨X⸩ S⸨X⸩ N]
     {f : M →ₗ[R⸨X⸩] N} (hf : IsBaseChange S⸨X⸩ f)
-    {T : Module.End R M} {T' : Module.End S N}
+    {T' : Module.End S N}
 
 local instance : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
 
@@ -48,6 +48,8 @@ theorem scalar_extendCoefficients {K L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
   refine sup_le (fun x hx ↦ large(K).sub_mem (hK hx) (large(K).smul_mem _ hx))
     (span_le.mpr <| Set.image_subset_iff.mpr fun x hx ↦ ?_)
   exact hc x hx
+
+variable [Module R M] [IsScalarTower R R⟦X⟧ M] {T : Module.End R M}
 
 /-- Extend an ordered scalar flag of lattices without freeness or
 flatness assumptions. The two endpoints are transported by taking

@@ -150,12 +150,15 @@ theorem relQuotientCoefficientsEquiv_tmul_mk (s : S) (x : L.toSubmodule) :
 local notation "small(" K ")" => Submodule.restrictScalars R (toSubmodule K)
 local notation "large(" K ")" => Submodule.restrictScalars S (toSubmodule (extendCoefficients hf K))
 
+omit [Module R M] [IsScalarTower R R⟦X⟧ M] in
 include h in
 /-- Modulo the extended lower lattice, coefficient-linear combinations
 of the original upper lattice suffice. This need not hold with the
 lower lattice omitted. -/
 theorem sup_span_image_eq_extendCoefficients :
     large(K) ⊔ span S (f '' L) = large(L) := by
+  let := Module.compHom M (algebraMap R R⟦X⟧)
+  have := IsScalarTower.of_compHom R R⟦X⟧ M
   let P := large(L)
   let Q := large(K)
   let W := span S (f '' L)
