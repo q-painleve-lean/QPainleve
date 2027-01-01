@@ -109,4 +109,39 @@ def isoOfAffineOpenSections
     (isoOfAffineOpenSections hU e).inv = (affineOpenHomEquiv hU N M).symm e.symm.toLinearMap := by
   rfl
 
+section Iso
+
+variable (M N)
+
+/-- Isomorphisms on the affine open are equivalent to linear equivalences
+of sections there. Both directions use the original section modules. -/
+def affineOpenIsoEquiv (hU : IsAffineOpen U) (M N : X.Modules)
+    [((pb).obj M).IsQuasicoherent] [((pb).obj N).IsQuasicoherent] :
+    ((pb).obj M ≅ (pb).obj N) ≃ (Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U)) where
+  toFun e := LinearEquiv.ofLinearMap (affineOpenHomEquiv hU M N e.hom)
+    (affineOpenHomEquiv hU N M e.inv)
+    (by rw [← affineOpenHomEquiv_comp, e.inv_hom_id, affineOpenHomEquiv_id])
+    (by rw [← affineOpenHomEquiv_comp, e.hom_inv_id, affineOpenHomEquiv_id])
+  invFun := isoOfAffineOpenSections hU
+  left_inv e := Iso.ext ((affineOpenHomEquiv hU M N).symm_apply_apply e.hom)
+  right_inv e := LinearEquiv.toLinearMap_injective
+    ((affineOpenHomEquiv hU M N).apply_symm_apply e.toLinearMap)
+
+@[simp] theorem affineOpenIsoEquiv_toLinearMap
+    [((pb).obj M).IsQuasicoherent] [((pb).obj N).IsQuasicoherent]
+    (e : (pb).obj M ≅ (pb).obj N) :
+    (affineOpenIsoEquiv hU M N e).toLinearMap = affineOpenHomEquiv hU M N e.hom := by rfl
+
+@[simp] theorem affineOpenIsoEquiv_symm
+    [((pb).obj M).IsQuasicoherent] [((pb).obj N).IsQuasicoherent]
+    (e : (pb).obj M ≅ (pb).obj N) :
+    (affineOpenIsoEquiv hU M N e).symm = affineOpenIsoEquiv hU N M e.symm := by rfl
+
+@[simp] theorem affineOpenIsoEquiv_symm_apply
+    [((pb).obj M).IsQuasicoherent] [((pb).obj N).IsQuasicoherent]
+    (e : Γ(M, U) ≃ₗ[Γ(X, U)] Γ(N, U)) :
+    (affineOpenIsoEquiv hU M N).symm e = isoOfAffineOpenSections hU e := by rfl
+
+end Iso
+
 end AlgebraicGeometry.Scheme.Modules

@@ -79,11 +79,7 @@ theorem forall_mem_iff_torusExpansion_iff_existsUnique
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  have hs : Function.Surjective (torusExpansionMap R i g.toLinearMap) := by
-    apply Function.RightInverse.surjective (g := torusExpansionMap R i g.symm.toLinearMap)
-    intro x
-    rw [← LinearMap.comp_apply, ← torusExpansionMap_comp,
-      LinearEquiv.comp_symm, torusExpansionMap_id, LinearMap.id_apply]
+  have hs := (bijective_torusExpansionMap R i g).surjective
   have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUnique
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL
