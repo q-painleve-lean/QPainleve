@@ -89,7 +89,7 @@ of the original differential. Semilinearity of the candidates is only
 required modulo the target stage, with a separate scalar map at each stage.
 Finiteness of the image
 is also tested separately after restriction and projection at each stage. -/
-theorem exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
+theorem _root_.LinearMap.exists_prod_baseChange_apply_eq_zero_iff_mapsTo_lattice
     {r : ι → ℕ} (d : P →ₗ[R] Q)
     (U : ∀ i, Fin (r i + 1) → Submodule R⟦X⟧ (M i))
     (V : ∀ i, Fin (r i + 1) → Submodule R⟦X⟧ (N i))
