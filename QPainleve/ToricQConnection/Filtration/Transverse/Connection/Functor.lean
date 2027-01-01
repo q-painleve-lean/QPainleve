@@ -70,10 +70,26 @@ local notation "ρ(" X "," Y ")" => transverseMap (antitone X) (exhaustive X)
 
 /-- Glue the polynomial lattices at the cut and extend the inverse
 linearization to an isomorphism on the complement of the pole ideal. -/
-abbrev connection (X : RayModule.{u, u} o h q v) : RelativeDifferenceConnection σ I :=
+def connection (X : RayModule.{u, u} o h q v) : RelativeDifferenceConnection σ I :=
   ofAffineSections aff hI B(X) A(X)
 
 local notation "C(" X ")" => connection hq hu hb hy c hI X
+
+@[simp] theorem connection_sheaf (X : RayModule.{u, u} o h q v) :
+    (C(X)).sheaf = B(X) :=
+  ofAffineSections_sheaf aff hI B(X) A(X)
+
+local notation "ε(" X ")" => connection_sheaf hq hu hb hy c hI X
+local notation "J" => FiniteLocallyFreeSheaf.pullback (Scheme.Opens.ι I.support.compl)
+local notation "S" => FiniteLocallyFreeSheaf.pullback σ
+
+@[simp] theorem connection_iso (X : RayModule.{u, u} o h q v) :
+    (C(X)).iso = eqToIso (congrArg (J).obj ε(X)) ≪≫ isoOnAffineComplement aff hI B(X) A(X) ≪≫
+      eqToIso (congrArg (fun V ↦ (J).obj ((S).obj V)) (ε(X)).symm) :=
+  ofAffineSections_iso aff hI B(X) A(X)
+
+local notation "ζ(" X ")" =>
+  congrArg (fun V : FiniteLocallyFreeSheaf (projectiveLine R) ↦ V.obj) ε(X)
 
 variable (hv : Function.Injective v)
 
@@ -90,26 +106,31 @@ local notation "e(" X "," Y ")" => connectionHomEquiv hq hu hb hy c hI hv X Y
 variable {X Y Z : RayModule.{u, u} o h q v}
 
 @[simp] theorem connectionHomEquiv_apply (f : C(X) ⟶ C(Y)) :
-    (e(X,Y) f).linear = ρ(X,Y) f.hom.hom.hom := by
-  simp [connectionHomEquiv]
+    (e(X,Y) f).linear = ρ(X,Y)
+      (eqToHom (ζ(X)).symm ≫ f.hom.hom.hom ≫ eqToHom ζ(Y)) := by
+  erw [connectionHomEquiv, Equiv.trans_apply, Equiv.trans_apply, homEquiv_symm_apply,
+    transverseHomEquiv_apply, ofAffineSectionsHomEquiv_apply]
+  rfl
 
 @[simp] theorem transverseMap_connectionHomEquiv_symm (f : X ⟶ Y) :
-    ρ(X,Y) ((e(X,Y)).symm f).hom.hom.hom = f.linear := by
+    ρ(X,Y) (eqToHom (ζ(X)).symm ≫ ((e(X,Y)).symm f).hom.hom.hom ≫ eqToHom ζ(Y)) =
+      f.linear := by
   rw [← connectionHomEquiv_apply (hv := hv), Equiv.apply_symm_apply]
 
 @[simp] theorem connectionHomEquiv_id (X : RayModule.{u, u} o h q v) :
     e(X,X) (𝟙 C(X)) = 𝟙 X := by
   apply hom_ext
   rw [connectionHomEquiv_apply, id_linear]
-  change ρ(X,X) (𝟙 (B(X)).obj) = _
-  rw [transverseMap_id]
+  simp only [ObjectProperty.FullSubcategory.id_hom, Inserter.id_hom, Category.id_comp,
+    eqToHom_trans, eqToHom_refl, transverseMap_id]
 
 @[simp] theorem connectionHomEquiv_comp (f : C(X) ⟶ C(Y)) (g : C(Y) ⟶ C(Z)) :
     e(X,Z) (f ≫ g) = e(X,Y) f ≫ e(Y,Z) g := by
   apply hom_ext
   rw [comp_linear, connectionHomEquiv_apply, connectionHomEquiv_apply, connectionHomEquiv_apply]
-  change ρ(X,Z) (f.hom.hom.hom ≫ g.hom.hom.hom) = _
-  rw [transverseMap_comp]
+  rw [← transverseMap_comp]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 @[simp] theorem connectionHomEquiv_symm_id (X : RayModule.{u, u} o h q v) :
     (e(X,X)).symm (𝟙 X) = 𝟙 C(X) :=

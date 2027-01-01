@@ -61,10 +61,18 @@ local notation "f" => Functor.asEquivalence (Functor.toEssImage G)
 
 /-- Compare the two essential images through the original ray module.
 The projection, complementary character, cut and pole ideal can all change. -/
-abbrev transverseComparison : (F).EssImageSubcategory ≌ (G).EssImageSubcategory :=
+def transverseComparison : (F).EssImageSubcategory ≌ (G).EssImageSubcategory :=
   (e).symm.trans f
 
 local notation "T" => transverseComparison hq hu hb hy c hI hv hb' hy' c' hJ
+
+@[simp] theorem transverseComparison_functor :
+    (T).functor = (e).inverse ⋙ (G).toEssImage := by rfl
+
+@[simp] theorem transverseComparison_inverse :
+    (T).inverse = (f).inverse ⋙ (F).toEssImage := by rfl
+
+local notation "τ" => eqToIso (transverseComparison_functor hq hu hb hy c hI hv hb' hy' c' hJ)
 local notation "α" => Equivalence.funInvIdAssoc e (Functor.toEssImage G)
 
 variable {X Y : RayModule.{u, u} o h q v}
@@ -72,8 +80,9 @@ variable {X Y : RayModule.{u, u} o h q v}
 /-- On realized objects the comparison acts on arrows by restricting
 to the old torus coordinates and extending in the new ones. -/
 theorem transverseComparison_map (u : (F).toEssImage.obj X ⟶ (F).toEssImage.obj Y) :
-    (α).inv.app X ≫ (T).functor.map u ≫ (α).hom.app Y =
+    (α).inv.app X ≫ (τ).inv.app _ ≫ (T).functor.map u ≫ (τ).hom.app _ ≫ (α).hom.app Y =
       (G).toEssImage.map ((fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage u.hom) := by
+  rw [NatIso.naturality_1_assoc (τ)]
   let g := (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage u.hom
   have he : (F).toEssImage.map g = u := by
     apply ObjectProperty.hom_ext
@@ -90,13 +99,15 @@ theorem preimage_transverseComparison_map
     {P Q : (F).EssImageSubcategory}
     (i : (F).toEssImage.obj X ≅ P) (j : (F).toEssImage.obj Y ≅ Q) (u : P ⟶ Q) :
     (fullyFaithfulTransverseFunctor hq hu hb' hy' c' hJ hv).preimage
-      ((β(i)).hom ≫ (T).functor.map u ≫ (β(j)).inv).hom =
+      ((β(i)).hom ≫ (τ).inv.app _ ≫ (T).functor.map u ≫ (τ).hom.app _ ≫ (β(j)).inv).hom =
     (fullyFaithfulTransverseFunctor hq hu hb hy c hI hv).preimage (i.hom ≫ u ≫ j.inv).hom := by
   have h := transverseComparison_map hq hu hb hy c hI hv hb' hy' c' hJ (i.hom ≫ u ≫ j.inv)
+  rw [NatIso.naturality_1_assoc (τ)] at h ⊢
   rw [Equivalence.inverseCompObjIso_hom, Equivalence.inverseCompObjIso_inv]
   change (fullyFaithfulTransverseFunctor hq hu hb' hy' c' hJ hv).preimage
-    (((α).inv.app X ≫ (T).functor.map i.hom) ≫ (T).functor.map u ≫
-      (T).functor.map j.inv ≫ (α).hom.app Y).hom = _
+    (((α).inv.app X ≫ ((e).inverse ⋙ (G).toEssImage).map i.hom) ≫
+      ((e).inverse ⋙ (G).toEssImage).map u ≫
+      ((e).inverse ⋙ (G).toEssImage).map j.inv ≫ (α).hom.app Y).hom = _
   rw [Category.assoc]
   simp only [Functor.map_comp, Category.assoc] at h
   erw [h]
