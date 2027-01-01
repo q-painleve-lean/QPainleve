@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Cyclic.Step.Shift
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Semilinear.Projection
+import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Cyclic steps detected on uncompleted torus sections
@@ -72,7 +73,8 @@ include hp hspan hhaus in
 semilinear operator giving a cyclic step and generating the entire chain.
 The family need only satisfy the inclusion at the chosen origin. -/
 theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g)
+    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
+    (hg : Function.Surjective (π.comp (semilinearTorusExpansion R q i g)))
     {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (hk : L (k + 1) ≤ L k) :
     ((∀ n x, j x ∈ L n ↔ j (torusCoordinateAlgEquiv R i (T 1) • x) ∈ L (n + m)) ∧
       ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) ↔
@@ -95,8 +97,9 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
       rw [coe_pointwise_smul, ← Set.image_smul]
       simp only [LinearEquiv.smul_def, coordinate_apply, Set.image_smul]
       exact unitX_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) (hx n)
-    refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb (restrictScalars_mono R hk),
-      fun t ↦ MonomialFiber.parameter_zpow_smul_eq_add_of_shift hz hF hb t k⟩, ?_⟩
+    refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb (restrictScalars_mono R hk), fun t ↦ by
+      simpa using TauCeti.zpow_smul_eq_add_zsmul
+        (MonomialFiber.parameter_smul_eq_add_one_of_shift hz hF hb) t k⟩, ?_⟩
     rintro G ⟨hs', hc', hG, ht⟩
     exact hu G ⟨hs', hc', (recover G hs' hG ht).2⟩
   · rintro ⟨F, ⟨hs, hc, hF, ht⟩, _⟩

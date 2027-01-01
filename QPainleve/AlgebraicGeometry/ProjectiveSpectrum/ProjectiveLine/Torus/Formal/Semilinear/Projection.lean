@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import QPainleve.Logic.Predicate
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
-import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-!
 # Descent of the semilinear shift to punctured factors
@@ -105,17 +104,13 @@ include hp hspan hhaus in
 It carries all cuts by the prescribed degree and is expressed over
 the base ring so it can be used in the cyclic flag equations. -/
 theorem existsUnique_semiconj_of_torusExpansion
-    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U)) (hg : Function.Surjective g)
+    (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
+    (hg : Function.Surjective (π.comp (semilinearTorusExpansion R q i g)))
     (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) :
     ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
       Function.Semiconj j g F ∧ ∀ n, F • cut(n) = cut(n + a) := by
-  let := laurentModuleAt R M i
-  have hsurj := (semilinearTorusExpansion R q i g).surjective_of_span_range_eq_top
-    (isBaseChange_torusExpansion R M i).span_range_eq_top (fun y ↦ by
-      obtain ⟨x, rfl⟩ := hg y
-      exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g x⟩)
   have ht (n : ℤ) := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    R q i hp π (hspan n) (hhaus (n + a)) (hhaus n) g (hp.comp hsurj)).mp (h n)
+    R q i hp π (hspan n) (hhaus (n + a)) (hhaus n) g hg).mp (h n)
   obtain ⟨e, ⟨he, he'⟩, _⟩ := QPainleve.existsUnique_forall_of_subsingleton
     (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
       ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)

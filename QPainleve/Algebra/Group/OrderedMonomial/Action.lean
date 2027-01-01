@@ -47,13 +47,6 @@ theorem parameter_smul_eq_add_one_of_shift (n : ℤ) :
     (z ^ u * F ^ v) • L n = L (n + 1) := by
   rw [ordered_smul_eq_add_of_shift hz hF, hb]
 
-/-- Every translate is recovered from any chosen origin by an integer
-power of the parameter. -/
-theorem parameter_zpow_smul_eq_add_of_shift (k n : ℤ) :
-    (z ^ u * F ^ v) ^ k • L n = L (n + k) := by
-  simpa using TauCeti.zpow_smul_eq_add_zsmul
-    (parameter_smul_eq_add_one_of_shift hz hF hb) k n
-
 end
 
 variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}

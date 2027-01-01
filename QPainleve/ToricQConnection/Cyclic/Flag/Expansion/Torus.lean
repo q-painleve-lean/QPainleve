@@ -10,6 +10,7 @@ public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import Mathlib.RingTheory.AdicCompletion.Completeness
+import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -87,11 +88,17 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
           D.expansionStep f (n + offset) = C ∧
             ∀ l, D.lattice (l + offset) (Fin.last r) = L l := by
   have hg := (qShiftTorusConnectionEquiv R q M M α).property
+  have hsurj : Function.Surjective (π.comp (semilinearTorusExpansion R q i g(α))) := by
+    let := laurentModuleAt R M i
+    refine hp.comp ((semilinearTorusExpansion R q i g(α)).surjective_of_span_range_eq_top
+      (isBaseChange_torusExpansion R M i).span_range_eq_top fun y ↦ ?_)
+    obtain ⟨x, rfl⟩ := hg.surjective y
+    exact ⟨_, semilinearTorusExpansion_torusExpansion R q i g(α) x⟩
   have hs (l : ℤ) := (IsAdicComplete.of_finite_projective
     (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L l).toSubmodule).toIsHausdorff
   have step (k : ℤ) (hk : cut(k + 1) ≤ cut(k)) :=
     (forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep R q i hp (fun l ↦ (L l).toSubmodule)
-      (fun l ↦ (L l).span_eq_top) hs g(α) hg.surjective hb k hk).mp ⟨hx, h⟩
+      (fun l ↦ (L l).span_eq_top) hs g(α) hsurj hb k hk).mp ⟨hx, h⟩
   by_cases hk : cut(-offset + 1) ≤ cut(-offset)
   case neg =>
     apply iff_of_false

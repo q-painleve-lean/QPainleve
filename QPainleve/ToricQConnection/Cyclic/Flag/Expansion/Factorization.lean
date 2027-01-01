@@ -131,9 +131,10 @@ theorem forall_mem_iff_existsUnique_equiv_lattice
   have ht (j : J) := forall_mem_iff_torusExpansion_iff_existsUnique R i hp ρ
     (D.lattice (k j) j).span_eq_top
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (E.lattice (k j) j).toSubmodule).toIsHausdorff hr
+      (E.lattice (k j) j).toSubmodule).toIsHausdorff
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (D.lattice (k j) j).toSubmodule).toIsHausdorff g
+      (D.lattice (k j) j).toSubmodule).toIsHausdorff g.toLinearMap
+    (hr.comp (bijective_torusExpansionMap R i g).surjective)
   have hu (e e' : A ≃ₗ[R⸨X⸩] B) (h : e.toLinearMap.comp π = e'.toLinearMap.comp π) : e = e' :=
     LinearEquiv.toLinearMap_injective ((LinearMap.cancel_right hp).mp h)
   constructor

@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
 import TauCeti.Algebra.Module.LinearMap.Descend
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Factoring through a projection by one lattice test
@@ -56,9 +57,8 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage
     apply Submodule.eq_bot_of_restrictScalars_le_isHausdorff hI hK
     rintro _ ⟨x, hx, rfl⟩
     exact h (show π x ∈ L by rw [mem_ker.mp hx]; exact hL)
-  have hf (x y : V) (hxy : π x = π y) : b x = b y := by
-    rw [← sub_eq_zero, ← map_sub]
-    exact le_ker_iff_map.mpr he (by rw [mem_ker, map_sub, hxy, sub_self])
+  have hf (x y : V) (hxy : π x = π y) : b x = b y :=
+    b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (π.sub_mem_ker_iff_eq.mpr hxy))
   refine ⟨π.descend hp b hf, ⟨π.descend_comp hp b hf, ?_⟩,
     fun k hk ↦ π.descend_unique hp b hf k hk.1⟩
   intro y hy

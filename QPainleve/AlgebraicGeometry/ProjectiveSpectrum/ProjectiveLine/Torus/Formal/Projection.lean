@@ -96,25 +96,25 @@ theorem forall_mem_imp_torusExpansion_iff_existsUnique
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion] using h
 
-/-- For an isomorphism, identifying the two inverse images on sections
-is equivalent to identifying the lattices by a unique induced isomorphism. -/
+/-- When the projected expansion is surjective, identifying the two inverse
+images on sections is equivalent to identifying the lattices by a unique
+induced isomorphism. -/
 theorem forall_mem_iff_torusExpansion_iff_existsUnique
-    (hr : Function.Surjective ρ)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
-    (g : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(N, U)) :
+    (g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
+    (hg : Function.Surjective (ρ.comp (torusExpansionMap R i g))) :
     (∀ x, π (torusExpansion R M i x) ∈ L ↔ ρ (torusExpansion R N i (g x)) ∈ K) ↔
       ∃! e : A ≃ₗ[R⸨X⸩] B, e.toLinearMap.comp π =
-        ρ.comp (torusExpansionMap R i g.toLinearMap) ∧ Set.BijOn e L K := by
+        ρ.comp (torusExpansionMap R i g) ∧ Set.BijOn e L K := by
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  have hs := (bijective_torusExpansionMap R i g).surjective
   have h := LinearMap.forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
     (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
     (isBaseChange_torusExpansion R M i).span_range_eq_top hp hL
-    (τ := RingHom.id _) (fun _ ↦ rfl) (g := ρ.comp (torusExpansionMap R i g.toLinearMap))
-    (hr.comp hs) hl hK
+    (τ := RingHom.id _) (fun _ ↦ rfl) (g := ρ.comp (torusExpansionMap R i g))
+    hg hl hK
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-    torusExpansionMap_torusExpansion, LinearEquiv.coe_toLinearMap] using h
+    torusExpansionMap_torusExpansion] using h
 
 end TauCeti.AlgebraicGeometry.projectiveLine
