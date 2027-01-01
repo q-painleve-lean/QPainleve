@@ -9,7 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.Oriented.Rational
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Filtration.Orbit.Saturation
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
 import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # Principal parts along rays -/
@@ -43,10 +43,7 @@ theorem flat_quotient_extend_of_rayEquivariant (u : N)
     let i := hu.choose
     have hv : v i = u := hu.choose_spec
     have := hf i hv
-    refine flat_quotient_of_lattice_shifts (ha i hv) (he i hv) ?_ (hm i hv)
-    intro m
-    exact (exists_ray_shift (ι := Unit) (v := fun _ ↦ u) (F := fun _ ↦ P i)
-      (fun _ ↦ hp i hv) m).imp fun _ h ↦ h.1 ()
+    exact (hp i hv).flat_quotient (ha i hv) (he i hv) (hm i hv) r
   · rw [extend_apply' _ _ _ hu, Pi.top_apply]
     infer_instance
 

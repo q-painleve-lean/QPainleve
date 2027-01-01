@@ -10,7 +10,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Rank
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Fiber
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
@@ -76,7 +76,7 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
   have hproj i := projective_grade_of_lattice_shifts (F := P i) (hshift i) (hu i)
   have hrank i := rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i)
   have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
-    flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i)
+    (he i).flat_quotient (ha i) (hx i) (hu i) j
   suffices hh : ∀ m : Ideal R, m.IsMaximal → ∃ (K : Type _) (_ : Ring K) (_ : Algebra R K),
       m • (⊤ : Submodule R K) ≠ ⊤ ∧
         Surjective (LinearMap.pi fun i : I ↦ ((P i (l i)).baseChange K).mkQ) by
@@ -154,9 +154,8 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
     exact (sup_inf_opposite_eq_top he
       (fun j _ ↦ ⟨ha j, hx j, hu j, hf j⟩) (he i) (ha i) (hx i)
       hxu (hm i i.property) r s (l i)).ge
-  have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
   have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
-    flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i)
+    (he i).flat_quotient (ha i) (hx i) (hu i) j
   have hfi (i : I) := hflat i (l i)
   obtain ⟨hfin, hidx⟩ := finite_iff_and_index_pi_mkQ_baseChange_comap_subtype
     (fun i ↦ P i (l i)) p K hs' ht
