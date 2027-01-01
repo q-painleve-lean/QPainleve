@@ -90,6 +90,54 @@ def qShiftPullbackIdEquiv (I : (projectiveLine R).IdealSheafData) :
         eqToHom (qShiftPullbackIdEquiv_obj_sheaf q N).symm :=
   equivOfEqOfComplEq_map_hom _ _ f
 
+@[simp↓] theorem qShiftPullbackIdEquiv_inverse_comp_forget :
+    (qShiftPullbackIdEquiv q I).inverse ⋙
+      forget (qShift R (q.map (algebraMap R R))).hom (I.comap (baseChangeProjection R R)) =
+      forget (qShift R q).hom I := by
+  rw [qShiftPullbackIdEquiv, equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_functor_comp_forget]
+
+@[simp] theorem qShiftPullbackIdEquiv_inverse_obj_sheaf
+    (M : RelativeDifferenceConnection (qShift R q).hom I) :
+    ((qShiftPullbackIdEquiv q I).inverse.obj M).sheaf = M.sheaf :=
+  equivOfEqOfComplEq_inverse_obj_sheaf _ _ M
+
+@[simp] theorem qShiftPullbackIdEquiv_inverse_map_hom
+    {M N : RelativeDifferenceConnection (qShift R q).hom I} (f : M ⟶ N) :
+    ((qShiftPullbackIdEquiv q I).inverse.map f).hom.hom =
+      eqToHom (qShiftPullbackIdEquiv_inverse_obj_sheaf q M) ≫ f.hom.hom ≫
+        eqToHom (qShiftPullbackIdEquiv_inverse_obj_sheaf q N).symm :=
+  equivOfEqOfComplEq_inverse_map_hom _ _ f
+
+@[simp] theorem qShiftPullbackIdEquiv_unitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift R (q.map (algebraMap R R))).hom
+      (I.comap (baseChangeProjection R R))) :
+    ((qShiftPullbackIdEquiv q I).unitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackIdEquiv_obj_sheaf, qShiftPullbackIdEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_unitIso_hom_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackIdEquiv_unitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift R (q.map (algebraMap R R))).hom
+      (I.comap (baseChangeProjection R R))) :
+    ((qShiftPullbackIdEquiv q I).unitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackIdEquiv_obj_sheaf, qShiftPullbackIdEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_unitIso_inv_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackIdEquiv_counitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift R q).hom I) :
+    ((qShiftPullbackIdEquiv q I).counitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackIdEquiv_obj_sheaf, qShiftPullbackIdEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_counitIso_hom_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackIdEquiv_counitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift R q).hom I) :
+    ((qShiftPullbackIdEquiv q I).counitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackIdEquiv_obj_sheaf, qShiftPullbackIdEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_counitIso_inv_app_hom_hom _ _ M
+
 /-- Extension along the identity compares naturally with the original connection,
 including its horizontal morphisms. -/
 def qShiftPullbackId (I : (projectiveLine R).IdealSheafData) :
@@ -138,6 +186,55 @@ def qShiftPullbackCompEquiv (I : (projectiveLine R).IdealSheafData) :
       eqToHom (qShiftPullbackCompEquiv_obj_sheaf q A T M) ≫ f.hom.hom ≫
         eqToHom (qShiftPullbackCompEquiv_obj_sheaf q A T N).symm :=
   equivOfEqOfComplEq_map_hom _ _ f
+
+@[simp] theorem qShiftPullbackCompEquiv_inverse_comp_forget :
+    (qShiftPullbackCompEquiv q A T I).inverse ⋙
+      forget (qShift T qAT).hom _ =
+      forget (qShift T qT).hom (I.comap (baseChangeProjection R T)) := by
+  rw [qShiftPullbackCompEquiv, equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_functor_comp_forget]
+
+@[simp] theorem qShiftPullbackCompEquiv_inverse_obj_sheaf
+    (M : RelativeDifferenceConnection (qShift T qT).hom (I.comap (baseChangeProjection R T))) :
+    ((qShiftPullbackCompEquiv q A T I).inverse.obj M).sheaf = M.sheaf :=
+  equivOfEqOfComplEq_inverse_obj_sheaf _ _ M
+
+@[simp] theorem qShiftPullbackCompEquiv_inverse_map_hom
+    {M N : RelativeDifferenceConnection (qShift T qT).hom (I.comap (baseChangeProjection R T))}
+    (f : M ⟶ N) :
+    ((qShiftPullbackCompEquiv q A T I).inverse.map f).hom.hom =
+      eqToHom (qShiftPullbackCompEquiv_inverse_obj_sheaf q A T M) ≫ f.hom.hom ≫
+        eqToHom (qShiftPullbackCompEquiv_inverse_obj_sheaf q A T N).symm :=
+  equivOfEqOfComplEq_inverse_map_hom _ _ f
+
+@[simp] theorem qShiftPullbackCompEquiv_unitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift T qAT).hom
+      (Scheme.IdealSheafData.comap IA (baseChangeProjection A T))) :
+    ((qShiftPullbackCompEquiv q A T I).unitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackCompEquiv_obj_sheaf, qShiftPullbackCompEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_unitIso_hom_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackCompEquiv_unitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift T qAT).hom
+      (Scheme.IdealSheafData.comap IA (baseChangeProjection A T))) :
+    ((qShiftPullbackCompEquiv q A T I).unitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackCompEquiv_obj_sheaf, qShiftPullbackCompEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_unitIso_inv_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackCompEquiv_counitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift T qT).hom (I.comap (baseChangeProjection R T))) :
+    ((qShiftPullbackCompEquiv q A T I).counitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackCompEquiv_obj_sheaf, qShiftPullbackCompEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_counitIso_hom_app_hom_hom _ _ M
+
+@[simp] theorem qShiftPullbackCompEquiv_counitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection (qShift T qT).hom (I.comap (baseChangeProjection R T))) :
+    ((qShiftPullbackCompEquiv q A T I).counitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        qShiftPullbackCompEquiv_obj_sheaf, qShiftPullbackCompEquiv_inverse_obj_sheaf]) :=
+  equivOfEqOfComplEq_counitIso_inv_app_hom_hom _ _ M
 
 /-- A horizontal map pulled back through an intermediate algebra agrees naturally
 with its direct pullback after identifying the shifts and the poles. -/

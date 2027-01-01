@@ -57,6 +57,93 @@ along the identifications on source and target. -/
   erw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
   exact enlarge_map_hom σ e.ge f
 
+section
+
+variable {X : Scheme.{u}} {σ τ : X ⟶ X} {I J : X.IdealSheafData}
+    (h : σ = τ) (e : I.support.compl = J.support.compl)
+
+/-- With no change of shift, the comparison recovers enlargement, including its
+unit and counit. -/
+theorem equivOfEqOfComplEq_rfl :
+    equivOfEqOfComplEq (rfl : σ = σ) e = enlargeEquivOfComplEq σ e := by
+  have aux {F : RelativeDifferenceConnection σ I ⥤ RelativeDifferenceConnection σ J}
+      (w : (enlargeEquivOfComplEq σ e).functor = F) :
+      (enlargeEquivOfComplEq σ e).changeFunctor (eqToIso w) = enlargeEquivOfComplEq σ e := by
+    subst F
+    exact Equivalence.changeFunctor_refl _
+  exact aux (enlargeEquivOfComplEq_functor σ e)
+
+@[simp] theorem equivOfEqOfComplEq_rfl_functor :
+    (equivOfEqOfComplEq (rfl : σ = σ) e).functor = enlarge σ e.ge := (rfl)
+
+@[simp] theorem equivOfEqOfComplEq_inverse :
+    (equivOfEqOfComplEq h e).inverse = (equivOfEqOfComplEq h.symm e.symm).functor := by
+  subst τ
+  rw [equivOfEqOfComplEq_rfl, enlargeEquivOfComplEq_inverse]
+  rfl
+
+theorem equivOfEqOfComplEq_inverse_obj_sheaf (M : RelativeDifferenceConnection τ J) :
+    ((equivOfEqOfComplEq h e).inverse.obj M).sheaf = M.sheaf := by
+  rw [equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_obj_sheaf]
+
+@[simp] theorem equivOfEqOfComplEq_inverse_map_hom
+    {M N : RelativeDifferenceConnection τ J} (f : M ⟶ N) :
+    ((equivOfEqOfComplEq h e).inverse.map f).hom.hom =
+      eqToHom (equivOfEqOfComplEq_inverse_obj_sheaf h e M) ≫ f.hom.hom ≫
+        eqToHom (equivOfEqOfComplEq_inverse_obj_sheaf h e N).symm := by
+  generalize_proofs a b
+  revert a b
+  rw [equivOfEqOfComplEq_inverse]
+  exact fun _ _ ↦ equivOfEqOfComplEq_map_hom h.symm e.symm f
+
+-- Revert the sheaf equality before rewriting the equivalence: both endpoints
+-- of the transport depend on the presentation of the comparison functor.
+@[simp] theorem equivOfEqOfComplEq_unitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection σ I) :
+    ((equivOfEqOfComplEq h e).unitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_obj_sheaf]) := by
+  subst τ
+  generalize_proofs _ h'
+  revert h'
+  rw [equivOfEqOfComplEq_rfl]
+  exact fun _ ↦ enlargeEquivOfComplEq_unitIso_hom_app_hom_hom σ e M
+
+@[simp] theorem equivOfEqOfComplEq_unitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection σ I) :
+    ((equivOfEqOfComplEq h e).unitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_obj_sheaf]) := by
+  subst τ
+  generalize_proofs _ h'
+  revert h'
+  rw [equivOfEqOfComplEq_rfl]
+  exact fun _ ↦ enlargeEquivOfComplEq_unitIso_inv_app_hom_hom σ e M
+
+@[simp] theorem equivOfEqOfComplEq_counitIso_hom_app_hom_hom
+    (M : RelativeDifferenceConnection τ J) :
+    ((equivOfEqOfComplEq h e).counitIso.hom.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_obj_sheaf]) := by
+  subst τ
+  generalize_proofs _ h'
+  revert h'
+  rw [equivOfEqOfComplEq_rfl]
+  exact fun _ ↦ enlargeEquivOfComplEq_counitIso_hom_app_hom_hom σ e M
+
+@[simp] theorem equivOfEqOfComplEq_counitIso_inv_app_hom_hom
+    (M : RelativeDifferenceConnection τ J) :
+    ((equivOfEqOfComplEq h e).counitIso.inv.app M).hom.hom =
+      eqToHom (by simp only [Functor.id_obj, Functor.comp_obj,
+        equivOfEqOfComplEq_inverse, equivOfEqOfComplEq_obj_sheaf]) := by
+  subst τ
+  generalize_proofs _ h'
+  revert h'
+  rw [equivOfEqOfComplEq_rfl]
+  exact fun _ ↦ enlargeEquivOfComplEq_counitIso_inv_app_hom_hom σ e M
+
+end
+
 /-- Identify pullback by a map equal to the identity with the identity functor,
 allowing for a different expression for the shift on the source. -/
 def pullbackIdOfEq {X : Scheme.{u}} {σ τ : X ⟶ X} (p : X ⟶ X)
