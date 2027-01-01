@@ -69,20 +69,6 @@ local instance coefficientTower (a : ι) : IsScalarTower R R[T;T⁻¹] (A a) :=
 
 include hp
 
-private theorem exists_laurentExpansion :
-    letI := laurentModuleAt R M i
-    letI := sectionsBaseModule R M U
-    letI := isScalarTower_laurentModule R M i
-    ∃ f : Γ(M, U) →ₗ[R[T;T⁻¹]] ∀ a, A a,
-      IsBaseChange R⸨X⸩ f ∧ expn = f.restrictScalars R := by
-  let := laurentModuleAt R M i
-  let := sectionsBaseModule R M U
-  have := isScalarTower_laurentModule R M i
-  let f := (π.restrictScalars R[T;T⁻¹]).comp (torusExpansion R M i)
-  refine ⟨f, ((isBaseChange_torusExpansion R M i).bijective_iff_of_comp_eq π
-    (g := f) (fun _ ↦ rfl)).mp hp, ?_⟩
-  exact LinearMap.ext fun x ↦ torusExpansionComponents_apply R i π x
-
 variable [Finite ι]
 
 /-- Independently unbounded degrees on all the rays at one end suffice
@@ -98,7 +84,7 @@ theorem iInf_range_lTensor_jointPreimage_eq_bot
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
   have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
-  obtain ⟨f, hf, he⟩ := exists_laurentExpansion R i hp
+  obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
   rw [he]
   exact iInf_range_lTensor_jointPreimage_eq_bot_of_isBaseChange D hf k j hk V
 
@@ -115,7 +101,7 @@ theorem iInf_baseChange_jointPreimage_eq_bot
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
   have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
-  obtain ⟨f, hf, he⟩ := exists_laurentExpansion R i hp
+  obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
   rw [he]
   exact iInf_baseChange_jointPreimage_eq_bot_of_isBaseChange D hf k j hk S
 
@@ -168,7 +154,7 @@ theorem injective_pi_pi_mkQ_baseChange_torusExpansion
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
   have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
-  obtain ⟨f, hf, he⟩ := exists_laurentExpansion R i hp
+  obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
   rw [he]
   exact injective_pi_pi_mkQ_baseChange_of_isBaseChange D hf k j hk S
 

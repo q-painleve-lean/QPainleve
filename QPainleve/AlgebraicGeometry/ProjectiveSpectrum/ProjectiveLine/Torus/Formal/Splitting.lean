@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Separation
 import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
-# Testing torus sections by the factors of one punctured expansion
+# Expanding torus sections into formal factors at one end
 
-One end suffices for joint separation after tensoring by any coefficient
-module. The tests may run over a different cofinal family in each factor.
+Composing the punctured formal expansion at one end with a Laurent-series
+linear map preserves shift stability, spans the image over Laurent series,
+and realizes any bijective comparison as a Laurent-polynomial base change.
 -/
 
 public noncomputable section
@@ -73,40 +73,22 @@ of the punctured module, also for a proper image. -/
       (isBaseChange_torusExpansion R M i).span_range_eq_top π]
   rfl
 
-variable
-    {ι : Type*} {A : ι → Type*} [∀ a, AddCommGroup (A a)] [∀ a, Module R (A a)]
-    [∀ a, Module R⸨X⸩ (A a)] [∀ a, IsScalarTower R R⸨X⸩ (A a)]
-    {π : torusExpansionModule R M i →ₗ[R⸨X⸩] ∀ a, A a}
-
-local notation "act" => fun a ↦ Module.compHom (A a) (algebraMap R[T;T⁻¹] R⸨X⸩)
-local notation "J" => LinearMap.comp (LinearMap.restrictScalars R[T;T⁻¹] π)
-  (torusExpansion R M i)
-
-variable [Finite ι] [∀ a, Module R⟦X⟧ (A a)] [∀ a, IsScalarTower R⟦X⟧ R⸨X⸩ (A a)]
-    {L : ∀ a, Submodule R⟦X⟧ (A a)} {K : ι → Type*}
-
-/-- If the expansion covers all factors faithfully, membership tests
-reaching arbitrarily deep in each factor detect tensors with arbitrary
-coefficients. The individual projections may have kernels. -/
-theorem iInf_iInf_range_lTensor_eq_bot_of_torusExpansion
-    (hm : letI := laurentModuleAt R M i
-      Module.Projective R[T;T⁻¹] Γ(M, U)) (hp : Function.Bijective π)
-    (hL : ∀ a, (L a).FG) :
+/-- A bijective Laurent-series comparison of the punctured expansion makes
+`torusExpansionComponents` the restriction of a Laurent-polynomial base change. -/
+theorem exists_isBaseChange_torusExpansionComponents
+    [Module R[T;T⁻¹] N] [IsScalarTower R R[T;T⁻¹] N] [IsScalarTower R[T;T⁻¹] R⸨X⸩ N]
+    (hp : Function.Bijective π) :
+    letI := laurentModuleAt R M i
     letI := sectionsBaseModule R M U
-    ∀ C : ∀ a, K a → Submodule R Γ(M, U),
-      (∀ a (n : ℤ), ∃ k, ∀ x ∈ C a k,
-        torusExpansionComponents R i π x a ∈ (unitX : R⸨X⸩ˣ) ^ n • L a) →
-      ∀ (V : Type*) [AddCommMonoid V] [Module R V],
-        ⨅ a, ⨅ k, LinearMap.range ((C a k).subtype.lTensor V) = ⊥ := by
+    letI := isScalarTower_laurentModule R M i
+    ∃ f : Γ(M, U) →ₗ[R[T;T⁻¹]] N,
+      IsBaseChange R⸨X⸩ f ∧ torusExpansionComponents R i π = f.restrictScalars R := by
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
-  let : ∀ a, Module R[T;T⁻¹] (A a) := act
-  have (a : ι) := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ (A a)
-  have hj : IsBaseChange R⸨X⸩ (J) :=
-    ((isBaseChange_torusExpansion R M i).bijective_iff_of_comp_eq π (g := J) (fun _ ↦ rfl)).mp hp
-  intro C hc V _ _
-  exact hj.iInf_iInf_range_lTensor_eq_bot_of_laurentSeries hL C hc V
+  let f := (π.restrictScalars R[T;T⁻¹]).comp (torusExpansion R M i)
+  refine ⟨f, ((isBaseChange_torusExpansion R M i).bijective_iff_of_comp_eq π
+    (g := f) (fun _ ↦ rfl)).mp hp, ?_⟩
+  exact LinearMap.ext fun x ↦ torusExpansionComponents_apply R i π x
 
 end TauCeti.AlgebraicGeometry.projectiveLine

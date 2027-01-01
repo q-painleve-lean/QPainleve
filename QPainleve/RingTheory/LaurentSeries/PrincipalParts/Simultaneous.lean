@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Approximation
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Projective
 import QPainleve.LinearAlgebra.Pi.Span
-import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
 # Simultaneous principal parts of a Laurent expansion
@@ -135,15 +134,9 @@ variable [∀ i, Projective R⟦X⟧ (L i)] in
 /-- Representatives for tuples of individual classes may be chosen
 linearly, without choosing bases for the graded pieces. -/
 theorem exists_rightInverse_pi_mkQ_comap_lattice :
-    ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id := by
-  have (i : ι) : Projective R (W ⧸ row(i)) := by
-    let p := (LinearMap.proj i : (∀ a, M a) →ₗ[R⸨X⸩] M i)
-    have he : Set.range ((LinearMap.proj i).comp f) = p '' Set.range f := Set.range_comp p f
-    apply LinearMap.projective_quotient_comap_restrictScalars _ _ (hL i)
-    · rw [he, ← Set.image_smul_comm p _ _ (fun x ↦ p.map_smul_of_tower _ x), hz]
-    · rw [he]
-      exact Submodule.span_image_eq_top_of_surjective hf (LinearMap.proj_surjective i)
-  exact (Δ).exists_rightInverse_of_surjective
-    (LinearMap.range_eq_top.mpr (surjective_pi_mkQ_comap_lattice hz hf hL))
+    ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id :=
+  LinearMap.exists_rightInverse_pi_mkQ_comap
+    (fun i ↦ (LinearMap.proj (R := R) (φ := M) i).comp f)
+    (LinearMap.exists_rightInverse_pi_mkQ_comp_proj hz hf hL)
 
 end QPainleve.LaurentSeries
