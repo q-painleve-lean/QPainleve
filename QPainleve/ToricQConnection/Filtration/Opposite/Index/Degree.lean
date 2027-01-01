@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.ToricQConnection.Filtration.Opposite.Degree
 public import QPainleve.ToricQConnection.Filtration.Opposite.Jets
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Noetherian
 
 /-! # The maximum index and the saturated degree -/
 
@@ -54,12 +55,11 @@ theorem finite_intersectionStep_zero_of_opposite
     · exact intersectionStep_le P _
     · exact le_top
   let j := Submodule.inclusion (show intersectionStep P 0 ≤ (H) from le_inf (ht u) (ht (-u)))
-  let g := j.codRestrict (LinearMap.range (cohomologyZeroRestriction e)) fun y ↦ by
-    refine (mem_range_cohomologyZeroRestriction_iff hAC e _).mpr ⟨hl _ ?_, hr _ ?_⟩
-    · exact fun i _ ↦ intersectionStep_le P i.val y.property
-    · exact fun i _ ↦ intersectionStep_le P i.val y.property
-  exact Module.Finite.of_injective g fun _ _ h ↦
-    Submodule.inclusion_injective _ (congrArg Subtype.val h)
+  have := isNoetherian_of_injective_of_mem_range_sectionsRestrictionLinear hAC
+    (e.toLinearMap.comp j) (e.injective.comp (Submodule.inclusion_injective _))
+    (fun y ↦ hl (j y) fun i _ ↦ intersectionStep_le P i.val y.property)
+    (fun y ↦ hr (j y) fun i _ ↦ intersectionStep_le P i.val y.property)
+  infer_instance
 
 end
 
