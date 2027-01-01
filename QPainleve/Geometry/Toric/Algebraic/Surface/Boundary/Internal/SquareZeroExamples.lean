@@ -296,15 +296,9 @@ theorem isEven_reducedBoundaryOrthogonal_projectivePlaneNinePoints
 theorem saturationIndex_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
     ((projectivePlaneNinePoints F b hi c).squareZeroCycle
-      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex = 1 := by
-  have hdvd := (projectivePlaneNinePoints F b hi c).saturationIndex_sq_dvd_of_isNefSquareZero
-    (isNefSquareZero_projectivePlaneNinePoints F b hi c)
-  have hpos := ((projectivePlaneNinePoints F b hi c).squareZeroCycle
-    (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex_pos
-  have hle : ((projectivePlaneNinePoints F b hi c).squareZeroCycle
-      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex ^ 2 ≤ 3 :=
-    Nat.le_of_dvd (by decide) hdvd
-  nlinarith
+      (isNefSquareZero_projectivePlaneNinePoints F b hi c)).saturationIndex = 1 :=
+  (projectivePlaneNinePoints F b hi c).saturationIndex_eq_one_of_isNefSquareZero_of_squarefree
+    (isNefSquareZero_projectivePlaneNinePoints F b hi c) Nat.prime_three.squarefree
 
 /-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
 `projectivePlaneNinePoints` (`A₂⁽¹⁾`) admits a toric seed on `Fin 9` realizing its signed and

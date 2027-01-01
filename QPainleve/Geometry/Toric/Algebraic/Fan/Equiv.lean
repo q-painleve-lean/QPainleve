@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
+
 import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
 import TauCeti.Geometry.Toric.Algebraic.Fan.Divisor.ClassGroup
 

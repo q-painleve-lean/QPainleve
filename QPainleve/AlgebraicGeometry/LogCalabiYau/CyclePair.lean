@@ -121,6 +121,7 @@ theorem reindex_sr (a : ZMod n) : P.reindex (.sr a) = (P.rotate (-a)).reverse :=
 theorem reindex_one : P.reindex 1 = P :=
   congrArg (fun c ↦ { P with cycle := c }) P.cycle.reindex_one
 
+/-- Reindexing twice composes the dihedral group elements. -/
 theorem reindex_reindex (g h : DihedralGroup n) :
     (P.reindex g).reindex h = P.reindex (g * h) :=
   congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_reindex g h)
@@ -129,6 +130,7 @@ theorem reindex_reindex (g h : DihedralGroup n) :
 theorem rotate_zero : P.rotate 0 = P := by
   simpa only [← reindex_r, ← DihedralGroup.one_def] using P.reindex_one
 
+/-- Rotating twice adds the shift parameters. -/
 theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
   simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
 
@@ -424,6 +426,7 @@ theorem reindex_sr (a : ZMod n) : P.reindex (.sr a) = (P.rotate (-a)).reverse :=
 theorem reindex_one : P.reindex 1 = P :=
   congrArg (fun c ↦ { P with cycle := c }) P.cycle.reindex_one
 
+/-- Reindexing twice composes the dihedral group elements. -/
 theorem reindex_reindex (g h : DihedralGroup n) :
     (P.reindex g).reindex h = P.reindex (g * h) :=
   congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_reindex g h)
@@ -432,6 +435,7 @@ theorem reindex_reindex (g h : DihedralGroup n) :
 theorem rotate_zero : P.rotate 0 = P := by
   simpa only [← reindex_r, ← DihedralGroup.one_def] using P.reindex_one
 
+/-- Rotating twice adds the shift parameters. -/
 theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
   simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
 

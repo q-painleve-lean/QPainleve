@@ -36,9 +36,11 @@ pairs:
 
 ## Main declarations
 
-* `QPainleve.SurfacePair.hasBoundaryComplexity_iff_of_pairIso` and
+* `QPainleve.SurfacePair.hasBoundaryComplexity_iff_of_pairIso`,
+  `QPainleve.SurfacePair.finrank_picard_eq_of_pairIso`,
+  `QPainleve.SurfacePair.classIntersectionNumber_boundary_self_eq_of_pairIso`, and
   `QPainleve.SurfacePair.exists_nef_square_zero_boundary_of_pairIso`: pair-isomorphism invariance
-  of boundary complexity and nef square-zero boundaries.
+  of boundary complexity, Picard rank, boundary self-intersection, and nef square-zero boundaries.
 * `QPainleve.NumberedSurfacePair.not_disjoint_boundary_of_boundaryOrthogonal_eq_bot`,
   `QPainleve.NumberedSurfacePair.intersectionBilinForm_boundary_eq_zero_of_mem_boundaryOrthogonal`,
   and `QPainleve.NumberedSurfacePair.primeDivisorClass_boundaryPrime_injective_of_nef_square_zero`:
@@ -88,6 +90,26 @@ theorem hasBoundaryComplexity_iff_of_pairIso (e : M.pair ≅ N.pair) (c : ℤ) :
     M.boundaryIdeal.HasBoundaryComplexity c ↔ N.boundaryIdeal.HasBoundaryComplexity c := by
   rw [← comap_boundaryIdeal_surfaceIso e,
     N.boundaryIdeal.hasBoundaryComplexity_comap_iso (surfaceIso e)]
+
+/-- The Picard rank of a surface pair is invariant under pair isomorphisms. -/
+theorem finrank_picard_eq_of_pairIso (e : M.pair ≅ N.pair) :
+    Module.finrank ℤ (Additive (LineBundleClass M.surface)) =
+      Module.finrank ℤ (Additive (LineBundleClass N.surface)) :=
+  (Chow.picardPullbackIsometry k (surfaceIso e)).toLinearEquiv.finrank_eq.symm
+
+/-- The boundary self-intersection `D²` of a prestable surface pair is invariant under pair
+isomorphisms. -/
+theorem classIntersectionNumber_boundary_self_eq_of_pairIso
+    [PrestableFamily (M.boundary ↘ S)] [PrestableFamily (N.boundary ↘ S)] (e : M.pair ≅ N.pair) :
+    Chow.classIntersectionNumber k M.surface
+        M.boundaryLineBundleClass M.boundaryLineBundleClass =
+      Chow.classIntersectionNumber k N.surface
+        N.boundaryLineBundleClass N.boundaryLineBundleClass := by
+  have h : LineBundleClass.pullback (surfaceIso e).hom N.boundaryLineBundleClass =
+      M.boundaryLineBundleClass :=
+    pullback_boundaryLineBundleClass e M.isEffectiveCartier_boundaryIdeal
+      N.isEffectiveCartier_boundaryIdeal
+  rw [← h, Chow.classIntersectionNumber_pullback_of_isIso]
 
 /-- A surface pair isomorphism transports a Cartier boundary with nef class of
 self-intersection zero to a boundary with the same properties. -/

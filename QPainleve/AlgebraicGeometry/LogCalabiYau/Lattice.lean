@@ -71,10 +71,12 @@ unimodularity, and nef square-zero cycle invariants (following Looijenga and Fri
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_of_isNefSquareZero`,
   `QPainleve.CyclePair.boundaryOrthogonal_eq_span_boundary_of_isNefSquareZero_of_eq_nine`,
   `QPainleve.CyclePair.saturationIndex_sq_dvd_of_isNefSquareZero`,
+  `QPainleve.CyclePair.saturationIndex_eq_one_of_isNefSquareZero_of_squarefree`,
   `QPainleve.CyclePair.saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine`,
   `QPainleve.CyclePair.reducedBoundaryOrthogonalLattice`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonalLattice`,
-  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonalLattice`, and
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonalLattice`,
+  `QPainleve.CyclePair.signature_reducedBoundaryOrthogonalLattice`, and
   `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonalLattice`:
   integral-lattice invariants of nef square-zero cycle pairs.
 -/
@@ -521,6 +523,15 @@ theorem saturationIndex_sq_dvd_of_isNefSquareZero (h : P.IsNefSquareZero) :
     (P.squareZeroCycle h).saturationIndex ^ 2 ∣ n :=
   (P.squareZeroCycle h).saturationIndex_sq_dvd
 
+/-- For a nef square-zero `CyclePair` with a square-free number of boundary components `n`
+(in particular `n ∈ {1, 2, 3, 5, 6, 7}`), the saturation index of the boundary cycle sublattice
+is `1`. -/
+theorem saturationIndex_eq_one_of_isNefSquareZero_of_squarefree
+    (h : P.IsNefSquareZero) (hn : Squarefree n) :
+    (P.squareZeroCycle h).saturationIndex = 1 :=
+  Nat.isUnit_iff.mp (hn (P.squareZeroCycle h).saturationIndex
+    (by simpa only [sq] using P.saturationIndex_sq_dvd_of_isNefSquareZero h))
+
 /-- For a nef square-zero `CyclePair` with `n = 9` components, the saturation index of the boundary
 cycle sublattice is `3` (`s² = 9`). -/
 theorem saturationIndex_eq_three_of_isNefSquareZero_of_eq_nine
@@ -555,6 +566,18 @@ theorem isNegDef_reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :
     (P.reducedBoundaryOrthogonalLattice h).IsNegDef :=
   letI : P.picardLattice.IsNondegenerate := P.isNondegenerate_picardLattice
   (P.squareZeroCycle h).isNegDef_restrict_isotropicQuotientOrthogonal P.sigPos_picardLattice
+
+/-- **Signature of `R = D^⊥ / ℤδ`.** For every nef square-zero `CyclePair` with `n` boundary
+components, the reduced orthogonal lattice has signature `(0, 0, 9 - n)`. -/
+theorem signature_reducedBoundaryOrthogonalLattice (h : P.IsNefSquareZero) :
+    (P.reducedBoundaryOrthogonalLattice h).signature = (0, 0, 9 - n) := by
+  obtain ⟨hpos, hnull⟩ :=
+    (P.reducedBoundaryOrthogonalLattice h).isNegDef_iff_sigPos_eq_zero_and_sigNull_eq_zero.mp
+      (P.isNegDef_reducedBoundaryOrthogonalLattice h)
+  have hsum := (P.reducedBoundaryOrthogonalLattice h).signature_sum_eq_finrank
+  rw [← (P.reducedBoundaryOrthogonalLattice h).finrank_carrier,
+    P.finrank_reducedBoundaryOrthogonalLattice h, hpos, hnull, zero_add, zero_add] at hsum
+  exact Prod.ext hpos (Prod.ext hnull hsum)
 
 /-- **Evenness of `R = D^⊥ / ℤδ`.** For every nef square-zero `CyclePair`, the
 reduced orthogonal lattice `R = D^⊥ / ℤδ` is even. -/
