@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpenHom
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Basic
+import Mathlib.CategoryTheory.HomCongr
 
 /-!
 # Relative difference connections from an affine complement
@@ -52,10 +53,42 @@ def ofAffineSections (hU : IsAffineOpen U) (hI : I.support.compl = U)
     RelativeDifferenceConnection σ I :=
   mk E (isoOnAffineComplement hU hI E a)
 
+/-- Recover the invertible linearization over any affine open identified
+with the complement, including for connections given abstractly. -/
+def affineSectionsEquiv (hU : IsAffineOpen U) (hI : I.support.compl = U)
+    (V : FiniteLocallyFreeSheaf X) :
+    ((J).obj V ≅ (J).obj ((T).obj V)) ≃
+      (Γ(V.obj, U) ≃ₗ[Γ(X, U)] Γ((S).obj V.obj, U)) := by
+  subst U
+  refine (isFiniteLocallyFree _).fullyFaithfulι.isoEquiv.trans ?_
+  change (((J).obj V).obj ≅ ((J).obj ((T).obj V)).obj) ≃ _
+  let e := eqToIso (pullback_obj_obj (Scheme.Opens.ι I.support.compl) V)
+  let f := eqToIso (show ((J).obj ((T).obj V)).obj =
+    (Scheme.Modules.pullback (Scheme.Opens.ι I.support.compl)).obj ((S).obj V.obj) by
+      rw [pullback_obj_obj, pullback_obj_obj])
+  exact (Iso.isoCongr e f).trans (affineOpenIsoEquiv hU V.obj ((S).obj V.obj))
+
 variable (hU : IsAffineOpen U) (hI : I.support.compl = U)
     (E F : FiniteLocallyFreeSheaf X)
     (a : Γ(E.obj, U) ≃ₗ[Γ(X, U)] Γ((Scheme.Modules.pullback σ).obj E.obj, U))
     (b : Γ(F.obj, U) ≃ₗ[Γ(X, U)] Γ((Scheme.Modules.pullback σ).obj F.obj, U))
+
+local notation "A" => affineSectionsEquiv (σ := σ) hU hI
+
+@[simp] theorem affineSectionsEquiv_symm_apply :
+    ((A) E).symm a = isoOnAffineComplement hU hI E a := by
+  subst U
+  apply Iso.ext
+  apply ObjectProperty.hom_ext
+  simp [affineSectionsEquiv, isoOnAffineComplement, Functor.FullyFaithful.isoEquiv]
+
+@[simp] theorem affineSectionsEquiv_isoOnAffineComplement :
+    (A) E (isoOnAffineComplement hU hI E a) = a := by
+  rw [← affineSectionsEquiv_symm_apply, Equiv.apply_symm_apply]
+
+@[simp] theorem isoOnAffineComplement_affineSectionsEquiv (e : (J).obj E ≅ (J).obj ((T).obj E)) :
+    isoOnAffineComplement hU hI E ((A) E e) = e := by
+  rw [← affineSectionsEquiv_symm_apply, Equiv.symm_apply_apply]
 
 local notation "C" => ofAffineSections (σ := σ) hU hI E a
 local notation "D" => ofAffineSections (σ := σ) hU hI F b
@@ -135,5 +168,22 @@ def ofAffineSectionsHomEquiv :
         eqToHom (congrArg (fun V : FiniteLocallyFreeSheaf X ↦ V.obj) (θ).symm) := by
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
+
+variable (V W : RelativeDifferenceConnection σ I)
+
+@[simp] theorem ofAffineSections_affineSectionsEquiv :
+    ofAffineSections hU hI V.sheaf ((A) V.sheaf V.iso) = V := by
+  unfold ofAffineSections
+  rw [isoOnAffineComplement_affineSectionsEquiv]
+  simp [mk, iso_hom]
+
+/-- Test horizontality of a bundle map on sections of the affine complement. -/
+theorem comm_iff_affineSectionsEquiv (f : V.sheaf ⟶ W.sheaf) :
+    V.iso.hom ≫ (J).map ((T).map f) = (J).map f ≫ W.iso.hom ↔
+      (((S).map f.hom).appₗ U) ∘ₗ ((A) V.sheaf V.iso).toLinearMap =
+        ((A) W.sheaf W.iso).toLinearMap ∘ₗ (f.hom.appₗ U) := by
+  simpa only [isoOnAffineComplement_affineSectionsEquiv] using!
+    comm_ofAffineSections_iff hU hI V.sheaf W.sheaf ((A) V.sheaf V.iso)
+      ((A) W.sheaf W.iso) f.hom
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
