@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.AffineOpen.Spec
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.FppfLocus.Family
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 
 /-! # Equations for an fppf local condition from affine open charts -/
 
@@ -38,19 +37,12 @@ theorem exists_fg_fppfLocally_iff_le_ker_of_isAffineOpen
   let A (i : PrimeSpectrum R) : Type u := Γ(Spec (.of R), U i)
   let f (i : PrimeSpectrum R) := Spec.preimage (hu i).fromSpec
   let (i : PrimeSpectrum R) : Algebra R (A i) := (f i).hom.toAlgebra
-  have hf (i : PrimeSpectrum R) : Spec.map (f i) = (hu i).fromSpec := Spec.map_preimage _
-  have (i : PrimeSpectrum R) : Module.Flat R (A i) := by
-    change (f i).hom.Flat
-    rw [← Flat.SpecMap_iff, hf]
-    infer_instance
-  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) := by
-    change (f i).hom.FinitePresentation
-    rw [← LocallyOfFinitePresentation.SpecMap_iff, hf]
-    infer_instance
-  have hx' (x : PrimeSpectrum R) : x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A x))) := by
-    change x ∈ Set.range (Spec.map (f x))
-    rw [hf, (hu x).range_fromSpec]
-    exact hx x
+  have (i : PrimeSpectrum R) : Module.Flat R (A i) :=
+    ((hu i).flat_finitePresentation_mem_range (hx i)).1
+  have (i : PrimeSpectrum R) : Algebra.FinitePresentation R (A i) :=
+    ((hu i).flat_finitePresentation_mem_range (hx i)).2.1
+  have hx' (x : PrimeSpectrum R) : x ∈ Set.range (PrimeSpectrum.comap (algebraMap R (A x))) :=
+    ((hu x).flat_finitePresentation_mem_range (hx x)).2.2
   choose J hfg hj' using hJ
   obtain ⟨I, _, hfi, hi⟩ := exists_ideal_fppfLocally_iff_le_ker
     (A := A) Q (fun x ↦ ⟨x, hx' x⟩) hq hj'
