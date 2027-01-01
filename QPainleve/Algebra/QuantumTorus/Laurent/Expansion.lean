@@ -81,14 +81,6 @@ and the signed local exponent. -/
 
 variable {W : Type*} [AddCommMonoid W] [Module R W] (B : Operators q (Module.End R W))
 
-/-- The two equations for a Laurent expansion, without requiring that the
-map to an individual punctured factor be injective. -/
-theorem mem_intertwiners_ofRescale_iff (f : W →ₗ[R] M) :
-    f ∈ B.intertwiners (ofRescale hF hp) ↔
-      (∀ w, f (B.F.val w) = F (f w)) ∧
-      (∀ w, f (B.X.val w) = (unitX : R⸨X⸩ˣ) ^ s • f w) := by
-  simp only [mem_intertwiners_iff, Function.Semiconj, ofRescale_F_apply, ofRescale_X_apply]
-
 open scoped LaurentPolynomial
 
 /-- For Laurent sections, intertwining is exactly horizontality and linearity
@@ -115,6 +107,7 @@ theorem unitX_zpow_smul_range_of_mem_intertwiners
     (unitX : R⸨X⸩ˣ) ^ (s * i) • Set.range f = Set.range f := by
   rw [zpow_mul]
   exact MulAction.zpow_smul_range (toLinearEquiv B.X).surjective
-    ((mem_intertwiners_ofRescale_iff hF hp B f).mp hf).2 i
+    (fun w ↦ (((B.mem_intertwiners_iff (ofRescale hF hp) f).mp hf).2 w).trans
+      (ofRescale_X_apply hF hp (f w))) i
 
 end QPainleve.IntegralTorus.Operators
