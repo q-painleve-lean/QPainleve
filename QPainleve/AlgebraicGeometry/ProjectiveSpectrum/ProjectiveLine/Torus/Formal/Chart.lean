@@ -10,6 +10,7 @@ public import TauCeti.RingTheory.LaurentSeries.Basic
 import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.RingTheory.Flat.IsBaseChange
 
 /-! # Formal extension criterion for morphisms on the torus -/
@@ -147,6 +148,76 @@ theorem isBaseChange_formalChart [M.IsQuasicoherent] :
     IsBaseChange R⸨X⸩ (formalChart R M i).subtype :=
   (formalChart R M i).isBaseChange_subtype_of_span_eq_top
     (Submonoid.powers (PowerSeries.X : R⟦X⟧)) (span_formalChart R M i)
+
+/-- Semilinear maps on the punctured disc agree if and only if they agree
+on the expansions of all torus sections. -/
+theorem eq_iff_comp_torusExpansion {S : Type*} [Semiring S] {σ : R⸨X⸩ →+* S}
+    {W : Type*} [AddCommMonoid W] [Module S W]
+    (g h : torusExpansionModule R M i →ₛₗ[σ] W) :
+    g = h ↔ ∀ x, g (torusExpansion R M i x) = h (torusExpansion R M i x) := by
+  let := laurentModuleAt R M i
+  exact ⟨fun e x ↦ DFunLike.congr_fun e _, fun e ↦ LinearMap.ext_one_tmul e⟩
+
+section
+
+open TauCeti.LaurentSeries
+open scoped TorusAtZero
+
+variable {M} {V : Type*} [AddCommMonoid V] [Module R⸨X⸩ V]
+
+local notation "ε" => ite (i = 0) (1 : ℤ) (-1)
+local notation "z" => (unitX : R⸨X⸩ˣ)
+
+/-- Evaluating the global coordinate at the signed local variable
+is the same as changing chart and then taking the Laurent expansion. -/
+theorem laurentEval_unitX_zpow_eq_torusCoordinateAlgEquiv_symm (a : R[T;T⁻¹]) :
+    TauCeti.laurentEval (z ^ ε) a =
+      algebraMap R[T;T⁻¹] R⸨X⸩ ((torusCoordinateAlgEquiv R i).symm
+        (torusCoordinateAlgEquiv R 0 a)) := by
+  have ha : (HahnSeries.powerSeriesAlgebra ℤ R : Algebra R R⸨X⸩) = HahnSeries.instAlgebra :=
+    Algebra.algebra_ext _ _ fun r ↦ DFunLike.congr_fun (algebraMap_eq_C R) r
+  rw [ha]
+  let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
+  let e := (torusCoordinateAlgEquiv R 0).trans (torusCoordinateAlgEquiv R i).symm
+  let g := LaurentPolynomial.toLaurentSeriesAlgHom (R := R) R
+  let f := g.comp e.toAlgHom
+  have he : torusCoordinateAlgEquiv R i (T ε) = torusCoordinateAlgEquiv R 0 (T 1) := by
+    fin_cases i
+    · rfl
+    · simp [torusCoordinateAlgEquiv_one_T]
+  have hf : f (T 1) = (z ^ ε).val := by
+    change g ((torusCoordinateAlgEquiv R i).symm
+      (torusCoordinateAlgEquiv R 0 (T 1))) = _
+    dsimp only [g]
+    rw [← he, AlgEquiv.symm_apply_apply, coe_toLaurentSeriesAlgHom,
+      toLaurentSeries_T, val_unitX_zpow]
+  rw [algebraMap_eq_toLaurentSeries, ← coe_toLaurentSeriesAlgHom (R := R) R]
+  exact DFunLike.congr_fun (TauCeti.laurentEval_unique _ f hf).symm a
+
+/-- A map on sections is induced by a unique map on the punctured disc
+if and only if it respects the signed Laurent evaluation. -/
+theorem existsUnique_comp_torusExpansion_iff {H : Type*}
+    [FunLike H Γ(M, U) V] [AddMonoidHomClass H Γ(M, U) V] (u : H) :
+    (∃! π : torusExpansionModule R M i →ₗ[R⸨X⸩] V, ∀ x, π (torusExpansion R M i x) = u x) ↔
+      ∀ a : R[T;T⁻¹], ∀ x, u (a • x) = TauCeti.laurentEval (z ^ ε) a • u x := by
+  simp only [laurentModuleAt_smul R M 0,
+    laurentEval_unitX_zpow_eq_torusCoordinateAlgEquiv_symm R i]
+  rw [((torusCoordinateAlgEquiv R i).trans (torusCoordinateAlgEquiv R 0).symm).surjective.forall]
+  simp only [AlgEquiv.trans_apply, AlgEquiv.apply_symm_apply, AlgEquiv.symm_apply_apply]
+  let := laurentModuleAt R M i
+  let := Module.compHom V (algebraMap R[T;T⁻¹] R⸨X⸩)
+  have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ V
+  simp only [← laurentModuleAt_smul R M i, IsScalarTower.algebraMap_smul]
+  constructor
+  · rintro ⟨π, h, _⟩ a x
+    rw [← h, ← h, _root_.map_smul, π.map_smul_of_tower]
+  · intro hu
+    let g : Γ(M, U) →ₗ[R[T;T⁻¹]] V :=
+      { toFun := u, map_add' := map_add u, map_smul' := hu }
+    simpa only [LinearMap.ext_iff, LinearMap.liftBaseChangeEquiv_symm_apply, torusExpansion_apply]
+      using! (LinearMap.liftBaseChangeEquiv R⸨X⸩).symm.bijective.existsUnique g
+
+end
 
 variable {M} {N : (projectiveLine R).Modules}
 
