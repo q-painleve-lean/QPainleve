@@ -27,3 +27,9 @@ is the restriction of the Laurent action along the polynomial inclusion. -/
     [Module R M] [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] (p : Polynomial R) (x : M) :
     aeval (Algebra.lsmul R R M (T 1 : R[T;T⁻¹])) p x = toLaurent p • x := by
   rw [aeval_algHom_apply, aeval_T_one, toLaurentAlg_apply, Algebra.lsmul_apply]
+
+/-- Inverting the Laurent variable evaluates a polynomial at the inverse generator. -/
+@[simp] theorem LaurentPolynomial.invert_toLaurent {R : Type*} [CommSemiring R]
+    (p : Polynomial R) : invert p.toLaurent = Polynomial.aeval (T (-1) : R[T;T⁻¹]) p := by
+  rw [← Polynomial.toLaurentAlg_apply, ← Polynomial.aeval_T_one,
+    ← AlgEquiv.coe_toAlgHom, ← Polynomial.aeval_algHom_apply, AlgEquiv.coe_toAlgHom, invert_T]

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.Polynomial.Laurent.Action
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Extension
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
@@ -78,6 +79,18 @@ theorem torusCoordinateAlgEquiv_one (p : R[T;T⁻¹]) :
   simp only [AlgEquiv.coe_toAlgHom, AlgEquiv.trans_apply, invert_T,
     torusCoordinateAlgEquiv_zero_T, zpow_neg_one, torusCoordinateAlgEquiv_T_one,
     coe_affineCoordinateUnit_inv]
+
+/-- Express restriction of either polynomial chart in the fixed coordinate at zero. -/
+theorem torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv (p : Polynomial R) :
+    (torusCoordinateAlgEquiv R 0).symm
+      ((P).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op
+        (affineCoordinateAlgEquiv R i p)) =
+      Polynomial.aeval (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) p := by
+  rw [restrict_affineCoordinateAlgEquiv]
+  fin_cases i
+  · simp
+  · erw [torusCoordinateAlgEquiv_one, AlgEquiv.symm_apply_apply, invert_toLaurent]
+    rfl
 
 /-- Transition functions have opposite exponents in the second coordinate. -/
 theorem torusCoordinateAlgEquiv_one_T (n : ℤ) :
