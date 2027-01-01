@@ -91,9 +91,8 @@ def formalExpansion : L.chart i →ₗ[Polynomial R] formalChart R E i :=
 /-- Polynomial sections span the formal chart over the power series ring. -/
 theorem span_range_formalExpansion :
     Submodule.span R⟦X⟧ (Set.range (L.formalExpansion i)) = ⊤ := by
-  apply Submodule.map_injective_of_injective (formalChart R E i).subtype_injective
-  rw [Submodule.map_top, Submodule.range_subtype, Submodule.map_span, ← Set.range_comp]
-  change Submodule.span R⟦X⟧ (Set.range (L.chartExpansion i)) = _
+  apply (Submodule.span_range_subtype_eq_top_iff _
+    (s := L.chartExpansion i) fun x ↦ (L.formalExpansion i x).property).2
   rw [range_chartExpansion, formalChart_eq_span]
 
 /-- Formal expansion exhibits scalar extension from the polynomial lattice

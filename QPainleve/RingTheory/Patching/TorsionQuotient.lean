@@ -7,9 +7,9 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.SpanQuotient
 public import QPainleve.Algebra.Module.Torsion.Basic
+public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
-import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import TauCeti.RingTheory.FormalGlueing.Torsion
 
 /-!
@@ -118,15 +118,15 @@ theorem comap_span_image_eq_of_isTorsion' :
   exact hf.comap_span_image_eq_of_injective
     (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp).1
 
-include hf hs hp in
-/-- Surjectivity modulo the parameter suffices to find representatives
-in the original module modulo the extended submodule. -/
-private theorem exists_sub_mem_span_image_aux (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
-  have ht : (Ideal.span {z}).primaryComponent (M ⧸ P) = ⊤ :=
-    eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
-      ((isTorsion'_powers_iff z).mp hp m)
+include hf in
+/-- Surjectivity modulo an ideal suffices to find representatives in the
+original module modulo any extended submodule whose quotient is `I`-primary. -/
+private theorem exists_sub_mem_span_image_aux {I : Ideal R}
+    (hI : Function.Surjective (Ideal.quotientMap
+      (I.map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
+    (ht : I.primaryComponent (M ⧸ P) = ⊤) (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
   obtain ⟨a, ha⟩ := (hf.spanQuotientEquiv (P := P) rfl).surjective.comp
-    (TauCeti.tensorProduct_mk_surjective_of_primaryComponent_eq_top hs ht)
+    (TauCeti.tensorProduct_mk_surjective_of_primaryComponent_eq_top hI ht)
     (Submodule.Quotient.mk y)
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective P a
   refine ⟨x, (Submodule.Quotient.eq _).mp ?_⟩
@@ -138,14 +138,17 @@ namespace LinearMap
 
 variable (f)
 
-include hspan hs hp in
-/-- A spanning map gives representatives modulo any extended power-torsion
-condition if scalars lift modulo the parameter. -/
-theorem exists_sub_mem_span_image (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
+include hspan in
+/-- A spanning map gives representatives modulo any extended submodule whose
+quotient is `I`-primary if scalars lift modulo `I`. -/
+theorem exists_sub_mem_span_image {I : Ideal R}
+    (hI : Function.Surjective (Ideal.quotientMap
+      (I.map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
+    (ht : I.primaryComponent (M ⧸ P) = ⊤) (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
   have surj : Function.Surjective (f.liftBaseChange S) := by
     rwa [← range_eq_top, range_liftBaseChange, LinearMap.coe_range]
   obtain ⟨v, rfl⟩ := surj y
-  obtain ⟨x, hx⟩ := (TensorProduct.isBaseChange R M S).exists_sub_mem_span_image_aux hs hp v
+  obtain ⟨x, hx⟩ := (TensorProduct.isBaseChange R M S).exists_sub_mem_span_image_aux hI ht v
   refine ⟨x, ?_⟩
   have hm := Submodule.mem_map_of_mem (f := f.liftBaseChange S) hx
   simpa [Submodule.map_span, Set.image_image, Function.comp_def] using hm
@@ -159,9 +162,17 @@ theorem span_image_comap_eq_of_isTorsion'
   let A := (Q.restrictScalars R).comap f
   have h : span S (f '' A) ≤ Q := span_le.mpr (Set.image_preimage_subset _ _)
   refine le_antisymm h fun y hy ↦ ?_
-  rw [← Submonoid.map_powers] at ht
-  obtain ⟨x, hx⟩ := f.exists_sub_mem_span_image hspan hs
-    (f.isTorsion'_quotient_comap ht) y
+  let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
+    (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
+  have hA : Q.comap g = A := by ext x; simp [g, A]
+  have ht' : Module.IsTorsion' (M ⧸ A) (Submonoid.powers z) := by
+    rw [← hA]
+    apply g.isTorsion'_quotient_comap
+    rwa [Submonoid.map_powers]
+  have hprim : (Ideal.span {z}).primaryComponent (M ⧸ A) = ⊤ :=
+    eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
+      ((isTorsion'_powers_iff z).mp ht' m)
+  obtain ⟨x, hx⟩ := f.exists_sub_mem_span_image hspan hs hprim y
   have hm : x ∈ A := (Q.sub_mem_iff_left hy).mp (h hx)
   exact ((span S (f '' A)).sub_mem_iff_right (subset_span ⟨x, hm, rfl⟩)).mp hx
 
@@ -176,11 +187,21 @@ def torsionQuotientSubmoduleOrderIso :
     {A : Submodule R M // Module.IsTorsion' (M ⧸ A) (Submonoid.powers z)} ≃o
     {B : Submodule S N // Module.IsTorsion' (N ⧸ B) (Submonoid.powers (algebraMap R S z))} where
   toFun A := ⟨span S (f '' A.val), by
-    rw [← Submonoid.map_powers]
-    exact f.isTorsion'_quotient_span_image hf.span_range_eq_top A.property⟩
+    let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
+      (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
+    have hsp : span S (g '' A.val) = span S (f '' A.val) := by
+      simp only [g, LinearMap.coe_toSemilinearMapOfCompHom]
+    rw [← hsp, ← Submonoid.map_powers]
+    exact g.isTorsion'_quotient_span_image
+      (by simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom] using hf.span_range_eq_top)
+      A.property⟩
   invFun B := ⟨(B.val.restrictScalars R).comap f, by
-    apply f.isTorsion'_quotient_comap
-    rw [Algebra.algebraMapSubmonoid, Submonoid.map_powers]
+    let g := f.toSemilinearMapOfCompHom (σ := algebraMap R S)
+      (fun a x ↦ (IsScalarTower.algebraMap_smul S a x).symm)
+    have hB : B.val.comap g = (B.val.restrictScalars R).comap f := by ext x; simp [g]
+    rw [← hB]
+    apply g.isTorsion'_quotient_comap
+    rw [Submonoid.map_powers]
     exact B.property⟩
   left_inv A := Subtype.ext (hf.comap_span_image_eq_of_isTorsion' hq A.property)
   right_inv B := Subtype.ext (f.span_image_comap_eq_of_isTorsion' hf.span_range_eq_top

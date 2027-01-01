@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import QPainleve.RingTheory.Ideal.Quotient.Operations
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 
 /-! # Finite jets under extension of scalars along a formal patch -/
 
@@ -45,8 +46,11 @@ theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
   rw [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw] at he
   rw [← he]
   apply f.exists_sub_mem_span_image hspan hs
-  exact (isTorsion'_quotient_iff _ _).mpr fun x ↦
-    ⟨z ^ n, ⟨n, rfl⟩, Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top⟩
+  exact eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
+    ⟨n, by
+      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ m
+      exact (Submodule.Quotient.mk_eq_zero _).mpr
+        (Submodule.smul_mem_pointwise_smul x _ ⊤ mem_top)⟩
 
 end LinearMap
 
@@ -54,17 +58,6 @@ namespace IsBaseChange
 
 variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
     ((Ideal.span {z ^ n}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
-
-include hf hw hq in
-/-- Vanishing to a given order is detected after extension. -/
-theorem comap_pow_smul_top :
-    (W(n).restrictScalars R).comap f = V(n) := by
-  have he := (g).span_image_smul_top (by simpa using hf.span_range_eq_top) (z ^ n)
-  rw [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw] at he
-  rw [← he]
-  exact hf.comap_span_image_eq_of_isTorsionBySet hq
-    ((Module.isTorsionBySet_span_singleton_iff _).mpr
-      (Module.isTorsionBy_quotient_element_smul M _))
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
@@ -77,6 +70,15 @@ def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
 @[simp] theorem jetEquiv_mk (x : M) :
     hf.jetEquiv hw hq (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
   hf.quotientEquivOfIsTorsionBySet_mk _ hq _ x
+
+include hf hw hq in
+/-- Vanishing to a given order is detected after extension. -/
+theorem comap_pow_smul_top :
+    (W(n).restrictScalars R).comap f = V(n) := by
+  ext x
+  change f x ∈ W(n) ↔ x ∈ V(n)
+  rw [← Submodule.Quotient.mk_eq_zero, ← hf.jetEquiv_mk hw hq,
+    map_eq_zero_iff _ (hf.jetEquiv hw hq).injective, Submodule.Quotient.mk_eq_zero]
 
 @[simp] theorem jetEquiv_symm_mk (x : M) :
     (hf.jetEquiv hw hq).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
