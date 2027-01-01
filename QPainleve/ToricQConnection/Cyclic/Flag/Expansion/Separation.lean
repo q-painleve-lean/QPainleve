@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
+import QPainleve.LinearAlgebra.Pi.Basic
 
 /-!
 # Universal separation by the cyclic flags at a single end
@@ -126,7 +127,7 @@ theorem ker_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π)
   have hf := (span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs)
   rw [ker_pi_mkQ_comp_baseChange S _
     (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf sp(k,j)),
-    jointPreimage_eq_iInf]
+    jointPreimage_def, Submodule.comap_pi_eq_iInf]
   simp only [LinearMap.ker_pi, LinearMap.ker_comp, Submodule.ker_mkQ]
 
 omit hp in
