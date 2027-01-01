@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.Algebra.Module.LinearMap.CompHom
 public import TauCeti.RingTheory.LaurentSeries.Basic
-public import TauCeti.RingTheory.HahnSeries.Map
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.RingTheory.PowerSeries.Basic
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
@@ -29,19 +29,16 @@ namespace LinearMap
 punctured module. The map is defined without requiring injectivity. -/
 def liftLaurentCoefficients (f : U →ₛₗ[τ] V) (P : Submodule R⟦X⟧ U) :
     S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V := by
-  let := Module.compHom V (algebraMap R⟦X⟧ S⟦X⟧)
-  have := IsScalarTower.of_compHom R⟦X⟧ S⟦X⟧ V
   have h (a : R⟦X⟧) :
       τ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap S⟦X⟧ S⸨X⸩ (algebraMap R⟦X⟧ S⟦X⟧ a) :=
     DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap (algebraMap R S)) a
-  let g := (f.restrictScalarsₛₗ h).toLinearMapOfCompHom (fun _ _ ↦ rfl)
-  exact (g.comp P.subtype).liftBaseChange S⟦X⟧
+  exact ((f.restrictScalarsₛₗ h).comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
 
 @[simp] theorem liftLaurentCoefficients_tmul (f : U →ₛₗ[τ] V) (P : Submodule R⟦X⟧ U)
     (a : S⟦X⟧) (x : P) :
     f.liftLaurentCoefficients P (a ⊗ₜ[R⟦X⟧] x) = a • f x := by
-  simp only [liftLaurentCoefficients, liftBaseChange_tmul, comp_apply, coe_toLinearMapOfCompHom,
-    restrictScalarsₛₗ_apply, Submodule.subtype_apply]
+  simp only [liftLaurentCoefficients, liftBaseChangeSemilinear_tmul, RingHom.id_apply,
+    comp_apply, restrictScalarsₛₗ_apply, Submodule.subtype_apply]
 
 end LinearMap
 

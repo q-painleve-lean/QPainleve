@@ -17,7 +17,8 @@ import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 
 The restriction image from either chart is generated over the new
 coefficient ring by the pullback of its original image. No flatness
-or local freeness is needed.
+or local freeness is needed. On quasicoherent modules, scalar extension
+in Laurent coordinates also transports semilinear operators.
 -/
 
 public noncomputable section
@@ -74,6 +75,8 @@ variable {M} {N : (projectiveLine R).Modules}
   rw [baseChangeTorusSections_apply, baseChangeTorusSections_apply,
     Scheme.Hom.pullbackSectionsLE_naturality]
 
+section
+
 variable (M) [M.IsQuasicoherent]
 
 /-- Pullback of Laurent sections exhibits scalar extension over the base ring. -/
@@ -121,5 +124,128 @@ theorem chartRange_pullback_eq_span_baseChangeTorusSections (i : Fin 2) :
     (inf_basicOpen_coord_le R i) (inf_basicOpen_coord_le S i)
   rw [funext (baseChangeTorusSections_apply S M)]
   exact he
+
+end
+
+open scoped AlgebraMonoidAlgebra
+
+local notation "σ" => AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S)
+
+section
+
+variable (M) (i : Fin 2)
+
+/-- Pullback of torus sections, semilinear in either Laurent coordinate. -/
+def baseChangeTorusSectionsAt :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt S B(M) i
+    Γ(M, U(R)) →ₛₗ[σ] Γ(B(M), U(S)) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt S B(M) i
+  refine { (baseChangeTorusSections S M).toAddMonoidHom with map_smul' := ?_ }
+  intro p x
+  change baseChangeTorusSections S M (p • x) = σ p • baseChangeTorusSections S M x
+  rw [laurentModuleAt_smul, laurentModuleAt_smul, baseChangeTorusSections_apply,
+    baseChangeTorusSections_apply, map_smulₛₗ,
+    baseChangeProjection_appLE_torusCoordinateAlgEquiv]
+
+@[simp] theorem baseChangeTorusSectionsAt_apply (x : Γ(M, U(R))) :
+    baseChangeTorusSectionsAt S M i x = baseChangeTorusSections S M x := by rfl
+
+/-- On quasicoherent modules, torus sections extend over the Laurent
+polynomial rings in the chosen coordinate. -/
+theorem isBaseChange_baseChangeTorusSectionsAt [M.IsQuasicoherent] :
+    letI := laurentModuleAt R M i
+    letI := laurentModuleAt S B(M) i
+    letI := Module.compHom Γ(B(M), U(S)) σ
+    letI := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+    IsBaseChange S[T;T⁻¹] ((baseChangeTorusSectionsAt S M i).toLinearMapOfCompHom
+      fun _ _ ↦ rfl) := by
+  let := laurentModuleAt R M i
+  let := laurentModuleAt S B(M) i
+  let := sectionsBaseModule R M U(R)
+  let := sectionsBaseModule S B(M) U(S)
+  let := Module.compHom Γ(B(M), U(S)) (algebraMap R S)
+  let := Module.compHom Γ(B(M), U(S)) σ
+  have := isScalarTower_laurentModule R M i
+  have := isScalarTower_laurentModule S B(M) i
+  have := IsScalarTower.of_compHom R S Γ(B(M), U(S))
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  have := IsScalarTower.to₁₃₄ R S S[T;T⁻¹] Γ(B(M), U(S))
+  have := IsScalarTower.to₁₂₄ R R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  refine IsBaseChange.of_restrictScalars (R := R) (R' := S)
+    (TensorProduct.isBaseChange _ _ _).restrictScalars_of_isPushout ?_
+  convert isBaseChange_baseChangeTorusSections S M using 1
+  ext x
+  rw [LinearMap.restrictScalars_apply, LinearMap.coe_toLinearMapOfCompHom,
+    baseChangeTorusSectionsAt_apply]
+
+end
+
+variable (q : Rˣ) [M.IsQuasicoherent]
+
+local notation "q'" => Units.map (algebraMap R S : R →* S) q
+local notation "ρ" => (rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])
+local notation "ρ'" => (rescaleEquiv q' : S[T;T⁻¹] →+* S[T;T⁻¹])
+
+variable (f : Γ(M, U(R)) →ₛₗ[(rescaleEquiv q : R[T;T⁻¹] →+* R[T;T⁻¹])] Γ(N, U(R)))
+
+local instance : RingHomCompTriple ρ σ (RingHom.comp σ ρ) := ⟨rfl⟩
+
+local instance : RingHomCompTriple (algebraMap R[T;T⁻¹] S[T;T⁻¹]) ρ' (RingHom.comp σ ρ) := by
+  constructor
+  apply RingHom.ext
+  intro p
+  change rescaleEquiv q' (σ p) = σ (rescaleEquiv q p)
+  ext n
+  simp [rescaleEquiv_apply, LaurentPolynomial.coeff_rescale,
+    AddMonoidAlgebra.coeff_mapRingHom, ← map_zpow]
+
+/-- The pullback of a semilinear map on torus sections, with the
+multiplier transported along the coefficient map. -/
+def pullbackSemilinearTorusMap (f : Γ(M, U(R)) →ₛₗ[ρ] Γ(N, U(R))) :
+    Γ(B(M), U(S)) →ₛₗ[ρ'] Γ(B(N), U(S)) := by
+  let := Module.compHom Γ(B(M), U(S)) σ
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  exact (isBaseChange_baseChangeTorusSectionsAt S M 0).liftₛₗ ρ'
+    ((baseChangeTorusSectionsAt S N 0).comp f)
+
+@[simp] theorem pullbackSemilinearTorusMap_apply (x : Γ(M, U(R))) :
+    pullbackSemilinearTorusMap S q f (baseChangeTorusSections S M x) =
+      baseChangeTorusSections S N (f x) := by
+  let := Module.compHom Γ(B(M), U(S)) σ
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  rw [← baseChangeTorusSectionsAt_apply S M 0, pullbackSemilinearTorusMap,
+    ← LinearMap.coe_toLinearMapOfCompHom (baseChangeTorusSectionsAt S M 0) (fun _ _ ↦ rfl),
+    IsBaseChange.liftₛₗ_apply, LinearMap.comp_apply, baseChangeTorusSectionsAt_apply]
+
+/-- Agreement on pulled back sections characterizes the extended operator. -/
+theorem eq_pullbackSemilinearTorusMap_iff (g : Γ(B(M), U(S)) →ₛₗ[ρ'] Γ(B(N), U(S))) :
+    g = pullbackSemilinearTorusMap S q f ↔
+      ∀ x, g (baseChangeTorusSections S M x) = baseChangeTorusSections S N (f x) := by
+  let := Module.compHom Γ(B(M), U(S)) σ
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  rw [pullbackSemilinearTorusMap, IsBaseChange.eq_liftₛₗ_iff]
+  simp only [LinearMap.coe_toLinearMapOfCompHom, LinearMap.comp_apply,
+    baseChangeTorusSectionsAt_apply]
+
+/-- In particular, a difference operator invertible on torus sections
+remains invertible after arbitrary coefficient change. -/
+theorem bijective_pullbackSemilinearTorusMap [N.IsQuasicoherent] (hf : Function.Bijective f) :
+    Function.Bijective (pullbackSemilinearTorusMap S q f) := by
+  let := Module.compHom Γ(B(M), U(S)) σ
+  let := Module.compHom Γ(B(N), U(S)) σ
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(M), U(S))
+  have := IsScalarTower.of_compHom R[T;T⁻¹] S[T;T⁻¹] Γ(B(N), U(S))
+  refine IsBaseChange.bijective_of_bijective
+    (isBaseChange_baseChangeTorusSectionsAt S M 0)
+    (isBaseChange_baseChangeTorusSectionsAt S N 0)
+    («ρ» := ρ) (rescaleEquiv q).surjective («τ» := ρ') (rescaleEquiv q').bijective
+    (fun p ↦ RingHomCompTriple.comp_apply (σ₁₂ := algebraMap R[T;T⁻¹] S[T;T⁻¹])
+      (σ₂₃ := ρ') (σ₁₃ := RingHom.comp σ ρ) (x := p))
+    hf ?_
+  intro x
+  simp only [LinearMap.coe_toLinearMapOfCompHom, baseChangeTorusSectionsAt_apply,
+    pullbackSemilinearTorusMap_apply]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

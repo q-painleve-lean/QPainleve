@@ -24,9 +24,6 @@ variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R[X] M]
     {j : M →ₗ[R[T;T⁻¹]] V} (hj : IsBaseChange R⸨X⸩ j)
     (L : ProjectiveLattice R[X] R[T;T⁻¹] M)
 
-local instance : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ :=
-  .of_algebraMap_eq fun p ↦ by simp; rfl
-
 local instance : IsLocalization (Algebra.algebraMapSubmonoid R⟦X⟧
     (Submonoid.powers (Polynomial.X : R[X]))) R⸨X⸩ := by
   rw [Algebra.algebraMapSubmonoid_powers]
