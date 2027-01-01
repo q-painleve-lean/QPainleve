@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 
 /-! # Simultaneous bounds in any realization of a scalar extension -/
@@ -16,13 +17,13 @@ public section
 open Submodule LinearMap
 
 /-- If taking spans preserves the intersection of the pairwise bounds,
-compatibility on the rows with `¬ U i ≤ V i` suffices for the simultaneous bounds. -/
+compatibility on incomparable rows suffices for the simultaneous bounds. -/
 theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N : Type*}
     [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N]
     [Module S N] {f : M → N} (U V : ι → Submodule R M)
     (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
       ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
-    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → ¬ V i ≤ U i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
       span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
@@ -34,7 +35,10 @@ theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N :
   by_cases h : U i ≤ V i
   · rw [inf_eq_left.mpr h]
     exact inf_le_left.trans (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
-  rw [← he i h]
+  by_cases k : V i ≤ U i
+  · rw [inf_eq_right.mpr k]
+    exact inf_le_right.trans (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
+  rw [← he i h k]
   exact inf_le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
     (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
 
@@ -70,7 +74,7 @@ theorem span_image_iInf_eq_iff :
 end
 
 variable {ι R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
+    [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f)
     (P : ι → Submodule R M) [Finite ι]
 
@@ -80,13 +84,32 @@ include hf
 theorem span_image_iInf_of_flat_cokernel_pi_mkQ
     [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))] :
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
-  (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_flat_cokernel_pi_mkQ S P)
+  hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ P
+    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R)
+      (range (LinearMap.pi fun i ↦ (P i).mkQ))).lTensor_injective S)
 
 /-- Independent lifts identify the span of the intersection with the intersection of spans. -/
 theorem span_image_iInf_of_surjective_pi_mkQ
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ)) :
     span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) :=
   (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_surjective_pi_mkQ S P hs)
+
+/-- With the diagonal image still embedded, injectivity on the intersection suffices for the
+restricted map to realize scalar extension. -/
+theorem restrict_iInf_of_injective
+    (hr : Function.Injective ((range (LinearMap.pi fun i ↦ (P i).mkQ)).subtype.lTensor S))
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    {Q : ι → Submodule S N}
+    (hQ : ∀ i, Q i = span S (f '' P i)) :
+    IsBaseChange S (f.restrict (p := ⨅ i, P i)
+      (q := (⨅ i, Q i).restrictScalars R) (by
+        intro x hx
+        rw [restrictScalars_mem, mem_iInf]
+        intro i
+        rw [hQ]
+        exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
+  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
+    ((iInf_congr hQ).trans (hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ P hr).symm)
 
 /-- With flat diagonal cokernel, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
@@ -102,8 +125,9 @@ theorem restrict_iInf_of_flat_cokernel_pi_mkQ_of_injective
         intro i
         rw [hQ]
         exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
-    ((iInf_congr hQ).trans (hf.span_image_iInf_of_flat_cokernel_pi_mkQ P).symm)
+  exact hf.restrict_iInf_of_injective P
+    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R)
+      (range (LinearMap.pi fun i ↦ (P i).mkQ))).lTensor_injective S) hi hQ
 
 /-- For independent lifts, injectivity on the intersection suffices for the
 restricted map to realize scalar extension. -/
@@ -174,24 +198,20 @@ end
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (S : Type*) [Ring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
 
-section
-
-variable [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))]
-
-/-- A flat diagonal cokernel suffices for finite generation after base change. -/
-theorem finite_iInf_baseChange_of_flat_cokernel_pi_mkQ
+/-- A single extension preserving the diagonal image preserves finite generation. -/
+theorem finite_iInf_baseChange_of_injective
+    (hr : Function.Injective ((range (LinearMap.pi fun i ↦ (P i).mkQ)).subtype.lTensor S))
     [Module.Finite R (⨅ i, P i : Submodule R M)] :
     Module.Finite S ↥(⨅ i, (P i).baseChange S) :=
-  finite_iInf_baseChange_of_eq S (baseChange_iInf_of_flat_cokernel_pi_mkQ S P)
+  finite_iInf_baseChange_of_eq S (baseChange_iInf_of_injective_lTensor_range_pi_mkQ S P hr)
 
-/-- With flat diagonal cokernel, injectivity on the intersection preserves projectivity. -/
+/-- Preserving both the diagonal image and the intersection preserves projectivity. -/
 theorem projective_iInf_baseChange_of_injective
+    (hr : Function.Injective ((range (LinearMap.pi fun i ↦ (P i).mkQ)).subtype.lTensor S))
     (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
     [Projective R (⨅ i, P i : Submodule R M)] :
     Projective S ↥(⨅ i, (P i).baseChange S) :=
-  projective_iInf_baseChange_of_eq S (baseChange_iInf_of_flat_cokernel_pi_mkQ S P) hi
-
-end
+  projective_iInf_baseChange_of_eq S (baseChange_iInf_of_injective_lTensor_range_pi_mkQ S P hr) hi
 
 /-- Independent lifts preserve finite generation of the intersection. -/
 theorem finite_iInf_baseChange

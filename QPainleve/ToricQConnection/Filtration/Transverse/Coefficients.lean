@@ -82,7 +82,7 @@ variable (c : ι → ℤ)
 /-- In any realization of the extended Laurent module, the image span
 of a chart is computed by extending its ray bounds separately. -/
 theorem mem_span_image_transverseLattices_chart_iff
-    {W : Type*} [AddCommGroup W] [Module R W] [Module S W] [IsScalarTower R S W]
+    {W : Type*} [AddCommMonoid W] [Module R W] [Module S W] [IsScalarTower R S W]
     {f : M →ₗ[R] W} (hsc : IsBaseChange S f) (j : Fin 2) (z : W) :
     letI := Module.compHom M (laurentEval (R := R) X).toRingHom
     z ∈ span S (f '' (transverseLattices ha hex hD hq he hu hf hp hx hb c).chart j) ↔
