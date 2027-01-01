@@ -55,3 +55,16 @@ theorem Submodule.laurentEval_T_mem_iff_of_shift {R M ι : Type*} [CommSemiring 
   rw [laurentEval_T, ← zpow_smul_eq_add_zsmul hs k n]
   change X ^ k • x ∈ X ^ k • P n ↔ _
   erw [Submodule.mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+
+open scoped Pointwise in
+/-- Translation by the Laurent generator determines membership under every monomial. -/
+theorem Submodule.T_smul_mem_iff_of_shift {R M ι : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
+    [AddGroup ι] {P : ι → Submodule R M} {b : ι}
+    (hs : ∀ n, (T 1 : R[T;T⁻¹]) • P n = P (n + b)) (k : ℤ) (n : ι) (x : M) :
+    (T k : R[T;T⁻¹]) • x ∈ P (n + k • b) ↔ x ∈ P n := by
+  have h (m : ι) : LaurentPolynomial.genericUnit R • P m = P (m + b) := by
+    rw [Units.smul_def, LaurentPolynomial.genericUnit_val, hs]
+  rw [← zpow_smul_eq_add_zsmul h k n, ← LaurentPolynomial.genericUnit_zpow_val]
+  change LaurentPolynomial.genericUnit R ^ k • x ∈ _ ↔ _
+  erw [Submodule.mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
+public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
@@ -18,10 +19,10 @@ public section
 open scoped LaurentSeries PowerSeries Pointwise
 open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
-
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
 
 namespace QPainleve.LaurentSeries.HasLatticeSlope
 

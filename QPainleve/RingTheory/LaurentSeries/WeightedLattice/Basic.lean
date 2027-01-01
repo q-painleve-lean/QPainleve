@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
-import QPainleve.RingTheory.LaurentSeries.Lattice
+import QPainleve.RingTheory.LaurentSeries.Lattice.Basic
 public import TauCeti.Data.Matrix.Basic
 public import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
