@@ -62,21 +62,13 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker_of_range
   have := LinearMap.finitePresentation_coker_dualMap d
   refine ⟨fittingIdeal R (Dual R P ⧸ LinearMap.range d.dualMap) 0, fittingIdeal_fg 0, ?_⟩
   intro S _ _ hp hi Iso
-  have hh (T : Type u) [CommRing T] [Algebra R T] (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) :
-      A T f ↔ ∃ x, e T x = f := by
-    exact (hA T f).symm
   have hL := isIsoLocus_of_isIso_of_ne_zero (E := E) (F := F)
     d (fun T _ _ ↦ e T) hnat (fun T _ _ ↦ (e T).map_smul) S hp (by
       intro K _ _ _ _ _ x hx
-      exact hi K _ ((hh K _).mpr ⟨x, rfl⟩) (by
+      exact hi K _ ((hA K _).mp ⟨x, rfl⟩) (by
         rwa [Ne, map_eq_zero_iff _ (he K)]))
   have hIso (T : Type u) [CommRing T] [Algebra R T] : Iso T ↔ ∃ x, IsIso (e T x) := by
-    constructor
-    · rintro ⟨f, hf, hfi⟩
-      obtain ⟨x, rfl⟩ := (hh T _).mp hf
-      exact ⟨x, hfi⟩
-    · rintro ⟨x, hx⟩
-      exact ⟨_, (hh T _).mpr ⟨x, rfl⟩, hx⟩
+    simp only [Iso, ← hA, Set.exists_range_iff]
   refine ⟨?_, ?_, ?_⟩
   · rw [hasFppfWitness_iff]
     simp only [hIso]
@@ -84,8 +76,8 @@ theorem exists_fg_hasFppfWitness_isIso_iff_le_ker_of_range
   · simp only [hIso]
     exact hL.exists_finset_iff
   · intro f g hf hg hfi hgi
-    obtain ⟨x, rfl⟩ := (hh S _).mp hf
-    obtain ⟨y, rfl⟩ := (hh S _).mp hg
+    obtain ⟨x, rfl⟩ := (hA S _).mpr hf
+    obtain ⟨y, rfl⟩ := (hA S _).mpr hg
     simpa only [← LinearMap.map_smul, (he S).eq_iff, Units.smul_def] using
       hL.existsUnique_smul_eq x y hfi hgi
 
