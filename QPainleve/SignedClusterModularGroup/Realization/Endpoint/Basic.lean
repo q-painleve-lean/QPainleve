@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Endpoint
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Orientation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Refinement.Basic
 
 /-!
 # Marked comparison at the endpoints of a cluster word
@@ -90,9 +90,9 @@ structure MarkedToricEndpointComparison (σ : Equiv.Perm (Fin r)) where
     rightBoundary ≫ q.boundaryMap
   /-- Pullback matches the toric and ordered exceptional coordinates on the subdivision. -/
   picard_apply_eq_iff (x : L) (y : L') : picard y = x ↔
-    (Additive.ofMul (pullback (hΔΦ.toFanHom.finiteFanSchemeHom k₀) (J x).1.toMul), (J x).2) =
+    (Additive.ofMul (pullback (hΔΦ.toFanHom.schemeMap k₀) (J x).1.toMul), (J x).2) =
     (Additive.ofMul (pullback
-      ((hΔΩ.toFanHom.finiteFanSchemeHom k₀) ≫ ((g).symm.toFanHom.finiteFanSchemeHom k₀))
+      ((hΔΩ.toFanHom.schemeMap k₀) ≫ ((g).symm.toFanHom.schemeMap k₀))
         (J' y).1.toMul),
       (J' y).2 ∘ σ)
   /-- A point over the initial surviving component maps to its forward boundary label. -/
@@ -198,7 +198,7 @@ theorem nonempty_markedToricEndpointComparison
   subst f
   have hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (SurfacePair.boundaryIso f').hom =
       rightBoundary ≫ q.boundaryMap := by
-    rw [← cancel_mono M'.pair.hom.left]
+    rw [← cancel_mono M'.boundaryι]
     simpa only [← hu, ← hu', Category.assoc, SurfacePair.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, q.boundary_comp] using hboundary
   obtain ⟨j, hrotation, hpoint⟩ := exists_endpoint_rotation p q e hΔΦ hΔΩ U hleft hright f' hcomm

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Cluster.ChargeKernel.Word
 public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Sections
-public import QPainleve.Geometry.Toric.CharacterTorus.Noncollision
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Noncollision
 
 /-!
 # Center parameters along a cluster word

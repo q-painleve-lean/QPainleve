@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
+public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback

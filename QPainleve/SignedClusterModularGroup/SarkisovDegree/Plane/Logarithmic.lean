@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.VertexBlowup
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
@@ -58,8 +58,8 @@ local notation "σ" => Fan.projectiveSpaceMaximalCone d hi a
 local notation "Φ" => Fan.starSubdivisionAlong Π hΠ (Subtype.property σ)
 local notation "hΦ" => Fan.isRegular_starSubdivisionAlong Π hΠ (Subtype.property σ)
 local notation "π[" h "]" =>
-  FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom
-    (Fan.starSubdivisionAlong_isSubdivision Π hΠ (Subtype.property σ) h))
+  FanHom.schemeMap (Fan.IsSubdivision.toFanHom
+    (Fan.starSubdivisionAlong_isSubdivision Π hΠ (Subtype.property σ) h)) k₀
 local notation "hcΦ[" h "]" =>
   Iff.mpr (Fan.IsSubdivision.isComplete_iff
     (Fan.starSubdivisionAlong_isSubdivision Π hΠ (Subtype.property σ) h)) hcΠ

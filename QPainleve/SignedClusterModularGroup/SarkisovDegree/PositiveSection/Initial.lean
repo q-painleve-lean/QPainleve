@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Iteration
 
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.HighFibers
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 
 /-!
 # Initial marks for positive-section preparation

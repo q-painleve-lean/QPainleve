@@ -1,0 +1,139 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
+public import TauCeti.AlgebraicGeometry.Curves.Prestable
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
+
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
+import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
+import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
+import TauCeti.AlgebraicGeometry.MonoidAlgebra.BaseChange
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+
+/-!
+# Prestable toric boundaries
+
+The reduced boundary of a complete regular rank-two fan is covered by split-node
+charts. Its ray components meet along the cyclic ordering of the rays, and this
+connectedness persists after field extension. For a proper toric surface these
+facts provide the prestable curve needed for its normalization and boundary periods.
+See [Stacks Project, §109.20](https://stacks.math.columbia.edu/tag/0E6S) for prestable
+curves and [Gross, Hacking and Keel, §2](https://arxiv.org/html/1211.6367v5#S2)
+for periods on the boundary cycle.
+-/
+
+public section
+
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
+open TauCeti.AlgebraicGeometry TensorProduct
+open Scheme.IdealSheafData
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (k : Type u) [Field k] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+local notation "D" => Φ.boundaryIdealSheaf k
+local notation "boundaryMap" => subschemeι D ≫ (Φ.finiteFanSchemeToSpec k)
+
+private theorem geometricallyIrreducible_laurentSpec :
+    GeometricallyIrreducible (Spec.algebraMap k (LaurentPolynomial k)) := by
+  rw [geometricallyIrreducible_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
+  intro K _ _
+  let e : LaurentPolynomial k ⊗[k] K ≃+* LaurentPolynomial K :=
+    (Algebra.TensorProduct.comm k (LaurentPolynomial k) K).toRingEquiv.trans
+      (_root_.AddMonoidAlgebra.scalarTensorEquiv k K (M := ℤ)).toRingEquiv
+  have h : IrreducibleSpace (PrimeSpectrum (LaurentPolynomial k ⊗[k] K)) :=
+    (PrimeSpectrum.homeomorphOfRingEquiv e).irreducibleSpace_iff.mpr inferInstance
+  exact (pullbackSpecIso k (LaurentPolynomial k) K).inv.homeomorph.irreducibleSpace_iff.mp h
+
+private theorem isConnected_preimage_range_rayDivisorToBoundary
+    (hdim : Module.finrank ℤ N = 2) (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
+    {K : Type u} [Field K] (p : Spec (.of K) ⟶ Spec (.of k))
+    {Y : Scheme.{u}} {g : Y ⟶ (D).subscheme} {s : Y ⟶ Spec (.of K)}
+    (sq : IsPullback g s boundaryMap p) :
+    _root_.IsConnected (g ⁻¹' Set.range (ρ.rayDivisorToBoundary k)) := by
+  let j := ρ.rayDivisorToBoundary k
+  let t := ρ.orbitToComponent k hdim (b.detDualEquiv_self _) (ρ.surjective_detCharacter b)
+  have hLaurent : IrreducibleSpace (PrimeSpectrum (LaurentPolynomial k)) := inferInstance
+  have : Nonempty (Spec (.of (LaurentPolynomial k))) := hLaurent.toNonempty
+  have : IsOpenImmersion t := ρ.isOpenImmersion_orbitToComponent k hdim _ _
+  have : IsDominant t := isDominant_of_isOpenImmersion t
+  have : GeometricallyIrreducible (t ≫ j ≫ boundaryMap) := by
+    have ht := ρ.orbitToComponent_rayDivisorToBoundary k hdim
+      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b)
+    change t ≫ j = _ at ht
+    have hs := ρ.orbitToBoundary_comp_finiteFanSchemeToSpec k hdim
+      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b)
+    rw [← Category.assoc t j, ht, hs]
+    exact geometricallyIrreducible_laurentSpec k
+  have : GeometricallyIrreducible (j ≫ boundaryMap) :=
+    GeometricallyIrreducible.of_comp_isDominant t _
+  have : IrreducibleSpace (pullback j g : Scheme) :=
+    GeometricallyIrreducible.irreducibleSpace_pullback_of_comp j boundaryMap sq
+  rw [← Scheme.Pullback.range_snd j g, ← Set.image_univ]
+  exact isConnected_univ.image _ (pullback.snd j g).continuous.continuousOn
+
+/-- The reduced boundary of a complete regular rank-two fan is geometrically connected. -/
+theorem geometricallyConnected_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2) : GeometricallyConnected boundaryMap := by
+  classical
+  have := Φ.lattice.free
+  have := Φ.lattice.finite
+  let b : Module.Basis (Fin 2) ℤ N := hdim ▸ Module.finBasis ℤ N
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  refine ⟨fun K _ p Y g s sq ↦ connectedSpace_iff_univ.mpr ?_⟩
+  have : Surjective g := MorphismProperty.of_isPullback sq.flip inferInstance
+  let A (j : ZMod n) := g ⁻¹' Set.range ((u j).rayDivisorToBoundary k)
+  have hcover : (⋃ j, A j) = Set.univ := by
+    simp only [A, ← Set.preimage_iUnion]
+    rw [u.surjective.iUnion_comp (fun ρ ↦ Set.range (ρ.rayDivisorToBoundary k)),
+      iUnion_range_rayDivisorToBoundary k, Set.preimage_univ]
+  rw [← hcover]
+  refine IsConnected.iUnion_of_reflTransGen
+    (fun j ↦ isConnected_preimage_range_rayDivisorToBoundary k hdim b (u j) p sq) ?_
+  have hA (j : ZMod n) : (A j ∩ A (j + 1)).Nonempty := by
+    obtain ⟨hdet, σ, h₀, h₁⟩ := hu j
+    have hne : u j ≠ u (j + 1) := by
+      intro he
+      rw [← he, b.detDualEquiv_self] at hdet
+      exact zero_ne_one hdet
+    simp only [A, ← Set.preimage_inter]
+    exact ((range_rayDivisorToBoundary_inter_nonempty_iff k _ _).mpr ⟨σ, h₀, h₁⟩).preimage
+      g.surjective
+  -- Moving forward along the cycle connects any pair of ray components.
+  intro j k
+  obtain ⟨m, hm⟩ := ZMod.natCast_zmod_surjective (k - j)
+  have hk : k = j + (m : ZMod n) := by rw [hm, add_sub_cancel]
+  rw [hk]
+  clear hm hk
+  induction m with
+  | zero => rw [Nat.cast_zero, add_zero]
+  | succ m ih =>
+    rw [Nat.cast_succ, ← add_assoc]
+    exact ih.tail (hA _)
+
+/-- The reduced boundary of a proper toric surface with a complete regular fan is
+a prestable curve over the coefficient field. -/
+theorem prestableFamily_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2)
+    [IsProper (Φ.finiteFanSchemeToSpec k)] :
+    PrestableFamily ((D).subscheme ↘ Spec (.of k)) := by
+  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over k]
+  exact {
+    toIsProper := inferInstance
+    toGeometricallyConnected := geometricallyConnected_boundary k hΦ hc hdim
+    atWorstNodalOfRelativeDimensionOne :=
+      atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc hdim }
+
+end TauCeti.Toric.Fan

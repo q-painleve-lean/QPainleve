@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
 
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Multiplicity
 

@@ -16,8 +16,9 @@ import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.PicardAction
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import TauCeti.AlgebraicGeometry.Curves.Prestable
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # The geometric Picard action of the four-vertex seed

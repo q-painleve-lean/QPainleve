@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Relations.RayOrder
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.Reference
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.SurvivingOffsets
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Signed loop comparison from a toric ray table

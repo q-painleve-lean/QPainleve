@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Cremona.Identification
 
-import QPainleve.Geometry.Toric.Fan.Presentation.Canonical
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Identification
 
 /-!

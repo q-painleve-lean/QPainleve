@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.FunctionField
-public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
-public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.FunctionField
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Multiplicity
@@ -51,7 +51,7 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle K (Fin 3 → K) 1)
 local notation "Pic" => Additive (LineBundleClass X)
 local notation "C" => Fan.hirzebruchPicardBasis K b 0 hΦ r hr
 local notation "E" => Fan.quadricRulingExchange b hΦ hc r hr
-local notation "τ" => FanHom.finiteFanSchemeHom K (FanEquiv.toFanHom (E))
+local notation "τ" => FanHom.schemeMap (FanEquiv.toFanHom (E)) K
 local notation "Q(" T ")" => BlowupTower.transport T (asIso τ)
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 

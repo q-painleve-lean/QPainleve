@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.RelationNorm.Roots
+public import QPainleve.Geometry.Toric.Algebraic.Surface.RelationNorm.Roots
 public import QPainleve.ToricQConnection.Configuration.Stack
 
 /-!

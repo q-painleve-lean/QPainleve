@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 
 /-!
 # Transporting a toric presentation through mutation
@@ -135,7 +135,7 @@ private def transportMutation (e : (A).1 ≅ (B).1)
       (congrArg (fun f ↦ (u).inv ≫ f ≫ e.inv) he).symm
   have hOver : q ≫ (M.surface ↘ S) = πB ≫ (Fan.finiteFanSchemeToSpec k₀ (Ψ)) := by
     rw [Category.assoc, p.projection_over, ← hover, Iso.inv_hom_id_assoc]
-  have hComp : ((u).inv ≫ p.boundaryMap) ≫ M.pair.hom.left = (ιB) ≫ q := by
+  have hComp : ((u).inv ≫ p.boundaryMap) ≫ M.boundaryι = (ιB) ≫ q := by
     simp only [Category.assoc, p.boundary_comp, q, reassoc_of% hboundary]
   refine
     { projection := q

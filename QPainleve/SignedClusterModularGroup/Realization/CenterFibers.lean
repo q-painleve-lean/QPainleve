@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.CharacterTorus.Fiber
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Fiber
 public import QPainleve.SignedClusterModularGroup.Realization.Comparison
 
 /-!

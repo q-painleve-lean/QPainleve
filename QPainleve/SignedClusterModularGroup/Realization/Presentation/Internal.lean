@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
 
 /-!
 # Marked fibers without boundary contractions
@@ -115,6 +115,9 @@ theorem exists_nodal_model_of_internalBlowup
                 (Pi.single (Q.rayOrder (j + Q.origin)) 1)) := by
   classical
   -- Identify the schematic image with the toric boundary and rotate its numbering.
+  let : SmoothOfRelativeDimension 2 (Y ↘ S) :=
+    (Fan.isClosedPointTower_internalBlowupTower k₀ b Q.rays param[c]).smoothOfRelativeDimension
+      (X ↘ S)
   let : IsNoetherian Y := (T).isNoetherian
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let : (U).2.boundaryι.IsOver S := Q.isOver_internalBoundary c
@@ -128,7 +131,7 @@ theorem exists_nodal_model_of_internalBlowup
   let marks : Empty → ((D).subscheme ↘ S).smoothLocus := Empty.elim
   let C := a.mapNodalCycleNumbering (Q.cycle.rotate Q.origin) (q := marks)
   let f := Fan.contractedXEvaluation k₀ b Q.rays χ[c] Q.regular (𝟙 Y)
-  let M := MarkedSurface.mk (MarkedPair.ofBoundary D C (Q.internalModelMarking c e)) f
+  let M := MarkedSurface.mk ⟨⟨SurfacePair.mk Y D, C⟩, Q.internalModelMarking c e⟩ f
   let : (Iso.refl (Dtor).subscheme).hom.IsOver S := by
     rw [Iso.refl_hom]
     infer_instance
@@ -155,10 +158,7 @@ theorem exists_nodal_model_of_internalBlowup
       change 𝟙 Y ≫ modelStructure = _
       rw [Category.id_comp, Fan.finiteFanScheme_over]
     support_comap := by
-      have hker : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
-      -- Unfold the target surface for the identity pullback.
-      exact congrArg IdealSheafData.support ((congrArg (fun J : (Y).IdealSheafData ↦
-        J.comap (𝟙 Y)) hker).trans (comap_id D))
+      exact congrArg IdealSheafData.support (comap_id D)
     boundaryMap := a.hom
     boundary_comp := by
       -- The packaged boundary map is the inclusion of the schematic image.
@@ -176,7 +176,7 @@ theorem exists_nodal_model_of_internalBlowup
     marked_pullback := fun x ↦ by
       -- Identify the packaged Picard marking before simplifying the identity pullback.
       have hmark : M.picardMarking x = Q.internalModelMarking c e x :=
-        MarkedPair.ofBoundary_picardMarking ..
+        MarkedPair.picardMarking_mk ..
       exact (congrArg (fun u : Additive (LineBundleClass Y) ↦ (μ).symm
         (Additive.ofMul (LineBundleClass.pullback (𝟙 Y) u.toMul))) hmark).trans (by
           rw [LineBundleClass.pullback_id, ofMul_toMul, ← he]
@@ -207,7 +207,7 @@ theorem exists_nodal_model_of_internalBlowup
       -- Evaluate the image factorization on the corresponding generic point.
       change (D).subschemeι (C.componentGenericPoint j) = _
       rw [← hgen j, ← Scheme.Hom.comp_apply, hboundary]
-    rw [hprime, MarkedPair.ofBoundary_picardMarking]
+    rw [hprime, MarkedPair.picardMarking_mk]
     rw [internalModelMarking_apply, LinearMap.BilinForm.IsometryEquiv.apply_symm_apply]
     let z := Fan.internalBlowupBoundaryPrimeEquiv k₀ Q.regular b Q.rays param[c]
       (Q.rayOrder (j + Q.origin))

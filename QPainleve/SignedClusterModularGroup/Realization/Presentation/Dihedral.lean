@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 /-!
 # Picard isometries of a boundary with at least three components

@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Cluster.XMutation.Word
 public import TauCeti.Algebra.Cluster.CoefficientSemifield.Universal
 public import TauCeti.Algebra.Cluster.YSeed.Word
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-import QPainleve.Geometry.Toric.CharacterTorus.Basic
+import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Basic
 import TauCeti.Algebra.MvPolynomial.Laurent.Polynomial
 
 /-!

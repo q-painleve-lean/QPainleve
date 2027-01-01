@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Fan.Presentation.Canonical
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!

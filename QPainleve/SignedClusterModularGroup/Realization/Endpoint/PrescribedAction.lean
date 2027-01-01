@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 

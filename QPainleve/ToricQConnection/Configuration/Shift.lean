@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Period.Action
-public import QPainleve.Geometry.Toric.CharacterTorus.Period.Shift
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Shift
 
 /-!
 # Integral shifts of periodic configurations

@@ -8,8 +8,8 @@ module
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.InternalBlowup
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Internal
 
-import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
-import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 
 /-!
 # Marked toric presentation of the four-vertex seed

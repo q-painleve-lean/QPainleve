@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Contracted.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Contracted.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
-import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 
 /-!
 # Fixed-center realizations of a mutation
@@ -118,7 +118,7 @@ private theorem mutation_boundaryAction (e : (A).1 ≅ (B).1) (g : M.pair ≅ N'
         N'.cycle.componentGenericPoint j := by
   have hsquare : CommSq (u).hom p.boundaryMap q.boundaryMap (boundaryIso g).hom := by
     constructor
-    apply (cancel_mono N'.pair.hom.left).mp
+    apply (cancel_mono N'.boundaryι).mp
     simp only [Category.assoc, q.boundary_comp, SurfacePair.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, ← Category.assoc (u).hom, ← he, Category.assoc, hg]
   have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends k₀ b hOpp c

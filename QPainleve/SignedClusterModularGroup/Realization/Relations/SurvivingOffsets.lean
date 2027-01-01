@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Ample
-public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Degree
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Degree
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 
-import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Polarization
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Polarization
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # Computing the offsets of surviving boundary rays

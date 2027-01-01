@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.SectionDegree
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Link
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Resolution
 
-import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Contraction.PlanePivot
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount
 

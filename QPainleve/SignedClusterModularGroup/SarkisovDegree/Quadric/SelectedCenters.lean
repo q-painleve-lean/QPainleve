@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.TwoCenterPath
 
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 
 /-!
 # Sarkisov exit at two selected smooth quadric fiber centers

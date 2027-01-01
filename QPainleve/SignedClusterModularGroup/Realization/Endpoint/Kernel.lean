@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.BranchAction
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
@@ -15,8 +15,9 @@ import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.SignExtension
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 
 /-!
 # The faithful signed Picard action of a toric presentation

@@ -147,6 +147,11 @@ theorem detDualEquiv_apply_eq_zero_iff (b : Basis (Fin 2) R N) {v u : N}
   · rintro ⟨k, rfl⟩
     rw [map_smul, detDualEquiv_self, smul_zero]
 
+/-- The additive determinant character of a nonzero vector is nonzero. -/
+theorem detDualEquiv_toAddMonoidHom_ne_zero (b : Basis (Fin 2) R N) {v : N} (hv : v ≠ 0) :
+    (b.detDualEquiv v).toAddMonoidHom ≠ 0 := fun h ↦
+  hv (b.detDualEquiv.map_eq_zero_iff.mp (LinearMap.toAddMonoidHom_injective h))
+
 /-- Swapping the two basis vectors negates the determinant functional. -/
 @[simp]
 theorem detDualEquiv_reindex_swap (b : Basis (Fin 2) R N) (v : N) :

@@ -204,10 +204,7 @@ theorem exists_ordered_toric_relation_criterion
         OrderedToricRelationCriterion k₀ R.reference.markedSurface.boundaryLineBundleClass := by
   intro _
   obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
-  refine ⟨R, hR, ?_⟩
-  have hδ : R.reference.markedSurface.boundaryLineBundleClass = classOf(hD) :=
-    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D _ hD
-  rwa [hδ]
+  refine ⟨R, hR, hC⟩
 
 /-- An ordered toric presentation of a primitive nef square-zero anticanonical cycle
 supplies cyclic integer ray coordinates and ordered center offsets for the executable

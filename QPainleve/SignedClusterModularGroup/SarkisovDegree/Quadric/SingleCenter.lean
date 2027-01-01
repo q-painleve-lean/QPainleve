@@ -10,9 +10,9 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
 
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.Mutation.Tower
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # The one-center Sarkisov block from a quadric
@@ -96,7 +96,7 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
     (d : Basis (Fin 2) ℤ N) (s₀ : (Ψ).IsSubdivision Plane[d])
     {V₀ : BlowupTower P (1 + (1 + n)) W} (hV : IsClosedPointTower P V₀) (k : Z ≅ W)
     (hmap : T.toBase.toRationalMap.comp mutationMap[c] = (e.hom ≫ U.toBase).toRationalMap)
-    (hproj : k.hom ≫ V₀.toBase = U.toBase ≫ (s₀.toFanHom.finiteFanSchemeHom k₀) ≫ planeIso[d].hom)
+    (hproj : k.hom ≫ V₀.toBase = U.toBase ≫ (s₀.toFanHom.schemeMap k₀) ≫ planeIso[d].hom)
     (D : Y.IdealSheafData) :
     letI : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
@@ -104,7 +104,7 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
     letI : Y.Over S := ⟨T.toBase ≫ fX⟩
     letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension fX).smooth
     let p₁ := e.hom ≫ U.toBase
-    let p₂ := p₁ ≫ (s₀.toFanHom.finiteFanSchemeHom k₀)
+    let p₂ := p₁ ≫ (s₀.toFanHom.schemeMap k₀)
     ∃ (hp₁ : p₁.IsOver S) (hp₂ : p₂.IsOver S),
       letI := hp₁
       letI := hp₂
@@ -130,10 +130,10 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
       hReg.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff k₀ b hop c hT hΦ p₁ D hmap
   let : p₁.IsOver S := hp₁
-  let : p₂.IsOver S := inferInstanceAs ((p₁ ≫ (s₀.toFanHom.finiteFanSchemeHom k₀)).IsOver S)
+  let : p₂.IsOver S := inferInstanceAs ((p₁ ≫ (s₀.toFanHom.schemeMap k₀)).IsOver S)
   refine ⟨hp₁, ‹_›, fun hD ↦ ?_⟩
   have h₁ := hpole.mp (by simpa only [hT.ramificationIdealSheafToBase_def k₀] using hD)
-  have h₂ := comap_eq_mul_ramificationIdealSheaf_comp k₀ p₁ (s₀.toFanHom.finiteFanSchemeHom k₀) 2
+  have h₂ := comap_eq_mul_ramificationIdealSheaf_comp k₀ p₁ (s₀.toFanHom.schemeMap k₀) 2
     (s₀.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf k₀ hReg hΨ hcPlane[d] rankTwo) h₁
   refine ⟨h₁, h₂, ?_⟩
   let a := planeIso[d]
@@ -202,13 +202,13 @@ theorem exists_plane_resolution_of_quadric_mutation
       (k : Z ≅ W),
       let s₀ := hstar.isSubdivision
       T.toBase.toRationalMap.comp mutationMap[c] = (e.hom ≫ U.toBase).toRationalMap ∧
-      k.hom ≫ V₀.toBase = U.toBase ≫ (s₀.toFanHom.finiteFanSchemeHom k₀) ≫ planeIso[d].hom ∧
+      k.hom ≫ V₀.toBase = U.toBase ≫ (s₀.toFanHom.schemeMap k₀) ≫ planeIso[d].hom ∧
       (k.inv ≫ e.inv ≫ g) ≫ fP = V₀.toBase ≫ fP ∧
       Scheme.BirationalOver (k.inv ≫ e.inv ≫ g) (𝟙 P) ∧
       (letI : Y.Over S := ⟨T.toBase ≫ fX⟩
        letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension fX).smooth
        let p₁ := e.hom ≫ U.toBase
-       let p₂ := p₁ ≫ (s₀.toFanHom.finiteFanSchemeHom k₀)
+       let p₂ := p₁ ≫ (s₀.toFanHom.schemeMap k₀)
        ∀ D : Y.IdealSheafData,
          ∃ (hp₁ : p₁.IsOver S) (hp₂ : p₂.IsOver S),
            letI := hp₁

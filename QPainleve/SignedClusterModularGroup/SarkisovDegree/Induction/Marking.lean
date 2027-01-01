@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.StarFactorization
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Step
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SecondaryDegree
 

@@ -6,16 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Mutation.Tower
-public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Mutation.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
-import QPainleve.Geometry.Toric.Fan.Mutation.PointTower
-import QPainleve.Geometry.Toric.Fan.Mutation.Projective
-import QPainleve.Geometry.Toric.Fan.Mutation.Ruling
-import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.PointTower
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Projective
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Ruling
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
 import TauCeti.Data.Fin.Tuple.Basic
 
 /-!

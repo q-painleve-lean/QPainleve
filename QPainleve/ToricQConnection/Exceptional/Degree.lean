@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.ExceptionalDegree
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.ExceptionalDegree
 
 /-!
 # Integral shifts of exceptional degrees

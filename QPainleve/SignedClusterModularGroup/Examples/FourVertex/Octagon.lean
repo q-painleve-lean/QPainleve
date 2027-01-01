@@ -5,20 +5,20 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-import QPainleve.Geometry.Toric.Cone.Coordinates
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Construction
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Picard.Rank
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.FullCones
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.FullCones
+import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!
 # The four-corner subdivision of the quadric fan
@@ -306,7 +306,7 @@ theorem exists_four_vertex_octagon_blowup :
         (e : (Ψ.finiteFanScheme K) ≅ Y),
         IsNodalBoundaryTower (Φ.boundaryIdealSheaf K) (Φ.finiteFanSchemeToSpec K)
           (𝟙 _) T ∧
-        e.hom ≫ T.toBase = (h.toFanHom.finiteFanSchemeHom K) ∧
+        e.hom ≫ T.toBase = (h.toFanHom.schemeMap K) ∧
         ((Φ.boundaryIdealSheaf K).comap T.toBase).radical.comap e.hom =
           Ψ.boundaryIdealSheaf K ∧
         (∀ j, (v j).primitiveGenerator = octagonGenerator j) ∧

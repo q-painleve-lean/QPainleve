@@ -19,21 +19,23 @@ correspondence and studying their properties.
   change pulls back each filtration and flag step.
   [`stableFamily`](QPainleve/ToricQConnection/Moduli/Ordered/Stable.lean)
 - **Toric models.** Every Looijenga pair admits a toric presentation.
-  [`hasToricPresentation_of_anticanonical_cycle`](QPainleve/Geometry/Toric/Fan/Presentation/Induction.lean)
+  [`CyclePair.hasToricPresentation`](QPainleve/AlgebraicGeometry/LogCalabiYau/ToricModel/Induction.lean)
+  ([`hasToricPresentation_of_anticanonical_cycle`](QPainleve/AlgebraicGeometry/LogCalabiYau/ToricModel/Induction.lean))
 - **Torelli theorem.** For Looijenga pairs without internal (−2)-curves,
   an isometry of their Picard lattices is induced by an isomorphism of pairs
   if it matches the boundary classes, intertwines the signed boundary
   periods and sends an ample class to an ample class.
   For nef boundaries of square zero, the theorem holds without the ample-class hypothesis.
-  [`exists_pair_iso_of_root_free_signed_boundary_period`](QPainleve/AlgebraicGeometry/Curves/Node/Period/Torelli.lean)
-  and [`exists_pair_iso_of_root_free_signed_boundary_period_of_nef`](QPainleve/AlgebraicGeometry/Curves/Node/Period/Torelli.lean)
+  [`CyclePair.exists_pairIso_of_root_free_signed_period`](QPainleve/AlgebraicGeometry/LogCalabiYau/Torelli/Basic.lean)
+  and [`CyclePair.exists_pairIso_of_root_free_signed_period_of_nef`](QPainleve/AlgebraicGeometry/LogCalabiYau/Torelli/Basic.lean)
 - **Cluster modular groups.** Let (Y, D) be a Looijenga pair whose boundary
-  class is primitive and nef with self-intersection zero. If D has n components,
+  class is nef with self-intersection zero. If D has n components,
   the pair admits a toric seed with 12 − n vertices. The signed and unsigned
   cluster modular groups of this seed are anti-isomorphic to the signed boundary
   isometry group and the boundary rotation group of the Picard lattice of Y,
   respectively.
-  [`exists_picardGroupEquivs_of_anticanonical_cycle`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean)
+  [`CyclePair.exists_picardGroupEquivs`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean)
+  ([`exists_picardGroupEquivs_of_anticanonical_cycle`](QPainleve/SignedClusterModularGroup/Realization/Presentation/Anticanonical.lean))
 
 ## Relation to Tau Ceti
 

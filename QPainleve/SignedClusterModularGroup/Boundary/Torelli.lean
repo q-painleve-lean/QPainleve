@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Anticanonical
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Anticanonical
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
-public import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Torelli
+import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Basic
 
 /-!
 # Signed Torelli for marked surface pairs
@@ -67,9 +67,9 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       Disjoint (closure {(z : P₁.surface)}) P₁.boundaryIdeal.support →
       Chow.classIntersectionNumber k₀ P₁.surface (primeDivisorClass z) (primeDivisorClass z) ≠ -2)
     (hper : ∀ x : H.orthogonal (Submodule.span ℤ (Set.range d)),
-      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁
+      (hE).anticanonicalBoundaryPeriod P₁.cycle hk₁
         (ofAdd (P₁.boundaryOrthogonalMarking hQ x)) =
-      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀
+      (hD).anticanonicalBoundaryPeriod P₀.cycle hk₀
         (ofAdd (P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val x)))) :
     let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hn₁ hsq
     ∃ a : P₀.pair ≅ P₁.pair,
@@ -90,20 +90,20 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
     simp only [G, MarkedPair.picardMarking_apply, LinearMap.BilinForm.IsometryEquiv.trans_apply,
       LinearMap.BilinForm.IsometryEquiv.symm_apply_apply,
       LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv]
-  have hclass j : G (Additive.ofMul (primeDivisorClass
-      (P₁.boundaryIdeal.boundaryPrimeEmbedding
-        (P₁.imageCycle.boundaryPrimeEquiv hE (cycleVertexPerm act j))))) =
-      Additive.ofMul (primeDivisorClass
-        (P₀.boundaryIdeal.boundaryPrimeEmbedding (P₀.imageCycle.boundaryPrimeEquiv hD j))) := by
-    rw [P₀.boundaryPrimeEmbedding_imageCycle, P₁.boundaryPrimeEmbedding_imageCycle,
-      ← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
+  let C₀ : CyclePair k₀ n := P₀.toCyclePair hk₀
+  let C₁ : CyclePair k₀ n := P₁.toCyclePair hk₁
+  have hsq₀ : Chow.classIntersectionNumber k₀ P₀.surface
+      P₀.boundaryLineBundleClass P₀.boundaryLineBundleClass = 0 := by
+    have h := (P₀.nef_square_zero_iff).mpr
+      (by simpa only [hP, ← hQ] using (P₁.nef_square_zero_iff).mp ⟨hn₁, hsq⟩)
+    exact h.2
+  have hclass j :
+      G (Additive.ofMul (primeDivisorClass (C₁.boundaryPrime (cycleVertexPerm act j)))) =
+      Additive.ofMul (primeDivisorClass (C₀.boundaryPrime j)) := by
+    rw [← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
       toIsometry_apply_boundaryAction H d hrot g]
-  have hperiod (x : P₁.boundaryIdeal.boundaryOrthogonal k₀)
-      (y : P₀.boundaryIdeal.boundaryOrthogonal k₀)
-      (hxy : G x.val = y.val) :
-      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
-      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd y) ^
-        (cycleOrientationSign act : ℤ) := by
+  have hperiod (x : C₁.boundaryOrthogonal) (y : C₀.boundaryOrthogonal) (hxy : G x.val = y.val) :
+      C₁.period (ofAdd x) = C₀.period (ofAdd y) ^ (cycleOrientationSign act : ℤ) := by
     obtain ⟨z, rfl⟩ := (P₁.boundaryOrthogonalMarking hQ).surjective x
     rw [P₁.coe_boundaryOrthogonalMarking_apply, hG] at hxy
     have hy : P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val z) =
@@ -111,13 +111,10 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       apply Subtype.ext
       rw [P₀.coe_boundaryOrthogonalMarking_apply, coe_signedOrthogonalRestriction_apply,
         Units.smul_def, map_zsmul, hxy, Submodule.coe_smul]
-    rw [hper, hy, ofAdd_zsmul, map_zpow, hact]
-  obtain ⟨e⟩ := P₀.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period_of_nef
-    P₀.imageCycle P₁.imageCycle hD hE act G hclass hk₀ hk₁ hroot₀ hroot₁ hperiod
-    (by simpa only [← hk₀] using hn₀) (by simpa only [← hk₁] using hn₁)
-    (by simpa only [← hk₁] using hsq)
-  let f := (NumberedSurfacePair.signedTorelliPairIsoEquivImage
-    P₀.toNumberedSurfacePair P₁.toNumberedSurfacePair G act).symm e
+    rw [C₁.period_def, C₀.period_def, hper, hy, ofAdd_zsmul, map_zpow, hact]
+  obtain ⟨f⟩ := C₀.exists_pairIso_of_root_free_signed_period_of_nef C₁ act G hclass
+    (C₀.isRootFree_def.mpr hroot₀) (C₁.isRootFree_def.mpr hroot₁) hperiod
+    (C₀.isNefSquareZero_def.mpr ⟨hn₀, hsq₀⟩) (C₁.isNefSquareZero_def.mpr ⟨hn₁, hsq⟩)
   refine ⟨f.val, f.boundaryCycleAction_eq, fun z ↦ ?_⟩
   simp only [f.pullback_eq, ofMul_toMul, hG]
 

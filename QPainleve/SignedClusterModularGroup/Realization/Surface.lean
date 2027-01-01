@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-public import QPainleve.AlgebraicGeometry.SurfacePair.Marked
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 
 /-!
 # Rational evaluations of marked surface pairs

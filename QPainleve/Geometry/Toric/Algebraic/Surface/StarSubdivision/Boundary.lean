@@ -1,0 +1,200 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
+
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Mathlib.AlgebraicGeometry.Noetherian
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Blowup
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+
+/-!
+# Boundary divisors under a toric point blowup
+
+The new ray of a star subdivision at a two-dimensional cone cuts out the
+exceptional Cartier divisor of the blowup at the cone's distinguished point.
+The exceptional ideal comparison and its consequence for line bundle classes
+extend `exists_iso_blowup_starSubdivisionAlong` to the boundary ideal sheaves.
+-/
+
+public noncomputable section
+
+open AlgebraicGeometry CategoryTheory TopologicalSpace
+open AlgebraicGeometry.Scheme.IdealSheafData
+open TauCeti.AlgebraicGeometry
+open _root_.AddMonoidAlgebra
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (k : Type u) [Field k]
+
+variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+section
+
+variable (hΦ : Φ.IsRegular) (σ : Φ.cones) (h₀ : σ.val ≠ ⊥)
+
+local notation "Ψ" => Φ.starSubdivisionAlong hΦ σ.property
+local notation "hΨ" => Φ.isRegular_starSubdivisionAlong hΦ σ.property
+local notation "ρ" => Φ.starSubdivisionAlongRay hΦ σ.property h₀
+local notation "F" => Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
+local notation "π" => FanHom.schemeMap (IsSubdivision.toFanHom F) k
+local notation "s" => Φ.distinguishedSection (R := k) σ
+local notation "I" => Scheme.Hom.ker s
+
+private theorem newRay_le_centerCone : (ρ).toCone.val ≤ σ.val := by
+  rw [coe_toCone_starSubdivisionAlongRay, Submodule.span_singleton_le_iff_mem]
+  exact barycenter_mem Φ.lattice (Φ.isToricCone σ.property)
+
+private theorem pos_on_newRay_of_pos_on_ray (m : dualSemigroup Φ.lattice σ.val)
+    (r : ToricRay σ.val) (hm : 0 < (m : N →+ ℤ) (primitiveGenerator Φ.lattice
+      (Φ.isToricCone σ.property) r)) :
+    0 < (m : N →+ ℤ) (ρ).primitiveGenerator := by
+  have hnonneg := (mem_dualSemigroup Φ.lattice m).1 m.property
+    (newRay_le_centerCone hΦ σ h₀ (ρ).primitiveGenerator_mem)
+  rw [Φ.lattice.realCharacter_apply] at hnonneg
+  have hnonneg' : 0 ≤ (m : N →+ ℤ) (ρ).primitiveGenerator := by exact_mod_cast hnonneg
+  apply lt_of_le_of_ne hnonneg'
+  intro hz
+  let K := PointedCone.ofSubmodule (LinearMap.ker (Φ.lattice.realCharacter m))
+  have hface : (σ.val ⊓ K).IsFaceOf σ.val :=
+    PointedCone.isFaceOf_inf_ker ((mem_dualSemigroup Φ.lattice m).1 m.property)
+  have hle : (ρ).toCone.val ≤ σ.val ⊓ K := by
+    rw [(ρ).toCone_eq_hull_primitiveGenerator, Submodule.span_singleton_le_iff_mem]
+    refine ⟨newRay_le_centerCone hΦ σ h₀ (ρ).primitiveGenerator_mem, ?_⟩
+    exact LinearMap.mem_ker.mpr (by rw [Φ.lattice.realCharacter_apply, ← hz, Int.cast_zero])
+  have hleast : (F).toFanHom.leastCone (ρ).toCone.property ≤ σ.val ⊓ K := by
+    apply (F).toFanHom.leastCone_le _ (Φ.mem_of_isFaceOf σ.property hface)
+    rwa [IsSubdivision.toFanHom_realMap, PointedCone.map_id]
+  have hc := (Φ.starSubdivisionAlongRay_le_iff_le_leastCone hΦ σ.property h₀ (ρ).toCone).mp le_rfl
+  have hz' : Φ.lattice.realCharacter m (i (primitiveGenerator Φ.lattice
+      (Φ.isToricCone σ.property) r)) = 0 :=
+    LinearMap.mem_ker.mp ((hc.trans hleast (r.val.isFaceOf.le
+      (primitiveGenerator_mem Φ.lattice (Φ.isToricCone σ.property) r))).2)
+  rw [Φ.lattice.realCharacter_apply] at hz'
+  exact hm.ne' (Int.cast_eq_zero.mp hz')
+
+private theorem schemeMap_rayGenericPoint_starSubdivisionAlong
+    (hfull : Nat.card (ToricRay σ.val) = Module.finrank ℤ N) :
+    π ((Ψ).rayGenericPoint k ρ).val = s (IsLocalRing.closedPoint k) := by
+  let C := (ρ).toCone
+  let hC := (Ψ).isToricCone C.property
+  let r := (ρ).toToricRay Ψ C le_rfl
+  let x : PrimeSpectrum (affineChartRing k (Ψ).lattice C.val) :=
+    ⟨rayChartIdeal (Ψ).lattice hC k r, inferInstance⟩
+  let hmaps : Set.MapsTo (F).toFanHom.realMap (C.val : Set V) (σ.val : Set V) := by
+    rw [IsSubdivision.toFanHom_realMap]
+    exact newRay_le_centerCone hΦ σ h₀
+  rw [coe_rayGenericPoint_eq_affineChartι k ρ C le_rfl]
+  refine (congrArg (fun f : affineChart k (Ψ).lattice C.val ⟶ Φ.finiteFanScheme k ↦ f x)
+    ((F).toFanHom.affineChartι_comp_schemeMap_of_mapsTo k C σ hmaps)).trans ?_
+  rw [Φ.distinguishedSection_def (R := k),
+    Scheme.Hom.comp_apply _ _ (show affineChart k (Ψ).lattice C.val from x),
+    Scheme.Hom.comp_apply _ _ (show Spec (.of k) from IsLocalRing.closedPoint k)]
+  refine congrArg (fun z : affineChart k Φ.lattice σ.val ↦ Φ.affineChartι k σ z) ?_
+  rw [coneChartMap_def, Spec.map_apply, Spec.map_apply]
+  let f := coneChartRingMap k (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
+    (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps
+  apply (ker_facePointAlgebraHom_le_iff Φ.lattice (⊤ : σ.val.Face) k
+    (PrimeSpectrum.comap f.toRingHom x)).mp
+  let hσ := Φ.isToricCone σ.property
+  rw [← iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice hσ
+    (isRegular_iff.1 hΦ _ σ.property) hfull]
+  refine iSup_le fun t ↦ (rayChartIdeal_le_iff Φ.lattice hσ k t _).mpr fun m hm ↦ ?_
+  rw [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
+  let m' := dualSemigroupMap (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
+    (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps m
+  have hsingle : f (single m 1) = single m' 1 :=
+    coneChartRingMap_single k (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
+      (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps m 1
+  -- The subdivision leaves the lattice unchanged.
+  have hchar := pos_on_newRay_of_pos_on_ray hΦ σ h₀ m t hm
+  rw [show f.toRingHom (single m 1) = single m' 1 from hsingle,
+    single_mem_rayChartIdeal_iff]
+  right
+  have hprim : primitiveGenerator (Ψ).lattice hC r = (ρ).primitiveGenerator :=
+    (ρ).primitiveGenerator_toToricRay (ρ).toCone le_rfl
+  simpa only [m', coe_dualSemigroupMap, IsSubdivision.toFanHom_latticeMap,
+    AddMonoidHom.comp_id, hprim] using hchar
+
+/-- In a regular rank-two fan, the new ray divisor of a star subdivision at a
+two-dimensional cone is the schematic inverse image of the reduced distinguished point. -/
+theorem comap_ker_distinguishedSection_eq_rayIdealSheaf
+    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
+    (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
+    (I).comap π = (Ψ).rayIdealSheaf k ρ := by
+  let E := (I).comap (I).blowupToBase
+  let q := (Ψ).rayGenericPoint k ρ
+  let q' := CodimensionOnePoint.mapOfIsOpenImmersion e.hom q
+  have : IsIntegral E.subscheme := Φ.isIntegral_exceptional_distinguishedSection k hΦ σ hN
+  have : Nonempty Φ.cones := ⟨σ⟩
+  have : IsLocallyNoetherian (I).blowup :=
+    LocallyOfFiniteType.isLocallyNoetherian (I).blowupToBase
+  have hq' : (q' : (I).blowup) ∈ E.support := by
+    rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage]
+    have hpoint := schemeMap_rayGenericPoint_starSubdivisionAlong k hΦ σ h₀
+      (hc.trans hN.symm)
+    rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion, ← Scheme.Hom.comp_apply, he, hpoint]
+    exact (s).range_subset_ker_support ⟨_, rfl⟩
+  have hEcart := (I).isEffectiveCartier_comap_blowupToBase
+  have hη := (hEcart.mem_support_iff_eq_subschemeι_genericPoint q'.property).mp hq'
+  have hE : vanishingIdeal ⟨closure {(q' : (I).blowup)}, isClosed_closure⟩ = E := by
+    rw [hη, E.vanishingIdeal_closure_subschemeι_genericPoint]
+  rw [← he, comap_comp]
+  change E.comap e.hom = _
+  rw [← hE, CodimensionOnePoint.coe_mapOfIsOpenImmersion,
+    comap_vanishingIdeal_closure_singleton_apply,
+    (Ψ).rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k]
+
+/-- The exceptional class of a single point blowup corresponds to the positive class
+of the new ray divisor under the comparison over the toric projection. -/
+theorem pullback_blowupExceptionalClass_starSubdivisionAlong
+    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
+    (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
+    LineBundleClass.pullback e.hom (I).blowupExceptionalClass =
+      (LineBundleClass.mk ((Ψ).isEffectiveCartier_rayIdealSheaf k hΨ ρ).toInvertibleSheaf)⁻¹ := by
+  apply (I).pullback_blowupExceptionalClass_of_comap_eq e.hom
+    ((Ψ).isEffectiveCartier_rayIdealSheaf k hΨ ρ)
+  rw [← comap_comp, he]
+  exact comap_ker_distinguishedSection_eq_rayIdealSheaf k hΦ σ h₀ hN hc e he
+
+end
+
+/-- Blowing up a transported distinguished center gives the star subdivision,
+with the new ray divisor identifying the exceptional class. -/
+theorem exists_iso_blowup_starSubdivisionAlong_of_comap_eq
+    (hΦ : Φ.IsRegular) (σ : Φ.cones) (hN : Module.finrank ℤ N = 2)
+    (hσ : Nat.card (ToricRay σ.val) = 2) {Y : Scheme}
+    (e : Φ.finiteFanScheme k ≅ Y) (I : Y.IdealSheafData)
+    (hI : I.comap e.hom = (Φ.distinguishedSection (R := k) σ).ker) :
+    let Ω := Φ.starSubdivisionAlong hΦ σ.property
+    let hΩ := Φ.isRegular_starSubdivisionAlong hΦ σ.property
+    let h₀ := ne_bot_of_card_toricRay_eq_two hσ
+    let F := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
+    let ρ := Φ.starSubdivisionAlongRay hΦ σ.property h₀
+    ∃ g : Ω.finiteFanScheme k ≅ I.blowup,
+      g.hom ≫ I.blowupToBase = F.toFanHom.schemeMap k ≫ e.hom ∧
+      LineBundleClass.pullback g.hom I.blowupExceptionalClass =
+        (LineBundleClass.mk (Ω.isEffectiveCartier_rayIdealSheaf k hΩ ρ).toInvertibleSheaf)⁻¹ := by
+  obtain ⟨_, d, hd⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
+  refine ⟨d ≪≫ blowupIso e hI.symm, ?_, ?_⟩
+  · rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hd]
+  · rw [Iso.trans_hom, ← LineBundleClass.pullback_comp,
+      I.pullback_blowupExceptionalClass e hI]
+    exact pullback_blowupExceptionalClass_starSubdivisionAlong k hΦ σ _ hN hσ d hd
+
+end TauCeti.Toric.Fan

@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Induction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Iso
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Induction
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Marking
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Comap
-import QPainleve.Geometry.Toric.Fan.Ruling.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Quadric
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.NegativeSection
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Induction
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.Factorization

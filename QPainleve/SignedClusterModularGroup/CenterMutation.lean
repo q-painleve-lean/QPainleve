@@ -7,8 +7,8 @@ module
 
 public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
 public import QPainleve.Algebra.Cluster.XMutation.Basic
-public import QPainleve.Geometry.Toric.CharacterTorus.BinomialShear
-public import QPainleve.Geometry.Toric.CharacterTorus.Evaluation
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.BinomialShear
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Evaluation
 
 /-!
 # Center mutation and evaluation on the dense tori

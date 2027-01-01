@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Family
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Transport
 
-import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
+import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.CycleAction
 
 /-!
 # Mutating a family of ordered toric presentations

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Path
 
-import QPainleve.Geometry.Toric.Fan.Picard.Quadric
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Quadric
 
 /-!
 # Mixed two-center exit in the original quadric ruling

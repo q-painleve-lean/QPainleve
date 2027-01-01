@@ -108,11 +108,11 @@ private theorem rayClassMap_characterCoefficients (k : Fin 2) :
     rayClassMap k₀ hΦ v (characterCoefficients k) = 0 := by
   let : Fintype Φ.Ray := Fintype.ofFinite Φ.Ray
   let m : N →+ ℤ := (LinearMap.proj k : N →ₗ[ℤ] ℤ).toAddMonoidHom
-  have h := (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard k₀ hΦ _).mpr ⟨m, rfl⟩
+  have h := (Φ.exact_characterDivisor_rayChartDivisorToPicard k₀ hΦ _).mpr ⟨m, rfl⟩
   rw [Φ.rayChartDivisorToPicard_apply k₀ hΦ, ← ((ζ).toEquiv.trans v).sum_comp] at h
   simpa only [rayClassMap, Basis.constr_apply_fintype, Pi.basisFun_equivFun, LinearEquiv.refl_apply,
     characterCoefficients_apply, Equiv.trans_apply, RingEquiv.toEquiv_eq_coe, RingEquiv.coe_toEquiv,
-    Fan.characterToRayDivisor_apply, hv, m, LinearMap.toAddMonoidHom_coe, LinearMap.proj_apply,
+    characterDivisor_apply, hv, m, LinearMap.toAddMonoidHom_coe, LinearMap.proj_apply,
     Fan.rayChartDivisorToPicard_single, one_zsmul] using h
 
 include hv in

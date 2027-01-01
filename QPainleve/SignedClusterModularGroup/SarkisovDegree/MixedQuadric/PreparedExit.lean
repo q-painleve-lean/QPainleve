@@ -7,11 +7,11 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.CurveIntersection
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Marking
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 

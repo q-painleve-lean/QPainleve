@@ -8,7 +8,7 @@ module
 public import QPainleve.CategoryTheory.Comma.StructuredArrow
 public import QPainleve.ToricQConnection.Configuration.Reconstruction
 public import QPainleve.ToricQConnection.Configuration.Shift
-public import QPainleve.Geometry.Toric.CharacterTorus.Center.SameRay
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.Center.SameRay
 import QPainleve.CategoryTheory.Sites.MulActionSheaf
 
 /-!

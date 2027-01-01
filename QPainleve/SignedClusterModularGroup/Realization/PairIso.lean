@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Basic
 
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Iso
-import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Refinement
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.InternalBlowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Iso
+import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Refinement
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -154,7 +154,7 @@ theorem exists_ordered_model_on_nodal_extension
   let B := precomposeProjection
     ((Module.finrank_eq_card_basis W.basis).trans (Fintype.card_fin 2)) U.toBase hPole A
   let T' : OrderedToricModel B r :=
-    ⟨Ψ, hΨ, J.trans W.subdivision, W.basis, J.liftRay ∘ W.rays, W.parameters, d, hd, hE⟩
+    ⟨Ψ, hΨ, J.trans W.subdivision, W.basis, J.rayEmbedding ∘ W.rays, W.parameters, d, hd, hE⟩
   rw [← hrad]
   refine ⟨B, T', hfan, ?_, ?_, ?_, ?_⟩
   · cases hfan

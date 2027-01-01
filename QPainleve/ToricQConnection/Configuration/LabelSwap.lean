@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Reflection
-public import QPainleve.Geometry.Toric.Period.LabelSwap
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Period.LabelSwap
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 import TauCeti.LinearAlgebra.Pi.Swap
 

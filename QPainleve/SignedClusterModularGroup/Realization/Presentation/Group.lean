@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 
-import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
+import QPainleve.Geometry.Toric.Algebraic.Surface.ExchangeMatrix
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Family
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.PicardAction
 
