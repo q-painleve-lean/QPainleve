@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
+import QPainleve.RingTheory.Pure.Basic
 
 /-! # Scalar extension of simultaneous filtration intervals
 
@@ -30,19 +31,19 @@ variable {ι R S M W : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 omit [Finite ι] [Algebra R S] [IsScalarTower R S W] in
 private theorem span_image_inf_of_cut_sup
-    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i)) (i : ι) :
+    (he : ∀ i, P i ((c ⊔ l) i) = P i (c i) ⊓ P i (l i)) (i : ι)
+    (hne : ¬ P i (c i) ≤ P i (l i)) :
     span S (f '' P i (c i)) ⊓ span S (f '' P i (l i)) =
       span S (f '' (P i (c i) ⊓ P i (l i) : Submodule R M)) := by
-  rw [← he]
+  have hi := he i
+  rw [Pi.sup_apply] at hi
   rcases le_total (c i) (l i) with h | h
-  · have hi := he i
-    rw [Pi.sup_apply, sup_eq_right.mpr h] at hi ⊢
+  · rw [sup_eq_right.mpr h] at hi
+    rw [← hi]
     exact inf_eq_right.mpr (span_mono (Set.image_mono
       (show P i (l i) ≤ P i (c i) from inf_eq_right.mp hi.symm)))
-  · have hi := he i
-    rw [Pi.sup_apply, sup_eq_left.mpr h] at hi ⊢
-    exact inf_eq_left.mpr (span_mono (Set.image_mono
-      (show P i (c i) ≤ P i (l i) from inf_eq_left.mp hi.symm)))
+  · rw [sup_eq_left.mpr h] at hi
+    exact (hne (inf_eq_left.mp hi.symm)).elim
 
 omit [Finite ι] in
 private theorem surjective_of_cut_sup
@@ -91,9 +92,9 @@ theorem toSpanSubquotient_intersectionStep
     (hs : Surjective (filtrationDiagonal P (c ⊔ l)))
     (hflat : ∀ i, ¬ P i (c i) ≤ P i (l i) → Module.Flat R (M ⧸ P i (c i))) :
     IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  rw [intersectionStep_def, intersectionStep_def]
-  exact hf.toSpanSubquotient_iInf _ _
-    (Subquotient.independentLifts_of_surjective_pi_mkQ_inf _ _ (surjective_of_cut_sup he hs))
-    hflat (span_image_inf_of_cut_sup he)
+  apply hf.toSpanSubquotient_intersectionStep_of_injective_rows he hs
+  intro i hi
+  have := hflat i hi
+  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (P i (c i))).lTensor_injective S
 
 end IsBaseChange

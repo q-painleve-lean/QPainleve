@@ -16,13 +16,13 @@ public section
 open Submodule LinearMap
 
 /-- If taking spans preserves the intersection of the pairwise bounds,
-rowwise compatibility implies compatibility of the simultaneous bounds. -/
+compatibility on the rows with `¬ U i ≤ V i` suffices for the simultaneous bounds. -/
 theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N : Type*}
     [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N]
     [Module S N] {f : M → N} (U V : ι → Submodule R M)
     (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
       ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     span S (f '' (⨅ i, U i : Submodule R M)) ⊓ span S (f '' (⨅ i, V i : Submodule R M)) =
       span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) := by
@@ -31,7 +31,10 @@ theorem Submodule.span_image_iInf_inf_of_span_image_iInf {ι : Sort*} {R S M N :
       (iInf_mono fun _ ↦ inf_le_right)))))
   rw [hd]
   refine le_iInf fun i ↦ ?_
-  rw [← he i]
+  by_cases h : U i ≤ V i
+  · rw [inf_eq_left.mpr h]
+    exact inf_le_left.trans (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
+  rw [← he i h]
   exact inf_le_inf (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le U i))))
     (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le V i))))
 

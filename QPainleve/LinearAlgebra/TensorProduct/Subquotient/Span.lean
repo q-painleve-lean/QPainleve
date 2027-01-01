@@ -65,7 +65,7 @@ theorem toSpanSubquotient_iInf_of_span_image_iInf {ι : Sort*}
     (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
       ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
     (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   rw [hf.toSpanSubquotient_iff _ _ hi, ← iInf_inf_eq]
@@ -78,24 +78,31 @@ theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBas
     [Module.Flat R ((∀ i, M ⧸ (U i ⊓ V i : Submodule R M)) ⧸
       range (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ))]
     (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   exact hf.toSpanSubquotient_iInf_of_span_image_iInf U V
     (hf.span_image_iInf_of_flat_cokernel_pi_mkQ _) hi he
 
 /-- Independent lifts in the source identify the simultaneous subquotient
-with the product of the rows. If each row extends, the simultaneous one does too.
+with the product of the rows. It suffices that each nonzero row extends.
 No base change hypothesis on the ambient map or the intersections is needed. -/
 theorem _root_.Submodule.Subquotient.IndependentLifts.isBaseChange_toSpanSubquotient_iInf
     {ι : Type*} [Finite ι] {U V : ι → Submodule R M} (hl : Subquotient.IndependentLifts U V)
-    (hrow : ∀ i, IsBaseChange S (toSpanSubquotient S f (U i) (V i))) :
+    (hrow : ∀ i, ¬ U i ≤ V i → IsBaseChange S (toSpanSubquotient S f (U i) (V i))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   let A (P : Submodule R M) := span S (f '' P)
   have hle (P : ι → Submodule R M) (i : ι) : A (⨅ j, P j) ≤ (A (P i)).comap LinearMap.id :=
     span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le P i)))
   let g := LinearMap.pi fun i ↦ Subquotient.map LinearMap.id (hle U i) (hle V i)
-  have h := (IsBaseChange.pi _ hrow).comp_equiv (Subquotient.simultaneousEquiv U V hl) _
+  have hall (i : ι) : IsBaseChange S (toSpanSubquotient S f (U i) (V i)) := by
+    by_cases h : U i ≤ V i
+    · have : Subsingleton ((U i).Subquotient (V i)) := Subquotient.subsingleton_iff.mpr h
+      have : Subsingleton ((span S (f '' U i)).Subquotient (span S (f '' V i))) :=
+        Subquotient.subsingleton_iff.mpr (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr h)))
+      exact IsBaseChange.of_equiv (LinearEquiv.ofSubsingleton _ _) fun _ ↦ Subsingleton.elim _ _
+    exact hrow i h
+  have h := (IsBaseChange.pi _ hall).comp_equiv (Subquotient.simultaneousEquiv U V hl) _
   refine ((comp_iff_of_span_range_eq_top (g := g) (span_range_toSpanSubquotient ..)).mp ?_).1
   convert h using 1
   apply LinearMap.ext
@@ -113,17 +120,12 @@ theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : 
     (U V : ι → Submodule R M)
     (hl : Subquotient.IndependentLifts U V)
     (hi : ∀ i, ¬ U i ≤ V i → Function.Injective ((U i).subtype.lTensor S))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   apply hl.isBaseChange_toSpanSubquotient_iInf
-  intro i
-  by_cases h : U i ≤ V i
-  · have : Subsingleton ((U i).Subquotient (V i)) := Subquotient.subsingleton_iff.mpr h
-    have : Subsingleton ((span S (f '' U i)).Subquotient (span S (f '' V i))) :=
-      Subquotient.subsingleton_iff.mpr (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr h)))
-    exact IsBaseChange.of_equiv (LinearEquiv.ofSubsingleton _ _) fun _ ↦ Subsingleton.elim _ _
-  exact (hf.toSpanSubquotient_iff _ _ (hi i h)).mpr (he i)
+  intro i h
+  exact (hf.toSpanSubquotient_iff _ _ (hi i h)).mpr (he i h)
 
 /-- Flat principal parts on the rows with nonzero intervals suffice for
 every coefficient algebra. -/
@@ -131,7 +133,7 @@ theorem toSpanSubquotient_iInf {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
     (U V : ι → Submodule R M)
     (hl : Subquotient.IndependentLifts U V)
     (hflat : ∀ i, ¬ U i ≤ V i → Module.Flat R (M ⧸ U i))
-    (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
+    (he : ∀ i, ¬ U i ≤ V i → span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
   refine hf.toSpanSubquotient_iInf_of_injective_rows U V hl ?_ he

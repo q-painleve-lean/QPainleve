@@ -41,9 +41,12 @@ theorem tmul_laurent_smul_projection (s : S) (p : R[T;T⁻¹]) (z : M) :
     letI := Module.compHom (S ⊗[R] M) (laurentEval (R := S)
       (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))).toRingHom
     s ⊗ₜ[R] (p • z) =
-      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • (s ⊗ₜ[R] z) :=
-  (Units.map a.toMonoidHom (o.projectionX h q x)).tmul_laurent_smul_of_baseChange
-    (Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x))
-    (baseChangeAction_projectionX a S x) s p z
+      AddMonoidAlgebra.mapRingHom ℤ (algebraMap R S) p • (s ⊗ₜ[R] z) := by
+  let u := Units.map a.toMonoidHom (o.projectionX h q x)
+  have he : Units.map (baseChangeAction a S).toMonoidHom (o.projectionX h qS x) =
+      Units.map (Module.End.baseChangeHom R S M).toMonoidHom u :=
+    Units.ext (baseChangeAction_projectionX a S x)
+  rw [he]
+  exact u.tmul_laurent_smul_of_baseChange s p z
 
 end QPainleve.IntegralTorus
