@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Expansion
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.RingTheory.LaurentSeries.Polynomial.Submodule
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.RingTheory.Flat.IsBaseChange
@@ -15,7 +16,7 @@ import TauCeti.RingTheory.Flat.IsBaseChange
 
 public noncomputable section
 
-open scoped PowerSeries LaurentSeries TensorProduct
+open scoped PowerSeries LaurentSeries TensorProduct Pointwise
 open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 
@@ -61,6 +62,15 @@ in the Laurent expansion, including for negative powers. -/
   let := laurentModuleAt R M i
   rw [← laurentModuleAt_smul, _root_.map_smul, ← IsScalarTower.algebraMap_smul R⸨X⸩,
     algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
+
+open TauCeti.LaurentSeries in
+/-- The image of torus sections is stable in both directions under
+the parameter of either chart. -/
+@[simp] theorem unitX_smul_range_torusExpansion :
+    (unitX : R⸨X⸩ˣ) • Set.range (torusExpansion R M i) = Set.range (torusExpansion R M i) := by
+  let := laurentModuleAt R M i
+  exact ((LinearMap.range (torusExpansion R M i)).restrictScalars R
+    |>.exists_restrictScalars_laurentPolynomial_iff).mp ⟨_, rfl⟩
 
 open TauCeti.LaurentSeries in
 /-- Multiplication by the parameter restricted from the chart becomes
