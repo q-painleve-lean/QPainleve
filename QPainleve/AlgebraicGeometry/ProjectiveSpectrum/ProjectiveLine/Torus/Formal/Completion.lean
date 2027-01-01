@@ -98,6 +98,16 @@ def torusLatticeMap :
   have := IsScalarTower.of_compHom R[X] R⟦X⟧ A
   exact (projectedTorusExpansion R i π).submoduleComap (L.restrictScalars R[X])
 
+/-- As a bundled map, the restricted expansion is the map on the comap of the
+bound, after identifying the two descriptions of its domain. -/
+theorem torusLatticeMap_def :
+    letI := torusPolynomialModuleAt R M i
+    letI := act(A)
+    letI := IsScalarTower.of_compHom R[X] R⟦X⟧ A
+    torusLatticeMap R i π L =
+      ((projectedTorusExpansion R i π).submoduleComap (L.restrictScalars R[X])).comp
+        (LinearEquiv.ofEq _ _ (torusLatticePreimage_def R i π L)).toLinearMap := by rfl
+
 @[simp] theorem torusLatticeMap_apply (x : torusLatticePreimage R i π L) :
     (torusLatticeMap R i π L x : A) = π (torusExpansion R M i x) := by rfl
 

@@ -64,14 +64,13 @@ variable {π L} [Finite ι]
 
 attribute [local instance] QPainleve.laurentPolynomial_isScalarTower_of_laurentSeries
 
-include hL
-
-/-- When the bounds span the joint image, the actual maps
-induced by the inclusions split the completed intersection into its factors. -/
-theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
+-- Transport the equivalence and its action together along both preimage equalities.
+private def torusLatticePreimageCompletionPiEquivWithApply
+    (hL : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) = LinearMap.range (LinearMap.pi π)) :
     letI := torusPolynomialModuleAt R M i
-    Function.Bijective (fun x : AdicCompletion I (J) ↦
-      fun a ↦ AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x) := by
+    {e : AdicCompletion I (J) ≃ₗ[R[X]] ∀ a, AdicCompletion I C(a) //
+      ∀ x a, e x a =
+        AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x} := by
   let := torusPolynomialModuleAt R M i
   let := laurentModuleAt R M i
   have := isScalarTower_torusPolynomialModuleAt R M i
@@ -83,8 +82,8 @@ theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
   have hs : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) =
       span R⸨X⸩ (Set.range (LinearMap.pi f)) := span_eq_span_projected R i hL
   let split (P : Submodule R[X] Γ(M, U)) (Q : ι → Submodule R[X] Γ(M, U)) :=
-    ∀ h : ∀ a, P ≤ Q a, Function.Bijective (fun x : AdicCompletion I P ↦
-      fun a ↦ AdicCompletion.map I (inclusion (h a)) x)
+    ∀ h : ∀ a, P ≤ Q a, {e : AdicCompletion I P ≃ₗ[R[X]] ∀ a, AdicCompletion I (Q a) //
+      ∀ x a, e x a = AdicCompletion.map I (inclusion (h a)) x}
   suffices split (J) (fun a ↦ C(a)) from this (torusLatticePreimage_pi_le R i π L)
   have hJ : J = ((Submodule.pi Set.univ L).restrictScalars R[X]).comap
       ((LinearMap.pi f).restrictScalars R[X]) := by
@@ -98,25 +97,31 @@ theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
     rw [mem_torusLatticePreimage]
     rfl
   rw [hJ, hC]
-  exact fun _ ↦ LinearMap.bijective_pi_adicCompletion_map_inclusion_laurentPreimage f hs
+  exact fun _ ↦ ⟨LinearMap.laurentPreimageCompletionPiEquiv f hs,
+    LinearMap.laurentPreimageCompletionPiEquiv_apply f hs⟩
 
-omit hL in
 /-- The completed intersection splits into the product of the completed bounds. -/
 def torusLatticePreimageCompletionPiEquiv
     (hL : span R⸨X⸩ (Submodule.pi Set.univ L : Set (∀ a, A a)) = LinearMap.range (LinearMap.pi π)) :
     letI := torusPolynomialModuleAt R M i
-    AdicCompletion I (J) ≃ₗ[R[X]] ∀ a, AdicCompletion I C(a) := by
-  let := torusPolynomialModuleAt R M i
-  exact LinearEquiv.ofBijective
-    (LinearMap.pi fun a ↦ (AdicCompletion.map I
-      (inclusion (torusLatticePreimage_pi_le R i π L a))).restrictScalars R[X])
-    (bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage R i hL)
+    AdicCompletion I (J) ≃ₗ[R[X]] ∀ a, AdicCompletion I C(a) :=
+  (torusLatticePreimageCompletionPiEquivWithApply R i hL).val
 
 @[simp] theorem torusLatticePreimageCompletionPiEquiv_apply :
     letI := torusPolynomialModuleAt R M i
     ∀ x a, torusLatticePreimageCompletionPiEquiv R i hL x a =
-      AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x := by
-  intros
-  rfl
+      AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x :=
+  (torusLatticePreimageCompletionPiEquivWithApply R i hL).property
+
+include hL in
+/-- When the bounds span the joint image, the actual maps
+induced by the inclusions split the completed intersection into its factors. -/
+theorem bijective_pi_adicCompletion_map_inclusion_torusLatticePreimage :
+    letI := torusPolynomialModuleAt R M i
+    Function.Bijective (fun x : AdicCompletion I (J) ↦
+      fun a ↦ AdicCompletion.map I (inclusion (torusLatticePreimage_pi_le R i π L a)) x) := by
+  let := torusPolynomialModuleAt R M i
+  simp only [← torusLatticePreimageCompletionPiEquiv_apply R i hL]
+  exact (torusLatticePreimageCompletionPiEquiv R i hL).bijective
 
 end TauCeti.AlgebraicGeometry.projectiveLine
