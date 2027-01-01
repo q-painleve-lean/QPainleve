@@ -8,7 +8,7 @@ module
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 public import QPainleve.RingTheory.Pure.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
 
@@ -90,9 +90,8 @@ def comapPiBaseChangeEquiv
     (hL : ∀ i, span R⸨X⸩ (L i : Set (M i)) = ⊤) :
     S ⊗[R] ↥(C) ≃ₗ[S] ↥(⨅ i, (row(i)).baseChange S) :=
   let : AddCommGroup S := Module.addCommMonoidToAddCommGroup R
-  ((C).baseChangeEquivOfInjective
-    ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)).trans
-      (LinearEquiv.ofEq _ _ (baseChange_comap_pi_restrictScalars hz hf hL S))
+  iInfEquivOfEq S (baseChange_comap_pi_restrictScalars hz hf hL S)
+    ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)
 
 variable [∀ i, Projective R⟦X⟧ (L i)]
 
@@ -102,8 +101,9 @@ theorem subtype_comp_comapPiBaseChangeEquiv :
     (⨅ i, (row(i)).baseChange S).subtype ∘ₗ
       (comapPiBaseChangeEquiv S hz hf hL).toLinearMap =
         (C).subtype.baseChange S := by
-  ext x
-  simp [comapPiBaseChangeEquiv]
+  let : AddCommGroup S := Module.addCommMonoidToAddCommGroup R
+  exact subtype_comp_iInfEquivOfEq S (baseChange_comap_pi_restrictScalars hz hf hL S)
+    ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)
 
 @[simp] theorem comapPiBaseChangeEquiv_apply_val (x : S ⊗[R] ↥(C)) :
     (comapPiBaseChangeEquiv S hz hf hL x).val = (C).subtype.baseChange S x :=

@@ -41,46 +41,16 @@ local notation "P(" i ")" => Submodule.comap (g i) (Q i)
 local notation "Δ" => (LinearMap.pi fun i : ι ↦ Submodule.mkQ (Q i) ∘ₗ g i)
 local notation "d" => (LinearMap.pi fun i : ι ↦ Submodule.mkQ P(i))
 
-/-- Classes modulo the preimages are exactly tuples of local classes. -/
-noncomputable def piQuotientComapEquiv (h : ∀ i, range (g i) ⊔ Q i = ⊤) :
-    (∀ i, W ⧸ P(i)) ≃ₗ[R] ∀ i, M i ⧸ Q i :=
-  LinearEquiv.piCongrRight fun i ↦
-    quotientComapEquivOfSupEqTop _ _ (h i)
-
 variable (h : ∀ i, range (g i) ⊔ Q i = ⊤)
 
-theorem piQuotientComapEquiv_def :
-    piQuotientComapEquiv g h =
-      LinearEquiv.piCongrRight fun i ↦ quotientComapEquivOfSupEqTop _ _ (h i) := by rfl
-
-@[simp] theorem piQuotientComapEquiv_apply (x : ∀ i, W ⧸ P(i)) (i : ι) :
-    piQuotientComapEquiv g h x i = quotientComapEquivOfSupEqTop _ _ (h i) (x i) := by
-  rfl
-
-@[simp] theorem piQuotientComapEquiv_symm_apply (y : ∀ i, M i ⧸ Q i) (i : ι) :
-    (piQuotientComapEquiv g h).symm y i =
-      (quotientComapEquivOfSupEqTop _ _ (h i)).symm (y i) := by
-  rfl
-
-theorem piQuotientComapEquiv_mk (w : ι → W) (i : ι) :
-    piQuotientComapEquiv g h (fun j ↦ Submodule.Quotient.mk (w j)) i =
-      Submodule.Quotient.mk (g i (w i)) :=
-  quotientComapEquivOfSupEqTop_mk _ _ (h i) _
-
-@[simp] theorem piQuotientComapEquiv_symm_mk (w : ι → W) :
-    (piQuotientComapEquiv g h).symm (fun i ↦ Submodule.Quotient.mk (g i (w i))) =
-      fun i ↦ Submodule.Quotient.mk (w i) := by
-  apply (piQuotientComapEquiv g h).symm_apply_eq.mpr
-  funext i
-  exact (piQuotientComapEquiv_mk g h w i).symm
-
 /-- The comparison sends the source diagonal to componentwise reduction. -/
-theorem piQuotientComapEquiv_comp_pi_mkQ :
-    (piQuotientComapEquiv g h).toLinearMap ∘ₗ d = Δ := by
+theorem piCongrRight_quotientComapEquiv_comp_pi_mkQ :
+    (LinearEquiv.piCongrRight fun i ↦ quotientComapEquivOfSupEqTop _ _ (h i)).toLinearMap ∘ₗ
+      d = Δ := by
   apply LinearMap.ext
   intro x
   funext i
-  exact piQuotientComapEquiv_mk g h (fun _ ↦ x) i
+  exact quotientComapEquivOfSupEqTop_mk _ _ (h i) x
 
 end LinearMap
 
@@ -98,7 +68,7 @@ theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
     ∃ b : (∀ i, B ⧸ (P i).comap f) ≃ₗ[R] ∀ i, A ⧸ P i,
       (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ f =
         b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) :=
-  ⟨_, (piQuotientComapEquiv_comp_pi_mkQ (fun _ ↦ f) hf).symm⟩
+  ⟨_, (piCongrRight_quotientComapEquiv_comp_pi_mkQ (fun _ ↦ f) hf).symm⟩
 
 /-- Surjectivity of the diagonal is unchanged by pullback along a map
 whose image spans the ambient module modulo the intersection of the rows. -/

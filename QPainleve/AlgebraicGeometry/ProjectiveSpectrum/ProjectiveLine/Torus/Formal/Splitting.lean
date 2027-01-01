@@ -104,10 +104,8 @@ theorem iInf_iInf_range_lTensor_eq_bot_of_torusExpansion
   have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
   let : ∀ a, Module R[T;T⁻¹] (A a) := act
   have (a : ι) := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ (A a)
-  have hj : IsBaseChange R⸨X⸩ (J) := by
-    refine IsBaseChange.of_equiv (LinearEquiv.ofBijective π hp) fun x ↦ ?_
-    rw [LinearEquiv.ofBijective_apply, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      torusExpansion_apply]
+  have hj : IsBaseChange R⸨X⸩ (J) :=
+    ((isBaseChange_torusExpansion R M i).bijective_iff_of_comp_eq π (g := J) (fun _ ↦ rfl)).mp hp
   intro C hc V _ _
   exact hj.iInf_iInf_range_lTensor_eq_bot_of_laurentSeries hL C hc V
 

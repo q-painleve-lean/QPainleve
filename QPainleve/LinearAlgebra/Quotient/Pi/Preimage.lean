@@ -47,8 +47,9 @@ include h
 /-- When every separate reduction is surjective, simultaneous lifting
 can be tested using either the source or the target quotients. -/
 theorem surjective_pi_mkQ_comap_iff : Surjective d ↔ Surjective Δ := by
-  rw [← piQuotientComapEquiv_comp_pi_mkQ g h]
-  exact (Surjective.of_comp_iff' (piQuotientComapEquiv g h).bijective _).symm
+  rw [← piCongrRight_quotientComapEquiv_comp_pi_mkQ g h]
+  exact (Surjective.of_comp_iff'
+    (LinearEquiv.piCongrRight fun i ↦ quotientComapEquivOfSupEqTop _ _ (h i)).bijective _).symm
 
 omit h
 include hs
