@@ -69,12 +69,8 @@ theorem iInf_baseChange_jointPreimage_eq_bot_of_isBaseChange
     {κ : Type*} (k : κ → ι → ℤ) (j : κ → ∀ a, Fin (r a + 1))
     (hk : ∀ a (n : ℤ), ∃ t, n ≤ k t a) (S : Type*) [Semiring S] [Algebra R S] :
     ⨅ t, (cut((k t),(j t))).baseChange S = ⊥ := by
-  apply eq_bot_iff.mpr
-  intro x hx
-  rw [mem_bot, ← Submodule.mem_bot R, ← iInf_range_lTensor_jointPreimage_eq_bot_of_isBaseChange D hf
-    k j hk S]
-  simp only [mem_iInf] at hx ⊢
-  exact hx
+  rw [← Submodule.restrictScalars_eq_bot_iff R, restrictScalars_iInf]
+  exact iInf_range_lTensor_jointPreimage_eq_bot_of_isBaseChange D hf k j hk S
 
 local notation "lat(" a "," k "," j ")" => Submodule.restrictScalars R
   (ProjectiveLattice.toSubmodule (lattice (D a) (k a) (j a)))
