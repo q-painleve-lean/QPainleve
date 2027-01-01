@@ -7,8 +7,8 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Algebraization
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization.BaseChange
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 import QPainleve.LinearAlgebra.Pi.Span
-import QPainleve.LinearAlgebra.Pi.Semilinear
 import QPainleve.ToricQConnection.Cyclic.Flag.Span
 import TauCeti.RingTheory.PowerSeries.Basic
 
@@ -109,27 +109,6 @@ theorem span_image_cutLattice_eq_iff (i : Fin 2)
   rw [ht, Set.piMap_image_univ_pi, span_pi_eq_pi_iff hz']
   exact forall_congr' fun j ↦ (D i j).span_image_lattice_eq_iff (E i j) (hz j) (hc j) _ _ _
 
-omit [Algebra R S] [∀ i, Finite (ι i)] [∀ i j, Module R (A i j)] [∀ i j, Module S (B i j)]
-    [∀ i j, IsScalarTower R R⟦X⟧ (A i j)] [∀ i j, IsScalarTower S S⟦X⟧ (B i j)] in
-private theorem exists_map_of_factors {σ : R⟦X⟧ →+* S⟦X⟧}
-    (i : Fin 2) (c : ∀ j, A i j →ₛₗ[σ] B i j)
-    {u : Γ(M, U(R)) → Γ(N, U(S))}
-    (hc : ∀ x j, ρ i (torusExpansion S N i (u x)) j = c j (π i (torusExpansion R M i x) j)) :
-    ∃ g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i,
-      (∀ x j, ρ i (g x) j = c j (π i x j)) ∧
-      ∀ x, torusExpansion S N i (u x) = g (torusExpansion R M i x) := by
-  let g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i :=
-    (LinearEquiv.arrowCongr ((π i).restrictScalars R⟦X⟧) ((ρ i).restrictScalars S⟦X⟧)).symm
-      (LinearMap.piMapₛₗ c)
-  have he (x j) : ρ i (g x) j = c j (π i x j) := by
-    dsimp only [g, LinearEquiv.arrowCongr_symm_apply]
-    change ρ i ((ρ i).symm (LinearMap.piMapₛₗ c (π i x))) j = _
-    rw [LinearEquiv.apply_symm_apply, LinearMap.coe_piMapₛₗ]
-    rfl
-  refine ⟨g, he, fun x ↦ (ρ i).injective ?_⟩
-  funext j
-  rw [he, hc]
-
 omit [Algebra R S] in
 /-- A comparison in punctured coordinates preserves a cut if and only
 if each factor comparison preserves the corresponding bound. -/
@@ -180,7 +159,7 @@ theorem mapsTo_cutPolynomialLattices_chart_iff (i : Fin 2)
     Set.MapsTo u ((C).chart i) ((C₂).chart i) ↔
       ∀ j, Set.MapsTo (c j) ((D i j).lattice (k i j) (s i j))
         ((J i j).lattice (l i j) (v i j)) := by
-  obtain ⟨g, he, hg⟩ := exists_map_of_factors S π ρ i c (u := u) hc
+  obtain ⟨g, he, hg⟩ := exists_map_of_factors (π i) (ρ i) c (u := u) hc
   rw [mapsTo_chart_iff_mapsTo_formalLatticeEquiv S C C₂ i (u := u) (g := g) hg,
     formalLatticeEquiv_cutPolynomialLattices, formalLatticeEquiv_cutPolynomialLattices]
   exact mapsTo_cutLattice_iff S π ρ D k s v J l i (g := g) (c := fun j ↦ ⇑(c j)) he
@@ -212,7 +191,7 @@ theorem baseChange_cutPolynomialLattices_eq_iff :
     (C).baseChange S hf ht = C' ↔
       ∀ i j, span S⟦X⟧ (b i j '' (D i j).stage (s i j)) =
         ((E i j).stage (v i j)).toSubmodule := by
-  choose g he hg using fun i ↦ exists_map_of_factors S π ρ i (b i) (u := f) (hb i)
+  choose g he hg using fun i ↦ exists_map_of_factors (π i) (ρ i) (b i) (u := f) (hb i)
   rw [baseChange_eq_iff_forall_span_image_formalLatticeEquiv S C C' hf ht g hg]
   simp only [formalLatticeEquiv_cutPolynomialLattices]
   refine forall_congr' fun i ↦ span_image_cutLattice_eq_iff S π ρ D E k s v i
