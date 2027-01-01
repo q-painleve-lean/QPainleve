@@ -60,8 +60,9 @@ theorem qShiftPullback_def :
 /-- The isomorphism test at the original coefficient ring detects exactly
 isomorphisms of the original connections. -/
 @[simp] theorem nonempty_iso_qShiftPullback_self_iff :
-    Nonempty (D(R).obj E ≅ D(R).obj F) ↔ Nonempty (E ≅ F) :=
-  nonempty_iso_pullback_iff_of_eq_id (baseChangeProjection_self R)
+    Nonempty (D(R).obj E ≅ D(R).obj F) ↔ Nonempty (E ≅ F) := by
+  have : IsIso (baseChangeProjection R R) := by rw [baseChangeProjection_self]; infer_instance
+  exact nonempty_iso_pullback_iff_of_isIso (baseChangeProjection R R)
     (baseChangeProjection_comp_qShift R R q) E F
 
 /-- Testing for an isomorphism after scalar extension is unchanged by

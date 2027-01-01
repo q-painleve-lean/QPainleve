@@ -21,21 +21,6 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 
-/-- Pullback along a map equal to the identity detects isomorphism of objects,
-also when the target shift is presented by a different expression. -/
-theorem nonempty_iso_pullback_iff_of_eq_id {X : Scheme.{u}} {σ τ : X ⟶ X}
-    {I : X.IdealSheafData} {p : X ⟶ X} (hp : p = 𝟙 X) (e : p ≫ σ = τ ≫ p)
-    (E F : RelativeDifferenceConnection σ I) :
-    Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔ Nonempty (E ≅ F) := by
-  subst p
-  have h : σ = τ := by simpa using e
-  subst τ
-  let a := enlargeEquivOfComplEq σ (I := I.comap (𝟙 X)) (J := I)
-    (by rw [Scheme.IdealSheafData.comap_id])
-  rw [← a.fullyFaithfulFunctor.nonempty_iso_obj_iff]
-  simp only [a, enlargeEquivOfComplEq_functor]
-  exact (Iso.isoCongr ((pullbackId σ I e).app E) ((pullbackId σ I e).app F)).nonempty_congr
-
 section
 
 variable {X Y Z : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {υ : Z ⟶ Z}
@@ -61,6 +46,26 @@ theorem nonempty_iso_pullback_pullback_iff :
   exact (Iso.isoCongr (i.app E) (i.app F)).nonempty_congr
 
 end
+
+/-- Pullback by an equivariant isomorphism of schemes preserves and reflects
+isomorphism of relative difference connections. -/
+theorem nonempty_iso_pullback_iff_of_isIso {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y}
+    {I : X.IdealSheafData} (p : Y ⟶ X) [IsIso p] (e : p ≫ σ = τ ≫ p)
+    (E F : RelativeDifferenceConnection σ I) :
+    Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔ Nonempty (E ≅ F) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.map (pullback p e I).mapIso⟩
+  have he : inv p ≫ τ = σ ≫ inv p := by
+    rw [← cancel_mono p, Category.assoc, ← e, IsIso.inv_hom_id_assoc, Category.assoc,
+      IsIso.inv_hom_id, Category.comp_id]
+  have hid : 𝟙 X ≫ σ = σ ≫ 𝟙 X := by simp
+  have h' := (nonempty_iso_pullback_pullback_iff p (inv p) e he rfl hid
+    (IsIso.inv_hom_id p) E F).mp (h.map (pullback (inv p) he (I.comap p)).mapIso)
+  let a := enlargeEquivOfComplEq σ (I := I.comap (𝟙 X)) (J := I)
+    (by rw [Scheme.IdealSheafData.comap_id])
+  rw [← a.fullyFaithfulFunctor.nonempty_iso_obj_iff] at h'
+  simp only [a, enlargeEquivOfComplEq_functor] at h'
+  exact (Iso.isoCongr ((pullbackId σ I hid).app E) ((pullbackId σ I hid).app F)).nonempty_congr.mp
+    h'
 
 variable {X Y Z : Scheme.{u}} [IsIntegral Z] {σ : X ⟶ X} {τ : Y ⟶ Y} {υ υ' : Z ≅ Z}
     {I : X.IdealSheafData}
