@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
 public import QPainleve.AlgebraicGeometry.VectorBundle.Pullback.Scalar
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Basic
-import TauCeti.AlgebraicGeometry.Scheme.Basic
+public import TauCeti.AlgebraicGeometry.Scheme.Basic
 
 /-! # The action of invariant functions on relative difference connections -/
 
@@ -119,10 +119,15 @@ def baseAction (hp : σ ≫ p = p) : Γ(S, ⊤) →+* End E := by
       exact scalarOfFixed_mul E _ _ (fixed r) (fixed s)
   }
 
+/-- A base function acts on the connection by its shift-invariant pullback. -/
+theorem baseAction_asHom (r : Γ(S, ⊤)) :
+    (baseAction E p hp r).asHom = scalarOfFixed E (p.appTop r)
+      (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r) := by rfl
+
 /-- The underlying module map multiplies by the pullback of the base function. -/
 @[simp] theorem baseAction_apply (r : Γ(S, ⊤)) :
     (baseAction E p hp r).asHom.hom.hom.hom = globalSectionsSmul E.sheaf.obj (p.appTop r) := by
-  exact scalarOfFixed_hom E _ (RingHom.congr_fun (Scheme.Hom.appTop_hom_eq_comp hp).symm r)
+  rw [baseAction_asHom, scalarOfFixed_hom]
 
 /-- The base ring action is central on the category of connections. -/
 @[reassoc] theorem baseAction_naturality {F : RelativeDifferenceConnection σ I}
