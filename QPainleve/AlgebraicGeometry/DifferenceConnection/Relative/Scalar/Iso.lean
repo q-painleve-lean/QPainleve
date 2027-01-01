@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Basic
 import QPainleve.CategoryTheory.Linear.MapScalar
 
 /-! # Scalar automorphisms and comparison of isomorphisms -/
@@ -48,6 +48,16 @@ theorem bijective_scalarAut_iff_existsUnique (i : E ≅ F) :
   change ((Iso.refl E).symm ≪≫ (scalarAut E c).asIso ≪≫ i) = j ↔ _
   rw [Iso.refl_symm, Iso.refl_trans, Iso.ext_iff, Iso.trans_hom, scalarAut_hom]
 
+/-- The canonical map on units is bijective precisely when each
+automorphism acts on the bundle as a unique unit. -/
+theorem bijective_scalarAut_iff :
+    Function.Bijective (scalarAut E : Rˣ →* Aut E) ↔
+      ∀ a : E ≅ E, ∃! c : Rˣ, (c : R) • 𝟙 E.sheaf.obj = a.hom.hom.hom.hom := by
+  rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
+  refine forall_congr' fun a ↦ existsUnique_congr fun c ↦ ?_
+  rw [scalarHom_comp_eq_iff]
+  rfl
+
 /-- Compare two pulled-back morphisms on the pullbacks of the underlying modules,
 without choosing trivialisations of the bundles. -/
 theorem scalarHom_comp_map_eq_iff {τ : Y ⟶ Y} [τ.IsOver (Spec (.of S))]
@@ -58,7 +68,7 @@ theorem scalarHom_comp_map_eq_iff {τ : Y ⟶ Y} [τ.IsOver (Spec (.of S))]
         (Scheme.Modules.pullback p).map g.hom.hom.hom := by
   dsimp only
   rw [scalarHom_comp_eq_iff, pullback_map_hom, pullback_map_hom]
-  exact Functor.smul_map_eq_map_iff_of_iso (FiniteLocallyFreeSheaf.pullbackCompιIso p)
+  exact (FiniteLocallyFreeSheaf.pullbackCompιIso p).smul_map_eq_map_iff
     c f.hom.hom g.hom.hom
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

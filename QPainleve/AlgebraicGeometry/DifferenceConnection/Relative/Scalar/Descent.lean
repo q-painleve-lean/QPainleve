@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.ScalarIso
-import QPainleve.AlgebraicGeometry.Modules.Descent.ScalarAffineOpen
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
+import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.AffineOpen
 
 /-! # Descent of scalarity for relative difference connections -/
 

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.ScalarIso
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
 public import QPainleve.CategoryTheory.Quotient.ScalarOrbit
 
 /-! # Scalar orbits of horizontal morphisms -/
@@ -71,11 +71,7 @@ def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
 @[simp] theorem scalarAction_hom_app (E : C) (c : Rˣ) :
     (scalarAction (σ := σ) R I c).asIso.hom.app E = scalarHom E (c : R) := by
   rw [scalarAction, MonoidHom.comp_apply, baseScalarAction_hom_app]
-  apply hom_ext
-  apply ObjectProperty.hom_ext
-  rw [baseAut_apply, scalarHom_hom, Scheme.Modules.smul_eq_comp_globalSectionsSmul,
-    Category.id_comp, Scheme.Modules.baseRingToGlobalSections_apply]
-  rfl
+  exact scalarAut_hom E c
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
 their underlying maps differ by multiplication by a base unit. -/
@@ -94,19 +90,9 @@ action is not required for this conclusion. -/
 theorem subsingleton_aut_scalarOrbit_iff (E : C) :
     let Q := CategoryTheory.Quotient.functor (scalarAction (σ := σ) R I).scalarOrbit
     Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E : Rˣ →* Aut E) := by
-  intro Q
-  have he (a : Aut E) : Q.mapAut E a = 1 ↔ ∃ c : Rˣ, scalarAut E c = a := by
-    change a ∈ (Q.mapAut E).ker ↔ _
-    rw [MonoidHom.ker_mapAut_scalarOrbit, MonoidHom.mem_scalarSubgroup_iff]
-    refine exists_congr fun c ↦ ?_
-    rw [Aut.ext_iff, Iso.ext_iff, scalarAction_hom_app, scalarAut_hom]
-  constructor
-  · intro h a
-    exact (he a).mp (Subsingleton.elim _ _)
-  · intro h
-    have hu (b : Aut (Q.obj E)) : b = 1 := by
-      obtain ⟨a, rfl⟩ := Q.mapAut_surjective E b
-      exact (he a).mpr (h a)
-    exact ⟨fun a b ↦ (hu a).trans (hu b).symm⟩
+  dsimp only
+  rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, MonoidHom.scalarSubgroup_def,
+    MonoidHom.range_eq_top]
+  rfl
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection

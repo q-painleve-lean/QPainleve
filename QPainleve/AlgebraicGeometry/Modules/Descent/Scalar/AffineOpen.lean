@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Scalar.Basic
 import QPainleve.AlgebraicGeometry.AffineOpen.Spec
 import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 

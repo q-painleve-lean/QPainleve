@@ -11,15 +11,15 @@ public import Mathlib.CategoryTheory.Linear.Basic
 
 public section
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory.Iso
 
 /-- A scalar relation between images of two morphisms is independent of
 the choice of naturally isomorphic functor. Only the target needs to be linear. -/
-theorem smul_map_eq_map_iff_of_iso {C D : Type*} [Category* C] [Category* D] [Preadditive D]
+theorem smul_map_eq_map_iff {C D : Type*} [Category* C] [Category* D] [Preadditive D]
     {T : Type*} [Semiring T] [Linear T D] {P Q : C ⥤ D}
     (e : P ≅ Q) {X Y : C} (a : T) (f g : X ⟶ Y) :
     a • P.map f = P.map g ↔ a • Q.map f = Q.map g := by
   rw [← cancel_mono (e.hom.app Y), Linear.smul_comp, e.hom.naturality, e.hom.naturality,
     ← Linear.comp_smul, cancel_epi]
 
-end CategoryTheory.Functor
+end CategoryTheory.Iso

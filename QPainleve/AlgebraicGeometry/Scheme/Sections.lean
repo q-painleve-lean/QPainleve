@@ -26,6 +26,11 @@ universe u v
 
 variable {X : Scheme.{u}} {ι : Type v} (U : ι → X.Opens)
 
+/-- An endomorphism over a base fixes all global functions pulled back from that base. -/
+theorem Hom.appTop_appTop_of_comp_eq {S : Scheme.{u}} (p : X ⟶ S) {σ : X ⟶ X}
+    (hp : σ ≫ p = p) (r : Γ(S, ⊤)) : σ.appTop (p.appTop r) = p.appTop r := by
+  rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, hp]
+
 private theorem bijective_appTop_pi_of_disjoint (hcover : ⨆ i, U i = ⊤)
     (hdisj : Pairwise (Function.onFun Disjoint U)) :
     Function.Bijective (RingHom.pi fun i ↦ (U i).ι.appTop.hom) := by

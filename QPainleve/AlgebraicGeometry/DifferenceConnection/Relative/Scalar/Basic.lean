@@ -37,7 +37,7 @@ def scalarHom (c : R) : E ⟶ E :=
     baseRingToGlobalSections_apply]
 
 /-- The action of the units of the base ring on a relative difference connection. -/
-def scalarAut : Rˣ →* Aut E :=
+@[expose] def scalarAut : Rˣ →* Aut E :=
   (baseAut E (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
     (Units.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
 
@@ -61,15 +61,9 @@ theorem map_scalarHom {τ : Y ⟶ Y} [τ.IsOver (Spec (.of S))]
     (hp : p ≫ X ↘ Spec (.of R) = Y ↘ Spec (.of S) ≫ Spec.map (CommRingCat.ofHom φ))
     (c : R) :
     (pullback p e I).map (scalarHom E c) = scalarHom ((pullback p e I).obj E) (φ c) := by
-  apply hom_ext
-  rw [pullback_map_hom]
-  apply ObjectProperty.hom_ext
-  rw [scalarHom_hom]
-  have h := scalarHom_hom E c
-  rw [Scheme.Modules.smul_eq_comp_globalSectionsSmul, Category.id_comp] at h
-  rw [FiniteLocallyFreeSheaf.pullback_map_hom_eq_globalSectionsSmul p _ h,
-    Scheme.Hom.appTop_baseRingToGlobalSections_of_comp_eq hp,
-    Scheme.Modules.smul_eq_comp_globalSectionsSmul, Category.id_comp]
+  unfold scalarHom
+  rw [map_baseAction E _ _ HomIsOver.comp_over (show CommSq p _ _ _ from ⟨hp⟩) e,
+    ← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
   rfl
 
 /-- Pullback transports the action through the homomorphism on units. -/
@@ -84,25 +78,5 @@ theorem mapAut_scalarAut {τ : Y ⟶ Y} [τ.IsOver (Spec (.of S))]
   change (pullback p e I).map (scalarAut E c).asIso.hom = _
   rw [scalarAut_hom, scalarAut_hom]
   exact map_scalarHom E p e φ hp c
-
-/-- The canonical map on units is bijective precisely when each
-automorphism acts on the bundle as a unique unit. -/
-theorem bijective_scalarAut_iff :
-    Function.Bijective (scalarAut E : Rˣ →* Aut E) ↔
-      ∀ a : E ≅ E, ∃! c : Rˣ, (c : R) • 𝟙 E.sheaf.obj = a.hom.hom.hom.hom := by
-  have he (c : Rˣ) (a : Aut E) : scalarAut E c = a ↔
-      (c : R) • 𝟙 E.sheaf.obj = a.asIso.hom.hom.hom.hom := by
-    constructor
-    · rintro rfl
-      rw [scalarAut_hom, scalarHom_hom]
-    · intro h
-      apply Aut.ext
-      apply Iso.ext
-      apply hom_ext
-      apply ObjectProperty.hom_ext
-      rw [scalarAut_hom, scalarHom_hom, h]
-  rw [Function.bijective_iff_existsUnique]
-  exact ⟨fun h a ↦ (existsUnique_congr (fun c ↦ he c (.of a))).mp (h (.of a)),
-    fun h a ↦ (existsUnique_congr (fun c ↦ he c a)).mpr (h a.asIso)⟩
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
