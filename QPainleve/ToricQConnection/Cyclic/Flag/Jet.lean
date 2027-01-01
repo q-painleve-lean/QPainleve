@@ -20,7 +20,7 @@ the ends as well as the intervening full periods.
 public section
 
 open scoped Pointwise
-open Submodule Module
+open Submodule Module LinearEquiv
 
 namespace QPainleve.ToricQConnection.HasCyclicFlag
 
@@ -94,10 +94,8 @@ theorem finite_projective_rankAtStalk_period (hm : 0 < m) (k : ℤ) (j : Fin (r 
     Module.Finite R (U.Subquotient (z • U)) ∧ Module.Projective R (U.Subquotient (z • U)) ∧
       ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient (z • U)) x = m * ∑ i, d i := by
   have H := h.finite_projective_rankAtStalk_stage_subquotient k (m - 1) j j
-  have he := (h.shift k).translate_eq 1 0 j
-  rw [zpow_one, zpow_zero, mul_one, mul_one, mul_zero, add_zero,
-    ← mul_smul ((T) ^ (m : ℤ)), ← zpow_add,
-    add_comm _ k] at he
+  have he := MonomialFiber.variable_smul_parameter (smulOfUnit_commute p z)
+    (smulOfUnit_commute p F) h.relation (smulOfUnit_smul p (C j)) h.cyclic.bezout (h.turn j) k
   dsimp only at H ⊢
   rw [show k + 1 + (↑(m - 1 : ℕ) : ℤ) = k + m by omega, ← he] at H
   refine ⟨H.2.1, H.2.2.1, fun x ↦ ?_⟩

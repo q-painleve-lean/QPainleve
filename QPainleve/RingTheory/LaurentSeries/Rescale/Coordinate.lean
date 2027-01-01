@@ -33,6 +33,10 @@ def coordinate (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
   LinearEquiv.congr_fun
     (map_zpow (DistribMulAction.toModuleAut R M) (unitX : R⸨X⸩ˣ) k).symm x
 
+@[simp] theorem coordinate_symm_apply (x : M) :
+    (coordinate R M).symm x = (unitX : R⸨X⸩ˣ)⁻¹ • x := by
+  simpa using coordinate_zpow_apply (R := R) (-1) x
+
 /-- Semilinearity for rescaling implies the cyclic commutation relation. -/
 theorem mul_coordinate {p : Rˣ} {F : M ≃ₗ[R] M}
     (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) :

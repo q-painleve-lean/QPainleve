@@ -25,7 +25,8 @@ open QPainleve.LaurentSeries TauCeti.LaurentSeries TauCeti Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
-    [IsScalarTower R R⸨X⸩ M]
+
+local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
 
 open LinearEquiv
 
@@ -75,11 +76,11 @@ theorem existsUnique_lattice (hm : 0 < m) (k : ℤ) (j : Fin (r + 1)) :
   let q := k / m
   have hq : (m : ℤ) * q + k % m = k := Int.mul_ediv_add_emod k m
   have he : Z ^ q • (N.toSubmodule.restrictScalars R) = T ^ k • C j := by
-    have e := (h.shift (k % m)).translate_eq q 0 j
-    rw [zpow_zero, mul_one, mul_zero, add_zero,
-      ← mul_smul (T ^ ((m : ℤ) * q)), ← zpow_add, hq] at e
+    have e := MonomialFiber.ordered_smul_parameter (smulOfUnit_commute p Z)
+      (smulOfUnit_commute p F) h.relation (smulOfUnit_smul p (C j)) h.cyclic.bezout (h.turn j)
+      q 0 (k % m)
     rw [hN]
-    exact e
+    rwa [zpow_zero, mul_one, mul_zero, add_zero, add_comm _ (_ * q), hq] at e
   let e := smulOfUnit (M := M) ((unitX : R⸨X⸩ˣ) ^ q)
   have hz : (e.restrictScalars R) = Z ^ q := by
     ext x
@@ -193,8 +194,9 @@ theorem translate_eq (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
     (Z ^ i * F ^ j) • (D.lattice k l).toSubmodule.restrictScalars R =
       (D.lattice (k + (m * i + a * j)) l).toSubmodule.restrictScalars R := by
   obtain ⟨_, _, h⟩ := D.flag
-  rw [(D.shift h.cyclic.bezout k).translate_eq i j l, D.restrictScalars_lattice h.cyclic.bezout,
-    D.restrictScalars_lattice h.cyclic.bezout, ← mul_smul, ← zpow_add, add_comm _ k]
+  rw [D.restrictScalars_lattice h.cyclic.bezout, D.restrictScalars_lattice h.cyclic.bezout]
+  exact MonomialFiber.ordered_smul_parameter (smulOfUnit_commute p Z) (smulOfUnit_commute p F)
+    h.relation (smulOfUnit_smul p _) h.cyclic.bezout (h.turn l) i j k
 
 /-- One period on the projective chain multiplies each step by the
 formal coordinate. -/
