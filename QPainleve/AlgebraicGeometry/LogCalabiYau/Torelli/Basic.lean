@@ -41,9 +41,10 @@ for a torically presented source. This gives the root-free case of
   `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_nef`, and
   `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_boundaryOrthogonal_eq_bot`:
   bidirectional signed Torelli characterizations on root-free `CyclePair`s.
-* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff` and
-  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff_of_nef`: orientation-preserving
-  (`act = 1`) Global Torelli characterizations.
+* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff`,
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff_of_nef`, and
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_one_iff_of_boundaryOrthogonal_eq_bot`:
+  orientation-preserving (`act = 1`) Global Torelli characterizations.
 
 [GHK]: https://arxiv.org/html/1211.6367v5#S2
 -/
@@ -297,5 +298,19 @@ theorem nonempty_signedTorelliPairIso_one_iff_of_nef (hrootP : P.IsRootFree) (hr
         Q.period (ofAdd x) = P.period (ofAdd y)) := by
   simpa only [map_one, Equiv.Perm.one_apply, Units.val_one, zpow_one] using
     P.nonempty_signedTorelliPairIso_iff_of_nef Q 1 G hrootP hrootQ hnefP hnefQ
+
+/-- **Orientation-preserving Global Torelli when `D^⊥ = ⊥`.** Between cycle pairs with trivial
+boundary orthogonal complement, a Picard isometry is induced by an orientation-preserving pair
+isomorphism (`act = 1`) iff it fixes each numbered boundary class and sends an ample class to an
+ample class. -/
+theorem nonempty_signedTorelliPairIso_one_iff_of_boundaryOrthogonal_eq_bot
+    (hbotP : P.boundaryOrthogonal = ⊥) (hbotQ : Q.boundaryOrthogonal = ⊥) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G 1) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime j))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      ∃ H : LineBundleClass Q.surface, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple := by
+  simpa only [map_one, Equiv.Perm.one_apply] using
+    P.nonempty_signedTorelliPairIso_iff_of_boundaryOrthogonal_eq_bot Q 1 G hbotP hbotQ
 
 end QPainleve.CyclePair

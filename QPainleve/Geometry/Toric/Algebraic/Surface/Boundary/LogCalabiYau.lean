@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic

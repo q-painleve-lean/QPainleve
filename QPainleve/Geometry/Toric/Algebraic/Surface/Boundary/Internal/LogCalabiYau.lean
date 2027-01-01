@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.BoundaryOrthogonal
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Recognition
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface

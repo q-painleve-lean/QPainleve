@@ -275,6 +275,40 @@ theorem pairIsoPicardLatticeIsometry_apply {Q : CyclePair k n} (e : P.pair ≅ Q
         (Additive.ofMul (LineBundleClass.pullback (SurfacePair.surfaceIso e).hom a.toMul)) := by
   simp [pairIsoPicardLatticeIsometry, Chow.picardPullbackIsometry_apply]
 
+/-- The identity pair isomorphism induces the identity isometry on `P.picardLattice`. -/
+@[simp]
+theorem pairIsoPicardLatticeIsometry_refl :
+    P.pairIsoPicardLatticeIsometry (Iso.refl P.pair) =
+      TauCeti.IntegralLattice.Isometry.refl P.picardLattice := by
+  apply TauCeti.IntegralLattice.Isometry.carrierEquiv_injective
+  ext x
+  obtain ⟨a, rfl⟩ := P.picardLatticeCarrierEquiv.surjective x
+  simp [TauCeti.IntegralLattice.Isometry.coe_carrierEquiv_apply]
+
+/-- Composing pair isomorphisms composes their Picard lattice isometries contravariantly. -/
+theorem pairIsoPicardLatticeIsometry_trans {Q R : CyclePair k n}
+    (e : P.pair ≅ Q.pair) (f : Q.pair ≅ R.pair) :
+    P.pairIsoPicardLatticeIsometry (e ≪≫ f) =
+      (Q.pairIsoPicardLatticeIsometry f).trans (P.pairIsoPicardLatticeIsometry e) := by
+  apply TauCeti.IntegralLattice.Isometry.carrierEquiv_injective
+  ext x
+  obtain ⟨a, rfl⟩ := R.picardLatticeCarrierEquiv.surjective x
+  simp [TauCeti.IntegralLattice.Isometry.coe_carrierEquiv_apply, LineBundleClass.pullback_comp]
+
+/-- Inverting a pair isomorphism inverts its induced Picard lattice isometry. -/
+@[simp]
+theorem pairIsoPicardLatticeIsometry_symm {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
+    Q.pairIsoPicardLatticeIsometry e.symm = (P.pairIsoPicardLatticeIsometry e).symm := by
+  apply TauCeti.IntegralLattice.Isometry.ext
+  intro x
+  have h := congrArg (fun φ : P.picardLattice.Isometry P.picardLattice ↦ φ x)
+    (P.pairIsoPicardLatticeIsometry_trans e e.symm)
+  rw [Iso.self_symm_id, pairIsoPicardLatticeIsometry_refl,
+    TauCeti.IntegralLattice.Isometry.refl_apply,
+    TauCeti.IntegralLattice.Isometry.trans_apply] at h
+  exact (TauCeti.IntegralLattice.Isometry.symm_apply_apply _ _).symm.trans
+    (congrArg (P.pairIsoPicardLatticeIsometry e).symm h.symm)
+
 /-- The signature of `P.picardLattice` is invariant under surface-pair isomorphisms. -/
 theorem signature_picardLattice_eq_of_pairIso {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
     P.picardLattice.signature = Q.picardLattice.signature :=
@@ -349,6 +383,45 @@ theorem pairIsoBoundaryOrthogonalLatticeIsometry_apply {Q : CyclePair k n} (e : 
         (P.toNumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry
           Q.toNumberedSurfacePair e a) := by
   simp [pairIsoBoundaryOrthogonalLatticeIsometry]
+
+/-- The identity pair isomorphism induces the identity isometry on `P.boundaryOrthogonalLattice`. -/
+@[simp]
+theorem pairIsoBoundaryOrthogonalLatticeIsometry_refl :
+    P.pairIsoBoundaryOrthogonalLatticeIsometry (Iso.refl P.pair) =
+      TauCeti.IntegralLattice.Isometry.refl P.boundaryOrthogonalLattice := by
+  apply TauCeti.IntegralLattice.Isometry.carrierEquiv_injective
+  ext x
+  obtain ⟨a, rfl⟩ := P.boundaryOrthogonalLatticeCarrierEquiv.surjective x
+  simp [TauCeti.IntegralLattice.Isometry.coe_carrierEquiv_apply]
+
+/-- Composing pair isomorphisms composes their boundary-orthogonal lattice isometries
+contravariantly. -/
+theorem pairIsoBoundaryOrthogonalLatticeIsometry_trans {Q R : CyclePair k n}
+    (e : P.pair ≅ Q.pair) (f : Q.pair ≅ R.pair) :
+    P.pairIsoBoundaryOrthogonalLatticeIsometry (e ≪≫ f) =
+      (Q.pairIsoBoundaryOrthogonalLatticeIsometry f).trans
+        (P.pairIsoBoundaryOrthogonalLatticeIsometry e) := by
+  apply TauCeti.IntegralLattice.Isometry.carrierEquiv_injective
+  ext x
+  obtain ⟨a, rfl⟩ := R.boundaryOrthogonalLatticeCarrierEquiv.surjective x
+  simp [TauCeti.IntegralLattice.Isometry.coe_carrierEquiv_apply,
+    NumberedSurfacePair.pairIsoBoundaryOrthogonalIsometry_trans]
+
+/-- Inverting a pair isomorphism inverts its induced boundary-orthogonal lattice isometry. -/
+@[simp]
+theorem pairIsoBoundaryOrthogonalLatticeIsometry_symm {Q : CyclePair k n} (e : P.pair ≅ Q.pair) :
+    Q.pairIsoBoundaryOrthogonalLatticeIsometry e.symm =
+      (P.pairIsoBoundaryOrthogonalLatticeIsometry e).symm := by
+  apply TauCeti.IntegralLattice.Isometry.ext
+  intro x
+  have h := congrArg
+    (fun φ : P.boundaryOrthogonalLattice.Isometry P.boundaryOrthogonalLattice ↦ φ x)
+    (P.pairIsoBoundaryOrthogonalLatticeIsometry_trans e e.symm)
+  rw [Iso.self_symm_id, pairIsoBoundaryOrthogonalLatticeIsometry_refl,
+    TauCeti.IntegralLattice.Isometry.refl_apply,
+    TauCeti.IntegralLattice.Isometry.trans_apply] at h
+  exact (TauCeti.IntegralLattice.Isometry.symm_apply_apply _ _).symm.trans
+    (congrArg (P.pairIsoBoundaryOrthogonalLatticeIsometry e).symm h.symm)
 
 /-- The signature of `P.boundaryOrthogonalLattice` is invariant under surface-pair
 isomorphisms. -/
