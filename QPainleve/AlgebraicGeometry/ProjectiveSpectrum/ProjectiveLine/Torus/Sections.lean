@@ -40,6 +40,15 @@ theorem laurentModuleAt_smul (i : Fin 2) (p : R[T;T⁻¹]) (x : Γ(M, U)) :
     letI := laurentModuleAt R M i
     p • x = torusCoordinateAlgEquiv R i p • x := by rfl
 
+/-- The Laurent action in chart `i` is restriction of the action of regular
+functions on the torus. -/
+theorem isScalarTower_laurentModuleAt_sections (i : Fin 2) :
+    letI := laurentModuleAt R M i
+    letI := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+    IsScalarTower R[T;T⁻¹] Γ(P, U) Γ(M, U) := by
+  let := (torusCoordinateAlgEquiv R i).toRingEquiv.toRingHom.toAlgebra
+  exact IsScalarTower.of_compHom R[T;T⁻¹] Γ(P, U) Γ(M, U)
+
 /-- Laurent linearity in either coordinate implies linearity over
 regular functions on the torus. -/
 theorem map_smul_of_laurentLinear (N : (projectiveLine R).Modules) (i : Fin 2) :
