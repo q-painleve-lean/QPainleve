@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveLineCharts.Over
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Transition
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Gluing
 
@@ -184,8 +183,7 @@ private theorem overlapToSite_fst : (overlapToSite K) ≫ pΓ[V] = pullback.fst 
   let := siteAlgebra K V
   let := (laurentAlgebra K)
   let := (laurentScalarTower K)
-  rw [overlapToSite, Category.assoc, baseChangeProjection_comp_baseChangeProjection,
-    laurentProduct_hom_fst]
+  rw [overlapToSite, Category.assoc, baseChangeProjection_comp, laurentProduct_hom_fst]
 
 @[reassoc]
 private theorem overlapToSite_snd :
@@ -246,8 +244,7 @@ private theorem torusProductToAffine_comp_splitChart (hVU : (V).toOpens ≤ U.to
   let := restrictionMap_comp_algebraMap K U hVU
   apply (isPullback_baseChangeProjection K Γ[U]).hom_ext
   · rw [Category.assoc, hv₁, projectiveLineTorusProductToAffine_fst,
-      Category.assoc, overlapRestriction, baseChangeProjection_comp_baseChangeProjection,
-      overlapToSite_fst]
+      Category.assoc, overlapRestriction, baseChangeProjection_comp, overlapToSite_fst]
   · rw [Category.assoc, hv₂, projectiveLineTorusProductToAffine_snd_assoc, Category.assoc,
       overlapRestriction, (isPullback_baseChangeProjection Γ[U] Γ[V]).w, overlapToSite_snd_assoc,
       RingHom.algebraMap_toAlgebra, CommRingCat.ofHom_hom]

@@ -53,6 +53,21 @@ theorem baseChangeProjection_comp_qShift (q : Aˣ) :
       (qShift B (q.map (algebraMap A B))).hom ≫ baseChangeProjection A B := by
   rw [qShift_def, qShift_def, baseChangeProjection_comp_scalingBy, map_inv]
 
+variable (C : Type u) [CommRing C] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
+
+/-- In a tower of coefficient rings the projective-line base-change projections compose. -/
+@[reassoc]
+theorem baseChangeProjection_comp :
+    baseChangeProjection B C ≫ baseChangeProjection A B = baseChangeProjection A C := by
+  have : IsSeparated (terminal.from (projectiveLine A)) := by
+    rw [← terminal.comp_from (projectiveLine A ↘ Spec (.of A))]
+    infer_instance
+  refine TauCeti.ext_of_isSchemeTheoreticallyDominant (polynomialChartι C 1)
+    (terminal.from _) (terminal.hom_ext _ _) ?_
+  rw [← polynomialPoint_X]
+  simp only [← Category.assoc, polynomialPoint_comp_baseChangeProjection,
+    RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq A B C]
+
 variable (R : Type u) [CommRing R] (q : Rˣ)
 
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
