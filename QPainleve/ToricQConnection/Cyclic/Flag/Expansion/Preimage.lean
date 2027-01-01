@@ -64,6 +64,12 @@ theorem expansionStep_first (k : ℤ) :
     D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
   rw [expansionStep, expansionStep, lattice_first]
 
+-- When the flag is empty, the last index is zero and this rewrite would repeat.
+@[simp] theorem expansionStep_first_of_neZero [NeZero r] (k : ℤ) :
+    D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne r)
+  exact D.expansionStep_first f k
+
 /-- The last step is the preimage of the full ray bound in any cyclic parameter. -/
 theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
     D.expansionStep f k (Fin.last r) =

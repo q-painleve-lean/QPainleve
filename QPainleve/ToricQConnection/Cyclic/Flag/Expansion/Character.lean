@@ -41,50 +41,51 @@ local notation "Y" => toLinearEquiv B.F
 
 variable (D : CyclicEndFlag p F m a t d L)
 
-private theorem map_rayStep (g : W ≃ₗ[R] W) (i j : ℤ)
+private theorem map_expansionStep (g : W ≃ₗ[R] W) (i j : ℤ)
     (hg : ∀ w, f (g • w) = (z ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
-    g • D.rayStep f k l = D.rayStep f (k + (m * i + a * j)) l := by
+    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l := by
   ext w
   obtain ⟨y, rfl⟩ := g.surjective w
   change g • y ∈ _ ↔ g • y ∈ _
-  rw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul, rayStep_def, rayStep_def,
+  rw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul,
+    expansionStep_eq_comap, expansionStep_eq_comap,
     mem_comap, mem_comap, hg, ← D.translate_eq k l i j,
     mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
 
 /-- Each normalized character translates the full ordered ray
 filtration by the degree of the ordered monomial in the local coordinate and shift. -/
-theorem map_character_rayStep {e : ℤ}
+theorem map_character_expansionStep {e : ℤ}
     (hX : ∀ w, f (X • w) = (z ^ e) • f w)
     (hY : ∀ w, f (Y • w) = F • f w)
     (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    (D.rayStep f k l).map (B.lift (Z q (i, j))) =
-      D.rayStep f (k + (m * (e * i) + a * j)) l := by
+    (D.expansionStep f k l).map (B.lift (Z q (i, j))) =
+      D.expansionStep f (k + (m * (e * i) + a * j)) l := by
   rw [← B.characterAction_toLinearMap]
-  change B.characterAction (i, j) • D.rayStep f k l = _
+  change B.characterAction (i, j) • D.expansionStep f k l = _
   rw [B.characterAction_smul]
-  apply D.map_rayStep (i := e * i) (j := j)
+  apply D.map_expansionStep (i := e * i) (j := j)
   intro w
   rw [MulAction.apply_ordered_smul hX hY, zpow_mul]
 
 /-- At zero the global coordinate is the local coordinate. -/
-theorem map_character_rayStep_zero
+theorem map_character_expansionStep_zero
     (hX : ∀ w, f (X • w) = z • f w)
     (hY : ∀ w, f (Y • w) = F • f w)
     (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    (D.rayStep f k l).map (B.lift (Z q (i, j))) =
-      D.rayStep f (k + (m * i + a * j)) l := by
+    (D.expansionStep f k l).map (B.lift (Z q (i, j))) =
+      D.expansionStep f (k + (m * i + a * j)) l := by
   simpa only [one_mul] using
-    D.map_character_rayStep (e := 1) (by rwa [zpow_one]) hY k l i j
+    D.map_character_expansionStep (e := 1) (by rwa [zpow_one]) hY k l i j
 
 /-- At infinity the global coordinate is the inverse local coordinate.
 The law is unchanged if the starting degree is displaced by one period. -/
-theorem map_character_rayStep_infty
+theorem map_character_expansionStep_infty
     (hX : ∀ w, f (X • w) = z⁻¹ • f w)
     (hY : ∀ w, f (Y • w) = F • f w)
     (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    (D.rayStep f (k + m) l).map (B.lift (Z q (i, j))) =
-      D.rayStep f (k + (-(m : ℤ) * i + a * j) + m) l := by
-  rw [D.map_character_rayStep (e := -1) (by rwa [zpow_neg_one]) hY,
+    (D.expansionStep f (k + m) l).map (B.lift (Z q (i, j))) =
+      D.expansionStep f (k + (-(m : ℤ) * i + a * j) + m) l := by
+  rw [D.map_character_expansionStep (e := -1) (by rwa [zpow_neg_one]) hY,
     neg_one_mul, mul_neg, neg_mul, add_right_comm]
 
 end QPainleve.ToricQConnection.CyclicEndFlag

@@ -132,6 +132,14 @@ theorem F_mul_X : (F) * (X) = smulOfUnit q * (X) * (F) := by
 theorem F_mul_inv_X : (F) * (X)⁻¹ = smulOfUnit q⁻¹ * (X)⁻¹ * (F) := by
   simpa only [one_mul, zpow_one, zpow_neg_one] using B.F_zpow_mul_X_zpow 1 (-1)
 
+/-- Reversing the coordinate reverses the commutation scalar. -/
+theorem mul_inv_of_mul_eq_smulOfUnit {z g : M ≃ₗ[R] M}
+    (h : g * z = smulOfUnit q⁻¹ * z * g) :
+    g * z⁻¹ = smulOfUnit q * z⁻¹ * g := by
+  have he := (Operators.ofLinearEquivs h).F_mul_inv_X
+  simpa only [Operators.ofLinearEquivs_X, Operators.ofLinearEquivs_F,
+    toLinearEquiv_ofLinearEquiv, inv_inv] using he
+
 end Operators
 
 end QPainleve.IntegralTorus

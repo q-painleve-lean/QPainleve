@@ -40,26 +40,27 @@ variable {R ι : Type*} [CommRing R]
 local notation "π(" i ")" => (LinearMap.proj i ∘ₗ f)
 
 /-- Simultaneous lattice bounds are exactly intersections of the ray steps. -/
-theorem jointPreimage_eq_iInf_rayStep :
-    jointPreimage D f k j = ⨅ i, (D i).rayStep π(i) (k i) (j i) := by
+theorem jointPreimage_eq_iInf_expansionStep :
+    jointPreimage D f k j = ⨅ i, (D i).expansionStep π(i) (k i) (j i) := by
   ext w
-  simp only [mem_jointPreimage, mem_iInf, mem_rayStep, LinearMap.comp_apply, LinearMap.proj_apply]
+  simp only [mem_jointPreimage, mem_iInf, mem_expansionStep,
+    LinearMap.comp_apply, LinearMap.proj_apply]
 
 /-- Joint separation can be checked on the combined expansion. -/
-theorem iInf₂_rayStep :
-    (⨅ i, ⨅ n : ℤ, (D i).rayStep π(i) (n + k i) (j i)) = LinearMap.ker f := by
-  have he (i : ι) : (⨅ n : ℤ, (D i).rayStep π(i) (n + k i) (j i)) = LinearMap.ker π(i) :=
-    (Equiv.iInf_comp (g := fun n ↦ (D i).rayStep π(i) n (j i)) (Equiv.addRight (k i))).trans
-      ((D i).iInf_rayStep π(i) (j i))
+@[simp↓] theorem iInf₂_expansionStep :
+    (⨅ i, ⨅ n : ℤ, (D i).expansionStep π(i) (n + k i) (j i)) = LinearMap.ker f := by
+  have he (i : ι) : (⨅ n : ℤ, (D i).expansionStep π(i) (n + k i) (j i)) = LinearMap.ker π(i) :=
+    (Equiv.iInf_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
+      ((D i).iInf_expansionStep π(i) (j i))
   simp only [he]
   exact (LinearMap.ker_pi (fun i ↦ π(i))).symm
 
 /-- It suffices to raise all degrees simultaneously. -/
-theorem iInf_jointPreimage :
+@[simp↓] theorem iInf_jointPreimage :
     (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = LinearMap.ker f := by
-  simp only [jointPreimage_eq_iInf_rayStep]
+  simp only [jointPreimage_eq_iInf_expansionStep]
   rw [iInf_comm]
-  exact iInf₂_rayStep D f k j
+  exact iInf₂_expansionStep D f k j
 
 theorem iInf_jointPreimage_eq_bot_iff :
     (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = ⊥ ↔ Function.Injective f := by
@@ -68,15 +69,15 @@ theorem iInf_jointPreimage_eq_bot_iff :
 
 /-- For finitely many rays, lowering all bounds together exhausts the source,
 including when some bounds cut out intermediate steps of a flag. -/
-theorem iSup_jointPreimage [Finite ι] :
+@[simp↓] theorem iSup_jointPreimage [Finite ι] :
     (⨆ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = ⊤ := by
-  let P (n : ℤᵒᵈ) (i : ι) := (D i).rayStep π(i) (OrderDual.ofDual n + k i) (j i)
+  let P (n : ℤᵒᵈ) (i : ι) := (D i).expansionStep π(i) (OrderDual.ofDual n + k i) (j i)
   have ha : Monotone P :=
-    fun _ _ h i ↦ (D i).rayStep_left_antitone π(i) (j i) (add_le_add_left h _)
+    fun _ _ h i ↦ (D i).expansionStep_antitone π(i) (j i) (add_le_add_left h _)
   have he (i : ι) : (⨆ n, P n i) = ⊤ :=
-    (Equiv.iSup_comp (g := fun n ↦ (D i).rayStep π(i) n (j i)) (Equiv.addRight (k i))).trans
-      ((D i).iSup_rayStep π(i) (j i))
-  simp only [jointPreimage_eq_iInf_rayStep]
+    (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
+      ((D i).iSup_expansionStep π(i) (j i))
+  simp only [jointPreimage_eq_iInf_expansionStep]
   change (⨆ n, ⨅ i, P n i) = ⊤
   rw [iSup_iInf_eq_iInf_iSup_of_monotone ha]
   simp [he]

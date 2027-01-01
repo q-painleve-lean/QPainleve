@@ -75,10 +75,27 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  have he := (zeroEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
+  have hp := (zpow_one q)
+  have hi := (B.mem_intertwiners_iff _ f).mp hf
+  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M) • f w := by
+    have e := Operators.toLinearEquiv_ofRescale_X D.semilinear hp
+    rw [zpow_one] at e
+    rw [← e]
+    exact hi.2 w
+  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
+    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
+  have hz : coordinate R M • f.range = f.range := by
+    apply f.coordinate_smul_range_eq_iff.mpr
+    simpa only [neg_mul_neg, one_mul, zpow_one] using
+      Operators.unitX_zpow_smul_range_of_mem_intertwiners hf 1
+  have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
+    L.span_eq_top hz hsp
+  have he := (zeroEquiv t d D.m_pos D.semilinear hc.cyclic hX hY
+    (le_top.trans_eq hd.symm) n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [zeroEquiv_apply] at he
+  rw [funext (zeroEquiv_apply t d D.m_pos D.semilinear hc.cyclic hX hY
+    (le_top.trans_eq hd.symm) n D)] at he
   rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 
@@ -94,10 +111,27 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  have he := (inftyEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
+  have hp := (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))
+  have hi := (B.mem_intertwiners_iff _ f).mp hf
+  have hX (w : W) : f (toLinearEquiv B.X • w) = (coordinate R M)⁻¹ • f w := by
+    have e := Operators.toLinearEquiv_ofRescale_X D.semilinear hp
+    rw [zpow_neg_one] at e
+    rw [← e]
+    exact hi.2 w
+  have hY (w : W) : f (toLinearEquiv B.F • w) = F • f w :=
+    (hi.1 w).trans (Operators.ofRescale_F_apply D.semilinear hp _)
+  have hz : coordinate R M • f.range = f.range := by
+    apply f.coordinate_smul_range_eq_iff.mpr
+    simpa only [neg_mul_neg, one_mul, zpow_one] using
+      Operators.unitX_zpow_smul_range_of_mem_intertwiners hf (-1)
+  have hd := hc.cyclic.step_sup_range_eq_top D.m_pos (mul_coordinate D.semilinear)
+    L.span_eq_top hz hsp
+  have he := (inftyEquiv t d D.m_pos D.semilinear hc.cyclic hX hY
+    (le_top.trans_eq hd.symm) n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [inftyEquiv_apply] at he
+  rw [funext (inftyEquiv_apply t d D.m_pos D.semilinear hc.cyclic hX hY
+    (le_top.trans_eq hd.symm) n D)] at he
   rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
   exact he
 
