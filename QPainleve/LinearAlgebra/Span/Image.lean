@@ -15,7 +15,7 @@ open Submodule
 
 /-- An additive map carrying every source scalar action to a target scalar
 action preserves the span of the image when the source set is enlarged to its span. -/
-theorem Submodule.span_image_span_of_map_smul {R S M N : Type*}
+theorem AddMonoidHom.span_image_span_of_map_smul {R S M N : Type*}
     [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
     (f : M →+ N)
     (hf : ∀ r : R, ∃ t : S, ∀ x, f (r • x) = t • f x) (s : Set M) :

@@ -20,7 +20,7 @@ theorem Submodule.FG.span_image_of_map_smul {R S M N : Type*}
     (hf : ∀ r : R, ∃ t : S, ∀ x, f (r • x) = t • f x) :
     (Submodule.span S (f '' (P : Set M))).FG := by
   obtain ⟨s, hs, rfl⟩ := Submodule.fg_def.mp hP
-  rw [Submodule.span_image_span_of_map_smul f hf]
+  rw [f.span_image_span_of_map_smul hf]
   exact Submodule.fg_span (hs.image f)
 
 /-- For two scalar towers from `R` to `B` through `A` and `S`, the `S`-span
