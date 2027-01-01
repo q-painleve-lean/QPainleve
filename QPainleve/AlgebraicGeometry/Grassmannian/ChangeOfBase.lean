@@ -41,9 +41,7 @@ theorem toSubmodule_grassmannianCongr_baseChange_rangeGrassmannian
         LinearMap.range (((pullback g).map f).globalSectionsMap S) := by
   rw [LinearEquiv.toSubmodule_grassmannianCongr_apply, Module.Grassmannian.toSubmodule_baseChange,
     Hom.rangeGrassmannian_toSubmodule,
-    show (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
-      H.globalSectionsBaseChangeLinearMap N from
-        LinearMap.ext (H.globalSectionsBaseChangeLinearEquiv_apply N hN),
+    H.globalSectionsBaseChangeLinearEquiv_toLinearMap N hN,
     H.map_globalSectionsBaseChangeLinearMap_range f hM]
 
 /-- Over a second affine scheme the direct image of the new cokernel has the same

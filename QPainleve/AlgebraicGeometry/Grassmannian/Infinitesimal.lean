@@ -37,10 +37,11 @@ include hD hs ht
 
 local notation "j(" i "," m ")" => subschemeι (D i ^ m)
 
-variable {k l : ι → ℕ}
-    (hU : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
+section
+
+variable (hU : ∀ i, isFiniteLocallyFree (Spec (.of R))
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel (U i).arrow)))
-    (hV : ∀ i, isVectorBundleOfRank (Spec (.of R)) (l i)
+    (hV : ∀ i, isFiniteLocallyFree (Spec (.of R))
       ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
 
 local notation "π(" S ")" => Limits.pullback.fst (X ↘ Spec (CommRingCat.of R))
@@ -64,18 +65,21 @@ theorem existsUnique_fg_cutsOutOn_forall_pulled_factors [M.IsFiniteType] (f : M 
   have hc : (⨆ i, J i).CutsOutOn (R := R) (fun S _ _ ↦
       ∀ i, (pulled π(S) (V i)).Factors ((pulled π(S) (U i)).arrow ≫ (pullback π(S)).map f)) := by
     exact Ideal.CutsOutOn.iSup (fun i ↦
-      (j(i,n)).cutsOutOn_restrictionTransportIdeal_of_isVectorBundleOfRank
+      (j(i,n)).cutsOutOn_restrictionTransportIdeal_of_isFiniteLocallyFree
         f (U i) (V i) (hV i))
   refine ⟨_, ⟨Submodule.fg_iSup J ?_, hc⟩, fun _ h ↦ h.2.unique hc⟩
   intro i
-  have : Module.Finite R (Module.Dual R (Γ((pullback j(i,n)).obj N, ⊤) ⧸
-      LinearMap.range (((pullback j(i,n)).map (V i).arrow).globalSectionsMap R))) := by
-    rw [← (j(i,n)).restrictionGrassmannian_toSubmodule (V i).arrow R (hV i)]
-    infer_instance
+  obtain ⟨hfV, hpV⟩ := (j(i,n)).finite_projective_quotient_range_restriction
+    (V i).arrow R (hV i)
   exact (j(i,n)).restrictionTransportIdeal_fg f (U i) (V i) (hU i)
 
-variable (hW : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
-    ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
+end
+
+variable {k : ι → ℕ}
+    (hU : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel (U i).arrow)))
+    (hW : ∀ i, isVectorBundleOfRank (Spec (.of R)) (k i)
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel (V i).arrow)))
 
 omit [Finite ι] in
 include hU hW in

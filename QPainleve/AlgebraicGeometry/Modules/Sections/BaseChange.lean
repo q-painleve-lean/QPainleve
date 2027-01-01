@@ -75,9 +75,7 @@ theorem map_tensorSectionsMap_le_iff {A B : X.Modules} (u : A ⟶ M) (v : B ⟶ 
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Hom.globalSectionsMap_apply]
       exact H.globalSectionsBaseChangeLinearEquiv_tensorSectionsMap_eq_app hN a x
   rw [← Submodule.map_le_map_iff_of_injective (f := e.toLinearMap) e.injective,
-    ← Submodule.map_comp, he, show (globalSectionsBaseChangeLinearEquiv H N hN).toLinearMap =
-      H.globalSectionsBaseChangeLinearMap N from
-        LinearMap.ext (H.globalSectionsBaseChangeLinearEquiv_apply N hN),
+    ← Submodule.map_comp, he, H.globalSectionsBaseChangeLinearEquiv_toLinearMap N hN,
     H.map_globalSectionsBaseChangeLinearMap_range v hB,
     Submodule.map_comp, H.map_globalSectionsBaseChangeLinearMap_range u hA,
     ← LinearMap.range_comp, ← Hom.globalSectionsMap_comp]

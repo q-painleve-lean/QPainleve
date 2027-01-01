@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Grassmannian.AffineQuotient
 public import QPainleve.AlgebraicGeometry.Modules.Sections.Pullback
 import QPainleve.RingTheory.Grassmannian.Comap
+import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Pushforward
 
 /-!
 # Grassmannian points on a restriction carrying the quotient
@@ -31,21 +32,43 @@ variable {X Y S : Scheme.{u}} (j : Y ⟶ X) {M N : X.Modules} (f : M ⟶ N)
 
 local notation "η" => Adjunction.unit (pullbackPushforwardAdjunction j)
 
+private def pushforwardCokernelPullbackIso (p : X ⟶ S)
+    [IsIso ((η).app (cokernel f))] :
+    (pushforward p).obj (cokernel f) ≅
+      (pushforward (j ≫ p)).obj (cokernel ((pullback j).map f)) := by
+  let e := asIso ((η).app (cokernel f)) ≪≫
+    (pushforward j).mapIso (PreservesCokernel.iso (pullback j) f)
+  exact (pushforward p).mapIso e ≪≫ (pushforwardComp j p).app _
+
 /-- If restriction recovers the cokernel, then its rank condition over any
 base can be tested using the restricted presentation. -/
 theorem isVectorBundleOfRank_pushforward_cokernel_pullback_iff (p : X ⟶ S)
     [IsIso ((η).app (cokernel f))] (k : ℕ) :
     isVectorBundleOfRank S k ((pushforward (j ≫ p)).obj (cokernel ((pullback j).map f))) ↔
       isVectorBundleOfRank S k ((pushforward p).obj (cokernel f)) := by
-  let e := asIso ((η).app (cokernel f)) ≪≫
-    (pushforward j).mapIso (PreservesCokernel.iso (pullback j) f)
   exact ((isVectorBundleOfRank S k).prop_iff_of_iso
-    ((pushforward p).mapIso e ≪≫ (pushforwardComp j p).app _)).symm
+    (j.pushforwardCokernelPullbackIso f p)).symm
 
 variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))]
     [j.IsOver (Spec (.of R))] [IsAffine Y]
     [((pullback j).obj M).IsQuasicoherent] [((pullback j).obj N).IsQuasicoherent]
     {k : ℕ}
+
+/-- If restriction recovers the cokernel and its direct image is finite locally free,
+the quotient of restricted sections by the image is finite projective over the base. -/
+theorem finite_projective_quotient_range_restriction [IsIso ((η).app (cokernel f))]
+    (h : isFiniteLocallyFree (Spec (.of R))
+      ((pushforward (X ↘ Spec (.of R))).obj (cokernel f))) :
+    Module.Finite R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map f).globalSectionsMap R)) ∧
+    Module.Projective R (Γ((pullback j).obj N, ⊤) ⧸
+      LinearMap.range (((pullback j).map f).globalSectionsMap R)) := by
+  obtain ⟨hf, hp⟩ := finite_projective_globalSections_of_isFiniteLocallyFree_pushforward
+    (R := R) (cokernel ((pullback j).map f)) (by
+      rw [← comp_over j (Spec (.of R))]
+      exact (isFiniteLocallyFree _).prop_of_iso (j.pushforwardCokernelPullbackIso f _) h)
+  let e := (((pullback j).map f).quotientRangeGlobalSectionsEquiv R).symm
+  exact ⟨Module.Finite.equiv e, Module.Projective.of_equiv e⟩
 
 /-- The Grassmannian point on an affine restriction carrying the quotient.
 Only the restricted modules need to be quasi-coherent. -/

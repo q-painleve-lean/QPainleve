@@ -89,15 +89,20 @@ theorem globalSectionsBaseChangeLinearMap_apply (M : X.Modules) (v : S ⊗[R] Γ
     t.cohomologyZeroBaseLinearEquiv_cohomologyPullback (R := R),
     LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
 
+/-- The underlying linear map of the comparison equivalence is the forward comparison. -/
+theorem globalSectionsBaseChangeLinearEquiv_toLinearMap (M : X.Modules)
+    (hM : Function.Bijective (cohomologyBaseChange H M 0)) :
+    (globalSectionsBaseChangeLinearEquiv H M hM).toLinearMap =
+      H.globalSectionsBaseChangeLinearMap M := by
+  refine LinearMap.ext_one_tmul fun m ↦ ?_
+  rw [LinearEquiv.coe_toLinearMap, globalSectionsBaseChangeLinearEquiv_tmul,
+    globalSectionsBaseChangeLinearMap_tmul]
+
 /-- The bijective comparison acts by the forward comparison. -/
 theorem globalSectionsBaseChangeLinearEquiv_apply (M : X.Modules)
     (hM : Function.Bijective (cohomologyBaseChange H M 0)) (v : S ⊗[R] Γ(M, ⊤)) :
     globalSectionsBaseChangeLinearEquiv H M hM v = H.globalSectionsBaseChangeLinearMap M v := by
-  suffices (globalSectionsBaseChangeLinearEquiv H M hM).toLinearMap =
-      H.globalSectionsBaseChangeLinearMap M from DFunLike.congr_fun this v
-  refine LinearMap.ext_one_tmul fun m ↦ ?_
-  rw [LinearEquiv.coe_toLinearMap, globalSectionsBaseChangeLinearEquiv_tmul,
-    globalSectionsBaseChangeLinearMap_tmul]
+  exact DFunLike.congr_fun (H.globalSectionsBaseChangeLinearEquiv_toLinearMap M hM) v
 
 /-- The canonical comparison on sections agrees with base change on zeroth cohomology. -/
 theorem globalSectionsBaseChangeLinearEquiv_baseChange_cohomologyZeroBaseLinearEquiv
