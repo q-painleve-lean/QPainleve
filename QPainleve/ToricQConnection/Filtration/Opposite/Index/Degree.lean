@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.ToricQConnection.Filtration.Opposite.Degree
 public import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Noetherian
+import TauCeti.Logic.Function.Extend
 
 /-! # The maximum index and the saturated degree -/
 
@@ -49,12 +50,10 @@ theorem finite_intersectionStep_zero_of_opposite
       e y ∈ LinearMap.range (sectionsRestrictionLinear F (homOfLE (inf_le_right : A ⊓ C ≤ C)))) :
     Module.Finite R (intersectionStep P 0) := by
   have := finite_cohomology_of_isProper R F 0
-  have ht (w : N) : intersectionStep P 0 ≤ B w 0 := by
-    classical
-    rw [Function.extend_def]
-    split
-    · exact intersectionStep_le P _
-    · exact le_top
+  have ht (w : N) : intersectionStep P 0 ≤ B w 0 :=
+    Function.extend_mem v (u := P) (v := fun _ ↦ ⊤)
+      (S := fun _ ↦ {p | intersectionStep P 0 ≤ p 0})
+      (fun i ↦ intersectionStep_le P i) (fun _ ↦ show intersectionStep P 0 ≤ ⊤ from le_top) w
   let j := Submodule.inclusion (show intersectionStep P 0 ≤ (H) from le_inf (ht u) (ht (-u)))
   have := isNoetherian_of_injective_of_mem_range_sectionsRestrictionLinear hAC
     (e.comp j) (he.comp (Submodule.inclusion_injective _))
