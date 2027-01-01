@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Shift
+public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.ConnectionPoles
 import QPainleve.Algebra.QuantumTorus.Ray.Order
@@ -75,7 +75,7 @@ theorem existsUnique_appₗ_eq_transverseConnection_comp_untwistOnTorus_iff :
       (∀ i, 0 < x (v i) → P i 0 ≠ P i 1 → y (v i) ≤ r * x (v i)) ∧
       (∀ i, x (v i) < 0 → P i 0 ≠ P i 1 → y (v i) ≤ s * (-x (v i))) := by
   let := act
-  rw [transverseConnection_eq,
+  rw [transverseConnection_def,
     PolynomialLattices.existsUnique_appₗ_eq_gluedConnection_comp_untwistOnTorus_iff,
     mapsTo_transverseLattices_chart_image_projectionShift_iff,
     mapsTo_transverseLattices_chart_image_projectionShift_iff]

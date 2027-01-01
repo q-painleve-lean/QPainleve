@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.Algebra.QuantumTorus.Projection.Action
-import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 
 /-!
 # The two transverse lattices under a complementary shift
@@ -48,18 +47,6 @@ local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
 local notation "F" => projectionShift a hy
 local notation "c'" => fun i ↦ c i + y (v i)
-
-/-- Containment of charts is equivalent to containment of the rows at the
-chosen end, including for filtrations with repeated steps. -/
-theorem transverseLattices_chart_le_iff (b : ι → ℤ) (j : Fin 2) :
-    letI := act
-    L(c).chart j ≤ L(b).chart j ↔
-      ∀ i, (if j = 0 then 0 < x (v i) else x (v i) < 0) → P i (c i) ≤ P i (b i) := by
-  let := act
-  rw [← SetLike.coe_subset_coe, coe_transverseLattices_chart, coe_transverseLattices_chart]
-  split
-  · exact subset_halfSpace_iff he ha hD x c b
-  · simpa only [LinearMap.neg_apply, neg_pos] using subset_halfSpace_iff he ha hD (-x) c b
 
 /-- The complementary character takes the two polynomial lattices exactly
 onto those for the cut translated by its values on the rays. -/

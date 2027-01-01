@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
-public import QPainleve.ToricQConnection.Filtration.Transverse.ShiftLattices
+public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Linearization
 
 /-!
@@ -64,23 +64,24 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
+private theorem existsUnique_transverseShiftIso :
+    letI := act
+    ∃! φ : σE ≅ E(c'), φ.hom.appₗ U = L(c).gluedLinearization L(c') F := by
+  let := act
+  exact (L(c).existsUnique_iso_appₗ_eq_gluedLinearization_iff L(c') F
+    (bijective_projectionShift a hy).injective).mpr
+      (image_projectionShift_transverseLattices_chart ha hex hD hq he hu hf hp hx hb c hy)
+
+local notation "H" => existsUnique_transverseShiftIso ha hex hD hq he hu hf hp hx hb c hy
+
 /-- The pullback at `c` is the bundle at the translated cut. -/
-def transverseShiftIso : σE ≅ E(c') := by
-  letI := act
-  exact ((L(c).existsUnique_iso_appₗ_eq_gluedLinearization_iff L(c') F
-    (bijective_projectionShift a hy)).mpr
-      (image_projectionShift_transverseLattices_chart ha hex hD hq he hu hf hp hx hb c hy)).choose
+def transverseShiftIso : σE ≅ E(c') := (H).choose
 
 local notation "e" => transverseShiftIso ha hex hD hq he hu hf hp hx hb c hy
 
 @[simp] theorem transverseShiftIso_hom_appₗ :
     letI := act
-    (e).hom.appₗ U = L(c).gluedLinearization L(c') F := by
-  let := act
-  exact ((L(c).existsUnique_iso_appₗ_eq_gluedLinearization_iff L(c') F
-    (bijective_projectionShift a hy)).mpr
-      (image_projectionShift_transverseLattices_chart ha hex hD hq he hu hf hp hx hb c hy)
-    ).choose_spec.1
+    (e).hom.appₗ U = L(c).gluedLinearization L(c') F := (H).choose_spec.1
 
 @[simp] theorem gluedLaurentEquiv_transverseShiftIso_hom_app (z : Γ(E(c), U)) :
     letI := act
@@ -88,6 +89,25 @@ local notation "e" => transverseShiftIso ha hex hD hq he hu hf hp hx hb c hy
       a (of (ofAdd y)) (L(c).gluedLaurentEquiv z) := by
   let := act
   rw [← Hom.coe_appₗ, transverseShiftIso_hom_appₗ,
+    PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
+    projectionShift_apply]
+
+/-- The shift isomorphism is determined by the complementary character acting
+on Laurent sections. -/
+theorem eq_transverseShiftIso_iff (φ : σE ≅ E(c')) :
+    letI := act
+    φ = e ↔ ∀ z, L(c').gluedLaurentEquiv (φ.hom.app U (σ z)) =
+      a (of (ofAdd y)) (L(c).gluedLaurentEquiv z) := by
+  let := act
+  constructor
+  · rintro rfl
+    exact gluedLaurentEquiv_transverseShiftIso_hom_app ha hex hD hq he hu hf hp hx hb c hy
+  intro hφ
+  apply (H).choose_spec.2
+  ext s
+  obtain ⟨z, rfl⟩ := (bijective_qShiftTorusSections R q E(c)).surjective s
+  apply L(c').gluedLaurentEquiv.injective
+  rw [Hom.coe_appₗ, hφ,
     PolynomialLattices.gluedLaurentEquiv_gluedLinearization_qShiftTorusSections,
     projectionShift_apply]
 
@@ -99,7 +119,7 @@ def transverseConnection : Γ(E(c), U) ≃ₗ[Γ(projectiveLine R, U)] Γ(σE, U
 
 local notation "A" => transverseConnection ha hex hD hq he hu hf hp hx hb c hy
 
-theorem transverseConnection_eq :
+theorem transverseConnection_def :
     letI := act
     A = L(c).gluedConnection L(c) F (bijective_projectionShift a hy) := by rfl
 

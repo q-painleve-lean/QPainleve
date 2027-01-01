@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-public import TauCeti.Algebra.Module.Primitive.Basic
-import Mathlib.Algebra.Module.Submodule.Pointwise
 
 /-! # The order of the steps of an equivariant filtration on a primitive ray -/
 

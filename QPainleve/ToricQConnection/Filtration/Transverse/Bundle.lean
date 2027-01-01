@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.Projection.Basic
 import QPainleve.Algebra.QuantumTorus.Laurent.Projective
+import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 import QPainleve.LinearAlgebra.Dual.Primitive
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
@@ -81,5 +82,23 @@ images of sections of the glued bundle. -/
   unfold transverseLattices
   ext s
   by_cases hj : j = 0 <;> simp [hj]
+
+local notation "L(" e ")" => transverseLattices ha hex hD hq he hu hf hp hx hb e
+local notation "X" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X))
+
+/-- Containment of charts is equivalent to containment of the rows at the
+chosen end, including for filtrations with repeated steps. -/
+theorem transverseLattices_chart_le_iff (b : ι → ℤ) (j : Fin 2) :
+    letI := act
+    L(c).chart j ≤ L(b).chart j ↔
+      ∀ i, (if j = 0 then 0 < x (v i) else x (v i) < 0) → P i (c i) ≤ P i (b i) := by
+  let := act
+  rw [← SetLike.coe_subset_coe, coe_transverseLattices_chart, coe_transverseLattices_chart]
+  split
+  · exact subset_halfSpace_iff (v := v) hD x (fun i _ ↦ he i) (fun i _ ↦ ha i) c b
+  · simpa only [LinearMap.neg_apply, neg_pos] using
+      subset_halfSpace_iff (v := v) hD (-x) (fun i _ ↦ he i) (fun i _ ↦ ha i) c b
 
 end QPainleve.IntegralTorus

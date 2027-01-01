@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Extension
 
 /-!
 # Linearizing a semilinear map between glued polynomial lattices
@@ -109,12 +108,11 @@ theorem gluedConnection_apply_eq_iff (z : Γ(E(K), U)) (w : Γ(E(L), U)) :
       σ (L.gluedLaurentEquiv.symm z) := by
   rw [gluedConnection_apply_eq_iff, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
-include hf in
-/-- For an invertible operator the extension is an isomorphism exactly
-when the images are the entire target lattices. -/
-theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff :
+/-- The linearization extends to an isomorphism precisely when the semilinear
+map is bijective on each pair of corresponding lattices. -/
+theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff_bijOn :
     (∃! φ : σL ≅ E(K), φ.hom.appₗ U = L.gluedLinearization K f) ↔
-      ∀ i, f '' (L.chart i : Set M) = (K.chart i : Set N) := by
+      ∀ i, Set.BijOn f (L.chart i : Set M) (K.chart i : Set N) := by
   have := L.bundle.property.2
   have := K.bundle.property.2
   have := isQuasicoherent_pullback (qShift R q).hom E(L)
@@ -124,8 +122,25 @@ theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff :
     (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R K.bundle.property)]
   apply forall_congr'
   intro i
-  rw [← gluedLaurentEquiv_image_gluedLinearization_chartRange L K f,
-    ← K.gluedLaurentEquiv_image_chartRange, K.gluedLaurentEquiv.injective.image_injective.eq_iff]
-  exact (L.gluedConnection K f hf).symm.toEquiv.image_eq_iff_bijOn.symm
+  rw [← qShiftTorusSections_image_chartRange, ← L.gluedLaurentEquiv_image_chartRange,
+    ← Set.bijOn_comp_iff (bijective_qShiftTorusSections R q E(L)).injective.injOn,
+    ← Set.bijOn_comp_iff L.gluedLaurentEquiv.injective.injOn]
+  have hK : Set.BijOn K.gluedLaurentEquiv (chartRange R E(K) i) (K.chart i : Set N) :=
+    K.gluedLaurentEquiv.toEquiv.image_eq_iff_bijOn.mp (K.gluedLaurentEquiv_image_chartRange i)
+  constructor
+  · intro h
+    simpa only [Function.comp_def, gluedLaurentEquiv_gluedLinearization_qShiftTorusSections]
+      using hK.comp h
+  · intro h
+    have hi : Set.BijOn K.gluedLaurentEquiv.symm (K.chart i : Set N) (chartRange R E(K) i) :=
+      K.gluedLaurentEquiv.toEquiv.bijOn_symm.mpr hK
+    simpa only [Function.comp_def, gluedLinearization_qShiftTorusSections] using hi.comp h
+
+/-- For an injective operator it suffices to test the two chart images. -/
+theorem existsUnique_iso_appₗ_eq_gluedLinearization_iff (hf : Function.Injective f) :
+    (∃! φ : σL ≅ E(K), φ.hom.appₗ U = L.gluedLinearization K f) ↔
+      ∀ i, f '' (L.chart i : Set M) = (K.chart i : Set N) := by
+  rw [existsUnique_iso_appₗ_eq_gluedLinearization_iff_bijOn]
+  exact forall_congr' fun _ ↦ ⟨Set.BijOn.image_eq, fun h ↦ h ▸ hf.bijOn_image⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
