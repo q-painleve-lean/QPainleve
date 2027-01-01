@@ -29,7 +29,7 @@ variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}
 include hz hf h in
 /-- Moving the base variable past an ordered monomial introduces
 the central scalar to the power of the second exponent. -/
-theorem ordered_smul_variable (i j : ℤ) (x : X) :
+theorem _root_.Commute.ordered_smul_variable (i j : ℤ) (x : X) :
     (z ^ i * F ^ j) • (z • x) = p ^ j • z • ((z ^ i * F ^ j) • x) := by
   have he := hz.ordered_comm hf h i j 1 0
   rw [zpow_one, zpow_zero, mul_one, mul_one, zero_mul, sub_zero] at he

@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Cyclic.Restriction
 public import QPainleve.RingTheory.AdicCompletion.Rescale
 import QPainleve.RingTheory.AdicCompletion.FilteredQuotient
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
+import QPainleve.LinearAlgebra.End.PowerFactorization
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.Algebra.Group.Action.Pow
 
@@ -39,7 +40,7 @@ local notation "I" => Ideal.span (singleton t : Set S)
 local notation "W" => AdicCompletion I L
 
 /-- The degree-one operator on the completed lattice. -/
-@[expose] def completedParameter (c : HasCyclicStep z F m a u v L)
+def completedParameter (c : HasCyclicStep z F m a u v L)
     (h : F * z = smulOfUnit p * z * F) (ht : ∀ x : L, (t • x).val = z x.val) :
     Module.End R W :=
   mapFiltered c.parameterMap (mem_pow_smul_top_of_rescale (c.parameterMap_smul h ht))
@@ -52,6 +53,10 @@ def completedTurn (c : HasCyclicStep z F m a u v L)
 
 local notation "T" => completedParameter c h ht
 local notation "G" => completedTurn c h ht
+
+theorem completedParameter_eq_mapFiltered :
+    T = mapFiltered c.parameterMap (mem_pow_smul_top_of_rescale (c.parameterMap_smul h ht)) :=
+  by rfl
 
 @[simp] theorem completedParameter_of (x : L) :
     T (of I L x) = of I L (c.parameterMap x) := by
@@ -129,7 +134,7 @@ theorem injective_completedParameter (hm : 0 < m) :
     Function.Injective T :=
   Module.End.injective_of_pow_apply (g := Algebra.lsmul R R W t)
     (smulOfUnit (p ^ δ) * (G) ^ v) (c.completedParameter_pow_eq_lsmul h ht)
-    (Submodule.isSMulRegular_of_coe_smul z.injective ht).adicCompletion hm
+    (z.injective.isSMulRegular_of_coe_smul ht).adicCompletion hm
 
 /-- A full period on the completion has precisely the coordinate image. -/
 theorem range_completedParameter_pow :
@@ -137,33 +142,27 @@ theorem range_completedParameter_pow :
   Module.End.range_pow_eq_range_of_apply (g := Algebra.lsmul R R W t)
     (smulOfUnit (p ^ δ) * (G) ^ v) (c.completedParameter_pow_eq_lsmul h ht)
 
-theorem smul_mem_range_completedParameter (hm : 0 < m) (x : W) :
-    t • x ∈ LinearMap.range T := by
-  have he : LinearMap.range ((T) ^ m) ≤ LinearMap.range ((T) ^ 1) :=
-    (LinearMap.iterateRange T).monotone hm
-  rw [pow_one, c.range_completedParameter_pow h ht] at he
-  exact he ⟨x, rfl⟩
-
 include h ht in
 /-- The first coordinate layer lies in the parameter image. -/
 theorem smul_top_le_range_parameterMap (hm : 0 < m) :
     ((I) ^ 1 • ⊤ : Submodule S L).restrictScalars R ≤ LinearMap.range c.parameterMap := by
-  have he : LinearMap.range (c.parameterMap ^ m) ≤ LinearMap.range (c.parameterMap ^ 1) :=
-    (LinearMap.iterateRange c.parameterMap).monotone hm
-  rw [pow_one, c.range_parameterMap_pow_eq h ht] at he
-  intro x hx
-  change x ∈ ((I) ^ 1 • ⊤ : Submodule S L) at hx
-  rw [pow_one, mem_span_singleton_smul_top_iff] at hx
-  exact he hx
+  rw [pow_one]
+  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
+    (c.range_parameterMap_pow_eq h ht) hm
 
 /-- The same containment holds after completion. -/
 theorem smul_top_le_range_completedParameter (hm : 0 < m) :
     ((I) ^ 1 • ⊤ : Submodule S W).restrictScalars R ≤ LinearMap.range T := by
-  intro x hx
-  change x ∈ ((I) ^ 1 • ⊤ : Submodule S W) at hx
-  rw [pow_one, mem_span_singleton_smul_top_iff] at hx
-  obtain ⟨y, rfl⟩ := hx
-  exact c.smul_mem_range_completedParameter h ht hm y
+  rw [pow_one]
+  exact Module.End.smul_top_le_range_of_range_pow_eq_range_lsmul
+    (c.range_completedParameter_pow h ht) hm
+
+theorem smul_mem_range_completedParameter (hm : 0 < m) (x : W) :
+    t • x ∈ LinearMap.range T := by
+  apply c.smul_top_le_range_completedParameter h ht hm
+  rw [pow_one]
+  change t • x ∈ ((I) • ⊤ : Submodule S W)
+  exact (mem_span_singleton_smul_top_iff).mpr ⟨x, rfl⟩
 
 local notation "filtered" => mem_pow_smul_top_of_rescale (parameterMap_smul c h ht)
 

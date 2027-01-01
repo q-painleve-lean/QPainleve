@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.AdicCompletion.Rescale
+import QPainleve.LinearAlgebra.End.PowerFactorization
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 
 /-!

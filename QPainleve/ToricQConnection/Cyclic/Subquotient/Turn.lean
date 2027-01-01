@@ -28,10 +28,16 @@ local notation "G" => z ^ (-a) * F ^ (m : ℤ)
 local notation "T" => z ^ u * F ^ v
 
 /-- The raw turn acting on the cyclic quotient. -/
-@[expose] def quotientTurn : Module.End R (L.Subquotient ((T) • L)) :=
+def quotientTurn : Module.End R (L.Subquotient ((T) • L)) :=
   Subquotient.map (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
     (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
       (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
+
+theorem quotientTurn_eq_map :
+    c.quotientTurn rel = Subquotient.map (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
+      (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
+        (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le) :=
+  by rfl
 
 @[simp] theorem quotientTurn_mk (x : L) :
     c.quotientTurn rel (Submodule.Quotient.mk x) =

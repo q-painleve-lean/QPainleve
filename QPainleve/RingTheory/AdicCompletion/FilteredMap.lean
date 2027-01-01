@@ -22,7 +22,7 @@ open Submodule
 
 open AdicCompletion
 
-variable {R S T M N : Type*} [Ring R] [CommRing S] [CommRing T]
+variable {R S T M N : Type*} [Semiring R] [CommRing S] [CommRing T]
     [SMul R S] [SMul R T]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]

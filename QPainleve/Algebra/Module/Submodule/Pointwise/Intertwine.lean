@@ -40,7 +40,7 @@ end LinearMap
 
 /-- Regularity of a scalar on a submodule can be detected through an
 injective operator on the ambient module. -/
-theorem Submodule.isSMulRegular_of_coe_smul {R M S : Type*} [Semiring R]
+theorem Function.Injective.isSMulRegular_of_coe_smul {R M S : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] {L : Submodule R M} [SMul S L]
     {t : S} {g : M → M} (hg : Function.Injective g)
     (ht : ∀ x : L, (t • x).val = g x.val) : IsSMulRegular L t :=

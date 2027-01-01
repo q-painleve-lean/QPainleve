@@ -35,25 +35,28 @@ cyclic lattice, including the normalization of all graded values. -/
 def scalarFlagEquiv :
     {B // IsScalarFlag (c.quotientTurn rel)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B} ≃ {C // HasCyclicFlag p z F m a u v t d L C} :=
-  (Subquotient.scalarFlagEquiv (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
-    (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
-      (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
-    (fun i ↦ (↑(p ^ κ) : R) * t i) d c.step).trans
-    (Equiv.subtypeEquivRight fun _ ↦ ⟨fun h ↦ ⟨rel, c, h⟩, fun h ↦ h.flag⟩)
+  (Equiv.subtypeEquivRight fun B ↦ by rw [c.quotientTurn_eq_map rel]).trans
+    ((Subquotient.scalarFlagEquiv (G).toLinearMap (map_le_iff_le_comap.mp c.turn.le)
+      (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
+        (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)
+      (fun i ↦ (↑(p ^ κ) : R) * t i) d c.step).trans
+      (Equiv.subtypeEquivRight fun _ ↦ ⟨fun h ↦ ⟨rel, c, h⟩, fun h ↦ h.flag⟩))
 
 @[simp] theorem scalarFlagEquiv_apply
     (B : {B // IsScalarFlag (c.quotientTurn rel)
       (fun i ↦ (↑(p ^ κ) : R) * t i) d ⊥ ⊤ B}) (j : Fin (r + 1)) :
-    (c.scalarFlagEquiv rel t d B).val j = Subquotient.intermediate L ((T) • L) (B.val j) :=
-  Subquotient.scalarFlagEquiv_apply ..
+    (c.scalarFlagEquiv rel t d B).val j = Subquotient.intermediate L ((T) • L) (B.val j) := by
+  rw [scalarFlagEquiv, Equiv.trans_apply, Equiv.trans_apply]
+  exact Subquotient.scalarFlagEquiv_apply ..
 
 @[simp] theorem scalarFlagEquiv_symm_apply (C : {C // HasCyclicFlag p z F m a u v t d L C})
     (j : Fin (r + 1)) :
     ((c.scalarFlagEquiv rel t d).symm C).val j =
       iccOrderIsoQuotientOfMapEq (((T) • L).comap L.subtype)
         (by rw [map_comap_subtype, inf_eq_right.mpr c.step])
-        ⟨C.val j, C.property.flag.mem_Icc j⟩ :=
-  Subquotient.scalarFlagEquiv_symm_apply c.step (G).toLinearMap
+        ⟨C.val j, C.property.flag.mem_Icc j⟩ := by
+  rw [scalarFlagEquiv, Equiv.symm_trans_apply, Equiv.symm_trans_apply]
+  exact Subquotient.scalarFlagEquiv_symm_apply c.step (G).toLinearMap
     (map_le_iff_le_comap.mp c.turn.le)
     (map_le_iff_le_comap.mp (c.turn_parameter (smulOfUnit_commute p z)
       (smulOfUnit_commute p F) rel (smulOfUnit_smul p _)).le)

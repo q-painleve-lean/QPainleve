@@ -21,17 +21,25 @@ open Submodule
 
 namespace AdicCompletion
 
-variable {R S M ι : Type*} [Ring R] [CommRing S] [SMul R S]
+variable {R S M ι : Type*} [Semiring R] [CommRing S] [SMul R S]
   [AddCommGroup M] [Module S M] [Module R M] [IsScalarTower R S M]
   {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
   {I : Ideal S} {c : ∀ i, M →ₗ[R] V i} {J : ℕ → Set ι}
+
+private def coefficientLift {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
+    (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) :
+    (M ⧸ (I ^ n • ⊤ : Submodule S M)) →ₗ[R] N :=
+  { QuotientAddGroup.lift (I ^ n • ⊤ : Submodule S M).toAddSubgroup
+    f.toAddMonoidHom (fun _ hx ↦ hf _ hx) with
+    map_smul' r x := by
+      obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+      exact map_smul f r y }
 
 /-- A coefficient determined at finite precision extends to the completion. -/
 def coefficient {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) :
     AdicCompletion I M →ₗ[R] N :=
-  (((I ^ n • ⊤ : Submodule S M).restrictScalars R).liftQ f (fun _ hx ↦ hf _ hx)) ∘ₗ
-    (eval I M n).restrictScalars R
+  coefficientLift f n hf ∘ₗ (eval I M n).restrictScalars R
 
 @[simp] theorem coefficient_of {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (n : ℕ) (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0) (x : M) :
@@ -44,8 +52,7 @@ theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
     (hy : x.val m = Submodule.Quotient.mk y) :
     coefficient f n hf x = f y := by
   have he := val_eq_mk_of_le I h hy
-  exact congrArg (((I ^ n • ⊤ : Submodule S M).restrictScalars R).liftQ f
-    (fun _ hx ↦ hf _ hx)) he
+  exact congrArg (coefficientLift f n hf) he
 
 /-- A coefficient computed at two different levels gives the same linear map. -/
 theorem coefficient_eq {N : Type*} [AddCommGroup N] [Module R N]

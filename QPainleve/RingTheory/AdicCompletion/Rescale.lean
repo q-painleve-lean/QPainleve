@@ -23,7 +23,7 @@ open AdicCompletion
 
 namespace LinearMap
 
-variable {R S M N : Type*} [Ring R] [CommRing S] [SMul R S]
+variable {R S M N : Type*} [Semiring R] [CommRing S] [SMul R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
     {z : S} {c : R}

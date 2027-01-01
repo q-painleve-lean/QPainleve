@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Step
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.End.Basic
-import QPainleve.Algebra.Module.LinearMap.Rescale
+import QPainleve.LinearAlgebra.End.PowerFactorization
 
 /-!
 # The two operators on a cyclic lattice
@@ -25,7 +25,7 @@ open MonomialFiber LinearEquiv Submodule
 
 namespace QPainleve.ToricQConnection.HasCyclicStep
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ} {L : Submodule R M}
     (c : HasCyclicStep z F m a u v L) (h : F * z = smulOfUnit p * z * F)
 
@@ -63,11 +63,11 @@ theorem injective_parameterMap : Function.Injective c.parameterMap :=
 
 theorem mem_range_parameterMap_pow_iff (k : ℕ) (x : L) :
     x ∈ LinearMap.range (c.parameterMap ^ k) ↔ x.val ∈ (T) ^ k • L := by
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact ⟨y.val, y.property, (c.coe_parameterMap_pow k y).symm⟩
-  · rintro ⟨y, hy, he⟩
-    exact ⟨⟨y, hy⟩, Subtype.ext ((c.coe_parameterMap_pow k _).trans he)⟩
+  rw [parameterMap, Module.End.pow_restrict, LinearMap.range_restrict, mem_comap,
+    Submodule.pointwise_smul_def]
+  change _ ∈ Submodule.map _ _ ↔ x.val ∈ Submodule.map ((T) ^ k).toLinearMap L
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, FunLike.coe_pow_eq_iterate]
+  rfl
 
 theorem mem_range_parameterMap_iff (x : L) :
     x ∈ LinearMap.range c.parameterMap ↔ x.val ∈ (T) • L := by
@@ -80,34 +80,33 @@ theorem turnEquiv_parameterMap (x : L) :
   Subtype.ext (DFunLike.congr_fun (turn_mul_parameter (smulOfUnit_commute p z)
     (smulOfUnit_commute p F) h c.bezout) x.val)
 
-variable {S : Type*} [CommRing S] [Algebra R S] [Module S L] [IsScalarTower R S L]
+local notation "δ" => v * u * ((m : ℤ) * ((m : ℤ) - 1) / 2) +
+  (m : ℤ) * a * (v * (v - 1) / 2)
+
+section
+
+variable {S : Type*} [SMul S L]
     {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
 
 include h ht
 
-omit [Algebra R S] [IsScalarTower R S L] in
 theorem parameterMap_smul (x : L) :
     c.parameterMap (t • x) = (↑(p ^ v) : R) • t • c.parameterMap x := by
   apply Subtype.ext
   rw [coe_parameterMap, ht, coe_smul, ht, coe_parameterMap]
-  have he := ordered_smul_variable (smulOfUnit_commute p z) (smulOfUnit_commute p F) h u v x.val
+  have he := (smulOfUnit_commute p z).ordered_smul_variable (smulOfUnit_commute p F) h u v x.val
   rw [smulOfUnit_zpow] at he
   exact he
 
-omit [Algebra R S] [IsScalarTower R S L] in
 theorem turnEquiv_smul (x : L) :
     c.turnEquiv (t • x) = (↑(p ^ (m : ℤ)) : R) • t • c.turnEquiv x := by
   apply Subtype.ext
   rw [coe_turnEquiv, ht, coe_smul, ht, coe_turnEquiv]
-  have he := ordered_smul_variable (smulOfUnit_commute p z) (smulOfUnit_commute p F) h
+  have he := (smulOfUnit_commute p z).ordered_smul_variable (smulOfUnit_commute p F) h
     (-a) m x.val
   rw [smulOfUnit_zpow] at he
   exact he
 
-local notation "δ" => v * u * ((m : ℤ) * ((m : ℤ) - 1) / 2) +
-  (m : ℤ) * a * (v * (v - 1) / 2)
-
-omit [Algebra R S] [IsScalarTower R S L] in
 /-- The full period on the lattice, including the scalar correction. -/
 theorem parameterMap_pow_apply (x : L) :
     (c.parameterMap ^ m) x = (↑(p ^ δ) : R) • t • (c.turnEquiv ^ v) x := by
@@ -120,6 +119,12 @@ theorem parameterMap_pow_apply (x : L) :
   rw [coe_parameterMap_pow, Submodule.coe_smul, ht, hg]
   exact DFunLike.congr_fun he x.val
 
+end
+
+variable {S : Type*} [CommSemiring S] [Algebra R S] [Module S L] [IsScalarTower R S L]
+    {t : S} (ht : ∀ x : L, (t • x).val = z x.val)
+
+include h ht in
 /-- A period of the restricted parameter has precisely the coordinate image. -/
 theorem range_parameterMap_pow_eq :
     LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by

@@ -83,8 +83,4 @@ theorem mem_completedFlagEquiv_symm_iff_of_val_eq (C) (i)
   simp only [completedFlagEquiv_symm_apply, scalarFlagEquiv_symm_apply, mem_comap,
     c.firstReduction_of_val_eq h ht hm hy, mk_mem_iccOrderIsoQuotientOfMapEq_iff]
 
-theorem of_mem_completedFlagEquiv_symm_iff (C) (i) (y : L) :
-    of I L y ∈ ((D).symm C).val i ↔ y.val ∈ C.val i :=
-  c.mem_completedFlagEquiv_symm_iff_of_val_eq h ht hm b d C i rfl
-
 end QPainleve.ToricQConnection.HasCyclicStep

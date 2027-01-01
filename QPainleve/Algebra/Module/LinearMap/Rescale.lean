@@ -62,7 +62,7 @@ theorem LinearEquiv.mem_pow_smul_top_iff_of_rescale {e : M ≃ₗ[R] N} {q : Rˣ
 
 namespace Module.End
 
-variable {f : Module.End R M} {m : ℕ}
+variable {f : Module.End R M}
     (h : ∀ x, f (z • x) = c • z • f x)
 
 include h in
@@ -75,22 +75,6 @@ theorem pow_apply_smul_of_rescale (n : ℕ) (x : M) :
   rw [FunLike.coe_pow_eq_iterate]
   simpa using Function.Semiconj.iterate_left hs n 0 x
 
-/-- An automorphism on the right of a period factorization does not
-affect the image of the period. -/
-theorem range_pow_eq_range_of_apply {g : Module.End R M} (e : M ≃ₗ[R] M)
-    (he : ∀ x, (f ^ m) x = g (e x)) :
-    LinearMap.range (f ^ m) = LinearMap.range g := by
-  rw [show f ^ m = g.comp e.toLinearMap from LinearMap.ext he, LinearEquiv.range_comp]
-
-/-- An injective factorization of a positive period detects injectivity
-of the operator itself. -/
-theorem injective_of_pow_apply {g : Module.End R M} (e : M ≃ₗ[R] M)
-    (he : ∀ x, (f ^ m) x = g (e x)) (hg : Function.Injective g) (hm : 0 < m) :
-    Function.Injective f := by
-  apply Module.End.injective_of_iterate_injective hm.ne'
-  rw [show f ^ m = g.comp e.toLinearMap from LinearMap.ext he]
-  exact hg.comp e.injective
-
 end Module.End
 
 namespace Module.End
@@ -101,6 +85,17 @@ variable {R S M : Type*} [CommSemiring R] [CommSemiring S]
     [Algebra R S] [IsScalarTower R S M]
     (hz : IsSMulRegular M z) (hf : Function.Injective f)
     (hp : LinearMap.range (f ^ m) = LinearMap.range (Algebra.lsmul R R M z))
+
+include hp in
+/-- If a positive power has the image of scalar multiplication, the
+image of the operator contains the corresponding principal layer. -/
+theorem smul_top_le_range_of_range_pow_eq_range_lsmul (hm : 0 < m) :
+    (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range f := by
+  have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
+    (LinearMap.iterateRange f).monotone hm
+  rw [pow_one, hp] at he
+  intro x hx
+  exact he (mem_span_singleton_smul_top_iff.mp hx)
 
 include h hz hf hp in
 /-- Dividing one period by the parameter gives an automorphism rescaling
