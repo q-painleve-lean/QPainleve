@@ -37,7 +37,6 @@ theorem close_eq_vanishingSieve_iff_cutsOutOn (I : Ideal A) :
     let : Algebra R T := ((algebraMap A T).comp (algebraMap R A)).toAlgebra
     have : IsScalarTower R A T := .of_algebraMap_eq' rfl
     have he := mem_close_ofHom_iff_fppfLocally hS T
-    dsimp only at he
     rw [h, mem_vanishingSieve_iff] at he
     exact he.symm
   · intro h

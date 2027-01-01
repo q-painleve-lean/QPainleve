@@ -38,13 +38,16 @@ theorem isAgreementIdeal_app_iff [IsLocallyInjective J p]
 /-- Given local representatives, it suffices to find agreement ideals on
 pairs of representatives. Their common lifting sieve can depend on the pair. -/
 theorem isSeparated_of_exists_isAgreementIdeal_app
-    [IsLocallySurjective J p] (hle : J ≤ fpqcTopology R) (hG : Presieve.IsSeparated J G)
+    [IsLocallySurjective J p] [IsLocallySurjective (fpqcTopology R) p]
+    (hG : Presieve.IsSeparated J G)
     (h : ∀ ⦃B : CommAlgCat.{u} R⦄ (x y : F.obj (op (op B))),
       ∃ I, (H).IsAgreementIdeal U (p.app _ x) (p.app _ y) I) :
     (H).IsSeparated U := by
   refine Functor.isSeparated_iff_existsUnique_isAgreementIdeal.mpr fun B x y ↦ ?_
   have hT := J.intersection_covering (imageSieve_mem J p x) (imageSieve_mem J p y)
-  refine existsUnique_isAgreementIdeal_of_cover (hle _ hT) hG hT ?_
+  have hTfpqc := (fpqcTopology R).intersection_covering
+    (imageSieve_mem (fpqcTopology R) p x) (imageSieve_mem (fpqcTopology R) p y)
+  refine existsUnique_isAgreementIdeal_of_cover hTfpqc hG hT ?_
   rintro C f ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
   rw [← ha, ← hb]
   exact h a b
@@ -63,26 +66,35 @@ theorem fg_agreementIdeal_iff_forall_app [IsLocallySurjective (fpqcTopology R) p
   erw [← ha, ← hb]
   exact ⟨_, h a b, hs.isAgreementIdeal _ _⟩
 
+/-- The diagonal is closed exactly when local equality on each pair of
+representatives is defined by an ideal, without a finiteness condition. -/
+theorem isSeparated_iff_close_equalizerSieve
+    [IsLocallyInjective J p] [IsLocallySurjective J p]
+    [IsLocallySurjective (fpqcTopology R) p] (hG : Presieve.IsSeparated J G) :
+    (H).IsSeparated U ↔ ∀ ⦃B : CommAlgCat.{u} R⦄ (x y : F.obj (op (op B))),
+      ∃ I : Ideal B, J.close (equalizerSieve (F := F) x y) = vanishingSieve B I := by
+  simp only [← isAgreementIdeal_app_iff p hG]
+  exact ⟨fun hs _ _ _ ↦ ⟨_, hs.isAgreementIdeal _ _⟩,
+    isSeparated_of_exists_isAgreementIdeal_app p hG⟩
+
 /-- A locally bijective presentation detects a closed diagonal of finite
 presentation by the local equalities of its sections. The source need not
 be a sheaf or preserve finite products. -/
 theorem exists_isSeparated_and_fg_agreementIdeal_iff_close_equalizerSieve
     [IsLocallyInjective J p] [IsLocallySurjective J p]
-    (hle : J ≤ fpqcTopology R) (hG : Presieve.IsSeparated J G) :
+    [IsLocallySurjective (fpqcTopology R) p] (hG : Presieve.IsSeparated J G) :
     (∃ hs : (H).IsSeparated U, ∀ ⦃B : CommAlgCat.{u} R⦄ (x y : G.obj (op (op B))),
       (hs.agreementIdeal x y).FG) ↔
     ∀ ⦃B : CommAlgCat.{u} R⦄ (x y : F.obj (op (op B))),
       ∃ I : Ideal B, I.FG ∧ J.close (equalizerSieve (F := F) x y) = vanishingSieve B I := by
-  simp only [← isAgreementIdeal_app_iff p hG]
   constructor
   · rintro ⟨hs, hf⟩ B x y
-    exact ⟨_, hf _ _, hs.isAgreementIdeal _ _⟩
+    exact ⟨_, hf _ _, (isAgreementIdeal_app_iff p hG x y _).mp (hs.isAgreementIdeal _ _)⟩
   · intro h
-    have hs := isSeparated_of_exists_isAgreementIdeal_app p hle hG fun B x y ↦
+    have hs := (isSeparated_iff_close_equalizerSieve p hG).mpr fun B x y ↦
       (h x y).imp fun _ hI ↦ hI.2
-    have := isLocallySurjective_of_le hle p ‹IsLocallySurjective J p›
     refine ⟨hs, (fg_agreementIdeal_iff_forall_app p hs).mpr fun B x y ↦ ?_⟩
     obtain ⟨I, hi, hI⟩ := h x y
-    rwa [(hs.isAgreementIdeal _ _).unique hI]
+    rwa [(hs.isAgreementIdeal _ _).unique ((isAgreementIdeal_app_iff p hG x y I).mpr hI)]
 
 end TauCeti.FunctorOfPoints

@@ -55,7 +55,7 @@ theorem existsUnique_isAgreementIdeal_of_cover (hTfpqc : T ∈ fpqcTopology R (o
     (isClosed_equalizerSieve (F := G) (by exact hG) x y) hT fun B f hf ↦ ?_
   obtain ⟨I, hi⟩ := h f hf
   refine ⟨I, ?_⟩
-  rw [← Quiver.Hom.unop_op f.op, pullback_equalizerSieve]
+  rw [pullback_equalizerSieve]
   exact isAgreementIdeal_iff_equalizerSieve_eq.mp hi
 
 end TauCeti.FunctorOfPoints

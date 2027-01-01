@@ -18,11 +18,11 @@ namespace CategoryTheory.Presheaf
 
 variable {C D : Type*} [Category* C] [Category* D] {FD : D → D → Type*}
     {CD : D → Type*} [∀ A B, FunLike (FD A B) (CD A) (CD B)] [ConcreteCategory D FD]
-    {F G : Cᵒᵖ ⥤ D} {J : GrothendieckTopology C} {X Y : Cᵒᵖ}
+    {F G : Cᵒᵖ ⥤ D} {J : GrothendieckTopology C} {X : Cᵒᵖ} {Y : C}
 
 /-- Restricting both sections pulls back their equalizer sieve. -/
-theorem pullback_equalizerSieve (x y : ToType (F.obj X)) (f : X ⟶ Y) :
-    (equalizerSieve x y).pullback f.unop = equalizerSieve (F.map f x) (F.map f y) := by
+@[simp] theorem pullback_equalizerSieve (x y : ToType (F.obj X)) (f : Y ⟶ X.unop) :
+    (equalizerSieve x y).pullback f = equalizerSieve (F.map f.op x) (F.map f.op y) := by
   ext Z g
   simp [Sieve.pullback]
 
@@ -30,7 +30,7 @@ theorem pullback_equalizerSieve (x y : ToType (F.obj X)) (f : X ⟶ Y) :
 theorem isClosed_equalizerSieve (hF : Presieve.IsSeparated J (F ⋙ forget D))
     (x y : ToType (F.obj X)) : J.IsClosed (equalizerSieve x y) := by
   intro Y f hf
-  rw [GrothendieckTopology.covers_iff, ← Quiver.Hom.unop_op f, pullback_equalizerSieve] at hf
+  rw [GrothendieckTopology.covers_iff, pullback_equalizerSieve] at hf
   exact (hF _ hf).ext fun _ _ he ↦ he
 
 /-- A locally injective map preserves and reflects local equality, with
@@ -42,7 +42,7 @@ theorem close_equalizerSieve_app (p : F ⟶ G) [IsLocallyInjective J p]
   · intro Y f hf
     change J.Covers (equalizerSieve (p.app X x) (p.app X y)) f at hf
     change J.Covers (equalizerSieve x y) f
-    rw [GrothendieckTopology.covers_iff, ← Quiver.Hom.unop_op f, pullback_equalizerSieve] at hf ⊢
+    rw [GrothendieckTopology.covers_iff, pullback_equalizerSieve] at hf ⊢
     rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply] at hf
     exact equalizerSieve_mem_of_equalizerSieve_app_mem J p _ _ hf
   · intro Y f hf

@@ -17,11 +17,11 @@ open CategoryTheory Opposite
 
 namespace CategoryTheory.Subfunctor
 
-variable {C : Type*} [Category* C] {F : Cᵒᵖ ⥤ Type*} (G : Subfunctor F) {X Y : Cᵒᵖ}
+variable {C : Type*} [Category* C] {F : Cᵒᵖ ⥤ Type*} (G : Subfunctor F) {X : Cᵒᵖ} {Y : C}
 
 /-- Restricting the section pulls back the sieve of membership. -/
-theorem pullback_sieveOfSection (x : F.obj X) (f : X ⟶ Y) :
-    (G.sieveOfSection x).pullback f.unop = G.sieveOfSection (F.map f x) := by
+@[simp] theorem pullback_sieveOfSection (x : F.obj X) (f : Y ⟶ X.unop) :
+    (G.sieveOfSection x).pullback f = G.sieveOfSection (F.map f.op x) := by
   ext Z g
   simp [Sieve.pullback]
 

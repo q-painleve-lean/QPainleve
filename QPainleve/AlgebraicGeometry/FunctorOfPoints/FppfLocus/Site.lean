@@ -94,10 +94,9 @@ theorem mem_close_iff_fppfLocally {B : CommAlgCat.{u} R} (f : A ⟶ B) :
 structure, without changing its given algebra instance. -/
 theorem mem_close_ofHom_iff_fppfLocally (B : Type u) [CommRing B]
     [Algebra A B] [Algebra R B] [IsScalarTower R A B] :
-    let f : A ⟶ CommAlgCat.of R B := CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B)
-    (fppfTopologyAlgebraic R).close S f.op ↔ FppfLocally Q B := by
-  intro f
-  have he := mem_close_iff_fppfLocally hS f
+    (fppfTopologyAlgebraic R).close S (CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B)).op ↔
+      FppfLocally Q B := by
+  have he := mem_close_iff_fppfLocally hS (CommAlgCat.ofHom (IsScalarTower.toAlgHom R A B))
   change _ ↔ @FppfLocally A _ Q B _ (algebraMap A B).toAlgebra at he
   rwa [toAlgebra_algebraMap] at he
 
