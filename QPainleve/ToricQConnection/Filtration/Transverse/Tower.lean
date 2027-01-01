@@ -116,6 +116,41 @@ local notation "e(" B "," C "," r ")" =>
 local notation "j(" B "," C ")" =>
   AlgebraTensorModule.rTensor R M (Algebra.linearMap B C)
 
+/-- On arbitrary sections the comparison reads off their Laurent coordinates
+in the single tensor product over the original ring. -/
+@[simp] theorem gluedLaurentEquiv_tensorTransversePullbackIso_hom_app :
+    letI := act(S)
+    letI := tower(S)
+    letI := act(A)
+    letI := tower(A)
+    ∀ y : Γ((pullback π(S,A)).obj W(S,c), U(A)),
+      (K(A,c)).gluedLaurentEquiv ((e(S,A,c)).hom.app U(A) y) =
+        (K(S,c)).pullbackLaurentEquiv A bc(S,A) ht(S,A) y := by
+  let := act(S)
+  have := tower(S)
+  let := act(A)
+  have := tower(A)
+  intro y
+  unfold tensorTransversePullbackIso
+  erw [PolynomialLattices.gluedLaurentEquiv_pullbackIso_hom_app]
+
+/-- The inverse comparison preserves Laurent coordinates on all torus sections. -/
+@[simp↓] theorem pullbackLaurentEquiv_tensorTransversePullbackIso_inv_app :
+    letI := act(S)
+    letI := tower(S)
+    letI := act(A)
+    letI := tower(A)
+    ∀ y : Γ(W(A,c), U(A)),
+      (K(S,c)).pullbackLaurentEquiv A bc(S,A) ht(S,A) ((e(S,A,c)).inv.app U(A) y) =
+        (K(A,c)).gluedLaurentEquiv y := by
+  let := act(S)
+  have := tower(S)
+  let := act(A)
+  have := tower(A)
+  intro y
+  unfold tensorTransversePullbackIso
+  erw [PolynomialLattices.pullbackLaurentEquiv_pullbackIso_inv_app]
+
 /-- The transition acts on the Laurent module by changing the coefficient factor. -/
 @[simp↓] theorem tensorTransversePullbackIso_hom_app_pullbackLaurent (z : S ⊗[R] M) :
     letI := act(S)
@@ -176,20 +211,12 @@ directly to the final ring. -/
   have := tower(S)
   let := act(A)
   have := tower(A)
-  rw [pullback_map_comp_eq_iff_forall_baseChangeTorusSections S A
-    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree A
-      (PolynomialLattices.bundle K(A,c)).property)]
-  let L := transverseLattices ha hex hD hq he hu hf hp hx hb c
-  intro z
-  obtain ⟨m, rfl⟩ := L.gluedLaurentEquiv.symm.surjective z
-  rw [← PolynomialLattices.pullbackLaurent_apply S L,
-    ← PolynomialLattices.pullbackLaurent_apply A L]
-  dsimp only [L]
-  erw [transversePullbackIso_hom_app_pullbackLaurent ha hex hD hq he hu hf hp hx hb S c,
-    ← PolynomialLattices.pullbackLaurent_apply A K(S,c),
-    tensorTransversePullbackIso_hom_app_pullbackLaurent ha hex hD hq he hu hf hp hx hb S A c,
-    transversePullbackIso_hom_app_pullbackLaurent ha hex hD hq he hu hf hp hx hb A c]
-  simp only [AlgebraTensorModule.rTensor_tmul, Algebra.linearMap_apply, map_one]
+  unfold tensorTransversePullbackIso
+  rw [transversePullbackIso_def, transversePullbackIso_def]
+  erw [PolynomialLattices.pullback_map_pullbackIso_hom_comp_eq_iff]
+  intro m
+  change j(S,A) ((1 : S) ⊗ₜ[R] m) = (1 : A) ⊗ₜ[R] m
+  rw [AlgebraTensorModule.rTensor_tmul, Algebra.linearMap_apply, map_one]
 
 /-- The transitions satisfy the cocycle equation on the reconstructed bundles themselves.
 No choice of identification between iterated tensor products occurs in this equation. -/
@@ -241,5 +268,17 @@ local notation "inc(" B ")" =>
   erw [PolynomialLattices.gluedLaurentEquiv_glueMap_app,
     PolynomialLattices.gluedLaurentEquiv_glueMap_app]
   simp only [LinearMap.id_apply, LinearEquiv.apply_symm_apply]
+
+/-- The inverse transition takes a cut inclusion back to the pulled-back inclusion. -/
+@[reassoc] theorem tensorTransversePullbackIso_inv_naturality :
+    letI := act(S)
+    letI := act(A)
+    (e(S,A,c)).inv ≫ (pullback π(S,A)).map inc(S) =
+      inc(A) ≫ (e(S,A,l)).inv := by
+  let := act(S)
+  let := act(A)
+  rw [Iso.inv_comp_eq, ← Category.assoc,
+    ← tensorTransversePullbackIso_hom_naturality ha hex hD hq he hu hf hp hx hb S A hl,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 end QPainleve.IntegralTorus

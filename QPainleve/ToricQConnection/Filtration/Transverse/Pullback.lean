@@ -138,6 +138,11 @@ open scoped TorusAtZero
 
 variable (c : ι → ℤ)
 
+local notation "chartEq" => fun j ↦ Eq.trans
+  (Eq.symm (PolynomialLattices.coe_baseChange_chart S L(c) bc ht j))
+  (congrArg (fun J : PolynomialLattices S Mₛ ↦ (J.chart j : Set Mₛ))
+    (baseChange_transverseLattices ha hex hD hq he hu hf hp hx hb S c))
+
 /-- The comparison from pullback of the transverse bundle to the bundle
 rebuilt from the tensor product representation. -/
 def transversePullbackIso :
@@ -147,11 +152,16 @@ def transversePullbackIso :
   have := tower
   let := actS
   have := towerS
-  exact (L(c)).pullbackIso S bc ht (K c) fun j ↦ by
-    rw [← PolynomialLattices.coe_baseChange_chart S _ bc ht,
-      baseChange_transverseLattices]
+  exact (L(c)).pullbackIso S bc ht (K c) chartEq
 
 local notation "e(" r ")" => transversePullbackIso ha hex hD hq he hu hf hp hx hb S r
+
+theorem transversePullbackIso_def :
+    letI := act
+    letI := tower
+    letI := actS
+    letI := towerS
+    e(c) = (L(c)).pullbackIso S bc ht (K c) chartEq := by rfl
 
 @[simp] theorem gluedLaurentEquiv_transversePullbackIso_hom_app (s : Γ(V(c), U)) :
     letI := act
