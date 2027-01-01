@@ -21,10 +21,25 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X�
 
 namespace LinearMap
 
-variable [IsScalarTower R R⸨X⸩ M] {W : Type*} [AddCommGroup W] [Module R W]
+variable [IsScalarTower R R⸨X⸩ M] {W : Type*} [AddCommMonoid W] [Module R W]
     {f : W →ₗ[R] M} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
 
 include hz
+
+section
+
+local notation "act" => Module.compHom M (algebraMap R[T;T⁻¹] R⸨X⸩)
+
+omit [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M] in
+private theorem exists_laurentPolynomial_range
+    (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M)) :
+    letI := act
+    ∃ Q : Submodule R[T;T⁻¹] M, (Q : Set M) = Set.range f ∧
+      (Q : Set M) ⊆ span R⸨X⸩ (L : Set M) := by
+  let := act
+  obtain ⟨Q, he⟩ := (LinearMap.range f).exists_laurentPolynomial_of_unitX_smul_eq hz
+  rw [LinearMap.coe_range] at he
+  exact ⟨Q, he, he.subset.trans (Set.range_subset_iff.mpr hL)⟩
 
 omit [IsScalarTower R R⟦X⟧ M] in
 /-- Every series combination of expansions can be approximated modulo
@@ -32,17 +47,41 @@ the lattice by a single expansion, even for a proper series span. -/
 theorem exists_sub_mem_of_mem_laurentSeries_span_range
     (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M))
     {x : M} (hx : x ∈ span R⸨X⸩ (Set.range f)) : ∃ w, x - f w ∈ L := by
-  let := Module.compHom M (algebraMap R[T;T⁻¹] R⸨X⸩)
+  let := act
   have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ M
-  have := IsScalarTower.to₁₂₄ R R[T;T⁻¹] R⸨X⸩ M
-  obtain ⟨Q, hQ⟩ := (exists_restrictScalars_laurentPolynomial_iff (LinearMap.range f)).mpr hz
-  have he : (Q : Set M) = Set.range f := by
-    rw [← Submodule.coe_restrictScalars R, hQ, LinearMap.coe_range]
-  have hb : (Q : Set M) ⊆ span R⸨X⸩ (L : Set M) := he.subset.trans (Set.range_subset_iff.mpr hL)
+  obtain ⟨Q, he, hb⟩ := exists_laurentPolynomial_range hz hL
   rw [← he] at hx
   obtain ⟨y, hy, hv⟩ := exists_sub_mem_of_mem_laurentSeries_span hb hx
   obtain ⟨w, rfl⟩ := he.subset hy
   exact ⟨w, hv⟩
+
+variable (f) in
+omit [IsScalarTower R R⟦X⟧ M] in
+/-- Expansions lying in a power series submodule generate exactly the
+part of it in the Laurent span. The expansion map may have a kernel. -/
+theorem span_image_preimage_eq_restrictScalars_inf
+    (hL : ∀ w, f w ∈ span R⸨X⸩ (L : Set M)) :
+    span R⟦X⟧ (f '' (f ⁻¹' (L : Set M))) =
+      (span R⸨X⸩ (Set.range f)).restrictScalars R⟦X⟧ ⊓ L := by
+  let := act
+  have := IsScalarTower.of_compHom R[T;T⁻¹] R⸨X⸩ M
+  obtain ⟨Q, he, hb⟩ := exists_laurentPolynomial_range hz hL
+  rw [Set.image_preimage_eq_inter_range, Set.inter_comm, ← he]
+  exact Q.span_inter_eq_restrictScalars_inf hb
+
+end
+
+variable (f) in
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- An expansion recovers a lattice from its preimage when their
+Laurent spans agree, even inside a proper Laurent submodule. -/
+theorem span_image_preimage_eq_of_span_eq
+    (he : span R⸨X⸩ (L : Set M) = span R⸨X⸩ (Set.range f)) :
+    span R⟦X⟧ (f '' (f ⁻¹' (L : Set M))) = L := by
+  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
+  rw [f.span_image_preimage_eq_restrictScalars_inf hz (fun w ↦ by
+    rw [he]; exact subset_span (Set.mem_range_self w)), ← he]
+  exact inf_eq_right.mpr fun _ hx ↦ subset_span hx
 
 omit [IsScalarTower R R⸨X⸩ M] in
 /-- A spanning expansion realizes every principal part. -/
