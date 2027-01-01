@@ -37,11 +37,3 @@ theorem smul_inf_ker_of_intertwines (hh : ∀ y : N, h • y = 0 → y = 0)
   rw [e]
 
 end LinearMap
-
-/-- Regularity of a scalar on a submodule can be detected through an
-injective operator on the ambient module. -/
-theorem Function.Injective.isSMulRegular_of_coe_smul {R M S : Type*} [Semiring R]
-    [AddCommMonoid M] [Module R M] {L : Submodule R M} [SMul S L]
-    {t : S} {g : M → M} (hg : Function.Injective g)
-    (ht : ∀ x : L, (t • x).val = g x.val) : IsSMulRegular L t :=
-  fun x y e ↦ Subtype.ext (hg ((ht x).symm.trans ((congrArg Subtype.val e).trans (ht y))))

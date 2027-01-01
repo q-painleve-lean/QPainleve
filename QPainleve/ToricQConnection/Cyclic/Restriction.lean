@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Step
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.End.Basic
-import QPainleve.LinearAlgebra.End.PowerFactorization
+import QPainleve.LinearAlgebra.End.Power.Factorization
 
 /-!
 # The two operators on a cyclic lattice
@@ -50,6 +50,10 @@ def turnEquiv (c : HasCyclicStep z F m a u v L) : L ≃ₗ[R] L :=
     (c.turnEquiv.symm x).val = (G).symm x.val := by
   apply (G).injective
   rw [← c.coe_turnEquiv, apply_symm_apply, apply_symm_apply]
+
+@[simp] theorem coe_turnEquiv_zpow (k : ℤ) (x : L) :
+    ((c.turnEquiv ^ k) x).val = ((G) ^ k) x.val :=
+  TauCeti.apply_zpow_smul (f := L.subtype) (a := c.turnEquiv) (b := G) c.coe_turnEquiv k x
 
 @[simp] theorem coe_parameterMap_pow (k : ℕ) (x : L) :
     ((c.parameterMap ^ k) x).val = ((T) ^ k) x.val := by
@@ -109,11 +113,8 @@ theorem parameterMap_pow_apply (x : L) :
     (c.parameterMap ^ m) x = (↑(p ^ δ) : R) • t • (c.turnEquiv ^ v) x := by
   have he := parameter_zpow (smulOfUnit_commute p z) (smulOfUnit_commute p F) h c.bezout
   rw [smulOfUnit_zpow, zpow_natCast] at he
-  have hg : ((c.turnEquiv ^ v) x).val = ((z ^ (-a) * F ^ (m : ℤ)) ^ v) x.val :=
-    TauCeti.apply_zpow_smul (f := L.subtype) (a := c.turnEquiv)
-      (b := z ^ (-a) * F ^ (m : ℤ)) c.coe_turnEquiv v x
   apply Subtype.ext
-  rw [coe_parameterMap_pow, Submodule.coe_smul, ht, hg]
+  rw [coe_parameterMap_pow, Submodule.coe_smul, ht, coe_turnEquiv_zpow]
   exact DFunLike.congr_fun he x.val
 
 end
@@ -125,7 +126,8 @@ include h ht in
 /-- A period of the restricted parameter has precisely the coordinate image. -/
 theorem range_parameterMap_pow_eq :
     LinearMap.range (c.parameterMap ^ m) = LinearMap.range (Algebra.lsmul R R L t) := by
-  apply Module.End.range_pow_eq_range_of_apply (smulOfUnit (p ^ δ) * c.turnEquiv ^ v)
+  apply c.parameterMap.range_pow_eq_range_of_apply
+    (smulOfUnit (p ^ δ) * c.turnEquiv ^ v).surjective
   intro x
   rw [c.parameterMap_pow_apply h ht, Algebra.lsmul_apply, smul_comm (↑(p ^ δ) : R) t]
   rfl

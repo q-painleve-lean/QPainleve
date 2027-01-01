@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.AdicCompletion.FilteredMap
+public import QPainleve.RingTheory.AdicCompletion.Filtered.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.RingTheory.AdicCompletion.Basic

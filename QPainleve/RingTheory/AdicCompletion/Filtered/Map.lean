@@ -69,6 +69,16 @@ theorem val_mapFiltered_eq_of_eq {n : ℕ} {x y : AdicCompletion I M} (h : x.val
   obtain ⟨z, hz⟩ := Submodule.Quotient.mk_surjective _ (y.val n)
   rw [val_mapFiltered_of_eq f hf (h.trans hz.symm), val_mapFiltered_of_eq f hf hz.symm]
 
+/-- To compare two outputs at a completed input, one may choose a representative
+of that input separately at each precision. -/
+theorem _root_.AdicCompletion.ext_of_val_mk (x : AdicCompletion I M)
+    {u v : AdicCompletion J N}
+    (h : ∀ n y, x.val n = Submodule.Quotient.mk y → u.val n = v.val n) : u = v := by
+  apply AdicCompletion.ext
+  intro n
+  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
+  exact h n y hy.symm
+
 /-- Two maps of completions preserving every precision agree if they
 agree on the original module. -/
 theorem _root_.AdicCompletion.ext_of_val_eq {g h : AdicCompletion I M → AdicCompletion J N}
@@ -76,33 +86,35 @@ theorem _root_.AdicCompletion.ext_of_val_eq {g h : AdicCompletion I M → AdicCo
     (hh : ∀ n x y, x.val n = y.val n → (h x).val n = (h y).val n)
     (e : ∀ x, g (of I M x) = h (of I M x)) : g = h := by
   funext x
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  rw [hg n x (of I M y) hy.symm, hh n x (of I M y) hy.symm, e]
+  apply AdicCompletion.ext_of_val_mk x
+  intro n y hy
+  rw [hg n x (of I M y) hy, hh n x (of I M y) hy, e]
 
 section
 
 variable {U P : Type*} [CommRing U] [SMul R U] [AddCommGroup P] [Module R P] [Module U P]
     [IsScalarTower R U P] {K : Ideal U}
 
-@[simp] theorem mapFiltered_id (I : Ideal S) (x : AdicCompletion I M) :
+@[simp] theorem _root_.AdicCompletion.mapFiltered_id (x : AdicCompletion I M) :
     mapFiltered (LinearMap.id : M →ₗ[R] M) (I := I) (J := I) (fun _ _ h ↦ h) x = x := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  exact (val_mapFiltered_of_eq _ _ hy.symm).trans hy
+  refine congrFun (AdicCompletion.ext_of_val_eq
+    (g := mapFiltered (LinearMap.id : M →ₗ[R] M) (I := I) (J := I) (fun _ _ h ↦ h))
+    (h := fun a ↦ a) (fun _ _ _ ↦ val_mapFiltered_eq_of_eq _ _) (fun _ _ _ h ↦ h) ?_) x
+  intro y
+  simp
 
 theorem mapFiltered_comp_apply (g : N →ₗ[R] P)
     (hg : ∀ n : ℕ, ∀ x ∈ (J ^ n • ⊤ : Submodule T N), g x ∈ (K ^ n • ⊤ : Submodule U P))
     (x : AdicCompletion I M) :
     mapFiltered g hg (mapFiltered f hf x) =
       mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)) x := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  rw [val_mapFiltered_of_eq _ _ (val_mapFiltered_of_eq f hf hy.symm),
-    val_mapFiltered_of_eq _ _ hy.symm, LinearMap.comp_apply]
+  refine congrFun (AdicCompletion.ext_of_val_eq
+    (g := fun y ↦ mapFiltered g hg (mapFiltered f hf y))
+    (h := mapFiltered (g.comp f) (fun n y hy ↦ hg n _ (hf n y hy)))
+    (fun _ _ _ h ↦ val_mapFiltered_eq_of_eq g hg (val_mapFiltered_eq_of_eq f hf h))
+    (fun _ _ _ ↦ val_mapFiltered_eq_of_eq _ _) ?_) x
+  intro y
+  simp
 
 /-- A filtered left inverse remains a left inverse after completion. -/
 theorem mapFiltered_leftInverse (g : N →ₗ[R] M)
@@ -119,11 +131,14 @@ theorem mapFiltered_restrictScalars [Module S N] [IsScalarTower R S N] (g : M �
     (x : AdicCompletion I M) :
     mapFiltered (g.restrictScalars R) (I := I) (J := I)
       (fun n _ hx ↦ smul_top_le_comap_smul_top (I ^ n) g hx) x = AdicCompletion.map I g x := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  erw [val_mapFiltered_of_eq _ _ hy.symm, map_val_apply, ← hy, LinearMap.reduceModIdeal_apply]
-  rfl
+  refine congrFun (AdicCompletion.ext_of_val_eq
+    (g := mapFiltered (g.restrictScalars R) (I := I) (J := I)
+      (fun n _ hx ↦ smul_top_le_comap_smul_top (I ^ n) g hx))
+    (h := AdicCompletion.map I g) (fun _ _ _ ↦ val_mapFiltered_eq_of_eq _ _) ?_ ?_) x
+  · intro n u v huv
+    rw [map_val_apply, map_val_apply, huv]
+  · intro y
+    erw [mapFiltered_of, restrictScalars_apply, map_of]
 
 end
 
@@ -137,11 +152,16 @@ variable {c : R} {J : Ideal S} {f g : Module.End R M}
 theorem mapFiltered_comp_apply_eq_smul (h : ∀ x, f (g x) = c • g (f x))
     (x : AdicCompletion J M) :
     mapFiltered f hf (mapFiltered g hg x) = c • mapFiltered g hg (mapFiltered f hf x) := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
-  rw [val_mapFiltered_of_eq _ _ (val_mapFiltered_of_eq _ _ hy.symm), val_smul_apply,
-    val_mapFiltered_of_eq _ _ (val_mapFiltered_of_eq _ _ hy.symm), h, Submodule.Quotient.mk_smul]
+  refine congrFun (AdicCompletion.ext_of_val_eq
+    (g := fun y ↦ mapFiltered f hf (mapFiltered g hg y))
+    (h := fun y ↦ c • mapFiltered g hg (mapFiltered f hf y))
+    (fun _ _ _ e ↦ val_mapFiltered_eq_of_eq f hf (val_mapFiltered_eq_of_eq g hg e)) ?_ ?_) x
+  · intro n u v huv
+    rw [val_smul_apply, val_smul_apply, val_mapFiltered_eq_of_eq g hg
+      (val_mapFiltered_eq_of_eq f hf huv)]
+  · intro y
+    simp only [mapFiltered_of, h]
+    exact (of J M).map_smul_of_tower c _
 
 theorem val_mapFiltered_pow_of_eq (m : ℕ) {n : ℕ} {x : AdicCompletion J M} {y : M}
     (hy : x.val n = Submodule.Quotient.mk y) :

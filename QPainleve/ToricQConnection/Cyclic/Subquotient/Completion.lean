@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Completion
 public import QPainleve.ToricQConnection.Cyclic.Subquotient.Turn
-import QPainleve.RingTheory.AdicCompletion.FilteredQuotient
+import QPainleve.RingTheory.AdicCompletion.Filtered.Quotient
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-! # The first cyclic quotient and its turn after completion -/
@@ -53,7 +53,7 @@ local notation "E" => completedQuotientEquiv c h ht hm
   erw [completedQuotientEquiv, LinearEquiv.trans_apply, quotEquivOfEq_mk,
     LinearEquiv.trans_apply, LinearMap.quotientRangeMapFilteredEquiv_mk, quotEquivOfEq_mk]
 
-@[simp] theorem completedQuotientEquiv_symm_mk_of (x : L) :
+theorem completedQuotientEquiv_symm_mk_of (x : L) :
     (E).symm (Submodule.Quotient.mk (of I L x)) = Submodule.Quotient.mk x :=
   (E).symm_apply_eq.mpr (c.completedQuotientEquiv_mk h ht hm x).symm
 
@@ -93,6 +93,9 @@ def firstReduction (hm : 0 < m) : W →ₗ[R] P :=
 
 local notation "π" => firstReduction c h ht hm
 
+@[simp] theorem completedQuotientEquiv_symm_mk (x : W) :
+    (E).symm (Submodule.Quotient.mk x) = π x := by rfl
+
 @[simp] theorem firstReduction_of (x : L) :
     π (of I L x) = Submodule.Quotient.mk x := by
   rw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
@@ -105,12 +108,14 @@ local notation "π" => firstReduction c h ht hm
 the original cyclic quotient class of an arbitrary completed vector. -/
 theorem firstReduction_of_val_eq {x : W} {y : L} (hy : x.val 1 = Submodule.Quotient.mk y) :
     π x = Submodule.Quotient.mk y := by
-  have hc := c.smul_top_le_range_completedParameter h ht hm
-  rw [← c.firstReduction_of h ht hm y, ← LinearMap.sub_mem_ker_iff, ker_firstReduction,
-    completedParameter_eq_mapFiltered]
-  rw [completedParameter_eq_mapFiltered] at hc
-  exact c.parameterMap.sub_of_mem_range_mapFiltered_of_val_eq filtered
-    (Submodule.fg_span_singleton t) hc hy
+  rw [firstReduction, LinearMap.comp_apply, mkQ_apply, LinearEquiv.coe_toLinearMap,
+    completedQuotientEquiv, LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply]
+  rw [LinearEquiv.symm_apply_eq, quotEquivOfEq_mk]
+  exact c.parameterMap.quotientRangeMapFilteredEquiv_symm_mk_of_val_eq filtered
+    (Submodule.fg_span_singleton t) (c.smul_top_le_range_parameterMap h ht hm)
+    (by
+      rw [← completedParameter_eq_mapFiltered]
+      exact c.smul_top_le_range_completedParameter h ht hm) hy
 
 theorem surjective_firstReduction : Function.Surjective π :=
   (E).symm.surjective.comp (Q).mkQ_surjective

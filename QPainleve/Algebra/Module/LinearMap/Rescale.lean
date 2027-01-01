@@ -87,16 +87,16 @@ variable {R S M : Type*} [CommSemiring R] [CommSemiring S]
     (hz : IsSMulRegular M z) (hf : Function.Injective f)
     (hp : LinearMap.range (f ^ m) = LinearMap.range (Algebra.lsmul R R M z))
 
-include hp in
-/-- If a positive power has the image of scalar multiplication, the
+/-- If a positive power covers the image of scalar multiplication, the
 image of the operator contains the corresponding principal layer. -/
-theorem smul_top_le_range_of_range_pow_eq_range_lsmul (hm : 0 < m) :
+theorem smul_top_le_range_of_range_lsmul_le_range_pow
+    (hle : LinearMap.range (Algebra.lsmul R R M z) ≤ LinearMap.range (f ^ m)) (hm : 0 < m) :
     (Ideal.span {z} • ⊤ : Submodule S M).restrictScalars R ≤ LinearMap.range f := by
   have he : LinearMap.range (f ^ m) ≤ LinearMap.range (f ^ 1) :=
     (LinearMap.iterateRange f).monotone hm
-  rw [pow_one, hp] at he
+  rw [pow_one] at he
   intro x hx
-  exact he (mem_span_singleton_smul_top_iff.mp hx)
+  exact hle.trans he (mem_span_singleton_smul_top_iff.mp hx)
 
 include h hz hf hp in
 /-- Dividing one period by the parameter gives an automorphism rescaling

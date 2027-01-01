@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.AdicCompletion.FilteredMap
+public import QPainleve.RingTheory.AdicCompletion.Filtered.Map
 public import QPainleve.Algebra.Module.LinearMap.Rescale
 import TauCeti.Algebra.Group.Action.Basic
 
@@ -40,12 +40,11 @@ include h
 theorem mapFiltered_smul_of_rescale (x : AdicCompletion I M) :
     mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h) (z • x) =
       c • z • mapFiltered f (LinearMap.mem_pow_smul_top_of_rescale h) x := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
+  apply AdicCompletion.ext_of_val_mk x
+  intro n y hy
   have he : (z • x).val n = Submodule.Quotient.mk (z • y) := by
     rw [val_smul_apply, Submodule.Quotient.mk_smul, hy]
   rw [val_mapFiltered_of_eq _ _ he, val_smul_apply, val_smul_apply,
-    val_mapFiltered_of_eq _ _ hy.symm, h, Submodule.Quotient.mk_smul, Submodule.Quotient.mk_smul]
+    val_mapFiltered_of_eq _ _ hy, h, Submodule.Quotient.mk_smul, Submodule.Quotient.mk_smul]
 
 end LinearMap
