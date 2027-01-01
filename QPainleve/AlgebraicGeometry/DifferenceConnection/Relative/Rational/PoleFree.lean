@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.SingularSupport
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.PoleFree
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Rational
-public import TauCeti.AlgebraicGeometry.DifferenceConnection.SingularSupport
 
 /-! # Rationalization of pole-free connections on integral schemes -/
 
@@ -25,22 +25,6 @@ open FiniteLocallyFreeSheaf RelativeDifferenceConnection
 variable {X : Scheme.{u}} [IsIntegral X] (σ : X ≅ X)
 local notation "I" => (⊤ : X.IdealSheafData)
 local notation "G" => genericFiber X
-local notation "P" => FiniteLocallyFreeSheaf.pullback (Iso.hom σ)
-
-namespace RationalDifferenceConnection
-
-variable {σ} (A : RationalDifferenceConnection σ)
-
-/-- Empty singular support characterizes the existence of a unique global
-linear connection isomorphism on the given bundle. -/
-theorem existsUnique_mapIso_eq_connectionIso_iff :
-    (∃! d : A.bundle ≅ (P).obj A.bundle, (G).mapIso d = A.connectionIso) ↔
-      A.singularSupport = ∅ := by
-  rw [existsUnique_genericFiber_mapIso_eq_iff_forall_point, Set.eq_empty_iff_forall_notMem]
-  exact forall_congr' fun x ↦ (connectionIso_map_localLattice_eq_iff_image_frobenius_eq A x).trans
-    (A.notMem_singularSupport_iff x).symm
-
-end RationalDifferenceConnection
 
 namespace RelativeDifferenceConnection
 
