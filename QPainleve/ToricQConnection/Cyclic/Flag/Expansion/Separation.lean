@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Tensor
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-!
@@ -106,6 +107,8 @@ theorem iInf_baseChange_jointPreimage_eq_bot
 
 local notation "lat(" a "," k "," j ")" => Submodule.restrictScalars R
   (ProjectiveLattice.toSubmodule (lattice (D a) (k a) (j a)))
+local notation "sp(" k "," j ")" => fun a ↦
+  ProjectiveLattice.span_eq_top (lattice (D a) (k a) (j a))
 local notation "pr(" a ")" => LinearMap.comp (LinearMap.proj a) (expn)
 local notation "tests(" S "," k "," j ")" => LinearMap.pi fun a ↦
   Submodule.mkQ (Submodule.baseChange S lat(a,k,j)) ∘ₗ LinearMap.baseChange S pr(a)
@@ -121,7 +124,8 @@ theorem ker_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π)
   let := sectionsBaseModule R M U
   have hz := unitX_smul_range_torusExpansionComponents R i π
   have hf := (span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs)
-  rw [ker_pi_mkQ_comp_baseChange S _ (surjective_local_reduction D hz hf k j),
+  rw [ker_pi_mkQ_comp_baseChange S _
+    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf sp(k,j)),
     jointPreimage_eq_iInf]
   simp only [LinearMap.ker_pi, LinearMap.ker_comp, Submodule.ker_mkQ]
 
@@ -134,10 +138,10 @@ theorem surjective_pi_mkQ_baseChange_torusExpansion (hs : Function.Surjective π
     Function.Surjective (tests(S,k,j)) := by
   let := sectionsBaseModule R M U
   apply Submodule.surjective_pi_mkQ_comp_baseChange
-  exact surjective_local_reduction D
+  exact LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top
     (unitX_smul_range_torusExpansionComponents R i π)
     ((span_range_torusExpansionComponents R i π).trans (LinearMap.range_eq_top.mpr hs))
-    k j
+    sp(k,j)
 
 /-- After arbitrary scalar extension, all principal-part tests on
 one end together give an injective map. -/

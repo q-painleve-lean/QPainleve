@@ -25,7 +25,29 @@ open TensorProduct LinearMap
 namespace Submodule
 
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (S : Type*) [Ring S] [Algebra R S]
+
+section
+
+variable (S : Type*) [Semiring S] [Algebra R S] [Finite ι] (P : ι → Submodule R M)
+
+local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (P i))
+
+/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
+theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_flat_cokernel_pi_mkQ S)
+
+/-- For a surjective diagonal, extension of the intersection as an image
+commutes with recomputing the intersection. -/
+theorem baseChange_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
+  baseChange_eq_iInf_of_range_lTensor_eq_iInf
+    (range_lTensor_iInf_of_surjective_pi_mkQ S hs)
+
+end
+
+variable (S : Type*) [Ring S] [Algebra R S]
 
 section
 
@@ -97,19 +119,6 @@ theorem piQuotientBaseChange_comp :
 theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
     Function.Surjective ΔS := by
   simpa using surjective_pi_mkQ_comp_baseChange S P (g := fun _ ↦ LinearMap.id) hs
-
-/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
-theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
-  baseChange_eq_iInf_of_range_lTensor_eq_iInf
-    (range_lTensor_iInf_of_flat_cokernel_pi_mkQ S)
-
-/-- For a surjective diagonal, extension of the intersection as an image
-commutes with recomputing the intersection. -/
-theorem baseChange_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
-  baseChange_eq_iInf_of_range_lTensor_eq_iInf
-    (range_lTensor_iInf_of_surjective_pi_mkQ S hs)
 
 /-- Fix the tensor base for quotients of the product of extended quotients. -/
 local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup

@@ -60,8 +60,7 @@ theorem range_lTensor_comap_pi_restrictScalars (V : Type*) [AddCommMonoid V] [Mo
   rw [comap_pi_eq_iInf]
   exact range_lTensor_iInf_of_surjective_pi_mkQ V (surjective_pi_mkQ_comap_lattice hz hf hL)
 
-variable (S : Type*) [Ring S] [Algebra R S]
-
+variable (S : Type*) [Ring S] [Algebra R S] in
 omit [Finite ι] hL in
 /-- The extended test on each row can be computed by extending its
 denominator and testing the extended expansion. -/
@@ -73,6 +72,8 @@ theorem baseChange_comap_lattice (i : ι)
   rw [← LinearMap.range_eq_top, LinearMap.range_comp,
     Submodule.map_mkQ_eq_top, sup_comm]
   exact range_proj_comp_sup_lattice hz hf i hLi
+
+variable (S : Type*) [Semiring S] [Algebra R S]
 
 /-- Scalar extension commutes with the intersection of the tests. -/
 theorem baseChange_comap_pi_restrictScalars :
@@ -88,6 +89,7 @@ def comapPiBaseChangeEquiv
     (hf : span R⸨X⸩ (Set.range f) = ⊤)
     (hL : ∀ i, span R⸨X⸩ (L i : Set (M i)) = ⊤) :
     S ⊗[R] ↥(C) ≃ₗ[S] ↥(⨅ i, (row(i)).baseChange S) :=
+  let : AddCommGroup S := Module.addCommMonoidToAddCommGroup R
   ((C).baseChangeEquivOfInjective
     ((isPure_subtype_comap_pi_restrictScalars hz hf hL).lTensor_injective S)).trans
       (LinearEquiv.ofEq _ _ (baseChange_comap_pi_restrictScalars hz hf hL S))
