@@ -12,6 +12,16 @@ public import QPainleve.LinearAlgebra.Span.Basic
 
 public section
 
+/-- Transport finite generation along an additive map that intertwines scalar actions. -/
+theorem Submodule.FG.span_image_of_map_smul {R S M N : Type*}
+    [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
+    {P : Submodule R M} (hP : P.FG) (f : M →+ N)
+    (hf : ∀ r : R, ∃ t : S, ∀ x, f (r • x) = t • f x) :
+    (Submodule.span S (f '' (P : Set M))).FG := by
+  obtain ⟨s, hs, rfl⟩ := Submodule.fg_def.mp hP
+  rw [Submodule.span_image_span_of_map_smul f hf]
+  exact Submodule.fg_span (hs.image f)
+
 /-- For two scalar towers from `R` to `B` through `A` and `S`, the `S`-span
 of an `A`-linear image of a finitely generated `R`-submodule is finitely generated.
 The target needs no chosen `R`-module structure. -/
@@ -23,7 +33,6 @@ theorem Submodule.FG.span_image_of_tower {R A S B M N : Type*}
     [AddCommMonoid N] [Module A N] [Module S N] [MulAction B N]
     [IsScalarTower A B N] [IsScalarTower S B N]
     {P : Submodule R M} (hP : P.FG) (f : M →ₗ[A] N) :
-    (Submodule.span S (f '' (P : Set M))).FG := by
-  obtain ⟨s, hs, rfl⟩ := Submodule.fg_def.mp hP
-  rw [Submodule.span_image_span_of_tower (B := B)]
-  exact Submodule.fg_span (hs.image f)
+    (Submodule.span S (f '' (P : Set M))).FG :=
+  hP.span_image_of_map_smul f.toAddMonoidHom
+    (fun r ↦ ⟨r • (1 : S), f.map_smul_eq_smul_one_smul_of_tower (B := B) r⟩)
