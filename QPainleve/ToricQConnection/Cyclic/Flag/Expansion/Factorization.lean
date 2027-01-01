@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import QPainleve.Logic.Predicate
+import TauCeti.LinearAlgebra.Span.AddMonoidHom
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
@@ -74,15 +75,12 @@ private theorem semiconj_of_comp_eq
       Submodule.map_top,
       LinearMap.range_eq_top.mpr hp]
   intro y
-  have hy : y ∈ span R⸨X⸩ (π '' Set.range (torusExpansion R M i)) := by rw [hs]; exact mem_top
-  induction hy using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨v, hv, e⟩ := hy
-    obtain ⟨x, hx⟩ := hv
-    rw [← e, ← hx, ← hF, he, hG, he]
-  | zero => rw [map_zero, map_zero, map_zero]
-  | add v w _ _ hv hw => rw [map_add, map_add, map_add, map_add, hv, hw]
-  | smul a v _ hv => rw [D.semilinear, c.map_smul, hv, c.map_smul, E.semilinear]
+  refine DFunLike.congr_fun (AddMonoidHom.ext_of_span_eq_top hs
+    (f := c.toAddMonoidHom.comp F.toLinearMap.toAddMonoidHom)
+    (g := G.toLinearMap.toAddMonoidHom.comp c.toAddMonoidHom) ?_) y
+  rintro t _ ⟨_, ⟨x, rfl⟩, rfl⟩
+  change c (F (t • π (torusExpansion R M i x))) = G (c (t • π (torusExpansion R M i x)))
+  rw [D.semilinear, c.map_smul, c.map_smul, E.semilinear, ← hF, he, hG, he]
 
 /-- On any ray the map is forced by the filtration on torus sections.
 Testing a single degree per flag position suffices for all translates. -/

@@ -80,13 +80,9 @@ theorem forall_mem_iff_of_expansion_iff_existsUnique
       hz hf hp hL hK (b := b)).mp fun w ↦ (h w).mp
     obtain ⟨d, ⟨hd, hd'⟩, _⟩ := (forall_mem_imp_of_expansion_iff_existsUnique
       hz hf hb hk hl (b := π)).mp fun w ↦ (h w).mpr
-    have h₁ (x : M) : d (c x) = x := by
-      obtain ⟨y, rfl⟩ := hp x
-      rw [← comp_apply c π, hc, ← comp_apply, hd]
-    have h₂ (x : N) : c (d x) = x := by
-      obtain ⟨y, rfl⟩ := hb x
-      rw [← comp_apply d b, hd, ← comp_apply, hc]
-    let e : M ≃ₗ[R⸨X⸩] N := ⟨c, d, h₁, h₂⟩
+    let e : M ≃ₗ[R⸨X⸩] N := LinearEquiv.ofLinearMap c d
+      (by rw [← cancel_right hb, id_comp]; change c.comp (d.comp b) = b; rw [hd, hc])
+      (by rw [← cancel_right hp, id_comp]; change d.comp (c.comp π) = π; rw [hc, hd])
     refine ⟨e, ⟨hc, e.toEquiv.bijOn' hc' hd'⟩, ?_⟩
     rintro e' ⟨he, _⟩
     exact LinearEquiv.toLinearMap_injective ((cancel_right hp).mp (he.trans hc.symm))

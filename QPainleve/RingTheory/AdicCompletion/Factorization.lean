@@ -7,7 +7,7 @@ module
 
 
 public import QPainleve.RingTheory.AdicCompletion.Separated
-import Mathlib.LinearAlgebra.Isomorphisms
+import TauCeti.LinearAlgebra.Quotient.Lift
 
 /-!
 # Factoring through a projection by one lattice test
@@ -54,14 +54,12 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage (hp : Function.Surjective π)
     refine eq_zero_of_range_subset_isHausdorff hz hK ?_
     rintro _ ⟨x, rfl⟩
     exact h (show π x ∈ L by rw [mem_ker.mp x.property]; exact hL)
-  have hk : ker π ≤ ker b := fun x hx ↦ mem_ker.mpr (DFunLike.congr_fun he ⟨x, hx⟩)
-  let c := π.liftOfSurjective hp ⟨b, hk⟩
-  have hc (x : V) : c (π x) = b x := equivOfSurjective_apply hp hk
-  refine ⟨c, ⟨LinearMap.ext hc, ?_⟩, ?_⟩
-  · intro y hy
-    obtain ⟨x, rfl⟩ := hp y
-    rw [hc]
-    exact h hy
-  · exact fun _ hd ↦ (cancel_right hp).mp (hd.1.trans (LinearMap.ext hc).symm)
+  obtain ⟨c, hc, hu⟩ := (existsUnique_comp_eq_iff_ker_le b π hp).mpr
+    (le_ker_iff_comp_subtype_eq_zero.mpr he)
+  refine ⟨c, ⟨hc, ?_⟩, fun _ hd ↦ hu _ hd.1⟩
+  intro y hy
+  obtain ⟨x, rfl⟩ := hp y
+  rw [← comp_apply, hc]
+  exact h hy
 
 end LinearMap
