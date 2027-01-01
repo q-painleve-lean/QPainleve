@@ -25,22 +25,30 @@ variable {R S U V : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [AddCommMonoid V] [Module S⟦X⟧ V] [Module S⸨X⸩ V] [IsScalarTower S⟦X⟧ S⸨X⸩ V]
 local notation "τ₀" => HahnSeries.mapRingHom (Γ := ℤ) (algebraMap R S)
 
-/-- View the extension of a power series submodule inside the new
-punctured module. The map is defined without requiring injectivity. -/
-def liftLaurentCoefficients (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U) :
-    S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V :=
-  let g := f.restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
+/-- Restrict a Laurent coefficient map to the corresponding power series rings. -/
+def restrictLaurentCoefficients (f : U →ₛₗ[τ₀] V) : U →ₛₗ[algebraMap R⟦X⟧ S⟦X⟧] V :=
+  f.restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
     (by
       intro a
       exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
         (algebraMap R S)) a)
-  (g.comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
+
+@[simp] theorem coe_restrictLaurentCoefficients (f : U →ₛₗ[τ₀] V) :
+    ⇑f.restrictLaurentCoefficients = ⇑f := by
+  unfold restrictLaurentCoefficients
+  exact LinearMap.coe_restrictScalarsₛₗ _ _
+
+/-- View the extension of a power series submodule inside the new
+punctured module. The map is defined without requiring injectivity. -/
+def liftLaurentCoefficients (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U) :
+    S⟦X⟧ ⊗[R⟦X⟧] P →ₗ[S⟦X⟧] V :=
+  (f.restrictLaurentCoefficients.comp P.subtype).liftBaseChangeSemilinear (σ := RingHom.id S⟦X⟧)
 
 @[simp] theorem liftLaurentCoefficients_tmul (f : U →ₛₗ[τ₀] V) (P : Submodule R⟦X⟧ U)
     (a : S⟦X⟧) (x : P) :
     f.liftLaurentCoefficients P (a ⊗ₜ[R⟦X⟧] x) = a • f x := by
   simp only [liftLaurentCoefficients, liftBaseChangeSemilinear_tmul, RingHom.id_apply,
-    comp_apply, restrictScalarsₛₗ_apply, Submodule.subtype_apply]
+    comp_apply, coe_restrictLaurentCoefficients, Submodule.subtype_apply]
 
 end LinearMap
 

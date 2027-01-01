@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.BaseChange
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Lattice
 public import QPainleve.RingTheory.LaurentSeries.Lattice.CoefficientMap
-import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-! # Formal chart lattices after arbitrary changes of coefficients -/
@@ -39,12 +38,9 @@ open Submodule
 arbitrary sheaf of modules. -/
 theorem mapsTo_baseChangeTorusExpansion_formalChart :
     Set.MapsTo (baseChangeTorusExpansion S M i) (formalChart R M i) (formalChart S B(M) i) := by
-  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
-    (by
-      intro a
-      exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
-        (algebraMap R S)) a)
-  have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _
+  let f := (baseChangeTorusExpansion S M i).restrictLaurentCoefficients
+  have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) :=
+    LinearMap.coe_restrictLaurentCoefficients _
   rw [Set.mapsTo_iff_image_subset, formalChart_eq_span, ← hf, ← span_le (R := S⟦X⟧),
     span_image_span, span_le]
   rintro _ ⟨_, ⟨_, ⟨x, rfl⟩, rfl⟩, rfl⟩
@@ -64,17 +60,14 @@ theorem formalChart_pullback_eq_span [M.IsQuasicoherent] :
   let := laurentModuleAt S B(M) i
   let := sectionsBaseModule S B(M) U(S)
   have := isScalarTower_laurentModule S B(M) i
-  let f := (baseChangeTorusExpansion S M i).restrictScalarsₛₗ (τ := algebraMap R⟦X⟧ S⟦X⟧)
-    (by
-      intro a
-      exact DFunLike.congr_fun (TauCeti.LaurentSeries.mapRingHom_comp_algebraMap
-        (algebraMap R S)) a)
+  let f := (baseChangeTorusExpansion S M i).restrictLaurentCoefficients
   let g := (torusExpansion S B(M) i).restrictScalars S
   rw [formalChart_eq_span, formalChart_eq_span, chartRange_pullback_eq_span_baseChangeTorusSections]
-  have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) := LinearMap.coe_restrictScalarsₛₗ _ _
+  have hf : ⇑f = ⇑(baseChangeTorusExpansion S M i) :=
+    LinearMap.coe_restrictLaurentCoefficients _
   have hg : ⇑g = ⇑(torusExpansion S B(M) i) := rfl
   rw [← hf, ← hg, span_image_span, span_image_span, Set.image_image, Set.image_image]
-  simp only [f, g, LinearMap.restrictScalarsₛₗ_apply, LinearMap.restrictScalars_apply,
+  simp only [f, g, LinearMap.coe_restrictLaurentCoefficients, LinearMap.restrictScalars_apply,
     baseChangeTorusExpansion_torusExpansion]
 
 variable {M} (hM : isFiniteLocallyFree (projectiveLine R) M)
