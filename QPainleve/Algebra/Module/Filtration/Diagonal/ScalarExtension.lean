@@ -95,6 +95,21 @@ variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 attribute [local instance] Submodule.extendedGroup
 
+/-- A surjective cut retains its finite projective kernel over any algebra
+preserving injectivity of the kernel inclusion. -/
+theorem finite_projective_intersectionStep_baseChange_of_injective [Finite ι]
+    {P : ι → ℤ → Submodule R M} {d : ι → ℤ}
+    (hs : Surjective (filtrationDiagonal P d))
+    (hi : Injective ((intersectionStep P d).subtype.lTensor S))
+    [hf : Module.Finite R (intersectionStep P d)] [hp : Projective R (intersectionStep P d)] :
+    let G i n := (P i n).baseChange S
+    Surjective (filtrationDiagonal G d) ∧
+      Module.Finite S (intersectionStep G d) ∧ Projective S (intersectionStep G d) := by
+  dsimp only
+  rw [intersectionStep_def] at hi hf hp ⊢
+  rw [filtrationDiagonal_def] at hs ⊢
+  exact finite_projective_iInf_baseChange_of_injective S _ hs hi
+
 /-- A cut with surjective diagonal and flat principal parts remains
 surjective, with its finite projective kernel, after scalar extension to
 any coefficient algebra, including noncommutative algebras. -/
@@ -106,9 +121,9 @@ theorem finite_projective_intersectionStep_baseChange [Finite ι]
     let G i n := (P i n).baseChange S
     Surjective (filtrationDiagonal G d) ∧
       Module.Finite S (intersectionStep G d) ∧ Projective S (intersectionStep G d) := by
-  dsimp only
-  rw [intersectionStep_def] at hf hp ⊢
-  rw [filtrationDiagonal_def] at hs ⊢
-  exact finite_projective_iInf_baseChange S _ hs
+  refine finite_projective_intersectionStep_baseChange_of_injective S hs ?_
+  rw [intersectionStep_def]
+  rw [filtrationDiagonal_def] at hs
+  exact (isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S
 
 end Submodule

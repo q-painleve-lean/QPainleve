@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.TensorProduct.Quotient
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Span
 import QPainleve.RingTheory.Pure.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Subquotients of image spans under scalar extension
 
@@ -32,16 +32,12 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 /-- If the numerator extends, the subquotient extends exactly when
 the new relations in the numerator come from the old intersection. -/
 theorem subquotient_iff_inf_eq_span_image {u : P →ₗ[R] U} (hu : IsBaseChange S u)
-    (h : ∀ x, (u x : N) = f x)
     {g : P.Subquotient Q →ₗ[R] U.Subquotient V}
     (hg : ∀ x : P, g (Submodule.Quotient.mk x) = Submodule.Quotient.mk (u x)) :
-    IsBaseChange S g ↔ U ⊓ V = span S (f '' (P ⊓ Q : Submodule R M)) := by
+    IsBaseChange S g ↔ U ⊓ V = (span S (u '' (Q.comap P.subtype : Set P))).map U.subtype := by
   rw [hu.quotient_iff_ker_eq_span_image (mkQ_surjective (Q.comap P.subtype))
     (mkQ_surjective (V.comap U.subtype)) hg, ker_mkQ, ker_mkQ,
-    ← (map_injective_of_injective U.subtype_injective).eq_iff,
-    map_comap_subtype, Submodule.map_span, Set.image_image,
-    ← map_comap_subtype P Q, Submodule.map_coe, Set.image_image]
-  simp only [subtype_apply, h]
+    ← (map_injective_of_injective U.subtype_injective).eq_iff, map_comap_subtype]
 
 /-- For an embedded numerator, the natural map to the subquotient
 of spans realizes scalar extension exactly when the two spans have
@@ -56,8 +52,10 @@ theorem toSpanSubquotient_iff (hf : IsBaseChange S f) (P Q : Submodule R M)
   have hu : IsBaseChange S u :=
     (restrict_iff_injective_and_injOn_and_eq_span (f := f) (Q := span S (f '' P))
       (g := u) (fun _ ↦ rfl)).mpr ⟨hi, hf.liftBaseChange_injective.injOn, rfl⟩
-  exact hu.subquotient_iff_inf_eq_span_image (f := f) (fun _ ↦ rfl)
-    (toSpanSubquotient_mk S f P Q)
+  rw [hu.subquotient_iff_inf_eq_span_image (toSpanSubquotient_mk S f P Q),
+    Submodule.map_span, Set.image_image, ← map_comap_subtype P Q, Submodule.map_coe,
+    Set.image_image]
+  rfl
 
 /-- Compatibility of the intersection of the row denominators suffices,
 even for an infinite family with no independent lifting hypothesis. -/
@@ -86,7 +84,29 @@ theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBas
   exact hf.toSpanSubquotient_iInf_of_span_image_iInf U V
     (hf.span_image_iInf_of_surjective_pi_mkQ _ hs) hi he
 
-open TensorProduct in
+/-- Independent lifts in the source identify the simultaneous subquotient
+with the product of the rows. If each row extends, the simultaneous one does too.
+No base change hypothesis on the ambient map or the intersections is needed. -/
+theorem _root_.Submodule.Subquotient.IndependentLifts.isBaseChange_toSpanSubquotient_iInf
+    {ι : Type*} [Finite ι] {U V : ι → Submodule R M} (hl : Subquotient.IndependentLifts U V)
+    (hrow : ∀ i, IsBaseChange S (toSpanSubquotient S f (U i) (V i))) :
+    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
+  let A (P : Submodule R M) := span S (f '' P)
+  have hle (P : ι → Submodule R M) (i : ι) : A (⨅ j, P j) ≤ (A (P i)).comap LinearMap.id :=
+    span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr (iInf_le P i)))
+  let g := LinearMap.pi fun i ↦ Subquotient.map LinearMap.id (hle U i) (hle V i)
+  have h := (IsBaseChange.pi _ hrow).comp_equiv (Subquotient.simultaneousEquiv U V hl) _
+  refine ((comp_iff_of_span_range_eq_top (g := g) (span_range_toSpanSubquotient ..)).mp ?_).1
+  convert h using 1
+  apply LinearMap.ext
+  intro z
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ z
+  funext i
+  simp only [g, A, comp_apply, restrictScalars_apply, pi_apply, toSpanSubquotient_mk,
+    LinearEquiv.coe_toLinearMap, Subquotient.simultaneousEquiv_apply,
+    proj_apply, Subquotient.simultaneous_mk, Subquotient.map_mk]
+  rfl
+
 /-- It also suffices to preserve injectivity on the individual numerators
 with nonzero row intervals. The simultaneous numerator need not remain embedded. -/
 theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
@@ -96,38 +116,15 @@ theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : 
     (he : ∀ i, span S (f '' U i) ⊓ span S (f '' V i) =
       span S (f '' (U i ⊓ V i : Submodule R M))) :
     IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  let D i := U i ⊓ V i
-  have hd : D ≤ U := fun _ ↦ inf_le_left
-  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ U D hd hs
-  have hD := baseChange_iInf_of_surjective_pi_mkQ S D hs
-  have hU := hl.baseChange_iInf (iInf_mono hd) hD
-  have hrow (i : ι) (h : D i < U i) := hi i fun hle ↦ h.not_ge (le_inf le_rfl hle)
-  have heq := (span_image_iInf_inf_of_span_image_iInf U V
-    ((hf.span_image_iInf_eq_iff D).mpr hD) he).symm
-  let e := hl.recomputedEquiv S hd hrow hD
-  let t := Subquotient.congr hf.equiv
-    (hU ▸ (hf.span_image_eq_map_baseChange (⨅ i, U i)).symm :
-      (⨅ i, (U i).baseChange S).map hf.equiv.toLinearMap = _)
-    (hD ▸ (hf.span_image_eq_map_baseChange (⨅ i, D i)).symm :
-      (⨅ i, (D i).baseChange S).map hf.equiv.toLinearMap = _)
-  let a : (⨅ i, U i).Subquotient (⨅ i, V i) ≃ₗ[R] (⨅ i, U i).Subquotient (⨅ i, D i) :=
-    quotEquivOfEq _ _ (by simp only [D, iInf_inf_eq, comap_inf, comap_subtype_self, top_inf_eq])
-  let b : (span S (f '' (⨅ i, U i : Submodule R M))).Subquotient
-      (span S (f '' (⨅ i, D i : Submodule R M))) ≃ₗ[S]
-      (span S (f '' (⨅ i, U i : Submodule R M))).Subquotient
-        (span S (f '' (⨅ i, V i : Submodule R M))) :=
-    quotEquivOfEq _ _ (by rw [heq, comap_inf, comap_subtype_self, top_inf_eq])
-  refine IsBaseChange.of_equiv
-    ((LinearEquiv.baseChange R S _ _ a).trans (e.symm.trans (t.trans b))) ?_
-  intro y
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  have hx := hl.recomputedEquiv_mk_tmul S hd hrow hD 1 x
-  rw [LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul, show a (Submodule.Quotient.mk x) =
-    Submodule.Quotient.mk x from rfl, LinearEquiv.trans_apply,
-    show e.symm _ = _ from e.symm_apply_eq.mpr hx.symm, LinearEquiv.trans_apply,
-    toSpanSubquotient_mk]
-  simp only [t, b, Subquotient.congr_mk, quotEquivOfEq_mk]
-  exact congrArg Submodule.Quotient.mk (Subtype.ext (by simp [hf.equiv_tmul]))
+  have hl := Subquotient.independentLifts_of_surjective_pi_mkQ_inf U V hs
+  apply hl.isBaseChange_toSpanSubquotient_iInf
+  intro i
+  by_cases h : U i ≤ V i
+  · have : Subsingleton ((U i).Subquotient (V i)) := Subquotient.subsingleton_iff.mpr h
+    have : Subsingleton ((span S (f '' U i)).Subquotient (span S (f '' V i))) :=
+      Subquotient.subsingleton_iff.mpr (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr h)))
+    exact IsBaseChange.of_equiv (LinearEquiv.ofSubsingleton _ _) fun _ ↦ Subsingleton.elim _ _
+  exact (hf.toSpanSubquotient_iff _ _ (hi i h)).mpr (he i)
 
 /-- Flat principal parts on the rows with nonzero intervals suffice for
 every coefficient algebra. -/
