@@ -41,46 +41,53 @@ variable {I}
     (baseScalarAction I p hp c).asIso.inv.app E = (baseAut E p hp c).asIso.inv := by
   simp [baseScalarAction]
 
+/-- Evaluation at a connection recovers its action by base units. -/
+@[simp] theorem evaluation_mapAut_comp_baseScalarAction (E : C) :
+    (((evaluation C C).obj E).mapAut (𝟭 C)).comp (baseScalarAction I p hp) = baseAut E p hp := by
+  rw [baseScalarAction, Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
+
 /-- The subgroup removed by the orbit quotient is exactly the image of the base units. -/
-theorem scalarSubgroup_baseScalarAction (E : C) :
+@[simp] theorem scalarSubgroup_baseScalarAction (E : C) :
     (baseScalarAction I p hp).scalarSubgroup E = (baseAut E p hp).range := by
-  rw [MonoidHom.scalarSubgroup_def, baseScalarAction,
-    Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
+  rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_baseScalarAction]
 
 variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))] [σ.IsOver (Spec (.of R))]
 
 /-- Over an affine base use units of the given ring as the acting group. -/
 def scalarAction (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-    [σ.IsOver (Spec (.of R))] (I : X.IdealSheafData) :
+    (σ : X ⟶ X) [σ.IsOver (Spec (.of R))] (I : X.IdealSheafData) :
     Rˣ →* Aut (𝟭 (RelativeDifferenceConnection σ I)) :=
   (baseScalarAction (σ := σ) I (X ↘ Spec (.of R)) HomIsOver.comp_over).comp
     (Units.map (Scheme.ΓSpecIso (.of R)).inv.hom.toMonoidHom)
 
 /-- Evaluation of the affine action gives the scalar endomorphism. -/
 @[simp] theorem scalarAction_hom_app (E : C) (c : Rˣ) :
-    (scalarAction (σ := σ) R I c).asIso.hom.app E = scalarHom E (c : R) := by
+    (scalarAction R σ I c).asIso.hom.app E = scalarHom E (c : R) := by
   rw [scalarAction, MonoidHom.comp_apply, baseScalarAction_hom_app]
   rw [← scalarAut_hom, scalarAut_apply]
 
 /-- The inverse affine action evaluates to multiplication by the inverse unit. -/
 @[simp] theorem scalarAction_inv_app (E : C) (c : Rˣ) :
-    (scalarAction (σ := σ) R I c).asIso.inv.app E = scalarHom E (↑c⁻¹ : R) := by
+    (scalarAction R σ I c).asIso.inv.app E = scalarHom E (↑c⁻¹ : R) := by
   simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using scalarAction_hom_app E c⁻¹
 
-/-- The affine scalar subgroup is the image of the units of the base ring. -/
-theorem scalarSubgroup_scalarAction (E : C) :
-    (scalarAction (σ := σ) R I).scalarSubgroup E = (scalarAut E : Rˣ →* Aut E).range := by
-  rw [MonoidHom.scalarSubgroup_def, scalarAction, ← MonoidHom.comp_assoc, baseScalarAction,
-    Functor.evaluation_mapAut_comp_autMonoidHomOfComponents]
-  congr 1
+/-- Evaluation at a connection recovers its action by units of the affine base ring. -/
+@[simp] theorem evaluation_mapAut_comp_scalarAction (E : C) :
+    (((evaluation C C).obj E).mapAut (𝟭 C)).comp (scalarAction R σ I) = scalarAut E := by
+  rw [scalarAction, ← MonoidHom.comp_assoc, evaluation_mapAut_comp_baseScalarAction]
   ext c : 1
   exact (scalarAut_apply E c).symm
+
+/-- The affine scalar subgroup is the image of the units of the base ring. -/
+@[simp] theorem scalarSubgroup_scalarAction (E : C) :
+    (scalarAction R σ I).scalarSubgroup E = (scalarAut E : Rˣ →* Aut E).range := by
+  rw [MonoidHom.scalarSubgroup_def, evaluation_mapAut_comp_scalarAction]
 
 /-- Two horizontal morphisms become equal in the quotient precisely when
 their underlying maps differ by multiplication by a base unit. -/
 theorem functor_map_eq_iff_exists_units_smul_eq (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
     [σ.IsOver (Spec (.of R))] {E F : C} (f g : E ⟶ F) :
-    let Q := CategoryTheory.Quotient.functor (scalarAction (σ := σ) R I).scalarOrbit
+    let Q := CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit
     Q.map f = Q.map g ↔ ∃ c : Rˣ, (c : R) • f.hom.hom.hom = g.hom.hom.hom := by
   dsimp only
   rw [CategoryTheory.Quotient.functor_map_eq_iff, MonoidHom.scalarOrbit_iff]
@@ -91,7 +98,7 @@ theorem functor_map_eq_iff_exists_units_smul_eq (R : Type u) [CommRing R] [X.Ove
 exactly when every automorphism is scalar. Faithfulness of the scalar
 action is not required for this conclusion. -/
 theorem subsingleton_aut_scalarOrbit_iff (E : C) :
-    let Q := CategoryTheory.Quotient.functor (scalarAction (σ := σ) R I).scalarOrbit
+    let Q := CategoryTheory.Quotient.functor (scalarAction R σ I).scalarOrbit
     Subsingleton (Aut (Q.obj E)) ↔ Function.Surjective (scalarAut E : Rˣ →* Aut E) := by
   dsimp only
   rw [MonoidHom.subsingleton_aut_scalarOrbit_iff, scalarSubgroup_scalarAction,

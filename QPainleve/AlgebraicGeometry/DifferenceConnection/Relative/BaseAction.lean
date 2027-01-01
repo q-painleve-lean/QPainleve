@@ -134,18 +134,25 @@ def baseAction (hp : σ ≫ p = p) : Γ(S, ⊤) →+* End E := by
 def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
   (Aut.unitsEndEquivAut _).toMonoidHom.comp (Units.map (baseAction E p hp).toMonoidHom)
 
+/-- The forward map of a base unit acts by its underlying section. -/
+theorem baseAut_hom (c : Γ(S, ⊤)ˣ) :
+    (baseAut E p hp c).asIso.hom = (baseAction E p hp (c : Γ(S, ⊤))).asHom := by rfl
+
+/-- The inverse map of a base unit acts by the section of its inverse. -/
+theorem baseAut_inv (c : Γ(S, ⊤)ˣ) :
+    (baseAut E p hp c).asIso.inv = (baseAction E p hp (↑c⁻¹ : Γ(S, ⊤))).asHom := by rfl
+
 /-- On the underlying sheaf the action is multiplication by a unit. -/
 @[simp] theorem baseAut_apply (c : Γ(S, ⊤)ˣ) :
     (baseAut E p hp c).asIso.hom.hom.hom.hom =
       globalSectionsSmul E.sheaf.obj (p.appTop c) := by
-  unfold baseAut
-  exact baseAction_apply E p hp c
+  rw [baseAut_hom, baseAction_apply]
 
 /-- The inverse acts on the sheaf by the inverse unit. -/
 @[simp] theorem baseAut_inv_apply (c : Γ(S, ⊤)ˣ) :
     (baseAut E p hp c).asIso.inv.hom.hom.hom =
       globalSectionsSmul E.sheaf.obj (p.appTop ↑c⁻¹) := by
-  simpa only [map_inv, Aut.inv_asIso, Iso.symm_hom] using baseAut_apply E p hp c⁻¹
+  rw [baseAut_inv, baseAction_apply]
 
 /-- The automorphism induced by a unit is natural in the connection. -/
 @[reassoc] theorem baseAut_naturality {F : RelativeDifferenceConnection σ I}

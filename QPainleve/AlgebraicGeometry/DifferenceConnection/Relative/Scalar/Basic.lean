@@ -30,6 +30,11 @@ def scalarHom (c : R) : E ⟶ E :=
   (baseAction E (X ↘ Spec (.of R)) HomIsOver.comp_over
     ((Scheme.ΓSpecIso (.of R)).inv c)).asHom
 
+/-- An affine scalar acts through its associated global section on the base. -/
+theorem scalarHom_def (c : R) :
+    scalarHom E c = (baseAction E (X ↘ Spec (.of R)) HomIsOver.comp_over
+      ((Scheme.ΓSpecIso (.of R)).inv c)).asHom := by rfl
+
 /-- Its underlying morphism is the corresponding multiple of the identity. -/
 @[simp] theorem scalarHom_hom (c : R) :
     (scalarHom E c).hom.hom.hom = c • 𝟙 E.sheaf.obj := by
@@ -76,10 +81,7 @@ theorem scalarAut_apply (c : Rˣ) :
 
 /-- The morphism of the automorphism induced by a unit is its scalar action. -/
 @[simp] theorem scalarAut_hom (c : Rˣ) : (scalarAut E c).asIso.hom = scalarHom E (c : R) := by
-  apply hom_ext
-  apply ObjectProperty.hom_ext
-  rw [scalarHom_hom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
-    baseRingToGlobalSections_apply, scalarAut_apply, baseAut_apply]
+  rw [scalarAut_apply, baseAut_hom, scalarHom_def]
   rfl
 
 /-- The inverse automorphism acts by the inverse unit. -/
