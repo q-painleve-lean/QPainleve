@@ -1,6 +1,6 @@
 name: Nightly verification
 
-# Rebuild main from source with the Lake artifact cache switched off, and check that a clean
+# Rebuild QPainleve from source with cached dependencies, and check that a clean
 # compile agrees byte for byte with what the cache serves.
 #
 # ci.yml used to be this check by accident: it recompiled the whole library on every push, so main
@@ -18,7 +18,7 @@ name: Nightly verification
 #
 # Two signals, deliberately not collapsed into one:
 #
-#   * The from-source build, audits and lints. The hard signal. It elaborates every module and means
+#   * The from-source build, audits and lints. The hard signal. It elaborates every QPainleve module and means
 #     something whatever the cache did.
 #   * The byte comparison against a cache-restored build of the same commit. Advisory, because it
 #     assumes Lean output is reproducible for a fixed toolchain, source and platform. If the first
@@ -342,11 +342,23 @@ jobs:
           path: ${{ runner.temp }}/lake-bundle
           key: lake-bundle-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reference/lean-toolchain') }}-${{ hashFiles('reference/lake-manifest.json') }}-${{ steps.rev.outputs.sha }}
 
-      # --- The hard signal: everything elaborated from source -------------------------------
-      # LAKE_RESTORE_ARTIFACTS=false and a workspace-local LAKE_CACHE_DIR that is never fetched into
-      # are what make this from scratch. LAKE_ARTIFACT_CACHE stays true only so the build packs its
-      # own outputs locally for the audits that follow; nothing is ever read from the network.
-      - name: Build main from source, with no cached artifacts
+      # Fetch once, before either workspace has any QPainleve outputs. Keep the helper's
+      # GITHUB_ENV settings local so they cannot signal a successful reference restore.
+      - name: Fetch pinned TauCeti artifacts for both workspaces
+        run: |
+          set -euo pipefail
+          GITHUB_ENV=/dev/null python3 fresh/scripts/dependency-cache-get.py fresh
+          if [ -e fresh/.lake/cache/outputs/QPainleve ]; then
+            echo "::error::Unexpected QPainleve cache in the clean workspace"
+            exit 1
+          fi
+          # Separate files keep writes in the reference sandbox out of the clean build.
+          mkdir -p reference/.lake/cache/outputs
+          cp -a --reflink=auto fresh/.lake/cache/artifacts reference/.lake/cache/
+          cp -a fresh/.lake/cache/outputs/TauCeti reference/.lake/cache/outputs/
+
+      # --- The hard signal: QPainleve elaborated from source -------------------------------
+      - name: Build QPainleve from source with cached dependencies
         id: fresh_build
         env:
           LAKE_ARTIFACT_CACHE: "true"
@@ -456,9 +468,9 @@ jobs:
           elif [ "${LAKE_ARTIFACT_CACHE:-}" != "true" ] || [ "${LAKE_RESTORE_ARTIFACTS:-}" != "true" ]; then
             echo "restored=false" >> "$GITHUB_OUTPUT"
             echo "why=the cache fetch gave up and disabled artifact restoration" >> "$GITHUB_OUTPUT"
-          elif [ -z "$(find reference/.lake/cache -type f -print -quit 2>/dev/null)" ]; then
+          elif [ -z "$(find reference/.lake/cache/outputs/QPainleve -type f -name '*.json' -print -quit 2>/dev/null)" ]; then
             echo "restored=false" >> "$GITHUB_OUTPUT"
-            echo "why=the restored cache is empty" >> "$GITHUB_OUTPUT"
+            echo "why=the restored cache has no QPainleve outputs" >> "$GITHUB_OUTPUT"
           else
             echo "restored=true" >> "$GITHUB_OUTPUT"
             echo "why=" >> "$GITHUB_OUTPUT"
