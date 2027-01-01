@@ -147,18 +147,6 @@ def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
 @[simp] theorem baseAut_inv (c : Γ(S, ⊤)ˣ) :
     (baseAut E p hp c).asIso.inv = (baseAction E p hp (↑c⁻¹ : Γ(S, ⊤))).asHom := by rfl
 
-/-- On the underlying sheaf the action is multiplication by a unit. -/
-theorem baseAut_apply (c : Γ(S, ⊤)ˣ) :
-    (baseAut E p hp c).asIso.hom.hom.hom.hom =
-      globalSectionsSmul E.sheaf.obj (p.appTop c) := by
-  rw [baseAut_hom, baseAction_apply]
-
-/-- The inverse acts on the sheaf by the inverse unit. -/
-theorem baseAut_inv_apply (c : Γ(S, ⊤)ˣ) :
-    (baseAut E p hp c).asIso.inv.hom.hom.hom =
-      globalSectionsSmul E.sheaf.obj (p.appTop ↑c⁻¹) := by
-  rw [baseAut_inv, baseAction_apply]
-
 /-- The automorphism induced by a unit is natural in the connection. -/
 @[reassoc] theorem baseAut_naturality {F : RelativeDifferenceConnection σ I}
     (f : E ⟶ F) (c : Γ(S, ⊤)ˣ) :
