@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import TauCeti.RingTheory.LaurentSeries.Basic
+public import QPainleve.RingTheory.LaurentSeries.Localization
 public import QPainleve.RingTheory.PowerSeries.BaseChange
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
@@ -40,9 +40,7 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 local notation "T" => Submonoid.powers (PowerSeries.X : R⟦X⟧)
 
-local instance : IsLocalization (Algebra.algebraMapSubmonoid S⟦X⟧ T) S⸨X⸩ := by
-  rw [Algebra.algebraMapSubmonoid_powers, PowerSeries.algebraMap_X]
-  exact LaurentSeries.of_powerSeries_localization
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
 
 local instance coefficientTower : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
 

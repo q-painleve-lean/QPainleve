@@ -53,8 +53,7 @@ variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra R⸨X
       rescale (Units.map (algebraMap R S : R →* S) (p l)) c • G l x)
     (hF : ∀ l x, f l (F l x) = G l (f l x))
 
-local instance (l : ι) : IsScalarTower R⟦X⟧ S⸨X⸩ (N l) :=
-  .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ (N l)
+attribute [local instance] ProjectiveLattice.coefficientTower
 
 local notation "E₀" => (fun l ↦ extendCoefficients (hf l) (hG l) (hF l) (D l))
 local notation "g" => (fun l ↦ LinearMap.restrictScalars R⟦X⟧ (f l))

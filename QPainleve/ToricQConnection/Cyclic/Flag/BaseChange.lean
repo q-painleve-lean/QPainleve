@@ -42,10 +42,8 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {m r : ℕ} {a u v : ℤ} {t : Fin r → R} {d : Fin r → ℕ}
     {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
 
-local instance : IsScalarTower R R⸨X⸩ M := .to₁₃₄ R R⟦X⟧ R⸨X⸩ M
-local instance : IsScalarTower S S⸨X⸩ N := .to₁₃₄ S S⟦X⟧ S⸨X⸩ N
-
-local instance : IsScalarTower R⟦X⟧ S⸨X⸩ N := .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+  ProjectiveLattice.coefficientTower
 
 local notation "Z" => coordinate R M
 local notation "Y" => coordinate S N

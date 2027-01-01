@@ -7,9 +7,8 @@ module
 
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.Algebra.Module.LinearMap.CompHom
-public import TauCeti.RingTheory.LaurentSeries.Basic
+public import QPainleve.RingTheory.LaurentSeries.Localization
 import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.RingTheory.PowerSeries.Basic
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-! # Comparison of projective lattices under Laurent coefficient maps -/
@@ -64,10 +63,7 @@ local instance : IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩ :=
   .of_algebraMap_eq fun a ↦
     (DFunLike.congr_fun (LaurentSeries.mapRingHom_comp_algebraMap (algebraMap R S)) a).symm
 
-local instance : IsLocalization (Algebra.algebraMapSubmonoid S⟦X⟧
-    (Submonoid.powers (PowerSeries.X : R⟦X⟧))) S⸨X⸩ := by
-  rw [Algebra.algebraMapSubmonoid_powers, PowerSeries.algebraMap_X]
-  exact LaurentSeries.of_powerSeries_localization
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
 
 local notation "T" => Submonoid.powers (PowerSeries.X : R⟦X⟧)
 
