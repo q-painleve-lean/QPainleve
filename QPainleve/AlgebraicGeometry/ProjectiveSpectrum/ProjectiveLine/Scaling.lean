@@ -44,6 +44,17 @@ theorem baseChangeProjection_comp_scalingBy (v : Aˣ) :
 
 variable (R : Type u) [CommRing R] (q : Rˣ)
 
+/-- The shift acts over the coefficient scheme. -/
+instance : (qShift R q).hom.IsOver (Spec (.of R)) :=
+  ⟨qShift_hom_over R q⟩
+
+/-- The projective-line shift is equivariant for change of coefficients. -/
+@[reassoc]
+theorem baseChangeProjection_comp_qShift (q : Aˣ) :
+    baseChangeProjection A B ≫ (qShift A q).hom =
+      (qShift B (q.map (algebraMap A B))).hom ≫ baseChangeProjection A B := by
+  rw [qShift_def, qShift_def, baseChangeProjection_comp_scalingBy, map_inv]
+
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)

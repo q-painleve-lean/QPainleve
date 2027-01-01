@@ -56,6 +56,15 @@ theorem fppfLocally_iff (T : Type u) [CommRing T] [Algebra R T] :
           (_ : IsScalarTower R T B), Module.Flat T B ∧ Algebra.FinitePresentation T B ∧
             x ∈ Set.range (PrimeSpectrum.comap (algebraMap T B)) ∧ Q B := Iff.rfl
 
+/-- Implication on algebras over the test ring preserves the same local witnesses. -/
+theorem FppfLocally.mono {A : Type u} [CommRing A] [Algebra R A]
+    {Q Q' : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} (h : FppfLocally Q A)
+    (imp : ∀ (B : Type u) [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B],
+      Q B → Q' B) : FppfLocally Q' A := by
+  intro x
+  obtain ⟨B, _, _, _, _, hf, hp, hx, hB⟩ := h x
+  exact ⟨B, _, _, _, inferInstance, hf, hp, hx, imp B hB⟩
+
 /-- A solution already over the test algebra gives a witness by the identity extension. -/
 theorem HasFppfWitness.of {T : Type u} [CommRing T] [Algebra R T] (h : Q T) :
     HasFppfWitness Q T :=

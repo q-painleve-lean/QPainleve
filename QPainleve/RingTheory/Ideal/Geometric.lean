@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Spectrum.Prime.Geometric
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Basic
 import TauCeti.RingTheory.Spectrum.Prime.RingHom
 
 /-! # Testing the unit ideal over a base algebra -/

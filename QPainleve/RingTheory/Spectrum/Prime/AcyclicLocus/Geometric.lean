@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Spectrum.Prime.AcyclicLocus
-public import QPainleve.RingTheory.Spectrum.Prime.Geometric
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric.Basic
 
 /-! # Geometric tests for bijectivity of a linear map -/
 
