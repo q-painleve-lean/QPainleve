@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.ChangeCut
+import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
@@ -160,7 +161,7 @@ corresponding bounds on the original module. -/
 
 /-- Advancing a period multiplies the recovered lattice by the coordinate. -/
 theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
-    let e := shiftSubquotientEquiv hz (hs i i.prop) l (l + b i)
+    let e := shiftSubquotientEquiv hz.2 (hs i i.prop) l (l + b i)
     letI := Module.Finite.equiv e
     letI := Module.Projective.of_equiv e
     (positiveStepLattice ha hs hz i n (l + b i)).toSubmodule =

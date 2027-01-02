@@ -38,23 +38,36 @@ section
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
     {G : ℤ → Submodule R M} {d : ℤ}
-    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
+    (hz : Function.Surjective fun x : M ↦ (X : R[X]) • x)
     (h : ∀ n x, (X : R[X]) • x ∈ G (n + d) ↔ x ∈ G n)
 
 local notation "z" => (X : R[X])
 
 /-- Multiplication by the coordinate transports any interval of a shifted row.
 This requires neither monotonicity nor a sign condition on the shift. -/
-noncomputable def shiftSubquotientEquiv (hz : Function.Bijective fun x : M ↦ z • x)
+noncomputable def shiftSubquotientEquiv (hz : Function.Surjective fun x : M ↦ z • x)
     (h : ∀ n x, z • x ∈ G (n + d) ↔ x ∈ G n) (n m : ℤ) :
-    (G n).Subquotient (G m) ≃ₗ[R] (G (n + d)).Subquotient (G (m + d)) :=
-  Subquotient.congr (LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz)
-    (map_equiv_eq_iff.mpr (h n)) (map_equiv_eq_iff.mpr (h m))
+    (G n).Subquotient (G m) ≃ₗ[R] (G (n + d)).Subquotient (G (m + d)) := by
+  let f : G n →ₗ[R] (G (n + d)).Subquotient (G (m + d)) :=
+    ((G (m + d)).comap (G (n + d)).subtype).mkQ.comp
+      (((LinearMap.lsmul R[X] M z).restrictScalars R).restrict
+        (p := G n) (q := G (n + d)) fun x hx ↦ (h n x).mpr hx)
+  have hker : (G m).comap (G n).subtype = LinearMap.ker f := by
+    ext ⟨x, hx⟩
+    simp only [mem_comap, coe_subtype, LinearMap.mem_ker, f, LinearMap.comp_apply,
+      mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    exact (h m x).symm
+  have hsurj : Function.Surjective f := by
+    intro y
+    obtain ⟨⟨y, hy⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+    obtain ⟨x, rfl⟩ := hz y
+    exact ⟨⟨x, (h n x).mp hy⟩, rfl⟩
+  exact (Submodule.quotEquivOfEq _ _ hker).trans (f.quotKerEquivOfSurjective hsurj)
 
 @[simp] theorem shiftSubquotientEquiv_mk (n m : ℤ) (x : G n) :
     shiftSubquotientEquiv hz h n m (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (⟨z • x.val, (h n x.val).mpr x.prop⟩ : G (n + d)) :=
-  Subquotient.congr_mk _ _ _ _
+      Submodule.Quotient.mk (⟨z • x.val, (h n x.val).mpr x.prop⟩ : G (n + d)) := by
+  rfl
 
 end
 

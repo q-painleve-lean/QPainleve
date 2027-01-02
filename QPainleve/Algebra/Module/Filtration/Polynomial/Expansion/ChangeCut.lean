@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
+import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
 import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
 import TauCeti.LinearAlgebra.Span.Basic
@@ -169,18 +170,26 @@ end
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply, positiveStepExpansionEquiv_trans,
     positiveStepExpansionEquiv_self, LinearEquiv.refl_apply]
 
+/-- Laurent generation by the expanded module is independent of the reference cut. -/
+theorem span_range_positiveStepExpansion_eq_top_iff (l : ℤ) :
+    span R⸨X⸩ (Set.range j(n)) = ⊤ ↔ span R⸨X⸩ (Set.range j(l)) = ⊤ := by
+  have h (k m : ℤ) (hk : span R⸨X⸩ (Set.range j(k)) = ⊤) :
+      span R⸨X⸩ (Set.range j(m)) = ⊤ := by
+    have he := Submodule.span_image_eq_top_of_surjective hk
+      (f := (positiveStepExpansionEquiv ha hs i k m).toLinearMap)
+      (positiveStepExpansionEquiv ha hs i k m).surjective
+    simpa only [← Set.range_comp, Function.comp_def, LinearEquiv.coe_toLinearMap,
+      positiveStepExpansionEquiv_apply] using he
+  exact ⟨h n l, h l n⟩
+
 variable [Module.Finite R⟦X⟧
   (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n))] in
 include n in
 /-- Finiteness at a single cut gives Laurent generation at every cut. -/
 theorem span_range_positiveStepExpansion_of_finite_at (l : ℤ) :
-    span R⸨X⸩ (Set.range j(l)) = ⊤ := by
-  have he := Submodule.span_image_eq_top_of_surjective
+    span R⸨X⸩ (Set.range j(l)) = ⊤ :=
+  (span_range_positiveStepExpansion_eq_top_iff ha hs hz i hex n l).mp
     (span_range_positiveStepExpansion ha hs hz i hex n)
-    (f := (positiveStepExpansionEquiv ha hs i n l).toLinearMap)
-    (positiveStepExpansionEquiv ha hs i n l).surjective
-  simpa only [← Set.range_comp, Function.comp_def, LinearEquiv.coe_toLinearMap,
-    positiveStepExpansionEquiv_apply] using he
 
 /-- When expanded sections span the source, compatibility with expansion
 on the original module determines the comparison uniquely. -/
