@@ -31,6 +31,13 @@ def IndependentLifts : Prop :=
 theorem independentLifts_iff : IndependentLifts P Q ↔
     ∀ i, P i ≤ ((⨅ k, P k) ⊓ ⨅ j, ⨅ _ : j ≠ i, Q j) ⊔ Q i := by rfl
 
+/-- Enlarging the denominators preserves independent lifting, with no
+containment assumptions between numerators and denominators. -/
+theorem IndependentLifts.mono {P Q Q' : ι → Submodule R M}
+    (h : IndependentLifts P Q) (hle : Q ≤ Q') : IndependentLifts P Q' :=
+  fun i ↦ (h i).trans (sup_le_sup
+    (inf_le_inf_left _ (iInf_mono fun j ↦ iInf_mono fun _ ↦ hle j)) (hle i))
+
 end Lifts
 
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]

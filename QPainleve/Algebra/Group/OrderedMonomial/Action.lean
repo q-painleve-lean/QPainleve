@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Bezout
+import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Transport along the cyclic lattice chain
@@ -21,6 +22,34 @@ public section
 open MulAction
 
 namespace MonomialFiber
+
+section
+
+variable {G X : Type*} [Group G] [MulAction G X] {z F : G} {m a u v : ℤ} {L : ℤ → X}
+    (hz : ∀ n, z • L n = L (n + m)) (hF : ∀ n, F • L n = L (n + a))
+    (hb : m * u + a * v = 1)
+
+include hz hF in
+/-- If the generators translate a family by fixed integers, each ordered
+monomial translates it by the corresponding linear combination. -/
+theorem ordered_smul_eq_add_of_shift (i j n : ℤ) :
+    (z ^ i * F ^ j) • L n = L (n + (m * i + a * j)) := by
+  rw [mul_smul, TauCeti.zpow_smul_eq_add_zsmul hF, TauCeti.zpow_smul_eq_add_zsmul hz,
+    smul_eq_mul, smul_eq_mul]
+  congr 1
+  ring
+
+include hz hF hb
+
+/-- The parameter acts on the entire family by a single step,
+regardless of the choice of Bézout coefficients. -/
+theorem parameter_smul_eq_add_one_of_shift (n : ℤ) :
+    (z ^ u * F ^ v) • L n = L (n + 1) := by
+  rw [ordered_smul_eq_add_of_shift hz hF, hb]
+
+end
+
+section
 
 variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}
     (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
@@ -119,5 +148,24 @@ theorem variable_smul_parameter (n : ℤ) :
 theorem frobenius_smul_parameter (n : ℤ) :
     F • ((z ^ u * F ^ v) ^ n • L) = (z ^ u * F ^ v) ^ (n + a) • L := by
   simpa using ordered_smul_parameter hz hf h hp hb hg 0 1 n
+
+end
+
+/-- If the degree-one parameter generates a family from a starting point fixed by
+the central commutator and the degree-zero turn, then the two generators translate
+the family by `m` and `a`. -/
+theorem smul_eq_of_parameter_zpow {H X : Type*} [Group H] [MulAction H X]
+    {p z F : H} {m a u v : ℤ} {L : ℤ → X} {k : ℤ}
+    (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
+    (hp : p • L k = L k) (hb : m * u + a * v = 1) (ht : (z ^ (-a) * F ^ m) • L k = L k)
+    (he : ∀ t : ℤ, (z ^ u * F ^ v) ^ t • L k = L (k + t)) :
+    (∀ n, z • L n = L (n + m)) ∧ ∀ n, F • L n = L (n + a) := by
+  constructor
+  · intro n
+    have H := variable_smul_parameter hz hf h hp hb ht (n - k)
+    rwa [he, he, ← add_assoc, add_sub_cancel] at H
+  · intro n
+    have H := frobenius_smul_parameter hz hf h hp hb ht (n - k)
+    rwa [he, he, ← add_assoc, add_sub_cancel] at H
 
 end MonomialFiber

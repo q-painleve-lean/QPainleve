@@ -42,10 +42,9 @@ theorem of_projectiveLattice_turn (hm : 0 < m)
     L.span_eq_top hF ?_
   rw [mul_smul, zpow_neg, inv_smul_eq_iff, zpow_natCast] at e
   have he := congrArg (fun U : Submodule R M ↦ (U : Set M)) e
-  change (⇑(F ^ m)) '' (L.toSubmodule : Set M) =
-    (⇑(coordinate R M ^ a)) '' (L.toSubmodule : Set M) at he
-  rw [FunLike.coe_pow_eq_iterate, show ⇑(coordinate R M ^ a) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ a • x from
-    funext (coordinate_zpow_apply a)] at he
+  rw [coe_coordinate_zpow_smul a, ← Set.image_smul] at he
+  change (⇑(F ^ m)) '' (L.toSubmodule : Set M) = _ at he
+  rw [FunLike.coe_pow_eq_iterate] at he
   exact he
 
 end QPainleve.LaurentSeries.HasLatticeSlope

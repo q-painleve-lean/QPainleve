@@ -115,22 +115,18 @@ local notation "e(" X ")" => connectionSectionsEquiv hq hu hb hy c hI X
 local notation "ι₀(" X ")" => restrictionConnectionIso hq hu hb hy c hI X
 local notation "G" => transverseFunctor hq hu hb hy c hI hv
 
-private theorem eqToHom_glue_hom (X : RayModule.{u, u} o h q v) :
-    (eqToHom η(X)).hom.hom.hom = eqToHom ζ(X) := by
-  suffices hh : ∀ {V V' : RelativeDifferenceConnection (qShift R q).hom I} (p : V = V'),
-      (eqToHom p).hom.hom.hom =
-        eqToHom (congrArg (fun Z ↦ Z.sheaf.obj) p) from hh η(X)
-  rintro V _ rfl
-  rfl
-
 /-- In the recovered coordinates, a horizontal morphism acts by the ray
 morphism assigned to it by full faithfulness. -/
 theorem connectionSectionsEquiv_app (f : C(X) ⟶ C(Y)) (z : H(C(X))) :
     e(Y) (f.hom.hom.hom.app U z) =
       (connectionHomEquiv hq hu hb hy c hI hv X Y f).linear (e(X) z) := by
+  let F := RelativeDifferenceConnection.forget (qShift R q).hom I ⋙
+    (isFiniteLocallyFree (projectiveLine R)).ι
   rw [connectionSectionsEquiv_apply, connectionSectionsEquiv_apply,
     restrictionConnectionIso_hom_linear_apply, restrictionConnectionIso_hom_linear_apply,
-    eqToHom_glue_hom, eqToHom_glue_hom, connectionHomEquiv_apply]
+    connectionHomEquiv_apply]
+  rw [show (eqToHom η(Y)).hom.hom.hom = eqToHom ζ(Y) from eqToHom_map F η(Y),
+    show (eqToHom η(X)).hom.hom.hom = eqToHom ζ(X) from eqToHom_map F η(X)]
   erw [transverseMap_gluedLaurentEquiv]
   exact congrArg P(Y).lattices.gluedLaurentEquiv
     (eqToHom_comp_comp_eqToHom_app (ζ(X)).symm f.hom.hom.hom ζ(Y) U z).symm

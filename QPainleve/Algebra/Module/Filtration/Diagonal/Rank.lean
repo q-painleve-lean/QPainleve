@@ -17,6 +17,8 @@ namespace Submodule
 
 open Module Subquotient
 
+section
+
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι]
     {F : ι → ℤ → Submodule R M} {l c : ι → ℤ}
     (ha : ∀ i j, l i ≤ j → j < c i → F i (j + 1) ≤ F i j) (h : l ≤ c)
@@ -70,5 +72,39 @@ theorem rankAtStalk_intersectionStep_eq_sum (p : PrimeSpectrum R) :
   congr 1
   exact Finset.sum_congr rfl fun i _ ↦ rankAtStalk_filtrationInterval_eq_sum
     (ha i) (hf i) (hp i) (h i) p
+
+end
+
+variable {ι A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
+    {P : ι → ℤ → Submodule A M} {c l : ι → ℤ}
+    (ha : ∀ i j, c i ≤ j → j < l i → P i (j + 1) ≤ P i j)
+    (hr : ∀ i, l i ≤ c i → P i (c i) ≤ P i (l i))
+
+variable [Finite ι] (hl : IndependentLifts (fun i ↦ P i (c i)) (fun i ↦ P i (l i)))
+
+include ha hr hl
+
+/-- The rank is a sum over the increasing intervals only. This also covers
+an empty family of bounds and does not assume constant grade ranks. -/
+theorem rankAtStalk_intersectionStep_subquotient {R : Type*} [CommRing R] [SMul R A]
+    [Module R M] [IsScalarTower R A M]
+    (hf : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Module.Finite R
+      ((P i j).Subquotient (P i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Module.Flat R
+      ((P i j).Subquotient (P i (j + 1)))) (p : PrimeSpectrum R) :
+    rankAtStalk ((intersectionStep P c).Subquotient (intersectionStep P l)) p =
+      ∑ᶠ i, ∑ j : Set.Ico (c i) (l i),
+        rankAtStalk ((P i j).Subquotient (P i (j + 1))) p := by
+  have hfin i := finite_filtrationInterval_of_reverse_le (ha i) (hr i) (hf i)
+  have hflat i : Module.Flat R ((P i (c i)).Subquotient (P i (l i))) :=
+    filtrationInterval_cases (hr i)
+      (fun h ↦ flat_filtrationInterval (ha i) h fun j hj hj' ↦ hp i j ⟨hj, hj'⟩)
+      (fun _ _ ↦ inferInstance)
+  rw [intersectionStep_def, intersectionStep_def,
+    rankAtStalk_eq_of_equiv ((simultaneousEquiv _ _ hl).restrictScalars R), rankAtStalk_pi]
+  refine finsum_congr fun i ↦ filtrationInterval_cases (hr i)
+    (fun h ↦ rankAtStalk_filtrationInterval_eq_sum (ha i) (hf i) (hp i) h p) ?_
+  intro h _
+  simp [Set.Ico_eq_empty_of_le h]
 
 end Submodule

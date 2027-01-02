@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Sections
-import QPainleve.Logic.Equiv.Subtype
+import QPainleve.Logic.Equiv
 
 /-!
 # Recognizing horizontal maps from the transverse construction

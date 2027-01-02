@@ -72,21 +72,21 @@ theorem isTransverseFiltration_of_iso (φ : C(X) ≅ E) :
     IsTransverseFiltration B(E) (x ∘ v) (y ∘ v) c chart(E)
       (fun i n ↦ (X.step i n).map
         (res(φ.hom.hom.hom.hom).comp e(X).symm.toLinearMap)) := by
-  let g := res(φ.hom.hom.hom.hom)
-  have hg : Function.Bijective g := by
-    have hi : IsIso φ.hom.hom.hom.hom :=
-      inferInstanceAs (IsIso ((RelativeDifferenceConnection.forget _ I ⋙
-        (isFiniteLocallyFree (projectiveLine R)).ι).map φ.hom))
-    change Function.Bijective (fun z ↦ (φ.hom.hom.hom.hom.appₗ U) z)
-    simp only [Hom.appₗ_apply]
-    exact ConcreteCategory.bijective_of_isIso _
-  let f := e(X).symm.trans (LinearEquiv.ofBijective g hg)
-  have hf : f.toLinearMap.comp e(X).toLinearMap = g :=
-    LinearMap.ext fun z ↦ congrArg g (e(X).symm_apply_apply z)
+  let F := RelativeDifferenceConnection.forget (qShift R q).hom I ⋙
+    (isFiniteLocallyFree (projectiveLine R)).ι
+  let g : H(C(X)) ≃ₗ[R] H(E) := (sectionsLinearEquiv (F.mapIso φ) U).restrictScalars R
+  have hg : g.toLinearMap = res(φ.hom.hom.hom.hom) := by
+    refine LinearMap.ext fun z ↦ ?_
+    rw [LinearMap.restrictScalars_apply, Hom.appₗ_apply]
+    exact sectionsLinearEquiv_apply (F.mapIso φ) U z
+  let f := e(X).symm.trans g
+  have hf : f.toLinearMap.comp e(X).toLinearMap = res(φ.hom.hom.hom.hom) :=
+    (e(X).symm_comp_cancel_right g.toLinearMap).trans hg
   have ht := (torusIsoEquiv R q hI C(X) E φ).property
   rw [torusIsoEquiv_apply] at ht
   have hs := (comp_connectionSectionsEquiv_mem_intertwiners_iff hq hu hb hy c hI X E
     f.toLinearMap).mp (by rw [hf]; exact ht.1)
+  rw [← hg]
   apply X.isTransverseFiltration_map hy f hs.1 hs.2
   intro i
   rw [← connectionSectionsEquiv_image_chartRange hq hu hb hy c hI X, Set.image_image]

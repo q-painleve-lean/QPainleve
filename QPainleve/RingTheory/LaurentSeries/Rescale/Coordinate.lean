@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Lattice
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 
 /-! # The coordinate automorphism of a Laurent series module -/
 
@@ -37,6 +38,22 @@ def coordinate (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
     (coordinate R M).symm x = (unitX : R⸨X⸩ˣ)⁻¹ • x := by
   simpa using coordinate_zpow_apply (R := R) (-1) x
 
+/-- The carrier of a translated submodule is the same translate by the coordinate unit. -/
+@[simp↓] theorem coe_coordinate_zpow_smul (k : ℤ) (S : Submodule R M) :
+    (↑((coordinate R M ^ k) • S) : Set M) = (unitX : R⸨X⸩ˣ) ^ k • (S : Set M) := by
+  change (coordinate R M ^ k) '' (S : Set M) = _
+  rw [show ⇑(coordinate R M ^ k) = fun x ↦ (unitX : R⸨X⸩ˣ) ^ k • x from
+    funext (coordinate_zpow_apply k), Set.image_smul]
+
+@[simp↓] theorem _root_.Submodule.coe_coordinate_smul (S : Submodule R M) :
+    (↑(coordinate R M • S) : Set M) = (unitX : R⸨X⸩ˣ) • (S : Set M) := by
+  simpa only [zpow_one] using coe_coordinate_zpow_smul 1 S
+
+theorem _root_.LinearMap.coordinate_smul_range_eq_iff {W : Type*} [AddCommMonoid W] [Module R W]
+    (f : W →ₗ[R] M) :
+    coordinate R M • f.range = f.range ↔ (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
+  rw [← SetLike.coe_set_eq, Submodule.coe_coordinate_smul, LinearMap.coe_range]
+
 /-- Semilinearity for rescaling implies the cyclic commutation relation. -/
 theorem mul_coordinate {p : Rˣ} {F : M ≃ₗ[R] M}
     (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x) :
@@ -51,9 +68,7 @@ theorem mul_coordinate {p : Rˣ} {F : M ≃ₗ[R] M}
 
 variable [Module R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
-theorem coordinate_apply_eq_X_smul (x : M) : coordinate R M x = (PowerSeries.X : R⟦X⟧) • x := by
-  change (↑(unitX : R⸨X⸩ˣ) : R⸨X⸩) • x = _
-  rw [← IsScalarTower.algebraMap_smul R⸨X⸩ (PowerSeries.X : R⟦X⟧),
-    LaurentSeries.coe_algebraMap, HahnSeries.ofPowerSeries_X, val_unitX]
+theorem coordinate_apply_eq_X_smul (x : M) : coordinate R M x = (PowerSeries.X : R⟦X⟧) • x :=
+  (coordinate_apply x).trans (unitX_smul_eq_X_smul x)
 
 end QPainleve.LaurentSeries
