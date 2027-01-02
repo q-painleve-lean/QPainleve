@@ -57,14 +57,15 @@ theorem bijective_rescaleLaurentCompletion (hf : Function.Bijective f) :
   unfold rescaleLaurentCompletion
   exact LinearMap.bijective_baseChangeₛₗ _ _ (bijective_rescaleCompletion f q.isUnit hf)
 
-/-- The completed integral image is carried onto the new one. -/
-theorem image_range_rescaleLaurentCompletion (hf : Function.Bijective f) :
+/-- Surjectivity on completed models suffices to carry the integral
+image onto the target integral image after inverting the parameter. -/
+theorem image_range_rescaleLaurentCompletion (hf : Function.Surjective (rescaleCompletion f)) :
     rescaleLaurentCompletion q f '' Set.range ι(M) = Set.range ι(N) := by
   rw [← Set.range_comp]
   have he : rescaleLaurentCompletion q f ∘ ι(M) = ι(N) ∘ rescaleCompletion f := by
     ext x
     simp only [Function.comp_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul, map_one]
-  rw [he, (bijective_rescaleCompletion f q.isUnit hf).2.range_comp]
+  rw [he, hf.range_comp]
 
 /-- The extension is uniquely determined by the original vectors
 among maps taking the completed model into the target model. Only
