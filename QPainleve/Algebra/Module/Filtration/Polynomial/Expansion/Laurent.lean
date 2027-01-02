@@ -10,6 +10,7 @@ public import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
 public import TauCeti.RingTheory.Patching.Polynomial
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import TauCeti.Algebra.Algebra.IsUnit
+import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
@@ -123,36 +124,25 @@ theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
   · rw [Set.image_univ]
     exact (base).span_range_eq_top
 
-private theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat (l : ℤ) (k : ℕ) :
-    let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
-    (L(l)).map (u.restrictScalars R⟦X⟧).toLinearMap = L(l + k • b i) := by
-  intro u
-  rw [Submodule.map_span, Set.image_image]
-  congr 1
-  have hu (x : M) : u (e x) = e (z ^ k • x) := by
-    change (↑((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k) : R⸨X⸩) • e x = _
-    rw [Units.val_pow_eq_pow_val, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX,
-      ← map_pow, algebraMap_smul, map_smul]
-  have hrow (t : ℤ) : (F i t : Set M) = (P i t : Set M) :=
-    Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
-  rw [hrow (l + k • b i), ← X_pow_smul_positiveStep ha hs hz.2,
-    Submodule.coe_pointwise_smul, ← Set.image_smul, Set.image_image, hrow l]
-  exact congrArg (fun g : M → W ↦ g '' (P i l : Set M)) (funext hu)
-
 /-- Multiplication by a coordinate power carries the span of a step
 onto the span of the corresponding translated step. -/
 theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : ℤ) :
     let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
     (L(l)).map (u.restrictScalars R⟦X⟧).toLinearMap = L(l + k • b i) := by
-  obtain ⟨t, rfl | rfl⟩ := Int.eq_nat_or_neg k
-  · rw [zpow_natCast, natCast_zsmul]
-    exact map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n l t
-  · rw [zpow_neg, zpow_natCast, neg_smul, natCast_zsmul]
-    let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ t)
-    apply (Submodule.map_symm_eq_iff (u.restrictScalars R⟦X⟧)).mpr
-    simpa only [add_assoc, neg_add_cancel, add_zero] using
-      map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n
-        (l + -(t • b i)) t
+  have hrow (t : ℤ) : (F i t : Set M) = (P i t : Set M) :=
+    Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
+  have shift (t : ℤ) : (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • L(t) = L(t + b i) := by
+    rw [Units.smul_def, Submodule.smul_span, hrow t, hrow (t + b i),
+      ← X_smul_positiveStep ha hs hz.2,
+      Submodule.coe_pointwise_smul, ← Set.image_smul, ← Set.image_smul]
+    congr 1
+    symm
+    apply Set.image_comm
+    intro x
+    rw [map_smul, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX, algebraMap_smul]
+  have h := TauCeti.zpow_smul_eq_add_zsmul (c := fun t ↦ L(t)) shift k l
+  rw [Units.smul_def, Submodule.pointwise_smul_def] at h
+  exact h
 
 private theorem nonempty_completion_equiv_span_of_le
     {l : ℤ} (hl : P i l ≤ P i n)
@@ -181,7 +171,8 @@ theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
   obtain ⟨u₀⟩ := nonempty_completion_equiv_span_of_le ha hs hz i hex n hl
   let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
   let f := (u.restrictScalars R⟦X⟧).ofSubmodules L(l) L(l + k • b i)
-    (map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n l k)
+    (by simpa only [zpow_natCast, natCast_zsmul] using
+      map_smulOfUnit_span_image_positiveStepLaurentExpansion ha hs hz i hex n l (k : ℤ))
   exact ⟨(g.trans u₀).trans f.symm⟩
 
 /-- Finiteness of the completed cut implies finiteness of its span. -/

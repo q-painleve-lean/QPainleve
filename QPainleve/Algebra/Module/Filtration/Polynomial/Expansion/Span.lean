@@ -75,12 +75,10 @@ theorem span_image_positiveStep_eq_range
     exact PowerSeries.mem_jacobson_iff.mpr (by simp [show algebraMap R[X] R⟦X⟧ z =
       PowerSeries.X from Polynomial.coe_X])
   have him : e '' (F i n : Set M) = j '' Set.range (of I (P i n)) := by
-    rw [← Set.range_comp]
-    have hc : j ∘ of I (P i n) = e ∘ (P i n).subtype :=
-      funext fun x ↦ (LinearMap.congr_fun he x).symm
-    rw [hc, Set.range_comp, ← LinearMap.coe_range, Submodule.range_subtype]
-    rw [← restrictScalars_positiveStep ha hs i n]
-    rfl
+    have hrow : (F i n : Set M) = (P i n : Set M) :=
+      Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
+    rw [hrow, Set.image_eq_range, ← Set.range_comp]
+    exact congrArg Set.range (funext fun x ↦ LinearMap.congr_fun he x)
   rw [him, ← Submodule.map_span, span_range_of_eq_top_of_le_jacobson _ _
       (fg_span_singleton z) hjac,
     Submodule.map_top]

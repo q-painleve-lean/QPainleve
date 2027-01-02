@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
-public import QPainleve.Algebra.Module.Filtration.Localization
 
 /-!
 # Expansion of an exhaustive positive row

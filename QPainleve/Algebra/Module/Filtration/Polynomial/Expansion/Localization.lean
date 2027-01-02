@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
+import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
 import TauCeti.Algebra.Algebra.IsUnit
@@ -118,8 +119,7 @@ theorem span_image_pi_positiveStepExpansion
       Submodule.pi Set.univ (fun i ↦ LinearMap.range (j i)) := by
   let f := LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp toRow(i)
   have hcomp : (LinearMap.pi e) '' (H : Set M) = LinearMap.piMap j '' Set.range f := by
-    rw [← Set.range_comp, ← show Set.range H.subtype = (H : Set M) by
-      rw [← LinearMap.coe_range, Submodule.range_subtype], ← Set.range_comp]
+    rw [Set.image_eq_range, ← Set.range_comp]
     congr 1
     ext x i
     exact LinearMap.congr_fun (he i) (toRow(i) x)
