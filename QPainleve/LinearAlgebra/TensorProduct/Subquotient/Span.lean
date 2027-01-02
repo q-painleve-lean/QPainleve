@@ -7,10 +7,9 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Span
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-import QPainleve.LinearAlgebra.Span.Image
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Span
 import QPainleve.RingTheory.Pure.Basic
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Subquotients of image spans under scalar extension
 
@@ -52,32 +51,6 @@ theorem toSpanSubquotient_iff (P Q : Submodule R M) (hu : IsBaseChange S u(P)) :
     Submodule.map_span, Set.image_image, ← map_comap_subtype P Q, Submodule.map_coe,
     Set.image_image]
   rfl
-
-/-- Compatibility of the intersection of the row denominators suffices,
-even for an infinite family with no independent lifting hypothesis. -/
-theorem toSpanSubquotient_iInf_of_span_image_iInf {ι : Sort*}
-    (U V : ι → Submodule R M) (hu : IsBaseChange S u(⨅ i, U i))
-    (hd : span S (f '' (⨅ i, U i ⊓ V i : Submodule R M)) =
-      ⨅ i, span S (f '' (U i ⊓ V i : Submodule R M)))
-    (he : ∀ i, ¬ U i ≤ V i → ¬ V i ≤ U i → span S (f '' U i) ⊓ span S (f '' V i) =
-      span S (f '' (U i ⊓ V i : Submodule R M))) :
-    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  rw [toSpanSubquotient_iff _ _ hu, ← iInf_inf_eq]
-  exact span_image_iInf_inf_of_span_image_iInf U V hd he
-
-/-- For two finite families, preserving the diagonal range for the
-pairwise intersections suffices when each intersection extends correctly. -/
-theorem toSpanSubquotient_iInf_of_injective {ι : Type*} [Finite ι] (hf : IsBaseChange S f)
-    (U V : ι → Submodule R M)
-    (hr : Function.Injective
-      ((range (LinearMap.pi fun i ↦ (U i ⊓ V i).mkQ)).subtype.lTensor S))
-    (hi : Function.Injective ((⨅ i, U i).subtype.lTensor S))
-    (he : ∀ i, ¬ U i ≤ V i → ¬ V i ≤ U i → span S (f '' U i) ⊓ span S (f '' V i) =
-      span S (f '' (U i ⊓ V i : Submodule R M))) :
-    IsBaseChange S (toSpanSubquotient S f (⨅ i, U i) (⨅ i, V i)) := by
-  exact toSpanSubquotient_iInf_of_span_image_iInf U V
-    (hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi rfl)
-    (hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ _ hr) he
 
 /-- Independent lifts in the source identify the simultaneous subquotient
 with the product of the rows. It suffices that each nonzero row extends.
