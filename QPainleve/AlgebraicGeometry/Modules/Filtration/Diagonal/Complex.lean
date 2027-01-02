@@ -86,8 +86,9 @@ theorem HasLocalDiagonalIndex.exists_quasiIso_double (h : HasLocalDiagonalIndex 
       inferInstance, fun _ ↦ inferInstance⟩
   | inr h₁ =>
     obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he f
-    obtain ⟨n, hn⟩ := ((h.baseChange f).global ha' hg').exists_quasiIso_intervalToDiagonal
-      ha' he' hg'
+    obtain ⟨n, hn⟩ :=
+      ((h.baseChange f).global ha' (fun i n _ ↦ hg' i n)).exists_quasiIso_intervalToDiagonal
+        ha' he' hg'
     obtain ⟨r, s, hr, hs, hd, hα, hbc⟩ :=
       hn c (c ⊓ fun _ ↦ -(n : ℤ)) inf_le_left inf_le_right
     refine ⟨r, s, _, _, _, _ ≫ a.inv, hr.rank, hs, hd, quasiIso_comp _ a.inv (hφ := hα), ?_⟩

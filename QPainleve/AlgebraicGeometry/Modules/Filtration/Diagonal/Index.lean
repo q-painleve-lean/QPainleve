@@ -35,9 +35,6 @@ def HasDiagonalIndex (P : I → ℤ → Subobject M) (d : I → ℕ) (e : ℤ) :
     (r : ℤ) = e + n * ∑ i, (d i : ℤ)
 
 variable {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
-    (ha : ∀ i, Antitone (P i))
-    (hg : ∀ i n, isVectorBundleOfRank Y (d i)
-      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 theorem hasDiagonalIndex_iff :
     HasDiagonalIndex P d e ↔ ∃ n r : ℕ, HasDiagonalRank (fun i ↦ P i (-(n : ℤ))) r ∧
@@ -60,16 +57,14 @@ theorem HasDiagonalIndex.pullback {T : Scheme.{u}} (h : HasDiagonalIndex P d e)
   obtain ⟨n, r, hr, he⟩ := hasDiagonalIndex_iff.mp h
   exact hasDiagonalIndex_iff.mpr ⟨n, r, hr.baseChange g (by infer_instance), he⟩
 
-include ha hg
+variable (ha : ∀ i, Antitone (P i))
 
-/-- An epic cut of the expected rank may be used in place of a uniform bound. -/
-theorem hasDiagonalIndex_of_cut (c : I → ℤ) {r : ℕ}
-    (hc : HasDiagonalRank (fun i ↦ P i (c i)) r)
-    (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
-  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
-  refine ⟨n, _, hc.lower ha hn (d := d) (fun i j _ ↦ hg i j), ?_⟩
-  rw [Nat.cast_add, hr, Finset.interval_index d hn]
-  simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]
+section NegativeGrades
+
+variable (hg : ∀ i n, n < 0 → isVectorBundleOfRank Y (d i)
+  (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+
+include ha hg
 
 /-- A witness works at all sufficiently low *independent* bounds, with the
 predicted rank, not just along the diagonal sequence of uniform bounds. -/
@@ -78,7 +73,8 @@ theorem HasDiagonalIndex.exists_lower (h : HasDiagonalIndex P d e) :
       ∃ r : ℕ, HasDiagonalRank (fun i ↦ P i (l i)) r ∧
         (r : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
   obtain ⟨n, r, hc, hr⟩ := h
-  refine ⟨n, fun l hl ↦ ⟨_, hc.lower ha hl (d := d) (fun i j _ ↦ hg i j), ?_⟩⟩
+  refine ⟨n, fun l hl ↦ ⟨_, hc.lower ha hl (d := d) fun i j hj ↦
+    hg i j (by have := (Finset.mem_Ico.mp hj).2; omega), ?_⟩⟩
   rw [Nat.cast_add, ← Finset.interval_index d hl]
   congr 1
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add, hr]
@@ -105,6 +101,27 @@ theorem HasDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
   have hrs := eq_of_isVectorBundleOfRank hr.rank hs.rank
   omega
 
+end NegativeGrades
+
+/-- An epic cut of the expected rank may be used in place of a uniform bound.
+Only grades strictly below the cut need to have the indicated ranks. -/
+theorem hasDiagonalIndex_of_cut (c : I → ℤ)
+    (hg : ∀ i n, n < c i → isVectorBundleOfRank Y (d i)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+    {r : ℕ} (hc : HasDiagonalRank (fun i ↦ P i (c i)) r)
+    (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
+  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
+  refine ⟨n, _, hc.lower ha hn (d := d) (fun i j hj ↦ hg i j (Finset.mem_Ico.mp hj).2), ?_⟩
+  rw [Nat.cast_add, hr, Finset.interval_index d hn]
+  simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]
+
+section AllGrades
+
+variable (hg : ∀ i n, isVectorBundleOfRank Y (d i)
+  (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+
+include ha hg
+
 /-- One bound works for every requested cut. Each sufficiently low interval
 restriction is a map between bundles of the asserted rank difference.
 Its kernel and cokernel are identified by `intervalRestrictionKernelIso` and
@@ -114,10 +131,12 @@ theorem HasDiagonalIndex.exists_uniform_interval (h : HasDiagonalIndex P d e) :
       HasDiagonalRank (fun i ↦ P i (l i)) r ∧
       isVectorBundleOfRank Y s (∏ᶜ fun i ↦ cokernel (ofLE _ _ (ha i (hl i)))) ∧
       (r : ℤ) - s = e - ∑ i, c i * (d i : ℤ) := by
-  obtain ⟨n, hn⟩ := h.exists_lower ha hg
+  obtain ⟨n, hn⟩ := h.exists_lower ha (fun i n _ ↦ hg i n)
   refine ⟨n, fun c l hl hlow ↦ ?_⟩
   obtain ⟨r, hr, er⟩ := hn l hlow
   refine ⟨r, _, hr, interval_product_rank ha hl (d := d) (fun i j _ ↦ hg i j), ?_⟩
   rw [er, ← Finset.interval_index d hl, add_sub_cancel_right]
+
+end AllGrades
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

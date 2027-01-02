@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Affine.Submodule
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.Extension
-import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
 import QPainleve.AlgebraicGeometry.Scheme.AffineCover
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Extension.Basic

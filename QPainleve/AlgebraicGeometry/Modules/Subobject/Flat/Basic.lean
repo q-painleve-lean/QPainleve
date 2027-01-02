@@ -6,12 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Inf.Basic
-import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
-import TauCeti.CategoryTheory.ObjectProperty.Extensions
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 
 /-!
 # Finite intersections of filtration steps under flat base change
@@ -36,20 +33,6 @@ local notation "img" f:arg U:arg =>
 section Quasicoherent
 
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type v}
-
-/-- A finite intersection of quasi-coherent submodules of a quasi-coherent module is
-quasi-coherent. It is the kernel of the map to the product of the quotients. -/
-theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
-    (U : I → Subobject M) (h : ∀ i, (U i : Y.Modules).IsQuasicoherent) :
-    ((⨅ i, U i : Subobject M) : Y.Modules).IsQuasicoherent := by
-  let Q := fun i ↦ cokernel (U i).arrow
-  have hQ : ∀ i, (Q i).IsQuasicoherent := fun i ↦ isQuasicoherent_cokernel (U i).arrow
-  have hp : (∏ᶜ Q).IsQuasicoherent :=
-    (Scheme.Modules.isQuasicoherent Y).prop_product (f := Q) hQ
-  rw [← Subobject.kernelSubobject_quotientDiagonal U]
-  exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-    (kernelSubobjectIso (Subobject.quotientDiagonal U)).symm
-    (isQuasicoherent_kernel (Subobject.quotientDiagonal U))
 
 /-- The rank of a quasi-coherent subobject is detected on its images on an fpqc
 cover when the covering maps preserve the inclusion as a monomorphism. -/
