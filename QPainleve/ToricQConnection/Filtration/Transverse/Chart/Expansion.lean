@@ -30,56 +30,54 @@ variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {
     {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
     {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x : Dual ℤ N}
-    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
 
 local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X₀))
 local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
-local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "z" => (Polynomial.X : R[X])
 local notation "I" => Ideal.span (singleton z : Set R[X])
-local notation "J" => {i : ι // 0 < ε * x (v i)}
-
-variable (ha : ∀ i, Antitone (P i))
-
-local notation "rows" => positiveStep (b := fun i ↦ ε * x (v i)) (fun i _ ↦ ha i)
-  (fun i _ ↦ chart_X_smul_mem_iff x j (he i))
-
-local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
 
 attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
   Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
 
 section Single
 
-variable (i : {i : ι // 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i)})
+variable (j : Fin 2) (i : {i : ι // 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i)})
+    (he : IsRayEquivariant a (v i) (P i)) (ha : Antitone (P i))
     (hex : ⨆ n, P i n = ⊤) (n : ℤ) (hu : IsPrimitive (v i))
     [Module.Finite R ((P i 0).Subquotient (P i 1))]
     [Projective R ((P i 0).Subquotient (P i 1))]
 
-local notation "ray" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
-  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
+local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
+local notation "weight" => fun _ : Unit ↦ ε * x (v i)
+local notation "idx" => (Subtype.mk () i.property : {k // 0 < (weight) k})
+local notation "row" => positiveStep (b := weight) (F := fun _ ↦ P i)
+  (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) idx
+local notation "ray" => positiveStepLaurentExpansion (b := weight) (F := fun _ ↦ P i)
+  (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n
 
 /-- The projective lattice at a cut of a single ray. Only this ray
-needs to be exhaustive and have finite projective graded pieces. -/
+needs equivariance, antitonicity, exhaustivity and finite projective grades. -/
 def transverseRayLattice (l : ℤ) :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
-    ProjectiveLattice R⟦X⟧ R⸨X⸩ (R⸨X⸩ ⊗[R⟦X⟧] AdicCompletion I (rows i n)) := by
+    ProjectiveLattice R⟦X⟧ R⸨X⸩ (R⸨X⸩ ⊗[R⟦X⟧] AdicCompletion I (row n)) := by
   let := act
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
+  have ht := fun l ↦ finite_projective_transverseRow (x := x)
+    (v := fun _ : Unit ↦ v i) (P := fun _ ↦ P i) (fun _ ↦ he) j (fun _ ↦ ha) idx l hu
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
-  exact positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
-    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
+  exact positiveStepLaurentLattice (b := weight) (F := fun _ ↦ P i)
+    (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n l
 
-local notation "Λ" => transverseRayLattice (x := x) he j ha i hex n hu
+local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
 
 @[simp] theorem toSubmodule_transverseRayLattice (l : ℤ) :
     letI := act
@@ -102,11 +100,12 @@ theorem antitone_transverseRayLattice : Antitone Λ := by
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
+  have ht := fun l ↦ finite_projective_transverseRow (x := x)
+    (v := fun _ : Unit ↦ v i) (P := fun _ ↦ P i) (fun _ ↦ he) j (fun _ ↦ ha) idx l hu
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
-  exact antitone_positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
-    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+  exact antitone_positiveStepLaurentLattice (b := weight) (F := fun _ ↦ P i)
+    (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n
 
 /-- Integral powers of the chart coordinate translate the lattice by
 the signed weight at this end. -/
@@ -117,7 +116,8 @@ theorem map_smulOfUnit_transverseRayLattice (l k : ℤ) :
 
 end Single
 
-variable [Finite ι] {d : ι → ℤ}
+variable (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
+    (ha : ∀ i, Antitone (P i)) [Finite ι] {d : ι → ℤ}
     (hex : ∀ i, ⨆ n, P i n = ⊤)
     (hD : Function.Surjective (filtrationDiagonal P d))
     [Module.Finite R (intersectionStep P d)] [Projective R (intersectionStep P d)]
@@ -128,6 +128,9 @@ variable (hu : ∀ i, IsPrimitive (v i))
     (hp : ∀ i, Projective R ((P i 0).Subquotient (P i 1)))
     (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
 
+local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
+local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
+local notation "J" => {i : ι // 0 < ε * x (v i)}
 local notation "L" => transverseLattices ha hex hD hq he hu hf hp hx hb c
 local notation "cut" => transverseLattices_chart_eq_iInf he hx j ha hex hD hq hu hf hp hb c
 local notation "E(" i "," n ")" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))

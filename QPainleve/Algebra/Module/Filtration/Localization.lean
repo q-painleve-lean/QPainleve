@@ -142,17 +142,23 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
+private theorem X_smul_mem_positiveStep_succ (i : Pos) (n : ℤ)
+    (x : M) (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
+  apply (mem_positiveStep ha hs).mpr
+  apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
+  exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
+
 /-- A single exhaustive positive row localizes to the ambient module
 at any cut, regardless of the number of other rows. -/
 theorem isLocalizedModule_positiveStep (i : Pos) (n : ℤ)
     (hex : ⨆ l, F i l = ⊤) (hz : Function.Bijective fun x : M ↦ z • x) :
     IsLocalizedModule (Submonoid.powers z) (positiveStep ha hs i n).subtype := by
-  refine IsLocalizedModule.Away.mk ((Module.End.isUnit_iff _).mpr hz) ?_ ?_
-  · intro x
-    obtain ⟨k, hk, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex n n x
-    exact ⟨k, ⟨_, hk⟩, rfl⟩
-  · intro x y he
-    exact ⟨0, congrArg (fun w ↦ z ^ 0 • w) (Subtype.ext he)⟩
+  rw [← show (⨅ _ : Unit, positiveStep ha hs i n) = positiveStep ha hs i n from iInf_const]
+  exact IsLocalizedModule.iInf_of_positive_shift
+    (P := fun _ : Unit ↦ positiveStep ha hs i) hz
+    (fun _ ↦ antitone_positiveStep ha hs i)
+    (fun _ ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
+    (fun _ ↦ X_smul_mem_positiveStep_succ ha hs i) (fun _ ↦ n)
 
 /-- After inverting the variable the simultaneous positive lattice is the
 whole ambient module. No finiteness of the individual steps is needed. -/
@@ -163,9 +169,6 @@ theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
   apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
   · exact antitone_positiveStep ha hs
   · exact fun i ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr (hex i)
-  · intro i n x hx
-    apply (mem_positiveStep ha hs).mpr
-    apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
-    exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
+  · exact X_smul_mem_positiveStep_succ ha hs
 
 end QPainleve

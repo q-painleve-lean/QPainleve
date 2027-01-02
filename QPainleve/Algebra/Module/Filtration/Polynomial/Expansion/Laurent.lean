@@ -159,46 +159,55 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
       map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n
         (l + -(t • b i)) t
 
-private theorem finite_projective_span_of_le
+private theorem nonempty_completion_equiv_span_of_le
     {l : ℤ} (hl : P i l ≤ P i n)
-    [Module.Finite R⟦X⟧ (AdicCompletion I (P i l))]
-    [Module.Projective R⟦X⟧ (AdicCompletion I (P i l))] :
-    Module.Finite R⟦X⟧ ↥L(l) ∧ Module.Projective R⟦X⟧ ↥L(l) := by
+    [Module.Finite R⟦X⟧ (AdicCompletion I (P i l))] :
+    Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] ↥L(l)) := by
   let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
   rw [positiveStepLaurentExpansion_def,
     span_image_positiveStep_eq_range_map_inclusion ha hs i extn hl]
   let g := (j).comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧)
   let f := LinearEquiv.ofInjective g ((injective_tmul ha hs hz i n).comp
     (injective_map_inclusion_positiveStep ha hs i hl))
-  exact ⟨Module.Finite.equiv f, Module.Projective.of_equiv f⟩
+  exact ⟨f⟩
 
 section Lattice
 
 variable (l : ℤ) [Module.Finite R⟦X⟧
       (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
-    [Module.Projective R⟦X⟧
-      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
 
-/-- A single finite projective completion suffices for its cut to have
-finite projective span, even outside the cut used for Laurent expansion. -/
-theorem finite_projective_span_image_positiveStepLaurentExpansion :
-    Module.Finite R⟦X⟧ ↥L(l) ∧ Module.Projective R⟦X⟧ ↥L(l) := by
+/-- The completion at a cut is isomorphic to its span in the punctured module.
+Only this completion needs to be finite, even if the expansion uses a different cut. -/
+theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
+    Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] ↥L(l)) := by
   obtain ⟨k, hk, ⟨g⟩⟩ := exists_deeper_shift ha hs hz i n l
   have hl := antitone_positiveStep ha hs i hk
   have := Module.Finite.equiv g
-  have := Module.Projective.of_equiv g
-  obtain ⟨hf, hp⟩ := finite_projective_span_of_le ha hs hz i hex n hl
+  obtain ⟨u₀⟩ := nonempty_completion_equiv_span_of_le ha hs hz i hex n hl
   let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
   let f := (u.restrictScalars R⟦X⟧).ofSubmodules L(l) L(l + k • b i)
     (map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat ha hs hz i hex n l k)
-  exact ⟨Module.Finite.equiv f.symm, Module.Projective.of_equiv f.symm⟩
+  exact ⟨(g.trans u₀).trans f.symm⟩
+
+/-- Finiteness of the completed cut implies finiteness of its span. -/
+theorem finite_span_image_positiveStepLaurentExpansion : Module.Finite R⟦X⟧ ↥L(l) :=
+  Module.Finite.equiv
+    (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).some
+
+variable [Module.Projective R⟦X⟧
+      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
+
+/-- Projectivity also passes from the finite completed cut to its span. -/
+theorem projective_span_image_positiveStepLaurentExpansion : Module.Projective R⟦X⟧ ↥L(l) :=
+  Module.Projective.of_equiv
+    (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).some
 
 /-- The projective lattice of a single cut in the Laurent module. -/
 def positiveStepLaurentLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where
   toSubmodule := L(l)
   fg := Module.Finite.iff_fg.mp
-    (finite_projective_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).1
-  projective := (finite_projective_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).2
+    (finite_span_image_positiveStepLaurentExpansion ha hs hz i hex n l)
+  projective := projective_span_image_positiveStepLaurentExpansion ha hs hz i hex n l
   span_eq_top := (span_span_of_tower _ _ _).trans
     (span_image_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l)
 
