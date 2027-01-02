@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Cyclic.Restriction
 public import QPainleve.Algebra.Module.Submodule.IntModule
 public import QPainleve.RingTheory.AdicCompletion.Rescale
 import QPainleve.RingTheory.AdicCompletion.Period
-import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import QPainleve.LinearAlgebra.End.Scalar
 import TauCeti.Algebra.Group.Action.Basic
 

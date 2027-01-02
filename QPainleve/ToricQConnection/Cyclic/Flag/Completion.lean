@@ -71,7 +71,7 @@ by taking the preimage under the canonical map to the completion. -/
 @[simp↓] theorem coe_mem_completedFlagEquiv_iff (A : flags) (i) (x : L) :
     x.val ∈ (D A).val i ↔ of I L x ∈ A.val i := by
   have he : ((A.val i).map π).comap π = A.val i := by
-    rw [comap_map_eq, ker_firstReduction, sup_eq_left.mpr ((A.property.mem_Icc i).1)]
+    exact Submodule.comap_map_eq_self (by rw [ker_firstReduction]; exact (A.property.mem_Icc i).1)
   rw [completedFlagEquiv_apply, Subquotient.coe_mem_intermediate, ← firstReduction_of c h ht hm]
   exact SetLike.ext_iff.mp he _
 
