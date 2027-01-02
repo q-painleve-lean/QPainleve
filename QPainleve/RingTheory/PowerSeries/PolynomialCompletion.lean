@@ -18,8 +18,10 @@ import QPainleve.Algebra.Module.Projective.CompHom
 import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.RingTheory.PowerSeries.Jacobson
 import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
+import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
 import TauCeti.RingTheory.Finiteness.Basic
+import TauCeti.LinearAlgebra.Submodule.Quotient
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-! # Completing polynomial modules at the variable -/
@@ -251,19 +253,10 @@ theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q
     (IsAdicComplete.map_algebraMap_iff I (AdicCompletion I M)).mpr
       (AdicCompletion.isAdicComplete hI)
   let N : Submodule S (AdicCompletion I M) := J • ⊤
-  have hker : LinearMap.ker (N.mkQ.restrictScalars R[X]) =
-      LinearMap.ker (AdicCompletion.eval I M 1) := by
-    rw [LinearMap.ker_restrictScalars, Submodule.ker_mkQ,
-      ← AdicCompletion.pow_smul_top_eq_ker_eval hI, pow_one, ideal_span_singleton_smul]
-    ext x
-    simp [N, J, Ideal.map_span, ideal_span_singleton_smul,
-      Submodule.mem_smul_pointwise_iff_exists, algebraMap_smul]
   let e1 : (AdicCompletion I M ⧸ N) ≃ₗ[R[X]] M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M)) :=
-    ((N.mkQ.restrictScalars R[X]).quotKerEquivOfSurjective
-      (Submodule.mkQ_surjective _)).symm.trans
-      ((Submodule.quotEquivOfEq _ _ hker).trans
-        ((AdicCompletion.eval I M 1).quotKerEquivOfSurjective
-          (AdicCompletion.eval_surjective I M 1)))
+    (Submodule.quotEquivOfEqRestrictScalars _ N
+      (by rw [pow_one, Submodule.restrictScalars_map_smul_eq,
+        Submodule.restrictScalars_top])).symm.trans (AdicCompletion.evalQuotientEquiv hI M 1)
   let e2 : (M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M))) ≃ₗ[R[X]] Q :=
     Submodule.quotEquivOfEq _ _ (by rw [pow_one, ideal_span_singleton_smul])
   have : Module.Finite R[X] Q := Module.Finite.of_restrictScalars_finite R R[X] Q
