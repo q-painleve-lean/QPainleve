@@ -104,4 +104,25 @@ theorem of_commSq (hf : IsBaseChange S f) (hp : IsBaseChange A p) (hq : IsBaseCh
   rw [show (g.restrictScalars R).comp p = (q.restrictScalars R).comp f from LinearMap.ext he]
   exact hf.comp hq
 
+section
+
+variable {R S M N P : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
+    [IsScalarTower R S N] [AddCommMonoid P] [Module S P] {f : M →ₗ[R] N}
+
+/-- Having extended the source, it suffices to check a semiconjugacy
+relation on its original generators. -/
+theorem semiconj_comp_iff (hf : IsBaseChange S f) {a : M → M} {b : Module.End S N}
+    (hab : Semiconj f a b) (g : N →ₗ[S] P) (c : Module.End S P) :
+    Semiconj (g ∘ f) a c ↔ Semiconj g b c := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_left hab⟩
+  have he : g.comp b = c.comp g := by
+    apply hf.algHom_ext
+    intro x
+    rw [LinearMap.comp_apply, ← hab x]
+    exact h x
+  exact LinearMap.congr_fun he
+
+end
+
 end IsBaseChange
