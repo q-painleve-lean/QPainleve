@@ -11,6 +11,7 @@ import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Order.Int
 import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Recovering every integral cut in a single punctured row
@@ -97,8 +98,8 @@ theorem span_positiveStepSubmodule_eq_top :
   change span R⸨X⸩
     (positiveStepExpansionEquiv ha hs i l n '' (LinearMap.range (g(l)) : Set V(l))) = ⊤
   rw [Submodule.span_image_linearEquiv, Submodule.map_eq_top_iff]
-  simpa only [Set.image_univ, LinearMap.coe_range] using
-    span_eq_top_of_isLocalizedModule R⸨X⸩ (.powers (PowerSeries.X : R⟦X⟧)) (g(l)) span_univ
+  rw [LinearMap.coe_range]
+  exact (TensorProduct.isBaseChange R⟦X⟧ A(l) R⸨X⸩).span_range_eq_top
 
 /-- In any model containing the defining step, the transported cut is the image
 of the completed inclusion followed by the canonical map to the punctured module. -/

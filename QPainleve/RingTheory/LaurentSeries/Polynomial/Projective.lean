@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.Patching.Polynomial
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Extending projective polynomial lattices to the formal disc -/
 
@@ -95,8 +96,8 @@ def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V w
     (IsLocalizedModule.injective_of_isSMulRegular_powers (r := p) (g)
       (Module.Flat.isSMulRegular_of_nonZeroDivisors MvPowerSeries.X_mem_nonZeroDivisors)))
   span_eq_top := by
-    simpa only [Set.image_univ, LinearMap.coe_range] using
-      span_eq_top_of_isLocalizedModule R⸨X⸩ (.powers p) (g) span_univ
+    rw [LinearMap.coe_range]
+    exact (TensorProduct.isBaseChange R⟦X⟧ C R⸨X⸩).span_range_eq_top
 
 @[simp] theorem toSubmodule_puncturedCompletionLattice :
     (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) := by rfl
