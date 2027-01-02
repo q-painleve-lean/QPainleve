@@ -64,7 +64,7 @@ theorem isStableOrdered_iff_forall_moduleSpecΓ (hv : ∀ i, IsPrimitive (v i))
   have h := X.property.steps
   erw [isStableOrdered_iff, and_iff_right X.property,
     hasLocalDiagonalIndex_iff_forall_moduleSpecΓ (fun i k _ ↦ h.quasi i k)
-      h.antitone h.iSup_eq_top (fun i ↦ ordered_grade_rank o hN χ hJ hZ q P X i (hv i)) p hp]
+      h.antitone h.iSup_eq_top (fun i n _ ↦ ordered_grade_rank o hN χ hJ hZ q P X i (hv i) n) p hp]
   refine and_congr_left fun _ ↦ forall_congr' fun l ↦ forall_congr' fun _ ↦ ?_
   exact Submodule.hasDiagonalIndex_natCast_iff 1
 

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
-import QPainleve.CategoryTheory.Subobject.Inf.Equivalence
 import TauCeti.Algebra.Category.ModuleCat.Subobject
 
 /-! # Intersections evaluated by a module-valued functor -/
@@ -48,18 +47,6 @@ def iInfLinearEquivOfMkMap [Mono (G.map (⨅ i, P i).arrow)] [∀ i, Mono (G.map
     (h : Subobject.mk (G.map (⨅ i, P i).arrow) = ⨅ i, Subobject.mk (G.map (P i).arrow))
     (x : G.obj (⨅ i, P i : Subobject M)) :
     (G.iInfLinearEquivOfMkMap P h x : G.obj M) = G.map (⨅ i, P i : Subobject M).arrow x := by
-  rfl
-
-variable [G.IsEquivalence]
-
-/-- Linear coordinates for an arbitrary intersection, with the original
-inclusion into the evaluated ambient object. -/
-def iInfLinearEquiv :
-    G.obj (⨅ i, P i : Subobject M) ≃ₗ[R] ↥(⨅ i, LinearMap.range (G.map (P i).arrow).hom) :=
-  G.iInfLinearEquivOfMkMap P (Functor.mk_map_iInf_arrow_of_equivalence.{w, v} G P)
-
-@[simp] theorem iInfLinearEquiv_apply (x : G.obj (⨅ i, P i : Subobject M)) :
-    (G.iInfLinearEquiv P x : G.obj M) = G.map (⨅ i, P i : Subobject M).arrow x := by
   rfl
 
 end CategoryTheory.Functor

@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.GeneratingSections
 
-/-! # Epimorphisms and cokernels on an affine scheme -/
+/-! # Epimorphisms and colimits on an affine scheme -/
 
 public section
 
@@ -25,24 +25,35 @@ local notation "G" => moduleSpecΓFunctor (R := R)
 sections implies epimorphy, with no restriction on the source. -/
 theorem epi_of_epi_moduleSpecΓFunctor_map [N.IsQuasicoherent] [Epi ((G).map f)] :
     Epi f := by
-  have : IsIso N.fromTildeΓ := (isQuasicoherent_iff_isIso_fromTildeΓ N).mp inferInstance
-  have e : (tilde.functor R).map ((G).map f) ≫ N.fromTildeΓ = M.fromTildeΓ ≫ f :=
-    fromTildeΓNatTrans.naturality f
-  have htilde : Epi ((tilde.functor R).map ((G).map f)) := (tilde.functor R).map_epi _
-  have hπ : Epi N.fromTildeΓ := inferInstance
-  have : Epi ((tilde.functor R).map ((G).map f) ≫ N.fromTildeΓ) := epi_comp' htilde hπ
-  exact epi_of_epi_fac (h := (tilde.functor R).map ((G).map f) ≫ N.fromTildeΓ) e.symm
+  refine f.epi_of_forall_surjective_app (V := fun _ : Unit ↦ ⊤)
+    (fun _ ↦ isAffineOpen_top (Spec R)) (by simp) fun _ y ↦ ?_
+  obtain ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective _).mp ‹Epi ((G).map f)›
+    (N.moduleSpecΓAddEquiv.symm y)
+  exact ⟨M.moduleSpecΓAddEquiv x,
+    ((f.moduleSpecΓAddEquiv_naturality x).symm.trans (congrArg N.moduleSpecΓAddEquiv hx)).trans
+      (N.moduleSpecΓAddEquiv.apply_symm_apply y)⟩
+
+/-- Global sections on an affine scheme preserve the colimit of any small
+diagram of quasi-coherent modules. -/
+theorem preservesColimit_moduleSpecΓFunctor {J : Type*} [Category* J] [EssentiallySmall.{u} J]
+    {K : J ⥤ (Spec R).Modules} (hK : ∀ j, (K.obj j).IsQuasicoherent) :
+    PreservesColimit K (moduleSpecΓFunctor (R := R)) := by
+  let e := (equivSmallModel.{u} J).symm
+  have : PreservesColimit (e.functor ⋙ K) (sectionsFunctor (⊤ : (Spec R).Opens)) :=
+    preservesColimit_sectionsFunctor (fun j ↦ hK (e.functor.obj j)) (isAffineOpen_top (Spec R))
+  have : PreservesColimit (e.functor ⋙ K)
+      (moduleSpecΓFunctor (R := R) ⋙ forget₂ (ModuleCat R) AddCommGrpCat) :=
+    preservesColimit_of_natIso (e.functor ⋙ K) (moduleSpecΓFunctorCompForget₂Iso R).symm
+  have : PreservesColimit (e.functor ⋙ K) (moduleSpecΓFunctor (R := R)) :=
+    preservesColimit_of_reflects_of_preserves (moduleSpecΓFunctor (R := R))
+      (forget₂ (ModuleCat R) AddCommGrpCat)
+  exact ⟨fun hc ↦ ⟨IsColimit.ofWhiskerEquivalence e
+    (isColimitOfPreserves (moduleSpecΓFunctor (R := R)) (hc.whiskerEquivalence e))⟩⟩
 
 /-- Global sections preserve the cokernel of any morphism of
 quasi-coherent modules on an affine scheme. -/
 theorem preservesCokernel_moduleSpecΓFunctor [M.IsQuasicoherent] [N.IsQuasicoherent] :
-    PreservesColimit (parallelPair f 0) G := by
-  apply preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f)
-  apply (CokernelCofork.isColimitMapCoconeEquiv _ G).invFun
-  have : Epi ((ShortComplex.mk f _ (cokernel.condition f)).map G).g :=
-    (ModuleCat.epi_iff_surjective _).mpr
-      (moduleSpecΓFunctor_map_surjective_of_epi_of_isQuasicoherent _)
-  exact (exact_map_moduleSpecΓFunctor_of_isQuasicoherent
-    (ShortComplex.exact_cokernel f)).gIsCokernel
+    PreservesColimit (parallelPair f 0) G :=
+  preservesColimit_moduleSpecΓFunctor (by rintro (_ | _) <;> dsimp <;> infer_instance)
 
 end AlgebraicGeometry.Scheme.Modules

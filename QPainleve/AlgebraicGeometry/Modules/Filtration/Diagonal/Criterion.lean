@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Basic
 import QPainleve.Algebra.Category.ModuleCat.Subobject
 import QPainleve.Algebra.BigOperators.Finset.Int
 
@@ -59,7 +60,9 @@ theorem HasDiagonalIndex.section_index (h : HasDiagonalIndex P d e) :
     simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add, hir]
   have hd i n (hn : n ∈ Finset.Ico (l i) (c i)) := (isVectorBundleOfRank_interval_iff _ _).mp
     (hg i n ((Finset.mem_Ico.mp hn).2.trans_le (le_max_right _ _)))
-  rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank,
+  have := isQuasicoherent_of_subsingleton_spec M
+  rw [hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ isQuasicoherent_of_subsingleton_spec _),
+    Submodule.hasDiagonalRank_iff_finrank,
     ← Submodule.intersectionStep_def (F) l, ← Submodule.filtrationDiagonal_def (F) l] at hr'
   exact (Submodule.index_filtrationDiagonal_iff_of_surjective hF (d := d) (e := e)
     (l := l) (c := c) inf_le_left (fun i n hn ↦ (hd i n hn).1) (fun i n hn ↦ (hd i n hn).2)
@@ -81,12 +84,16 @@ theorem hasDiagonalIndex_iff_section_index (hex : ∀ i, ⨆ n, P i n = ⊤) :
     fun i ↦ ((G).monotone_range_map_arrow M).comp_antitone (ha i)
   have hd i n (hn : n < c i) := (isVectorBundleOfRank_interval_iff _ _).mp
     (hg i n (hn.trans_le (le_max_right _ _)))
-  rw [Submodule.index_filtrationDiagonal_iff hF (fun i ↦ iSup_sections_eq_top (hex i)) c
+  have := isQuasicoherent_of_subsingleton_spec M
+  rw [Submodule.index_filtrationDiagonal_iff hF
+    (fun i ↦ (iSup_sections_eq_top_iff
+      (fun _ ↦ isQuasicoherent_of_subsingleton_spec _)).mpr (hex i)) c
     (fun i n hn ↦ (hd i n hn).1) (d := d) (fun i n hn ↦ (hd i n hn).2)]
   simp only [Submodule.filtrationDiagonal_def]
   rintro ⟨n, -, hs, hf, he⟩
   refine hasDiagonalIndex_iff.mpr ⟨n, _, ?_, he⟩
-  rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank,
+  rw [hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ isQuasicoherent_of_subsingleton_spec _),
+    Submodule.hasDiagonalRank_iff_finrank,
     ← Submodule.intersectionStep_def (F) (fun _ ↦ -(n : ℤ))]
   exact ⟨hs, hf, rfl⟩
 

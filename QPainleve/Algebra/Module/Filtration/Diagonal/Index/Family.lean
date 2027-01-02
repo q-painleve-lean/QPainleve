@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import TauCeti.RingTheory.Flat.Pi
 
 /-!
@@ -55,6 +57,16 @@ theorem HasDiagonalIndex.comap_equiv (H : HasDiagonalIndex F d e)
   obtain ⟨n, r, hr, he⟩ := H
   exact ⟨n, r, hr.comap_equiv f, he⟩
 
+/-- A witnessing cut persists under scalar extension whenever its kernel
+inclusion remains injective after tensoring. -/
+theorem hasDiagonalIndex_baseChange_of_injective {n r : ℕ}
+    (hr : HasDiagonalRank (fun i ↦ F i (-(n : ℤ))) r)
+    (he : (r : ℤ) = e + n * ∑ i, (d i : ℤ))
+    (S : Type*) [CommRing S] [Algebra R S]
+    (hi : Function.Injective ((⨅ i, F i (-(n : ℤ))).subtype.lTensor S)) :
+    HasDiagonalIndex (fun i k ↦ (F i k).baseChange S) d e :=
+  ⟨n, r, hr.baseChange_of_injective S hi, he⟩
+
 /-- Flat principal parts at nonpositive cuts suffice for the index
 condition to persist under arbitrary scalar extension. -/
 theorem HasDiagonalIndex.baseChange (H : HasDiagonalIndex F d e)
@@ -63,6 +75,30 @@ theorem HasDiagonalIndex.baseChange (H : HasDiagonalIndex F d e)
     HasDiagonalIndex (fun i n ↦ (F i n).baseChange S) d e := by
   obtain ⟨n, r, hr, he⟩ := H
   have (i : ι) := hfl i (-(n : ℤ)) (by omega)
-  exact ⟨n, r, hr.baseChange S, he⟩
+  exact hasDiagonalIndex_baseChange_of_injective hr he S
+    ((isPure_iInf_of_surjective_pi_mkQ hr.surjective).lTensor_injective S)
+
+/-- Over a field, the index condition is equivalent to finite kernel,
+finite cokernel, and the prescribed linear index at cut zero. -/
+theorem hasDiagonalIndex_iff_index_zero {K : Type u} [Field K] {V : Type*}
+    [AddCommGroup V] [Module K V] {F : ι → ℤ → Submodule K V} {d : ι → ℕ} {e : ℤ}
+    (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
+    (hf : ∀ i n, n < 0 → Module.Finite K ((F i n).Subquotient (F i (n + 1))))
+    (hd : ∀ i n, n < 0 → Module.finrank K ((F i n).Subquotient (F i (n + 1))) = d i) :
+    HasDiagonalIndex F d e ↔
+      Module.Finite K (intersectionStep F 0) ∧
+      Module.Finite K ((∀ i, V ⧸ F i 0) ⧸ LinearMap.range (filtrationDiagonal F 0)) ∧
+      (filtrationDiagonal F 0).index = e := by
+  have h0 := index_filtrationDiagonal_iff ha hex (0 : ι → ℤ) (d := d) (e := e) hf hd
+  simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at h0
+  rw [h0, hasDiagonalIndex_iff]
+  refine exists_congr fun n ↦ ?_
+  have hle : (fun _ : ι ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) :=
+    fun _ ↦ neg_nonpos.mpr (Int.natCast_nonneg n)
+  rw [and_iff_right hle]
+  simp only [hasDiagonalRank_iff_finrank, filtrationDiagonal_def]
+  rw [intersectionStep_def F (fun _ ↦ -(n : ℤ))]
+  exact ⟨fun ⟨r, ⟨hs, hfin, hfr⟩, he⟩ ↦ ⟨hs, hfin, hfr ▸ he⟩,
+    fun ⟨hs, hfin, he⟩ ↦ ⟨_, ⟨hs, hfin, rfl⟩, he⟩⟩
 
 end Submodule

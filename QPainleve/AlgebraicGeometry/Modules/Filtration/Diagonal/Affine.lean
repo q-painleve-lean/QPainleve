@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Family
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Images
 
 /-!
 # Affine tests for the filtration index
@@ -40,7 +41,7 @@ theorem hasDiagonalIndex_iff_moduleSpecΓ {R : CommRingCat.{u}} {M : (Spec R).Mo
     HasDiagonalIndex P d e ↔ Submodule.HasDiagonalIndex (fun i n ↦ S (P i n)) d e := by
   rw [hasDiagonalIndex_iff, Submodule.hasDiagonalIndex_iff]
   exact exists_congr fun n ↦ exists_congr fun r ↦ and_congr_left fun _ ↦
-    hasDiagonalRank_iff_moduleSpecΓ_of_isQuasicoherent _ (fun i ↦ hP i _ (by omega)) r
+    hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ hP i _ (by omega)) r
 
 /-- On a nonempty affine chart, flatness of negative grades promotes the
 linear index test to the index on every nonempty affine test scheme. -/
@@ -62,7 +63,7 @@ theorem hasLocalDiagonalIndex_iff_forall_moduleSpecΓ {Y : Scheme.{u}} {M : Y.Mo
     [M.IsQuasicoherent] {P : I → ℤ → Subobject M}
     (hP : ∀ i n, n ≤ 0 → (P i n : Y.Modules).IsQuasicoherent)
     (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hg : ∀ i n, isVectorBundleOfRank Y (d i)
+    (hg : ∀ i n, n < 0 → isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
     {J : Type*} {R : J → CommRingCat.{u}} (p : ∀ j, Spec (R j) ⟶ Y)
     (hp : Sieve.ofArrows (fun j ↦ Spec (R j)) p ∈ Scheme.fpqcTopology Y) :
@@ -72,8 +73,8 @@ theorem hasLocalDiagonalIndex_iff_forall_moduleSpecΓ {Y : Scheme.{u}} {M : Y.Mo
   refine forall_congr' fun j ↦ forall_congr' fun _ ↦ hasDiagonalIndex_iff_moduleSpecΓ ?_
   intro i n hn
   have := hP i n hn
-  exact isQuasicoherent_pulled _ _ (mono_pullback_of_isFlatOver_quotient
-    (isFlatOver_cokernel_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) n
-      (fun k _ ↦ hg i k)) _)
+  have := isQuasicoherent_pullback (p j) (P i n : Y.Modules)
+  have := isQuasicoherent_pullback (p j) M
+  exact isQuasicoherent_of_epi_of_mono (pulledEpi (p j) (P i n)) (pulled (p j) (P i n)).arrow
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

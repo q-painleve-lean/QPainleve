@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Point
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
 import QPainleve.RingTheory.Spectrum.Prime.Rank
 
 /-! # Dimensions on field-valued points -/
