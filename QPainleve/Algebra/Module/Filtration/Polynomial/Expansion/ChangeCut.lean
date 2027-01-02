@@ -7,7 +7,11 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
+import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
+import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import TauCeti.RingTheory.AdicCompletion.PrimaryComponent
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -206,5 +210,64 @@ theorem positiveStepPuncturedSubmodule_eq_map_range (l : ℤ) (h : P l ≤ P n) 
   rw [show Submodule.inclusion (le_refl (P l)) = LinearMap.id from rfl,
     AdicCompletion.map_id, LinearMap.id_apply] at he
   exact he
+
+/-- Inclusion of transported cuts is equivalent to inclusion of the
+corresponding bounds on the original module, even with coordinate torsion. -/
+@[simp] theorem positiveStepPuncturedSubmodule_le_iff (l k : ℤ) :
+    positiveStepPuncturedSubmodule ha hs i n l ≤
+      positiveStepPuncturedSubmodule ha hs i n k ↔ F i l ≤ F i k := by
+  let r := min l k
+  have hl : r ≤ l := min_le_left _ _
+  have hk : r ≤ k := min_le_right _ _
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P r)
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P k) ↥(P r)
+  have ht := antitone_positiveStep ha hs i
+  rw [← Submodule.map_le_map_iff_of_injective
+      (f := (positiveStepExpansionEquiv ha hs i n r).toLinearMap.restrictScalars R⟦X⟧)
+      (positiveStepExpansionEquiv ha hs i n r).injective,
+    map_positiveStepPuncturedSubmodule, map_positiveStepPuncturedSubmodule,
+    positiveStepPuncturedSubmodule_eq_map_range ha hs i r l (ht hl),
+    positiveStepPuncturedSubmodule_eq_map_range ha hs i r k (ht hk)]
+  let c := (k - r).toNat
+  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i (ht hk)
+    (Int.le_add_toNat_sub_nsmul r k i.prop)
+  have hker : LinearMap.ker (g(r)) ≤
+      LinearMap.range ((AdicCompletion.map I (Submodule.inclusion (ht hk))).restrictScalars
+        R⟦X⟧) := by
+    intro y hy
+    let := isLocalizedModule_puncturedCompletion R ↥(P r)
+    obtain ⟨d, hd⟩ := (IsLocalizedModule.Away.eq_zero_iff (f := z)
+      ((g(r)).restrictScalars R[X])).mp (LinearMap.mem_ker.mp hy)
+    obtain ⟨u, hu, he⟩ := exists_pow_smul_eq_zero_and_mkQ_eq_eval y hd c
+    have hu_mem : u ∈ LinearMap.range (Submodule.inclusion (ht hk)) := by
+      rw [range_inclusion, mem_comap, coe_subtype,
+        ← X_pow_smul_mem_positiveStep_iff ha hs i k d,
+        show z ^ d • u.val = 0 from congrArg Subtype.val hu]
+      exact zero_mem _
+    exact (mem_range_map_iff_of_eval_eq hb he.symm).mpr hu_mem
+  rw [map_le_iff_le_comap, Submodule.comap_map_eq_self hker]
+  change LinearMap.range (AdicCompletion.map I (Submodule.inclusion (ht hl))) ≤
+      LinearMap.range (AdicCompletion.map I (Submodule.inclusion (ht hk))) ↔ F i l ≤ F i k
+  refine (range_map_le_iff_of_pow_smul_top_le_range hb (Submodule.inclusion (ht hl))).trans ?_
+  rw [range_inclusion, range_inclusion, comap_subtype_le_iff, inf_eq_right.mpr (ht hl),
+    inf_eq_right.mpr (ht hk), ← restrictScalars_le R, restrictScalars_positiveStep,
+    restrictScalars_positiveStep]
+
+/-- Advancing a period multiplies the transported cut by the coordinate. -/
+theorem positiveStepPuncturedSubmodule_add_eq_X_smul (l : ℤ)
+    (hzs : Function.Surjective fun x : M ↦ z • x) :
+    positiveStepPuncturedSubmodule ha hs i n (l + b i) =
+      (PowerSeries.X : R⟦X⟧) • positiveStepPuncturedSubmodule ha hs i n l := by
+  let T := positiveStepExpansionEquiv ha hs i n l
+  apply map_injective_of_injective (f := T.toLinearMap.restrictScalars R⟦X⟧) T.injective
+  have h : l ≤ l + b i := le_add_of_nonneg_right i.prop.le
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P (l + b i)) ↥(P l)
+  have he := range_map_inclusion_positiveStep_powerSeries ha hs hzs i l 1
+  rw [one_smul] at he
+  rw [map_pointwise_smul, map_positiveStepPuncturedSubmodule, map_positiveStepPuncturedSubmodule,
+    positiveStepPuncturedSubmodule_eq_map_range ha hs i l (l + b i)
+      (antitone_positiveStep ha hs i h),
+    he (antitone_positiveStep ha hs i h), pow_one, Submodule.map_pointwise_smul, Submodule.map_top,
+    positiveStepPuncturedSubmodule_self]
 
 end QPainleve
