@@ -108,47 +108,14 @@ variable
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
 
-attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
-attribute [local instance 50] isScalarTower_sectionsBaseModule
-
-open scoped TorusAtZero
-
-local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
-local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
-local notation "U" => D(0) ⊓ D(1)
-local notation "M(" E ")" => ObjectProperty.FullSubcategory.obj (sheaf E)
-local notation "H(" E ")" => Γ(M(E), U)
-local notation "C(" X ")" => connection hq hu hb hy c hI X
 local notation "L" => LaurentPresentation.restriction q hI
 local notation "T" => transverseLaurentFunctor hq hu hb hy c
 local notation "θ(" X ")" => transverseLaurentFunctor_obj hq hu hb hy c X
 
-variable {X Y : RayModule.{u, u} o h q v} (hv : Function.Injective v)
+variable (hv : Function.Injective v)
 
-local notation "η(" X ")" => connection_eq_glue hq hu hb hy c X hI
-local notation "ε(" X ")" => connection_sheaf hq hu hb hy c hI X
-local notation "ζ(" X ")" =>
-  congrArg (fun V : FiniteLocallyFreeSheaf (projectiveLine R) ↦ V.obj) ε(X)
-local notation "e(" X ")" => connectionSectionsEquiv hq hu hb hy c hI X
 local notation "ι₀(" X ")" => restrictionConnectionIso hq hu hb hy c hI X
 local notation "G" => transverseFunctor hq hu hb hy c hI hv
-
-/-- In the recovered coordinates, a horizontal morphism acts by the ray
-morphism assigned to it by full faithfulness. -/
-theorem connectionSectionsEquiv_app (f : C(X) ⟶ C(Y)) (z : H(C(X))) :
-    e(Y) (f.hom.hom.hom.app U z) =
-      (connectionHomEquiv hq hu hb hy c hI hv X Y f).linear (e(X) z) := by
-  let F := RelativeDifferenceConnection.forget (qShift R q).hom I ⋙
-    (isFiniteLocallyFree (projectiveLine R)).ι
-  rw [connectionSectionsEquiv_apply, connectionSectionsEquiv_apply,
-    restrictionConnectionIso_hom_linear_apply, restrictionConnectionIso_hom_linear_apply,
-    connectionHomEquiv_apply]
-  rw [show (eqToHom η(Y)).hom.hom.hom = eqToHom ζ(Y) from eqToHom_map F η(Y),
-    show (eqToHom η(X)).hom.hom.hom = eqToHom ζ(X) from eqToHom_map F η(X)]
-  erw [transverseMap_gluedLaurentEquiv]
-  exact congrArg P(Y).lattices.gluedLaurentEquiv
-    (eqToHom_comp_comp_eqToHom_app (ζ(X)).symm f.hom.hom.hom ζ(Y) U z).symm
-
 local notation "δ(" X ")" => transverseFunctor_obj hq hu hb hy c hI hv X
 local notation "cmp(" X ")" =>
   Functor.mapIso L (eqToIso δ(X)) ≪≫ ι₀(X) ≪≫ eqToIso (Eq.symm θ(X))

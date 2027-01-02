@@ -131,4 +131,25 @@ the rays projecting to the corresponding end. -/
   rw [torusAction_F_apply]
   exact he
 
+local notation "ε(" X ")" => connection_sheaf hq hu hb hy c hI X
+local notation "ζ(" X ")" =>
+  congrArg (fun V : FiniteLocallyFreeSheaf (projectiveLine R) ↦ V.obj) ε(X)
+
+/-- In the recovered coordinates, a horizontal morphism acts by the ray
+morphism assigned to it by full faithfulness. -/
+theorem connectionSectionsEquiv_app {X Y : RayModule.{u, u} o h q v} (hv : Function.Injective v)
+    (f : C(X) ⟶ C(Y)) (z : H(C(X))) :
+    e(Y) (f.hom.hom.hom.app U z) =
+      (connectionHomEquiv hq hu hb hy c hI hv X Y f).linear (e(X) z) := by
+  let F := RelativeDifferenceConnection.forget (qShift R q).hom I ⋙
+    (isFiniteLocallyFree (projectiveLine R)).ι
+  rw [connectionSectionsEquiv_apply, connectionSectionsEquiv_apply,
+    restrictionConnectionIso_hom_linear_apply, restrictionConnectionIso_hom_linear_apply,
+    connectionHomEquiv_apply]
+  rw [show (eqToHom η(Y)).hom.hom.hom = eqToHom ζ(Y) from eqToHom_map F η(Y),
+    show (eqToHom η(X)).hom.hom.hom = eqToHom ζ(X) from eqToHom_map F η(X)]
+  erw [transverseMap_gluedLaurentEquiv]
+  exact congrArg P(Y).lattices.gluedLaurentEquiv
+    (eqToHom_comp_comp_eqToHom_app (ζ(X)).symm f.hom.hom.hom ζ(Y) U z).symm
+
 end QPainleve.IntegralTorus.RayModule
