@@ -76,10 +76,8 @@ theorem exists_smul_mem_inf_opposite (z : M) :
       change Module.Finite K ((⊤ : Submodule K M).Subquotient ⊤)
       infer_instance
   have hd (b n) : A b n ≤ (A b n).comap (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])) := by
-    rw [hx, ← map_le_iff_le_comap]
-    have hm := (isRayEquivariant_def _ _ _).mp (isRayEquivariant_extend he (w b)) x n
-    rw [hw, add_zero] at hm
-    exact hm.le
+    rw [hx]
+    exact (isRayEquivariant_extend he (w b)).le_comap_of_apply_eq_zero (hw b) n
   have hi : intersectionStep A l = F u r ⊓ F (-u) s := by
     rw [intersectionStep_def, iInf_bool_eq]
     rfl
