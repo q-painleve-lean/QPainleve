@@ -41,6 +41,12 @@ theorem apply_ordered_smul (hz : ∀ x, f (z • x) = z' • f x)
     f ((z ^ i * F ^ j) • x) = (z' ^ i * F' ^ j) • f x := by
   rw [mul_smul, TauCeti.apply_zpow_smul hz, TauCeti.apply_zpow_smul hf, mul_smul]
 
+/-- A common fixed point is fixed by every ordered product of integral powers. -/
+theorem ordered_zpow_smul_eq_self {x : X} (hz : z • x = x) (hF : F • x = x) (i j : ℤ) :
+    (z ^ i * F ^ j) • x = x := by
+  let S := stabilizer G x
+  exact S.mul_mem (S.zpow_mem hz i) (S.zpow_mem hF j)
+
 end MulAction
 
 open scoped Pointwise

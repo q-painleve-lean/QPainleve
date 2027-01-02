@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
+import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Step.Bound
-import TauCeti.Algebra.Module.Primitive.Basic
-import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # Cyclic end flags of an ordered ray
@@ -64,7 +64,11 @@ def zeroRayEquiv :
   have hx' := (one_mul _).trans hx
   have c := hP.hasCyclicStep_of_comap_eq hx' hy huv (one_mul 1) hf
     (L.span_eq_top.trans hsp.symm) he (by simpa using ha)
-  let e := zeroEquiv hm c hsp hF hf t d 0
+  obtain ⟨hX, hY⟩ := (mem_intertwiners_ofRescale_iff hF (zpow_one q) B f).mp hf
+  rw [zpow_one] at hX
+  let e := zeroEquiv t d hm hF c hX hY
+    (le_top.trans_eq (smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
+      L.span_eq_top (Int.gcdA m a) (Int.gcdB m a)).symm) 0
   refine e.trans ((Equiv.subtypeEquivRight ?_).trans
     (IsRayScalarFlag.evalEquiv hw hP t d 0).symm)
   intro C
@@ -77,9 +81,11 @@ def zeroRayEquiv :
     (zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d D).val = D.expansionStep f := by
   let e := zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d
   refine (e D).property.eq_of_apply_eq (n := 0) ?_ hw ?_
-  · intro j
+  · obtain ⟨hX, hY⟩ := (mem_intertwiners_ofRescale_iff hF (zpow_one q) B f).mp hf
+    intro j
     simpa only [add_zero] using D.isRayEquivariant_expansionStep h hb
-      (zpow_one q) (hx.trans (mul_one _).symm) hy hf 0 j
+      (hx.trans (mul_one _).symm) hy
+      hX hY 0 j
   · rw [← IsRayScalarFlag.evalEquiv_apply hw hP t d 0]
     simp only [e, zeroRayEquiv, Equiv.trans_apply, Equiv.apply_symm_apply,
       Equiv.subtypeEquivRight_apply, zeroEquiv_apply]
@@ -124,7 +130,12 @@ def inftyRayEquiv :
       rw [add_comm]
       simpa only [zero_add] using
         (hP.le_iff_add_of_equivariant hw hP 1 0 (-(m : ℤ))).mp ha)
-  let e := inftyEquiv hm c hsp hF hf t d 0
+  obtain ⟨hX, hY⟩ :=
+    (mem_intertwiners_ofRescale_iff hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) B f).mp hf
+  rw [zpow_neg_one] at hX
+  let e := inftyEquiv t d hm hF c hX hY
+    (le_top.trans_eq (smul_restrictScalars_sup_range_eq_top_ofRescale hf hs hsp
+      L.span_eq_top (Int.gcdA m a) (Int.gcdB m a)).symm) 0
   refine e.trans ((Equiv.subtypeEquivRight ?_).trans
     (IsRayScalarFlag.evalEquiv hw hP (fun i ↦ ↑(t i)) d 0).symm)
   intro C
@@ -139,9 +150,12 @@ def inftyRayEquiv :
       fun n ↦ D.expansionStep f (n + m) := by
   let e := inftyRayEquiv hw hm hy hP ha hsp hx hF hf he t d
   refine (e D).property.eq_of_apply_eq (n := 0) ?_ hw ?_
-  · intro j
+  · obtain ⟨hX, hY⟩ :=
+      (mem_intertwiners_ofRescale_iff hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) B f).mp hf
+    intro j
     exact D.isRayEquivariant_expansionStep h hb
-      (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) (hx.trans (mul_neg_one _).symm) hy hf m j
+      (hx.trans (mul_neg_one _).symm) hy
+      hX hY m j
   · rw [← IsRayScalarFlag.evalEquiv_apply hw hP (fun i ↦ ↑(t i)) d 0]
     simp only [e, inftyRayEquiv, Equiv.trans_apply, Equiv.apply_symm_apply,
       Equiv.subtypeEquivRight_apply, inftyEquiv_apply]

@@ -184,6 +184,12 @@ theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r)
   exact ProjectiveLattice.toSubmodule_injective
     (restrictScalars_injective R _ _ (he.trans hl.symm))
 
+-- When the flag is empty, the last index is zero and this rewrite would repeat.
+@[simp] theorem lattice_first_of_neZero [NeZero r] (k : ℤ) :
+    D.lattice k 0 = D.lattice (k + 1) (Fin.last r) := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne r)
+  exact D.lattice_first k
+
 @[simp] theorem stage_first : D.stage 0 = D.lattice 1 (Fin.last r) := by
   simpa only [lattice_zero, zero_add] using D.lattice_first 0
 
