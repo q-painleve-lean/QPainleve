@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Period
 public import QPainleve.ToricQConnection.Filtration.RayModule
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
 import QPainleve.LinearAlgebra.Pi.Span
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Splitting
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
-import QPainleve.ToricQConnection.Cyclic.Flag.PeriodRank
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Interval
 
 /-!
 # From two cyclic ends to an ordered ray module
@@ -86,29 +85,18 @@ private theorem step_subquotient (i : ι) (k : ℤ) (a₁ a₂ : Fin (r i + 1)) 
       ∀ x : PrimeSpectrum R,
         rankAtStalk ((C(i, k) a₁).Subquotient (C(i, k + 1) a₂)) x =
           cyclicJetRank (d i) 1 a₁ a₂ := by
-  have hsp : span R⸨X⸩ (Set.range (f i)) = ⊤ :=
-    if hi : e i then span_range_of_span_range_pi h₀ ⟨i, hi⟩
-    else span_range_of_span_range_pi h₁ ⟨i, hi⟩
+  have hsp := span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i
   have hz := Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide)
-  have H := (D i).finite_projective_rankAtStalk_lattice_subquotient
-    (k + δ(i)) 1 a₁ a₂ (by omega)
-  dsimp only at H
-  rw [Nat.cast_one] at H
-  have hle : ((D i).lattice (k + δ(i) + 1) a₂).toSubmodule.restrictScalars R ≤
-      ((D i).lattice (k + δ(i)) a₁).toSubmodule.restrictScalars R :=
-    (restrictScalars_le R).mpr (ProjectiveLattice.toSubmodule_le_toSubmodule.mpr H.1)
-  have htop := (f i).range_sup_restrictScalars_eq_top_of_span_eq_top hz hsp
-    ((D i).lattice (k + δ(i) + 1) a₂).span_eq_top
-  let E := Subquotient.comapEquivOfLeSup (f i) hle (by rw [sup_comm, htop]; exact le_top)
-  have : Module.Finite R _ := H.2.1
-  have : Projective R _ := H.2.2.1
-  have hstep : C(i, k + 1) a₂ =
-      (((D i).lattice (k + δ(i) + 1) a₂).toSubmodule.restrictScalars R).comap (f i) := by
-    rw [expansionStep_eq_comap, add_right_comm]
-  rw [hstep, expansionStep_eq_comap]
-  refine ⟨comap_mono hle, Module.Finite.equiv E.symm, Projective.of_equiv E.symm, fun x ↦ ?_⟩
-  rw [rankAtStalk_eq_of_equiv E]
-  exact H.2.2.2 x
+  rw [add_right_comm k 1]
+  refine ⟨?_, ?_⟩
+  · refine le_trans ((D i).expansionStep_monotone _ _ (Fin.le_last a₂)) ?_
+    rw [← expansionStep_first]
+    exact (D i).expansionStep_monotone _ _ (Fin.zero_le a₁)
+  · have hjet :=
+      (D i).finite_projective_rankAtStalk_expansionStep_subquotient hz hsp (k + δ(i)) 1 a₁ a₂
+    dsimp only at hjet
+    rw [Nat.cast_one] at hjet
+    exact hjet
 
 /-- The ray module of Laurent sections at arbitrary ordered stages.
 The reference charts may use different positions from the output. -/
@@ -120,8 +108,10 @@ The reference charts may use different positions from the output. -/
   exhaustive i :=
     (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep (f i) n (j i))
       (Equiv.addRight δ(i))).trans ((D i).iSup_expansionStep (f i) (j i))
-  equivariant i :=
-    (D i).isRayEquivariant_expansionStep h hb (hp i) (hx i) (hy i) (hf i) δ(i) (j i)
+  equivariant i := by
+    obtain ⟨hX, hY⟩ :=
+      (Operators.mem_intertwiners_ofRescale_iff (D i).semilinear (hp i) B (f i)).mp (hf i)
+    exact (D i).isRayEquivariant_expansionStep h hb (hx i) (hy i) hX hY δ(i) (j i)
   finite i := by
     have H := (step_subquotient D e hp hf h₀ h₁ i 0 (j i) (j i)).2.1
     rwa [show (0 : ℤ) + 1 = 1 from zero_add 1] at H
@@ -134,9 +124,9 @@ The reference charts may use different positions from the output. -/
       rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
         ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
     obtain ⟨l, hs, hfin, hproj⟩ :=
-      exists_surjective_finite_projective_filtrationDiagonal_of_charts D e (f := f)
+      exists_surjective_filtrationDiagonal_and_finite_projective_of_charts D e (f := f)
         (fun i hi x ↦ by simpa [hi] using hX i x)
-        (fun i hi x ↦ by simpa [hi] using hX i x) c s K hc hd (by
+        (fun i hi x ↦ by simpa [hi] using hX i x) c s K hc hd (fun i ↦ δ(i)) (by
           simp only [h₀, Submodule.map_top,
             LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _), Submodule.pi_top]) h₁
     refine ⟨l - 1, ?_⟩
@@ -185,8 +175,7 @@ theorem span_image_rayModule_step (i : ι) (n : ℤ) :
   rw [rayModule_step]
   exact (D i).span_image_expansionStep
     (Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide))
-    (if hi : e i then span_range_of_span_range_pi h₀ ⟨i, hi⟩
-      else span_range_of_span_range_pi h₁ ⟨i, hi⟩) _ _
+    (span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i) _ _
 
 /-- The power series span at degree zero recovers the original formal
 lattice at zero and its coordinate multiple at infinity. -/
@@ -211,14 +200,8 @@ theorem coe_chart_eq_of_isDiagonal_rayModule
      ((J (fun i ↦ c i - δ(i))).chart l : Set W)) = (K.chart l : Set W) := by
   rw [hJ]
   ext x
-  have pos (i : ι) : 0 < b.repr (v i) 0 ↔ e i := by
-    have := (D i).m_pos
-    rw [hx]
-    by_cases hi : e i <;> simp [hi, this]
-  have neg (i : ι) : b.repr (v i) 0 < 0 ↔ ¬e i := by
-    have := (D i).m_pos
-    rw [hx]
-    by_cases hi : e i <;> simp [hi, this]
+  have pos (i : ι) := ((D i).signs_of_repr (hx i)).1
+  have neg (i : ι) := ((D i).signs_of_repr (hx i)).2
   fin_cases l
   · simp [pos, hc, -mem_expansionStep]
     rfl

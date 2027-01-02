@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.BaseChange
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.ToricQConnection.Cyclic.Flag.Span
 
 /-!
@@ -57,17 +58,6 @@ local notation "lat(" D "," s "," l ")" =>
   ProjectiveLattice.toSubmodule (lattice (D l) (k l) (s l))
 local notation "st(" D "," s "," l ")" => ProjectiveLattice.toSubmodule (stage (D l) (s l))
 
-omit [Finite ι] in
-include hF in
-private theorem span_image_translate_iff (l : ι) :
-    span S⟦X⟧ (f l '' lat(D,s,l)) = lat(E,s',l) ↔ span S⟦X⟧ (f l '' st(D,s,l)) = st(E,s',l) := by
-  have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ (M l)
-  have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ (N l)
-  apply (D l).span_image_lattice_eq_iff (E l) _ (hF l)
-  intro x
-  rw [← coordinate_apply, ← coordinate_apply, coordinate_apply_eq_X_smul,
-    coordinate_apply_eq_X_smul, map_smul, ← algebraMap_smul S⟦X⟧, PowerSeries.algebraMap_X]
-
 include hi hf h hz hj hF
 
 /-- Extending each selected stage over power series extends the
@@ -78,7 +68,8 @@ theorem jointPreimage_eq_span_image
   rw [jointPreimage_def, jointPreimage_def]
   exact hi.comap_pi_restrictScalars_eq_span_image hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
-    (fun l ↦ (span_image_translate_iff D E hF k s s' l).mpr (hs l))
+    (fun l ↦ ((D l).span_image_lattice_eq_iff (E l) (b := f l)
+      ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l))
 
 /-- The coefficient comparison on the cut is an isomorphism after
 tensoring. Its ambient map is the comparison on all sections. -/
@@ -91,7 +82,8 @@ theorem isBaseChange_jointPreimage
   intro g hg
   exact hi.restrict_comap_pi_of_projective hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
-    (fun l ↦ (span_image_translate_iff D E hF k s s' l).mpr (hs l)) hg
+    (fun l ↦ ((D l).span_image_lattice_eq_iff (E l) (b := f l)
+      ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l)) hg
 
 /-- Testing a single joint cut detects coefficient extension of all
 selected stages, including intermediate steps. The source expansion
@@ -103,6 +95,7 @@ theorem jointPreimage_eq_span_image_iff :
   exact (hi.comap_pi_restrictScalars_eq_span_image_iff hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ ((E l).lattice (k l) (s' l)).span_eq_top)).trans
-      (forall_congr' fun l ↦ span_image_translate_iff D E hF k s s' l)
+      (forall_congr' fun l ↦ (D l).span_image_lattice_eq_iff (E l) (b := f l)
+        ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l))
 
 end QPainleve.ToricQConnection.CyclicEndFlag

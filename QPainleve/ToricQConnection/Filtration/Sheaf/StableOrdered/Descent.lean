@@ -64,7 +64,7 @@ theorem isStableOrdered_iff_forall_baseChange (X : RayDiagram n A) [X.W.X.IsQuas
       simp only [← pulled_eq_imageSubobject]
       exact ho.steps.exhaustive (f l) i
     apply (hasLocalDiagonalIndex_iff_forall_pulled ho.steps.antitone he
-      (hg ho) f hc).mpr
+      (fun i n _ ↦ hg ho i n) f hc).mpr
     intro l
     have H := (h l).index
     rw [Functor.comp_obj, filtration_restrict, filtration_mapLabelled] at H

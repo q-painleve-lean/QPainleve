@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.PowerSeries.BaseChange
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Recovery
 import TauCeti.LinearAlgebra.Span.ScalarTower
@@ -159,11 +160,7 @@ theorem comap_pi_restrictScalars_eq_span_image_iff
       rw [Set.image_image, Set.image_image]
       apply congrArg (· '' Set.range j)
       funext z
-      rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-        ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
-        algebraMap_smul, algebraMap_smul, map_smul,
-        ← algebraMap_smul S⟦X⟧ (PowerSeries.X : R⟦X⟧),
-        PowerSeries.algebraMap_X]
+      exact (F.map_unitX_smul_of_algebra (S := S) z).symm
     rw [← LinearMap.coe_range, ← hr, ← coe_pointwise_smul, smul_span, hX]
   have hj' : span S⸨X⸩ (Set.range j') = ⊤ := by
     have htop : span R⟦X⟧ (Set.range j) = ⊤ := by

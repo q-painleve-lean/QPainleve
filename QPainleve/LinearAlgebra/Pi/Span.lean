@@ -48,15 +48,26 @@ theorem span_pi_eq_pi_iff {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i)
 
 end
 
-/-- If the combined map into a product spans the product over any scalar
-semiring, every coordinate map spans its factor. -/
-theorem span_range_of_span_range_pi {ι R S W : Type*} [Semiring R] [Semiring S]
-    [AddCommMonoid W] [Module R W] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [∀ i, Module S (M i)]
-    {f : ∀ i, W →ₗ[R] M i} (h : span S (Set.range (LinearMap.pi f)) = ⊤) (i : ι) :
-    span S (Set.range (f i)) = ⊤ := by
-  classical
-  have hs := span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
-  rwa [← Set.range_comp] at hs
+variable {ι S W : Type*} [Semiring S] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module S (M i)]
+
+/-- Evaluation sends a generating set of the product to a generating
+set in each coordinate. -/
+theorem span_image_eval_eq_top_of_span_eq_top {A : Set (∀ i, M i)}
+    (h : span S A = ⊤) (i : ι) : span S (Function.eval i '' A) = ⊤ :=
+  span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
+
+/-- Separate generation on a subset and its complement implies generation
+of each coordinate, even when the joint map does not span the product. -/
+theorem span_range_eq_top_of_span_range_pi_compl
+    (f : ∀ i, W → M i) (e : ι → Prop)
+    (h₀ : span S (Set.range fun x (i : Subtype e) ↦ f i.val x) = ⊤)
+    (h₁ : span S (Set.range fun x (i : {j // ¬e j}) ↦ f i.val x) = ⊤)
+    (i : ι) : span S (Set.range (f i)) = ⊤ := by
+  by_cases hi : e i
+  · have h := span_image_eval_eq_top_of_span_eq_top h₀ ⟨i, hi⟩
+    rwa [← Set.range_comp] at h
+  · have h := span_image_eval_eq_top_of_span_eq_top h₁ ⟨i, hi⟩
+    rwa [← Set.range_comp] at h
 
 end Submodule

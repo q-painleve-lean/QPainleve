@@ -10,7 +10,9 @@ import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import QPainleve.Order.Int
+import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.RingTheory.Length
+import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Map
 import TauCeti.RingTheory.AdicCompletion.Exactness
 
@@ -34,6 +36,38 @@ local notation "I" => Ideal.span (singleton z : Set R[X])
 local notation "Pos" => {i // 0 < b i}
 local notation "P" => positiveStep ha hs
 
+section Shift
+
+attribute [local instance] powerSeriesModuleAdicCompletion
+
+variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (i : {i // 0 < b i})
+
+include hz in
+/-- Shifting a cut by an integral multiple of the weight preserves
+its completed module up to power series linear equivalence. -/
+theorem nonempty_completion_equiv_positiveStep_add_zsmul (l k : ℤ) :
+    Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
+  let T := LinearEquiv.ofBijective (LinearMap.lsmul R[X] M z) hz
+  have shift (m : ℤ) : (P i m).map T.toLinearMap = P i (m + b i) :=
+    Submodule.map_equiv_eq_iff.mpr fun x ↦ by
+      rw [mem_positiveStep, mem_positiveStep]
+      exact hs i i.prop m x
+  have he := TauCeti.zpow_smul_eq_add_zsmul (g := T) (c := P i) shift k l
+  have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i (l + k • b i))
+  exact ⟨(AdicCompletion.congr I ((T ^ k).ofSubmodules _ _ he)).restrictScalars R⟦X⟧⟩
+
+include hz in
+/-- Shifts by nonnegative multiples of the weight reach arbitrarily deep cuts
+while preserving the completed module up to linear equivalence. -/
+theorem exists_le_nonempty_completion_equiv_positiveStep_add_nsmul (n l : ℤ) :
+    ∃ k : ℕ, n ≤ l + k • b i ∧
+      Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
+  refine ⟨(n - l).toNat, Int.le_add_toNat_sub_nsmul l n i.prop, ?_⟩
+  rw [← natCast_zsmul]
+  exact nonempty_completion_equiv_positiveStep_add_zsmul ha hs hz i l _
+
+end Shift
+
 section Interval
 
 variable (i : {i // 0 < b i}) {n l : ℤ} (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
@@ -56,6 +90,25 @@ test, so the simplifier need not reconstruct an inequality of indices. -/
     (Int.le_add_toNat_sub_nsmul n l i.property)
   rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
     coe_subtype, mem_positiveStep]
+
+/-- Kernel of completion on a single cut of the row. The sequence of
+cuts obtained by adding whole periods is cofinal among all deeper cuts. -/
+theorem of_positiveStep_eq_zero_iff (n : ℤ)
+    (hsur : Function.Surjective fun x : M ↦ z • x) (x : P i n) :
+    of I _ x = 0 ↔ ∀ l, x.val ∈ F i l := by
+  constructor
+  · intro hx l
+    have hl := antitone_positiveStep ha hs i (le_max_left n l)
+    apply ha i i.prop (le_max_right n l)
+    rw [← of_mem_range_map_inclusion_positiveStep_iff ha hs i hl, hx]
+    exact Submodule.zero_mem _
+  · intro hx
+    rw [← LinearMap.mem_ker, ker_of_span_singleton, Submodule.mem_iInf]
+    intro k
+    have hx' := (mem_positiveStep ha hs (i := i)).mpr (hx (n + k • b i))
+    rw [← X_pow_smul_positiveStep ha hs hsur] at hx'
+    obtain ⟨y, hy, he⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx'
+    exact (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨⟨y, hy⟩, mem_top, Subtype.ext he⟩
 
 /-- Comparison of the original interval with the quotient of the
 completed step by the image of the deeper completed step. -/

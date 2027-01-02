@@ -7,7 +7,14 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.AlgebraicGeometry.VectorBundle.Zero
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
+import QPainleve.AlgebraicGeometry.VectorBundle.Affine
+import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.AffineCokernel
+import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 
 /-! # Bundle ranks of pulled subquotients -/
 
@@ -40,5 +47,28 @@ theorem isVectorBundleOfRank_pulledCokernel (g : T ⟶ Y) (h : U ≤ V)
     isVectorBundleOfRank T r (cokernel (ofLE _ _ (pulled_mono g h))) :=
   (isVectorBundleOfRank T r).prop_of_iso (pulledCokernelIso g h hm)
     (isVectorBundleOfRank_pullback g hr)
+
+section Affine
+
+variable {R : CommRingCat.{u}} {M : (Spec R).Modules}
+
+local notation "Γ₀" => moduleSpecΓFunctor (R := R)
+local notation "S" W:arg =>
+  LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map Γ₀ (Subobject.arrow W)))
+
+/-- On an affine base, an interval of quasi-coherent subobjects is a bundle
+of rank `r` if and only if the corresponding linear subquotient of sections
+is finite projective of rank `r` at every prime. -/
+theorem isVectorBundleOfRank_interval_iff_moduleSpecΓ {U V : Subobject M}
+    [(U : (Spec R).Modules).IsQuasicoherent] [(V : (Spec R).Modules).IsQuasicoherent]
+    (h : U ≤ V) (r : ℕ) :
+    isVectorBundleOfRank (Spec R) r (cokernel (ofLE _ _ h)) ↔
+      Module.Finite R ((S V).Subquotient (S U)) ∧ Module.Projective R ((S V).Subquotient (S U)) ∧
+        ∀ p : PrimeSpectrum R, Module.rankAtStalk ((S V).Subquotient (S U)) p = r := by
+  have := preservesCokernel_moduleSpecΓFunctor (ofLE _ _ h)
+  exact isVectorBundleOfRank_iff_of_moduleSpecΓEquiv
+    ((moduleSpecΓFunctor (R := R)).intervalLinearEquiv h) r
+
+end Affine
 
 end AlgebraicGeometry.Scheme.Modules

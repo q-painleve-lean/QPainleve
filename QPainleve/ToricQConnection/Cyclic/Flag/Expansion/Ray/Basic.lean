@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
 # Oriented ray filtrations of a projective cyclic flag
@@ -55,6 +56,15 @@ theorem coord_ne_zero_of_repr (D : CyclicEndFlag p F m a t d L)
   rw [hx]
   exact mul_ne_zero (Int.natCast_ne_zero.mpr D.m_pos.ne') hs
 
+omit [Free ℤ N] in
+/-- The sign of the first coordinate detects the chosen end, even
+when several rows have the same period. -/
+theorem signs_of_repr (D : CyclicEndFlag p F m a t d L)
+    {e : Prop} [Decidable e] (hx : b.repr w 0 = m * (if e then (1 : ℤ) else -1)) :
+    (0 < b.repr w 0 ↔ e) ∧ (b.repr w 0 < 0 ↔ ¬e) := by
+  rw [hx]
+  by_cases he : e <;> simp [he, D.m_pos]
+
 local notation "α(" B ")" =>
   AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
 local notation "β" => o.intersectionForm w
@@ -63,19 +73,20 @@ local notation "β" => o.intersectionForm w
 equivariant row for the oriented action. The index origin is arbitrary. -/
 theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W]
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M} (D : CyclicEndFlag p F m a t d L)
-    {s : ℤ} (hp : p ^ s = q) (hx : b.repr w 0 = m * s) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    {s : ℤ} (hx : b.repr w 0 = m * s) (hy : b.repr w 1 = a)
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M ^ s) • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
     (l : ℤ) (j : Fin (r + 1)) :
     IsRayEquivariant α(B) w (fun k ↦ D.expansionStep f (k + l) j) := by
   rw [isRayEquivariant_def]
   intro χ k
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
-    ← Operators.characterAction_toLinearMap, ← degree_characterCoordinates b w χ, hx, hy,
+    ← degree_characterCoordinates b w χ, hx, hy,
     degree_apply]
   obtain ⟨x, y⟩ := characterCoordinates b χ
-  change B.characterAction (x, y) • D.expansionStep f (k + l) j =
+  change (D.expansionStep f (k + l) j).map (B.lift (Z q (x, y))) =
     D.expansionStep f (k + (x * (m * s) + y * a) + l) j
-  rw [D.characterAction_smul_expansionStep hp hf]
+  rw [D.map_character_expansionStep hX hY]
   congr 1
   ring
 
@@ -86,36 +97,31 @@ variable {W : Type*} [AddCommGroup W] [Module R W]
 graded scalars at every degree. No Bézout solution is needed as input. -/
 theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
     (hx : b.repr w 0 = m) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear (zpow_one q)))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ) :
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = coordinate R M • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  have he := (zeroEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  rw [zeroEquiv_apply] at he
-  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
-  exact he
+  exact D.isScalarFlag_lift_Z_expansionStep_zero hX hY hd n
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
 the inverse boundary character. Thus the original labels reappear. -/
 theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
     (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L)
     (hx : b.repr w 0 = -(m : ℤ)) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners
-      (Operators.ofRescale D.semilinear (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ) :
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M)⁻¹ • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  have he := (inftyEquiv D.m_pos hc.cyclic hsp D.semilinear hf t d n D).property
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
-    characterCoordinates_boundary hb, hx, hy]
-  rw [inftyEquiv_apply] at he
-  rw [D.expansionStep_last f hc.cyclic.bezout, D.expansionStep_last f hc.cyclic.bezout]
-  exact he
+    characterCoordinates_boundary hb, hx, hy, add_right_comm n (m : ℤ) 1]
+  exact D.isScalarFlag_lift_Z_expansionStep_infty hX hY hd n
 
 end QPainleve.ToricQConnection.CyclicEndFlag

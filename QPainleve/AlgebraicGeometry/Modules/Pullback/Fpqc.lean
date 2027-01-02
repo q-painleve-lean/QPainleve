@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import QPainleve.CategoryTheory.Sites.UniversalTest
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
+import TauCeti.AlgebraicGeometry.Sites.Flat
 
 /-!
 # Detecting invertibility and universal monicity over an fpqc cover
@@ -21,6 +23,29 @@ open CategoryTheory.Limits hiding pullback
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
+
+/-- Equality of two morphisms may be tested after pulling back to a
+finite affine fpqc cover of the base. -/
+theorem hom_ext_iff_of_faithfullyFlat_pi
+    {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+    {M N : X.Modules} {f g : M ⟶ N} {ι : Type*} [Finite ι] (A : ι → Type u)
+    [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
+    (Y : ι → Scheme.{u}) [∀ i, (Y i).Over (Spec (.of (A i)))] (p : ∀ i, Y i ⟶ X)
+    (hp : ∀ i, IsPullback (p i) (Y i ↘ Spec (.of (A i))) (X ↘ Spec (.of R))
+      (Spec.map (CommRingCat.ofHom (algebraMap R (A i))))) :
+    f = g ↔ ∀ i, (pullback (p i)).map f = (pullback (p i)).map g := by
+  refine ⟨fun h i ↦ congrArg _ h, fun h ↦ ?_⟩
+  have H := (TauCeti.faithfullyFlat_pi_iff_mem_flat_precoverage
+      (fun i ↦ CommRingCat.ofHom (algebraMap R (A i)))).mp
+    (RingHom.faithfullyFlat_algebraMap_iff.mpr
+      (inferInstance : Module.FaithfullyFlat R (∀ i, A i)))
+  have stable (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] :
+      (Scheme.precoverage P).IsStableUnderBaseChange := inferInstance
+  have := stable @Flat.{u}
+  obtain ⟨hc', hflat⟩ := (Scheme.ofArrows_mem_precoverage_iff (@Flat)).mp
+    (Precoverage.mem_coverings_of_isPullback _ H (X ↘ Spec (.of R))
+      p _ hp)
+  exact (jointlyFaithful_pullback_of_flat p hc').map_injective h
 
 section
 

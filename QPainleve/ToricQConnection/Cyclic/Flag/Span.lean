@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.Algebra.Group.Action.Pow
-import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
+import QPainleve.RingTheory.LaurentSeries.Rescale.Span
 
 /-! # Transporting power series spans through cyclic translations -/
 
@@ -41,27 +41,19 @@ theorem span_image_lattice_eq_iff {b : M → N}
       span S⟦X⟧ (b '' (D.stage j : Set M)) = (E.stage j').toSubmodule := by
   have := IsScalarTower.to₁₃₄ R R⟦X⟧ R⸨X⸩ M
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ N
-  let H (U : Set M) := (span S⟦X⟧ (b '' U) : Set N)
-  have hc (U : Set M) : H (coordinate R M • U) = coordinate S N • H U := by
-    change (span S⟦X⟧ (b '' (coordinate R M '' U)) : Set N) =
-      coordinate S N '' (span S⟦X⟧ (b '' U) : Set N)
-    rw [show ⇑(coordinate R M) = fun x ↦ (unitX : R⸨X⸩ˣ) • x from funext coordinate_apply,
-      show ⇑(coordinate S N) = fun x ↦ (unitX : S⸨X⸩ˣ) • x from funext coordinate_apply,
-      Set.image_comm hz, Set.image_smul, Set.image_smul, span_smul, coe_pointwise_smul]
-  have hg (U : Set M) : H (F • U) = G • H U := by
-    let g : N →ₛₗ[((rescale q).toRingEquiv : S⸨X⸩ →+* S⸨X⸩)] N :=
-      { G.toAddEquiv.toAddMonoidHom with map_smul' := E.semilinear }
-    change (span S⟦X⟧ (b '' (F '' U)) : Set N) = G '' (span S⟦X⟧ (b '' U) : Set N)
-    rw [Set.image_comm hf]
-    exact (image_span_powerSeries q g _).symm
   obtain ⟨u, v, h⟩ := D.flag
+  let H (U : Submodule R M) := (span S⟦X⟧ (b '' U)).restrictScalars S
+  have hc (U : Submodule R M) : H (coordinate R M • U) = coordinate S N • H U :=
+    span_image_smul_coordinate (R := R) (S := S) (b := b) hz U
+  have hg (U : Submodule R M) : H (F • U) = G • H U :=
+    span_image_smul_rescale (F := F) (G := G) (b := b) E.semilinear hf U
   have e := TauCeti.apply_zpow_smul (MulAction.apply_ordered_smul hc hg u v) k
-  conv_lhs => rw [← SetLike.coe_set_eq]
-  conv_rhs => rw [← SetLike.coe_set_eq]
+  conv_lhs => rw [← Submodule.restrictScalars_inj S]
+  conv_rhs => rw [← Submodule.restrictScalars_inj S]
   change H ((D.lattice k j).toSubmodule.restrictScalars R) =
-    ((E.lattice k j').toSubmodule.restrictScalars S : Set N) ↔ H (D.stage j) = (E.stage j' : Set N)
-  rw [D.restrictScalars_lattice h.cyclic.bezout, E.restrictScalars_lattice h.cyclic.bezout,
-    coe_pointwise_smul, coe_pointwise_smul, e]
+    (E.lattice k j').toSubmodule.restrictScalars S ↔
+      H ((D.stage j).toSubmodule.restrictScalars R) = (E.stage j').toSubmodule.restrictScalars S
+  rw [D.restrictScalars_lattice h.cyclic.bezout, E.restrictScalars_lattice h.cyclic.bezout, e]
   exact (MulAction.injective ((coordinate S N ^ u * G ^ v) ^ k)).eq_iff
 
 end

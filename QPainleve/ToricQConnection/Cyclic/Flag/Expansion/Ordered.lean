@@ -7,7 +7,9 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 import QPainleve.LinearAlgebra.Pi.Span
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
 /-!
 # Ordered rows with a single convention for both ends
@@ -47,24 +49,26 @@ theorem isRayScalarFlag_expansionStep (e : Prop) [Decidable e]
     (hp : p ^ (if e then (1 : ℤ) else -1) = q)
     (hx : b.repr w 0 = m * (if e then (1 : ℤ) else -1)) (hy : b.repr w 1 = a)
     (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range)
     (ht : e → t = u) (hu : ¬e → ∀ i, u i * t i = 1) :
     let C := fun n : ℤ ↦ D.expansionStep f (n + if e then 0 else (m : ℤ))
     IsRayScalarFlag α w (fun n ↦ C n (Fin.last r)) u d C := by
-  refine ⟨fun j ↦ D.isRayEquivariant_expansionStep h hb hp hx hy hf _ j, fun n ↦ ?_⟩
+  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear hp B f).mp hf
+  refine ⟨fun j ↦ D.isRayEquivariant_expansionStep h hb hx hy hX hY _ j, fun n ↦ ?_⟩
   by_cases he : e
   · have hq : p = q := by simpa [he] using hp
     have hu' := ht he
     subst p u
     simp only [ite_eq_left he, add_zero]
-    apply D.isScalarFlag_expansionStep_zero h hb (by simpa [he] using hx) hy _ hsp n
-    simpa [he] using hf
+    exact D.isScalarFlag_expansionStep_zero h hb (by simpa [he] using hx) hy
+      (by simpa [he] using hX) hY hd n
   · have hq : p = q⁻¹ := by rw [← hp, ite_eq_right he, zpow_neg_one, inv_inv]
     subst p
     let v := fun i ↦ Units.mkOfMulEqOne (u i) (t i) (hu he i)
     simp only [ite_eq_right he, add_right_comm n 1 (m : ℤ)]
     exact isScalarFlag_expansionStep_infty h hb (t := v) D
-      (by simpa [he] using hx) hy (by simpa [he] using hf) hsp n
+      (by simpa [he] using hx) hy (by simpa [he] using hX) hY hd n
 
 end
 
@@ -104,10 +108,13 @@ include hf h₀ h₁ hx hy ht hu in
 /-- A spanning expansion at each end gives ordered flags on the original rays. -/
 theorem isRayScalarFlag_of_joint_span (i : ι) :
     IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
-      (fun n ↦ C(i,n)) :=
-  (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
-    (if hi : e i then span_range_of_span_range_pi h₀ ⟨i, hi⟩
-      else span_range_of_span_range_pi h₁ ⟨i, hi⟩) (ht i) (hu i)
+      (fun n ↦ C(i,n)) := by
+  have hz := Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide)
+  have hsp := span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i
+  apply (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i) _ (ht i) (hu i)
+  rw [sup_comm, LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hsp
+    ((D i).stage 0).span_eq_top]
+  exact le_top
 
 end
 

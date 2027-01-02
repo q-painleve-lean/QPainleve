@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical
+public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical.Basic
 
 /-!
 # Morphisms of module descent data

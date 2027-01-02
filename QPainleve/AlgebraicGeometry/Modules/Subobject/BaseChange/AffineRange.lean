@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.ClosedImmersion
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
 
 /-!
 # Testing containment on the sections of a base-changed closed subscheme

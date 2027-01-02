@@ -12,6 +12,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import TauCeti.Algebra.Module.Primitive.Basic
 import QPainleve.Algebra.Category.ModuleCat.Subobject
 import QPainleve.Algebra.Module.Filtration.Diagonal.Comap
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Basic
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
@@ -78,9 +79,11 @@ without any bound on the ambient kernel. -/
 theorem finite_cokernel_comap [Finite I] (c : I → ℤ) :
     Module.Finite K ((∀ i, S ⧸ ((Fₛ) i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ) i k).comap S.subtype) c)) := by
+  have := isQuasicoherent_of_subsingleton_spec W.X
   exact finite_cokernel_filtrationDiagonal_comap_of_lattice_shifts (F := Fₛ) (v := v)
     (fun i ↦ ((G).monotone_range_map_arrow W.X).comp_antitone (haP i))
-    (fun i ↦ iSup_sections_eq_top (hex i))
+    (fun i ↦ (iSup_sections_eq_top_iff
+      (fun _ ↦ isQuasicoherent_of_subsingleton_spec _)).mpr (hex i))
     (fun m ↦ exists_shift_of_invariant W (ι m) (hw m) hs)
     (fun i ↦ by have := hfin i; infer_instance) hinj (fun i ↦ isPrimitive_def.mp (hp i)) c
 
@@ -132,7 +135,9 @@ theorem finite_defects_comap [Fintype I]
     Module.Finite K ((∀ i, S ⧸ ((Fₛ) i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ) i k).comap S.subtype) c)) := by
   obtain ⟨l, s, hl, -⟩ := hasDiagonalIndex_iff.mp h
-  rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank] at hl
+  have := isQuasicoherent_of_subsingleton_spec W.X
+  rw [hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ isQuasicoherent_of_subsingleton_spec _),
+    Submodule.hasDiagonalRank_iff_finrank] at hl
   refine ⟨finite_ker_comap_of_finite_ker W P haP hw hfin hp (l := fun _ ↦ -(l : ℤ)) ?_ S c,
     finite_cokernel_comap W P haP hex hw hfin hinj hp hs c⟩
   rw [ker_filtrationDiagonal, intersectionStep_def]

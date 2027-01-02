@@ -17,11 +17,28 @@ namespace Submodule
 open LinearMap
 
 variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    {P : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (P i))
+
+/-- Transport between the cokernel of `filtrationDiagonal` and the cokernel of the
+explicit product of quotient maps. -/
+def filtrationDiagonalCokernelEquivCokernelPi (P : ι → ℤ → Submodule R M) (c : ι → ℤ) :
+    ((∀ i, M ⧸ P i (c i)) ⧸ range (filtrationDiagonal P c)) ≃ₗ[R]
+      ((∀ i, M ⧸ P i (c i)) ⧸ range (LinearMap.pi fun i ↦ (P i (c i)).mkQ)) :=
+  Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))
+
+@[simp] theorem filtrationDiagonalCokernelEquivCokernelPi_mk (P : ι → ℤ → Submodule R M)
+    (c : ι → ℤ) (y : ∀ i, M ⧸ P i (c i)) :
+    filtrationDiagonalCokernelEquivCokernelPi P c (Quotient.mk y) = Quotient.mk y :=
+  quotEquivOfEq_mk _ _ _ y
+
+@[simp] theorem filtrationDiagonalCokernelEquivCokernelPi_symm_mk (P : ι → ℤ → Submodule R M)
+    (c : ι → ℤ) (y : ∀ i, M ⧸ P i (c i)) :
+    (filtrationDiagonalCokernelEquivCokernelPi P c).symm (Quotient.mk y) = Quotient.mk y := by
+  rw [LinearEquiv.symm_apply_eq, filtrationDiagonalCokernelEquivCokernelPi_mk]
+
+variable {P : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (P i))
     {c l : ι → ℤ} (hl : l ≤ c)
 
-local notation "e(" r ")" =>
-  Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P r))
+local notation "e(" r ")" => filtrationDiagonalCokernelEquivCokernelPi P r
 
 local notation "a(" r ")" => fun i ↦ P i (r i)
 
@@ -42,8 +59,9 @@ theorem filtrationDiagonalCokernelMap_def :
     filtrationDiagonalCokernelMap ha hl (Quotient.mk y) =
       Quotient.mk (fun i ↦ factor (ha i (hl i)) (y i)) := by
   simp only [filtrationDiagonalCokernelMap, LinearEquiv.arrowCongrAddEquiv_apply,
-    comp_apply, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.symm_symm, quotEquivOfEq_mk, cokernelPiMap_mk, LinearEquiv.symm_apply_eq]
+    comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm,
+    filtrationDiagonalCokernelEquivCokernelPi_mk, cokernelPiMap_mk,
+    filtrationDiagonalCokernelEquivCokernelPi_symm_mk]
 
 theorem surjective_filtrationDiagonalCokernelMap :
     Function.Surjective (filtrationDiagonalCokernelMap ha hl) :=
