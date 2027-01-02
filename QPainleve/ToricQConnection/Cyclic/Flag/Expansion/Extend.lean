@@ -7,7 +7,7 @@ module
 
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.BaseChange
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 import QPainleve.RingTheory.LaurentSeries.BaseChange
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.BaseChange
 

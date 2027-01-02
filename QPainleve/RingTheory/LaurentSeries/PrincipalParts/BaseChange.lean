@@ -160,7 +160,7 @@ theorem comap_pi_restrictScalars_eq_span_image_iff
       rw [Set.image_image, Set.image_image]
       apply congrArg (· '' Set.range j)
       funext z
-      exact (F.map_unitX_smul (S := S) z).symm
+      exact (F.map_unitX_smul_of_algebra (S := S) z).symm
     rw [← LinearMap.coe_range, ← hr, ← coe_pointwise_smul, smul_span, hX]
   have hj' : span S⸨X⸩ (Set.range j') = ⊤ := by
     have htop : span R⟦X⟧ (Set.range j) = ⊤ := by

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.BaseChange
 import QPainleve.RingTheory.LaurentSeries.BaseChange
 import QPainleve.ToricQConnection.Cyclic.Flag.Span
@@ -69,7 +69,7 @@ theorem jointPreimage_eq_span_image
   exact hi.comap_pi_restrictScalars_eq_span_image hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ ((D l).span_image_lattice_eq_iff (E l) (b := f l)
-      ((f l).map_unitX_smul (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l))
+      ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l))
 
 /-- The coefficient comparison on the cut is an isomorphism after
 tensoring. Its ambient map is the comparison on all sections. -/
@@ -83,7 +83,7 @@ theorem isBaseChange_jointPreimage
   exact hi.restrict_comap_pi_of_projective hf h hz hj
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ ((D l).span_image_lattice_eq_iff (E l) (b := f l)
-      ((f l).map_unitX_smul (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l)) hg
+      ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l)).mpr (hs l)) hg
 
 /-- Testing a single joint cut detects coefficient extension of all
 selected stages, including intermediate steps. The source expansion
@@ -96,6 +96,6 @@ theorem jointPreimage_eq_span_image_iff :
     (fun l ↦ ((D l).lattice (k l) (s l)).span_eq_top)
     (fun l ↦ ((E l).lattice (k l) (s' l)).span_eq_top)).trans
       (forall_congr' fun l ↦ (D l).span_image_lattice_eq_iff (E l) (b := f l)
-        ((f l).map_unitX_smul (S := S)) (hF l) (k l) (s l) (s' l))
+        ((f l).map_unitX_smul_of_algebra (S := S)) (hF l) (k l) (s l) (s' l))
 
 end QPainleve.ToricQConnection.CyclicEndFlag

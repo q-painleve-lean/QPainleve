@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import TauCeti.RingTheory.Flat.Pi
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-! # Scalar extension of a surjective filtration diagonal -/
 

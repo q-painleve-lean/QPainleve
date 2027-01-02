@@ -76,7 +76,7 @@ theorem HasCyclicFlag.extendCoefficients
   have hm : Monotone H := fun _ _ h _ hx ↦ span_mono (Set.image_mono h) hx
   have hc (U : Submodule R M) : H (Z • U) = Y • H U :=
     span_image_smul_coordinate (R := R) (S := S) (b := f)
-      ((f.restrictScalars R⟦X⟧).map_unitX_smul (S := S)) U
+      ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) U
   have hg (U : Submodule R M) : H (F • U) = G • H U :=
     span_image_smul_rescale (F := F) (G := G) (b := f) hG hF U
   have he (K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) : H small(K) = large(K) := by
@@ -86,7 +86,7 @@ theorem HasCyclicFlag.extendCoefficients
   have hz (x : M) : f (Z • x) = Y • f x := by
     change f (Z x) = Y (f x)
     rw [coordinate_apply, coordinate_apply]
-    exact (f.restrictScalars R⟦X⟧).map_unitX_smul (S := S) x
+    exact (f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S) x
   have hg' (x : M) : f (F • x) = G • f x := hF x
   have ht := MulAction.apply_ordered_smul hz hg' (-a) (m : ℤ)
   have hk :
@@ -130,7 +130,7 @@ of the old one, even for an intermediate step of the ordered flag. -/
     (D.extendCoefficients hf hG hF).lattice k j = extended(D.lattice k j) := by
   let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   have he := (D.span_image_lattice_eq_iff (D.extendCoefficients hf hG hF)
-    (b := f) ((f.restrictScalars R⟦X⟧).map_unitX_smul (S := S)) hF k j j).mpr
+    (b := f) ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) hF k j j).mpr
     (ProjectiveLattice.toSubmodule_baseChange T hf (D.stage j)).symm
   apply ProjectiveLattice.toSubmodule_injective
   rw [ProjectiveLattice.toSubmodule_baseChange, he]
@@ -150,7 +150,8 @@ theorem eq_extendCoefficients_iff
     apply ProjectiveLattice.toSubmodule_injective
     rw [stage_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
     exact ((D.span_image_lattice_eq_iff E (b := f)
-      ((f.restrictScalars R⟦X⟧).map_unitX_smul (S := S)) hF (k j) j j).mp (he j hzero hlast)).symm
+      ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) hF (k j) j j).mp
+        (he j hzero hlast)).symm
 
 end CyclicEndFlag
 

@@ -26,3 +26,22 @@ local instance QPainleve.LaurentSeries.isScalarTower_of_powerSeries_map {R S N :
     [AddCommMonoid N] [Module R⟦X⟧ N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
     [IsScalarTower R⟦X⟧ S⟦X⟧ N] [IsScalarTower S⟦X⟧ S⸨X⸩ N] : IsScalarTower R⟦X⟧ S⸨X⸩ N :=
   .to₁₃₄ R⟦X⟧ S⟦X⟧ S⸨X⸩ N
+
+open TauCeti.LaurentSeries in
+/-- The Laurent coordinate unit acts by the power series variable. -/
+theorem QPainleve.LaurentSeries.unitX_smul_eq_X_smul
+    {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] (x : M) :
+    (unitX : R⸨X⸩ˣ) • x = (PowerSeries.X : R⟦X⟧) • x := by
+  rw [Units.smul_def, val_unitX, ← HahnSeries.ofPowerSeries_X,
+    ← LaurentSeries.coe_algebraMap, IsScalarTower.algebraMap_smul]
+
+open TauCeti.LaurentSeries in
+/-- Power series linear maps commute with the action of the Laurent coordinate unit. -/
+@[simp] theorem LinearMap.map_unitX_smul
+    {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⸨X⸩ M]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ M] [AddCommMonoid N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] (f : M →ₗ[R⟦X⟧] N) (x : M) :
+    f ((unitX : R⸨X⸩ˣ) • x) = (unitX : R⸨X⸩ˣ) • f x := by
+  rw [QPainleve.LaurentSeries.unitX_smul_eq_X_smul, QPainleve.LaurentSeries.unitX_smul_eq_X_smul,
+    f.map_smul]

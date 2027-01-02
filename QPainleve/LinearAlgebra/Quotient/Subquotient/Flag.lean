@@ -9,7 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.LinearAlgebra.Exact.Rank
 import TauCeti.Algebra.BigOperators.Fin
 
-/-! # Stalk ranks of intervals in finite increasing flags -/
+/-! # Ranks and maps of intervals in finite increasing flags -/
 
 public section
 
@@ -86,3 +86,38 @@ theorem Monotone.finite_flat_rankAtStalk_subquotient
         Fin.le_def, Fin.lt_def, Fin.val_castSucc, Fin.val_succ, Fin.ext_iff] at hk ⊢
       omega
     rw [hadd p, hr p, hset, Finset.sum_insert (by simp)]
+
+namespace Submodule
+
+variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] {r : ℕ}
+    {U : Fin (r + 1) → Submodule R M} {V : Fin (r + 1) → Submodule R N}
+    {f : M →ₗ[R] N} (h : ∀ i, U i ≤ (V i).comap f)
+
+include h
+
+/-- Surjectivity on successive quotients lifts any vector modulo the
+bottom step. Only the source steps have to be increasing. -/
+theorem le_map_sup_of_surjective_subquotient (hu : Monotone U)
+    (hs : ∀ i : Fin r, Function.Surjective (Subquotient.map f (h i.succ) (h i.castSucc)))
+    (j : Fin (r + 1)) : V j ≤ (U j).map f ⊔ V 0 := by
+  induction j using Fin.induction with
+  | zero => exact le_sup_right
+  | succ i ih =>
+    have hi := hs i
+    rw [Subquotient.map_surjective_iff] at hi
+    refine hi.trans (sup_le le_sup_left ?_)
+    exact ih.trans (sup_le_sup_right (map_mono (hu (Fin.castSucc_le_succ i))) _)
+
+/-- Once the bottom maps onto the bottom, surjectivity on the graded
+pieces detects surjectivity at every stage. -/
+theorem forall_map_eq_iff_surjective_subquotient (hu : Monotone U) (h₀ : V 0 ≤ (U 0).map f) :
+    (∀ i, (U i).map f = V i) ↔
+      ∀ i : Fin r, Function.Surjective (Subquotient.map f (h i.succ) (h i.castSucc)) := by
+  refine ⟨fun he i ↦ ?_, fun hs j ↦ le_antisymm (map_le_iff_le_comap.mpr (h j)) ?_⟩
+  · rw [Subquotient.map_surjective_iff, he]
+    exact le_sup_left
+  exact (le_map_sup_of_surjective_subquotient h hu hs j).trans
+    (sup_le le_rfl (h₀.trans (map_mono (hu (Fin.zero_le j)))))
+
+end Submodule
