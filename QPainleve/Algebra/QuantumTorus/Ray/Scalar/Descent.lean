@@ -42,12 +42,6 @@ local notation "tₛ" => fun i ↦ algebraMap R S (t i)
 local notation "Fₛ(" B ")" => IsRayScalarFlag (baseChangeAction α S) w Pₛ tₛ d B
 local notation "δ" => ModuleDescent.baseChange R S W
 
-private theorem compatibleHom_baseChangeAction_of (α : OrientedTorus o h q →ₐ[R] Module.End R W)
-    (χ : Dual ℤ N) :
-    ModuleDescent.CompatibleHom δ δ (baseChangeAction α S (of (ofAdd χ))) := by
-  rw [baseChangeAction_of]
-  exact ModuleDescent.compatibleHom_baseChange S (α (of (ofAdd χ)))
-
 variable [Module.FaithfullyFlat R S]
 
 /-- Equivariance, the ordered flag equations and all successive ranks
@@ -95,7 +89,8 @@ theorem stable_of_exists (hw : IsPrimitive w)
     exact ModuleDescent.stable_baseChange S _
   obtain ⟨n, hn⟩ := hs j h₀ hl
   exact (H.equivariant j).stable_of_apply hw
-    (compatibleHom_baseChangeAction_of S α) (n := n) hn k
+    (fun χ ↦ by simp only [baseChangeAction_of, ModuleDescent.compatibleHom_baseChange])
+    (n := n) hn k
 
 variable (S) (hw : IsPrimitive w) (α P t d)
 
@@ -177,7 +172,8 @@ theorem existsUnique_of_stable {U : ℤ → Submodule S (S ⊗[R] W)}
   have he : (fun k ↦ (P k).baseChange S) = U := by
     funext k
     exact (H.row_equivariant.stable_of_apply hw
-      (compatibleHom_baseChangeAction_of S α) hn k).baseChange_comap_mk_one
+      (fun χ ↦ by simp only [baseChangeAction_of, ModuleDescent.compatibleHom_baseChange])
+      hn k).baseChange_comap_mk_one
   rw [← he] at H
   let E := descentEquiv α P t d S hw
   let C := E.symm ⟨B, H, hs⟩

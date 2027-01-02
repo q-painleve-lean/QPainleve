@@ -45,14 +45,13 @@ theorem CompatibleHom.existsUnique_baseChange_eq
     {g : S ⊗[R] M →ₗ[S] S ⊗[R] N}
     (hg : (baseChange R S M).CompatibleHom (baseChange R S N) g) :
     ∃! f : M →ₗ[R] N, f.baseChange S = g := by
-  have H := (compatibleHom_iff _ _ _).mp hg
-  obtain ⟨f, hf⟩ := LinearMap.exists_baseChange_eq_iff (g := g) |>.mpr (by
-    intro m
-    have he := H (1 ⊗ₜ[R] m)
-    rw [baseChange_coaction_tmul, LinearMap.lTensor_tmul, LinearMap.restrictScalars_apply] at he
-    rw [baseChange_coaction] at he
-    exact he)
-  exact ⟨f, hf, fun _ h ↦ LinearMap.baseChange_injective (h.trans hf.symm)⟩
+  apply LinearMap.baseChange_injective.existsUnique_iff_exists.mpr
+  apply LinearMap.exists_baseChange_eq_iff.mpr
+  intro m
+  have he := (compatibleHom_iff _ _ _).mp hg (1 ⊗ₜ[R] m)
+  rw [baseChange_coaction_tmul, LinearMap.lTensor_tmul, LinearMap.restrictScalars_apply,
+    baseChange_coaction] at he
+  exact he
 
 /-- Invertibility descends with the map. No finiteness of either module is
 needed for the lifted equivalence. -/
