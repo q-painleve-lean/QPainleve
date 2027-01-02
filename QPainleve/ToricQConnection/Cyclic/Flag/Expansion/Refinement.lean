@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
 import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Step.Bound

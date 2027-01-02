@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Connection.Functor
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
 # Detecting isomorphisms on the expansion steps

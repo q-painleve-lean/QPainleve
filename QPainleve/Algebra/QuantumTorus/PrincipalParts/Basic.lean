@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Intertwiner
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower

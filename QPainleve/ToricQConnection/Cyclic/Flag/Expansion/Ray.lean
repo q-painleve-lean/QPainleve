@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
-import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
@@ -73,44 +71,31 @@ variable {W : Type*} [AddCommGroup W] [Module R W]
 graded scalars at every degree. No Bézout solution is needed as input. -/
 theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
     (hx : b.repr w 0 = m) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear (zpow_one q)))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ) :
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = coordinate R M • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * t i) d
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear (zpow_one q) B f).mp hf
-  rw [zpow_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  exact D.isScalarFlag_lift_Z_expansionStep_zero hX hY (by
-    rw [hc.flag.first,
-      Operators.smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
-        L.span_eq_top u v]
-    exact le_top) n
+  exact D.isScalarFlag_lift_Z_expansionStep_zero hX hY hd n
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
 the inverse boundary character. Thus the original labels reappear. -/
 theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
     (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L)
     (hx : b.repr w 0 = -(m : ℤ)) (hy : b.repr w 1 = a)
-    (hf : f ∈ B.intertwiners
-      (Operators.ofRescale D.semilinear (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤) (n : ℤ) :
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M)⁻¹ • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (α(B) (of (ofAdd β))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
-  obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear
-    (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) B f).mp hf
-  rw [zpow_neg_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
-    characterCoordinates_boundary hb, hx, hy]
-  rw [add_right_comm n (m : ℤ) 1]
-  exact D.isScalarFlag_lift_Z_expansionStep_infty hX hY (by
-    rw [hc.flag.first,
-      Operators.smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
-        L.span_eq_top u v]
-    exact le_top) n
+    characterCoordinates_boundary hb, hx, hy, add_right_comm n (m : ℤ) 1]
+  exact D.isScalarFlag_lift_Z_expansionStep_infty hX hY hd n
 
 end QPainleve.ToricQConnection.CyclicEndFlag

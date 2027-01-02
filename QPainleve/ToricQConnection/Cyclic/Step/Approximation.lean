@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.Algebra.Group.Action.Pow
-import QPainleve.Algebra.Module.Submodule.Pointwise
 import QPainleve.RingTheory.Nakayama.Action
 import TauCeti.RingTheory.PowerSeries.Jacobson
 

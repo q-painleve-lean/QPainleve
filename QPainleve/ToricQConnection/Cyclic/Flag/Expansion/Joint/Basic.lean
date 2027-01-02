@@ -55,6 +55,11 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     jointPreimage D f k j = (Submodule.pi Set.univ (fun i ↦ step(i,k,j))).comap f := by
   rw [jointPreimage]
 
+/-- A joint bound is the intersection of the individual ray bounds. -/
+theorem jointPreimage_eq_iInf_expansionStep (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
+    jointPreimage D f k j = ⨅ i, (D i).expansionStep (LinearMap.proj i ∘ₗ f) (k i) (j i) := by
+  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
+
 @[simp] theorem mem_jointPreimage {k : ι → ℤ} {j : ∀ i, Fin (r i + 1)} {w : W} :
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
@@ -94,7 +99,7 @@ local notation "π(" i ")" => (LinearMap.proj i ∘ₗ f)
 /-- It suffices to raise all degrees simultaneously. -/
 @[simp↓] theorem iInf_jointPreimage :
     (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = LinearMap.ker f := by
-  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
+  simp only [jointPreimage_eq_iInf_expansionStep]
   rw [iInf_comm]
   exact iInf₂_expansionStep D f k j
 
@@ -108,7 +113,7 @@ including when some bounds cut out intermediate steps of a flag. -/
   have he (i : ι) : (⨆ n, P n i) = ⊤ :=
     (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
       ((D i).iSup_expansionStep π(i) (j i))
-  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
+  simp only [jointPreimage_eq_iInf_expansionStep]
   change (⨆ n, ⨅ i, P n i) = ⊤
   rw [iSup_iInf_eq_iInf_iSup_of_monotone ha]
   simp [he]
