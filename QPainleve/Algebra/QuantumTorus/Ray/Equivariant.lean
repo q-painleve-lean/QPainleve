@@ -36,6 +36,15 @@ theorem isRayEquivariant_def (v : N) (P : ℤ → Submodule R M) :
     IsRayEquivariant a v P ↔ ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v) := by
   rfl
 
+/-- The boundary character acts on every step, hence also on every grade. -/
+theorem IsRayEquivariant.le_comap_boundary {α : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {w : N} {P : ℤ → Submodule R M} (hP : IsRayEquivariant α w P) (n : ℤ) :
+    P n ≤ (P n).comap (α (of (ofAdd (o.intersectionForm w)))) := by
+  apply Submodule.map_le_iff_le_comap.mp
+  have he := (isRayEquivariant_def _ _ _).mp hP (o.intersectionForm w) n
+  rw [o.intersectionForm_self, add_zero] at he
+  exact he.le
+
 section
 
 variable {a} {P : ℤ → Submodule R M} (hp : IsRayEquivariant a v P)

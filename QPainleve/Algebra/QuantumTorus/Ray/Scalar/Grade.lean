@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
+
+/-!
+# Reading a ray refinement on a single quotient
+
+The flag on the grade at degree `n` has the prescribed multiplicities
+and the scalars multiplied by `q ^ n`. For a primitive ray it determines
+all intermediate steps. Taking the quotient itself needs no primitivity.
+-/
+
+public noncomputable section
+
+open scoped Pointwise
+open Module Multiplicative TauCeti TwistedMonoidAlgebra Submodule
+
+namespace QPainleve.IntegralTorus
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {R W : Type*} [CommRing R] {q : Rˣ}
+    [AddCommGroup W] [Module R W] {r : ℕ}
+    {α : OrientedTorus o h q →ₐ[R] Module.End R W} {w : N}
+    {P : ℤ → Submodule R W} (hP : IsRayEquivariant α w P)
+
+local notation "B" => α (of (ofAdd (o.intersectionForm w)))
+
+namespace IsRayEquivariant
+
+/-- Scalar flags in the actual quotient of two consecutive steps. -/
+abbrev GradeFlag (t : Fin r → R) (d : Fin r → ℕ) (n : ℤ) :=
+  {A // IsScalarFlag
+    (Subquotient.map B (hP.le_comap_boundary n) (hP.le_comap_boundary (n + 1)))
+    (fun j ↦ Units.val (q ^ n) * t j) d ⊥ ⊤ A}
+
+end IsRayEquivariant
+
+namespace IsRayScalarFlag
+
+variable {t : Fin r → R} {d : Fin r → ℕ}
+    {C : ℤ → Fin (r + 1) → Submodule R W} (H : IsRayScalarFlag α w P t d C)
+
+local notation "quot(" n "," t "," d ")" => Subquotient.scalarFlagEquiv B
+  (IsRayEquivariant.le_comap_boundary hP n) (IsRayEquivariant.le_comap_boundary hP (n + 1))
+  (fun j ↦ Units.val (q ^ n) * t j) d
+
+/-- Pass to the grade of an ordered row. -/
+def gradeFlag (n : ℤ) : hP.GradeFlag t d n :=
+  (quot(n,t,d) (Set.nonempty_Icc.mp ⟨_, (H.flag n).mem_Icc 0⟩)).symm ⟨C n, H.flag n⟩
+
+@[simp] theorem intermediate_gradeFlag (n : ℤ) (j : Fin (r + 1)) :
+    Subquotient.intermediate (P n) (P (n + 1)) ((H.gradeFlag hP n).val j) = C n j := by
+  rw [gradeFlag, ← Subquotient.scalarFlagEquiv_apply
+    (Set.nonempty_Icc.mp ⟨_, (H.flag n).mem_Icc 0⟩), Equiv.apply_symm_apply]
+
+/-- On a primitive ray the flag on one quotient determines and realizes
+the entire refinement, with no restriction on the chosen degree. -/
+def gradeFlagEquiv (hw : IsPrimitive w) (t : Fin r → R) (d : Fin r → ℕ)
+    (n : ℤ) (hle : P (n + 1) ≤ P n) :
+    {C // IsRayScalarFlag α w P t d C} ≃ hP.GradeFlag t d n :=
+  (evalEquiv hw hP t d n).trans (quot(n,t,d) hle).symm
+
+@[simp] theorem gradeFlagEquiv_apply (hw : IsPrimitive w) (n : ℤ) (hle : P (n + 1) ≤ P n)
+    (C : {C // IsRayScalarFlag α w P t d C}) :
+    gradeFlagEquiv hP hw t d n hle C = C.property.gradeFlag hP n := by
+  rw [gradeFlagEquiv, Equiv.trans_apply, gradeFlag]
+  exact congrArg (quot(n,t,d) hle).symm (Subtype.ext (evalEquiv_apply hw hP t d n C))
+
+/-- Recover any stage from a flag in a single quotient using any
+character of the required degree. -/
+theorem gradeFlagEquiv_symm_apply (hw : IsPrimitive w) (n : ℤ) (hle : P (n + 1) ≤ P n)
+    (A : hP.GradeFlag t d n) (k : ℤ) (χ : Dual ℤ N) (hχ : χ w = k - n) (j : Fin (r + 1)) :
+    ((gradeFlagEquiv hP hw t d n hle).symm A).val k j =
+      α (of (ofAdd χ)) • Subquotient.intermediate (P n) (P (n + 1)) (A.val j) := by
+  rw [gradeFlagEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
+    evalEquiv_symm_apply hw hP t d n _ k χ hχ, Subquotient.scalarFlagEquiv_apply]
+
+end IsRayScalarFlag
+
+end QPainleve.IntegralTorus
