@@ -93,12 +93,6 @@ back the lattice of series without poles. -/
     (LinearMap.range ι).comap (puncturedExpansion f) = LinearMap.range f :=
   comap_range_localizedMap_of z f ι
 
-/-- The obstruction to injectivity is the non-separated part of the model. -/
-theorem ker_puncturedExpansion (hg : Function.Injective (g)) :
-    LinearMap.ker (puncturedExpansion f) =
-      (⨅ n : ℕ, I ^ n • (⊤ : Submodule R[X] U)).map f :=
-  ker_localizedMap_of z f ι hg
-
 variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
 
 /-- The image of the original integral sections spans the completed lattice. -/
