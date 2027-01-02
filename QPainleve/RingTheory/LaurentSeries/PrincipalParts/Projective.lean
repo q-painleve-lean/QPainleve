@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Basic
-public import Mathlib.Algebra.Module.Projective
 import QPainleve.RingTheory.Localization.Away.PrincipalParts
 import TauCeti.RingTheory.PowerSeries.Ideal
 
