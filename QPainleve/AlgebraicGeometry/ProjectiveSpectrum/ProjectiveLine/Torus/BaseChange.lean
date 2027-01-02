@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Gluing
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Pullback
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-! # Glued lattices and extension tests under arbitrary base change -/
 
@@ -36,6 +37,13 @@ theorem baseChangeProjection_preimage_inf_basicOpen_coord :
     (p) ⁻¹ᵁ T(R) = T(S) := by
   rw [Scheme.Hom.preimage_inf, baseChangeProjection_preimage_basicOpen_coord,
     baseChangeProjection_preimage_basicOpen_coord]
+
+/-- A pole ideal cutting out the complement of the torus retains this
+property under arbitrary coefficient extension. -/
+theorem compl_support_comap_baseChangeProjection {I : (projectiveLine R).IdealSheafData}
+    (hI : I.support.compl = T(R)) :
+    (I.comap p).support.compl = T(S) := by
+  rw [I.compl_support_comap, hI, baseChangeProjection_preimage_inf_basicOpen_coord]
 
 local notation "h" => Eq.ge (baseChangeProjection_preimage_inf_basicOpen_coord (R := R) S)
 

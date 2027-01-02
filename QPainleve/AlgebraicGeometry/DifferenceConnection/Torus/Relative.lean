@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.AffineSections
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Sections
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Operators
 
 /-!

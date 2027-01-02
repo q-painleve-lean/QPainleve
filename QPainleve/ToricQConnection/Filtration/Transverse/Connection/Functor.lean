@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.AffineSections
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Sections
 public import QPainleve.ToricQConnection.Filtration.RayModule
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Morphism
 
@@ -66,6 +66,9 @@ def connection (X : RayModule.{u, u} o h q v) : RelativeDifferenceConnection σ 
   ofAffineSections aff hI B(X) A(X)
 
 local notation "C(" X ")" => connection hq hu hb hy c hI X
+
+theorem connection_def (X : RayModule.{u, u} o h q v) :
+    C(X) = ofAffineSections aff hI B(X) A(X) := by rfl
 
 @[simp] theorem connection_sheaf (X : RayModule.{u, u} o h q v) :
     (C(X)).sheaf = B(X) :=

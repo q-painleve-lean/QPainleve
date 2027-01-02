@@ -32,4 +32,11 @@ theorem eq_iff_hom_eq (h : E.obj = F.obj) :
     rintro rfl
     rfl
 
+/-- The underlying morphism of an `eqToHom` in an inserter is the corresponding
+`eqToHom` between the underlying objects. -/
+@[simp] theorem eqToHom_hom (h : E = F) :
+    (eqToHom h).hom = eqToHom (congrArg Inserter.obj h) := by
+  subst h
+  rfl
+
 end CategoryTheory.Inserter
