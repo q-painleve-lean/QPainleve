@@ -40,8 +40,7 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
-/-- Embedding the polynomial lattice into Laurent expansions of the glued bundle. -/
-def chartExpansion : L.chart i →ₗ[Polynomial R] torusExpansionModule R E i := by
+private def chartExpansion : L.chart i →ₗ[Polynomial R] torusExpansionModule R E i := by
   let := chartPolynomialModule R M i
   let := chartPolynomialModule R Γ(E, U) i
   let := laurentModuleAt R E i
@@ -50,12 +49,11 @@ def chartExpansion : L.chart i →ₗ[Polynomial R] torusExpansionModule R E i :
   exact ((torusExpansion R E i).restrictScalars (Polynomial R)).comp
     ((L.gluedPolynomialEquiv i).symm.toLinearMap.comp (L.chart i).subtype)
 
-@[simp] theorem chartExpansion_apply (x : L.chart i) :
+private theorem chartExpansion_apply (x : L.chart i) :
     L.chartExpansion i x = torusExpansion R E i (L.gluedLaurentEquiv.symm x.val) :=
   congrArg (torusExpansion R E i) (L.gluedPolynomialEquiv_symm_apply i x.val)
 
-/-- The expansion image is intrinsic to the glued chart. -/
-theorem range_chartExpansion :
+private theorem range_chartExpansion :
     Set.range (L.chartExpansion i) = torusExpansion R E i '' chartRange R E i := by
   have eq : ⇑(L.chartExpansion i) = torusExpansion R E i ∘
       L.gluedLaurentEquiv.symm ∘ (Subtype.val : L.chart i → M) :=
