@@ -181,4 +181,18 @@ def restrictionTransverseIso : (G) ⋙ (L) ≅ T :=
     (restrictionTransverseIso hq hu hb hy c hI hv).app X = cmp(X) := by
   rfl
 
+@[simp] theorem restrictionTransverseIso_hom_app (X : RayModule.{u, u} o h q v) :
+    (restrictionTransverseIso hq hu hb hy c hI hv).hom.app X =
+      (L).map (eqToHom δ(X)) ≫ ι₀(X).hom ≫ eqToHom (Eq.symm θ(X)) := by
+  change ((restrictionTransverseIso hq hu hb hy c hI hv).app X).hom = _
+  rw [restrictionTransverseIso_app]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
+
+@[simp] theorem restrictionTransverseIso_inv_app (X : RayModule.{u, u} o h q v) :
+    (restrictionTransverseIso hq hu hb hy c hI hv).inv.app X =
+      eqToHom θ(X) ≫ ι₀(X).inv ≫ (L).map (eqToHom (Eq.symm δ(X))) := by
+  change ((restrictionTransverseIso hq hu hb hy c hI hv).app X).inv = _
+  rw [restrictionTransverseIso_app]
+  simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Category.assoc]
+
 end QPainleve.IntegralTorus.RayModule

@@ -53,18 +53,19 @@ variable (H : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L P)
 include H in
 /-- The two shift equations suffice for equivariance under all monomials. -/
 theorem equivariant (hy : y (o.transverse h x) = 1) (i : ι) :
-    IsRayEquivariant ((rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).symm B)
+    IsRayEquivariant
+      ((rayOperatorEquiv o h q ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).symm B)
       (v i) (P i) := by
-  rw [isRayEquivariant_iff_forall_smul _ (o.apply_intersectionFormEquiv_symm h hy),
+  rw [isRayEquivariant_iff_forall_smul _ ((o.apply_intersectionFormEquiv_symm h x y).trans hy),
     Equiv.apply_symm_apply, o.intersectionForm_intersectionFormEquiv_symm]
   exact ⟨H.coord i, H.shift i⟩
 
 /-- Recover a ray module on the given carrier. The action is expressed
 in the basis dual to the projection and complementary character. -/
 @[expose] def rayModule (H : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L P)
-    (hy : y (o.transverse h x) = 1) : RayModule o h q v where
+    (h : finrank ℤ N = 2) (hy : y (o.transverse h x) = 1) : RayModule o h q v where
   carrier := ModuleCat.of R M
-  action := (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).symm B
+  action := (rayOperatorEquiv o h q ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).symm B
   step := P
   antitone := H.antitone
   exhaustive := H.exhaustive
@@ -76,27 +77,32 @@ in the basis dual to the projection and complementary character. -/
 variable (hy : y (o.transverse h x) = 1)
 
 @[simp] theorem rayModule_carrier :
-    (H.rayModule (h := h) hy).carrier = ModuleCat.of R M := by rfl
+    (H.rayModule h hy).carrier = ModuleCat.of R M := by rfl
 
 @[simp] theorem rayModule_step :
-    (H.rayModule (h := h) hy).step = P := by rfl
+    (H.rayModule h hy).step = P := by rfl
 
 theorem rayModule_action :
-    (H.rayModule (h := h) hy).action =
-      (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).symm B := by rfl
+    (H.rayModule h hy).action =
+      (rayOperatorEquiv o h q ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).symm B := by
+  rfl
 
 /-- The normalized Laurent variable acts on the reconstructed ray module by `B.X`. -/
 @[simp↓] theorem rayModule_action_projectionX :
-    (H.rayModule (h := h) hy).action (o.projectionX h q x) = B.X.val := by
-  have hop := (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).apply_symm_apply B
+    (H.rayModule h hy).action (o.projectionX h q x) = B.X.val := by
+  have hop :=
+    (rayOperatorEquiv o h q
+      ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).apply_symm_apply B
   have hX := congrArg (fun p : Operators q (Module.End R M) ↦ p.X.val) hop
   rw [o.rayOperatorEquiv_X_eq_map_projectionX] at hX
   exact hX
 
 /-- The complementary monomial acts on the reconstructed ray module by `B.F`. -/
 @[simp] theorem rayModule_action_of_ofAdd :
-    (H.rayModule (h := h) hy).action (of (ofAdd y)) = B.F.val := by
-  have hop := (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).apply_symm_apply B
+    (H.rayModule h hy).action (of (ofAdd y)) = B.F.val := by
+  have hop :=
+    (rayOperatorEquiv o h q
+      ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).apply_symm_apply B
   have hF := congrArg (fun p : Operators q (Module.End R M) ↦ p.F.val) hop
   rw [rayOperatorEquiv_F, o.intersectionForm_intersectionFormEquiv_symm] at hF
   exact hF

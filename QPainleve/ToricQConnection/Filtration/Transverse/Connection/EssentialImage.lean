@@ -100,9 +100,9 @@ The projection need not distinguish the rays for this direction. -/
 theorem existsUnique_iso_of_isTransverseFiltration
     {P : ι → ℤ → Submodule R H(E)}
     (H₀ : IsTransverseFiltration B(E) (x ∘ v) (y ∘ v) c chart(E) P) :
-    let Y := H₀.rayModule (h := h) hy
+    let Y := H₀.rayModule h hy
     ∃! φ : C(Y) ≅ E, ∀ z, φ.hom.hom.hom.hom.app U z = e(Y) z := by
-  let Y := H₀.rayModule (h := h) hy
+  let Y := H₀.rayModule h hy
   apply (existsUnique_iso_connection_app_eq_iff hq hu hb hy c hI Y E LinearMap.id).mpr
   refine ⟨⟨fun z ↦ ?_, fun z ↦ ?_⟩, fun i ↦ ?_⟩
   · rw [H₀.rayModule_action_projectionX]; rfl
@@ -127,7 +127,7 @@ theorem essImage_transverseFunctor_iff_existsUnique :
   · rintro ⟨P, H₀, -⟩
     obtain ⟨φ, -, -⟩ :=
       existsUnique_iso_of_isTransverseFiltration hq hu hb hy c hI E H₀
-    refine ⟨H₀.rayModule (h := h) hy, ?_⟩
+    refine ⟨H₀.rayModule h hy, ?_⟩
     rw [transverseFunctor_obj]
     exact ⟨φ⟩
 

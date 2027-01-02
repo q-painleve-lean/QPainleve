@@ -27,24 +27,23 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
 namespace IsTransverseFiltration
 
 variable [Finite ι] (hu : ∀ i, IsPrimitive (v i)) (hv : Function.Injective v)
-    (hb : ∀ i, x (v i) ≠ 0)
 
-include hy hu hv hb
+include hy hu hv
 
 /-- Containment of both chart images for the same operators forces
 containment at every step, relative to the two respective cuts. -/
 theorem le_of_subset {L' : Fin 2 → Set M} {c' : ι → ℤ}
     (H : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L P)
     (K : IsTransverseFiltration B (x ∘ v) (y ∘ v) c' L' Q)
-    (hl : ∀ i, L i ⊆ L' i) (j : ι) (n : ℤ) :
+    (hl : ∀ i, L i ⊆ L' i) {j : ι} (hj : x (v j) ≠ 0) (n : ℤ) :
     P j (c j + n) ≤ Q j (c' j + n) := by
-  let A := (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).symm B
+  let A := (rayOperatorEquiv o h q ((o.apply_intersectionFormEquiv_symm h x y).trans hy)).symm B
   have hid (z) : Function.Semiconj (LinearMap.id : M →ₗ[R] M) (A z) (A z) := fun _ ↦ rfl
   have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hid l hv.injOn
     (fun i _ ↦ hu i) (fun i _ ↦ H.equivariant hy i) (fun i _ ↦ K.equivariant hy i)
     (fun i _ ↦ H.antitone i) (fun i _ ↦ K.antitone i) (fun i _ ↦ H.exhaustive i)
     (fun i _ ↦ H.finite i) c c'
-  rcases lt_or_gt_of_ne (hb j) with hj | hj
+  rcases lt_or_gt_of_ne hj with hj | hj
   · have hn := aux (-x)
     simp only [LinearMap.neg_apply, neg_pos] at hn
     have h₁ := hl 1
@@ -56,12 +55,13 @@ theorem le_of_subset {L' : Fin 2 → Set M} {c' : ι → ℤ}
 
 /-- For distinct primitive directions the two end charts determine every
 integral step at a fixed cut. No infinite-order hypothesis is needed. -/
-theorem eq (H : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L P)
+theorem eq (hb : ∀ i, x (v i) ≠ 0)
+    (H : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L P)
     (K : IsTransverseFiltration B (x ∘ v) (y ∘ v) c L Q) : P = Q := by
   funext j n
   simpa only [add_sub_cancel] using le_antisymm
-    (H.le_of_subset hy hu hv hb K (fun _ ↦ Set.Subset.rfl) j (n - c j))
-    (K.le_of_subset hy hu hv hb H (fun _ ↦ Set.Subset.rfl) j (n - c j))
+    (H.le_of_subset hy hu hv K (fun _ ↦ Set.Subset.rfl) (hb j) (n - c j))
+    (K.le_of_subset hy hu hv H (fun _ ↦ Set.Subset.rfl) (hb j) (n - c j))
 
 end IsTransverseFiltration
 
