@@ -56,7 +56,7 @@ include h₀ h₁ hc hd
 number of periods removed at the opposite end. Only the original
 chart bounds need be algebraized. The positive Laurent image may be
 a proper product of submodules. -/
-theorem eventually_surjective_filtrationDiagonal_and_finite_projective_of_charts
+theorem eventually_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_of_charts
     [DecidablePred e]
     (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
       (fun i ↦ f i.val)))
@@ -103,7 +103,8 @@ theorem eventually_surjective_filtrationDiagonal_and_finite_projective_of_charts
 /-- The simultaneous diagonal at the given positions is surjective with
 finite projective kernel at some global cut for arbitrary row origins. The positive image needs
 only to split as a product, and no shift operator is required. -/
-theorem exists_surjective_filtrationDiagonal_and_finite_projective_of_charts (δ : ι → ℤ)
+theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_of_charts
+    (δ : ι → ℤ)
     (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
       (fun i ↦ f i.val)))
       H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
@@ -115,8 +116,9 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_of_charts (δ
       Module.Projective R (intersectionStep P l) := by
   classical
   intro P
-  obtain ⟨n, hn⟩ := (eventually_surjective_filtrationDiagonal_and_finite_projective_of_charts
-    D e h₀ h₁ c s K hc hd hp hm).exists
+  obtain ⟨n, hn⟩ :=
+    (eventually_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_of_charts
+      D e h₀ h₁ c s K hc hd hp hm).exists
   let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
   let l := fun i ↦ k i - δ i
   let G := fun i n ↦ (D i).expansionStep (f i) n (s i)

@@ -22,7 +22,7 @@ variable {R W : Type u} [CommRing R] [AddCommGroup W]
 /-- Equality of the Laurent actions and of the two chart subsets gives
 equality of the glued bundles, even if the actions are presented by
 different module structures. -/
-theorem bundle_eq_of_chart_eq {A : Module R[T;T⁻¹] W} [B : Module R[T;T⁻¹] W]
+theorem bundle_eq_of_module_eq_of_chart_eq {A : Module R[T;T⁻¹] W} [B : Module R[T;T⁻¹] W]
     (J : letI := A
          PolynomialLattices R W)
     (K : PolynomialLattices R W) (h : A = B)
@@ -39,7 +39,7 @@ theorem bundle_eq_of_chart_eq {A : Module R[T;T⁻¹] W} [B : Module R[T;T⁻¹]
 /-- A presentation of the Laurent action by a single automorphism
 recovers the same bundle if the automorphism acts by the coordinate
 and the polynomial charts agree as sets. -/
-theorem bundle_eq_of_laurentEval [Module R W] [B : Module R[T;T⁻¹] W]
+theorem bundle_laurentEval_eq_of_T_one_eq_of_chart_eq [Module R W] [B : Module R[T;T⁻¹] W]
     [IsScalarTower R R[T;T⁻¹] W] (K : PolynomialLattices R W) (X : (Module.End R W)ˣ)
     (hX : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = X.val)
     (J : letI := Module.compHom W (laurentEval (R := R) X).toRingHom
@@ -48,8 +48,8 @@ theorem bundle_eq_of_laurentEval [Module R W] [B : Module R[T;T⁻¹] W]
                 (J.chart i : Set W)) = (K.chart i : Set W)) :
     (letI := Module.compHom W (laurentEval (R := R) X).toRingHom
      J.bundle) = K.bundle := by
-  apply bundle_eq_of_chart_eq (A := Module.compHom W (laurentEval (R := R) X).toRingHom)
-    J K _ he
+  apply bundle_eq_of_module_eq_of_chart_eq
+    (A := Module.compHom W (laurentEval (R := R) X).toRingHom) J K _ he
   rw [← laurentEval_unique X (Algebra.lsmul R R W) hX]
   exact Module.ext' _ _ fun _ _ ↦ rfl
 

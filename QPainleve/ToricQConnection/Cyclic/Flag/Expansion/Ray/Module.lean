@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Period
 public import QPainleve.ToricQConnection.Filtration.RayModule
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
 import QPainleve.LinearAlgebra.Pi.Span
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Splitting
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Interval
@@ -51,7 +50,6 @@ variable {R : Type u} {ι : Type*} [CommRing R]
     (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
     {W : Type u} [AddCommGroup W] [Module R W]
     [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
-    {A : Module R[T;T⁻¹] W}
     [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
     {q : Rˣ} {B : Operators q (Module.End R W)}
     (hB : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = B.X.val)
@@ -85,7 +83,7 @@ private theorem step_subquotient (i : ι) (k : ℤ) (a₁ a₂ : Fin (r i + 1)) 
       ∀ x : PrimeSpectrum R,
         rankAtStalk ((C(i, k) a₁).Subquotient (C(i, k + 1) a₂)) x =
           cyclicJetRank (d i) 1 a₁ a₂ := by
-  have hsp := span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i
+  have hsp := span_range_eq_top_of_span_range_pi_and_compl_eq_top (fun i ↦ f i) e h₀ h₁ i
   have hz := Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide)
   rw [add_right_comm k 1]
   refine ⟨?_, ?_⟩
@@ -124,7 +122,8 @@ The reference charts may use different positions from the output. -/
       rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
         ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
     obtain ⟨l, hs, hfin, hproj⟩ :=
-      exists_surjective_filtrationDiagonal_and_finite_projective_of_charts D e (f := f)
+      exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_of_charts
+        D e (f := f)
         (fun i hi x ↦ by simpa [hi] using hX i x)
         (fun i hi x ↦ by simpa [hi] using hX i x) c s K hc hd (fun i ↦ δ(i)) (by
           simp only [h₀, Submodule.map_top,
@@ -175,7 +174,7 @@ theorem span_image_rayModule_step (i : ι) (n : ℤ) :
   rw [rayModule_step]
   exact (D i).span_image_expansionStep
     (Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide))
-    (span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i) _ _
+    (span_range_eq_top_of_span_range_pi_and_compl_eq_top (fun i ↦ f i) e h₀ h₁ i) _ _
 
 /-- The power series span at degree zero recovers the original formal
 lattice at zero and its coordinate multiple at infinity. -/
@@ -185,27 +184,5 @@ theorem span_image_rayModule_step_zero (i : ι) :
   rw [span_image_rayModule_step]
   by_cases hi : e i <;> simp only [hi, ↓reduceIte, add_zero, lattice_add_period, lattice_zero,
     stage_last]
-
-/-- Reading off the charts of a diagonal family at the original bounds
-recovers the initial polynomial lattices as sets of Laurent sections.
-The reconstructed Laurent action need not be definitionally the input
-one. The transverse gluing uses the first coordinate as weight. -/
-theorem coe_chart_eq_of_isDiagonal_rayModule
-    (J : letI := A
-         (ι → ℤ) → PolynomialLattices R W)
-    (hJ : @PolynomialLattices.IsDiagonal ι R W _ _ _ A J
-      Y(s).step (fun i ↦ b.repr (v i) 0))
-    (l : Fin 2) :
-    (letI := A
-     ((J (fun i ↦ c i - δ(i))).chart l : Set W)) = (K.chart l : Set W) := by
-  rw [hJ]
-  ext x
-  have pos (i : ι) := ((D i).signs_of_repr (hx i)).1
-  have neg (i : ι) := ((D i).signs_of_repr (hx i)).2
-  fin_cases l
-  · simp [pos, hc, -mem_expansionStep]
-    rfl
-  · simp [neg, hd, -mem_expansionStep]
-    rfl
 
 end QPainleve.ToricQConnection.CyclicEndFlag

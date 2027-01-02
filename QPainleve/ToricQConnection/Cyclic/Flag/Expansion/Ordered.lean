@@ -70,6 +70,22 @@ theorem isRayScalarFlag_expansionStep (e : Prop) [Decidable e]
     exact isScalarFlag_expansionStep_infty h hb (t := v) D
       (by simpa [he] using hx) hy (by simpa [he] using hX) hY hd n
 
+/-- If a single expansion map spans the ambient Laurent module, the
+normalized preimages form an ordered equivariant ray filtration. -/
+theorem isRayScalarFlag_expansionStep_of_span_range_eq_top (e : Prop) [Decidable e]
+    (hp : p ^ (if e then (1 : ℤ) else -1) = q)
+    (hx : b.repr w 0 = m * (if e then (1 : ℤ) else -1)) (hy : b.repr w 1 = a)
+    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    (hsp : span R⸨X⸩ (Set.range f) = ⊤)
+    (ht : e → t = u) (hu : ¬e → ∀ i, u i * t i = 1) :
+    let C := fun n : ℤ ↦ D.expansionStep f (n + if e then 0 else (m : ℤ))
+    IsRayScalarFlag α w (fun n ↦ C n (Fin.last r)) u d C := by
+  have hz := Operators.unitX_smul_range_of_mem_intertwiners hf (by split <;> decide)
+  apply D.isRayScalarFlag_expansionStep h hb e hp hx hy hf _ ht hu
+  rw [sup_comm, LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hsp
+    (D.stage 0).span_eq_top]
+  exact le_top
+
 end
 
 section
@@ -106,15 +122,12 @@ local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordi
 
 include hf h₀ h₁ hx hy ht hu in
 /-- A spanning expansion at each end gives ordered flags on the original rays. -/
-theorem isRayScalarFlag_of_joint_span (i : ι) :
+theorem isRayScalarFlag_expansionStep_of_span_each_end (i : ι) :
     IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
-      (fun n ↦ C(i,n)) := by
-  have hz := Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide)
-  have hsp := span_range_eq_top_of_span_range_pi_compl (fun i ↦ f i) e h₀ h₁ i
-  apply (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i) _ (ht i) (hu i)
-  rw [sup_comm, LinearMap.range_sup_restrictScalars_eq_top_of_span_eq_top hz hsp
-    ((D i).stage 0).span_eq_top]
-  exact le_top
+      (fun n ↦ C(i,n)) :=
+  (D i).isRayScalarFlag_expansionStep_of_span_range_eq_top h hb (e i) (hp i) (hx i) (hy i) (hf i)
+    (span_range_eq_top_of_span_range_pi_and_compl_eq_top (fun i ↦ f i) e h₀ h₁ i)
+    (ht i) (hu i)
 
 end
 

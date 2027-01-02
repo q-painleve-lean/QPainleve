@@ -59,7 +59,7 @@ theorem coord_ne_zero_of_repr (D : CyclicEndFlag p F m a t d L)
 omit [Free ℤ N] in
 /-- The sign of the first coordinate detects the chosen end, even
 when several rows have the same period. -/
-theorem signs_of_repr (D : CyclicEndFlag p F m a t d L)
+theorem repr_zero_pos_iff_and_neg_iff (D : CyclicEndFlag p F m a t d L)
     {e : Prop} [Decidable e] (hx : b.repr w 0 = m * (if e then (1 : ℤ) else -1)) :
     (0 < b.repr w 0 ↔ e) ∧ (b.repr w 0 < 0 ↔ ¬e) := by
   rw [hx]

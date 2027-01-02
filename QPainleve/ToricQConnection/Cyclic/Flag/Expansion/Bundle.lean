@@ -81,14 +81,27 @@ theorem transverseBundle_rayModule_eq
   let Z : (Module.End R W)ˣ := Units.map (X).action.toMonoidHom (o.projectionX h q ξ)
   have hZ : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = Z.val :=
     hB.trans (congrArg Units.val (B.map_projectionX_coord_zero h hb).symm)
-  refine PolynomialLattices.bundle_eq_of_laurentEval (R := R) (W := W) K Z hZ
+  refine PolynomialLattices.bundle_laurentEval_eq_of_T_one_eq_of_chart_eq (R := R) (W := W) K Z hZ
     (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε) (fun l ↦ ?_)
-  exact coe_chart_eq_of_isDiagonal_rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy
-    (transverseLattices (X).antitone (X).exhaustive hD
-      hq (X).equivariant hv (X).finite (X).projective hx' hb')
-    (coe_transverseLattices_chart (X).antitone (X).exhaustive hD
-      hq (X).equivariant hv (X).finite (X).projective hx' hb') l
+  have hJ : @PolynomialLattices.IsDiagonal ι R W _ _ _
+      (Module.compHom W (laurentEval (R := R) Z).toRingHom)
+      (transverseLattices (X).antitone (X).exhaustive hD
+        hq (X).equivariant hv (X).finite (X).projective hx' hb')
+      (X).step (fun i ↦ b.repr (v i) 0) :=
+    coe_transverseLattices_chart (X).antitone (X).exhaustive hD
+      hq (X).equivariant hv (X).finite (X).projective hx' hb'
+  exact hJ.coe_chart_eq_of_mem_chart_iff K ε
+    (fun x ↦ by
+      rw [hc]
+      refine forall_congr' fun i ↦ ?_
+      rw [((D i).repr_zero_pos_iff_and_neg_iff (hx i)).1, rayModule_step, sub_add_cancel]
+      rfl)
+    (fun x ↦ by
+      rw [hd]
+      refine forall_congr' fun i ↦ ?_
+      rw [((D i).repr_zero_pos_iff_and_neg_iff (hx i)).2, rayModule_step, sub_add_cancel]
+      rfl) l
 
 /-- The cyclic flags supply the primitivity and transversality witnesses
 for bundle recovery simultaneously at every admissible auxiliary cut. -/
