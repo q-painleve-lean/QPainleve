@@ -25,8 +25,7 @@ variable {ι L : Type*} [AddCommGroup L] [Free ℤ L] {R : Type u} [CommRing R]
     {S : Type s} [CommRing S] [Algebra R S]
     {o : Orientation ℤ L (Fin 2)} {h : finrank ℤ L = 2} {q : Rˣ} {v : ι → L}
 
-variable {X : RayModule.{u, w} o h q v}
-    {Y : RayModule.{s, t} o h (Units.map (algebraMap R S : R →* S) q) v}
+variable {q' : Sˣ} {X : RayModule.{u, w} o h q v} {Y : RayModule.{s, t} o h q' v}
     [Module R Y.carrier] [IsScalarTower R S Y.carrier]
     {f : X.carrier →ₗ[R] Y.carrier}
 
@@ -35,13 +34,17 @@ arbitrary step on each ray and the monomials of any adapted basis.
 Neither finiteness of the set of rays nor a transverse direction is needed. -/
 theorem isScalarExtension_iff_of_primitive (hu : ∀ i, IsPrimitive (v i))
     {u₀ : L} {m : Dual ℤ L} (hm : m u₀ = 1) (c : ι → ℤ) :
-    IsScalarExtension X Y f ↔ IsBaseChange S f ∧
+    IsScalarExtension X Y f ↔ algebraMap R S (q : R) = (q' : S) ∧
+      IsBaseChange S f ∧
       Semiconj f (X.action (of (ofAdd m))) (Y.action (of (ofAdd m))) ∧
       Semiconj f (X.action (of (ofAdd (o.intersectionForm u₀))))
         (Y.action (of (ofAdd (o.intersectionForm u₀)))) ∧
       ∀ i, Y.step i (c i) = span S (f '' X.step i (c i)) := by
-  refine ⟨fun H ↦ ⟨H.isBaseChange, H.intertwine _, H.intertwine _, fun i ↦ H.step_eq i _⟩, ?_⟩
-  rintro ⟨hf, hx, hb, hs⟩
+  refine ⟨fun H ↦ ⟨H.parameter, H.isBaseChange, H.intertwine _, H.intertwine _,
+    fun i ↦ H.step_eq i _⟩, ?_⟩
+  rintro ⟨hq, hf, hx, hb, hs⟩
+  have hq' : Units.map (algebraMap R S : R →* S) q = q' := Units.ext hq
+  subst hq'
   have test (n : Multiplicative (Dual ℤ L)) :
       Semiconj f (X.action (of n)) (Y.action (of n)) ↔
       Semiconj hf.equiv (baseChangeAction X.action S (of n)) (Y.action (of n)) := by

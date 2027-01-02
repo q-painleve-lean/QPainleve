@@ -7,6 +7,9 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Lift
 public import QPainleve.ToricQConnection.Filtration.RayModule.Linear
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+import TauCeti.LinearAlgebra.LinearMap.BaseChange
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Transport of morphisms to arbitrary realizations of scalar extensions -/
 
@@ -66,6 +69,8 @@ theorem map_comp (a : X ⟶ X') (b : X' ⟶ X'') :
   apply hf.hom_ext
   simp [IsScalarTower.algebraMap_smul S]
 
+section
+
 /-- Comparison of two realizations, normalized on the original sections. -/
 def iso {g : X.carrier →ₗ[R] Y'.carrier} (hg : IsScalarExtension X Y' g) : Y ≅ Y' where
   hom := hf.map hg (𝟙 X)
@@ -105,12 +110,58 @@ theorem eq_iso_iff (e : Y ≅ Y') : e = hf.iso hg ↔ ∀ x, e.hom.linear (f x) 
   apply Iso.ext
   rw [Iso.trans_hom, iso_hom, iso_hom, iso_hom, ← map_comp, Category.id_comp]
 
+end
+
 /-- Transporting a morphism commutes with changing either realization. -/
-@[reassoc] theorem iso_hom_naturality {Z : RayModule.{s, t} o h q' v}
-    [Module R Z.carrier] [IsScalarTower R S Z.carrier] {l : X'.carrier →ₗ[R] Z.carrier}
-    (hl : IsScalarExtension X' Z l) (a : X ⟶ X') :
+@[reassoc] theorem iso_hom_naturality {Y₂ Z : RayModule.{s, t} o h q' v}
+    [Module R Y₂.carrier] [IsScalarTower R S Y₂.carrier]
+    [Module R Z.carrier] [IsScalarTower R S Z.carrier]
+    {g : X.carrier →ₗ[R] Y₂.carrier} {l : X'.carrier →ₗ[R] Z.carrier}
+    (hg : IsScalarExtension X Y₂ g) (hl : IsScalarExtension X' Z l) (a : X ⟶ X') :
     (hf.iso hg).hom ≫ hg.map hl a = hf.map hf' a ≫ (hf'.iso hl).hom := by
   rw [iso_hom, iso_hom, ← map_comp, ← map_comp, Category.id_comp, Category.comp_id]
+
+private theorem map_linear_comp_equiv (a : X ⟶ X') :
+    (hf.map hf' a).linear.comp hf.isBaseChange.equiv.toLinearMap =
+      hf'.isBaseChange.equiv.toLinearMap.comp (a.linear.baseChange S) := by
+  apply (TensorProduct.isBaseChange R X.carrier S).algHom_ext
+  intro x
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.mk_apply,
+    IsBaseChange.equiv_tmul, one_smul, map_linear_apply, LinearMap.baseChange_tmul]
+
+/-- Over a faithfully flat coefficient extension, transporting morphisms
+to any realizations is injective. -/
+theorem map_injective [Module.FaithfullyFlat R S] : Function.Injective (hf.map hf') := by
+  intro a b h
+  apply RayModule.hom_ext
+  apply LinearMap.baseChange_injective (A := S)
+  refine LinearMap.ext fun y ↦ hf'.isBaseChange.equiv.injective ?_
+  have ha := LinearMap.congr_fun (hf.map_linear_comp_equiv hf' a) y
+  have hb := LinearMap.congr_fun (hf.map_linear_comp_equiv hf' b) y
+  exact ha.symm.trans ((by rw [h] : ((hf.map hf' a).linear ∘ₗ _) y = _).trans hb)
+
+/-- Over a faithfully flat coefficient extension, a morphism is an
+isomorphism precisely when its transport to any realizations is. -/
+theorem isIso_map_iff [Module.FaithfullyFlat R S] (a : X ⟶ X') :
+    IsIso (hf.map hf' a) ↔ IsIso a := by
+  refine ⟨fun ha ↦ ?_, fun ha ↦ ⟨⟨hf'.map hf (inv a),
+    by rw [← map_comp, IsIso.hom_inv_id, map_id],
+    by rw [← map_comp, IsIso.inv_hom_id, map_id]⟩⟩⟩
+  have hlin := hf.map_linear_comp_equiv hf' a
+  have ⟨hbij, hstep⟩ := (isIso_iff (hf.map hf' a)).mp ha
+  refine (isIso_iff a).mpr ⟨?_, fun i n ↦ ?_⟩
+  · have hbc : Function.Bijective (a.linear.baseChange S) := by
+      refine (hf'.isBaseChange.equiv.bijective.of_comp_iff' _).mp ?_
+      change Function.Bijective (hf'.isBaseChange.equiv.toLinearMap.comp (a.linear.baseChange S))
+      rw [← hlin]
+      exact hbij.comp hf.isBaseChange.equiv.bijective
+    rwa [LinearMap.baseChange_bijective_iff] at hbc
+  · apply Submodule.baseChange_injective (A := S)
+    apply Submodule.map_injective_of_injective hf'.isBaseChange.equiv.injective
+    rw [Submodule.baseChange_map, ← Submodule.map_comp, ← hlin, Submodule.map_comp,
+      ← hf.isBaseChange.span_image_eq_map_baseChange, ← hf.step_eq,
+      ← hf'.isBaseChange.span_image_eq_map_baseChange, ← hf'.step_eq]
+    exact hstep i n
 
 variable {T : Type*} [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
     {q'' : Tˣ} {Z Z' : RayModule o h q'' v}

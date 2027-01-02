@@ -6,13 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Tensor
-import TauCeti.LinearAlgebra.LinearMap.BaseChange
 
 /-! # The scalar extension functor on ray modules -/
 
 public noncomputable section
 
-open CategoryTheory Module Submodule TauCeti TensorProduct
+open CategoryTheory Module TauCeti TensorProduct
 
 namespace QPainleve.IntegralTorus.RayModule
 
@@ -38,7 +37,11 @@ local notation "qS" => Units.map (algebraMap R S : R →* S) q
 local notation "F" => baseChangeFunctor (o := o) (h := h) (q := q) S hu
 
 @[simp] theorem baseChangeFunctor_obj (X : RayModule.{u, w} o h q v) :
-    (F).obj X = X.baseChange S hu := rfl
+    (F).obj X = X.baseChange S hu := (rfl)
+
+theorem baseChangeFunctor_map (a : X ⟶ Y) :
+    (F).map a =
+      (isScalarExtension_baseChange S hu X).map (isScalarExtension_baseChange S hu Y) a := (rfl)
 
 @[simp] theorem baseChangeFunctor_map_linear (a : X ⟶ Y) :
     ((F).map a).linear = a.linear.baseChange S := by
@@ -46,31 +49,25 @@ local notation "F" => baseChangeFunctor (o := o) (h := h) (q := q) S hu
   intro x
   change ((isScalarExtension_baseChange S hu X).map
     (isScalarExtension_baseChange S hu Y) a).linear _ = _
-  rw [IsScalarExtension.map_linear_apply, TensorProduct.mk_apply,
-    TensorProduct.mk_apply]
+  rw [IsScalarExtension.map_linear_apply, TensorProduct.mk_apply, TensorProduct.mk_apply]
   exact (LinearMap.baseChange_tmul a.linear (1 : S) x).symm
 
 instance : (F).Additive where
   map_add := IsScalarExtension.map_add _ _ _ _
 
-@[simp↓] theorem baseChangeFunctor_map_smul (r : R) (a : X ⟶ Y) :
+@[simp] theorem baseChangeFunctor_map_smul (r : R) (a : X ⟶ Y) :
     (F).map (r • a) = algebraMap R S r • (F).map a :=
   IsScalarExtension.map_smul _ _ _ _
 
 variable [Module.FaithfullyFlat R S]
 
 instance : (F).Faithful where
-  map_injective h := by
-    apply hom_ext
-    apply LinearMap.baseChange_injective (A := S)
-    simpa only [baseChangeFunctor_map_linear] using! congrArg Hom.linear h
+  map_injective h :=
+    (isScalarExtension_baseChange S hu _).map_injective (isScalarExtension_baseChange S hu _) h
 
 instance : (F).ReflectsIsomorphisms where
-  reflects {X Y} a ha := by
-    erw [isIso_iff, baseChangeFunctor_map_linear, LinearMap.baseChange_bijective_iff] at ha
-    refine (isIso_iff a).mpr ⟨ha.1, fun i n ↦ ?_⟩
-    apply Submodule.baseChange_injective (A := S)
-    rw [Submodule.baseChange_map]
-    exact ha.2 i n
+  reflects a ha :=
+    ((isScalarExtension_baseChange S hu _).isIso_map_iff (isScalarExtension_baseChange S hu _) a).mp
+      ha
 
 end QPainleve.IntegralTorus.RayModule
