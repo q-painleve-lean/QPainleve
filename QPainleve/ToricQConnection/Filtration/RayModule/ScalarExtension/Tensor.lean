@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Map
+public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Basic
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.BaseChange
 

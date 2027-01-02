@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Map
 public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Tensor
 
 /-! # The scalar extension functor on ray modules -/
