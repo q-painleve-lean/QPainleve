@@ -53,29 +53,23 @@ theorem isStableOrdered_iff_moduleSpecΓ_of_iSup_imageSubobject_eq_top
   erw [isStableOrdered_iff, and_iff_right X.property]
   refine and_congr ?_ (geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top j
     X.obj.W hj (fun i ↦ h.quasi i 0))
-  refine Iff.trans ?_ (Submodule.hasDiagonalIndex_natCast_iff
-    (F := fun i n ↦ S i n) (d := fun i ↦ ∑ z, d i z) 1)
-  cases isEmpty_or_nonempty (Spec R) with
-  | inl h₀ =>
-    erw [← hasDiagonalIndex_iff_moduleSpecΓ (fun i n _ ↦ h.quasi i n),
-      hasDiagonalIndex_iff_of_isEmpty, iff_of_true hasLocalDiagonalIndex_of_isEmpty]
-    exact ⟨0, by simp⟩
-  | inr h₁ =>
-    exact hasLocalDiagonalIndex_iff_moduleSpecΓ (fun i n _ ↦ h.quasi i n)
-      (fun i n hn ↦ isFlatOver_cokernel_of_int_grades (h.antitone i) (h.iSup_eq_top i) n
-        (fun k hk ↦ hf i k (hk.trans_le hn)))
+  exact hasLocalDiagonalIndex_natCast_iff_moduleSpecΓ (fun i n _ ↦ h.quasi i n)
+    (fun i n hn ↦ isFlatOver_cokernel_of_int_grades (h.antitone i) (h.iSup_eq_top i) n
+      (fun k hk ↦ hf i k (hk.trans_le hn))) 1
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
 
-variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {hN : finrank ℤ N = 2}
+namespace Orientation
+
+variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] (o : Orientation ℤ N (Fin 2))
+    (hN : finrank ℤ N = 2)
     {R : CommRingCat.{u}} {J : GrothendieckTopology Scheme.{u}}
     {G : Sheaf (J.over (Spec R)) GrpCat.{u + 1}}
-    {χ : WeightEvaluation G (Multiplicative (Dual ℤ N))}
-    {hJ : J ≤ Scheme.fpqcTopology} {hZ : Scheme.zariskiTopology ≤ J} {q : Γ(Spec R, ⊤)ˣ}
-    {P : Sheaf.Torsor G}
+    (χ : WeightEvaluation G (Multiplicative (Dual ℤ N)))
+    (hJ : J ≤ Scheme.fpqcTopology) (hZ : Scheme.zariskiTopology ≤ J) (q : Γ(Spec R, ⊤)ˣ)
+    (P : Sheaf.Torsor G)
 
 attribute [local instance] dualDecidableEq
 open RayDiagram Action
@@ -113,4 +107,4 @@ theorem isStableOrdered_iff_weightSections (hv : ∀ i, IsPrimitive (v i)) :
     fun i k _ ↦ isFlatOver_of_isFiniteLocallyFree (𝟙 (Spec R))
       (isVectorBundleOfRank_iff.mp (ordered_grade_rank o hN χ hJ hZ q P X i (hv i) k)).choose
 
-end QPainleve.IntegralTorus
+end Orientation

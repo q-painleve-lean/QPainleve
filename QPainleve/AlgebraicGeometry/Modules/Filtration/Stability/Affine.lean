@@ -56,7 +56,7 @@ theorem isStableOn_specMap_iff_baseChange {K : Type u} [Field K] (φ : R ⟶ .of
     exact h
   have hq (i) : (((step) i).baseChange K).map e.toLinearMap = Q i := by
     have := hP i
-    exact map_baseChange_range_arrow_eq_range_pulled (P i) φ
+    exact (P i).map_baseChange_range_arrow_eq_range_pulled φ
   erw [isStableOn_iff]
   constructor
   · intro h

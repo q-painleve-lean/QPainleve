@@ -20,6 +20,8 @@ universe w w'
 
 namespace CategoryTheory.Subobject
 
+-- `CompleteSemilatticeSup` extends `PartialOrder`, so `⨆` on `Subobject` uses
+-- `Subobject.completeSemilatticeSup`, which requires these four category-level instances.
 /-- The images of the injections of any colimit cofan join to the top subobject. -/
 theorem iSup_imageSubobject_cofan_eq_top {C : Type*} [Category* C]
     [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]

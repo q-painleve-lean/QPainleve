@@ -56,6 +56,22 @@ theorem hasLocalDiagonalIndex_iff_moduleSpecΓ {R : CommRingCat.{u}} [Nonempty (
   obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
   exact hasLocalDiagonalIndex_of_isFlatOver hr hnr fun i ↦ hf i _ (by omega)
 
+/-- For a natural index the affine criterion holds without assuming the spectrum is nonempty,
+since an empty spectrum admits a witness at cut zero. -/
+theorem hasLocalDiagonalIndex_natCast_iff_moduleSpecΓ {R : CommRingCat.{u}} {M : (Spec R).Modules}
+    [M.IsQuasicoherent] {P : I → ℤ → Subobject M}
+    (hP : ∀ i n, n ≤ 0 → (P i n : (Spec R).Modules).IsQuasicoherent)
+    (hf : ∀ i n, n ≤ 0 → IsFlatOver (cokernel (P i n).arrow) (𝟙 (Spec R))) (k : ℕ) :
+    HasLocalDiagonalIndex P d k ↔
+      ∃ n : ℕ, Submodule.HasDiagonalRank (fun i ↦ S (P i (-(n : ℤ)))) (k + n * ∑ i, d i) := by
+  refine Iff.trans ?_ (Submodule.hasDiagonalIndex_natCast_iff (F := fun i n ↦ S (P i n)) (d := d) k)
+  cases isEmpty_or_nonempty (Spec R) with
+  | inl h₀ =>
+    rw [← hasDiagonalIndex_iff_moduleSpecΓ hP, hasDiagonalIndex_iff_of_isEmpty,
+      iff_of_true hasLocalDiagonalIndex_of_isEmpty]
+    exact ⟨0, by simp⟩
+  | inr h₁ => exact hasLocalDiagonalIndex_iff_moduleSpecΓ hP hf
+
 /-- The index can be checked in linear coordinates on any fpqc covering
 family of spectra. Neither a uniform bound nor flatness of each arrow
 of the family is required. -/
