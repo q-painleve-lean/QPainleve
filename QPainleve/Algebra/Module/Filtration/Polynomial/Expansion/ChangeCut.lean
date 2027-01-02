@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
-import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.PrimaryComponent
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
