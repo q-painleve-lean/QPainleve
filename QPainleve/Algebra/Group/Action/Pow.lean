@@ -13,6 +13,23 @@ import Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
+section
+
+variable {R S M N : Type*} [Monoid R] [Monoid S]
+    [MulAction S M] [MulAction R N] [MulAction S N] [SMulCommClass S R N]
+    {z : S} {c : R} {f : M → N} (h : ∀ x, f (z • x) = c • z • f x)
+
+include h in
+/-- Commuting actions propagate a scalar rescaling through every natural power. -/
+theorem Function.map_pow_smul_of_rescale (n : ℕ) (x : M) :
+    f (z ^ n • x) = c ^ n • z ^ n • f x := by
+  have hs : Function.Semiconj f (z • ·) ((c • ·) ∘ (z • ·)) := h
+  have hc : Function.Commute (fun x : N ↦ c • x) (z • ·) := fun x ↦
+    (smul_comm z c x).symm
+  simpa only [hc.comp_iterate, smul_iterate, Function.comp_apply] using hs.iterate_right n x
+
+end
+
 namespace MulAction
 
 variable {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulAction H Y]
