@@ -8,8 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
-import TauCeti.AlgebraicGeometry.Modules.Sections
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 import TauCeti.CategoryTheory.Subobject.Limits
 

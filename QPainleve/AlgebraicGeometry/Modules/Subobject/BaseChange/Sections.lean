@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.GlobalSections
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Images
 import TauCeti.Algebra.Category.ModuleCat.Subobject
 
@@ -27,6 +26,7 @@ local notation "G" => moduleSpecΓFunctor (R := R)
 
 /-- For a morphism between quasi-coherent modules on an affine scheme,
 the sections of the image are precisely the range on sections. -/
+@[simp]
 theorem range_moduleSpecΓFunctor_imageSubobject_arrow [M.IsQuasicoherent] [N.IsQuasicoherent]
     (f : M ⟶ N) :
     LinearMap.range ((G).map (imageSubobject f).arrow).hom =
