@@ -77,9 +77,7 @@ the parameter by the corresponding power of the scalar. -/
 theorem exists_equiv_pow_eq_smul_of_range_pow_eq_range_distribSMulToLinearMap :
     ∃ e : M ≃ₗ[R] M, (∀ x, (f ^ m) x = z • e x) ∧
       ∀ x, e (z • x) = (c ^ m) • z • e x := by
-  have hi : Function.Injective (f ^ m) := by
-    rw [FunLike.coe_pow_eq_iterate]
-    exact hf.iterate m
+  have hi : Function.Injective (f ^ m) := Module.End.iterate_injective hf m
   obtain ⟨g, ⟨hg, hcomp⟩, -⟩ := (LinearMap.existsUnique_bijective_comp_eq_iff_range_eq
     (RingHom.id R) (f ^ m) (DistribSMul.toLinearMap R M z) hz hi).mpr
       (by rw [← LinearMap.coe_range, ← LinearMap.coe_range, hp])
