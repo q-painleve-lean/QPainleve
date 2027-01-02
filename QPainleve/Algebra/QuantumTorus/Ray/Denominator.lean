@@ -56,9 +56,8 @@ private theorem denominators_selected {z : N} (k : Option {i // v i = z})
   | some i =>
     obtain ⟨he, ha, he', hd', hf⟩ := hk i.val rfl
     have h : m (v i.val) = 0 := by rw [i.property, hm]
-    refine ⟨he.hasPolynomialDenominators h ha he' hd' hf t, ?_⟩
-    exact map_le_iff_le_comap.mp (((isRayEquivariant_def _ _ _).mp he m t).le.trans
-      (by rw [h, add_zero]; exact le_rfl))
+    refine ⟨he.hasPolynomialDenominators h ha he' hd' hf t,
+      he.le_comap_of_apply_eq_zero h t⟩
 
 variable
     (pos : Option {i // v i = u}) (neg : Option {i // v i = -u})
