@@ -54,10 +54,6 @@ local notation "A" => ofRescale hF (zpow_one q)
 variable (hf : f ∈ B.intertwiners (ofRescale hF (zpow_one q)))
     (t : Fin r → R) (d : Fin r → ℕ)
 
-include hf in
-private theorem zero_range : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
-  simpa only [one_mul, zpow_one] using unitX_zpow_smul_range_of_mem_intertwiners hf 1
-
 /-- At zero the global and local degree indices coincide. A scalar refinement
 at any degree suffices to reconstruct the projective flag. -/
 def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
@@ -67,7 +63,8 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one] using c
   let e := zeroExpansionEquiv t d hf hc
     (le_top.trans_eq (Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-      hf (zero_range hF hf) hsp L.span_eq_top u v).symm) n
+      hf (unitX_smul_range_of_mem_intertwiners hf (by decide))
+      hsp L.span_eq_top u v).symm) n
   refine (stageEquiv hm hF t d c.bezout).trans
     ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
   all_goals
@@ -88,8 +85,10 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
       ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
     (((zeroEquiv hm c hsp hF hf t d n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) :=
-  lattice_symm_of_expansionStep (zero_range hF hf) hsp n
-    (zeroEquiv hm c hsp hF hf t d n) (zeroEquiv_apply hm c hsp hF hf t d n) C j
+  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
+    hsp n
+    (zeroEquiv hm c hsp hF hf t d n) Subtype.val
+    (zeroEquiv_apply hm c hsp hF hf t d n) C j
 
 end Zero
 
@@ -101,11 +100,6 @@ local notation "A" => ofRescale hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))
 variable (hf : f ∈ B.intertwiners (ofRescale hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))))
     (t : Fin r → Rˣ) (d : Fin r → ℕ)
 
-include hf in
-private theorem infty_range : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
-  simpa only [neg_mul_neg, one_mul, zpow_one] using
-    unitX_zpow_smul_range_of_mem_intertwiners hf (-1)
-
 /-- At infinity the global degree `n` corresponds to local degree `n + m`.
 This shift gives the same graded values as at zero, with the original labels. -/
 def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
@@ -115,7 +109,8 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
     simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
       using c
   have hd := Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-    hf (infty_range hF hf) hsp L.span_eq_top (-u) v
+    hf (unitX_smul_range_of_mem_intertwiners hf (by decide))
+    hsp L.span_eq_top (-u) v
   rw [zpow_neg, ← inv_zpow] at hd
   let e := inftyExpansionEquiv t d hf hc (le_top.trans_eq hd.symm) n
   refine (stageEquiv hm hF _ d c.bezout).trans
@@ -139,8 +134,10 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
       ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
     (((inftyEquiv hm c hsp hF hf t d n).symm C).lattice (n + m) j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) :=
-  lattice_symm_of_expansionStep (infty_range hF hf) hsp (n + m)
-    (inftyEquiv hm c hsp hF hf t d n) (inftyEquiv_apply hm c hsp hF hf t d n) C j
+  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
+    hsp (n + m)
+    (inftyEquiv hm c hsp hF hf t d n) Subtype.val
+    (inftyEquiv_apply hm c hsp hF hf t d n) C j
 
 end Infinity
 

@@ -112,6 +112,15 @@ theorem isScalarTower_laurentModule (i : Fin 2 := 0) :
   have := isScalarTower_sectionsBaseModule R M U
   exact (torusCoordinateAlgEquiv R i).toAlgHom.isScalarTower_compHom (M := Γ(M, U))
 
+namespace TorusAtZero
+
+attribute [local instance] sectionsBaseModule in
+/-- In the coordinate at zero the Laurent action extends the structural base action. -/
+scoped instance isScalarTowerAtZero (N : (projectiveLine R).Modules) :
+    IsScalarTower R R[T;T⁻¹] Γ(N, U) := isScalarTower_laurentModule R N 0
+
+end TorusAtZero
+
 /-- In particular, monomials act by powers of the transition unit. -/
 theorem laurentModule_T_smul (n : ℤ) (x : Γ(M, U)) :
     letI := laurentModuleAt R M 0

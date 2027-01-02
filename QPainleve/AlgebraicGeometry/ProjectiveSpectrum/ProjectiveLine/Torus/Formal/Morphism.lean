@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization.Basic
 import QPainleve.LinearAlgebra.Span.Preimage
 import TauCeti.Algebra.Module.Submodule.Map
 
@@ -36,6 +36,48 @@ attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
 
+section
+
+variable {M : (projectiveLine R).Modules}
+    [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+    [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+    (L : PolynomialLattices R Γ(M, U(R)))
+
+private theorem preimage_formalLatticeEquiv (i : Fin 2) :
+    torusExpansion R M i ⁻¹' ((formalLatticeEquiv R M L i).toSubmodule : Set _) = L.chart i := by
+  ext x
+  simp only [Set.mem_preimage, SetLike.mem_coe, ProjectiveLattice.mem_toSubmodule,
+    torusExpansion_mem_formalLatticeEquiv_iff]
+
+end
+
+section
+
+variable {R} (S : Type u) [CommRing S]
+    {M : (projectiveLine R).Modules} {N : (projectiveLine S).Modules}
+    [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+    [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+    [Module.Finite Γ(projectiveLine S, U(S)) Γ(N, U(S))]
+    [Module.Projective Γ(projectiveLine S, U(S)) Γ(N, U(S))]
+    (L : PolynomialLattices R Γ(M, U(R))) (K : PolynomialLattices S Γ(N, U(S)))
+
+/-- A comparison on sections preserves a chart precisely when a compatible
+semilinear map preserves its formal lattice. No linearity on sections is needed. -/
+theorem mapsTo_chart_iff_mapsTo_formalLatticeEquiv (i : Fin 2)
+    {σ : R⟦X⟧ →+* S⟦X⟧}
+    {u : Γ(M, U(R)) → Γ(N, U(S))}
+    {g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i}
+    (hg : ∀ x, torusExpansion S N i (u x) = g (torusExpansion R M i x)) :
+    Set.MapsTo u (L.chart i) (K.chart i) ↔
+      Set.MapsTo g (formalLatticeEquiv R M L i) (formalLatticeEquiv S N K i) := by
+  have h := QPainleve.mapsTo_preimage_iff_of_commutes (a := u) (b := g)
+    (g := torusExpansion S N i) (K := (formalLatticeEquiv S N K i).toSubmodule)
+    (toSubmodule_formalLatticeEquiv R M L i).symm hg
+  rw [preimage_formalLatticeEquiv] at h
+  exact h
+
+end
+
 variable {M N : (projectiveLine R).Modules}
     [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
     [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
@@ -47,25 +89,15 @@ local notation "E(" L ")" =>
   ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle L)
 local notation "e(" L ")" => PolynomialLattices.gluedSectionsEquiv R L
 
-private theorem preimage_formalLatticeEquiv (i : Fin 2) :
-    torusExpansion R M i ⁻¹' ((formalLatticeEquiv R M L i).toSubmodule : Set _) = L.chart i := by
-  ext x
-  simp only [Set.mem_preimage, SetLike.mem_coe, ProjectiveLattice.mem_toSubmodule,
-    torusExpansion_mem_formalLatticeEquiv_iff]
-
 /-- Even at just one end, a test on the polynomial sections detects
 preservation of the entire formal lattice. -/
 theorem mapsTo_formalLatticeEquiv_iff (i : Fin 2)
     (f : Γ(M, U(R)) →ₗ[Γ(projectiveLine R, U(R))] Γ(N, U(R))) :
     Set.MapsTo (torusExpansionMap R i f) (formalLatticeEquiv R M L i)
       (formalLatticeEquiv R N K i) ↔ Set.MapsTo f (L.chart i) (K.chart i) := by
-  have h := QPainleve.mapsTo_preimage_iff_of_commutes
-    (a := f) (b := (torusExpansionMap R i f).restrictScalars R⟦X⟧)
-    (g := torusExpansion R N i) (K := (formalLatticeEquiv R N K i).toSubmodule)
-    (toSubmodule_formalLatticeEquiv R M L i).symm
-    (fun x ↦ (torusExpansionMap_torusExpansion R i f x).symm)
-  rw [preimage_formalLatticeEquiv] at h
-  exact h.symm
+  exact (mapsTo_chart_iff_mapsTo_formalLatticeEquiv R L K i (u := f)
+    (g := (torusExpansionMap R i f).restrictScalars R⟦X⟧)
+    (fun x ↦ (torusExpansionMap_torusExpansion R i f x).symm)).symm
 
 /-- An equivalence identifies the formal lattices at an end precisely
 when it identifies the polynomial sections there. -/

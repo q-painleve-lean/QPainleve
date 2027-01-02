@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Algebraization.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Twist
 public import QPainleve.Algebra.Module.ProjectiveLattice.Pi
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
@@ -69,6 +69,15 @@ def cutLattice (i : Fin 2) :
     x ∈ cutLattice R D π k s i ↔ ∀ j, π i x j ∈ (D i j).lattice (k i j) (s i j) := by
   simp only [cutLattice, ProjectiveLattice.mem_map, LinearEquiv.symm_symm,
     ProjectiveLattice.mem_pi]
+
+/-- In punctured coordinates a cut is the product of its chosen stages. -/
+@[simp] theorem image_cutLattice (i : Fin 2) :
+    π i '' (cutLattice R D π k s i) =
+      Set.pi Set.univ (fun j ↦ ((D i j).lattice (k i j) (s i j) : Set (A i j))) := by
+  ext x
+  simp only [Set.mem_image, (π i).symm.surjective.exists, LinearEquiv.apply_symm_apply,
+    SetLike.mem_coe, mem_cutLattice, exists_eq_right,
+    Set.mem_pi, Set.mem_univ, forall_const]
 
 /-- Translation of every factor by the corresponding multiple of its
 own period is a single shift of the joint formal lattice. -/
