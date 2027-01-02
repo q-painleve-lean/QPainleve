@@ -92,29 +92,27 @@ open TauCeti QPainleve.LaurentSeries
 attribute [local instance] isScalarTower_of_powerSeries
 
 variable [Module R A] [IsScalarTower R R⟦X⟧ A]
-    (L : ℤ → Submodule R⟦X⟧ A)
-    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤) {a : ℤ}
+    {ι : Type*} (L K : ι → Submodule R⟦X⟧ A)
+    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤)
 
 local notation "j" => π ∘ torusExpansion R M i
-local notation "cut(" n ")" =>
-  Submodule.restrictScalars R (L n)
 
 include hp hspan in
 /-- There is a unique semilinear shift on the projected factor.
-It carries all cuts by the prescribed degree and is expressed over
-the base ring so it can be used in the cyclic flag equations.
-Separation is only needed at a single pair `k`, `k + a`. -/
+It carries each source submodule to the corresponding target submodule
+and is expressed over the base ring so it can be used in the cyclic flag
+equations. Separation is only needed at a single index `k`. -/
 theorem existsUnique_semiconj_of_torusExpansion
-    (k : ℤ)
+    (k : ι)
     (hk : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L k))
-    (hka : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L (k + a)))
+    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (K k))
     (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
     (hg : Function.Surjective (π.comp (semilinearTorusExpansion R q i g)))
-    (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) :
+    (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ K n) :
     ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
-      Function.Semiconj j g F ∧ ∀ n, F • cut(n) = cut(n + a) := by
+      Function.Semiconj j g F ∧ ∀ n, F • (L n).restrictScalars R = (K n).restrictScalars R := by
   obtain ⟨e, ⟨he, _⟩, _⟩ := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    R q i hp π (hspan k) hka hk g hg).mp (h k)
+    R q i hp π (hspan k) hK hk g hg).mp (h k)
   let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
   let F : A ≃ₗ[R] A := e.restrictScalarsOfAlgEquiv
   have hFe : ⇑F = ⇑e := LinearEquiv.coe_restrictScalarsOfAlgEquiv e
@@ -130,7 +128,7 @@ theorem existsUnique_semiconj_of_torusExpansion
   intro n
   apply SetLike.coe_injective
   rw [coe_pointwise_smul, ← Set.image_smul]
-  change ⇑F '' (L n : Set A) = (L (n + a) : Set A)
+  change ⇑F '' (L n : Set A) = (K n : Set A)
   rw [hFe]
   let b := e.toLinearMap.restrictScalarsₛₗ
     (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)

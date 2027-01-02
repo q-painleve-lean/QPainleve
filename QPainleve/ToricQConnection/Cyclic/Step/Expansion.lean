@@ -88,7 +88,8 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
   constructor
   · rintro ⟨hx, h⟩
     obtain ⟨F, ⟨hs, hc, hF⟩, hu⟩ :=
-      existsUnique_semiconj_of_torusExpansion R q i hp L hspan k hhaus hhausa g hg h
+      existsUnique_semiconj_of_torusExpansion R q i hp L (fun n ↦ L (n + a)) hspan k hhaus hhausa
+        g hg h
     have hz (n : ℤ) : z • cut(n) = cut(n + m) := by
       apply SetLike.coe_injective
       rw [coe_pointwise_smul, ← Set.image_smul]
