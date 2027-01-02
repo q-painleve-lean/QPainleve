@@ -26,7 +26,7 @@ open Polynomial AdicCompletion
 attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
   Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
 
-namespace Polynomial
+namespace LinearMap
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R[X] M]
     [AddCommGroup N] [Module R[X] N]
@@ -103,4 +103,4 @@ theorem bijective_rescaleCompletion (hq : IsUnit q) (hf : Function.Bijective f) 
   have := ringHomInvPair_rescale hb
   exact bijective_mapₛₗ (map_span_X_le_of_rescale q) f (map_span_X_le_of_rescale b) hf
 
-end Polynomial
+end LinearMap

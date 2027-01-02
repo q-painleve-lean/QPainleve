@@ -137,7 +137,7 @@ local notation "rows" => positiveStep (b := fun k ↦ ε * x (v k)) ha
   (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
 local notation "s(" m ")" => rowShift he j ha hy i m
 local notation "A(" m ")" => AdicCompletion I (rows m)
-local notation "S(" m ")" => Polynomial.rescaleCompletion s(m)
+local notation "S(" m ")" => LinearMap.rescaleCompletion s(m)
 
 /-- At every integral cut the complementary shift gives a bijection of
 completed models over rescaling in the local parameter. -/
@@ -151,7 +151,7 @@ theorem bijective_rescaleCompletion_rowShift :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  exact Polynomial.bijective_rescaleCompletion _ (p).isUnit (bijective_rowShift he j ha hy i n)
+  exact LinearMap.bijective_rescaleCompletion _ (p).isUnit (bijective_rowShift he j ha hy i n)
 
 local notation "ht" => antitone_positiveStep (b := fun k ↦ ε * x (v k)) ha
   (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
@@ -168,7 +168,7 @@ theorem rescaleCompletion_rowShift_map_inclusion {l : ℤ} (hl : n ≤ l) :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  exact Polynomial.rescaleCompletion_map s(l) s(n) _ _ (fun z ↦ by
+  exact LinearMap.rescaleCompletion_map s(l) s(n) _ _ (fun z ↦ by
     apply Subtype.ext
     rw [rowShift_apply, Submodule.coe_inclusion, Submodule.coe_inclusion, rowShift_apply])
 

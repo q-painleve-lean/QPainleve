@@ -127,7 +127,7 @@ local notation "shifted(" i ")" => rows i (c i + y (v i))
 local notation "splitAt(" e ")" => isBaseChange_transverseChart he hx j ha hex hD hq hu hf hp hb e
 local notation "S" => LinearMap.baseChangeₛₗ (τ := PowerSeries.rescale (Units.val p))
   s (PowerSeries.rescale_algebraMap_polynomial (Units.val p))
-local notation "T(" i ")" => Polynomial.rescaleCompletion
+local notation "T(" i ")" => LinearMap.rescaleCompletion
   (rowShift he j (fun k _ ↦ ha k) hy i (c i))
 
 /-- The formal shift in the splitting by rays. This identity holds on
@@ -156,7 +156,7 @@ theorem transverseChart_equiv_baseChange_shift (i : J) :
   | tmul r u =>
     rw [LinearMap.baseChangeₛₗ_tmul, IsBaseChange.equiv_tmul, IsBaseChange.equiv_tmul,
       Pi.smul_apply, Pi.smul_apply, LinearMap.pi_apply, LinearMap.pi_apply, LinearMap.comp_apply,
-      LinearMap.comp_apply, map_smulₛₗ, Polynomial.rescaleCompletion_of]
+      LinearMap.comp_apply, map_smulₛₗ, LinearMap.rescaleCompletion_of]
     congr 2
     apply Subtype.ext
     rw [Submodule.coe_inclusion, rowShift_apply, Submodule.coe_inclusion,

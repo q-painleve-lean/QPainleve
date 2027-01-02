@@ -16,7 +16,7 @@ import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 # Rescaling after inverting the formal parameter
 
 Extension to the punctured disc is by semilinear base change.
-A bijection carries the image of the completed module onto the
+Surjectivity on completions carries the image of the completed module onto the
 corresponding image in the target.
 -/
 
@@ -41,11 +41,11 @@ local notation "ι(" U ")" => TensorProduct.mk R⟦X⟧ R⸨X⸩ A(U) 1
 
 /-- Invert the parameter in the rescaling map of completed modules. -/
 def rescaleLaurentCompletion : V(M) →ₛₗ[σ] V(N) :=
-  (rescaleCompletion f).baseChangeₛₗ (τ := σ) (rescale_coe q)
+  f.rescaleCompletion.baseChangeₛₗ (τ := σ) (rescale_coe q)
 
 @[simp↓] theorem rescaleLaurentCompletion_tmul (a : R⸨X⸩) (x : A(M)) :
     rescaleLaurentCompletion q f (a ⊗ₜ[R⟦X⟧] x) =
-      rescale q a ⊗ₜ[R⟦X⟧] rescaleCompletion f x :=
+      rescale q a ⊗ₜ[R⟦X⟧] f.rescaleCompletion x :=
   LinearMap.baseChangeₛₗ_tmul (τ := σ) _ (rescale_coe q) a x
 
 attribute [local instance] RingHomInvPair.of_ringEquiv in
@@ -55,14 +55,14 @@ theorem bijective_rescaleLaurentCompletion (hf : Function.Bijective f) :
     Function.Bijective (rescaleLaurentCompletion q f) := by
   have := PowerSeries.ringHomInvPair_rescale (Units.mul_inv q)
   unfold rescaleLaurentCompletion
-  exact LinearMap.bijective_baseChangeₛₗ _ _ (bijective_rescaleCompletion f q.isUnit hf)
+  exact LinearMap.bijective_baseChangeₛₗ _ _ (f.bijective_rescaleCompletion q.isUnit hf)
 
 /-- Surjectivity on completed models suffices to carry the integral
 image onto the target integral image after inverting the parameter. -/
-theorem image_range_rescaleLaurentCompletion (hf : Function.Surjective (rescaleCompletion f)) :
+theorem image_range_rescaleLaurentCompletion (hf : Function.Surjective f.rescaleCompletion) :
     rescaleLaurentCompletion q f '' Set.range ι(M) = Set.range ι(N) := by
   rw [← Set.range_comp]
-  have he : rescaleLaurentCompletion q f ∘ ι(M) = ι(N) ∘ rescaleCompletion f := by
+  have he : rescaleLaurentCompletion q f ∘ ι(M) = ι(N) ∘ f.rescaleCompletion := by
     ext x
     simp only [Function.comp_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul, map_one]
   rw [he, hf.range_comp]
@@ -79,12 +79,12 @@ theorem eq_rescaleLaurentCompletion_iff (hi : Function.Injective ι(N))
   · rintro rfl
     constructor
     · intro x
-      exact ⟨rescaleCompletion f x, by
+      exact ⟨f.rescaleCompletion x, by
         rw [TensorProduct.mk_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul,
           map_one]⟩
     · intro x
       rw [TensorProduct.mk_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul,
-        map_one, rescaleCompletion_of]
+        map_one, LinearMap.rescaleCompletion_of]
   rintro ⟨h, he⟩
   let G := g.restrictScalarsₛₗ (τ := PowerSeries.rescale (q : R)) (rescale_coe q)
   have hG : ⇑G = g := LinearMap.coe_restrictScalarsₛₗ _ _
@@ -95,8 +95,8 @@ theorem eq_rescaleLaurentCompletion_iff (hi : Function.Injective ι(N))
       exact h x)
   have he' (x : A(M)) : ι(N) (H x) = g (ι(M) x) := by
     simpa only [LinearMap.comp_apply, hG] using LinearMap.congr_fun e x
-  have hc : H = rescaleCompletion f := by
-    apply (eq_rescaleCompletion_iff f _).mpr
+  have hc : H = f.rescaleCompletion := by
+    apply (f.eq_rescaleCompletion_iff _).mpr
     intro x
     apply hi
     rw [he', he]
