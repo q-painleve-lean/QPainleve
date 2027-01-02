@@ -60,7 +60,7 @@ local instance [Module R N] [IsScalarTower R S N] {P Q : Submodule S⟦X⟧ N} :
 include hf h in
 /-- At the level of finite jets the induced subquotient map extends the
 coefficients over the ground ring itself. -/
-theorem isBaseChange_toSpanSubquotient
+theorem _root_.IsBaseChange.isBaseChange_toSpanSubquotient
     [Module R N] [IsScalarTower R S N] :
     let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
     IsBaseChange S ((toSpanSubquotient S⟦X⟧ (f.restrictScalars R⟦X⟧)

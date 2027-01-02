@@ -98,7 +98,7 @@ theorem HasCyclicFlag.extendCoefficients
     change (Y ^ (-a) * G ^ (m : ℤ)) • H small(K 0) ≤ H small(K 0)
     rw [← MulAction.apply_ordered_smul hc hg]
     exact hm (hinv 0)
-  have hs := ProjectiveLattice.isScalarFlag_span hf (K := K) h.flag ht (fun _ ↦ hk)
+  have hs := hf.isScalarFlag_span (K := K) h.flag ht (fun _ ↦ hk)
   rw [← he, ← MulAction.apply_ordered_smul hc hg]
   convert hs using 1
   · funext i

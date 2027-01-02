@@ -44,7 +44,7 @@ variable [Module R M] [IsScalarTower R R⟦X⟧ M] {T : Module.End R M}
 flatness assumptions. The two endpoints are transported by taking
 power series spans of their images. For a nonempty flag only the
 bottom stage needs to be invariant in advance. -/
-theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
+theorem _root_.IsBaseChange.isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
     {Q P : Submodule R M} {K : Fin (r + 1) → ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (h : IsScalarFlag T c d Q P (fun j ↦ small(K j)))
     (ht : ∀ x, f (T x) = T' (f x))
@@ -60,7 +60,7 @@ theorem isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : Fin r → ℕ}
   have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
   have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  have hb (i : Fin r) := isBaseChange_toSpanSubquotient hf (hle (Fin.castSucc_le_succ i))
+  have hb (i : Fin r) := hf.isBaseChange_toSpanSubquotient (hle (Fin.castSucc_le_succ i))
   refine ⟨?_, ?_, hm, fun i ↦ ?_, fun i ↦ ?_, fun i x ↦ ?_, fun i ↦ ?_⟩
   · rw [← h.first]
     rfl
