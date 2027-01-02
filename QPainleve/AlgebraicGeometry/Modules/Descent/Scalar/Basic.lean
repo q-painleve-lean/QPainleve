@@ -33,12 +33,14 @@ include hp
 
 /-- Descend a unique coefficient relating two sheaf maps along a finite
 faithfully flat family. The predicate on coefficients must be preserved
-by ring homomorphisms and descend along the given family. Existence is
+by base algebra homomorphisms and descend along the given family. Existence is
 local on the cover and uniqueness is tested on its pairwise overlaps. -/
-theorem existsUnique_smul_eq_of_predicate {ι : Type*} [Finite ι] (A : ι → Type u)
+theorem existsUnique_predicate_and_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι]
+    (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]
-    (P : ∀ (T : Type u) [CommRing T], T → Prop)
-    (hmap : ∀ {B C : Type u} [CommRing B] [CommRing C] (φ : B →+* C) (a : B), P B a → P C (φ a))
+    (P : ∀ (T : Type u) [CommRing T] [Algebra R T], T → Prop)
+    (hmap : ∀ {B C : Type u} [CommRing B] [CommRing C] [Algebra R B] [Algebra R C]
+      (φ : B →ₐ[R] C) (a : B), P B a → P C (φ a))
     (hdesc : ∀ r : R, (∀ i, P (A i) (algebraMap R (A i) r)) → P R r)
     (hex : ∀ i, ∃ a : A i, P (A i) a ∧
       a • (pullback (p (A i))).map f = (pullback (p (A i))).map g)
@@ -54,13 +56,13 @@ theorem existsUnique_smul_eq_of_predicate {ι : Type*} [Finite ι] (A : ι → T
       u ⊗ₜ[R] (1 : A j) = (1 : A i) ⊗ₜ[R] a j :=
     let l : A i →ₐ[R] A i ⊗[R] A j := Algebra.TensorProduct.includeLeft
     let r : A j →ₐ[R] A i ⊗[R] A j := Algebra.TensorProduct.includeRight
-    huniq i j (l u) (r (a j)) (hmap l.toRingHom u huP) (hmap r.toRingHom _ (hP j))
+    huniq i j (l u) (r (a j)) (hmap l u huP) (hmap r _ (hP j))
       ((hp (A i)).smul_pullback_map_eq (hp _).w l hu)
       ((hp (A j)).smul_pullback_map_eq (hp _).w r (ha j))
   obtain ⟨c, hc, hu⟩ := TauCeti.CommAlgCat.existsUnique_algebraMap_eq_of_compatible A a
     fun i j ↦ agree i j (a i) (hP i) (ha i)
   have hP' : P R c := hdesc c fun i ↦ by rw [hc]; exact hP i
-  refine ⟨c, ⟨hP', (eq_iff_forall_pullback_map_eq_of_faithfullyFlat_pi A
+  refine ⟨c, ⟨hP', (hom_ext_iff_of_faithfullyFlat_pi A
     (fun i ↦ Y (A i)) (fun i ↦ p (A i)) (fun i ↦ hp (A i))).mpr fun i ↦ ?_⟩,
     fun d hd ↦ hu d fun i ↦ ?_⟩
   · rw [pullback_map_smul_of_comp_eq (hp (A i)).w, hc, ha]
@@ -68,7 +70,8 @@ theorem existsUnique_smul_eq_of_predicate {ι : Type*} [Finite ι] (A : ι → T
         (pullback (p (A i))).map g := by
       rw [← pullback_map_smul_of_comp_eq (hp (A i)).w, hd.2]
     simpa only [LinearMap.mul'_apply, mul_one, one_mul] using
-      congrArg (LinearMap.mul' R (A i)) (agree i i _ (hmap (algebraMap R (A i)) _ hd.1) hd')
+      congrArg (LinearMap.mul' R (A i)) (agree i i (algebraMap R (A i) d)
+        (hmap (Algebra.ofId R (A i)) d hd.1) hd')
 
 /-- Scalars relating the two morphisms on each member of an affine fpqc
 cover glue uniquely when the scalar is unique on each pairwise overlap.
@@ -80,8 +83,9 @@ theorem existsUnique_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : 
       a • (pullback (p (A i ⊗[R] A j))).map f = (pullback (p (A i ⊗[R] A j))).map g →
       b • (pullback (p (A i ⊗[R] A j))).map f = (pullback (p (A i ⊗[R] A j))).map g → a = b) :
     ∃! c : R, c • f = g := by
-  simpa only [true_and] using existsUnique_smul_eq_of_predicate (f := f) (g := g)
-    Y p hp A (fun _ _ _ ↦ True) (fun _ _ _ ↦ trivial) (fun _ _ ↦ trivial)
+  simpa only [true_and] using existsUnique_predicate_and_smul_eq_of_faithfullyFlat_pi
+    (f := f) (g := g)
+    Y p hp A (fun _ _ _ _ ↦ True) (fun _ _ _ ↦ trivial) (fun _ _ ↦ trivial)
     (fun i ↦ by simpa only [true_and] using hex i) (fun i j a b _ _ ↦ huniq i j a b)
 
 /-- Given a local unit identifying two morphisms on each member of
@@ -99,8 +103,9 @@ theorem existsUnique_units_smul_eq_of_faithfullyFlat_pi {ι : Type*} [Finite ι]
   have hdesc (r : R) (h : ∀ i, IsUnit (algebraMap R (A i) r)) : IsUnit r := by
     rw [← isUnit_map_iff (algebraMap R (∀ i, A i)), Pi.isUnit_iff]
     exact h
-  obtain ⟨c, ⟨hc, he⟩, hu⟩ := existsUnique_smul_eq_of_predicate (f := f) (g := g)
-    Y p hp A (fun _ _ ↦ IsUnit) (fun φ _ h ↦ h.map φ) hdesc
+  obtain ⟨c, ⟨hc, he⟩, hu⟩ := existsUnique_predicate_and_smul_eq_of_faithfullyFlat_pi
+    (f := f) (g := g)
+    Y p hp A (fun _ _ _ ↦ IsUnit) (fun φ _ h ↦ h.map φ) hdesc
     (fun i ↦ (hex i).elim fun a ha ↦ ⟨a.val, a.isUnit, ha⟩)
     (fun i j a b ha hb h₁ h₂ ↦ congrArg Units.val (huniq i j ha.unit hb.unit h₁ h₂))
   exact ⟨hc.unit, he, fun d hd ↦ Units.ext (hu d.val ⟨d.isUnit, hd⟩)⟩

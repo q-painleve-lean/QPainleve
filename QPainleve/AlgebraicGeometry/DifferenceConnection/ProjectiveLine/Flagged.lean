@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Horizontal
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Flag.Isomorphism
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Kernel
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
@@ -83,7 +84,7 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
       ∀ f g, IsIso f → Preserves S f → Preserves S g →
-        ∃! c : S, c • toModuleHom (p(S)) (e S) E F f = toModuleHom (p(S)) (e S) E F g := by
+        ∃! c : S, scalarHom ((G(S)).obj E) c ≫ f = g := by
   intro Preserves Identifies Iso
   have hI := hrI.isEffectiveCartier
   have := I.isAffineHom_support_compl_ι_of_locallyPrincipal hI.locallyPrincipal
@@ -153,8 +154,13 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
       D S (toModuleHom (p(S)) (e S) E F u) = 0 :=
     (horizontalOperator_eq_zero_iff ..).mpr
       (isClearedHorizontal_toModuleHom (p(S)) (e S) E F a b ha hb u)
-  exact ⟨hw, hcover, fun f g hfi hf hg ↦
-    hmul _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr hfi) hf hg⟩
+  refine ⟨hw, hcover, fun f g hfi hf hg ↦ ?_⟩
+  refine (existsUnique_congr ?_).mp
+    (hmul _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr hfi) hf hg)
+  intro c
+  rw [scalarHom_comp_eq_iff, toModuleHom_def, toModuleHom_def]
+  exact FiniteLocallyFreeSheaf.smul_toModuleHom_eq_iff (p(S)) E.sheaf F.sheaf c
+    f.hom.hom g.hom.hom
 
 /-- If every nonzero horizontal map respecting the steps on a geometric fibre
 is invertible, a single finitely generated ideal detects the existence of a
@@ -182,7 +188,7 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
         ∀ f g, IsIso f → Preserves S f → Preserves S g →
-          ∃! c : S, c • toModuleHom (p(S)) (e S) E F f = toModuleHom (p(S)) (e S) E F g := by
+          ∃! c : S, scalarHom ((G(S)).obj E) c ≫ f = g := by
   intro Preserves Identifies Iso
   obtain ⟨J, hfin, hJ⟩ := exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker E F e h hc hrI j L M
   have hL (S : Type u) [CommRing S] [Algebra R S] :=

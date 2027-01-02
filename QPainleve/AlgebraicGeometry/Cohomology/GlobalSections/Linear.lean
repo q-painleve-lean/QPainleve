@@ -57,14 +57,6 @@ def globalSectionsMap (R : Type u) [CommRing R] [X.Over (Spec (.of R))] :
     f.globalSectionsMap R s = f.app ⊤ s :=
   f.appₗ_apply ⊤ s
 
-/-- Multiplying a morphism by a base scalar multiplies its values on global sections
-by the same scalar, using the canonical action on global sections. -/
-@[simp] theorem smul_app_top_apply {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
-    (r : R) (x : Γ(M, ⊤)) :
-    (r • f).app ⊤ x = r • f.app ⊤ x := by
-  rw [smul_eq_comp_globalSectionsSmul, comp_app, ConcreteCategory.comp_apply,
-    globalSectionsSmul_app_top_apply, base_smul_globalSections]
-
 @[simp] theorem globalSectionsMap_id :
     globalSectionsMap (𝟙 M) R = LinearMap.id := by
   ext
@@ -104,7 +96,27 @@ theorem appBaseLinearMap_apply (f : M ⟶ N) (s : Γ(M, U)) :
 
 end
 
+/-- Scalar multiplication on sheaf morphisms gives scalar multiplication
+on sections over each open, through the structural action of the base.
+The global sections rule takes precedence for the canonical action at the top open. -/
+@[simp low] theorem Hom.smul_app_apply {R : Type u} [CommRing R] {X : Scheme.{u}}
+    [X.Over (Spec (.of R))] {M N : X.Modules} (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
+    letI := sectionsBaseModule R N U
+    (r • φ).app U x = r • φ.app U x := by
+  let := sectionsBaseModule R M U
+  let := sectionsBaseModule R N U
+  rw [← appBaseLinearMap_apply R U, LinearMap.map_smul, LinearMap.smul_apply,
+    appBaseLinearMap_apply]
+
 open TauCeti.AlgebraicGeometry
+
+/-- The global form uses the canonical action on global sections. -/
+@[simp] theorem Hom.smul_app_top_apply {X : Scheme.{u}} {M N : X.Modules}
+    (f : M ⟶ N) {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
+    (r : R) (x : Γ(M, ⊤)) :
+    (r • f).app ⊤ x = r • f.app ⊤ x := by
+  rw [base_smul_globalSections_eq_baseRingToStructurePresheaf_smul]
+  exact Hom.smul_app_apply r f ⊤ x
 
 /-- An isomorphism of modules induces a base-linear equivalence on global sections. -/
 def globalSectionsBaseLinearEquiv (A : Type u) [CommRing A] {Y : Scheme.{u}}

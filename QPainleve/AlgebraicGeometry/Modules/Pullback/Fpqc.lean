@@ -26,7 +26,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- Equality of two morphisms may be tested after pulling back to a
 finite affine fpqc cover of the base. -/
-theorem eq_iff_forall_pullback_map_eq_of_faithfullyFlat_pi
+theorem hom_ext_iff_of_faithfullyFlat_pi
     {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M N : X.Modules} {f g : M ⟶ N} {ι : Type*} [Finite ι] (A : ι → Type u)
     [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)]

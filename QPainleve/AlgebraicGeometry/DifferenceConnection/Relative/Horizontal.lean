@@ -63,25 +63,6 @@ theorem toModuleHom_injective : Function.Injective (toModuleHom p e E F) :=
   fun _ _ h ↦ hom_ext (FiniteLocallyFreeSheaf.hom_ext_of_toModuleHom_eq
     (j := p) (E := E.sheaf) (F := F.sheaf) h)
 
-/-- Scalar proportionality is unchanged by the canonical identifications
-of pulled-back bundles with the pullbacks of their underlying modules. -/
-theorem smul_toModuleHom_eq_iff {S : Type*} [Semiring S] [Linear S Y.Modules]
-    (c : S) (f g : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
-    c • toModuleHom p e E F f = toModuleHom p e E F g ↔ c • f.hom.hom.hom = g.hom.hom.hom := by
-  let a := Linear.homCongr S ((FiniteLocallyFreeSheaf.pullbackCompιIso p).app E.sheaf)
-    ((FiniteLocallyFreeSheaf.pullbackCompιIso p).app F.sheaf)
-  have he (v : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
-      toModuleHom p e E F v = a v.hom.hom.hom := by
-    rw [toModuleHom_def]
-    erw [FiniteLocallyFreeSheaf.toModuleHom_def]
-    unfold a
-    erw [Linear.homCongr_apply, Category.assoc, Iso.app_inv, Iso.app_hom,
-      FiniteLocallyFreeSheaf.pullbackCompιIso_inv_app,
-      FiniteLocallyFreeSheaf.pullbackCompιIso_hom_app]
-  rw [he, he]
-  erw [← a.map_smul, a.injective.eq_iff]
-  rfl
-
 /-- Invertibility is detected on the underlying module map. -/
 @[simp] theorem isIso_toModuleHom_iff
     (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :

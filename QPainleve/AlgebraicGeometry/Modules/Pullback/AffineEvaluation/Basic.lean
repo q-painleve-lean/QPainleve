@@ -10,6 +10,8 @@ public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Over
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
+import QPainleve.AlgebraicGeometry.Sites.Big.Module
+import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
@@ -454,6 +456,128 @@ theorem MapsOntoAffineRestrictionSteps.units_smul {f : (pullback p).obj E ⟶ (p
     fun g ↦ funext fun x ↦ Modules.Hom.smul_app_top_apply _ _ _
   rw [he, ← Set.image_image, hf i, Set.image_smul, ← Submodule.coe_pointwise_smul,
     Submodule.smul_eq_self_of_isUnit u.isUnit]
+
+/-- A unit multiple preserves the steps exactly when the original morphism does. -/
+@[simp] theorem mapsToAffineRestrictionSteps_units_smul
+    (f : (pullback p).obj E ⟶ (pullback p).obj F) (u : Sˣ) :
+    MapsToAffineRestrictionSteps S p ((u : S) • f) j A B ↔
+      MapsToAffineRestrictionSteps S p f j A B :=
+  ⟨fun h ↦ by simpa only [smul_smul, Units.inv_mul, one_smul] using h.smul (↑u⁻¹ : S),
+    fun h ↦ h.smul (u : S)⟩
+
+/-- Identifying two families of steps is invariant under multiplication by units. -/
+@[simp] theorem mapsOntoAffineRestrictionSteps_units_smul
+    (f : (pullback p).obj E ⟶ (pullback p).obj F) (u : Sˣ) :
+    MapsOntoAffineRestrictionSteps S p ((u : S) • f) j A B ↔
+      MapsOntoAffineRestrictionSteps S p f j A B :=
+  ⟨fun h ↦ by simpa only [smul_smul, Units.inv_mul, one_smul] using h.units_smul u⁻¹,
+    fun h ↦ h.units_smul u⟩
+
+section Tower
+
+variable {W : Scheme.{u}} {l : W ⟶ V} {q : W ⟶ U} {T : Type u} [CommRing T] [Algebra S T]
+    [W.Over (Spec (.of T))]
+    (K : CommSq l (W ↘ Spec (.of T)) (V ↘ Spec (.of S)) (Spec.algebraMap S T))
+    (w : l ≫ p = q)
+
+local notation "snd(" i "," p ")" => Limits.pullback.snd (j i) p
+local notation "fst(" i "," p ")" => Limits.pullback.fst (j i) p
+local notation "sq(" i "," p ")" => IsPullback.toCommSq
+  (IsPullback.flip (IsPullback.of_hasPullback (j i) p))
+local notation "res(" i "," p "," M ")" =>
+  CategoryTheory.Functor.obj (pullback snd(i,p)) (CategoryTheory.Functor.obj (pullback p) M)
+
+include K w in
+/-- Taking the span of pulled sections defines an order-preserving operation
+on sets which carries every image of a step to the corresponding new image. -/
+private theorem exists_stepImageMap (i : α) (F : U.Modules) :
+    ∃ G : Set Γ(res(i,p,F), ⊤) →o Set Γ(res(i,q,F), ⊤),
+      ∀ (E : U.Modules) (f : (pullback p).obj E ⟶ (pullback p).obj F)
+        (P : Submodule R Γ((pullback (j i)).obj E, ⊤)),
+        G (((pullback snd(i,p)).map f).app ⊤ ''
+          (affineRestrictionStep (S := S) (p := p) (j i) E P : Set _)) =
+        ((pullback snd(i,q)).map (modulesPullHom f l q q w w)).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := q) (j i) E P : Set _) := by
+  let a : Limits.pullback (j i) q ⟶ Limits.pullback (j i) p :=
+    Limits.pullback.lift fst(i,q) (snd(i,q) ≫ l)
+      (by rw [Category.assoc, w, Limits.pullback.condition])
+  have e : a ≫ fst(i,p) = fst(i,q) := Limits.pullback.lift_fst ..
+  have c : CommSq a snd(i,q) snd(i,p) l := ⟨Limits.pullback.lift_snd ..⟩
+  have H : CommSq a (Limits.pullback (j i) q ↘ Spec (.of T))
+      (Limits.pullback (j i) p ↘ Spec (.of S)) (Spec.algebraMap S T) :=
+    c.vert_comp K
+  let N := (pullback (j i)).obj F
+  let g := bigSectionsRestrictLESemilinear N a e ⊤ ⊤ a.preimage_top.ge H
+  let u := (globalSectionsBaseLinearEquiv S ((pullbackCompIsoOfCommSq sq(i,p)).app F)).trans
+    (globalSectionsLinearEquivSectionsBaseTop S _)
+  let v := (globalSectionsLinearEquivSectionsBaseTop T ((pullback fst(i,q)).obj N)).symm.trans
+    (globalSectionsBaseLinearEquiv T ((pullbackCompIsoOfCommSq sq(i,q)).app F).symm)
+  let d : Γ(res(i,p,F), ⊤) →ₛₗ[algebraMap S T] Γ(res(i,q,F), ⊤) :=
+    v.toLinearMap.comp (g.comp u.toLinearMap)
+  refine ⟨⟨fun s ↦ ↑(Submodule.span T (d '' s)),
+    fun _ _ h ↦ Submodule.span_mono (Set.image_mono h)⟩, ?_⟩
+  intro E f P
+  let b := ((pullback snd(i,p)).map f).globalSectionsMap S
+  let b' := ((pullback snd(i,q)).map (modulesPullHom f l q q w w)).globalSectionsMap T
+  have hb : ⇑b = ⇑(((pullback snd(i,p)).map f).app ⊤) := funext (globalSectionsMap_apply _)
+  have hb' : ⇑b' = ⇑(((pullback snd(i,q)).map (modulesPullHom f l q q w w)).app ⊤) :=
+    funext (globalSectionsMap_apply _)
+  rw [← hb, ← hb']
+  change (Submodule.span T (d '' (Submodule.map b
+    (affineRestrictionStep (S := S) (p := p) (j i) E P) : Set Γ(res(i,p,F), ⊤))) :
+      Set Γ(res(i,q,F), ⊤)) = (Submodule.map b'
+        (affineRestrictionStep (S := T) (p := q) (j i) E P) : Set Γ(res(i,q,F), ⊤))
+  rw [affineRestrictionStep_eq_span, affineRestrictionStep_eq_span, Submodule.map_span,
+    Submodule.map_span, SetLike.coe_set_eq]
+  refine (d.toAddMonoidHom.span_image_span_of_map_smul
+    (fun s : S ↦ ⟨algebraMap S T s, d.map_smulₛₗ s⟩) _).trans ?_
+  rw [Set.image_image, Set.image_image, Set.image_image]
+  congr 2
+  funext x
+  simp only [d, b, b', u, v, g, N, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, globalSectionsMap_apply,
+    globalSectionsBaseLinearEquiv_apply, globalSectionsLinearEquivSectionsBaseTop_apply,
+    bigSectionsRestrictLESemilinear_apply, Iso.app_hom]
+  erw [LinearEquiv.trans_apply, globalSectionsLinearEquivSectionsBaseTop_symm_apply,
+    globalSectionsBaseLinearEquiv_apply, Iso.symm_hom, Iso.app_inv]
+  have h := bigSectionsRestrictLE_app a e e (restrictPullbackHom sq(i,p) f)
+    ⊤ ⊤ a.preimage_top.ge ((fst(i,p)).pullbackSections _ ⊤ x)
+  rw [modulesPullHom_restrictPullbackHom _ sq(i,q) f e w c,
+    ← Scheme.Hom.pullbackSectionsLE_top, bigSectionsRestrictLE_pullbackSectionsLE
+      _ _ _ _ _ _ _ _ (fst(i,q)).preimage_top.ge, Scheme.Hom.pullbackSectionsLE_top,
+    restrictPullbackHom_eq, restrictPullbackHom_eq] at h
+  erw [Scheme.Hom.pullbackSectionsLE_top, comp_app, ConcreteCategory.comp_apply, comp_app,
+    ConcreteCategory.comp_apply, comp_app, ConcreteCategory.comp_apply, comp_app,
+    ConcreteCategory.comp_apply] at h
+  erw [h, ← Iso.app_inv, ← Iso.app_hom, Iso.modules_hom_inv_id_app_apply]
+
+include K w in
+/-- Pullback along a further test algebra preserves incidence of arbitrary steps. -/
+theorem MapsToAffineRestrictionSteps.modulesPullHom
+    {f : (pullback p).obj E ⟶ (pullback p).obj F} (hf : MapsToAffineRestrictionSteps S p f j A B) :
+    MapsToAffineRestrictionSteps T q (modulesPullHom f l q q w w) j A B := by
+  intro i
+  obtain ⟨G, hG⟩ := exists_stepImageMap (j := j) (R := R) K w i F
+  have h := hG F (𝟙 _) (B i)
+  rw [modulesPullHom_id, mapsOntoAffineRestrictionSteps_id (S := S) (p := p) (A := B) i,
+    mapsOntoAffineRestrictionSteps_id (S := T) (p := q) (A := B) i] at h
+  rw [Set.mapsTo_iff_image_subset, ← hG E f (A i), ← h]
+  exact G.monotone (Set.mapsTo_iff_image_subset.mp (hf i))
+
+include K w in
+/-- Pullback preserves exact images of steps without flatness or local freeness. -/
+theorem MapsOntoAffineRestrictionSteps.modulesPullHom
+    {f : (pullback p).obj E ⟶ (pullback p).obj F}
+    (hf : MapsOntoAffineRestrictionSteps S p f j A B) :
+    MapsOntoAffineRestrictionSteps T q (modulesPullHom f l q q w w) j A B := by
+  intro i
+  obtain ⟨G, hG⟩ := exists_stepImageMap (j := j) (R := R) K w i F
+  have h := hG F (𝟙 _) (B i)
+  rw [modulesPullHom_id, mapsOntoAffineRestrictionSteps_id (S := S) (p := p) (A := B) i,
+    mapsOntoAffineRestrictionSteps_id (S := T) (p := q) (A := B) i] at h
+  rw [← hG E f (A i), hf i, h]
+
+end Tower
 
 /-- Step preservation is closed under composition on the changed base. -/
 theorem MapsToAffineRestrictionSteps.comp {G : U.Modules}

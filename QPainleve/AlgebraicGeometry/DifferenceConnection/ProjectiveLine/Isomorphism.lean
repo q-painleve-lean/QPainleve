@@ -42,11 +42,9 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
     {ι : Type*} {U : ι → (projectiveLine R).Opens} {d : P →ₗ[R] Q}
     (h : PresentsPullbackHom U E.sheaf F.sheaf.obj d) (hc : ⨆ i, U i = ⊤)
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
-    (hr : ∀ p, fiberRank E.sheaf p ≤ fiberRank F.sheaf p)
-    (hd : ∀ p, 0 < fiberDegree E.sheaf p)
-    (hle : ∀ p, fiberDegree F.sheaf p ≤ fiberDegree E.sheaf p)
-    (hs : HasNonpositiveGeometricInvariantDegrees q E)
-    (hs' : HasNonpositiveGeometricInvariantDegrees q F) :
+    (hp : ∀ p, 0 < fiberRank F.sheaf p)
+    (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
+      (f : D(K).obj E ⟶ D(K).obj F), f ≠ 0 → IsIso f) :
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       Nonempty (D(T).obj E ≅ D(T).obj F)
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocallyIsomorphic q E F) ∧
@@ -55,14 +53,8 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       ((∃ t : Finset S, Ideal.span (t : Set S) = ⊤ ∧ ∀ r ∈ t, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
       ∀ i j : D(S).obj E ⟶ D(S).obj F, IsIso i →
-        ∃! c : S, c • i.hom.hom.hom = j.hom.hom.hom := by
+        ∃! c : S, scalarHom (D(S).obj E) c ≫ i = j := by
   intro Iso
-  have hp (p : PrimeSpectrum R) : 0 < fiberRank F.sheaf p :=
-    (Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
-      (hd p).ne')).trans_le (hr p)
-  have hi (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
-      (f : D(K).obj E ⟶ D(K).obj F) : f ≠ 0 → IsIso f :=
-    (hs.at K).isIso_of_ne_zero (hs'.at K) (hr _) (hd _) (hle _) f
   -- The empty family imposes no flag equations.
   let X : PEmpty.{1} → Scheme.{u} := PEmpty.elim
   have : ∀ i, (X i).Over (Spec (.of R)) := fun i ↦ i.elim
@@ -92,16 +84,13 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
   obtain ⟨hz, hmul⟩ := hS S
   refine ⟨hz, ?_⟩
   rw [qShiftPullback_def]
-  intro i j hi
-  exact (existsUnique_congr fun c ↦ smul_toModuleHom_eq_iff _ _ E F c i j).mp (hmul i j hi)
+  exact hmul
 
 private theorem exists_isAffineOpen_isomorphism_and_scalar
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
-    (hr : ∀ p, fiberRank E.sheaf p ≤ fiberRank F.sheaf p)
-    (hd : ∀ p, 0 < fiberDegree E.sheaf p)
-    (hle : ∀ p, fiberDegree F.sheaf p ≤ fiberDegree E.sheaf p)
-    (hs : HasNonpositiveGeometricInvariantDegrees q E)
-    (hs' : HasNonpositiveGeometricInvariantDegrees q F) (x : Spec (.of R)) :
+    (hp : ∀ p, 0 < fiberRank F.sheaf p)
+    (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
+      (f : D(K).obj E ⟶ D(K).obj F), f ≠ 0 → IsIso f) (x : Spec (.of R)) :
     ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
     let A := Γ(Spec (.of R), U)
     let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
@@ -111,13 +100,13 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
       ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
         (i j : D(T).obj E ⟶ D(T).obj F), IsIso i →
         ∃! c : T, scalarHom (D(T).obj E) c ≫ i = j := by
-  obtain ⟨U, hx, hu, P, Q, d, hP, hp, _, hq, h⟩ :=
+  obtain ⟨U, hx, hu, P, Q, d, hP, hfree, _, hq, h⟩ :=
     exists_isAffineOpen_presentsPullbackHom R E.sheaf F.sheaf x
   refine ⟨U, hx, hu, ?_⟩
   let A := Γ(Spec (.of R), U)
   let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
   have : Module.Finite A P := hP
-  have : Module.Free A P := hp
+  have : Module.Free A P := hfree
   have : Module.Free A Q := hq
   have : Module.Projective A P := Module.Projective.of_free
   have : Module.Projective A Q := Module.Projective.of_free
@@ -127,10 +116,25 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
       (by rw [qShiftPullback_obj_sheaf, qShiftPullback_obj_sheaf]; exact h)
       (iSup_coordinateOpens_eq_top A)
       (hrI.comap_of_isPullback (isPullback_baseChangeProjection R A))
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberRank_pullback]; exact hr _)
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hd _)
-      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberDegree_pullback]; exact hle _)
-      (hs.qShiftPullback A) (hs'.qShiftPullback A)
+      (by intro p; simp only [qShiftPullback_obj_sheaf, fiberRank_pullback]; exact hp _)
+      (by
+        intro K _ _ _ f hf
+        let : Algebra R K := ((algebraMap A K).comp (algebraMap R A)).toAlgebra
+        have : IsScalarTower R A K := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+        let W := (qShiftPullbackCompEquiv q A K I).functor
+        let a := (qShiftPullbackComp q A K I).app E
+        let b := (qShiftPullbackComp q A K I).app F
+        have hne : a.inv ≫ W.map f ≫ b.hom ≠ 0 := by
+          intro hzero
+          apply hf
+          apply W.map_injective
+          have hz := congrArg (fun g ↦ a.hom ≫ g ≫ b.inv) hzero
+          simpa [W] using hz
+        have hiso := hi K _ hne
+        have : IsIso (W.map f) := by
+          rw [isIso_comp_left_iff, isIso_comp_right_iff] at hiso
+          exact hiso
+        exact isIso_of_reflects_iso f W)
   refine ⟨J, hfg, hj, ?_⟩
   intro T _ _ _ _ i j hi
   let W := (qShiftPullbackCompEquiv q A T I).functor
@@ -142,7 +146,7 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
   have : IsIso i' := isIso_of_reflects_iso _ W
   refine (existsUnique_congr ?_).mp ((hS T).2 i' j' inferInstance)
   intro c
-  rw [scalarHom_comp_eq_iff]
+  rw [scalarHom_comp_eq_iff, scalarHom_comp_eq_iff]
   let e := Functor.isoWhiskerRight
     (eqToIso (qShiftPullbackCompEquiv_functor_comp_forget (I := I) q A T))
     (Scheme.Modules.isFiniteLocallyFree (projectiveLine T)).ι
@@ -156,13 +160,13 @@ private theorem exists_isAffineOpen_isomorphism_and_scalar
   erw [← L.map_smul, L.injective.eq_iff]
   rfl
 
-/-- Every horizontal endomorphism comes from a unique base scalar. The
-geometric hypotheses concern the fibres alone. The conclusion holds on
-the given affine base, including nilpotent thickenings. -/
-theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarHom
-    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+/-- On a positive-rank bundle, geometric invertibility of every nonzero
+horizontal endomorphism forces the base scalars to give all endomorphisms. -/
+theorem bijective_scalarHom_of_isIso_of_ne_zero
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
-    (hd : ∀ p, 0 < fiberDegree E.sheaf p) :
+    (hp : ∀ p, 0 < fiberRank E.sheaf p)
+    (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
+      (f : D(K).obj E ⟶ D(K).obj E), f ≠ 0 → IsIso f) :
     Function.Bijective (scalarHom E (R := R)) := by
   apply bijective_scalarHom_of_isAffineOpen E
     (fun T _ _ ↦ projectiveLine T) (fun T _ _ ↦ baseChangeProjection R T)
@@ -171,7 +175,7 @@ theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarHom
     (fun T _ _ ↦ baseChangeProjection_comp_qShift R T q)
   intro x
   obtain ⟨U, hx, hu, J, _, _, h⟩ :=
-    exists_isAffineOpen_isomorphism_and_scalar hrI (fun _ ↦ le_rfl) hd (fun _ ↦ le_rfl) hs hs x
+    exists_isAffineOpen_isomorphism_and_scalar (E := E) hrI hp hi x
   refine ⟨U, hx, hu, ?_⟩
   intro A _ D
   have hb (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T] :
@@ -185,6 +189,19 @@ theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarHom
   · intro T _ _ _ _ _
     rw [← qShiftPullback_def]
     exact (hb T).injective
+
+/-- Every horizontal endomorphism comes from a unique base scalar. The
+geometric hypotheses concern the fibres alone. The conclusion holds on
+the given affine base, including nilpotent thickenings. -/
+theorem HasNonpositiveGeometricInvariantDegrees.bijective_scalarHom
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p) :
+    Function.Bijective (scalarHom E (R := R)) := by
+  exact bijective_scalarHom_of_isIso_of_ne_zero hrI
+    (fun p ↦ Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
+      (hd p).ne'))
+    (fun K _ _ _ f ↦ (hs.at K).isIso_of_ne_zero (hs.at K) le_rfl (hd _) le_rfl f)
 
 /-- For a connection of positive fiber degree, the base units are exactly its
 automorphisms if, on every geometric fiber, each nonzero proper invariant generic
@@ -236,7 +253,10 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
   · exact fun T _ _ B _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F T B
   intro x
   obtain ⟨U, hx, hu, J, hfg, hj, -⟩ :=
-    exists_isAffineOpen_isomorphism_and_scalar hrI hr hd hle hs hs' x
+    exists_isAffineOpen_isomorphism_and_scalar (E := E) (F := F) hrI
+      (fun p ↦ (Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
+        (hd p).ne')).trans_le (hr p))
+      (fun K _ _ _ f ↦ (hs.at K).isIso_of_ne_zero (hs'.at K) (hr _) (hd _) (hle _) f) x
   refine ⟨U, hx, hu, ?_⟩
   let A := Γ(Spec (.of R), U)
   let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
