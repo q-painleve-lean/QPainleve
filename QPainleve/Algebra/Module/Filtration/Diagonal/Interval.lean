@@ -30,6 +30,24 @@ variable {ι A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
     (ha : ∀ i j, c i ≤ j → j < l i → P i (j + 1) ≤ P i j)
     (hr : ∀ i, l i ≤ c i → P i (c i) ≤ P i (l i))
 
+include hr in
+private theorem interval_row_property (i : ι) {T : Prop}
+    (inc : c i ≤ l i → T)
+    (rev : l i ≤ c i → Subsingleton ((P i (c i)).Subquotient (P i (l i))) → T) : T := by
+  rcases le_total (c i) (l i) with h | h
+  · exact inc h
+  · exact rev h (Subquotient.subsingleton_iff.mpr (hr i h))
+
+include ha hr in
+private theorem finite_interval_row {R : Type*} [Ring R] [SMul R A]
+    [Module R M] [IsScalarTower R A M]
+    (hf : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Module.Finite R
+      ((P i j).Subquotient (P i (j + 1)))) (i : ι) :
+    Module.Finite R ((P i (c i)).Subquotient (P i (l i))) :=
+  interval_row_property hr i
+    (fun h ↦ finite_filtrationInterval (ha i) h fun j hj hj' ↦ hf i j ⟨hj, hj'⟩)
+    (fun _ _ ↦ inferInstance)
+
 variable [Finite ι] (hl : IndependentLifts (fun i ↦ P i (c i)) (fun i ↦ P i (l i)))
 
 include ha hr hl
@@ -40,12 +58,7 @@ theorem finite_intersectionStep_subquotient {R : Type*} [Ring R] [SMul R A]
     (hf : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Module.Finite R
       ((P i j).Subquotient (P i (j + 1)))) :
     Module.Finite R ((intersectionStep P c).Subquotient (intersectionStep P l)) := by
-  have h i : Module.Finite R ((P i (c i)).Subquotient (P i (l i))) := by
-    rcases le_total (c i) (l i) with h | h
-    · exact finite_filtrationInterval (ha i) h
-        fun j hj hj' ↦ hf i j ⟨hj, hj'⟩
-    · have := Subquotient.subsingleton_iff.mpr (hr i h)
-      infer_instance
+  have h := finite_interval_row ha hr hf
   rw [intersectionStep_def, intersectionStep_def]
   exact Module.Finite.equiv ((simultaneousEquiv _ _ hl).restrictScalars R).symm
 
@@ -56,12 +69,10 @@ theorem projective_intersectionStep_subquotient {R : Type*} [Semiring R] [SMul R
     (hp : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Projective R
       ((P i j).Subquotient (P i (j + 1)))) :
     Projective R ((intersectionStep P c).Subquotient (intersectionStep P l)) := by
-  have h i : Projective R ((P i (c i)).Subquotient (P i (l i))) := by
-    rcases le_total (c i) (l i) with h | h
-    · exact projective_filtrationInterval (ha i) h
-        fun j hj hj' ↦ hp i j ⟨hj, hj'⟩
-    · have := Subquotient.subsingleton_iff.mpr (hr i h)
-      infer_instance
+  have h i : Projective R ((P i (c i)).Subquotient (P i (l i))) :=
+    interval_row_property hr i
+      (fun h ↦ projective_filtrationInterval (ha i) h fun j hj hj' ↦ hp i j ⟨hj, hj'⟩)
+      (fun _ _ ↦ inferInstance)
   rw [intersectionStep_def, intersectionStep_def]
   exact Projective.of_equiv ((simultaneousEquiv _ _ hl).restrictScalars R).symm
 
@@ -76,22 +87,16 @@ theorem rankAtStalk_intersectionStep_subquotient {R : Type*} [CommRing R] [SMul 
     rankAtStalk ((intersectionStep P c).Subquotient (intersectionStep P l)) p =
       ∑ᶠ i, ∑ j : Set.Ico (c i) (l i),
         rankAtStalk ((P i j).Subquotient (P i (j + 1))) p := by
-  have h i :
-      Module.Finite R ((P i (c i)).Subquotient (P i (l i))) ∧
-      Module.Flat R ((P i (c i)).Subquotient (P i (l i))) ∧
-      rankAtStalk ((P i (c i)).Subquotient (P i (l i))) p =
-        ∑ j : Set.Ico (c i) (l i), rankAtStalk ((P i j).Subquotient (P i (j + 1))) p := by
-    rcases le_total (c i) (l i) with h | h
-    · have ht := ha i
-      exact ⟨finite_filtrationInterval ht h (fun j hj hj' ↦ hf i j ⟨hj, hj'⟩),
-        flat_filtrationInterval ht h (fun j hj hj' ↦ hp i j ⟨hj, hj'⟩),
-        rankAtStalk_filtrationInterval_eq_sum ht (hf i) (hp i) h p⟩
-    · have := Subquotient.subsingleton_iff.mpr (hr i h)
-      exact ⟨inferInstance, inferInstance, by simp [Set.Ico_eq_empty_of_le h]⟩
-  have hfin i := (h i).1
-  have hflat i := (h i).2.1
+  have hfin := finite_interval_row ha hr hf
+  have hflat i : Module.Flat R ((P i (c i)).Subquotient (P i (l i))) :=
+    interval_row_property hr i
+      (fun h ↦ flat_filtrationInterval (ha i) h fun j hj hj' ↦ hp i j ⟨hj, hj'⟩)
+      (fun _ _ ↦ inferInstance)
   rw [intersectionStep_def, intersectionStep_def,
     rankAtStalk_eq_of_equiv ((simultaneousEquiv _ _ hl).restrictScalars R), rankAtStalk_pi]
-  exact finsum_congr fun i ↦ (h i).2.2
+  refine finsum_congr fun i ↦ interval_row_property hr i
+    (fun h ↦ rankAtStalk_filtrationInterval_eq_sum (ha i) (hf i) (hp i) h p) ?_
+  intro h _
+  simp [Set.Ico_eq_empty_of_le h]
 
 end Submodule

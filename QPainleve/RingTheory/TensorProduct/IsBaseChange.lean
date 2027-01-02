@@ -75,23 +75,6 @@ theorem span_image_iInf_eq_iff :
   exact ((orderIsoMapComap hf.equiv).map_iInf (fun i ↦ (P i).baseChange S) ▸
     (orderIsoMapComap hf.equiv).injective.eq_iff)
 
-/-- Restrict a scalar extension to simultaneous bounds when the intersection
-stays embedded and its image spans the intersection of the extended bounds. -/
-theorem restrict_iInf_of_span_image_eq_of_injective
-    (he : span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i))
-    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
-    {Q : ι → Submodule S N}
-    (hQ : ∀ i, Q i = span S (f '' P i)) :
-    IsBaseChange S (f.restrict (p := ⨅ i, P i)
-      (q := (⨅ i, Q i).restrictScalars R) (by
-        intro x hx
-        rw [restrictScalars_mem, mem_iInf]
-        intro i
-        rw [hQ]
-        exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
-  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
-    ((iInf_congr hQ).trans he.symm)
-
 end
 
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A]
