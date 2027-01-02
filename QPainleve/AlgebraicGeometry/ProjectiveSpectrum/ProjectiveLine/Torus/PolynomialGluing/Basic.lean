@@ -306,25 +306,13 @@ theorem gluedLaurentEquiv_symm_apply (x : M) :
 def gluedPolynomialEquiv (i : Fin 2) :
     letI := chartPolynomialModule R M i
     letI := chartPolynomialModule R Γ(E, U) i
-    letI := laurentModuleAt R E i
-    Γ(E, U) ≃ₗ[Polynomial R] M := by
-  let e := L.gluedLaurentEquiv.symm.toAddEquiv
-  let := chartPolynomialModule R M i
-  let := chartPolynomialModule R Γ(E, U) i
-  let := laurentModuleAt R E i
-  have : IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(E, U) :=
-    isScalarTower_chartPolynomialModule_laurentModuleAt R E i
-  exact LinearEquiv.symm (e.toLinearEquiv
-    (R := Polynomial R) fun p x ↦ by
-      change L.gluedLaurentEquiv.symm (p • x) = p • L.gluedLaurentEquiv.symm x
-      rw [← IsScalarTower.algebraMap_smul R[T;T⁻¹] p (L.gluedLaurentEquiv.symm x)]
-      change L.gluedLaurentEquiv.symm (p • x) =
-        Polynomial.toLaurent p • L.gluedLaurentEquiv.symm x
-      rw [chartPolynomialModule_smul,
-        ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
-        L.gluedLaurentEquiv.symm.map_smul,
-        laurentModuleAt_smul R E 0, AlgEquiv.apply_symm_apply,
-        restrict_affineCoordinateAlgEquiv, laurentModuleAt_smul R E i])
+    Γ(E, U) ≃ₗ[Polynomial R] M :=
+  letI := chartPolynomialModule R M i
+  letI := chartPolynomialModule R Γ(E, U) i
+  letI := LinearMap.CompatibleSMul.of_compHom (M := Γ(E, U)) (N := M)
+    (σ := (Polynomial.aeval (R := R) (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).toRingHom)
+    (chartPolynomialModule_smul R Γ(E, U) i) (chartPolynomialModule_smul R M i)
+  L.gluedLaurentEquiv.restrictScalars (Polynomial R)
 
 @[simp] theorem gluedPolynomialEquiv_apply (i : Fin 2) (x : Γ(E, U)) :
     L.gluedPolynomialEquiv i x = L.gluedLaurentEquiv x := by rfl
