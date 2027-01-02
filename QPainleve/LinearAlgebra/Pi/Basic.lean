@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.Data.Set.Function
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.LinearAlgebra.Submodule.Pi.Coordinate
 
 /-!
@@ -65,5 +66,16 @@ theorem iSup_pi_of_monotone {ι R : Type*} [Finite ι] [Semiring R]
   simp only [← iInf_comap_proj, comap_iSup_of_directed _ (hm _).directed_le]
   exact iSup_iInf_eq_iInf_iSup_of_monotone
     (P := fun j i ↦ (G i j).comap (LinearMap.proj i)) fun _ _ h i ↦ comap_mono (hm i h)
+
+/-- If the combined map into a product spans the product over any scalar
+semiring, every coordinate map spans its factor. -/
+theorem span_range_of_span_range_pi {ι R S W : Type*} [Semiring R] [Semiring S]
+    [AddCommMonoid W] [Module R W] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [∀ i, Module S (M i)]
+    {f : ∀ i, W →ₗ[R] M i} (h : span S (Set.range (LinearMap.pi f)) = ⊤) (i : ι) :
+    span S (Set.range (f i)) = ⊤ := by
+  classical
+  have hs := span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
+  rwa [← Set.range_comp] at hs
 
 end Submodule

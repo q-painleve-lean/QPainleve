@@ -60,12 +60,11 @@ local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
-    {v : ι → N} {u : ∀ i, Fin (r i) → R}
+    {v : ι → N}
     (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
     (hy : ∀ i, b.repr (v i) 1 = a i)
-    (ht : ∀ i, e i → t i = u i) (hu : ∀ i, ¬e i → ∀ j, u i j * t i j = 1)
 
-local notation "X" => rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu s
+local notation "X" => rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy s
 local notation "ε" => fun i ↦ c i - δ(i)
 local notation "ξ" => b.coord 0
 
@@ -85,7 +84,7 @@ theorem transverseBundle_rayModule_eq
   refine PolynomialLattices.bundle_eq_of_laurentEval (R := R) (W := W) K Z hZ
     (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε) (fun l ↦ ?_)
-  exact coe_chart_eq_of_isDiagonal_rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu
+  exact coe_chart_eq_of_isDiagonal_rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy
     (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb')
     (coe_transverseLattices_chart (X).antitone (X).exhaustive hD
@@ -106,7 +105,7 @@ theorem exists_transverseBundle_rayModule_eq :
     Dual.isPrimitive_iff_exists_apply_eq_one.mpr ⟨b 0, by simp⟩,
     fun i ↦ (D i).coord_ne_zero_of_repr (hs i).ne_zero (hx i), ?_⟩
   intro l hD _ _ hq
-  exact transverseBundle_rayModule_eq D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu
+  exact transverseBundle_rayModule_eq D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy
     hD hq _ _ _
 
 end QPainleve.ToricQConnection.CyclicEndFlag
