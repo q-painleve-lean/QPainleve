@@ -187,23 +187,6 @@ theorem lattice_first (k : ℤ) : D.lattice k 0 = D.lattice (k + 1) (Fin.last r)
 @[simp] theorem stage_first : D.stage 0 = D.lattice 1 (Fin.last r) := by
   simpa only [lattice_zero, zero_add] using D.lattice_first 0
 
-/-- On a fixed ambient lattice the two endpoint stages are forced.
-Only the interior stages need to be compared. -/
-theorem ext_of_interior {D E : CyclicEndFlag p F m a t d L}
-    (h : ∀ j, j ≠ 0 → j ≠ Fin.last r → D.stage j = E.stage j) : D = E := by
-  apply CyclicEndFlag.ext
-  funext j
-  by_cases hlast : j = Fin.last r
-  · rw [hlast, stage_last, stage_last]
-  by_cases hzero : j = 0
-  · obtain ⟨u, v, hc⟩ := D.flag
-    rw [hzero, stage_first, stage_first]
-    apply ProjectiveLattice.toSubmodule_injective
-    apply restrictScalars_injective R
-    rw [D.restrictScalars_lattice hc.cyclic.bezout, E.restrictScalars_lattice hc.cyclic.bezout,
-      stage_last, stage_last]
-  exact h j hzero hlast
-
 theorem lattice_right_monotone (k : ℤ) : Monotone (D.lattice k) := by
   obtain ⟨_, _, h⟩ := D.flag
   exact fun _ _ hij ↦ (D.shift h.cyclic.bezout k).flag.monotone hij

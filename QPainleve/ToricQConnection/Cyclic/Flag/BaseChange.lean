@@ -146,13 +146,10 @@ theorem eq_extendCoefficients_iff :
   intro _ E k
   refine ⟨fun he j _ _ ↦ ?_, fun he ↦ ?_⟩
   · rw [he, lattice_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
-  · apply CyclicEndFlag.ext_of_interior
-    intro j hzero hlast
+  · refine E.ext_of_lattice_eq fun j hzero hlast ↦ ⟨k j, ?_⟩
     apply ProjectiveLattice.toSubmodule_injective
-    rw [stage_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
-    exact ((D.span_image_lattice_eq_iff E (b := f)
-      ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) hF (k j) j j).mp
-        (he j hzero hlast)).symm
+    rw [lattice_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
+    exact (he j hzero hlast).symm
 
 end CyclicEndFlag
 
