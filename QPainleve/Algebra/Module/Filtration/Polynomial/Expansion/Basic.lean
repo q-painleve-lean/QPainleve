@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 public import QPainleve.Algebra.Module.Filtration.Localization
-import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import QPainleve.Algebra.Module.LocalizedModule.Away.Submodule
 
 /-!
 # Expansion of an exhaustive positive row
@@ -23,36 +23,6 @@ open scoped Pointwise PowerSeries
 open Polynomial Submodule AdicCompletion
 
 namespace QPainleve
-
-section
-
-variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    [Module R[X] M] [IsScalarTower R R[X] M]
-    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
-    (ha : ∀ i, 0 < b i → Antitone (F i))
-    (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
-
-local notation "z₀" => (X : R[X])
-local notation "row" => positiveStep ha hs
-
-variable (i : {i // 0 < b i}) (n : ℤ)
-    (hex : ⨆ l, F i l = ⊤)
-    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
-
-variable {W : Type*} [AddCommMonoid W] [Module R[X] W]
-    (f : positiveStep ha hs i n →ₗ[R[X]] W)
-    (hw : Function.Bijective fun w : W ↦ (X : R[X]) • w)
-
-include hex hz hw in
-/-- In a module where the coordinate acts invertibly, a map from the
-chosen cut prescribes a unique expansion of all vectors. -/
-theorem existsUnique_comp_subtype_eq_of_positiveStep :
-    ∃! e : M →ₗ[R[X]] W, e.comp (row i n).subtype = f := by
-  have := isLocalizedModule_positiveStep ha hs i n hex hz
-  exact IsLocalizedModule.is_universal (Submonoid.powers z₀) (row i n).subtype _
-    hw.isLocalizedModule_id_powers.map_units
-
-end
 
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
@@ -88,7 +58,10 @@ theorem ker_eq_iInf_positiveStep
     rw [hy, ← map_zero j, hj.eq_iff]
   constructor
   · intro hx
-    obtain ⟨k, hu, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex n n x
+    let f := LocalizedModule.mkLinearMap (Submonoid.powers z₀) M
+    obtain ⟨k, hu⟩ := (f.mem_localized₀_iff_of_away (r := z₀) (row i n) x).mp (by
+      rw [localized₀_positiveStep_eq_top ha hs i n hex f]
+      exact mem_top)
     have ht := (hr ⟨_, hu⟩).mp (by simp only [map_smul, hx, smul_zero])
     intro t
     rw [← mem_positiveStep ha hs (i := i), ← X_pow_smul_mem_positiveStep_iff ha hs i t k]

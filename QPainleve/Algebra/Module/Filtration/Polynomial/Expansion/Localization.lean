@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
 import QPainleve.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
@@ -51,26 +52,29 @@ variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
 
 /-- Expand using the completion of a single cut. The target may be
 any module in which the coordinate acts invertibly. -/
-def positiveStepExpansion : M →ₗ[R[X]] V :=
-  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
-    ((j.restrictScalars R[X]).comp (of I _)) hv).choose
+def positiveStepExpansion : M →ₗ[R[X]] V := by
+  have := isLocalizedModule_positiveStep ha hs i n hex hz
+  exact IsLocalizedModule.lift (Submonoid.powers z) (P i n).subtype
+    ((j.restrictScalars R[X]).comp (of I _)) hv.isLocalizedModule_id_powers.map_units
 
 local notation "E" => positiveStepExpansion ha hs hz i hex n j hv
 
 theorem positiveStepExpansion_comp_subtype :
-    (E).comp (P i n).subtype = (j.restrictScalars R[X]).comp (of I _) :=
-  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
-    ((j.restrictScalars R[X]).comp (of I _)) hv).choose_spec.1
+    (E).comp (P i n).subtype = (j.restrictScalars R[X]).comp (of I _) := by
+  have := isLocalizedModule_positiveStep ha hs i n hex hz
+  exact IsLocalizedModule.lift_comp (Submonoid.powers z) (P i n).subtype _ _
 
 @[simp] theorem positiveStepExpansion_apply_coe (x : P i n) :
-    E x.val = j (of I _ x) :=
-  LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) x
+    E x.val = j (of I _ x) := by
+  have := isLocalizedModule_positiveStep ha hs i n hex hz
+  exact IsLocalizedModule.lift_apply (Submonoid.powers z) (P i n).subtype _ _ x
 
 /-- The restriction to the chosen cut determines the expansion uniquely. -/
 theorem eq_positiveStepExpansion {f : M →ₗ[R[X]] V}
-    (hf : ∀ x : P i n, f x.val = j (of I _ x)) : f = E :=
-  (existsUnique_comp_subtype_eq_of_positiveStep ha hs i n hex hz
-    ((j.restrictScalars R[X]).comp (of I _)) hv).choose_spec.2 f (LinearMap.ext hf)
+    (hf : ∀ x : P i n, f x.val = j (of I _ x)) : f = E := by
+  have := isLocalizedModule_positiveStep ha hs i n hex hz
+  exact (IsLocalizedModule.lift_unique (Submonoid.powers z) (P i n).subtype
+    ((j.restrictScalars R[X]).comp (of I _)) _ f (LinearMap.ext hf)).symm
 
 /-- An injective realization of the completion kills exactly the intersection of the row. -/
 theorem ker_positiveStepExpansion (hj : Function.Injective j) :

@@ -148,17 +148,24 @@ private theorem X_smul_mem_positiveStep_succ (i : Pos) (n : ℤ)
   apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
   exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
 
+/-- Even if the coordinate is not regular, every cut spans the localization. -/
+theorem localized₀_positiveStep_eq_top (i : Pos) (n : ℤ)
+    (hex : ⨆ l, F i l = ⊤) {N : Type*} [AddCommMonoid N] [Module R[X] N]
+    (f : M →ₗ[R[X]] N) [IsLocalizedModule (Submonoid.powers z) f] :
+    (positiveStep ha hs i n).localized₀ (Submonoid.powers z) f = ⊤ :=
+  Submodule.localized₀_eq_top_of_exhaustive _ f (antitone_positiveStep ha hs i)
+    ((iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
+    (fun l x hx ↦ ⟨⟨z, Submonoid.mem_powers _⟩, X_smul_mem_positiveStep_succ ha hs i l x hx⟩) n
+
 /-- A single exhaustive positive row localizes to the ambient module
 at any cut, regardless of the number of other rows. -/
 theorem isLocalizedModule_positiveStep (i : Pos) (n : ℤ)
     (hex : ⨆ l, F i l = ⊤) (hz : Function.Bijective fun x : M ↦ z • x) :
     IsLocalizedModule (Submonoid.powers z) (positiveStep ha hs i n).subtype := by
-  rw [← show (⨅ _ : Unit, positiveStep ha hs i n) = positiveStep ha hs i n from iInf_const]
-  exact IsLocalizedModule.iInf_of_positive_shift
-    (P := fun _ : Unit ↦ positiveStep ha hs i) hz
-    (fun _ ↦ antitone_positiveStep ha hs i)
-    (fun _ ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
-    (fun _ ↦ X_smul_mem_positiveStep_succ ha hs i) (fun _ ↦ n)
+  have := hz.isLocalizedModule_id_powers
+  exact IsLocalizedModule.of_linearEquiv (Submonoid.powers z)
+    ((positiveStep ha hs i n).toLocalized₀ (Submonoid.powers z) LinearMap.id)
+    (LinearEquiv.ofTop _ (localized₀_positiveStep_eq_top ha hs i n hex LinearMap.id))
 
 /-- After inverting the variable the simultaneous positive lattice is the
 whole ambient module. No finiteness of the individual steps is needed. -/

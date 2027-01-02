@@ -12,6 +12,7 @@ public import TauCeti.Algebra.Module.ProjectiveLattice
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.Algebra.Module.LocalizedModule.Denominator
 import QPainleve.Order.Int
 
 /-! # The expansion over Laurent series and its power series lattices -/
@@ -112,21 +113,25 @@ theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
   have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i t) ↥(P i n)
   rw [positiveStepLaurentExpansion_def, ← span_span_of_tower R⟦X⟧,
     span_image_positiveStep_eq_range_map_inclusion ha hs i extn ht]
-  rw [← (base).span_range_eq_top]
-  refine span_le.mpr ?_
-  rintro _ ⟨x, rfl⟩
-  let d := (t - n).toNat
-  have hd := pow_smul_top_le_range_inclusion_positiveStep ha hs i ht
-    (Int.le_add_toNat_sub_nsmul n t i.prop)
-  have hy : z ^ d • x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion ht)) := by
-    apply ker_eval_le_range_map hd
-    apply pow_smul_top_le_ker_eval
-    exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self z) d) mem_top
-  apply (Submodule.smul_mem_iff_of_isUnit _ ((TauCeti.LaurentSeries.isUnit_X (R := R)).pow d)).mp
-  rw [← map_pow, algebraMap_smul]
-  apply subset_span
-  obtain ⟨y, hy⟩ := hy
-  exact ⟨y, (congrArg (j) hy).trans (map_smul ((j).restrictScalars R[X]) (z ^ d) x)⟩
+  have hu : ∀ s : Submonoid.powers z, IsUnit (algebraMap R[X] R⸨X⸩ (s : R[X])) := by
+    rintro ⟨_, k, rfl⟩
+    rw [map_pow]
+    exact (TauCeti.LaurentSeries.isUnit_X (R := R)).pow k
+  rw [LinearMap.coe_range, LinearMap.coe_comp, Set.range_comp]
+  refine le_of_eq (Eq.symm ?_)
+  refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z)
+    ((j).restrictScalars R[X]) R⸨X⸩ hu (Set.subset_univ _) ?_).trans ?_
+  · intro x _
+    let d := (t - n).toNat
+    have hd := pow_smul_top_le_range_inclusion_positiveStep ha hs i ht
+      (Int.le_add_toNat_sub_nsmul n t i.prop)
+    have hy : z ^ d • x ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion ht)) := by
+      apply ker_eval_le_range_map hd
+      apply pow_smul_top_le_ker_eval
+      exact Submodule.smul_mem_smul (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self z) d) mem_top
+    exact ⟨⟨z ^ d, d, rfl⟩, hy⟩
+  · rw [Set.image_univ]
+    exact (base).span_range_eq_top
 
 private theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion_nat (l : ℤ) (k : ℕ) :
     let u := LinearEquiv.smulOfUnit (M := W) ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)
