@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import TauCeti.RingTheory.AdicCompletion.Basic
-import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
-import TauCeti.RingTheory.AdicCompletion.Regular.Basic
+import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # Localizing a principal completion
@@ -48,10 +47,10 @@ theorem comap_range_localizedMap_of :
     obtain ⟨l, hl⟩ := IsLocalizedModule.Away.exists_of_eq r e
     have h : r ^ l • u ∈ I ^ (l + n) • (⊤ : Submodule R U) := by
       rw [← of_mem_pow_smul_top_iff, map_smul, ← hl, ← mul_smul, ← pow_add,
-        Ideal.span_singleton_pow, ideal_span_singleton_smul]
-      exact (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨y, mem_top, rfl⟩
-    rw [Ideal.span_singleton_pow, ideal_span_singleton_smul] at h
-    obtain ⟨v, _, hv⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp h
+        Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
+      exact ⟨y, rfl⟩
+    rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff] at h
+    obtain ⟨v, hv⟩ := h
     refine ⟨v, IsLocalizedModule.smul_injective f
       (⟨_, ⟨l + n, rfl⟩⟩ : Submonoid.powers r) ?_⟩
     change r ^ (l + n) • f v = r ^ (l + n) • x

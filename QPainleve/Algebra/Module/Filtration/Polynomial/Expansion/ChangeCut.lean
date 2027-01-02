@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Precomp
 import QPainleve.Order.Int
-import TauCeti.RingTheory.AdicCompletion.Map
+import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # Changing the reference cut of a punctured row
@@ -72,8 +72,8 @@ private theorem isBaseChange_inclusion :
   apply ker_eval_le_range_map (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
     (Int.le_add_toNat_sub_nsmul n l i.prop))
   apply pow_smul_top_le_ker_eval
-  rw [Ideal.span_singleton_pow, ideal_span_singleton_smul]
-  exact (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨y, mem_top, rfl⟩
+  rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
+  exact ⟨y, rfl⟩
 
 private theorem inclusion_apply (x : M) :
     (isBaseChange_inclusion ha hs i hl).equiv (j(l) x) = j(n) x := by
@@ -82,13 +82,13 @@ private theorem inclusion_apply (x : M) :
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   let := isLocalizedModule_puncturedCompletion R ↥(P n)
   have he : (((e.toLinearMap.restrictScalars R⟦X⟧).restrictScalars R[X]).comp
-      (puncturedExpansion (P l).subtype)) = puncturedExpansion (P n).subtype := by
+      (P l).subtype.puncturedExpansion) = (P n).subtype.puncturedExpansion := by
     apply IsLocalizedModule.linearMap_ext (.powers z) (P l).subtype
       ((g(n)).restrictScalars R[X])
     ext y
-    change e (puncturedExpansion (P l).subtype ((P l).subtype y)) =
-      puncturedExpansion (P n).subtype ((P n).subtype (Submodule.inclusion hl y))
-    rw [puncturedExpansion_apply, puncturedExpansion_apply]
+    change e ((P l).subtype.puncturedExpansion ((P l).subtype y)) =
+      (P n).subtype.puncturedExpansion ((P n).subtype (Submodule.inclusion hl y))
+    rw [LinearMap.puncturedExpansion_apply, LinearMap.puncturedExpansion_apply]
     rw [show e = (isBaseChange_inclusion ha hs i hl).equiv from rfl,
       IsBaseChange.equiv_tmul, one_smul, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       AdicCompletion.map_of]
@@ -166,8 +166,8 @@ end
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply, positiveStepExpansionEquiv_trans,
     positiveStepExpansionEquiv_self, LinearEquiv.refl_apply]
 
-variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n))]
-
+variable [Module.Finite R⟦X⟧
+  (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n))] in
 include n in
 /-- Finiteness at a single cut gives Laurent generation at every cut. -/
 theorem span_range_positiveStepExpansion_of_finite_at (l : ℤ) :
@@ -178,12 +178,13 @@ theorem span_range_positiveStepExpansion_of_finite_at (l : ℤ) :
   simpa only [Function.comp_def, LinearEquiv.coe_toLinearMap, positiveStepExpansionEquiv_apply]
     using he
 
-/-- For a finite source completion the comparison is uniquely determined
-by compatibility with expansion on the original module. -/
-theorem eq_positiveStepExpansionEquiv_iff (l : ℤ) (e : V(n) →ₗ[R⸨X⸩] V(l)) :
+/-- When expanded sections span the source, compatibility with expansion
+on the original module determines the comparison uniquely. -/
+theorem eq_positiveStepExpansionEquiv_iff (hsp : span R⸨X⸩ (Set.range j(n)) = ⊤)
+    (l : ℤ) (e : V(n) →ₗ[R⸨X⸩] V(l)) :
     e = (positiveStepExpansionEquiv ha hs i n l).toLinearMap ↔ ∀ x, e (j(n) x) = j(l) x := by
   refine ⟨fun h x ↦ h.symm ▸ positiveStepExpansionEquiv_apply ha hs hz i hex n l x, fun h ↦ ?_⟩
-  apply LinearMap.ext_on_range (span_range_positiveStepExpansion ha hs hz i hex n)
+  apply LinearMap.ext_on_range hsp
   intro x
   exact (h x).trans (positiveStepExpansionEquiv_apply ha hs hz i hex n l x).symm
 

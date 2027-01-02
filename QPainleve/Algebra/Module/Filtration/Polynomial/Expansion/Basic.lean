@@ -46,7 +46,7 @@ local notation "V(" l ")" => puncturedCompletion R ↥(P l)
 /-- Expansion in the local coordinate for a row of positive weight. -/
 def positiveStepExpansion : M →ₗ[R] V(n) :=
   let := isLocalizedModule_positiveStep ha hs hz i hex n
-  (puncturedExpansion (P n).subtype).restrictScalars R
+  (P n).subtype.puncturedExpansion.restrictScalars R
 
 local notation "j" => positiveStepExpansion ha hs hz i hex n
 
@@ -54,22 +54,22 @@ local notation "j" => positiveStepExpansion ha hs hz i hex n
 punctured expansion for the inclusion of the selected step. -/
 theorem positiveStepExpansion_eq_restrictScalars :
     letI := isLocalizedModule_positiveStep ha hs hz i hex n
-    j = (puncturedExpansion (P n).subtype).restrictScalars R := by
+    j = (P n).subtype.puncturedExpansion.restrictScalars R := by
   rfl
 
 @[simp] theorem positiveStepExpansion_apply (x : P n) :
     j x.val = 1 ⊗ₜ[R⟦X⟧] of I _ x := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   rw [positiveStepExpansion_eq_restrictScalars, LinearMap.restrictScalars_apply]
-  exact puncturedExpansion_apply (P n).subtype x
+  exact LinearMap.puncturedExpansion_apply (P n).subtype x
 
 /-- The expansion intertwines the coordinate action. -/
 @[simp] theorem positiveStepExpansion_X_smul (x : M) :
     j (z • x) = (PowerSeries.X : R⟦X⟧) • j x := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   rw [positiveStepExpansion_eq_restrictScalars]
-  have hx := map_smul (puncturedExpansion (P n).subtype) z x
-  rwa [← IsScalarTower.algebraMap_smul R⟦X⟧ z (puncturedExpansion (P n).subtype x),
+  have hx := map_smul (P n).subtype.puncturedExpansion z x
+  rwa [← IsScalarTower.algebraMap_smul R⟦X⟧ z ((P n).subtype.puncturedExpansion x),
     show algebraMap R[X] R⟦X⟧ z = PowerSeries.X from coe_X] at hx
 
 open TauCeti.LaurentSeries in
@@ -88,7 +88,7 @@ theorem ker_positiveStepExpansion :
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   have hr : IsSMulRegular ↥(P n) z := fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h))
   rw [positiveStepExpansion_eq_restrictScalars, LinearMap.ker_restrictScalars,
-    ker_puncturedExpansion _ (injective_mk_one_puncturedCompletion hr),
+    LinearMap.ker_puncturedExpansion _ (injective_mk_one_puncturedCompletion hr),
     Submodule.map_iInf _ (Submodule.subtype_injective _), restrictScalars_iInf]
   simp only [Submodule.map_pointwise_smul, Submodule.map_top, range_subtype,
     Ideal.span_singleton_pow, ideal_span_singleton_smul, X_pow_smul_positiveStep ha hs hz.2,
@@ -103,7 +103,7 @@ theorem span_range_positiveStepExpansion
     span R⸨X⸩ (Set.range j) = ⊤ := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   rw [positiveStepExpansion_eq_restrictScalars]
-  exact span_range_puncturedExpansion (P n).subtype
+  exact LinearMap.span_range_puncturedExpansion (P n).subtype
 
 /-- The selected integral cut is the preimage of the completed model
 without any finiteness hypothesis. -/
@@ -111,7 +111,7 @@ without any finiteness hypothesis. -/
     j x ∈ LinearMap.range (TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P n)) 1) ↔
       x ∈ F i n := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
-  have h := SetLike.ext_iff.mp (comap_range_puncturedExpansion (P n).subtype) x
+  have h := SetLike.ext_iff.mp (LinearMap.comap_range_puncturedExpansion (P n).subtype) x
   rw [range_subtype, mem_positiveStep] at h
   rw [positiveStepExpansion_eq_restrictScalars]
   exact h
@@ -122,7 +122,7 @@ theorem span_image_positiveStepExpansion
     span R⟦X⟧ (j '' (F i n : Set M)) =
       LinearMap.range (TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P n)) 1) := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
-  have h := span_image_range_puncturedExpansion (P n).subtype
+  have h := LinearMap.span_image_range_puncturedExpansion (P n).subtype
   rw [← LinearMap.coe_range, range_subtype] at h
   rw [positiveStepExpansion_eq_restrictScalars, ← restrictScalars_positiveStep ha hs i n]
   exact h
