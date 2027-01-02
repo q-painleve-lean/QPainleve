@@ -33,6 +33,8 @@ variable {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : 
     {r : ι → ℕ} {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
     {X Y : FlaggedRayModule.{u, w} o h q v t d}
 
+section
+
 variable (hv : ∀ i, IsPrimitive (v i)) (k : ι → ℤ)
 
 local notation "A(" W "," i "," n ")" =>
@@ -81,6 +83,8 @@ including its stages at every degree. -/
   funext i
   exact congrArg Subtype.val (he i)
 
+end
+
 /-- A morphism preserves an intermediate submodule precisely when the
 induced map on that grade preserves the corresponding flag stage. -/
 theorem mapsTo_stage_iff (f : X.underlying ⟶ Y.underlying)
@@ -91,12 +95,11 @@ theorem mapsTo_stage_iff (f : X.underlying ⟶ Y.underlying)
   rw [← (X.flag i).intermediate_gradeFlag n j, ← (Y.flag i).intermediate_gradeFlag n j]
   exact Subquotient.intermediate_le_comap_iff f.linear (f.mapsTo i n) (f.mapsTo i (n + 1)) _ _
 
-include hv in
-/-- Each flag position may be inspected at its own degree.
-On primitive rays these quotient tests suffice to lift any given
-filtered intertwiner, including noninvertible ones. -/
-theorem mem_homSpace_iff_gradeFlag (l : ∀ i, Fin (r i + 1) → ℤ)
-    (f : X.underlying ⟶ Y.underlying) :
+/-- Each interior flag position may be inspected at its own degree.
+On primitive rays with interior positions these quotient tests suffice
+to lift any given filtered intertwiner, including noninvertible ones. -/
+theorem mem_homSpace_iff_gradeFlag (hv : ∀ i, 1 < r i → IsPrimitive (v i))
+    (l : ∀ i, Fin (r i + 1) → ℤ) (f : X.underlying ⟶ Y.underlying) :
     f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
       Set.MapsTo (Subquotient.map f.linear (f.mapsTo i (l i j)) (f.mapsTo i (l i j + 1)))
         (((X.flag i).gradeFlag (l i j)).val j) (((Y.flag i).gradeFlag (l i j)).val j) := by

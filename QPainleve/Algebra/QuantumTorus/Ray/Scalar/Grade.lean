@@ -65,6 +65,19 @@ def gradeFlag (H : IsRayScalarFlag α w P t d C) (n : ℤ) :
   rw [gradeFlag, ← Subquotient.scalarFlagEquiv_apply
     (Set.nonempty_Icc.mp ⟨_, (H.flag n).mem_Icc 0⟩), Equiv.apply_symm_apply]
 
+@[simp] theorem mk_mem_gradeFlag (H : IsRayScalarFlag α w P t d C)
+    (n : ℤ) (j : Fin (r + 1)) (x : P n) :
+    Submodule.Quotient.mk x ∈ (H.gradeFlag n).val j ↔ (x : W) ∈ C n j := by
+  rw [← Subquotient.coe_mem_intermediate, intermediate_gradeFlag]
+
+@[simp] theorem gradeFlag_zero (H : IsRayScalarFlag α w P t d C) (n : ℤ) :
+    (H.gradeFlag n).val 0 = ⊥ :=
+  (H.gradeFlag n).property.first
+
+@[simp] theorem gradeFlag_last (H : IsRayScalarFlag α w P t d C) (n : ℤ) :
+    (H.gradeFlag n).val (Fin.last r) = ⊤ :=
+  (H.gradeFlag n).property.last
+
 /-- On a primitive ray the flag on one quotient determines and realizes
 the entire refinement, with no restriction on the chosen degree. -/
 def gradeFlagEquiv (hP : IsRayEquivariant α w P) (hw : IsPrimitive w) (t : Fin r → R)

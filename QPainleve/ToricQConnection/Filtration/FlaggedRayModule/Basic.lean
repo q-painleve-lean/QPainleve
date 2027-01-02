@@ -53,9 +53,17 @@ def homSpace (X Y : FlaggedRayModule.{u, w} o h q v t d) :
     (X.underlying.homLinearEquiv Y.underlying).toLinearMap
   ⨅ i, ⨅ n, ⨅ j, ((X.stage i n j).compatibleMaps (Y.stage i n j)).comap f
 
+/-- The morphism space as the intersection of the stage compatibility subspaces. -/
+theorem homSpace_def (X Y : FlaggedRayModule.{u, w} o h q v t d) :
+    X.homSpace Y =
+      ⨅ i, ⨅ n, ⨅ j, ((X.stage i n j).compatibleMaps (Y.stage i n j)).comap
+        ((X.underlying.homSpace Y.underlying).subtype.comp
+          (X.underlying.homLinearEquiv Y.underlying).toLinearMap) := by
+  rfl
+
 @[simp] theorem mem_homSpace_iff (f : X.underlying ⟶ Y.underlying) :
     f ∈ X.homSpace Y ↔ ∀ i n j, Set.MapsTo f.linear (X.stage i n j) (Y.stage i n j) := by
-  simp only [homSpace, mem_iInf, mem_comap, mem_compatibleMaps, LinearMap.comp_apply,
+  simp only [homSpace_def, mem_iInf, mem_comap, mem_compatibleMaps, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, subtype_apply, RayModule.homLinearEquiv_apply]
   rfl
 
@@ -92,9 +100,10 @@ local notation "U" => forget (o := o) (h := h) (q := q) (v := v) (t := t) (d := 
 instance : (U).Faithful where
   map_injective := hom_ext
 
-/-- For primitive rays, one degree per flag position suffices. The two
-endpoints are already preserved by every morphism of ray modules. -/
-theorem mem_homSpace_iff_mapsTo (hv : ∀ i, IsPrimitive (v i))
+/-- For rays with interior flag positions, primitivity reduces the test
+to one degree per interior position. The two endpoints are already
+preserved by every morphism of ray modules. -/
+theorem mem_homSpace_iff_mapsTo (hv : ∀ i, 1 < r i → IsPrimitive (v i))
     (f : X.underlying ⟶ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
     f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
       Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
@@ -106,8 +115,12 @@ theorem mem_homSpace_iff_mapsTo (hv : ∀ i, IsPrimitive (v i))
   by_cases h₁ : j = Fin.last (r i)
   · rw [h₁, ((X.flag i).flag n).last, ((Y.flag i).flag n).last]
     exact f.mapsTo i _
+  have hr : 1 < r i := by
+    have hlt : j.val < r i := lt_of_le_of_ne (Fin.is_le j) (fun h ↦ h₁ (Fin.ext h))
+    have hpos : 0 < j.val := Nat.pos_of_ne_zero (fun h ↦ h₀ (Fin.ext h))
+    omega
   have hm := (((X.flag i).equivariant j).mapsTo_add_iff ((Y.flag i).equivariant j)
-    f.intertwine (hv i) (k i j) (k i j) (n - k i j)).mpr (H i j h₀ h₁)
+    f.intertwine (hv i hr) (k i j) (k i j) (n - k i j)).mpr (H i j h₀ h₁)
   simpa only [add_sub_cancel] using hm
 
 end FlaggedRayModule

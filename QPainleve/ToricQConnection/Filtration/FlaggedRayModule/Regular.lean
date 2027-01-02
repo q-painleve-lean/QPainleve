@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Basic
+import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Regular
 
 /-!
@@ -47,21 +48,26 @@ theorem mapsTo_stage_of_isRegular (f : X.underlying ⟶ Y.underlying) (i : ι) (
   rw [← mul_sub]
   exact (q ^ n).isUnit.isRegular.mul (hreg a b ha hb hda hdb)
 
-/-- On primitive rays only positions across which regular separation
-fails need to be tested, each at one freely chosen degree. -/
-theorem mem_homSpace_iff_mapsTo_of_not_isRegular (hv : ∀ i, IsPrimitive (v i))
+/-- Only positions across which regular separation fails need to be
+tested, each at one freely chosen degree; primitivity is needed only on
+rays where such a position occurs. -/
+theorem mem_homSpace_iff_forall_exists_not_isRegular_imp_mapsTo
+    (hv : ∀ i j, (∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
+        d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)) → IsPrimitive (v i))
     (f : X.underlying ⟶ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
     f ∈ X.homSpace Y ↔ ∀ i j, (∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
         d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)) →
       Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
-  refine ⟨fun hf i j _ ↦ (mem_homSpace_iff _).mp hf i _ j, fun H ↦ ?_⟩
-  apply (mem_homSpace_iff_mapsTo hv _ k).mpr
-  intro i j _ _
-  by_contra hn
-  apply hn
-  apply mapsTo_stage_of_isRegular
-  intro a b ha hb hda hdb
-  exact of_not_not fun h ↦ hn (H i j ⟨a, b, ha, hb, hda, hdb, h⟩)
+  rw [mem_homSpace_iff]
+  refine ⟨fun hf i j _ ↦ hf i _ j, fun H i n j ↦ ?_⟩
+  by_cases hnr : ∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
+      d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)
+  · have hm := (((X.flag i).equivariant j).mapsTo_add_iff ((Y.flag i).equivariant j)
+      f.intertwine (hv i j hnr) (k i j) (k i j) (n - k i j)).mpr (H i j hnr)
+    simpa only [add_sub_cancel] using hm
+  · apply mapsTo_stage_of_isRegular
+    intro a b ha hb hda hdb
+    exact of_not_not fun h ↦ hnr ⟨a, b, ha, hb, hda, hdb, h⟩
 
 /-- Integral morphisms lift uniquely when the boundary scalars have
 pairwise regular differences on positive ranks. This works even when
