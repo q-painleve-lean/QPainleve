@@ -50,3 +50,14 @@ scalar homomorphism is not surjective. -/
 theorem LinearMap.gc_span_image_comap (f : M →ₛₗ[σ] N) :
     GaloisConnection (fun V : Submodule R M ↦ span S (f '' (V : Set M))) (comap f) :=
   fun _ _ ↦ span_le.trans Set.image_subset_iff
+
+open scoped Pointwise in
+/-- A semilinear map carries a scalar multiple of the whole module to
+the scaled span of its range. -/
+theorem LinearMap.span_image_smul_top {R S M N : Type*}
+    [CommSemiring R] [CommSemiring S] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module S N] {σ : R →+* S} (f : M →ₛₗ[σ] N) (r : R) :
+    span S (f '' (↑(r • (⊤ : Submodule R M)) : Set M)) = σ r • span S (Set.range f) := by
+  simpa only [Submodule.coe_pointwise_smul, Submodule.top_coe, Set.image_univ] using
+    Function.Semiconj.span_image_smul (f := ⇑f) (u := r) (v := σ r)
+      (fun x ↦ f.map_smulₛₗ r x) S Set.univ

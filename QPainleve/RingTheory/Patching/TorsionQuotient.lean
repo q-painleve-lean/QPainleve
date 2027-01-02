@@ -7,9 +7,9 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.SpanQuotient
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
+import QPainleve.Algebra.Module.LinearMap.CompHom
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.LinearAlgebra.Span.Image
-import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.FormalGlueing.Torsion
 
 /-!
@@ -125,11 +125,6 @@ theorem comap_span_image_eq_of_isTorsion' :
   hf.comap_span_image_eq_of_injective (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp).1
 
 end IsBaseChange
-
-private theorem comap_toSemilinearMapOfCompHom (Q : Submodule S N) :
-    Q.comap g = (Q.restrictScalars R).comap f := by
-  ext x
-  simp
 
 namespace LinearMap
 

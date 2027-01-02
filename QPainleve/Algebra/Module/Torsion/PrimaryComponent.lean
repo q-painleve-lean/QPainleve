@@ -40,7 +40,7 @@ theorem QPainleve.disjoint_primaryComponent_iSup_of_isCoprime {R ι : Type*} [Co
   exact Submodule.disjoint_def.mp hd x hx
     ((Ideal.primaryComponent_mem M J x).mpr ⟨1, by rw [pow_one]; exact hs⟩)
 
-namespace LinearMap
+namespace Ideal
 
 section PrimaryComponent
 
@@ -55,7 +55,7 @@ theorem primaryComponent_le_comap (I : Ideal R) (f : M →ₛₗ[σ] N) :
   let := IsScalarTower.of_compHom R S N
   intro x hx
   apply (Ideal.mem_primaryComponent_map_iff (S := S) I).mpr
-  simpa only [coe_toLinearMapOfCompHom] using
+  simpa only [LinearMap.coe_toLinearMapOfCompHom] using
     (I.primaryComponent_map_mem (f.toLinearMapOfCompHom fun _ _ ↦ rfl) ⟨x, hx⟩)
 
 /-- For an injective semilinear map, the contraction of the `(I.map σ)`-primary component is
@@ -67,15 +67,20 @@ theorem comap_primaryComponent_of_injective (I : Ideal R) {f : M →ₛₗ[σ] N
   let := Module.compHom N σ
   let := IsScalarTower.of_compHom R S N
   let g : M →ₗ[R] N := f.toLinearMapOfCompHom fun _ _ ↦ rfl
-  have hg : Function.Injective g := by simpa only [g, coe_toLinearMapOfCompHom] using hf
-  refine le_antisymm (fun x hx ↦ ?_) (f.primaryComponent_le_comap I)
+  have hg : Function.Injective g := by
+    simpa only [g, LinearMap.coe_toLinearMapOfCompHom] using hf
+  refine le_antisymm (fun x hx ↦ ?_) (I.primaryComponent_le_comap f)
   obtain ⟨n, hn⟩ := (I.primaryComponent_mem N (f x)).mp
     ((Ideal.mem_primaryComponent_map_iff (S := S) I).mp hx)
   refine (I.primaryComponent_mem M x).mpr ⟨n, ?_⟩
-  rw [← comap_torsionBySet_of_injective hg]
-  simpa only [mem_comap, g, coe_toLinearMapOfCompHom] using hn
+  rw [← LinearMap.comap_torsionBySet_of_injective hg]
+  simpa only [Submodule.mem_comap, g, LinearMap.coe_toLinearMapOfCompHom] using hn
 
 end PrimaryComponent
+
+end Ideal
+
+namespace LinearMap
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] {σ : R →+* S}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N]
@@ -87,7 +92,7 @@ theorem primaryComponent_quotient_comap {I : Ideal R} {Q : Submodule S N} (f : M
   let q : (M ⧸ Q.comap f) →ₛₗ[σ] (N ⧸ Q) :=
     Submodule.mapQ (Q.comap f) Q f le_rfl
   have hq : Function.Injective q := (Submodule.mapQ_injective_iff _ _ f le_rfl).2 le_rfl
-  rw [← comap_primaryComponent_of_injective I hq, ht, comap_top]
+  rw [← I.comap_primaryComponent_of_injective hq, ht, comap_top]
 
 /-- Extension along a spanning semilinear map preserves `I`-primary quotients. -/
 theorem primaryComponent_quotient_span_image {I : Ideal R} {P : Submodule R M} (f : M →ₛₗ[σ] N)
@@ -99,7 +104,7 @@ theorem primaryComponent_quotient_span_image {I : Ideal R} {P : Submodule R M} (
       ((I.map σ).primaryComponent (N ⧸ span S (f '' P))).comap (span S (f '' P)).mkQ := by
     refine span_le.mpr ?_
     rintro _ ⟨x, rfl⟩
-    exact q.primaryComponent_le_comap I (hp ▸ mem_top : Submodule.Quotient.mk x ∈ _)
+    exact I.primaryComponent_le_comap q (hp ▸ mem_top : Submodule.Quotient.mk x ∈ _)
   rw [hspan] at hle
   refine eq_top_iff'.mpr fun y ↦ ?_
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ y

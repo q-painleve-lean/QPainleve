@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import TauCeti.RingTheory.Henselization.Neighbourhood
+import QPainleve.Algebra.Module.Torsion.Basic
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
 
@@ -32,19 +33,6 @@ local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) 
 local notation "V(" n ")" => ((z ^ n) • (⊤ : Submodule R M))
 local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
 
-include hspan hw in
-private theorem span_image_pow_smul_top (n : ℕ) :
-    span S (f '' (V(n) : Set M)) = W(n) := by
-  have he := Function.Semiconj.span_image_smul (f := ⇑(g)) (u := z ^ n)
-    (v := algebraMap R S (z ^ n)) (fun x ↦ (g).map_smulₛₗ _ x) S (⊤ : Submodule R M)
-  rwa [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw,
-    show (↑(⊤ : Submodule R M) : Set M) = Set.univ from rfl, Set.image_univ, hspan] at he
-
-private theorem isTorsionBySet_pow_smul_top (n : ℕ) :
-    Module.IsTorsionBySet R (M ⧸ V(n)) (Ideal.span {z ^ n}) :=
-  (Module.isTorsionBySet_span_singleton_iff _).mpr
-    (Module.isTorsionBy_quotient_element_smul M _)
-
 namespace LinearMap
 
 variable (f)
@@ -54,7 +42,10 @@ include hspan hw in
 theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
     ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (n : ℕ) (y : N) : ∃ x, f x - y ∈ W(n) := by
-  rw [← span_image_pow_smul_top hspan hw n]
+  have he : span S (f '' (↑V(n) : Set M)) = W(n) := by
+    simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
+      (g).span_image_smul_top (z ^ n)
+  rw [← he]
   exact f.exists_sub_mem_span_image (P := V(n)) hspan hs
     (eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
       ⟨n, Module.isTorsionBy_quotient_element_smul M (z ^ n) (x := m)⟩) y
@@ -68,8 +59,10 @@ variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.quotientEquivOfIsTorsionBySet (span_image_pow_smul_top hf.span_range_eq_top hw n) hq
-    (isTorsionBySet_pow_smul_top n)
+  hf.quotientEquivOfIsTorsionBySet (by
+      simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hf.span_range_eq_top] using
+        (g).span_image_smul_top (z ^ n)) hq
+    (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
 
 @[simp] theorem jetEquiv_mk (x : M) :
     hf.jetEquiv hw hq (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
@@ -79,8 +72,12 @@ include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
-  rw [← span_image_pow_smul_top hf.span_range_eq_top hw n]
-  exact hf.comap_span_image_eq_of_isTorsionBySet (P := V(n)) hq (isTorsionBySet_pow_smul_top n)
+  have he : span S (f '' (↑V(n) : Set M)) = W(n) := by
+    simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hf.span_range_eq_top] using
+      (g).span_image_smul_top (z ^ n)
+  rw [← he]
+  exact hf.comap_span_image_eq_of_isTorsionBySet (P := V(n)) hq
+    (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
