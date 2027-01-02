@@ -25,7 +25,7 @@ its underlying coefficient module.
 public section
 
 open scoped PowerSeries LaurentSeries TensorProduct
-open TauCeti TauCeti.LaurentSeries QPainleve.LaurentSeries Submodule
+open TauCeti Submodule
 
 universe u v w
 
@@ -66,10 +66,7 @@ theorem mapsTo_lattice_iff_map_baseChange_le
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ M'
   have := IsScalarTower.to₁₃₄ S S⟦X⟧ S⸨X⸩ N'
   rw [hf.map_baseChange_le_iff_mapsTo_of_lattice he hv hu' hv' h]
-  refine D.mapsTo_lattice_iff E (b := b) ?_ hF k j
-  intro x
-  rw [← coordinate_apply, ← coordinate_apply, coordinate_apply_eq_X_smul,
-    coordinate_apply_eq_X_smul, map_smul]
+  exact D.mapsTo_lattice_iff E (b := b) b.map_unitX_smul hF k j
 
 end
 
