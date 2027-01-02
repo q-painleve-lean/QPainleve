@@ -168,10 +168,10 @@ theorem span_image_expansionStep (hz : z • Set.range f = Set.range f)
 recovers the lattices there by taking the span of each recorded step. -/
 theorem lattice_symm_of_expansionStep (hz : z • Set.range f = Set.range f)
     (hsp : span R⸨X⸩ (Set.range f) = ⊤) (k : ℤ)
-    {H : (Fin (r + 1) → Submodule R W) → Prop}
-    (e : CyclicEndFlag p F m a t d L ≃ {C // H C})
-    (he : ∀ D, (e D).val = D.expansionStep f k) (C : {C // H C}) (j : Fin (r + 1)) :
-    ((e.symm C).lattice k j).toSubmodule = span R⟦X⟧ (f '' (C.val j : Set W)) := by
+    {H : Type*} (e : CyclicEndFlag p F m a t d L ≃ H)
+    (read : H → Fin (r + 1) → Submodule R W)
+    (he : ∀ D, read (e D) = D.expansionStep f k) (C : H) (j : Fin (r + 1)) :
+    ((e.symm C).lattice k j).toSubmodule = span R⟦X⟧ (f '' (read C j : Set W)) := by
   have h := (e.symm C).span_image_expansionStep hz hsp k j
   rw [← he, e.apply_symm_apply] at h
   exact h.symm

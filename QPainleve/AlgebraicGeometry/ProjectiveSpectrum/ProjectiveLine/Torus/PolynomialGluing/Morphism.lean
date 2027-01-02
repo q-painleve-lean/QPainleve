@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Extension
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Morphisms in Laurent coordinates
@@ -49,6 +49,17 @@ theorem laurentMap_apply (φ : E(L) ⟶ E(K)) (x : M) :
     L.laurentMap K φ x = K.gluedLaurentEquiv (φ.app U (L.gluedLaurentEquiv.symm x)) := by
   simp only [laurentMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.restrictScalars_apply, Hom.appₗ_apply]
+
+/-- The Laurent map respects scalar multiplication on sheaf morphisms
+whenever the action on the target extends its base module structure. -/
+@[simp] theorem laurentMap_smul [Module R N] [IsScalarTower R R[T;T⁻¹] N]
+    (r : R) (φ : E(L) ⟶ E(K)) :
+    L.laurentMap K (r • φ) = r • L.laurentMap K φ := by
+  let := sectionsBaseModule R E(K) U
+  have := isScalarTower_laurentModule R E(K) 0
+  ext x
+  rw [LinearMap.smul_apply, laurentMap_apply, laurentMap_apply, Hom.smul_app_apply]
+  exact K.gluedLaurentEquiv.map_smul_of_tower r _
 
 @[simp] theorem laurentMap_gluedLaurentEquiv (φ : E(L) ⟶ E(K)) (x : Γ(E(L), U)) :
     L.laurentMap K φ (L.gluedLaurentEquiv x) = K.gluedLaurentEquiv (φ.app U x) := by

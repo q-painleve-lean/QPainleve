@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 
 /-! # Intersections of two submodules spanning the ambient module -/

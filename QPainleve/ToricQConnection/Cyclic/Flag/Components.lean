@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Components
 import QPainleve.LinearAlgebra.Pi.Semiconj
 import TauCeti.Algebra.Module.LinearMap.CompHom
