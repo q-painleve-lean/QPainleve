@@ -31,20 +31,6 @@ local notation "𝒪(" A ")" => (ObjectProperty.FullSubcategory.mk
   inferInstance : InvertibleSheaf (projectiveLine A))
 local notation "p₀" => PrimeSpectrum.comap (algebraMap R K) (⊥ : PrimeSpectrum K)
 
-/-- The Euler characteristic of a field fibre is the fibre degree of
-the original bundle twisted by one. -/
-theorem eulerCharBelow_pullback_eq_fiberDegree_twist_one
-    (E : FiniteLocallyFreeSheaf (projectiveLine R)) :
-    eulerCharBelow K (projectiveLine K) ((pullback π).obj E.obj) 2 =
-      fiberDegree (𝒪(R) ⊙ₗ E) p₀ := by
-  rw [fiberDegree_comap_bot, ← FiniteLocallyFreeSheaf.pullback_obj_obj,
-    eulerCharBelow_eq_degree_twist_one]
-  refine FiniteLocallyFreeSheaf.degree_congr K ?_
-  rw [FiniteLocallyFreeSheaf.pullback_obj_obj]
-  exact (tensorIso (pullbackBaseChangeProjectionTwistingSheafIso R K 1).symm
-    (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj π E))) ≪≫
-      Functor.Monoidal.μIso (pullback π) (𝒪(R)).obj E.obj
-
 namespace PolynomialLattices
 
 attribute [local instance] Submodule.extendedGroup
@@ -71,7 +57,7 @@ theorem finite_and_index_pi_mkQ_baseChange_eq_fiberDegree :
   obtain ⟨hk, hc, he⟩ := finite_and_index_eq_eulerCharBelow_of_equiv
     ((pullback π).obj L.bundle.obj) Δ (L.cohomologyZeroPullbackEquivKer K A p hu hv su sv)
       (L.cokernelEquivCohomologyOnePullback K A p hu hv su sv)
-  exact ⟨hk, hc, he.trans (eulerCharBelow_pullback_eq_fiberDegree_twist_one K L.bundle)⟩
+  exact ⟨hk, hc, he.trans (eulerCharBelow_pullback_eq_fiberDegree_twist_one L.bundle K)⟩
 
 include hu hv in
 /-- At a surjective cut, the degree is the stalk rank of the intersection.
@@ -95,9 +81,8 @@ theorem fiberDegree_twist_one_eq_rankAtStalk
     (Submodule.baseChange_iInf_of_surjective_pi_mkQ k A hs) (hi.lTensor_injective k)
   have he := (L.finite_and_index_pi_mkQ_baseChange_eq_fiberDegree k A p hu hv h₀ h₁).2.2
   rw [index_of_surjective (Submodule.surjective_pi_mkQ_baseChange k A hs),
-    ker_pi, iInf_congr fun i ↦ Submodule.ker_mkQ ((A i).baseChange k), ← e.finrank_eq] at he
-  rw [← hz, ← he, ← Module.rankAtStalk_baseChange, Module.rankAtStalk_eq_finrank_of_free]
-  rfl
+    ker_pi, iInf_congr fun i ↦ Submodule.ker_mkQ ((A i).baseChange k), ← e.finrank_eq, hz] at he
+  rw [← he, Module.rankAtStalk_eq]
 
 end PolynomialLattices
 

@@ -35,38 +35,7 @@ local notation "V" => Functor.obj (pullback (baseChangeProjection R S))
 
 attribute [local instance] Scheme.algebraOfOver sectionsBaseModule Submodule.extendedGroup
 
-/-- On the overlap, sections of the pullback are the scalar extension
-of the Laurent module, without choosing coordinates on that extension. -/
-def tensorEquivPullbackLaurent : S ⊗[R] M ≃ₗ[S] Γ(V, U) := by
-  let := Module.compHom Γ(V, U) (algebraMap R S)
-  have := IsScalarTower.of_compHom R S Γ(V, U)
-  exact (L.isBaseChange_pullbackLaurent S).equiv
-
-local notation "e" => tensorEquivPullbackLaurent L S
-
-@[simp] theorem tensorEquivPullbackLaurent_tmul (s : S) (m : M) :
-    e (s ⊗ₜ[R] m) = s • L.pullbackLaurent S m := by
-  let := Module.compHom Γ(V, U) (algebraMap R S)
-  have := IsScalarTower.of_compHom R S Γ(V, U)
-  exact (L.isBaseChange_pullbackLaurent S).equiv_tmul s m
-
-@[simp] theorem tensorEquivPullbackLaurent_symm_apply (m : M) :
-    (e).symm (L.pullbackLaurent S m) = 1 ⊗ₜ[R] m := by
-  rw [LinearEquiv.symm_apply_eq, tensorEquivPullbackLaurent_tmul, one_smul]
-
-/-- Chart membership on the pullback uses the image of the tensor of
-the original chart, even when the coefficient extension is not flat. -/
-theorem mem_baseChange_baseChart_iff (j : Fin 2) (x : S ⊗[R] M) :
-    x ∈ (L.baseChart j).baseChange S ↔ e x ∈ range
-      (sectionsRestrictionLinear V (homOfLE (inf_basicOpen_coord_le S j))) := by
-  let := Module.compHom Γ(V, U) (algebraMap R S)
-  have := IsScalarTower.of_compHom R S Γ(V, U)
-  simp only [LinearMap.mem_range, sectionsRestrictionLinear_apply]
-  change _ ↔ e x ∈ chartRange S V j
-  rw [chartRange_pullback_eq_span_pullbackLaurent, ← coe_baseChart,
-    (L.isBaseChange_pullbackLaurent S).span_image_eq_map_baseChange]
-  change _ ↔ e x ∈ Submodule.map (e).toLinearMap _
-  rw [mem_map_equiv, LinearEquiv.symm_apply_apply]
+local notation "e" => PolynomialLattices.tensorEquivPullbackLaurent S L
 
 variable {ι : Type*} (A : ι → Submodule R M) (p : ι → Prop)
     (hu : ∀ x, (∀ i, p i → x ∈ A i) ↔ x ∈ L.chart 0)
@@ -159,6 +128,11 @@ theorem cokernelEquivCohomologyOnePullback_mk (w z : S ⊗[R] M)
     L.cokernelEquivCohomologyOnePullback S A p hu hv su sv (Submodule.Quotient.mk y) =
       mayerVietorisBoundaryLinear V D(0) D(1) hU (e (z - w)) :=
   cokernelPiEquivCohomologyOne_mk hU e a p h₀ h₁ hδ s₀ s₁ w z y hw hz
+
+theorem cokernelEquivCohomologyOnePullback_symm_apply (s : Cohomology V 1) :
+    (L.cokernelEquivCohomologyOnePullback S A p hu hv su sv).symm s =
+      cohomologyOneToCokernelPi hU e a p h₀ h₁ hδ s := by
+  rw [cokernelEquivCohomologyOnePullback, cokernelPiEquivCohomologyOne_symm_apply]
 
 @[simp] theorem cokernelEquivCohomologyOnePullback_symm_boundary (s : Γ(V, U)) :
     (L.cokernelEquivCohomologyOnePullback S A p hu hv su sv).symm

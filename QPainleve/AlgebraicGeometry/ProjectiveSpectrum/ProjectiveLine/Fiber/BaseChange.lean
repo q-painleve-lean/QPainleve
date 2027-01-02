@@ -6,14 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.Hilbert
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 
 /-! # Base change for the rank and degree on projective-line fibres -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory Module TensorProduct Filter AlgebraicGeometry
-open AlgebraicGeometry.Scheme.Modules
+open CategoryTheory MonoidalCategory MonoidalLeftAction Module TensorProduct Filter
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
@@ -81,5 +82,19 @@ theorem fiberDegree_comap_bot :
   rw [← rankAtStalk_baseChange, rankAtStalk_eq_finrank_of_free, Pi.natCast_apply,
     Nat.cast_id, h' K x, fiberRank_comap_bot E K x] at he
   exact (add_right_cancel he).symm
+
+/-- The Euler characteristic of a field fibre is the fibre degree of
+the original bundle twisted by one. -/
+theorem eulerCharBelow_pullback_eq_fiberDegree_twist_one :
+    eulerCharBelow K (projectiveLine K) ((pullback (baseChangeProjection R K)).obj E.obj) 2 =
+      fiberDegree ((ObjectProperty.FullSubcategory.mk 𝒪(R,1) inferInstance :
+        InvertibleSheaf (projectiveLine R)) ⊙ₗ E) p(K) := by
+  rw [fiberDegree_comap_bot, ← FiniteLocallyFreeSheaf.pullback_obj_obj,
+    eulerCharBelow_eq_degree_twist_one]
+  refine FiniteLocallyFreeSheaf.degree_congr K ?_
+  rw [FiniteLocallyFreeSheaf.pullback_obj_obj]
+  exact (tensorIso (pullbackBaseChangeProjectionTwistingSheafIso R K 1).symm
+    (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj (baseChangeProjection R K) E))) ≪≫
+      Functor.Monoidal.μIso (pullback (baseChangeProjection R K)) 𝒪(R,1) E.obj
 
 end TauCeti.AlgebraicGeometry.projectiveLine

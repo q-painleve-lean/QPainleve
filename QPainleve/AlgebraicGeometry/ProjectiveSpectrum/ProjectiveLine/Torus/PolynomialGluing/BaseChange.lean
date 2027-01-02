@@ -37,7 +37,7 @@ local notation "B(" M ")" => Functor.obj (pullback π) M
 
 attribute [local instance] Scheme.algebraOfOver
 
-open scoped TorusAtZero
+open scoped TensorProduct TorusAtZero
 
 namespace PolynomialLattices
 
@@ -109,6 +109,48 @@ theorem chartRange_pullback_eq_span_pullbackLaurent (i : Fin 2) :
   rw [chartRange_pullback_eq_span_baseChangeTorusSections,
     ← L.gluedLaurentEquiv_image_chartRange, Set.image_image]
   simp only [pullbackLaurent_apply, LinearEquiv.symm_apply_apply]
+
+/-- On the overlap, sections of the pullback are the scalar extension
+of the Laurent module, without choosing coordinates on that extension. -/
+def tensorEquivPullbackLaurent :
+    letI := sectionsBaseModule S V U(S)
+    S ⊗[R] M ≃ₗ[S] Γ(V, U(S)) := by
+  let := sectionsBaseModule S V U(S)
+  let := Module.compHom Γ(V, U(S)) (algebraMap R S)
+  have := IsScalarTower.of_compHom R S Γ(V, U(S))
+  exact (L.isBaseChange_pullbackLaurent S).equiv
+
+@[simp] theorem tensorEquivPullbackLaurent_tmul (s : S) (m : M) :
+    letI := sectionsBaseModule S V U(S)
+    L.tensorEquivPullbackLaurent S (s ⊗ₜ[R] m) = s • L.pullbackLaurent S m := by
+  let := sectionsBaseModule S V U(S)
+  let := Module.compHom Γ(V, U(S)) (algebraMap R S)
+  have := IsScalarTower.of_compHom R S Γ(V, U(S))
+  exact (L.isBaseChange_pullbackLaurent S).equiv_tmul s m
+
+@[simp] theorem tensorEquivPullbackLaurent_symm_apply (m : M) :
+    letI := sectionsBaseModule S V U(S)
+    (L.tensorEquivPullbackLaurent S).symm (L.pullbackLaurent S m) = 1 ⊗ₜ[R] m := by
+  let := sectionsBaseModule S V U(S)
+  rw [LinearEquiv.symm_apply_eq, tensorEquivPullbackLaurent_tmul, one_smul]
+
+/-- Chart membership on the pullback uses the image of the tensor of
+the original chart, even when the coefficient extension is not flat. -/
+theorem mem_baseChange_baseChart_iff (j : Fin 2) (x : S ⊗[R] M) :
+    letI := sectionsBaseModule S V U(S)
+    x ∈ (L.baseChart j).baseChange S ↔
+      L.tensorEquivPullbackLaurent S x ∈ LinearMap.range
+        (sectionsRestrictionLinear V (homOfLE (inf_basicOpen_coord_le S j))) := by
+  let := sectionsBaseModule S V U(S)
+  let := Module.compHom Γ(V, U(S)) (algebraMap R S)
+  have := IsScalarTower.of_compHom R S Γ(V, U(S))
+  simp only [LinearMap.mem_range, sectionsRestrictionLinear_apply]
+  change _ ↔ L.tensorEquivPullbackLaurent S x ∈ chartRange S V j
+  rw [chartRange_pullback_eq_span_pullbackLaurent, ← coe_baseChart,
+    (L.isBaseChange_pullbackLaurent S).span_image_eq_map_baseChange]
+  change _ ↔ L.tensorEquivPullbackLaurent S x ∈
+    Submodule.map (L.tensorEquivPullbackLaurent S).toLinearMap _
+  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
 
 /-- Maps from the pullback agree if they agree on the original common
 module. The target need only have injective restrictions to the torus. -/
