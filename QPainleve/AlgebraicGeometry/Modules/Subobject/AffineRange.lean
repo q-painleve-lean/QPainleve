@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
 import TauCeti.Algebra.Category.ModuleCat.Subobject
