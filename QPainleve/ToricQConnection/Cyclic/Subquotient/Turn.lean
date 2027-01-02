@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # The raw turn on the cyclic quotient -/

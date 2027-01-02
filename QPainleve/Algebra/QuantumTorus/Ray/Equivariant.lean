@@ -61,15 +61,26 @@ variable (hu : IsPrimitive v)
 
 include hu
 
-/-- Translating by a character of any prescribed degree preserves and
-reflects inclusion. -/
-theorem IsRayEquivariant.le_iff_add (k l n : ℤ) : P k ≤ P l ↔ P (k + n) ≤ P (l + n) := by
+/-- Translating two equivariant rows by the same degree preserves and
+reflects inclusion between their steps. -/
+theorem IsRayEquivariant.le_iff_add_of_equivariant {Q : ℤ → Submodule R M}
+    (hq : IsRayEquivariant a v Q) (k l n : ℤ) :
+    P k ≤ Q l ↔ P (k + n) ≤ Q (l + n) := by
   obtain ⟨m, hm⟩ := isPrimitive_def.mp hu
   have hv : (n • m) v = n := by simp [hm]
-  have hs := (isRayEquivariant_def _ _ _).mp hp (n • m)
   have hi := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd (n • m))).map a
-  rw [← hv, ← hs k, ← hs l]
+  rw [← hv, ← (isRayEquivariant_def _ _ _).mp hp (n • m) k,
+    ← (isRayEquivariant_def _ _ _).mp hq (n • m) l]
   exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)).symm
+
+/-- Two equivariant rows along a primitive ray coincide if they agree at
+one index. The test index need not be zero. -/
+theorem IsRayEquivariant.eq_of_apply_eq {Q : ℤ → Submodule R M}
+    (hq : IsRayEquivariant a v Q) {k : ℤ} (he : P k = Q k) : P = Q := by
+  funext n
+  apply le_antisymm
+  · simpa only [add_sub_cancel] using (hp.le_iff_add_of_equivariant hu hq k k (n - k)).mp he.le
+  · simpa only [add_sub_cancel] using (hq.le_iff_add_of_equivariant hu hp k k (n - k)).mp he.ge
 
 variable (ha : Antitone P)
 
@@ -80,7 +91,7 @@ grade vanishes, in which case every step is equal. -/
 theorem IsRayEquivariant.le_iff (k l : ℤ) : P k ≤ P l ↔ (P 0 ≠ P 1 → l ≤ k) := by
   have hs (n : ℤ) : P 0 ≤ P 1 ↔ P n ≤ P (n + 1) := by
     rw [add_comm n 1]
-    simpa only [zero_add] using hp.le_iff_add hu 0 1 n
+    simpa only [zero_add] using hp.le_iff_add_of_equivariant hu hp 0 1 n
   constructor
   · intro h hne
     by_contra! hlt

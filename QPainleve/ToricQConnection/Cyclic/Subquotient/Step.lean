@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Automorphism
-public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Kernel.Image
 import QPainleve.Algebra.Group.Action.Pow
 

@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import TauCeti.RingTheory.Patching.ExactSquare
-public import Mathlib.RingTheory.IsTensorProduct
+import TauCeti.Algebra.Module.LocalizedModule.Submodule
 import TauCeti.LinearAlgebra.LinearMap.BaseChange
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -59,5 +58,15 @@ theorem mem_range_iff_mem_span (h : ExactSquare A B C D)
         (hu.trans (hv.symm.trans (liftBaseChange_rTensor_algebraLinearMap D g v).symm))))
   rw [patchingDiagonal_apply, Prod.mk.injEq] at hm
   exact ⟨m, hi.equiv.symm.injective ((hi.equiv_symm_apply m).trans hm.1)⟩
+
+/-- In a patching square, extension of a spanning submodule reflects
+membership. Neither the submodule nor the ambient module needs to be finite projective. -/
+theorem mem_span_image_iff [Module C M] [IsScalarTower A C M] (h : ExactSquare A B C D)
+    (S : Submonoid A) [IsLocalization S C] {f : M →ₗ[C] P} (hf : IsBaseChange D f)
+    (L : Submodule A M) (hL : Submodule.span C (L : Set M) = ⊤) (x : M) :
+    f x ∈ Submodule.span B (f '' L) ↔ x ∈ L := by
+  have hp := L.isBaseChange_subtype_of_span_eq_top S hL
+  simpa only [Set.range_comp, Submodule.range_subtype, ← LinearMap.coe_range] using
+    (h.symm.mem_range_iff_mem_span hp hf x).symm
 
 end TauCeti.ExactSquare

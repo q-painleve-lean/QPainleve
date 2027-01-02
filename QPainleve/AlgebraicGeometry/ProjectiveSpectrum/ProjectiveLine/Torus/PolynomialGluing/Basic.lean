@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Span
 import QPainleve.Algebra.Module.Projective.CompHom
+import QPainleve.Algebra.Polynomial.Laurent.Action
 import QPainleve.RingTheory.Pure.Localization
 import QPainleve.RingTheory.Pure.Polynomial
 import QPainleve.RingTheory.Pure.ScalarAction
@@ -50,6 +51,27 @@ theorem chartPolynomialModule_X_smul (i : Fin 2) (x : M) :
     (Polynomial.X : Polynomial R) • x = (T (if i = 0 then 1 else -1) : R[T;T⁻¹]) • x := by
   rw [chartPolynomialModule_smul, Polynomial.aeval_X]
 
+open scoped Pointwise in
+/-- The two chart parameters transport membership by opposite shifts. -/
+theorem chartPolynomialModule_X_smul_mem_iff_of_shift {R M ι : Type*}
+    [CommSemiring R] [AddCommMonoid M] [Module R M] [Module R[T;T⁻¹] M]
+    [IsScalarTower R R[T;T⁻¹] M] [AddGroup ι] {P : ι → Submodule R M} {b : ι}
+    (i : Fin 2) (hs : ∀ n, (T 1 : R[T;T⁻¹]) • P n = P (n + b)) (n : ι) (x : M) :
+    letI := chartPolynomialModule R M i
+    (Polynomial.X : Polynomial R) • x ∈ P (n + (if i = 0 then (1 : ℤ) else -1) • b) ↔
+      x ∈ P n := by
+  let := chartPolynomialModule R M i
+  rw [chartPolynomialModule_X_smul]
+  exact Submodule.T_smul_mem_iff_of_shift hs _ n x
+
+/-- Either chart parameter acts invertibly on the Laurent module. -/
+theorem bijective_chartPolynomialModule_X_smul (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    Function.Bijective fun x : M ↦ (Polynomial.X : Polynomial R) • x := by
+  let := chartPolynomialModule R M i
+  simp only [chartPolynomialModule_X_smul]
+  exact MulAction.bijective (unitOfInvertible (T (if i = 0 then 1 else -1) : R[T;T⁻¹]))
+
 /-- The chart action is compatible with the original base scalars. -/
 theorem isScalarTower_chartPolynomialModule [Module R M] [IsScalarTower R R[T;T⁻¹] M]
     (i : Fin 2) :
@@ -74,6 +96,31 @@ structure PolynomialLattices where
 
 variable {R M}
 
+namespace PolynomialLattices
+
+variable [Module R M] [IsScalarTower R R[T;T⁻¹] M] (L : PolynomialLattices R M)
+
+/-- The chart over the common coefficient ring, forgetting the choice of
+polynomial coordinate. -/
+def baseChart (i : Fin 2) : Submodule R M :=
+  letI := chartPolynomialModule R M i
+  letI := isScalarTower_chartPolynomialModule R M i
+  (L.chart i).restrictScalars R
+
+/-- Express the base chart as the restriction of the polynomial lattice. -/
+theorem baseChart_eq_restrictScalars (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := isScalarTower_chartPolynomialModule R M i
+    L.baseChart i = (L.chart i).restrictScalars R := by rfl
+
+@[simp] theorem mem_baseChart (i : Fin 2) {x : M} : x ∈ L.baseChart i ↔ x ∈ L.chart i :=
+  by rfl
+
+@[simp] theorem coe_baseChart (i : Fin 2) : (L.baseChart i : Set M) = (L.chart i : Set M) :=
+  by rfl
+
+end PolynomialLattices
+
 /-- Two lattice pairs agree when their submodules agree in each chart. -/
 @[ext] theorem PolynomialLattices.ext {L K : PolynomialLattices R M}
     (h : ∀ i, L.chart i = K.chart i) : L = K := by
@@ -84,18 +131,36 @@ variable {R M}
 
 end
 
-namespace PolynomialLattices
-
 variable (R : Type u) [CommRing R]
 
 local notation "P" => projectiveLine R
-local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
-local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
-local notation "U" => D(0) ⊓ D(1)
+local notation "D₀(" A "," i ")" =>
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule A (Fin 2 → A)) (coord A i)
+local notation "U₀(" A ")" => D₀(A,0) ⊓ D₀(A,1)
+local notation "D(" i ")" => D₀(R,i)
+local notation "U" => U₀(R)
 
 attribute [local instance] Scheme.algebraOfOver
 
 open scoped TorusAtZero
+
+/-- At either end, the polynomial action on torus sections factors through the
+Laurent action in the coordinate of that chart. -/
+theorem isScalarTower_chartPolynomialModule_laurentModuleAt (M : (projectiveLine R).Modules)
+    (i : Fin 2) :
+    letI := chartPolynomialModule R Γ(M, U) i
+    letI := laurentModuleAt R M i
+    IsScalarTower (Polynomial R) R[T;T⁻¹] Γ(M, U) := by
+  let := chartPolynomialModule R Γ(M, U) i
+  let := laurentModuleAt R M i
+  apply IsScalarTower.of_algebraMap_smul
+  intro p x
+  change Polynomial.toLaurent p • x = p • x
+  rw [laurentModuleAt_smul R M i, chartPolynomialModule_smul,
+    ← torusCoordinateAlgEquiv_zero_symm_restrict_affineCoordinateAlgEquiv,
+    laurentModuleAt_smul R M 0, AlgEquiv.apply_symm_apply, restrict_affineCoordinateAlgEquiv]
+
+namespace PolynomialLattices
 
 section
 
@@ -147,6 +212,8 @@ theorem isLocalizedModule_iff_span_eq_top (i : Fin 2) :
   exact iff_of_eq (congrArg (fun s : Set M ↦ Submodule.span Γ(P, U) s = ⊤) Subtype.range_coe)
 
 end
+
+section
 
 variable {R} {M : Type u} [AddCommGroup M] [Module R[T;T⁻¹] M] (L : PolynomialLattices R M)
 
@@ -261,6 +328,28 @@ theorem mem_chart_iff_mem_range (j : Fin 2) (x : M) :
   simp only [sectionsRestrictionLinear_apply]
   exact Set.mem_image_iff_of_inverse L.gluedLaurentEquiv.symm_apply_apply
     L.gluedLaurentEquiv.apply_symm_apply
+
+end
+
+section
+
+variable {M : (projectiveLine R).Modules} (J : PolynomialLattices R Γ(M, U₀(R)))
+
+local notation "V" => ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle J)
+
+/-- For lattices inside torus sections, the common Laurent identification
+is linear over the intrinsic ring of functions on the torus. -/
+def gluedSectionsEquiv : Γ(V, U) ≃ₗ[Γ(P, U)] Γ(M, U) :=
+  J.gluedLaurentEquiv.toAddEquiv.toLinearEquiv
+    (map_smul_of_laurentLinear R V M 0 J.gluedLaurentEquiv.toLinearMap)
+
+@[simp] theorem gluedSectionsEquiv_apply (x : Γ(V, U)) :
+    J.gluedSectionsEquiv R x = J.gluedLaurentEquiv x := by rfl
+
+@[simp] theorem gluedSectionsEquiv_symm_apply (x : Γ(M, U)) :
+    (J.gluedSectionsEquiv R).symm x = J.gluedLaurentEquiv.symm x := by rfl
+
+end
 
 end PolynomialLattices
 

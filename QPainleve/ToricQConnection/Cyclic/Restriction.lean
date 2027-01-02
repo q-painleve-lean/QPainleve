@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 import TauCeti.Algebra.Group.Action.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.End.Basic

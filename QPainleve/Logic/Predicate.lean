@@ -39,4 +39,16 @@ theorem iff_of_forall_of_unique_exception {ι : Sort*} {P Q : ι → Prop}
   · exact hs j hj
   · exact hu i j h hj ▸ hi
 
+/-- When at most one witness satisfies `Q`, existence for each individual
+test gives a unique witness passing all tests in a nonempty family. -/
+theorem existsUnique_forall_of_subsingleton {X Y : Sort*} [Nonempty Y]
+    {Q : X → Prop} {T : X → Y → Prop}
+    (hu : ∀ x y, Q x → Q y → x = y) (h : ∀ j, ∃ x, Q x ∧ T x j) :
+    ∃! x, Q x ∧ ∀ j, T x j := by
+  obtain ⟨j⟩ := ‹Nonempty Y›
+  obtain ⟨x, hx, _⟩ := h j
+  refine ⟨x, ⟨hx, fun l ↦ ?_⟩, fun y hy ↦ hu y x hy.1 hx⟩
+  obtain ⟨y, hy, ht⟩ := h l
+  exact hu y x hy hx ▸ ht
+
 end QPainleve

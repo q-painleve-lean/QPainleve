@@ -71,6 +71,40 @@ end AlgebraicGeometry.Scheme.Hom
 
 namespace AlgebraicGeometry.Scheme.Modules
 
+section
+
+variable {X : Scheme.{u}}
+
+attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
+
+local notation "φ(" V ")" =>
+  CategoryTheory.Iso.commRingCatIsoToRingEquiv
+    (asIso (Scheme.Hom.appLE (Scheme.Opens.ι V) V ⊤ (ge_of_eq (Scheme.Opens.ι_preimage_self V))))
+
+/-- Sections on an open identify semilinearly with global sections of the
+pullback along its inclusion, over the canonical isomorphism of rings. -/
+noncomputable def pullbackSectionsEquiv (U : X.Opens) (M : X.Modules) :
+    Γ(M, U) ≃ₛₗ[(φ(U) : Γ(X, U) →+* Γ(U.toScheme, ⊤))] Γ((pullback U.ι).obj M, ⊤) :=
+  LinearEquiv.ofBijective
+    (σ₁₂ := (φ(U) : Γ(X, U) →+* Γ(U.toScheme, ⊤)))
+    (U.ι.pullbackSectionsLE M U ⊤ U.ι_preimage_self.ge) (M.bijective_pullbackSectionsLE_ι U ⊤ rfl)
+
+@[simp↓] theorem pullbackSectionsEquiv_apply (U : X.Opens) (M : X.Modules) (s : Γ(M, U)) :
+    pullbackSectionsEquiv U M s = U.ι.pullbackSectionsLE M U ⊤ U.ι_preimage_self.ge s := by
+  rfl
+
+@[simp↓] theorem pullbackSectionsEquiv_symm_pullbackSectionsLE
+    (U : X.Opens) (M : X.Modules) (s : Γ(M, U)) :
+    (pullbackSectionsEquiv U M).symm (U.ι.pullbackSectionsLE M U ⊤ U.ι_preimage_self.ge s) = s :=
+  (pullbackSectionsEquiv U M).symm_apply_apply s
+
+@[simp↓] theorem pullbackSectionsLE_pullbackSectionsEquiv_symm
+    (U : X.Opens) (M : X.Modules) (s : Γ((pullback U.ι).obj M, ⊤)) :
+    U.ι.pullbackSectionsLE M U ⊤ U.ι_preimage_self.ge ((pullbackSectionsEquiv U M).symm s) = s :=
+  (pullbackSectionsEquiv U M).apply_symm_apply s
+
+end
+
 /-- Compose two comparisons of pulled-back sections after transporting the first section
 and identifying the two parenthesizations of the composite. -/
 theorem pullback_step {A B C D : Scheme.{u}} (s : A ⟶ B) (g : B ⟶ C)
