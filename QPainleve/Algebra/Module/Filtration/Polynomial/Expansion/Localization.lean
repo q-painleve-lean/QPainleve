@@ -10,7 +10,6 @@ import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
-import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
 # Puncturing a simultaneous completion
@@ -92,61 +91,6 @@ cut, also those strictly larger than the one used for completion. -/
     (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) hex l x
 
 end Single
-
-section Span
-
-variable (c : {i // 0 < b i} → ℤ)
-    {V : {i // 0 < b i} → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R[X] (V i)]
-    [∀ i, Module R⟦X⟧ (V i)] [∀ i, IsScalarTower R[X] R⟦X⟧ (V i)]
-    (j : ∀ i, AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i (c i)) →ₗ[R⟦X⟧] V i)
-    {H : Submodule R[X] M} (hH : H ≤ ⨅ i, positiveStep ha hs i (c i))
-
-local notation "row(" i ")" => P i (c i)
-local notation "toRow(" i ")" => Submodule.inclusion
-  (le_trans hH (iInf_le (fun l : Pos ↦ row(l)) i))
-
-include hH in
-/-- The expanded simultaneous cut spans the full product of the row
-images. The hypothesis on the completed diagonal asks only for generation. -/
-theorem span_image_pi_positiveStepExpansion
-    (e : ∀ i, M →ₗ[R[X]] V i)
-    (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
-      ((j i).restrictScalars R[X]).comp (of I _))
-    (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
-      (of I ↥row(i)).comp toRow(i))) = ⊤) :
-    span R⟦X⟧ ((LinearMap.pi e) '' (H : Set M)) =
-      Submodule.pi Set.univ (fun i ↦ LinearMap.range (j i)) := by
-  let f := LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp toRow(i)
-  have hcomp : (LinearMap.pi e) '' (H : Set M) = LinearMap.piMap j '' Set.range f := by
-    rw [Set.image_eq_range, ← Set.range_comp]
-    congr 1
-    ext x i
-    exact LinearMap.congr_fun (he i) (toRow(i) x)
-  rw [hcomp, ← Submodule.map_span, show span R⟦X⟧ (Set.range f) = ⊤ from h, Submodule.map_top,
-    LinearMap.range_piMap]
-
-include hH in
-/-- The simultaneous span is the product of the individual cut spans,
-even when the index set is infinite. -/
-theorem span_image_pi_positiveStepExpansion_eq_pi_span
-    (e : ∀ i, M →ₗ[R[X]] V i)
-    (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
-      ((j i).restrictScalars R[X]).comp (of I _))
-    (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
-      (of I ↥row(i)).comp toRow(i))) = ⊤) :
-    span R⟦X⟧ ((LinearMap.pi e) '' (H : Set M)) =
-      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (e i '' (F i (c i) : Set M))) := by
-  have hspl := span_image_pi_positiveStepExpansion ha hs c j hH e he h
-  refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
-  · rintro _ ⟨x, hx, rfl⟩ i _
-    exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.trans (iInf_le _ i)) hx), rfl⟩
-  · intro y hy i _
-    have hle : span R⟦X⟧ (e i '' (F i (c i) : Set M)) ≤ LinearMap.range (j i) := by
-      rw [image_positiveStep_eq_image_range_of ha hs i (he i)]
-      exact span_le.mpr (Set.image_subset_range _ _)
-    exact hle (hy i (Set.mem_univ _))
-
-end Span
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = ⊤)
