@@ -113,6 +113,6 @@ theorem mapsTo_transverseLattices_iff (hv : Function.Injective v) {g : M →ₗ[
   let := action(a,M)
   let := action(b,M')
   simp only [Fin.forall_fin_two, coe_transverseLattices_chart, ↓reduceIte, one_ne_zero]
-  exact mapsTo_halfSpaces_iff hg hb hv hu he he' ha ha' hex hf c c'
+  exact mapsTo_halfSpaces_iff hg hb hv hu he he' ha hex hf c c'
 
 end QPainleve.IntegralTorus

@@ -20,7 +20,7 @@ choice of bases and without assuming the kernel commutes with base change.
 public noncomputable section
 
 open scoped Pointwise
-open CategoryTheory Module Submodule TauCeti Function LinearMap.GeneralLinearGroup
+open CategoryTheory Module Submodule TauCeti Function
 
 namespace QPainleve.IntegralTorus.RayModule
 
@@ -46,19 +46,11 @@ local notation "B" => (D(a) →ₗ[R] W(a)) × (D(bF) →ₗ[R] W(bF))
 def homEquations : A →ₗ[R] B :=
   (intersectionStepDefect (b := a) (T := p(X).X.val) (S := p(Y).X.val)
     X.antitone Y.antitone
-    (fun i n ↦ by
-      have hmap := (X.equivariant i).X_smul X.action hm (n - a i)
-      simp only [Function.comp_apply, sub_add_cancel] at hmap
-      rw [← hmap]
-      exact comap_map_eq_of_injective (toLinearEquiv p(X).X).injective _)
+    (fun i ↦ (X.equivariant i).comap_X hm)
     (fun i n ↦ ((Y.equivariant i).X_smul Y.action hm n).le) c c).prod
   (intersectionStepDefect (b := bF) (T := p(X).F.val) (S := p(Y).F.val)
     X.antitone Y.antitone
-    (fun i n ↦ by
-      have hmap := (X.equivariant i).F_smul X.action hm (n - bF i)
-      simp only [Function.comp_apply, sub_add_cancel] at hmap
-      rw [← hmap]
-      exact comap_map_eq_of_injective (toLinearEquiv p(X).F).injective _)
+    (fun i ↦ (X.equivariant i).comap_F hm)
     (fun i n ↦ ((Y.equivariant i).F_smul Y.action hm n).le) c c)
 
 local notation "Δ" => homEquations X Y hm c
@@ -66,30 +58,18 @@ local notation "Δ" => homEquations X Y hm c
 theorem homEquations_def : Δ =
     (intersectionStepDefect (b := a) (T := p(X).X.val) (S := p(Y).X.val)
       X.antitone Y.antitone
-      (fun i n ↦ by
-        have hmap := (X.equivariant i).X_smul X.action hm (n - a i)
-        simp only [Function.comp_apply, sub_add_cancel] at hmap
-        rw [← hmap]
-        exact comap_map_eq_of_injective (toLinearEquiv p(X).X).injective _)
+      (fun i ↦ (X.equivariant i).comap_X hm)
       (fun i n ↦ ((Y.equivariant i).X_smul Y.action hm n).le) c c).prod
     (intersectionStepDefect (b := bF) (T := p(X).F.val) (S := p(Y).F.val)
       X.antitone Y.antitone
-      (fun i n ↦ by
-        have hmap := (X.equivariant i).F_smul X.action hm (n - bF i)
-        simp only [Function.comp_apply, sub_add_cancel] at hmap
-        rw [← hmap]
-        exact comap_map_eq_of_injective (toLinearEquiv p(X).F).injective _)
+      (fun i ↦ (X.equivariant i).comap_F hm)
       (fun i n ↦ ((Y.equivariant i).F_smul Y.action hm n).le) c c) := by rfl
 
 /-- Evaluate the coordinate-operator equation in the ambient module. -/
 @[simp] theorem coe_homEquations_fst_apply (f : A) (x : D(a)) :
     ((Δ f).1 x).val =
-      (f ⟨p(X).X • x.val, (inf_comap_intersectionStep X.antitone (fun i n ↦ by
-        have hmap := (X.equivariant i).X_smul X.action hm (n - a i)
-        simp only [Function.comp_apply, sub_add_cancel] at hmap
-        rw [← hmap]
-        exact comap_map_eq_of_injective (toLinearEquiv p(X).X).injective _) c).ge
-        x.prop |>.2⟩).val -
+      (f ⟨p(X).X • x.val, (inf_comap_intersectionStep X.antitone
+        (fun i ↦ (X.equivariant i).comap_X hm) c).ge x.prop |>.2⟩).val -
         p(Y).X •
           (f ⟨x.val, antitone_intersectionStep X.step X.antitone le_sup_left x.prop⟩).val := by
   rw [homEquations_def, LinearMap.prod_apply]
@@ -98,12 +78,8 @@ theorem homEquations_def : Δ =
 /-- Evaluate the shift-operator equation in the ambient module. -/
 @[simp] theorem coe_homEquations_snd_apply (f : A) (x : D(bF)) :
     ((Δ f).2 x).val =
-      (f ⟨p(X).F • x.val, (inf_comap_intersectionStep X.antitone (fun i n ↦ by
-        have hmap := (X.equivariant i).F_smul X.action hm (n - bF i)
-        simp only [Function.comp_apply, sub_add_cancel] at hmap
-        rw [← hmap]
-        exact comap_map_eq_of_injective (toLinearEquiv p(X).F).injective _) c).ge
-        x.prop |>.2⟩).val -
+      (f ⟨p(X).F • x.val, (inf_comap_intersectionStep X.antitone
+        (fun i ↦ (X.equivariant i).comap_F hm) c).ge x.prop |>.2⟩).val -
         p(Y).F •
           (f ⟨x.val, antitone_intersectionStep X.step X.antitone le_sup_left x.prop⟩).val := by
   rw [homEquations_def, LinearMap.prod_apply]
@@ -170,11 +146,6 @@ def homEquivKer : (X ⟶ Y) ≃ₗ[R] LinearMap.ker (Δ) := by
 @[simp] theorem restrictHom_homEquivKer_symm (f : LinearMap.ker (Δ)) :
     restrictHom X Y c ((homEquivKer X Y hm c hv hu hb hs hc hx hd).symm f) = f.val := by
   rw [← homEquivKer_apply X Y hm c hv hu hb hs hc hx hd, LinearEquiv.apply_symm_apply]
-
-include hm hv hu hb hs hc hx hd in
-/-- Restriction to a cut with room for both shifts is injective on morphisms. -/
-theorem restrictHom_injective : Injective (restrictHom X Y c) :=
-  fun _ _ h ↦ (homEquivKer X Y hm c hv hu hb hs hc hx hd).injective (Subtype.ext h)
 
 include hv hu hb hs hc hx hd in
 /-- The image of restriction on a sufficiently loose cut is exactly the kernel

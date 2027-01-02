@@ -16,6 +16,15 @@ open Module TauCeti
 
 namespace Orientation
 
+/-- Two primitive vectors in an oriented rank-two lattice with zero intersection
+number agree up to sign. -/
+theorem eq_or_eq_neg_of_intersectionForm_eq_zero {N : Type*} [AddCommGroup N] [Free ℤ N]
+    (o : Orientation ℤ N (Fin 2)) (h : finrank ℤ N = 2)
+    {v w : N} (hv : IsPrimitive v) (hw : IsPrimitive w)
+    (h0 : o.intersectionForm v w = 0) : v = w ∨ v = -w := by
+  apply (Slope.mk_eq_mk_iff hv hw).mp
+  rw [← Slope.distance_eq_zero_iff h, o.slope_distance_mk_mk, h0, Int.natAbs_zero]
+
 /-- The two primitive rays in the kernel of a primitive character. -/
 theorem eq_transverse_or_neg_of_apply_eq_zero {N : Type*} [AddCommGroup N] [Free ℤ N]
     (o : Orientation ℤ N (Fin 2)) (h : finrank ℤ N = 2)
@@ -23,9 +32,8 @@ theorem eq_transverse_or_neg_of_apply_eq_zero {N : Type*} [AddCommGroup N] [Free
     v = o.transverse h x ∨ v = -o.transverse h x := by
   have ht := o.isPrimitive_of_intersectionForm_eq_one_right
     ((o.intersectionForm_transverse h x w).trans hw)
-  apply (Slope.mk_eq_mk_iff hv ht).mp
-  rw [← Slope.distance_eq_zero_iff h, o.slope_distance_mk_mk, o.intersectionForm_transverse,
-    hx, Int.natAbs_zero]
+  exact o.eq_or_eq_neg_of_intersectionForm_eq_zero h hv ht
+    ((o.intersectionForm_transverse h x v).trans hx)
 
 /-- A vector primitive when in the kernel has nonzero character value
 if it lies on neither of the two transverse rays. -/

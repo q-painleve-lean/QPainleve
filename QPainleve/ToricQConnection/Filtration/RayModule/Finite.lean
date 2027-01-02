@@ -91,10 +91,10 @@ theorem exists_forall_finite_projective_homEquations_terms
       Module.Finite R B(c,t) ∧ Projective R B(c,t) := by
     have ⟨_, _⟩ := (hX (c ⊔ (c - t)) (sup_le hx ht)).2
     have ⟨_, _⟩ := (hY (c ⊓ (c + t)) (inf_le_left.trans hc₄)).2
-    exact ⟨inferInstance, Projective.linearMap⟩
+    exact ⟨inferInstance, inferInstance⟩
   obtain ⟨_, _⟩ := terms a ((sub_le_iff_le_add.mpr hc₂).trans he)
   obtain ⟨_, _⟩ := terms b (sub_le_iff_le_add.mpr hc₃)
-  exact ⟨inferInstance, Projective.linearMap, inferInstance, inferInstance,
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance,
     homEquivKer X Y hm c hv hu hb hs hc₁ hc₂ hd,
     homEquivKer_apply X Y hm c hv hu hb hs hc₁ hc₂ hd⟩
 

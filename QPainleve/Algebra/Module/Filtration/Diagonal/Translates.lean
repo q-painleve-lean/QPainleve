@@ -92,12 +92,8 @@ private theorem cover_chain (j : ℤ) : A (j + 1) ⊔ B j = ⊤ := by
       ← filtrationDiagonal_def (fun i : {i // ¬p i} ↦ P i.val) (fun i ↦ d i.val)] at hs
     have hsG : Surjective (G ∘ₗ (LinearMap.ker F).subtype) := hs.2
     have hG : Surjective G := fun y ↦ let ⟨x, hx⟩ := hsG y; ⟨x.val, hx⟩
-    have hmap : (LinearMap.ker F).map G = ⊤ := by
-      rw [← Submodule.range_subtype (LinearMap.ker F), ← LinearMap.range_comp,
-        LinearMap.range_eq_top]
-      exact hsG
     have hsup : LinearMap.ker F ⊔ LinearMap.ker G = ⊤ :=
-      (LinearMap.map_eq_top_iff (LinearMap.range_eq_top.mpr hG)).mp hmap
+      codisjoint_iff.mp ((LinearMap.surjective_domRestrict_iff hG).mp hsG)
     rw [ker_filtrationDiagonal, ker_filtrationDiagonal] at hsup
     refine top_unique (hsup.ge.trans (sup_le_sup ?_ ?_))
     · intro x hx

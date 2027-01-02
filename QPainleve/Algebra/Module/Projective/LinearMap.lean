@@ -16,7 +16,7 @@ public section
 
 /-- Linear maps from a finitely generated projective module into any projective
 module form a projective module over a commutative ring. -/
-theorem Module.Projective.linearMap {R M N : Type*} [CommRing R]
+instance Module.Projective.linearMap {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     [Module.Finite R M] [Module.Projective R M] [Module.Projective R N] :
     Module.Projective R (M →ₗ[R] N) :=

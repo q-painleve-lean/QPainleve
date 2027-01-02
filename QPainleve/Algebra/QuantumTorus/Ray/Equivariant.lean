@@ -198,6 +198,30 @@ theorem IsRayEquivariant.F_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayE
   simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
     o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul] using hp β i
 
+/-- Pulling back an equivariant row along the first operator lowers the index
+by the degree of the first character at that row's ray. -/
+theorem IsRayEquivariant.comap_X {α : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
+    (P i).comap (rayOperatorEquiv o h q hm α).X.val = P (i - m u) := by
+  ext x
+  have hX := hp.X_smul α hm (i - m u)
+  rw [sub_add_cancel] at hX
+  change (rayOperatorEquiv o h q hm α).X.val • x ∈ P i ↔ x ∈ P (i - m u)
+  rw [← hX, Units.smul_def, ← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe]
+  exact ((rayOperatorEquiv o h q hm α).X.isUnit.isSMulRegular M).mem_set_image
+
+/-- Pulling back an equivariant row along the second operator lowers the index
+by the degree of the boundary character `intersectionForm v` at that row's ray. -/
+theorem IsRayEquivariant.comap_F {α : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
+    (P i).comap (rayOperatorEquiv o h q hm α).F.val = P (i - β u) := by
+  ext x
+  have hF := hp.F_smul α hm (i - β u)
+  rw [sub_add_cancel] at hF
+  change (rayOperatorEquiv o h q hm α).F.val • x ∈ P i ↔ x ∈ P (i - β u)
+  rw [← hF, Units.smul_def, ← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe]
+  exact ((rayOperatorEquiv o h q hm α).F.isUnit.isSMulRegular M).mem_set_image
+
 /-- The conditions on all monomials reduce to the shift and one stabilizer. -/
 theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
     IsRayEquivariant a v P ↔
