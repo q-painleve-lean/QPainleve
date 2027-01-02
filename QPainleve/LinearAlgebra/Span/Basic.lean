@@ -42,3 +42,18 @@ theorem LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
     intro x
     simp only [LinearMap.comp_apply, hD, hu, hv, hT, H]
   exact LinearMap.congr_fun he
+
+/-- Checking semiconjugacy of a semilinear map reduces to checking it on
+any spanning family of the source. -/
+theorem LinearMap.semiconj_comp_iff_of_span_range_eq_top
+    {R S N P : Type*} [Semiring R] [Semiring S] {τ : R →+* S}
+    [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module S P]
+    (g : N →ₛₗ[τ] P) {M : Type*} {f : M → N} (hf : Submodule.span R (Set.range f) = ⊤)
+    {a : M → M} {b : Module.End R N} (hab : Function.Semiconj f a b)
+    (c : Module.End S P) :
+    Function.Semiconj (g ∘ f) a c ↔ Function.Semiconj g b c := by
+  have h := LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
+    (D := g) (T := g) (u := b) (v := c) (i := f) (i' := f)
+    (j := _root_.id) (j' := _root_.id) (e := g ∘ f) (e' := g ∘ f) (b := a) (c := c)
+    hf (fun _ ↦ rfl) (fun _ ↦ rfl) (fun x ↦ (hab x).symm) (fun _ ↦ rfl)
+  exact ((forall_congr' fun _ ↦ eq_comm).trans h.symm).trans (forall_congr' fun _ ↦ eq_comm)
