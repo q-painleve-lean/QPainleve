@@ -27,10 +27,10 @@ open Polynomial AdicCompletion TauCeti.LaurentSeries
 
 attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
 
-namespace Polynomial
+namespace LinearMap
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R[X] M]
-    [AddCommGroup N] [Module R[X] N] (q : Rˣ)
+    [AddCommGroup N] [Module R[X] N] {q : Rˣ}
     (f : M →ₛₗ[(aeval (R := R) (C (q : R) * X)).toRingHom] N)
 
 local notation "I" => Ideal.span (singleton (X : R[X]) : Set R[X])
@@ -44,7 +44,7 @@ def rescaleLaurentCompletion : V(M) →ₛₗ[σ] V(N) :=
   f.rescaleCompletion.baseChangeₛₗ (τ := σ) (rescale_coe q)
 
 @[simp↓] theorem rescaleLaurentCompletion_tmul (a : R⸨X⸩) (x : A(M)) :
-    rescaleLaurentCompletion q f (a ⊗ₜ[R⟦X⟧] x) =
+    f.rescaleLaurentCompletion (a ⊗ₜ[R⟦X⟧] x) =
       rescale q a ⊗ₜ[R⟦X⟧] f.rescaleCompletion x :=
   LinearMap.baseChangeₛₗ_tmul (τ := σ) _ (rescale_coe q) a x
 
@@ -52,7 +52,7 @@ attribute [local instance] RingHomInvPair.of_ringEquiv in
 /-- A bijective shift of polynomial models induces a bijection on their
 punctured completions. -/
 theorem bijective_rescaleLaurentCompletion (hf : Function.Bijective f) :
-    Function.Bijective (rescaleLaurentCompletion q f) := by
+    Function.Bijective f.rescaleLaurentCompletion := by
   have := PowerSeries.ringHomInvPair_rescale (Units.mul_inv q)
   unfold rescaleLaurentCompletion
   exact LinearMap.bijective_baseChangeₛₗ _ _ (f.bijective_rescaleCompletion q.isUnit hf)
@@ -60,9 +60,9 @@ theorem bijective_rescaleLaurentCompletion (hf : Function.Bijective f) :
 /-- Surjectivity on completed models suffices to carry the integral
 image onto the target integral image after inverting the parameter. -/
 theorem image_range_rescaleLaurentCompletion (hf : Function.Surjective f.rescaleCompletion) :
-    rescaleLaurentCompletion q f '' Set.range ι(M) = Set.range ι(N) := by
+    f.rescaleLaurentCompletion '' Set.range ι(M) = Set.range ι(N) := by
   rw [← Set.range_comp]
-  have he : rescaleLaurentCompletion q f ∘ ι(M) = ι(N) ∘ f.rescaleCompletion := by
+  have he : f.rescaleLaurentCompletion ∘ ι(M) = ι(N) ∘ f.rescaleCompletion := by
     ext x
     simp only [Function.comp_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul, map_one]
   rw [he, hf.range_comp]
@@ -72,7 +72,7 @@ among maps taking the completed model into the target model. Only
 the target needs to embed into its punctured completion. -/
 theorem eq_rescaleLaurentCompletion_iff (hi : Function.Injective ι(N))
     (g : V(M) →ₛₗ[σ] V(N)) :
-    g = rescaleLaurentCompletion q f ↔
+    g = f.rescaleLaurentCompletion ↔
       (∀ x, g (ι(M) x) ∈ LinearMap.range ι(N)) ∧
         ∀ x, g (ι(M) (of I M x)) = ι(N) (of I N (f x)) := by
   constructor
@@ -106,4 +106,4 @@ theorem eq_rescaleLaurentCompletion_iff (hi : Function.Injective ι(N))
   rw [← he', hc, TensorProduct.mk_apply, TensorProduct.mk_apply, rescaleLaurentCompletion_tmul,
     map_one]
 
-end Polynomial
+end LinearMap
