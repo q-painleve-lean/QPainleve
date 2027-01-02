@@ -441,18 +441,19 @@ theorem MapsToAffineRestrictionSteps.smul {f : (pullback p).obj E ⟶ (pullback 
   rw [pullback_map_smul, Modules.Hom.smul_app_top_apply]
   exact (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).smul_mem r (hf i hx)
 
+open scoped Pointwise in
 /-- Multiplication by a unit preserves the image of every step, for arbitrary maps. -/
 theorem MapsOntoAffineRestrictionSteps.units_smul {f : (pullback p).obj E ⟶ (pullback p).obj F}
     (hf : MapsOntoAffineRestrictionSteps S p f j A B) (u : Sˣ) :
     MapsOntoAffineRestrictionSteps S p ((u : S) • f) j A B := by
   intro i
-  refine Set.Subset.antisymm (Set.mapsTo_iff_image_subset.mp ((hf.mapsTo.smul u.val) i)) ?_
-  intro y hy
-  have hu := (affineRestrictionStep (S := S) (p := p) (j i) F (B i)).smul_mem
-    (↑u⁻¹ : S) hy
-  obtain ⟨x, hx, he⟩ := (hf i).ge hu
-  refine ⟨x, hx, ?_⟩
-  rw [pullback_map_smul, Modules.Hom.smul_app_top_apply, he, smul_smul, Units.mul_inv, one_smul]
+  rw [pullback_map_smul]
+  have he : ∀ g : (pullback (Limits.pullback.snd (j i) p)).obj ((pullback p).obj E) ⟶
+      (pullback (Limits.pullback.snd (j i) p)).obj ((pullback p).obj F),
+      ⇑(((u : S) • g).app ⊤) = fun x ↦ (u : S) • g.app ⊤ x :=
+    fun g ↦ funext fun x ↦ Modules.Hom.smul_app_top_apply _ _ _
+  rw [he, ← Set.image_image, hf i, Set.image_smul, ← Submodule.coe_pointwise_smul,
+    Submodule.smul_eq_self_of_isUnit u.isUnit]
 
 /-- Step preservation is closed under composition on the changed base. -/
 theorem MapsToAffineRestrictionSteps.comp {G : U.Modules}
