@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
+import QPainleve.Order.Int
 
 /-!
 # Changing the reference cut of a punctured row
@@ -39,6 +41,18 @@ local notation "P" => positiveStep ha hs i
 local notation "V(" l ")" => puncturedCompletion R ↥(P l)
 
 local notation "A(" l ")" => AdicCompletion I (P l)
+
+/-- Completing a deeper positive step into a shallower one still exhibits
+the punctured completion as its Laurent scalar extension. -/
+theorem isBaseChange_map_inclusion_positiveStep {n l : ℤ}
+    (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n) :
+    IsBaseChange R⸨X⸩
+      ((TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P n)) 1).comp
+        (LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I (Submodule.inclusion hl)))) :=
+  isBaseChange_mk_one_comp_adicCompletionMap
+    (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+      (Int.le_add_toNat_sub_nsmul n l i.prop))
+    (Submodule.inclusion_injective hl)
 
 /-- Canonical Laurent-linear change of reference cut, through the
 completion at the deeper of the two indices. -/
@@ -101,6 +115,11 @@ end
     LinearMap.restrictScalars_apply, TensorProduct.mk_apply,
     positiveStepExpansionEquiv_tmul ha hs i hn hl, positiveStepExpansionEquiv_tmul ha hs i hl hk,
     positiveStepExpansionEquiv_tmul ha hs i hn hk]
+
+@[simp] theorem positiveStepExpansionEquiv_trans_apply (l k : ℤ) (x : V(n)) :
+    positiveStepExpansionEquiv ha hs i l k (positiveStepExpansionEquiv ha hs i n l x) =
+      positiveStepExpansionEquiv ha hs i n k x := by
+  rw [← LinearEquiv.trans_apply, positiveStepExpansionEquiv_trans]
 
 @[simp] theorem positiveStepExpansionEquiv_self :
     positiveStepExpansionEquiv ha hs i n n = LinearEquiv.refl _ _ := by

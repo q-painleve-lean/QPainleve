@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.ProjectiveLattice.TensorProduct
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
-import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.Patching.Polynomial
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Extending projective polynomial lattices to the formal disc -/
 
@@ -79,31 +78,21 @@ local notation "I" => Ideal.span (singleton (X : R[X]) : Set R[X])
 local notation "C" => AdicCompletion I U
 local notation "V" => puncturedCompletion R U
 local notation "g" => TensorProduct.mk R⟦X⟧ R⸨X⸩ C 1
-local notation "p" => (PowerSeries.X : R⟦X⟧)
 
 namespace QPainleve
 
 variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
     [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
 
-private def mkOneRangeEquiv : C ≃ₗ[R⟦X⟧] LinearMap.range (g) :=
-  LinearEquiv.ofInjective (g)
-    (IsLocalizedModule.injective_of_isSMulRegular_powers (r := p) (g)
-      (Module.Flat.isSMulRegular_of_nonZeroDivisors MvPowerSeries.X_mem_nonZeroDivisors))
-
 variable (R U) in
 /-- The projective lattice on the punctured disc defined by the
 completed model. Projectivity is only required after completion. -/
-def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V where
-  toSubmodule := LinearMap.range (g)
-  fg := Submodule.fg_range _
-  projective := Module.Projective.of_equiv (mkOneRangeEquiv (R := R) (U := U))
-  span_eq_top := by
-    rw [LinearMap.coe_range]
-    exact (TensorProduct.isBaseChange R⟦X⟧ C R⸨X⸩).span_range_eq_top
+def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V :=
+  TauCeti.ProjectiveLattice.tensorProduct R⟦X⟧ R⸨X⸩ C
 
 @[simp] theorem toSubmodule_puncturedCompletionLattice :
-    (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) := by rfl
+    (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) :=
+  TauCeti.ProjectiveLattice.toSubmodule_tensorProduct R⟦X⟧ R⸨X⸩ C
 
 @[simp] theorem mem_puncturedCompletionLattice (x : V) :
     x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range (g) := by
@@ -115,10 +104,11 @@ onto its punctured completion lattice. -/
 def puncturedCompletionLatticeEquiv :
     AdicCompletion (Ideal.span {(X : R[X])}) U ≃ₗ[R⟦X⟧]
       (puncturedCompletionLattice R U).toSubmodule :=
-  mkOneRangeEquiv (R := R) (U := U)
+  TauCeti.ProjectiveLattice.tensorProductEquiv R⟦X⟧ R⸨X⸩ C
 
 @[simp] theorem puncturedCompletionLatticeEquiv_apply (x : C) :
-    (puncturedCompletionLatticeEquiv R U x : V) = 1 ⊗ₜ[R⟦X⟧] x := (rfl)
+    (puncturedCompletionLatticeEquiv R U x : V) = 1 ⊗ₜ[R⟦X⟧] x :=
+  TauCeti.ProjectiveLattice.tensorProductEquiv_apply R⟦X⟧ R⸨X⸩ C x
 
 end QPainleve
 

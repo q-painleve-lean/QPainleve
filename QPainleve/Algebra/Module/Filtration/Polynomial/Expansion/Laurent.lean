@@ -14,7 +14,6 @@ import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.Algebra.Module.LocalizedModule.Denominator
 import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Group.Action.Pow
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.LinearAlgebra.Span.Image
 
 /-! # The expansion over Laurent series and its power series lattices -/
@@ -100,7 +99,7 @@ theorem ker_positiveStepLaurentExpansion :
   exact ker_positiveStepExpansion ha hs hz i hex n j₀
     (laurentSeries_X_smul_bijective (R := R) W) (inj)
 
-@[simp↓] theorem positiveStepExpansionEquiv_apply (l : ℤ) (x : M) :
+@[simp↓] theorem positiveStepExpansionEquiv_positiveStepLaurentExpansion (l : ℤ) (x : M) :
     positiveStepExpansionEquiv ha hs i n l (e x) =
       positiveStepLaurentExpansion ha hs hz i hex l x := by
   let r := max n l
@@ -130,7 +129,8 @@ theorem span_range_positiveStepLaurentExpansion_eq_top_iff (l : ℤ) :
       positiveStepExpansionEquiv ha hs i n l '' Set.range e := by
     rw [← Set.range_comp]
     exact congrArg Set.range
-      (funext fun x ↦ (positiveStepExpansionEquiv_apply ha hs hz i hex n l x).symm)
+      (funext fun x ↦
+        (positiveStepExpansionEquiv_positiveStepLaurentExpansion ha hs hz i hex n l x).symm)
   rw [hr, Submodule.span_image_linearEquiv, Submodule.map_eq_top_iff]
 
 /-- When expanded sections span the source, compatibility with expansion
@@ -139,10 +139,13 @@ theorem eq_positiveStepExpansionEquiv_iff (hsp : span R⸨X⸩ (Set.range e) = �
     (l : ℤ) (f : W →ₗ[R⸨X⸩] puncturedCompletion R ↥(P i l)) :
     f = (positiveStepExpansionEquiv ha hs i n l).toLinearMap ↔
       ∀ x, f (e x) = positiveStepLaurentExpansion ha hs hz i hex l x := by
-  refine ⟨fun h x ↦ h.symm ▸ positiveStepExpansionEquiv_apply ha hs hz i hex n l x, fun h ↦ ?_⟩
+  refine ⟨fun h x ↦
+    h.symm ▸ positiveStepExpansionEquiv_positiveStepLaurentExpansion ha hs hz i hex n l x,
+    fun h ↦ ?_⟩
   apply LinearMap.ext_on_range hsp
   intro x
-  exact (h x).trans (positiveStepExpansionEquiv_apply ha hs hz i hex n l x).symm
+  exact (h x).trans
+    (positiveStepExpansionEquiv_positiveStepLaurentExpansion ha hs hz i hex n l x).symm
 
 /-- Each cut spans the punctured module once any cut has finite completion.
 By default the finite cut is the one whose span is being computed. -/
@@ -205,7 +208,8 @@ theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
     congr 1
     ext y
     simp only [Set.mem_image, Function.comp_apply, LinearEquiv.coe_toLinearMap,
-      LinearEquiv.restrictScalars_apply, T, positiveStepExpansionEquiv_apply]
+      LinearEquiv.restrictScalars_apply, T,
+      positiveStepExpansionEquiv_positiveStepLaurentExpansion]
   exact ⟨f₁.trans (T.ofSubmodules _ _ hmap)⟩
 
 /-- Finiteness of the completed cut implies finiteness of its span. -/

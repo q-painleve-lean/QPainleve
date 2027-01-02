@@ -67,7 +67,7 @@ local notation "Λ₀" => positiveStepPuncturedSubmodule ha hs i n l
 
 /-- At its own defining cut, the transported submodule is the image of
 the completion in the punctured module. -/
-@[simp] theorem positiveStepPuncturedSubmodule_self :
+theorem positiveStepPuncturedSubmodule_self :
     positiveStepPuncturedSubmodule ha hs i n n = LinearMap.range (g(n)) := by
   rw [positiveStepPuncturedSubmodule, positiveStepExpansionEquiv_self]
   exact Submodule.map_id _
@@ -85,7 +85,8 @@ theorem mem_positiveStepPuncturedSubmodule_iff (x : V(n)) :
   have hc := SetLike.ext_iff.mp (LinearMap.comap_range_puncturedExpansion (P l).subtype) x
   rw [range_subtype, mem_positiveStep,
     puncturedExpansion_subtype_positiveStep ha hs hz i hex l] at hc
-  rw [mem_positiveStepPuncturedSubmodule_iff, positiveStepExpansionEquiv_apply]
+  rw [mem_positiveStepPuncturedSubmodule_iff,
+    positiveStepExpansionEquiv_positiveStepLaurentExpansion]
   exact hc
 
 /-- Each reference cut gives the same submodule under the canonical comparison. -/

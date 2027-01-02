@@ -8,9 +8,13 @@ module
 public import QPainleve.RingTheory.AdicCompletion.Punctured
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
+import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.RingTheory.Localization.Module
 
 /-! # Laurent expansions from completed polynomial modules -/
 
@@ -21,6 +25,7 @@ open Polynomial AdicCompletion Submodule
 
 attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
   Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
+  Polynomial.compatibleSMul_powerSeriesModuleAdicCompletion
 
 variable {R U W : Type*} [CommRing R] [AddCommGroup U] [Module R[X] U]
     [AddCommGroup W] [Module R[X] W]
@@ -60,6 +65,33 @@ theorem injective_mk_one_puncturedCompletion (hr : IsSMulRegular U (X : R[X])) :
     Function.Injective (g) := by
   let := isLocalizedModule_puncturedCompletion R U
   exact IsLocalizedModule.injective_of_isSMulRegular_powers ι hr.adicCompletion
+
+/-- An injective map of polynomial modules whose image contains a power of
+`X` times the target induces a Laurent-linear base change on completions. -/
+theorem isBaseChange_mk_one_comp_adicCompletionMap {f : U →ₗ[R[X]] W} {k : ℕ}
+    (hb : I ^ k • (⊤ : Submodule R[X] W) ≤ LinearMap.range f)
+    (hf : Function.Injective f) :
+    IsBaseChange R⸨X⸩
+      ((TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I W) 1).comp
+        (LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I f))) := by
+  let c := LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I f)
+  let gW := TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I W) 1
+  apply (isLocalizedModule_iff_isBaseChange (.powers p) R⸨X⸩ _).mp
+  apply (IsLocalizedModule.comp_iff_bijective_localizedMap (.powers p) c gW).mpr
+  apply LocalizedModule.bijective_map_of_smul_mem_range
+    (show p ^ k ∈ Submonoid.powers p from ⟨k, rfl⟩)
+  · intro y
+    have he : p ^ k • y = z ^ k • y := by
+      rw [← IsScalarTower.algebraMap_smul R⟦X⟧ (z ^ k), map_pow,
+        show algebraMap R[X] R⟦X⟧ z = p from coe_X]
+    change p ^ k • y ∈ LinearMap.range (AdicCompletion.map I f)
+    rw [he]
+    apply ker_eval_le_range_map hb
+    apply pow_smul_top_le_ker_eval
+    rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
+    exact ⟨y, rfl⟩
+  · intro x hx
+    rw [(map_eq_zero_iff _ (map_injective_of_pow_smul_top_le_range hb hf)).mp hx, smul_zero]
 
 end QPainleve
 
