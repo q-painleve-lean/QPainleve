@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.PowerSeries.Trunc
 public import Mathlib.RingTheory.QuotSMulTop
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.PowerSeries.Trunc
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
@@ -18,7 +19,10 @@ import QPainleve.Algebra.Module.Projective.CompHom
 import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.RingTheory.PowerSeries.Jacobson
 import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
+import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Finite
+import TauCeti.RingTheory.Finiteness.Basic
+import TauCeti.LinearAlgebra.Submodule.Quotient
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-! # Completing polynomial modules at the variable -/
@@ -235,6 +239,53 @@ theorem bijective_map_liftBaseChange_of_section (hz : IsSMulRegular M z)
     rw [QuotSMulTop.map_apply_mk, LinearMap.liftBaseChange_tmul, one_smul, hs]
   exact ⟨(hi.rightInverse_of_surjective hj).injective, hi.surjective⟩
 
+/-- Finiteness of the special fiber suffices for finiteness of the completion
+of a polynomial module over power series. -/
+theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q] :
+    letI := powerSeriesModuleAdicCompletion R M
+    Module.Finite R⟦X⟧ (AdicCompletion I M) := by
+  let := powerSeriesModuleAdicCompletion R M
+  have hI : (I).FG := fg_span_singleton z
+  let S := AdicCompletion I R[X]
+  let J : Ideal S := (I).map (algebraMap R[X] S)
+  have : IsAdicComplete J S :=
+    (IsAdicComplete.map_algebraMap_iff I S).mpr (AdicCompletion.isAdicComplete hI)
+  have : IsAdicComplete J (AdicCompletion I M) :=
+    (IsAdicComplete.map_algebraMap_iff I (AdicCompletion I M)).mpr
+      (AdicCompletion.isAdicComplete hI)
+  let N : Submodule S (AdicCompletion I M) := J • ⊤
+  let e1 : (AdicCompletion I M ⧸ N) ≃ₗ[R[X]] M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M)) :=
+    (Submodule.quotEquivOfEqRestrictScalars _ N
+      (by rw [pow_one, Submodule.restrictScalars_map_smul_eq,
+        Submodule.restrictScalars_top])).symm.trans (AdicCompletion.evalQuotientEquiv hI M 1)
+  let e2 : (M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M))) ≃ₗ[R[X]] Q :=
+    Submodule.quotEquivOfEq _ _ (by rw [pow_one, ideal_span_singleton_smul])
+  have : Module.Finite R[X] Q := Module.Finite.of_restrictScalars_finite R R[X] Q
+  have : Module.Finite R[X] (AdicCompletion I M ⧸ N) :=
+    Module.Finite.equiv (e1.trans e2).symm
+  have : Module.Finite S (AdicCompletion I M ⧸ N) :=
+    Module.Finite.of_restrictScalars_finite R[X] S _
+  have : Module.Finite S (AdicCompletion I M) :=
+    Module.Finite.of_finite_quotient_smul_top J (AdicCompletion I M)
+  exact Module.Finite.compHom_of_surjective
+    (adicCompletionEquivPowerSeries R).symm.toRingEquiv.toRingHom
+    (adicCompletionEquivPowerSeries R).symm.surjective
+
+private def subquotientEquivQuotSMulTop (N : Submodule R[X] M) :
+    N.Subquotient (z • N) ≃ₗ[R] QuotSMulTop z ↥N :=
+  (quotEquivOfEq _ _ (by
+    rw [← ideal_span_singleton_smul, Submodule.comap_subtype_smul,
+      ideal_span_singleton_smul])).restrictScalars R
+
+/-- A completed polynomial submodule is finite over power series once its
+first quotient is finite over the coefficients. -/
+theorem finite_powerSeriesModuleAdicCompletion_of_subquotient
+    (N : Submodule R[X] M) [Module.Finite R (N.Subquotient (z • N))] :
+    letI := powerSeriesModuleAdicCompletion R ↥N
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥N) := by
+  have := Module.Finite.equiv (subquotientEquivQuotSMulTop R M N)
+  exact finite_powerSeriesModuleAdicCompletion_of_quotSMulTop R _
+
 /-- Finite projectivity of the special fiber suffices for the completion
 of a polynomial module without variable torsion. -/
 theorem finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop
@@ -261,11 +312,8 @@ theorem finite_projective_powerSeriesModuleAdicCompletion_of_subquotient
     letI := powerSeriesModuleAdicCompletion R ↥N
     Module.Finite R⟦X⟧ (AdicCompletion I ↥N) ∧
       Module.Projective R⟦X⟧ (AdicCompletion I ↥N) := by
-  have he : (z • N).comap N.subtype = z • ⊤ := by
-    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
-  let e := (quotEquivOfEq _ _ he).restrictScalars R
-  have := Module.Finite.equiv e
-  have := Module.Projective.of_equiv e
+  have := Module.Finite.equiv (subquotientEquivQuotSMulTop R M N)
+  have := Module.Projective.of_equiv (subquotientEquivQuotSMulTop R M N)
   exact finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop R _ hreg
 
 end Polynomial

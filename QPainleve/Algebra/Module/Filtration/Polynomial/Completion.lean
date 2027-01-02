@@ -180,6 +180,18 @@ theorem range_map_inclusion_positiveStep_powerSeries
   simpa only [restrictScalars_mem, LinearMap.mem_range, LinearMap.restrictScalars_apply,
     mem_smul_pointwise_iff_exists, mem_top, true_and, hsm] using he
 
+/-- A finite first period already makes the completed row finite over
+power series, without projectivity or injectivity of the variable. -/
+theorem finite_positiveStepCompletion (hz : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ)
+    [Module.Finite R ((F i n).Subquotient (F i (n + b i)))] :
+    letI := powerSeriesModuleAdicCompletion R ↥(P i n)
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥(P i n)) := by
+  have e := positiveStepQuotEquiv ha hs hz i n 1
+  rw [pow_one, one_smul] at e
+  have := Module.Finite.equiv e.symm
+  exact finite_powerSeriesModuleAdicCompletion_of_subquotient R M _
+
 /-- The first period of a row controls finite projectivity of its completion. -/
 theorem finite_projective_positiveStepCompletion (hz : Function.Bijective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ)
