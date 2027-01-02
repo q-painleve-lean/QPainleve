@@ -15,6 +15,7 @@ import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.Algebra.Module.LocalizedModule.Denominator
+import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.Order.Int
 
 /-! # The expansion over Laurent series and its power series lattices -/
@@ -132,14 +133,14 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
   have hrow (t : ℤ) : (F i t : Set M) = (P i t : Set M) :=
     Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
   have shift (t : ℤ) : (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • L(t) = L(t + b i) := by
-    rw [Units.smul_def, Submodule.smul_span, hrow t, hrow (t + b i),
-      ← X_smul_positiveStep ha hs hz.2,
-      Submodule.coe_pointwise_smul, ← Set.image_smul, ← Set.image_smul]
-    congr 1
+    rw [hrow t, hrow (t + b i), ← X_smul_positiveStep ha hs hz.2,
+      Submodule.coe_pointwise_smul]
     symm
-    apply Set.image_comm
+    refine Function.Semiconj.span_image_smul (f := ⇑e) (u := z)
+      (v := (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ)) ?_ R⟦X⟧ _
     intro x
-    rw [map_smul, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX, algebraMap_smul]
+    dsimp only
+    rw [map_smul, Units.smul_def, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX, algebraMap_smul]
   have h := TauCeti.zpow_smul_eq_add_zsmul (c := fun t ↦ L(t)) shift k l
   rw [Units.smul_def, Submodule.pointwise_smul_def] at h
   exact h

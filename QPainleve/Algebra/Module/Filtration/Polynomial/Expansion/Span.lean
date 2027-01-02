@@ -39,7 +39,7 @@ attribute [local instance] powerSeriesModuleAdicCompletion
   isScalarTower_powerSeriesModuleAdicCompletion
 
 variable (i : {i // 0 < b i}) {n : ℤ}
-    {W : Type*} [AddCommGroup W] [Module R[X] W] [Module R⟦X⟧ W]
+    {W : Type*} [AddCommMonoid W] [Module R[X] W] [Module R⟦X⟧ W]
     [IsScalarTower R[X] R⟦X⟧ W]
     {j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] W}
     {e : M →ₗ[R[X]] W}

@@ -43,6 +43,40 @@ theorem IsBaseChange.comp_iff_of_span_range_eq_top
   exact ⟨fun h ↦ ⟨⟨h.1.of_comp, hs⟩, h.1.of_comp_right hs, h.2.of_comp⟩,
     fun h ↦ h.2.comp h.1⟩
 
+/-- Passing to a localization of the source does not change the
+universal property of extension of scalars to an algebra where the
+denominators are already units. -/
+theorem IsBaseChange.comp_iff_of_isLocalizedModule
+    {R S M N V : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    [AddCommMonoid V] [Module R V] [Module S V] [IsScalarTower R S V]
+    (D : Submonoid R) (f : M →ₗ[R] N)
+    [IsLocalizedModule D f] (g : N →ₗ[R] V)
+    (hD : ∀ d : D, IsUnit (algebraMap R S d)) :
+    IsBaseChange S (g.comp f) ↔ IsBaseChange S g := by
+  constructor
+  · intro h
+    apply IsBaseChange.of_lift_unique
+    intro Q _ _ _ _ k
+    refine ⟨h.lift (k.comp f), IsLocalizedModule.ext D f
+      (fun d ↦ (hD d).algebraMap_of_algebraMap (Algebra.lsmul R (A := S) R Q).toLinearMap
+        (map_one (Algebra.lsmul R (A := S) R Q))) ?_, ?_⟩
+    · rw [LinearMap.comp_assoc, h.lift_comp]
+    · intro l hl
+      apply h.algHom_ext'
+      rw [h.lift_comp, ← LinearMap.comp_assoc, hl]
+  · intro h
+    apply IsBaseChange.of_lift_unique
+    intro Q _ _ _ _ k
+    obtain ⟨l, hl, huniq⟩ := IsLocalizedModule.is_universal D f k
+      (fun d ↦ (hD d).algebraMap_of_algebraMap (Algebra.lsmul R (A := S) R Q).toLinearMap
+        (map_one (Algebra.lsmul R (A := S) R Q)))
+    refine ⟨h.lift l, ?_, fun u he ↦ h.algHom_ext' _ _ ?_⟩
+    · dsimp only
+      rw [← LinearMap.comp_assoc, h.lift_comp, hl]
+    · rw [h.lift_comp]
+      exact huniq _ (by dsimp only; rw [LinearMap.comp_assoc, he])
+
 namespace IsBaseChange
 
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A]

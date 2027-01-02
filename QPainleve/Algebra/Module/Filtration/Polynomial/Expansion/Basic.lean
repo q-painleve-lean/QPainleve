@@ -35,7 +35,7 @@ local notation "row" => positiveStep ha hs
 variable (i : {i // 0 < b i}) (n : ℤ)
     (hex : ⨆ l, F i l = ⊤)
 
-variable {W : Type*} [AddCommGroup W] [Module R[X] W]
+variable {W : Type*} [AddCommMonoid W] [Module R[X] W]
     (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R[X]] W)
 
 variable {n} {e : M →ₗ[R[X]] W}

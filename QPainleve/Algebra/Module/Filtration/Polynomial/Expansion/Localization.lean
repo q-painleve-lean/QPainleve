@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
 import QPainleve.Algebra.Module.Filtration.Localization
-import QPainleve.Algebra.Module.LocalizedModule.BaseChange
-import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.LinearAlgebra.Pi.Map
@@ -47,7 +46,7 @@ section Single
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤)
-    (n : ℤ) {V : Type*} [AddCommGroup V] [Module R[X] V] [Module R⟦X⟧ V]
+    (n : ℤ) {V : Type*} [AddCommMonoid V] [Module R[X] V] [Module R⟦X⟧ V]
     [IsScalarTower R[X] R⟦X⟧ V]
     (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] V)
     (hv : Function.Bijective fun v : V ↦ (X : R[X]) • v)
@@ -152,10 +151,10 @@ end Span
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = ⊤)
     (c : {i // 0 < b i} → ℤ)
-    {V : {i // 0 < b i} → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R[X] (V i)]
+    {V : {i // 0 < b i} → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R[X] (V i)]
     [∀ i, Module R⟦X⟧ (V i)] [∀ i, IsScalarTower R[X] R⟦X⟧ (V i)]
     (j : ∀ i, AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i (c i)) →ₗ[R⟦X⟧] V i)
-    (K : Type*) [CommRing K] [Algebra R[X] K] [Algebra R⟦X⟧ K] [IsScalarTower R[X] R⟦X⟧ K]
+    (K : Type*) [CommSemiring K] [Algebra R[X] K] [Algebra R⟦X⟧ K] [IsScalarTower R[X] R⟦X⟧ K]
     [∀ i, Module K (V i)] [∀ i, IsScalarTower R⟦X⟧ K (V i)]
     [∀ i, IsScalarTower R[X] K (V i)]
     {H : Submodule R[X] M} (hH : H = ⨅ i, positiveStep ha hs i (c i))

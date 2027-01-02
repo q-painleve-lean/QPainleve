@@ -10,6 +10,7 @@ import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
 import QPainleve.Order.Int
+import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Map
@@ -46,22 +47,14 @@ include hz in
 its completed module up to power series linear equivalence. -/
 theorem nonempty_completion_positiveStep_add_zsmul (l k : ℤ) :
     Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
-  have shift (m : ℤ) (t : ℕ) :
-      Nonempty (AdicCompletion I (P i m) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (m + t • b i))) := by
-    let u := LinearEquiv.ofBijective (LinearMap.lsmul R[X] M (z ^ t))
-      (show Function.Bijective (fun x : M ↦ z ^ t • x) by simpa using hz.iterate t)
-    have hu : (P i m).map u.toLinearMap = P i (m + t • b i) := by
-      change (P i m).map (LinearMap.lsmul R[X] M (z ^ t)) = _
-      rw [map_lsmul_eq_smul, X_pow_smul_positiveStep ha hs hz.2]
-    have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i m) ↥(P i (m + t • b i))
-    exact ⟨(AdicCompletion.congr I (u.ofSubmodules _ _ hu)).restrictScalars R⟦X⟧⟩
-  obtain ⟨t, rfl | rfl⟩ := Int.eq_nat_or_neg k
-  · rw [natCast_zsmul]
-    exact shift l t
-  · rw [neg_smul, natCast_zsmul]
-    obtain ⟨u⟩ := shift (l + -(t • b i)) t
-    rw [add_assoc, neg_add_cancel, add_zero] at u
-    exact ⟨u.symm⟩
+  let T := LinearEquiv.ofBijective (LinearMap.lsmul R[X] M z) hz
+  have shift (m : ℤ) : (P i m).map T.toLinearMap = P i (m + b i) :=
+    Submodule.map_equiv_eq_iff.mpr fun x ↦ by
+      rw [mem_positiveStep, mem_positiveStep]
+      exact hs i i.prop m x
+  have he := TauCeti.zpow_smul_eq_add_zsmul (g := T) (c := P i) shift k l
+  have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i (l + k • b i))
+  exact ⟨(AdicCompletion.congr I ((T ^ k).ofSubmodules _ _ he)).restrictScalars R⟦X⟧⟩
 
 include hz in
 /-- Shifts by nonnegative multiples of the weight reach arbitrarily deep cuts
