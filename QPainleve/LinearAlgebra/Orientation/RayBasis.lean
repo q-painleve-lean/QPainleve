@@ -46,6 +46,14 @@ def transverse (m : Dual ℤ N) : N := -(o.intersectionFormEquiv h).symm m
 @[simp] theorem apply_transverse (m : Dual ℤ N) : m (o.transverse h m) = 0 := by
   rw [← o.intersectionForm_transverse h m (o.transverse h m), o.intersectionForm_self]
 
+/-- The second coordinate of a positive basis is a degree-one
+complement to the first coordinate in the transverse construction. -/
+theorem coord_one_transverse_coord_zero {b : Basis (Fin 2) ℤ N}
+    (hb : b.orientation = o) : b.coord 1 (o.transverse h (b.coord 0)) = 1 := by
+  have he := o.intersectionForm_transverse h (b.coord 0) (b 0)
+  rw [o.intersectionForm_apply_of_orientation_eq hb] at he
+  simpa [Basis.coord_apply] using he
+
 /-- Evaluating a character on the dual of another character agrees with
 evaluating the second character on the transverse vector of the first. -/
 theorem apply_intersectionFormEquiv_symm (x y : Dual ℤ N) :

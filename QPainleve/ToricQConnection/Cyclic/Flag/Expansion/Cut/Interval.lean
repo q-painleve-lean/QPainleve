@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rows
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Interval
-import QPainleve.RingTheory.LaurentSeries.ScalarTower
+import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 
 /-! # The ranks of the rows of a split punctured expansion -/
 
@@ -69,5 +69,14 @@ theorem finite_projective_rankAtStalk_cutRow_grade (b : I) (k : ℤ) :
   dsimp only
   rw [cutRow_eq_expansionStep, cutRow_eq_expansionStep]
   exact H
+
+/-- Finite jets are projective, so the principal parts at each ordered
+position are flat. This is independent of the number of factors. -/
+theorem flat_quotient_cutRow (b : I) (k : ℤ) :
+    Module.Flat R (Γ(M, U(R)) ⧸ P b k) := by
+  refine flat_quotient_of_flat_grades (cutRow_antitone R D π s b)
+    (iSup_cutRow R D π s b) fun n _ ↦ ?_
+  have := (finite_projective_rankAtStalk_cutRow_grade R D π s b n).2.1
+  infer_instance
 
 end QPainleve.ToricQConnection.CyclicEndFlag
