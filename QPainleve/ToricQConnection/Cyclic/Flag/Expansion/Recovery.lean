@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.LaurentPresentation.Equivalence
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.LaurentPresentation.Formal
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Twist
 
 /-!
@@ -60,43 +60,6 @@ local instance : Module.Projective Γ(P, U) H :=
   have := E.sheaf.property.2
   ((M).isFiniteLocallyFree_iff_forall_isAffineOpen.mp E.sheaf.property U aff).2
 
-section Formal
-
-variable (K : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (torusExpansionModule R E.sheaf.obj i))
-
-local notation "poly" => Equiv.symm (formalLatticeEquiv R M) K
-
-/-- Keep the Laurent shift of the connection and prescribe its two formal lattices. -/
-@[expose] def formalPresentation : LaurentPresentation.{u, u} q :=
-  { orig with lattices := (formalLatticeEquiv R M).symm K }
-
-local notation "Y₀" => formalPresentation hI E K
-
-/-- The identity on Laurent sections extends uniquely to a horizontal isomorphism
-precisely when the prescribed formal lattices are the charts of the connection. -/
-theorem existsUnique_iso_glue_formalPresentation_app_eq_iff :
-    (∃! φ : glue q hI Y₀ ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x =
-      PolynomialLattices.gluedLaurentEquiv poly x) ↔
-      ∀ i, formalChart R M i = (K i).toSubmodule := by
-  have := E.sheaf.property.2
-  have h := existsUnique_iso_glue_app_eq_iff q hI (X := Y₀) E (LinearEquiv.refl R[T;T⁻¹] H)
-  refine h.trans ((and_iff_right (show Function.Semiconj (LinearEquiv.refl R[T;T⁻¹] H)
-    (Y₀).shift (orig).shift from fun _ ↦ rfl)).trans ?_)
-  refine forall_congr' fun i ↦ ?_
-  change id '' ((poly).chart i : Set H) = chartRange R M i ↔ _
-  rw [Set.image_id]
-  constructor
-  · intro he
-    have hc := toSubmodule_formalLatticeEquiv R M poly i
-    rw [Equiv.apply_symm_apply, he, ← formalChart_eq_span] at hc
-    exact hc.symm
-  · intro he
-    ext x
-    rw [SetLike.mem_coe, mem_formalLatticeEquiv_symm_chart, ← torusExpansion_mem_formalChart_iff,
-      he, ProjectiveLattice.mem_toSubmodule]
-
-end Formal
-
 variable {ι : Fin 2 → Type*} [∀ i, Finite (ι i)] {A : ∀ i, ι i → Type*}
     [∀ i j, AddCommGroup (A i j)] [∀ i j, Module R (A i j)]
     [∀ i j, Module R⟦X⟧ (A i j)] [∀ i j, Module R⸨X⸩ (A i j)]
@@ -114,7 +77,7 @@ local notation "C" => cutPolynomialLattices R D π k s
 /-- The selected pair of lattices with the shift induced by the
 original connection on the common Laurent module. -/
 @[expose] def cutPresentation : LaurentPresentation.{u, u} q :=
-  formalPresentation hI E (cutLattice R D π k s)
+  { orig with lattices := C }
 
 local notation "Y" => cutPresentation hI E D π k s
 local notation "G" => glue q hI Y
@@ -130,6 +93,8 @@ theorem existsUnique_iso_glue_cutPresentation_app_eq_iff :
     (∃! φ : G ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = g x) ↔
       ∀ i x, x ∈ formalChart R M i ↔
         ∀ j, π i x j ∈ (D i j).lattice (k i j) (s i j) := by
+  unfold cutPresentation
+  rw [cutPolynomialLattices_def]
   refine (existsUnique_iso_glue_formalPresentation_app_eq_iff hI E
     (cutLattice R D π k s)).trans ?_
   refine forall_congr' fun i ↦ ?_

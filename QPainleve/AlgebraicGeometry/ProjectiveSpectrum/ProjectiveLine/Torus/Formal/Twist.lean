@@ -35,16 +35,6 @@ variable (M : (projectiveLine R).Modules)
 variable (i : Fin 2)
 
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
-local notation "X" => affineCoordinateUnit R (V := U) inf_le_left inf_le_right
-
-/-- Expansion of a Laurent monomial in the local parameter at either endpoint. -/
-theorem torusExpansion_affineCoordinateUnit_smul (a b : ℤ) (x : Γ(M, U)) :
-    torusExpansion R M i (X ^ (if i = 0 then -a else b) • x) =
-      (unitX : R⸨X⸩ˣ) ^ (if i = 0 then -a else -b) • torusExpansion R M i x := by
-  rw [← torusExpansion_T_smul]
-  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
-  · simp only [ite_true, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
-  · simp only [one_ne_zero, ite_false, torusCoordinateAlgEquiv_one_T, neg_neg, Units.smul_def]
 
 /-- Twisting by `a[0] + b[∞]` shifts the chart at zero by `-a` and
 the chart at infinity by `-b`, each in its own local parameter. -/

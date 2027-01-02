@@ -153,31 +153,23 @@ usual extension of the Laurent-linear map on polynomial lattices. -/
 
 variable (E : RelativeDifferenceConnection (qShift R q).hom I)
 
-private theorem equivalence_unit_app :
-    (ℰ).unit.app E = (ff).preimage (X := E) (Y := G(L(E))) (ε(L(E))).inv := by rfl
-
-private theorem equivalence_unitInv_app :
-    (ℰ).unitInv.app E = (ff).preimage (X := G(L(E))) (Y := E) (ε(L(E))).hom := by rfl
-
 /-- The unit identifies the original Laurent coordinates with those
 of the glued bundle. -/
 @[simp↓] theorem equivalence_unit_app_apply (x : H(E)) :
     ((ℰ).unit.app E).hom.hom.hom.app U x = (e(L(E))).symm x := by
-  rw [equivalence_unit_app]
+  change ((ℰ).unitIso.hom.app E).hom.hom.hom.app U x = _
+  unfold equivalence
+  erw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_hom_app]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := E) (F := G(L(E))) (ε(L(E))).inv x).trans
     (LinearMap.congr_fun (restrictionGlueIso_inv_linear q hI L(E)) x)
 
 @[simp↓] theorem equivalence_unitInv_app_apply (x : H(G(L(E)))) :
     ((ℰ).unitInv.app E).hom.hom.hom.app U x = e(L(E)) x := by
-  rw [equivalence_unitInv_app]
+  change ((ℰ).unitIso.inv.app E).hom.hom.hom.app U x = _
+  unfold equivalence
+  erw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_inv_app]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := G(L(E))) (F := E) (ε(L(E))).hom x).trans
     (LinearMap.congr_fun (restrictionGlueIso_hom_linear q hI L(E)) x)
-
-attribute [local instance] sectionsBaseModule
-attribute [local instance 50] isScalarTower_sectionsBaseModule
-
-local instance (M : (projectiveLine R).Modules) :
-    IsScalarTower R R[T;T⁻¹] Γ(M, U) := isScalarTower_laurentModule R M 0
 
 /-- A Laurent equivalence from a presentation to sections of a given
 connection extends uniquely to a horizontal isomorphism if and only if
@@ -186,42 +178,25 @@ theorem existsUnique_iso_glue_app_eq_iff (e : X.carrier ≃ₗ[R[T;T⁻¹]] H(E)
     (∃! φ : G(X) ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) ↔
       Function.Semiconj e X.shift L(E).shift ∧
         ∀ i, e '' (X.lattices.chart i : Set X.carrier) = chartRange R M(E) i := by
-  let v : H(G(X)) ≃ₗ[R[T;T⁻¹]] H(E) := (e(X)).trans e
-  let u := v.toLinearMap.restrictScalars R
-  let t := torusIsoEquiv R q hI G(X) E
-  have hc : (∃! φ : G(X) ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) ↔
-      u ∈ (torusAction R q hI G(X)).intertwiners (torusAction R q hI E) ∧
-        ∀ i, Set.BijOn u (chartRange R M(G(X)) i) (chartRange R M(E) i) := by
-    have hu (φ : G(X) ≅ E) (h : ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) :
-        (t φ).val = u := by
-      rw [torusIsoEquiv_apply]
-      ext x
-      rw [LinearMap.restrictScalars_apply, AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
-      exact h x
-    constructor
-    · rintro ⟨φ, h, -⟩
-      exact (hu φ h) ▸ (t φ).property
-    · intro h
-      refine ⟨t.symm ⟨u, h⟩, ?_, fun φ hφ ↦ t.injective ?_⟩
-      · intro x
-        rw [← AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
-        exact LinearMap.congr_fun (torusIsoEquiv_symm_apply R q hI G(X) E ⟨u, h⟩) x
-      · rw [t.apply_symm_apply]
-        exact Subtype.ext (hu φ hφ)
-  erw [hc, mem_intertwiners_torusAction_iff,
-    and_iff_right (map_smul_of_laurentLinear R M(G(X)) M(E) 0 v.toLinearMap)]
-  apply and_congr
-  · unfold Function.Semiconj
-    erw [(e(X)).surjective.forall]
+  let v : L(G(X)).carrier ≃ₗ[R[T;T⁻¹]] L(E).carrier := (e(X)).trans e
+  refine Iff.trans ?_ ((existsUnique_iso_hom_linear_eq_iff (X := L(G(X))) (Y := L(E)) v).trans ?_)
+  · apply (ff).isoEquiv.existsUnique_congr
+    intro φ
+    change _ ↔ ((Uq).map φ.hom).linear = v.toLinearMap
+    rw [LinearMap.ext_iff]
     refine forall_congr' fun x ↦ ?_
-    erw [torusAction_F_apply, torusAction_F_apply, ← restriction_obj_shift_apply,
-      ← restriction_obj_shift_apply]
-    change e (e(X) (L(G(X)).shift x)) = _ ↔ _
-    erw [gluedLaurentEquiv_restriction_glue_shift]
+    erw [restriction_map_linear_apply]
     rfl
-  · refine forall_congr' fun i ↦ ?_
-    erw [← v.toEquiv.image_eq_iff_bijOn, ← X.lattices.gluedLaurentEquiv_image_chartRange,
-      Set.image_image]
-    rfl
+  · apply and_congr
+    · unfold Function.Semiconj
+      erw [(e(X)).surjective.forall]
+      refine forall_congr' fun x ↦ ?_
+      change e (e(X) (L(G(X)).shift x)) = _ ↔ _
+      erw [gluedLaurentEquiv_restriction_glue_shift]
+      rfl
+    · refine forall_congr' fun i ↦ ?_
+      rw [coe_restriction_obj_chart, coe_restriction_obj_chart]
+      erw [← X.lattices.gluedLaurentEquiv_image_chartRange, Set.image_image]
+      rfl
 
 end QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation

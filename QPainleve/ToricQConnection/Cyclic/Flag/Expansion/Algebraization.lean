@@ -89,8 +89,11 @@ variable [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
 
 /-- The polynomial lattices whose gluing realizes the given stages at both
 ends. The common module is unchanged. -/
-@[expose] def cutPolynomialLattices : PolynomialLattices R Γ(M, U(R)) :=
+def cutPolynomialLattices : PolynomialLattices R Γ(M, U(R)) :=
   (formalLatticeEquiv R M).symm (cutLattice R D π k s)
+
+theorem cutPolynomialLattices_def :
+    cutPolynomialLattices R D π k s = (formalLatticeEquiv R M).symm (cutLattice R D π k s) := by rfl
 
 local notation "C(" l "," v ")" => cutPolynomialLattices R D π l v
 local notation "E(" l "," v ")" =>
