@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi.Basic
 import TauCeti.LinearAlgebra.Span.Pi
 
 /-! # Spanning a finite product coordinate by coordinate -/
@@ -16,8 +17,8 @@ open LinearMap
 
 namespace Submodule
 
-variable {ι R : Type*} [Finite ι] [Semiring R] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
+variable {ι R : Type*} [Semiring R] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [Finite ι]
 
 /-- Products of sets containing zero span the product of their spans.
 The sets need not be submodules for the ambient scalar action. -/
@@ -35,5 +36,11 @@ theorem span_pi_of_zero_mem {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i) :
   · subst j
     simpa using hv
   · simpa [hj] using h j
+
+/-- Generation of a finite product can be checked on each factor. -/
+theorem span_pi_eq_pi_iff {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i)
+    (P : ∀ i, Submodule R (M i)) :
+    span R (Set.pi Set.univ A) = pi Set.univ P ↔ ∀ i, span R (A i) = P i := by
+  simp only [span_pi_of_zero_mem h, pi_eq_pi_iff, Set.mem_univ, forall_const]
 
 end Submodule
