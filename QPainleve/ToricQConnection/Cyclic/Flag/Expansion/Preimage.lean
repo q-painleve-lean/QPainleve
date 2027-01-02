@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Order.Filter.NegativeStep
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
@@ -216,14 +216,19 @@ theorem bijective_of_bijOn_expansionStep
     · exact ⟨g, hlt⟩
     · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
   let w : ℤ := degree ((m : ℤ) * s, a) g
-  have hm := monotone_step_add_nsmul (D.expansionStep_antitone f l) hg.le n
+  have ha : Antitone fun k ↦ (D.expansionStep f k l : Set W) :=
+    fun _ _ h ↦ D.expansionStep_antitone f l h
+  have ha' : Antitone fun k ↦ (D'.expansionStep f' k l : Set W') :=
+    fun _ _ h ↦ D'.expansionStep_antitone f' l h
+  have hm := ha.monotone_add_nsmul hg.le n
   have h := Set.bijOn_iUnion_of_directed
     (s := fun t : ℕ ↦ (D.expansionStep f (n + t • w) l : Set W)) hm.directed_le
     (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
       ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [w]⟩)
-  rwa [iUnion_step_add_nsmul (D.expansionStep_antitone f l) hg,
-    iUnion_step_add_nsmul (D'.expansionStep_antitone f' l) hg,
+  unfold Set.iUnion at h
+  rw [ha.iSup_add_nsmul hg n, ha'.iSup_add_nsmul hg n, Set.iSup_eq_iUnion, Set.iSup_eq_iUnion,
     D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
+  exact h
 
 end
 

@@ -8,8 +8,7 @@ module
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.Order.Filter.AtTopBot.Archimedean
-import Mathlib.Order.Filter.AtTopBot.CompleteLattice
+import QPainleve.Order.Filter.NegativeStep
 import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
@@ -56,24 +55,11 @@ section Weighted
 
 variable {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
-/-- Along a nonpositive weight, a single decreasing row is increasing. -/
-theorem monotone_step_add_nsmul {P : ℤ → Submodule R M} (ha : Antitone P) {w : ℤ}
-    (hw : w ≤ 0) (n : ℤ) : Monotone fun t : ℕ ↦ P (n + t • w) :=
-  fun _ _ h ↦ ha (add_le_add_right (nsmul_le_nsmul_left_of_nonpos hw h) n)
-
-/-- A strictly negative weight exhausts the union of a decreasing row,
-even if that union is a proper subset of the ambient module. -/
-theorem iUnion_step_add_nsmul {P : ℤ → Submodule R M} (ha : Antitone P) {w : ℤ}
-    (hw : w < 0) (n : ℤ) :
-    ⋃ t : ℕ, (P (n + t • w) : Set M) = ⋃ k, (P k : Set M) :=
-  Antitone.iUnion_comp_tendsto_atBot (s := fun k ↦ (P k : Set M)) (fun _ _ h ↦ ha h)
-    (Filter.tendsto_atBot_add_const_left _ n (Filter.tendsto_id.atTop_nsmul_neg_const hw))
-
 /-- Each antitone filtration increases along its nonpositive weight. -/
 theorem monotone_steps_add_nsmul (ha : ∀ i, Antitone (F i))
     (hb : ∀ i, b i ≤ 0) (l : ι → ℤ) :
     Monotone fun k : ℕ ↦ fun i ↦ F i (l i + k • b i) :=
-  fun _ _ h i ↦ monotone_step_add_nsmul (ha i) (hb i) (l i) h
+  fun _ _ h i ↦ (ha i).monotone_add_nsmul (hb i) (l i) h
 
 /-- Nonpositive weights define an increasing sequence of simultaneous steps. -/
 theorem monotone_intersectionStep_add_nsmul (ha : ∀ i, Antitone (F i))
@@ -89,9 +75,7 @@ theorem iSup_intersectionStep_add_nsmul [Finite ι] (ha : ∀ i, Antitone (F i))
   simp only [intersectionStep_def, Pi.add_apply, Pi.smul_apply]
   have hm := monotone_steps_add_nsmul ha (fun i ↦ (hb i).le) l
   rw [iSup_iInf_eq_iInf_iSup_of_monotone hm]
-  refine iInf_congr fun i ↦ SetLike.coe_injective ?_
-  rw [coe_iSup_of_directed _ (monotone_step_add_nsmul (ha i) (hb i).le (l i)).directed_le,
-    coe_iSup_of_directed _ (ha i).directed_le, iUnion_step_add_nsmul (ha i) (hb i)]
+  exact iInf_congr fun i ↦ (ha i).iSup_add_nsmul (hb i) (l i)
 
 /-- A shift of weight `b` reflects membership between consecutive weighted
 bounds. No invertibility or sign condition is required here. -/
