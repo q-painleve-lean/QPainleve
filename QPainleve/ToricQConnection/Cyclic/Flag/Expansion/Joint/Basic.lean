@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
+import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.PeriodRank
 import TauCeti.LinearAlgebra.Pi
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
@@ -64,13 +65,6 @@ variable (k : ι → ℤ) (j : ∀ i, Fin (r i + 1))
 
 local notation "π(" i ")" => (LinearMap.proj i ∘ₗ f)
 
-/-- Simultaneous lattice bounds are exactly intersections of the ray steps. -/
-theorem jointPreimage_eq_iInf_expansionStep :
-    jointPreimage D f k j = ⨅ i, (D i).expansionStep π(i) (k i) (j i) := by
-  ext w
-  simp only [mem_jointPreimage, mem_iInf, mem_expansionStep,
-    LinearMap.comp_apply, LinearMap.proj_apply]
-
 /-- Joint separation can be checked on the combined expansion. -/
 @[simp↓] theorem iInf₂_expansionStep :
     (⨅ i, ⨅ n : ℤ, (D i).expansionStep π(i) (n + k i) (j i)) = LinearMap.ker f := by
@@ -83,7 +77,7 @@ theorem jointPreimage_eq_iInf_expansionStep :
 /-- It suffices to raise all degrees simultaneously. -/
 @[simp↓] theorem iInf_jointPreimage :
     (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = LinearMap.ker f := by
-  simp only [jointPreimage_eq_iInf_expansionStep]
+  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
   rw [iInf_comm]
   exact iInf₂_expansionStep D f k j
 
@@ -97,7 +91,7 @@ including when some bounds cut out intermediate steps of a flag. -/
   have he (i : ι) : (⨆ n, P n i) = ⊤ :=
     (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
       ((D i).iSup_expansionStep π(i) (j i))
-  simp only [jointPreimage_eq_iInf_expansionStep]
+  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
   change (⨆ n, ⨅ i, P n i) = ⊤
   rw [iSup_iInf_eq_iInf_iSup_of_monotone ha]
   simp [he]
@@ -106,7 +100,7 @@ including when some bounds cut out intermediate steps of a flag. -/
 theorem jointPreimage_add_antitone :
     Antitone fun n : ℤ ↦ jointPreimage D f (fun i ↦ n + k i) j := by
   intro n m h
-  simp only [jointPreimage_eq_iInf_expansionStep]
+  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
   exact iInf_mono fun i ↦ (D i).expansionStep_antitone π(i) (j i) (add_le_add_left h _)
 
 /-- A single degree shift suffices to bound the poles of a section. -/
