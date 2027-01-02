@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import QPainleve.LinearAlgebra.Pi.Projection
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 
 /-! # Diagonals with at most two nontrivial components -/
 
@@ -67,5 +68,35 @@ include hab ht in
 theorem surjective_pi_mkQ_iff_of_pair : Function.Surjective D ↔ P a ⊔ P b = ⊤ := by
   rw [← range_eq_top, ← Quotient.subsingleton_iff,
     (cokernelPiMkQEquivOfPair P hab ht).toEquiv.subsingleton_congr, Quotient.subsingleton_iff]
+
+/-- Spanning opposite cuts solve the simultaneous equations on any
+subset of the two rows at these or weaker bounds. -/
+theorem surjective_pi_mkQ_ite_top_of_sup_opposite_eq_top
+    {ι N R M : Type*} [Neg N] [Ring R] [AddCommGroup M] [Module R M]
+    {v : ι → N} {P : ι → ℤ → Submodule R M} {p : ι → Prop} [DecidablePred p]
+    (hv : Injective v) (ha : ∀ i, Antitone (P i)) {u : N} {r s : ℤ} {l : ι → ℤ}
+    (hb : ∀ i, p i → (v i = u ∧ l i ≤ r) ∨ (v i = -u ∧ l i ≤ s))
+    (hsum : extend v P (fun _ ↦ ⊤) u r ⊔ extend v P (fun _ ↦ ⊤) (-u) s = ⊤) :
+    Surjective (LinearMap.pi fun i ↦ (if p i then P i (l i) else ⊤).mkQ) := by
+  let F := Function.extend v P (fun _ ↦ ⊤)
+  have ht := (surjective_prod_mkQ_iff (F u r) (F (-u) s)).mpr hsum
+  apply (surjective_pi_mkQ_iff_exists_sub_mem _).mpr
+  intro z
+  let Z := Function.extend v z (fun _ ↦ 0)
+  obtain ⟨x, hx⟩ := ht (Submodule.Quotient.mk (Z u), Submodule.Quotient.mk (Z (-u)))
+  have hr : Z u - x ∈ F u r :=
+    sub_mem_comm_iff.mp ((Submodule.Quotient.eq _).mp (congrArg Prod.fst hx))
+  have hs' : Z (-u) - x ∈ F (-u) s :=
+    sub_mem_comm_iff.mp ((Submodule.Quotient.eq _).mp (congrArg Prod.snd hx))
+  refine ⟨x, fun i ↦ ?_⟩
+  split
+  · rcases hb i ‹_› with ⟨hu, hl⟩ | ⟨hu, hl⟩
+    · rw [← hu] at hr
+      simp only [F, Z, hv.extend_apply] at hr
+      exact ha i hl hr
+    · rw [← hu] at hs'
+      simp only [F, Z, hv.extend_apply] at hs'
+      exact ha i hl hs'
+  · exact mem_top
 
 end Submodule

@@ -5,13 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
-import QPainleve.LinearAlgebra.Quotient.Prod.Basic
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 
 /-!
 # Weighted bands through opposite cuts of a stable module
@@ -46,26 +45,8 @@ accounted for in the two opposite cuts. -/
 theorem surjective_pi_mkQ_fixed_of_isIndexStable
     [FiniteDimensional K ((∀ i, M ⧸ P i 0) ⧸ LinearMap.range (filtrationDiagonal P 0))] :
     Surjective (LinearMap.pi fun i ↦ (if b i = 0 then P i (l i) else ⊤).mkQ) := by
-  let F := Function.extend v P (fun _ ↦ ⊤)
-  have ht := (surjective_prod_mkQ_iff (F u r) (F (-u) s)).mpr
+  exact surjective_pi_mkQ_ite_top_of_sup_opposite_eq_top (p := fun i ↦ b i = 0) hv ha hb
     (sup_opposite_eq_top hv ha he hs hi u hle)
-  intro y
-  choose z hz using fun i ↦ Submodule.Quotient.mk_surjective _ (y i)
-  let Z := Function.extend v z (fun _ ↦ 0)
-  obtain ⟨x, hx⟩ := ht (Submodule.Quotient.mk (Z u), Submodule.Quotient.mk (Z (-u)))
-  have hr : x - Z u ∈ F u r := (Submodule.Quotient.eq _).mp (congrArg Prod.fst hx)
-  have hs' : x - Z (-u) ∈ F (-u) s := (Submodule.Quotient.eq _).mp (congrArg Prod.snd hx)
-  refine ⟨x, funext fun i ↦ ?_⟩
-  rw [← hz, pi_apply, mkQ_apply, Submodule.Quotient.eq]
-  split
-  · rcases hb i ‹_› with ⟨hu, hl⟩ | ⟨hu, hl⟩
-    · rw [← hu] at hr
-      simp only [F, Z, hv.extend_apply] at hr
-      exact ha i hl hr
-    · rw [← hu] at hs'
-      simp only [F, Z, hv.extend_apply] at hs'
-      exact ha i hl hs'
-  · exact mem_top
 
 /-- For a stable positive-index module with finite-dimensional grades
 `P i 0 / P i 1`, some band at the prescribed opposite cuts has a surjective
