@@ -60,8 +60,6 @@ instance : Category (OperatorsWithSubmodules.{u, v, w} q ι) where
   comp_id _ := Hom.ext rfl
   assoc _ _ _ := Hom.ext rfl
 
-@[ext] theorem hom_ext {f g : X ⟶ Y} (h : f.linear = g.linear) : f = g := Hom.ext h
-
 @[simp] theorem id_linear (X : OperatorsWithSubmodules.{u, v, w} q ι) :
     (𝟙 X : X ⟶ X).linear = LinearMap.id := (rfl)
 
@@ -81,7 +79,7 @@ def forget : OperatorsWithSubmodules.{u, v, w} q ι ⥤ SemimoduleCat R where
       eqToHom (forget_obj Y).symm := (rfl)
 
 instance : (forget (q := q) (ι := ι)).Faithful where
-  map_injective h := hom_ext (congrArg SemimoduleCat.Hom.hom h)
+  map_injective h := Hom.ext (congrArg SemimoduleCat.Hom.hom h)
 
 variable (e : X.carrier ≃ₗ[R] Y.carrier)
     (hu : e.toLinearMap ∈ X.operators.intertwiners Y.operators)
@@ -97,8 +95,8 @@ def isoMk : X ≅ Y where
       ⟨hf.inverse_left e.symm_apply_apply e.apply_symm_apply,
         hx.inverse_left e.symm_apply_apply e.apply_symm_apply⟩,
     fun i ↦ (e.toEquiv.bijOn_symm.mpr (hb i)).mapsTo⟩
-  hom_inv_id := hom_ext (LinearMap.ext e.symm_apply_apply)
-  inv_hom_id := hom_ext (LinearMap.ext e.apply_symm_apply)
+  hom_inv_id := Hom.ext (LinearMap.ext e.symm_apply_apply)
+  inv_hom_id := Hom.ext (LinearMap.ext e.apply_symm_apply)
 
 @[simp] theorem isoMk_hom_linear : (isoMk e hu hb).hom.linear = e.toLinearMap := by rfl
 
@@ -124,7 +122,7 @@ theorem existsUnique_iso_hom_linear_eq_iff :
     exact ⟨hu, hb⟩
   · rintro ⟨h, h'⟩
     refine ⟨isoMk e h h', isoMk_hom_linear e h h', fun ψ hψ ↦ ?_⟩
-    exact Iso.ext (hom_ext (hψ.trans (isoMk_hom_linear e h h').symm))
+    exact Iso.ext (Hom.ext (hψ.trans (isoMk_hom_linear e h h').symm))
 
 end OperatorsWithSubmodules
 

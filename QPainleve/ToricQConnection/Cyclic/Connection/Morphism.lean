@@ -72,7 +72,7 @@ structure Hom (E F : CyclicConnection.{u, v, w} q hI m a r) where
     (pr(F,i,j)).comp (torusExpansionMap R i res(hom.hom.hom.hom))
   mapsTo : ∀ i j l, Set.MapsTo (factorMap i j) ((C(E,i,j)).stage l) ((C(F,i,j)).stage l)
 
-theorem Hom.ext {f g : Hom E F} (h : f.hom = g.hom) : f = g := by
+@[ext] theorem Hom.ext {f g : Hom E F} (h : f.hom = g.hom) : f = g := by
   have he : f.factorMap = g.factorMap := by
     funext i j
     apply (LinearMap.cancel_right (E.projection_surjective i j)).mp
@@ -105,8 +105,6 @@ instance : Category (CyclicConnection.{u, v, w} q hI m a r) where
   comp_id f := Hom.ext (Category.comp_id _)
   assoc f g h := Hom.ext (Category.assoc _ _ _)
 
-@[ext] theorem hom_ext {f g : E ⟶ F} (h : f.hom = g.hom) : f = g := Hom.ext h
-
 @[simp] theorem id_hom (E : CyclicConnection.{u, v, w} q hI m a r) :
     (𝟙 E : E ⟶ E).hom = 𝟙 E.connection := (rfl)
 
@@ -134,7 +132,7 @@ def forget : CyclicConnection.{u, v, w} q hI m a r ⥤
   rfl
 
 instance : (forget (q := q) (hI := hI) (m := m) (a := a) (r := r)).Faithful where
-  map_injective := hom_ext
+  map_injective := Hom.ext
 
 /-- The base-linear map on torus sections. -/
 def Hom.linear (f : E ⟶ F) : H(E) →ₗ[R] H(F) :=
@@ -153,7 +151,7 @@ theorem Hom.mem_intertwiners (f : E ⟶ F) :
 
 theorem linear_injective : Function.Injective (Hom.linear (E := E) (F := F)) := by
   intro f g h
-  apply hom_ext
+  apply Hom.ext
   apply (torusHomEquiv R q hI E.connection F.connection).injective
   apply Subtype.ext
   rw [torusHomEquiv_apply, torusHomEquiv_apply]

@@ -66,8 +66,8 @@ def stepFunctor :
       bound := fun x ↦ E.step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2 }
   map f :=
     ⟨f.linear, f.mem_intertwiners, fun x ↦ f.mapsTo_step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2⟩
-  map_id E := OperatorsWithSubmodules.hom_ext (id_linear E)
-  map_comp f g := OperatorsWithSubmodules.hom_ext (comp_linear f g)
+  map_id E := OperatorsWithSubmodules.Hom.ext (id_linear E)
+  map_comp f g := OperatorsWithSubmodules.Hom.ext (comp_linear f g)
 
 local notation "S" => stepFunctor (q := q) (hI := hI) (m := m) (a := a) k
 local notation "Y(" E ")" => Functor.obj S E
@@ -101,7 +101,7 @@ def fullyFaithfulStepFunctor : (S).FullyFaithful where
     ((E.existsUnique_linear_eq_iff F k f.linear).mpr
       ⟨f.intertwine, fun i j l ↦ f.mapsTo ⟨i, j, l⟩⟩).choose
   map_preimage {E F} f := by
-    apply OperatorsWithSubmodules.hom_ext
+    apply OperatorsWithSubmodules.Hom.ext
     exact ((E.existsUnique_linear_eq_iff F k f.linear).mpr
       ⟨f.intertwine, fun i j l ↦ f.mapsTo ⟨i, j, l⟩⟩).choose_spec.1
   preimage_map {E F} f := by

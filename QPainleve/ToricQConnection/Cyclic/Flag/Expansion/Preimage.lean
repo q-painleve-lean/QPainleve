@@ -7,8 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
+import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
-import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -222,22 +222,36 @@ theorem bijective_of_bijOn_expansionStep
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · exact ⟨g, hlt⟩
     · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
-  let k (t : ℕ) : ℤ := n + (t : ℤ) * degree ((m : ℤ) * s, a) g
-  have hk_anti : Antitone k := fun _ _ ht ↦
-    add_le_add_right (Nat.mono_cast.mul_const_of_nonpos hg.le ht) n
-  have hk_bot : Filter.Tendsto k Filter.atTop Filter.atBot :=
-    Filter.tendsto_atBot_add_const_left _ n
-      (Filter.Tendsto.atTop_mul_const_of_neg' hg tendsto_natCast_atTop_atTop)
+  let w : ℤ := degree ((m : ℤ) * s, a) g
+  have hm : Monotone fun t : ℕ ↦ D.expansionStep f (n + t • w) l := fun _ _ ht ↦
+    Submodule.monotone_steps_add_nsmul (F := fun _ : Unit ↦ fun j ↦ D.expansionStep f j l)
+      (b := fun _ ↦ w) (fun _ ↦ D.expansionStep_antitone f l) (fun _ ↦ hg.le) (fun _ ↦ n) ht ()
+  have hm' : Monotone fun t : ℕ ↦ D'.expansionStep f' (n + t • w) l := fun _ _ ht ↦
+    Submodule.monotone_steps_add_nsmul (F := fun _ : Unit ↦ fun j ↦ D'.expansionStep f' j l)
+      (b := fun _ ↦ w) (fun _ ↦ D'.expansionStep_antitone f' l) (fun _ ↦ hg.le) (fun _ ↦ n) ht ()
+  have hU : ⋃ t : ℕ, (D.expansionStep f (n + t • w) l : Set W) = Set.univ := by
+    rw [← Submodule.coe_iSup_of_directed _ hm.directed_le]
+    have ht : (⨆ t : ℕ, D.expansionStep f (n + t • w) l) = ⊤ := by
+      simpa only [Submodule.intersectionStep_def, iInf_unique, Pi.add_apply, Pi.smul_apply,
+        D.iSup_expansionStep f l] using
+        Submodule.iSup_intersectionStep_add_nsmul
+          (F := fun _ : Unit ↦ fun j ↦ D.expansionStep f j l) (b := fun _ ↦ w)
+          (fun _ ↦ D.expansionStep_antitone f l) (fun _ ↦ hg) (fun _ ↦ n)
+    rw [ht, Submodule.top_coe]
+  have hU' : ⋃ t : ℕ, (D'.expansionStep f' (n + t • w) l : Set W') = Set.univ := by
+    rw [← Submodule.coe_iSup_of_directed _ hm'.directed_le]
+    have ht : (⨆ t : ℕ, D'.expansionStep f' (n + t • w) l) = ⊤ := by
+      simpa only [Submodule.intersectionStep_def, iInf_unique, Pi.add_apply, Pi.smul_apply,
+        D'.iSup_expansionStep f' l] using
+        Submodule.iSup_intersectionStep_add_nsmul
+          (F := fun _ : Unit ↦ fun j ↦ D'.expansionStep f' j l) (b := fun _ ↦ w)
+          (fun _ ↦ D'.expansionStep_antitone f' l) (fun _ ↦ hg) (fun _ ↦ n)
+    rw [ht, Submodule.top_coe]
   have h := Set.bijOn_iUnion_of_directed
-    (s := fun t : ℕ ↦ (D.expansionStep f (k t) l : Set W))
-    (Monotone.directed_le fun _ _ ht ↦ D.expansionStep_antitone f l (hk_anti ht))
+    (s := fun t : ℕ ↦ (D.expansionStep f (n + t • w) l : Set W)) hm.directed_le
     (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
-      ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [k]⟩)
-  rwa [Antitone.iUnion_comp_tendsto_atBot (s := fun j ↦ (D.expansionStep f j l : Set W))
-      (fun _ _ ht ↦ D.expansionStep_antitone f l ht) hk_bot,
-    Antitone.iUnion_comp_tendsto_atBot (s := fun j ↦ (D'.expansionStep f' j l : Set W'))
-      (fun _ _ ht ↦ D'.expansionStep_antitone f' l ht) hk_bot,
-    D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
+      ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [w]⟩)
+  rwa [hU, hU', Set.bijOn_univ] at h
 
 end
 
