@@ -9,9 +9,9 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Algebraization
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Approximation
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import TauCeti.Logic.Equiv.Basic
+import TauCeti.Logic.Function.Extend
 
 /-!
 # Rows on the common torus of two split formal charts
@@ -126,14 +126,14 @@ theorem surjective_pi_mkQ_cutRow_subtype (e : I → Prop) (i : Fin 2) [Finite (�
     (Equiv.sigmaSubtype i).injective.comp (Subtype.map_injective _ Function.injective_id)
   have hb (b : Subtype e) : (⟨i, g b⟩ : I) = b.val :=
     Equiv.sigma_mk_sigmaSubtype i ⟨b.val, he b.val b.property⟩
-  rw [Submodule.surjective_pi_mkQ_iff_exists_sub_mem]
-  intro x
-  obtain ⟨y, hy⟩ := (Submodule.surjective_pi_mkQ_iff_exists_sub_mem _).mp
-    (surjective_pi_mkQ_cutRow R D π s k i) (Function.extend g x 0)
-  refine ⟨y, fun b ↦ ?_⟩
-  have hyb := hy (g b)
-  rw [hg.extend_apply, hb b] at hyb
-  exact hyb
+  let eqv := Equiv.piCongrRight fun b : Subtype e ↦
+    (Submodule.quotEquivOfEq (P ⟨i, g b⟩ (k ⟨i, g b⟩)) (P b.val (k b.val)) (by rw [hb b])).toEquiv
+  have hcomp := (eqv.surjective.comp (hg.surjective_pi_comp_right
+    (G := fun j ↦ Γ(M, U(R)) ⧸ P ⟨i, j⟩ (k ⟨i, j⟩)) 0)).comp
+    (surjective_pi_mkQ_cutRow R D π s k i)
+  convert hcomp using 1
+  ext x b
+  simp [eqv]
 
 variable [∀ i, Finite (ι i)] [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
     [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
