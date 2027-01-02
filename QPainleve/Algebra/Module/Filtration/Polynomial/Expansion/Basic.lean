@@ -92,9 +92,9 @@ theorem ker_positiveStepExpansion :
   simp only [Submodule.map_pointwise_smul, Submodule.map_top, range_subtype,
     Ideal.span_singleton_pow, ideal_span_singleton_smul, X_pow_smul_positiveStep ha hs hz.2,
     restrictScalars_positiveStep]
-  exact le_antisymm (le_iInf fun l ↦ iInf_le_of_le (l - n).toNat
-    (ha i i.prop (Int.le_add_toNat_sub_nsmul n l i.prop)))
-    (le_iInf fun _ ↦ iInf_le _ _)
+  exact OrderDual.toDual.injective
+    ((ha i i.prop).dual_right.iSup_comp_eq (s := fun k : ℕ ↦ n + k • b i)
+      fun l ↦ ⟨(l - n).toNat, Int.le_add_toNat_sub_nsmul n l i.prop⟩)
 
 /-- A row with finite completion spans its punctured factor. -/
 theorem span_range_positiveStepExpansion

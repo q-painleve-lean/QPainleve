@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.ChangeCut
+public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
@@ -161,12 +163,16 @@ corresponding bounds on the original module. -/
 
 /-- Advancing a period multiplies the recovered lattice by the coordinate. -/
 theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
-    let e := shiftSubquotientEquiv hz.2 (hs i i.prop) l (l + b i)
+    let g := (LinearMap.lsmul R[X] M z).restrictScalars R
+    let e := (Submodule.subquotientEquivOfEq _ _ _ _
+      (SetLike.ext fun x ↦ (hs i i.prop (l + b i) x).symm)
+      (SetLike.ext fun x ↦ (hs i i.prop l x).symm)).trans
+      (g.comapSubquotientEquivOfSurjective hz.2 (F i (l + b i + b i)) (F i (l + b i)))
     letI := Module.Finite.equiv e
     letI := Module.Projective.of_equiv e
     (positiveStepLattice ha hs hz i n (l + b i)).toSubmodule =
       (PowerSeries.X : R⟦X⟧) • (Λ).toSubmodule := by
-  intro e
+  intro g e
   have := Module.Finite.equiv e
   have := Module.Projective.of_equiv e
   let T := positiveStepExpansionEquiv ha hs i n l
