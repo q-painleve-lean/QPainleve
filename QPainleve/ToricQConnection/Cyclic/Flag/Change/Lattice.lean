@@ -117,10 +117,6 @@ the new refinement. The statement includes the intermediate lattices. -/
     e x ∈ (D.change h).stage j ↔ x ∈ D.stage j := by
   simpa using D.mem_lattice_change h (n := 0) (j := j) (x := x)
 
-theorem image_lattice_change (n : ℤ) (j : Fin (r + 1)) :
-    e '' (D.lattice n j : Set M) = ((D.change h).lattice n j : Set N) := by
-  exact congrArg SetLike.coe (D.restrictScalars_lattice_change h n j).symm
-
 @[simp] theorem change_refl :
     D.change IsCyclicCoordinateChange.refl = D := by
   apply ext_of_restrictScalars_stage
@@ -140,19 +136,24 @@ theorem change_change {U : Type*} [AddCommGroup U] [Module R U] [Module R⟦X⟧
   intro j
   simp only [restrictScalars_stage_change, LinearEquiv.coe_trans, Submodule.map_comp]
 
-@[simp] theorem change_symm_change :
-    (D.change h).change h.symm = D := by
+/-- A reverse change over the inverse linear equivalence restores the flag,
+even when the shear and units are chosen independently. -/
+theorem change_change_of_symm {k' : ℤ} {b' c' : Rˣ}
+    (g : IsCyclicCoordinateChange e.symm k' b' c' (coordinate R N) F' (coordinate R M) F
+      m a' a t' t (L'.toSubmodule.restrictScalars R) (L.toSubmodule.restrictScalars R)) :
+    (D.change h).change g = D := by
   apply ext_of_restrictScalars_stage
   intro j
   rw [restrictScalars_stage_change, restrictScalars_stage_change,
     ← Submodule.map_comp, LinearEquiv.symm_comp, Submodule.map_id]
 
+@[simp] theorem change_symm_change :
+    (D.change h).change h.symm = D :=
+  D.change_change_of_symm h h.symm
+
 @[simp] theorem change_change_symm (E : CyclicEndFlag p F' m a' t' d L') :
-    (E.change h.symm).change h = E := by
-  apply ext_of_restrictScalars_stage
-  intro j
-  rw [restrictScalars_stage_change, restrictScalars_stage_change,
-    ← Submodule.map_comp, LinearEquiv.comp_symm, Submodule.map_id]
+    (E.change h.symm).change h = E :=
+  E.change_change_of_symm h.symm h
 
 /-- A change of complement and frame identifies the types of projective
 lattice flags on the two semilinear modules. -/

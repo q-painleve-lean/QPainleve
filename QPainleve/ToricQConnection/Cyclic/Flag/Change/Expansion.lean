@@ -56,12 +56,6 @@ theorem comap_expansionStep_change
     ((D.change h).expansionStep g (n + m * l) j).comap T = D.expansionStep f n j := by
   rw [(D.change h).comap_expansionStep (f := e.toLinearMap.comp f) hg, expansionStep_change]
 
-theorem map_expansionStep_change
-    (hg : ∀ w, g (T w) = (unitX : R⸨X⸩ˣ) ^ l • e (f w))
-    (hT : Function.Surjective T) (n : ℤ) (j : Fin (r + 1)) :
-    (D.expansionStep f n j).map T = (D.change h).expansionStep g (n + m * l) j := by
-  rw [← D.comap_expansionStep_change h hg n j, map_comap_eq_of_surjective hT]
-
 /-- Recognition of the transported flag using only the source spanning
 condition. In particular the map of sections need not be surjective. -/
 theorem change_eq_iff_comap_expansionStep_eq (E : CyclicEndFlag p F' m a' t' d L')

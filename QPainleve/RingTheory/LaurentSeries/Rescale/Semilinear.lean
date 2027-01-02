@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Rescale
-public import Mathlib.RingTheory.AdicCompletion.Basic
 import QPainleve.RingTheory.PowerSeries.Rescale.Semilinear
 
 /-! # Automatic semilinearity of bounded maps over Laurent series -/
