@@ -27,7 +27,7 @@ open QPainleve.AlgebraicGeometry.projectiveLine
 
 namespace QPainleve.IntegralTorus.RayModule
 
-universe u
+universe u w
 
 variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {R : Type u} [CommRing R]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : ι → N}
@@ -37,31 +37,15 @@ variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     {x y : Dual ℤ N} (hb : ∀ i, x (v i) ≠ 0)
     (hy : y (o.transverse h x) = 1) (c : ι → ℤ)
 
-variable
-    {I : (projectiveLine R).IdealSheafData}
-    (hI : I.support.compl =
-      Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
-      Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
-
-attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
-attribute [local instance 50] isScalarTower_sectionsBaseModule
-
-open scoped TorusAtZero
-
-local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
-local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
-local notation "U" => D(0) ⊓ D(1)
-local notation "M(" E ")" => ObjectProperty.FullSubcategory.obj (sheaf E)
-local notation "H(" E ")" => Γ(M(E), U)
-local notation "C(" X ")" => connection hq hu hb hy c hI X
 local notation "P(" X ")" => transversePresentation hq hu hb hy c X
-local notation "L" => LaurentPresentation.restriction q hI
 local notation "Z(" X ")" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom (action X)))
   (Orientation.projectionX o h q x)
 local notation "act(" X ")" => Module.compHom (carrier X)
   (AlgHom.toRingHom (laurentEval (R := R) Z(X)))
 
-variable {X Y : RayModule.{u, u} o h q v}
+section
+
+variable {X Y : RayModule.{u, w} o h q v}
 
 /-- On Laurent presentations a ray map acts by its original map of modules. -/
 def transversePresentationMap (f : X ⟶ Y) : P(X) ⟶ P(Y) := by
@@ -79,8 +63,8 @@ local notation "p(" f ")" => transversePresentationMap hq hu hb hy c f
     p(f).linear m = f.linear m := by rfl
 
 /-- Transverse Laurent presentations at a common cut. -/
-@[expose] def transverseLaurentFunctor :
-    RayModule.{u, u} o h q v ⥤ LaurentPresentation.{u, u} q where
+def transverseLaurentFunctor :
+    RayModule.{u, w} o h q v ⥤ LaurentPresentation.{u, w} q where
   obj X := P(X)
   map f := p(f)
   map_id X := by
@@ -99,13 +83,40 @@ local notation "p(" f ")" => transversePresentationMap hq hu hb hy c f
 
 local notation "T" => transverseLaurentFunctor hq hu hb hy c
 
-@[simp] theorem transverseLaurentFunctor_obj :
+@[simp] theorem transverseLaurentFunctor_obj (X : RayModule.{u, w} o h q v) :
     (T).obj X = P(X) := by rfl
 
-@[simp] theorem transverseLaurentFunctor_map (f : X ⟶ Y) :
-    (T).map f = p(f) := by rfl
+local notation "θ(" X ")" => transverseLaurentFunctor_obj hq hu hb hy c X
 
-variable (hv : Function.Injective v)
+@[simp] theorem transverseLaurentFunctor_map (f : X ⟶ Y) :
+    (T).map f = eqToHom θ(X) ≫ p(f) ≫ eqToHom (θ(Y)).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+end
+
+variable
+    {I : (projectiveLine R).IdealSheafData}
+    (hI : I.support.compl =
+      Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
+      Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
+
+attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
+attribute [local instance 50] isScalarTower_sectionsBaseModule
+
+open scoped TorusAtZero
+
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+local notation "M(" E ")" => ObjectProperty.FullSubcategory.obj (sheaf E)
+local notation "H(" E ")" => Γ(M(E), U)
+local notation "C(" X ")" => connection hq hu hb hy c hI X
+local notation "L" => LaurentPresentation.restriction q hI
+local notation "T" => transverseLaurentFunctor hq hu hb hy c
+local notation "θ(" X ")" => transverseLaurentFunctor_obj hq hu hb hy c X
+
+variable {X Y : RayModule.{u, u} o h q v} (hv : Function.Injective v)
 
 local notation "η(" X ")" => connection_eq_glue hq hu hb hy c X hI
 local notation "ε(" X ")" => connection_sheaf hq hu hb hy c hI X
@@ -132,23 +143,28 @@ theorem connectionSectionsEquiv_app (f : C(X) ⟶ C(Y)) (z : H(C(X))) :
     (eqToHom_comp_comp_eqToHom_app (ζ(X)).symm f.hom.hom.hom ζ(Y) U z).symm
 
 local notation "δ(" X ")" => transverseFunctor_obj hq hu hb hy c hI hv X
-local notation "cmp(" X ")" => Functor.mapIso L (eqToIso δ(X)) ≪≫ ι₀(X)
+local notation "cmp(" X ")" =>
+  Functor.mapIso L (eqToIso δ(X)) ≪≫ ι₀(X) ≪≫ eqToIso (Eq.symm θ(X))
 
 /-- Restricting the transverse functor to the torus recovers the original
 Laurent presentations naturally in the ray module. -/
 def restrictionTransverseIso : (G) ⋙ (L) ≅ T :=
   NatIso.ofComponents (fun X ↦ cmp(X)) fun {X Y} f ↦ by
-    erw [Functor.comp_map, transverseFunctor_map, Iso.trans_hom, Iso.trans_hom,
-      Functor.mapIso_hom, Functor.mapIso_hom, eqToIso.hom, eqToIso.hom, ← Category.assoc,
-      ← Functor.map_comp, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
-      Category.comp_id, Functor.map_comp, Category.assoc, Category.assoc]
+    erw [Functor.comp_map, transverseFunctor_map, transverseLaurentFunctor_map,
+      Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom,
+      Functor.mapIso_hom, Functor.mapIso_hom, eqToIso.hom, eqToIso.hom, eqToIso.hom, eqToIso.hom]
+    rw [← Functor.map_comp_assoc]
+    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+      Category.comp_id, Category.id_comp, Functor.map_comp]
+    congr 1
+    rw [← Category.assoc, ← Category.assoc]
     congr 1
     apply LaurentPresentation.Hom.ext
     apply LinearMap.ext
     intro z
     erw [LaurentPresentation.comp_linear, LaurentPresentation.comp_linear,
       LinearMap.comp_apply, LinearMap.comp_apply, LaurentPresentation.restriction_map_linear_apply,
-      transverseLaurentFunctor_map, transversePresentationMap_linear_apply]
+      transversePresentationMap_linear_apply]
     have he := connectionSectionsEquiv_app hq hu hb hy c hI hv
       ((connectionHomEquiv hq hu hb hy c hI hv X Y).symm f) z
     erw [Equiv.apply_symm_apply, connectionSectionsEquiv_apply, connectionSectionsEquiv_apply] at he

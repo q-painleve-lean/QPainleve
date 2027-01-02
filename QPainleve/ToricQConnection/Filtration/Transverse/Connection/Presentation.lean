@@ -27,27 +27,19 @@ open QPainleve.AlgebraicGeometry.projectiveLine
 
 namespace QPainleve.IntegralTorus.RayModule
 
-universe u
+open scoped QPainleve.IntegralTorus.RayModule
+
+universe u w
 
 variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {R : Type u} [CommRing R]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : ι → N}
-
-local instance (X : RayModule.{u, u} o h q v) :
-    Module.Finite R (intersectionStep X.step X.exists_cut.choose) :=
-  X.exists_cut.choose_spec.2.1
-
-local instance (X : RayModule.{u, u} o h q v) :
-    Module.Projective R (intersectionStep X.step X.exists_cut.choose) :=
-  X.exists_cut.choose_spec.2.2
 
 variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     (hu : ∀ i, IsPrimitive (v i))
     {x y : Dual ℤ N} (hb : ∀ i, x (v i) ≠ 0)
     (hy : y (o.transverse h x) = 1) (c : ι → ℤ)
 
-local notation "hx" => (
-  Module.Dual.isPrimitive_iff_exists_apply_eq_one.mpr
-    (Exists.imp (fun _ hw ↦ And.left hw) (o.exists_apply_eq_one_and_intersectionForm_eq h hy)))
+local notation "hx" => o.isPrimitive_of_apply_transverse_eq_one h hy
 
 local notation "Z(" X ")" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom (action X)))
   (Orientation.projectionX o h q x)
@@ -57,11 +49,13 @@ local notation "L(" X ")" => transverseLattices (antitone X) (exhaustive X)
   (And.left (Exists.choose_spec (exists_cut X))) hq (equivariant X) hu
   (finite X) (projective X) hx hb c
 
-variable (X : RayModule.{u, u} o h q v)
+section
+
+variable (X : RayModule.{u, w} o h q v)
 
 /-- The Laurent presentation at the given cut, before gluing. The carrier
 is definitionally the ray module with Laurent variable `q Zₓ`. -/
-@[expose] def transversePresentation : LaurentPresentation.{u, u} q :=
+@[expose] def transversePresentation : LaurentPresentation.{u, w} q :=
   letI := act(X)
   { carrier := ModuleCat.of R[T;T⁻¹] X.carrier
     lattices := L(X)
@@ -88,7 +82,11 @@ local notation "P(" X ")" => transversePresentation hq hu hb hy c X
   coe_transverseLattices_chart X.antitone X.exhaustive X.exists_cut.choose_spec.1
     hq X.equivariant hu X.finite X.projective hx hb c i
 
-variable
+end
+
+local notation "P(" X ")" => transversePresentation hq hu hb hy c X
+
+variable (X : RayModule.{u, u} o h q v)
     {I : (projectiveLine R).IdealSheafData}
     (hI : I.support.compl =
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓

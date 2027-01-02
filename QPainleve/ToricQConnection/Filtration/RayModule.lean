@@ -93,6 +93,14 @@ def homEquiv (X Y : RayModule.{u, w} o h q v) (c : ι → ℤ) :
 @[simp] theorem homEquiv_symm_apply (c : ι → ℤ) (g) :
     ((X.homEquiv Y c).symm g).linear = g.val := by rfl
 
+scoped instance finite_intersectionStep_choose (X : RayModule.{u, w} o h q v) :
+    Module.Finite R (intersectionStep X.step X.exists_cut.choose) :=
+  X.exists_cut.choose_spec.2.1
+
+scoped instance projective_intersectionStep_choose (X : RayModule.{u, w} o h q v) :
+    Module.Projective R (intersectionStep X.step X.exists_cut.choose) :=
+  X.exists_cut.choose_spec.2.2
+
 end RayModule
 
 end QPainleve.IntegralTorus

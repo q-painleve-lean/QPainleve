@@ -117,14 +117,14 @@ the rays projecting to the corresponding end. -/
   exact he
 
 /-- The coordinate on torus sections acts by the normalized monomial. -/
-theorem connectionSectionsEquiv_X (z : H(C(X))) :
+@[simp↓] theorem connectionSectionsEquiv_X (z : H(C(X))) :
     e(X) (B(C(X)).X.val z) = X.action (o.projectionX h q x) (e(X) z) := by
   rw [torusAction_X, connectionSectionsEquiv_apply, connectionSectionsEquiv_apply]
   exact (ι₀(X).hom.linear.map_smul (T 1) z).trans
     (transversePresentation_smul_T_one hq hu hb hy c X _)
 
 /-- The semilinear shift acts by the complementary monomial. -/
-theorem connectionSectionsEquiv_F (z : H(C(X))) :
+@[simp↓] theorem connectionSectionsEquiv_F (z : H(C(X))) :
     e(X) (B(C(X)).F.val z) = X.action (of (ofAdd y)) (e(X) z) := by
   have he := ι₀(X).hom.intertwine z
   erw [LaurentPresentation.restriction_obj_shift_apply, transversePresentation_shift_apply] at he
