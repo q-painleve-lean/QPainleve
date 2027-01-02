@@ -23,6 +23,7 @@ variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N]
 
 /-- An extended linear map commutes with the canonical coactions. -/
+@[simp]
 theorem compatibleHom_baseChange (S : Type*) [CommSemiring S] [Algebra R S] (f : M →ₗ[R] N) :
     (baseChange R S M).CompatibleHom (baseChange R S N) (f.baseChange S) := by
   rw [compatibleHom_iff]
