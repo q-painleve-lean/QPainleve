@@ -37,19 +37,4 @@ theorem hasCyclicStep_of_shift [Preorder X] {n : ℤ} (hstep : L (n + 1) ≤ L n
     rw [parameter_smul_eq_add_one_of_shift hz hF hb]
     exact hstep
 
-/-- Conversely a cyclic step generating the given family forces both
-translations if the commutator is central and fixes the starting cut. -/
-theorem HasCyclicStep.smul_eq_of_parameter_zpow [Preorder X] {k : ℤ}
-    (c : HasCyclicStep z F m a u v (L k)) {p : G} (hpz : Commute p z) (hpF : Commute p F)
-    (h : F * z = p * z * F) (hp : p • L k = L k)
-    (he : ∀ t : ℤ, (z ^ u * F ^ v) ^ t • L k = L (k + t)) :
-    (∀ n, z • L n = L (n + m)) ∧ ∀ n, F • L n = L (n + a) := by
-  constructor
-  · intro n
-    have H := variable_smul_parameter hpz hpF h hp c.bezout c.turn (n - k)
-    rwa [he, he, ← add_assoc, add_sub_cancel] at H
-  · intro n
-    have H := frobenius_smul_parameter hpz hpF h hp c.bezout c.turn (n - k)
-    rwa [he, he, ← add_assoc, add_sub_cancel] at H
-
 end QPainleve.ToricQConnection

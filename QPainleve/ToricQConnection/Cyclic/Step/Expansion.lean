@@ -79,9 +79,9 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
       (hs : ∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x)
       (hc : HasCyclicStep z F m a u v cut(k))
       (ht : ∀ t : ℤ, (z ^ u * F ^ v) ^ t • cut(k) = cut(k + t)) :=
-    hc.smul_eq_of_parameter_zpow (L := fun l ↦ cut(l)) (k := k)
+    MonomialFiber.smul_eq_of_parameter_zpow (L := fun l ↦ cut(l)) (k := k)
       (LinearEquiv.smulOfUnit_commute p z) (LinearEquiv.smulOfUnit_commute p F)
-      (mul_coordinate hs) (smulOfUnit_smul p _) ht
+      (mul_coordinate hs) (smulOfUnit_smul p _) hc.bezout hc.turn ht
   constructor
   · rintro ⟨hx, h⟩
     obtain ⟨F, ⟨hs, hc, hF⟩, hu⟩ :=

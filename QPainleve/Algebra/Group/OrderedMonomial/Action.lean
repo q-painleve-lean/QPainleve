@@ -49,6 +49,8 @@ theorem parameter_smul_eq_add_one_of_shift (n : ℤ) :
 
 end
 
+section
+
 variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}
     (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
     (hp : p • L = L)
@@ -137,5 +139,24 @@ theorem variable_smul_parameter (n : ℤ) :
 theorem frobenius_smul_parameter (n : ℤ) :
     F • ((z ^ u * F ^ v) ^ n • L) = (z ^ u * F ^ v) ^ (n + a) • L := by
   simpa using ordered_smul_parameter hz hf h hp hb hg 0 1 n
+
+end
+
+/-- If the degree-one parameter generates a family from a starting point fixed by
+the central commutator and the degree-zero turn, then the two generators translate
+the family by `m` and `a`. -/
+theorem smul_eq_of_parameter_zpow {H X : Type*} [Group H] [MulAction H X]
+    {p z F : H} {m a u v : ℤ} {L : ℤ → X} {k : ℤ}
+    (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
+    (hp : p • L k = L k) (hb : m * u + a * v = 1) (ht : (z ^ (-a) * F ^ m) • L k = L k)
+    (he : ∀ t : ℤ, (z ^ u * F ^ v) ^ t • L k = L (k + t)) :
+    (∀ n, z • L n = L (n + m)) ∧ ∀ n, F • L n = L (n + a) := by
+  constructor
+  · intro n
+    have H := variable_smul_parameter hz hf h hp hb ht (n - k)
+    rwa [he, he, ← add_assoc, add_sub_cancel] at H
+  · intro n
+    have H := frobenius_smul_parameter hz hf h hp hb ht (n - k)
+    rwa [he, he, ← add_assoc, add_sub_cancel] at H
 
 end MonomialFiber
