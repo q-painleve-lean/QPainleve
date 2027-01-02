@@ -15,9 +15,11 @@ import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 # Rows on the common torus of two split formal charts
 
 The rows are indexed by the disjoint union of the two sets of factors.
-Their degrees use the local parameter at each end. In these coordinates
-the initial bound for the untwisted bundle is zero at the first end
-and one full period at the second.
+Their degrees use the local parameter at each end. Suppose the factor
+lattices recover the two formal charts of a bundle `V`. At the last
+flag positions, degree zero at both ends recovers `V`. Increasing only
+the degrees at infinity by one full period on each factor gives the
+reference cut for `V(−∞)`.
 -/
 
 public noncomputable section

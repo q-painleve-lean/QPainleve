@@ -14,8 +14,8 @@ import TauCeti.RingTheory.Flat.Pi
 /-!
 # Degree and the relative diagonal condition
 
-The full stages at degree zero on the first chart and one period on
-the second are the reference cut of the negative twist. This identifies
+With the last flag positions, the bounds zero at the first end and one
+period at infinity recover `V(−∞)`. Its twist by one is `V`. This identifies
 constant fibre degree with the existence of a single surjective diagonal
 of the predicted rank on the affine base.
 -/
