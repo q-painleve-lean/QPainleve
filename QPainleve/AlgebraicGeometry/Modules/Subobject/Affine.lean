@@ -8,12 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.AffineCokernel
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import TauCeti.Algebra.Category.ModuleCat.Subobject
-import TauCeti.AlgebraicGeometry.Modules.Tilde.Basic
 import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
 import QPainleve.Algebra.Category.ModuleCat.Subobject
 

@@ -38,7 +38,7 @@ theorem hasDiagonalIndex_iff_moduleSpecΓ {R : CommRingCat.{u}} {M : (Spec R).Mo
     [M.IsQuasicoherent] {P : I → ℤ → Subobject M}
     (hP : ∀ i n, n ≤ 0 → (P i n : (Spec R).Modules).IsQuasicoherent) :
     HasDiagonalIndex P d e ↔ Submodule.HasDiagonalIndex (fun i n ↦ S (P i n)) d e := by
-  rw [hasDiagonalIndex_iff, Submodule.HasDiagonalIndex]
+  rw [hasDiagonalIndex_iff, Submodule.hasDiagonalIndex_iff]
   exact exists_congr fun n ↦ exists_congr fun r ↦ and_congr_left fun _ ↦
     hasDiagonalRank_iff_moduleSpecΓ_of_isQuasicoherent _ (fun i ↦ hP i _ (by omega)) r
 

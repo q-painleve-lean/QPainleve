@@ -26,11 +26,19 @@ variable {ι : Type*} [Fintype ι] {R : Type u} [CommRing R] {M : Type*}
 
 /-- At one uniform nonpositive cut the diagonal is onto with finite
 projective kernel of rank given by the index and the row weights. -/
-@[expose] def HasDiagonalIndex (F : ι → ℤ → Submodule R M) (d : ι → ℕ) (e : ℤ) : Prop :=
+def HasDiagonalIndex (F : ι → ℤ → Submodule R M) (d : ι → ℕ) (e : ℤ) : Prop :=
   ∃ n r : ℕ, HasDiagonalRank (fun i ↦ F i (-(n : ℤ))) r ∧
     (r : ℤ) = e + n * ∑ i, (d i : ℤ)
 
 variable {F : ι → ℤ → Submodule R M} {d : ι → ℕ} {e : ℤ}
+
+/-- A witness for an arbitrary signed index chooses a uniform nonpositive cut
+and a matching nonnegative kernel rank. -/
+theorem hasDiagonalIndex_iff :
+    HasDiagonalIndex F d e ↔
+      ∃ n r : ℕ, HasDiagonalRank (fun i ↦ F i (-(n : ℤ))) r ∧
+        (r : ℤ) = e + n * ∑ i, (d i : ℤ) :=
+  Iff.rfl
 
 /-- For nonnegative indices the kernel rank need not be quantified separately. -/
 theorem hasDiagonalIndex_natCast_iff (k : ℕ) :

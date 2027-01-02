@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.Algebra.Category.ModuleCat.Functor.Intersection
 import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.AffineCokernel
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Basic
 import QPainleve.Algebra.Category.ModuleCat.Functor.Diagonal.Basic
 
 /-! # The sheaf and linear diagonal rank tests on affine schemes -/

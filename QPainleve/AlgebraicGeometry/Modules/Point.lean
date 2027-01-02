@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine
-import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Modules over an affine scheme with at most one point -/
 

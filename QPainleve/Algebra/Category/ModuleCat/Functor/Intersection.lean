@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
-public import Mathlib.CategoryTheory.Subobject.Lattice
 import QPainleve.CategoryTheory.Subobject.Inf.Equivalence
 import TauCeti.Algebra.Category.ModuleCat.Subobject
 
@@ -21,10 +20,12 @@ universe v w
 
 namespace CategoryTheory.Functor
 
+attribute [local instance high] CompleteSemilatticeInf.toInfSet
+attribute [local instance 150] CategoryTheory.locallySmall_self
+
 variable {C : Type*} [Category* C] {R : Type*} [Ring R]
     (G : C ⥤ ModuleCat.{v} R) {M : C}
     [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C] [HasImages C] [InitialMonoClass C]
     {I : Type*} (P : I → Subobject M)
 
 /-- Linear coordinates for an intersection preserved by the given functor. -/

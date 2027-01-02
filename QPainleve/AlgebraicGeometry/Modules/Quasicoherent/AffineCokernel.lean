@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-! # Epimorphisms and cokernels on an affine scheme -/
 
@@ -31,10 +30,8 @@ theorem epi_of_epi_moduleSpecΓFunctor_map [N.IsQuasicoherent] [Epi ((G).map f)]
     fromTildeΓNatTrans.naturality f
   have htilde : Epi ((tilde.functor R).map ((G).map f)) := (tilde.functor R).map_epi _
   have hπ : Epi N.fromTildeΓ := inferInstance
-  have : Epi (M.fromTildeΓ ≫ f) := by
-    rw [← e]
-    exact @epi_comp _ _ _ _ _ _ htilde _ hπ
-  exact epi_of_epi M.fromTildeΓ f
+  have : Epi ((tilde.functor R).map ((G).map f) ≫ N.fromTildeΓ) := epi_comp' htilde hπ
+  exact epi_of_epi_fac (h := (tilde.functor R).map ((G).map f) ≫ N.fromTildeΓ) e.symm
 
 /-- Global sections preserve the cokernel of any morphism of
 quasi-coherent modules on an affine scheme. -/
