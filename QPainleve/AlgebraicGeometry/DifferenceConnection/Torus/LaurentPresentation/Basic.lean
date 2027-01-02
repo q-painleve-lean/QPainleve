@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
-public import TauCeti.Algebra.Polynomial.Laurent.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Basic
 
 /-!
 # Laurent presentations of q-connections
@@ -22,7 +20,9 @@ public noncomputable section
 
 open CategoryTheory LaurentPolynomial
 
-namespace TauCeti.AlgebraicGeometry.projectiveLine
+open TauCeti.AlgebraicGeometry.projectiveLine
+
+namespace QPainleve.AlgebraicGeometry.projectiveLine
 
 universe u v
 
@@ -61,8 +61,6 @@ instance : Category (LaurentPresentation.{u, v} q) where
   comp_id _ := Hom.ext rfl
   assoc _ _ _ := Hom.ext rfl
 
-@[ext] theorem hom_ext {f g : X ⟶ Y} (h : f.linear = g.linear) : f = g := Hom.ext h
-
 @[simp] theorem id_linear (X : LaurentPresentation.{u, v} q) :
     (𝟙 X : X ⟶ X).linear = LinearMap.id := (rfl)
 
@@ -82,8 +80,8 @@ def isoMk : X ≅ Y where
       rw [← he i]
       exact fun _ hx ↦ (Set.mem_image_iff_of_inverse e.symm_apply_apply
         e.apply_symm_apply).mp hx⟩
-  hom_inv_id := hom_ext (LinearMap.ext e.symm_apply_apply)
-  inv_hom_id := hom_ext (LinearMap.ext e.apply_symm_apply)
+  hom_inv_id := Hom.ext (LinearMap.ext e.symm_apply_apply)
+  inv_hom_id := Hom.ext (LinearMap.ext e.apply_symm_apply)
 
 @[simp] theorem isoMk_hom_linear :
     (isoMk e hs he).hom.linear = e.toLinearMap := by rfl
@@ -102,7 +100,7 @@ def isoMk : X ≅ Y where
 
 /-- A specified Laurent equivalence lifts precisely when it intertwines
 the operators and identifies the two pairs of polynomial lattices. -/
-theorem existsUnique_iso_iff :
+theorem existsUnique_iso_hom_linear_eq_iff :
     (∃! φ : X ≅ Y, φ.hom.linear = e.toLinearMap) ↔
       Function.Semiconj e X.shift Y.shift ∧
         ∀ i, e '' (X.lattices.chart i : Set X.carrier) = Y.lattices.chart i := by
@@ -114,8 +112,8 @@ theorem existsUnique_iso_iff :
     exact ⟨hu, hi⟩
   · rintro ⟨h, h'⟩
     refine ⟨isoMk e h h', isoMk_hom_linear e h h', fun ψ hψ ↦ ?_⟩
-    exact Iso.ext (hom_ext (hψ.trans (isoMk_hom_linear e h h').symm))
+    exact Iso.ext (Hom.ext (hψ.trans (isoMk_hom_linear e h h').symm))
 
 end LaurentPresentation
 
-end TauCeti.AlgebraicGeometry.projectiveLine
+end QPainleve.AlgebraicGeometry.projectiveLine

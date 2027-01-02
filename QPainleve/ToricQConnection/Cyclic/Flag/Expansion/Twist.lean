@@ -67,32 +67,26 @@ variable (b c : ℤ)
 
 /-- Removing full local periods is multiplication by a Laurent monomial
 on the polynomial chart, with opposite exponents on the two charts. -/
-theorem image_cutPolynomialLattices_chart_add_mul_period (i : Fin 2) :
+theorem image_T_smul_cutPolynomialLattices_chart_add_mul_period (i : Fin 2) :
     (fun z ↦ (T (if i = 0 then -b else c) : R[T;T⁻¹]) • z) ''
       ((C(deg(b,c),s)).chart i : Set Γ(M, U(R))) =
         ((C(k,s)).chart i : Set Γ(M, U(R))) := by
   let n := if i = 0 then -b else c
+  change (fun z ↦ (T n : R[T;T⁻¹]) • z) '' _ = _
+  rw [← genericUnit_zpow_val]
+  change (fun z ↦ (genericUnit R ^ n) • z) '' _ = _
+  rw [Set.image_smul]
   ext x
-  rw [Set.mem_image_iff_of_inverse (g := fun z ↦ (T (-n) : R[T;T⁻¹]) • z)
-    (fun y ↦ by
-      change (T (-n) : R[T;T⁻¹]) • ((T n : R[T;T⁻¹]) • y) = y
-      rw [← mul_smul, ← T_add, neg_add_cancel, T_zero, one_smul])
-    (fun y ↦ by
-      change (T n : R[T;T⁻¹]) • ((T (-n) : R[T;T⁻¹]) • y) = y
-      rw [← mul_smul, ← T_add, add_neg_cancel, T_zero, one_smul])]
+  rw [Set.mem_smul_set_iff_inv_smul_mem, ← zpow_neg, Units.smul_def, genericUnit_zpow_val]
   simp only [SetLike.mem_coe, ← torusExpansion_mem_formalLatticeEquiv_iff,
     formalLatticeEquiv_cutPolynomialLattices, ← ProjectiveLattice.mem_toSubmodule]
   rw [cutLattice_add_mul_period R D π k s i (fun z ↦ if z = 0 then b else c),
     laurentModule_T_smul R M]
   erw [mem_pointwise_smul_iff_inv_smul_mem
       (g := (unitX : R⸨X⸩ˣ) ^ (if i = 0 then b else c))]
-  have he : torusExpansion R M i
-      (affineCoordinateUnit R (V := U(R)) inf_le_left inf_le_right ^ (-n) • x) =
-      (unitX : R⸨X⸩ˣ) ^ (if i = 0 then b else c) • torusExpansion R M i x := by
-    rw [← torusExpansion_T_smul]
-    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
-    · simp [n, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
-    · simp [n, torusCoordinateAlgEquiv_one_T, Units.smul_def]
+  have he := torusExpansion_affineCoordinateUnit_smul R M i (-b) (-c) x
+  simp only [neg_neg] at he
+  rw [show -n = if i = 0 then b else -c by by_cases hi : i = 0 <;> simp [n, hi]]
   rw [he, inv_smul_smul]
 
 variable (l : ∀ i, ι i → ℤ)
@@ -101,26 +95,12 @@ variable (l : ∀ i, ι i → ℤ)
 include hl in
 /-- The twist by `b[0]+c[∞]` removes `b` periods at zero and `c` at
 infinity, keeping every intermediate flag position fixed. -/
-def cutTwistIso : E(l,s) ⊗ 𝒪(b + c) ≅ E(k,s) := by
+abbrev cutTwistIso : E(l,s) ⊗ 𝒪(b + c) ≅ E(k,s) := by
   have hd : l = deg(b,c) := funext fun i ↦ funext (hl i)
   apply (C(l,s)).twistIso C(k,s) (LinearEquiv.refl _ _) b c
   · simpa only [hd, ite_true, LinearEquiv.refl_apply] using
-      image_cutPolynomialLattices_chart_add_mul_period R D π k s b c 0
+      image_T_smul_cutPolynomialLattices_chart_add_mul_period R D π k s b c 0
   · simpa only [hd, one_ne_zero, ite_false, LinearEquiv.refl_apply] using
-      image_cutPolynomialLattices_chart_add_mul_period R D π k s b c 1
-
-local notation "g(" l ")" => PolynomialLattices.gluedLaurentEquiv C(l,s)
-local notation "u" => untwistOnTorus R E(l,s) b c
-local notation "φ" => cutTwistIso R D π k s b c l hl
-
-@[simp] theorem gluedLaurentEquiv_cutTwistIso_hom_app (x : Γ(E(l,s) ⊗ 𝒪(b + c), U(R))) :
-    g(k) ((φ).hom.app U(R) x) = g(l) (u x) := by
-  rw [cutTwistIso, PolynomialLattices.gluedLaurentEquiv_twistIso_hom_app]
-  rfl
-
-@[simp] theorem gluedLaurentEquiv_untwistOnTorus_cutTwistIso_inv_app (x : Γ(E(k,s), U(R))) :
-    g(l) (u ((φ).inv.app U(R) x)) = g(k) x := by
-  rw [← gluedLaurentEquiv_cutTwistIso_hom_app R D π k s b c l hl,
-    Iso.modules_inv_hom_id_app_apply]
+      image_T_smul_cutPolynomialLattices_chart_add_mul_period R D π k s b c 1
 
 end QPainleve.ToricQConnection.CyclicEndFlag

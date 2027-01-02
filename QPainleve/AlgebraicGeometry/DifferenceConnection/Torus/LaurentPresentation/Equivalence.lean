@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LaurentPresentation.Restriction
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.LaurentPresentation.Restriction
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Maps
 public import QPainleve.CategoryTheory.Functor.FullyFaithful
@@ -25,7 +25,9 @@ open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 
-namespace TauCeti.AlgebraicGeometry.projectiveLine.LaurentPresentation
+open TauCeti.AlgebraicGeometry.projectiveLine
+
+namespace QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation
 
 universe u
 
@@ -107,19 +109,21 @@ to Laurent presentations. The chosen inverse is polynomial gluing. -/
 
 instance : (Uq).IsEquivalence := (equivalence q hI).isEquivalence_functor
 
-local notation "T" => equivalence q hI
+local notation "ℰ" => equivalence q hI
 
-@[simp] theorem equivalence_functor : (T).functor = Uq := by rfl
+@[simp] theorem equivalence_functor : (ℰ).functor = Uq := by rfl
 
-@[simp] theorem equivalence_inverse_obj : (T).inverse.obj X = G(X) := by rfl
+@[simp] theorem equivalence_inverse_obj : (ℰ).inverse.obj X = G(X) := by rfl
 
-@[simp] theorem equivalence_counitIso_app : (T).counitIso.app X = ε(X) := by
+@[simp] theorem equivalence_counitIso_app : (ℰ).counitIso.app X = ε(X) := by
   exact (fullyFaithfulRestriction q hI).equivalenceOfObjIso_counitIso_app
     (G := glue q hI) (restrictionGlueIso q hI) X
 
-@[simp] theorem equivalence_counit_app : (T).counit.app X = (ε(X)).hom := by rfl
+@[simp] theorem equivalence_counit_app : (ℰ).counit.app X = (ε(X)).hom := by
+  exact congrArg Iso.hom (equivalence_counitIso_app q hI X)
 
-@[simp] theorem equivalence_counitInv_app : (T).counitInv.app X = (ε(X)).inv := by rfl
+@[simp] theorem equivalence_counitInv_app : (ℰ).counitInv.app X = (ε(X)).inv := by
+  exact congrArg Iso.inv (equivalence_counitIso_app q hI X)
 
 variable {X Y}
 
@@ -127,7 +131,10 @@ local notation "ff" => fullyFaithfulRestriction q hI
 
 /-- On the Laurent module the inverse functor acts by the given linear map. -/
 @[simp↓] theorem gluedLaurentEquiv_inverse_map_app (f : X ⟶ Y) (x : H(G(X))) :
-    e(Y) (((T).inverse.map f).hom.hom.hom.app U x) = f.linear (e(X) x) := by
+    e(Y) (((ℰ).inverse.map f).hom.hom.hom.app U x) = f.linear (e(X) x) := by
+  have he : (ℰ).inverse.map f = (ff).preimage ((ε(X)).hom ≫ f ≫ (ε(Y)).inv) :=
+    (ff).equivalenceOfObjIso_inverse_map (G := glue q hI) (restrictionGlueIso q hI) f
+  rw [he]
   change e(Y) (((ff).preimage ((ε(X)).hom ≫ f ≫ (ε(Y)).inv)).hom.hom.hom.app U x) = _
   rw [fullyFaithfulRestriction_preimage_app, comp_linear, comp_linear,
     restrictionGlueIso_hom_linear, restrictionGlueIso_inv_linear]
@@ -136,7 +143,7 @@ local notation "ff" => fullyFaithfulRestriction q hI
 /-- The horizontal map produced by the inverse equivalence is the
 usual extension of the Laurent-linear map on polynomial lattices. -/
 @[simp] theorem equivalence_inverse_map_hom (f : X ⟶ Y) :
-    ((T).inverse.map f).hom.hom.hom = X.lattices.glueMap Y.lattices f.linear f.mapsTo := by
+    ((ℰ).inverse.map f).hom.hom.hom = X.lattices.glueMap Y.lattices f.linear f.mapsTo := by
   apply (X.lattices.eq_glueMap_iff Y.lattices f.linear f.mapsTo _).mpr
   ext x
   apply Y.lattices.gluedLaurentEquiv.injective
@@ -146,47 +153,75 @@ usual extension of the Laurent-linear map on polynomial lattices. -/
 
 variable (E : RelativeDifferenceConnection (qShift R q).hom I)
 
-theorem equivalence_unit_app :
-    (T).unit.app E = (ff).preimage (X := E) (Y := G(L(E))) (ε(L(E))).inv := by rfl
+private theorem equivalence_unit_app :
+    (ℰ).unit.app E = (ff).preimage (X := E) (Y := G(L(E))) (ε(L(E))).inv := by rfl
 
-theorem equivalence_unitInv_app :
-    (T).unitInv.app E = (ff).preimage (X := G(L(E))) (Y := E) (ε(L(E))).hom := by rfl
+private theorem equivalence_unitInv_app :
+    (ℰ).unitInv.app E = (ff).preimage (X := G(L(E))) (Y := E) (ε(L(E))).hom := by rfl
 
 /-- The unit identifies the original Laurent coordinates with those
 of the glued bundle. -/
 @[simp↓] theorem equivalence_unit_app_apply (x : H(E)) :
-    ((T).unit.app E).hom.hom.hom.app U x = (e(L(E))).symm x := by
+    ((ℰ).unit.app E).hom.hom.hom.app U x = (e(L(E))).symm x := by
   rw [equivalence_unit_app]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := E) (F := G(L(E))) (ε(L(E))).inv x).trans
     (LinearMap.congr_fun (restrictionGlueIso_inv_linear q hI L(E)) x)
 
 @[simp↓] theorem equivalence_unitInv_app_apply (x : H(G(L(E)))) :
-    ((T).unitInv.app E).hom.hom.hom.app U x = e(L(E)) x := by
+    ((ℰ).unitInv.app E).hom.hom.hom.app U x = e(L(E)) x := by
   rw [equivalence_unitInv_app]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := G(L(E))) (F := E) (ε(L(E))).hom x).trans
     (LinearMap.congr_fun (restrictionGlueIso_hom_linear q hI L(E)) x)
 
+attribute [local instance] sectionsBaseModule
+attribute [local instance 50] isScalarTower_sectionsBaseModule
+
+local instance (M : (projectiveLine R).Modules) :
+    IsScalarTower R R[T;T⁻¹] Γ(M, U) := isScalarTower_laurentModule R M 0
+
 /-- A Laurent equivalence from a presentation to sections of a given
 connection extends uniquely to a horizontal isomorphism if and only if
 it intertwines the shift and identifies the two chart images. -/
-theorem existsUnique_iso_glue_iff (e : X.carrier ≃ₗ[R[T;T⁻¹]] H(E)) :
+theorem existsUnique_iso_glue_app_eq_iff (e : X.carrier ≃ₗ[R[T;T⁻¹]] H(E)) :
     (∃! φ : G(X) ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) ↔
       Function.Semiconj e X.shift L(E).shift ∧
         ∀ i, e '' (X.lattices.chart i : Set X.carrier) = chartRange R M(E) i := by
-  let c : (G(X) ≅ E) ≃ (X ≅ L(E)) :=
-    (ff).isoEquiv.trans (Iso.isoCongr ε(X) (Iso.refl L(E)))
-  have he := existsUnique_iso_iff (X := X) (Y := L(E)) e
-  simp only [coe_restriction_obj_chart] at he
-  refine Iff.trans ?_ he
-  apply c.existsUnique_congr
-  intro φ
-  rw [LinearMap.ext_iff, (e(X)).surjective.forall]
-  refine forall_congr' fun x ↦ ?_
-  have hφ : (c φ).hom = (ε(X)).inv ≫ (Uq).map φ.hom := by
-    simp [c, Functor.FullyFaithful.isoEquiv]
-  rw [hφ, comp_linear, restrictionGlueIso_inv_linear]
-  change _ ↔ ((Uq).map φ.hom).linear ((e(X)).symm (e(X) x)) = e (e(X) x)
-  erw [LinearEquiv.symm_apply_apply, restriction_map_linear_apply]
-  rfl
+  let v : H(G(X)) ≃ₗ[R[T;T⁻¹]] H(E) := (e(X)).trans e
+  let u := v.toLinearMap.restrictScalars R
+  let t := torusIsoEquiv R q hI G(X) E
+  have hc : (∃! φ : G(X) ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) ↔
+      u ∈ (torusAction R q hI G(X)).intertwiners (torusAction R q hI E) ∧
+        ∀ i, Set.BijOn u (chartRange R M(G(X)) i) (chartRange R M(E) i) := by
+    have hu (φ : G(X) ≅ E) (h : ∀ x, φ.hom.hom.hom.hom.app U x = e (e(X) x)) :
+        (t φ).val = u := by
+      rw [torusIsoEquiv_apply]
+      ext x
+      rw [LinearMap.restrictScalars_apply, AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
+      exact h x
+    constructor
+    · rintro ⟨φ, h, -⟩
+      exact (hu φ h) ▸ (t φ).property
+    · intro h
+      refine ⟨t.symm ⟨u, h⟩, ?_, fun φ hφ ↦ t.injective ?_⟩
+      · intro x
+        rw [← AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
+        exact LinearMap.congr_fun (torusIsoEquiv_symm_apply R q hI G(X) E ⟨u, h⟩) x
+      · rw [t.apply_symm_apply]
+        exact Subtype.ext (hu φ hφ)
+  erw [hc, mem_intertwiners_torusAction_iff,
+    and_iff_right (map_smul_of_laurentLinear R M(G(X)) M(E) 0 v.toLinearMap)]
+  apply and_congr
+  · unfold Function.Semiconj
+    erw [(e(X)).surjective.forall]
+    refine forall_congr' fun x ↦ ?_
+    erw [torusAction_F_apply, torusAction_F_apply, ← restriction_obj_shift_apply,
+      ← restriction_obj_shift_apply]
+    change e (e(X) (L(G(X)).shift x)) = _ ↔ _
+    erw [gluedLaurentEquiv_restriction_glue_shift]
+    rfl
+  · refine forall_congr' fun i ↦ ?_
+    erw [← v.toEquiv.image_eq_iff_bijOn, ← X.lattices.gluedLaurentEquiv_image_chartRange,
+      Set.image_image]
+    rfl
 
-end TauCeti.AlgebraicGeometry.projectiveLine.LaurentPresentation
+end QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation

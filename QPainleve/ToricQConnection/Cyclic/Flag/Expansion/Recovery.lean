@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LaurentPresentation.Equivalence
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.LaurentPresentation.Equivalence
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Twist
 
 /-!
@@ -23,7 +23,8 @@ open scoped PowerSeries LaurentSeries
 open AlgebraicGeometry CategoryTheory LaurentPolynomial MonoidalCategory
 open AlgebraicGeometry.Scheme.Modules
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
-open TauCeti.AlgebraicGeometry.projectiveLine.LaurentPresentation
+open QPainleve.AlgebraicGeometry.projectiveLine
+open QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
@@ -59,6 +60,43 @@ local instance : Module.Projective Γ(P, U) H :=
   have := E.sheaf.property.2
   ((M).isFiniteLocallyFree_iff_forall_isAffineOpen.mp E.sheaf.property U aff).2
 
+section Formal
+
+variable (K : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (torusExpansionModule R E.sheaf.obj i))
+
+local notation "poly" => Equiv.symm (formalLatticeEquiv R M) K
+
+/-- Keep the Laurent shift of the connection and prescribe its two formal lattices. -/
+@[expose] def formalPresentation : LaurentPresentation.{u, u} q :=
+  { orig with lattices := (formalLatticeEquiv R M).symm K }
+
+local notation "Y₀" => formalPresentation hI E K
+
+/-- The identity on Laurent sections extends uniquely to a horizontal isomorphism
+precisely when the prescribed formal lattices are the charts of the connection. -/
+theorem existsUnique_iso_glue_formalPresentation_app_eq_iff :
+    (∃! φ : glue q hI Y₀ ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x =
+      PolynomialLattices.gluedLaurentEquiv poly x) ↔
+      ∀ i, formalChart R M i = (K i).toSubmodule := by
+  have := E.sheaf.property.2
+  have h := existsUnique_iso_glue_app_eq_iff q hI (X := Y₀) E (LinearEquiv.refl R[T;T⁻¹] H)
+  refine h.trans ((and_iff_right (show Function.Semiconj (LinearEquiv.refl R[T;T⁻¹] H)
+    (Y₀).shift (orig).shift from fun _ ↦ rfl)).trans ?_)
+  refine forall_congr' fun i ↦ ?_
+  change id '' ((poly).chart i : Set H) = chartRange R M i ↔ _
+  rw [Set.image_id]
+  constructor
+  · intro he
+    have hc := toSubmodule_formalLatticeEquiv R M poly i
+    rw [Equiv.apply_symm_apply, he, ← formalChart_eq_span] at hc
+    exact hc.symm
+  · intro he
+    ext x
+    rw [SetLike.mem_coe, mem_formalLatticeEquiv_symm_chart, ← torusExpansion_mem_formalChart_iff,
+      he, ProjectiveLattice.mem_toSubmodule]
+
+end Formal
+
 variable {ι : Fin 2 → Type*} [∀ i, Finite (ι i)] {A : ∀ i, ι i → Type*}
     [∀ i j, AddCommGroup (A i j)] [∀ i j, Module R (A i j)]
     [∀ i j, Module R⟦X⟧ (A i j)] [∀ i j, Module R⸨X⸩ (A i j)]
@@ -76,7 +114,7 @@ local notation "C" => cutPolynomialLattices R D π k s
 /-- The selected pair of lattices with the shift induced by the
 original connection on the common Laurent module. -/
 @[expose] def cutPresentation : LaurentPresentation.{u, u} q :=
-  { orig with lattices := C }
+  formalPresentation hI E (cutLattice R D π k s)
 
 local notation "Y" => cutPresentation hI E D π k s
 local notation "G" => glue q hI Y
@@ -88,26 +126,15 @@ local notation "g" => PolynomialLattices.gluedLaurentEquiv C
 
 /-- The identity on the common torus lifts uniquely to a horizontal
 isomorphism exactly when both formal charts are the prescribed cuts. -/
-theorem existsUnique_iso_glue_cutPresentation_iff :
+theorem existsUnique_iso_glue_cutPresentation_app_eq_iff :
     (∃! φ : G ≅ E, ∀ x, φ.hom.hom.hom.hom.app U x = g x) ↔
       ∀ i x, x ∈ formalChart R M i ↔
         ∀ j, π i x j ∈ (D i j).lattice (k i j) (s i j) := by
-  have := E.sheaf.property.2
-  have h := existsUnique_iso_glue_iff q hI (X := Y) E (LinearEquiv.refl R[T;T⁻¹] H)
-  refine h.trans ((and_iff_right (show Function.Semiconj (LinearEquiv.refl R[T;T⁻¹] H)
-    (Y).shift (orig).shift from fun _ ↦ rfl)).trans ?_)
+  refine (existsUnique_iso_glue_formalPresentation_app_eq_iff hI E
+    (cutLattice R D π k s)).trans ?_
   refine forall_congr' fun i ↦ ?_
-  change id '' ((C).chart i : Set H) = chartRange R M i ↔ _
-  rw [Set.image_id]
-  constructor
-  · intro he
-    have hc := toSubmodule_formalLatticeEquiv R M C i
-    rw [formalLatticeEquiv_cutPolynomialLattices, he, ← formalChart_eq_span] at hc
-    intro x
-    simp only [← hc, ProjectiveLattice.mem_toSubmodule, mem_cutLattice]
-  · intro he
-    ext x
-    rw [SetLike.mem_coe, mem_cutPolynomialLattices_chart, ← he, torusExpansion_mem_formalChart_iff]
+  rw [SetLike.ext_iff]
+  simp only [ProjectiveLattice.mem_toSubmodule, mem_cutLattice]
 
 local notation "forgetQ" => RelativeDifferenceConnection.forget (Iso.hom (qShift R q)) I ⋙
   (ObjectProperty.ι (Scheme.Modules.isFiniteLocallyFree P))
@@ -119,13 +146,13 @@ variable (h : ∀ i x, x ∈ formalChart R E.sheaf.obj i ↔
 
 /-- The horizontal identification supplied by a match of formal charts. -/
 def horizontalRecoveryIso : G ≅ E :=
-  ((existsUnique_iso_glue_cutPresentation_iff hI E D π k s).mpr h).choose
+  ((existsUnique_iso_glue_cutPresentation_app_eq_iff hI E D π k s).mpr h).choose
 
 local notation "φ" => horizontalRecoveryIso hI E D π k s h
 
 @[simp] theorem horizontalRecoveryIso_hom_app (x : Γ((G).sheaf.obj, U)) :
     (φ).hom.hom.hom.hom.app U x = g x :=
-  ((existsUnique_iso_glue_cutPresentation_iff hI E D π k s).mpr h).choose_spec.1 x
+  ((existsUnique_iso_glue_cutPresentation_app_eq_iff hI E D π k s).mpr h).choose_spec.1 x
 
 @[simp] theorem horizontalRecoveryIso_inv_app (x : H) :
     (φ).inv.hom.hom.hom.app U x = (g).symm x := by
@@ -147,6 +174,35 @@ local instance : (M).IsQuasicoherent :=
 local notation "hinj" =>
   injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R E.sheaf.property
 
+/-- For any period shifts and flag positions, the twisted horizontal identification
+is the unique bundle recovery inducing the prescribed coordinates on the torus. -/
+theorem cutTwistIso_trans_horizontalRecoveryIso_eq
+    (h : ∀ i x, x ∈ formalChart R E.sheaf.obj i ↔
+      ∀ j, π i x j ∈ (D i j).lattice (k i j) (s i j))
+    (b c : ℤ) (l : ∀ i, ι i → ℤ)
+    (hl : ∀ i j, l i j = k i j + m i j * (if i = 0 then b else c))
+    (ψ : (cutPolynomialLattices R D π l s).bundle.obj ⊗ Proj.twistingSheaf 𝒜 (b + c) ≅ M)
+    (hψ : ψ.hom.appₗ U =
+      ((untwistOnTorus R (cutPolynomialLattices R D π l s).bundle.obj b c).trans
+        (PolynomialLattices.gluedSectionsEquiv R (cutPolynomialLattices R D π l s))).toLinearMap) :
+    cutTwistIso R D π k s b c l hl ≪≫
+      (forgetQ).mapIso (horizontalRecoveryIso hI E D π k s h) = ψ := by
+  have ht := (existsUnique_iso_cutPolynomialLattices_twist_iff R D π l s hinj b c).mpr
+    (by
+      intro i x
+      rw [h i x]
+      refine forall_congr' fun j ↦ ?_
+      rw [hl, show (if i = 0 then -b else -c) = -(if i = 0 then b else c) by
+        split <;> rfl, mul_neg, add_neg_cancel_right])
+  refine ht.unique ?_ hψ
+  ext x
+  erw [Hom.appₗ_apply, Iso.trans_hom, Hom.comp_app_apply]
+  change (horizontalRecoveryIso hI E D π k s _).hom.hom.hom.hom.app U _ = _
+  erw [horizontalRecoveryIso_hom_app, cutTwistIso,
+    PolynomialLattices.gluedLaurentEquiv_twistIso_hom_app, LinearEquiv.refl_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
+    PolynomialLattices.gluedSectionsEquiv_apply]
+
 /-- After adding one period at infinity and twisting by infinity, the
 horizontal reconstruction induces the original bundle recovery map. -/
 theorem cutTwistIso_trans_horizontalRecoveryIso :
@@ -156,13 +212,9 @@ theorem cutTwistIso_trans_horizontalRecoveryIso :
       (forgetQ).mapIso (horizontalRecoveryIso hI E D π zeroDeg lastPos
         (by simpa only [lattice_zero, stage_last] using hL)) =
       recoveryIso R D π hinj hL := by
-  apply ((existsUnique_iso_cutPolynomialLattices_infty_iff R D π hinj).mpr hL).unique
-  · ext x
-    erw [Hom.appₗ_apply, Iso.trans_hom, Hom.comp_app_apply]
-    change (horizontalRecoveryIso hI E D π zeroDeg lastPos _).hom.hom.hom.hom.app U _ = _
-    erw [horizontalRecoveryIso_hom_app, gluedLaurentEquiv_cutTwistIso_hom_app,
-      LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
-      PolynomialLattices.gluedSectionsEquiv_apply]
-  · exact recoveryIso_hom_appₗ R D π hinj hL
+  refine cutTwistIso_trans_horizontalRecoveryIso_eq hI E D π zeroDeg lastPos
+    (by simpa only [lattice_zero, stage_last] using hL) 0 1 infDeg
+    (by intro i j; by_cases hi : i = 0 <;> simp [hi]) _ ?_
+  exact recoveryIso_hom_appₗ R D π hinj hL
 
 end QPainleve.ToricQConnection.CyclicEndFlag

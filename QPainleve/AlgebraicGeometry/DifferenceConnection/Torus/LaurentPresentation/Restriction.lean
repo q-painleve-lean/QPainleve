@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.LaurentPresentation.Basic
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.LaurentPresentation.Basic
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Restriction
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Recovery
 public import QPainleve.AlgebraicGeometry.Modules.Restriction.AffineCover
@@ -24,7 +24,9 @@ open AlgebraicGeometry CategoryTheory LaurentPolynomial
 open AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 
-namespace TauCeti.AlgebraicGeometry.projectiveLine.LaurentPresentation
+open TauCeti.AlgebraicGeometry.projectiveLine
+
+namespace QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation
 
 universe u
 
@@ -75,13 +77,13 @@ the common Laurent module is definitionally the module of sections. -/
       exact AlgebraicGeometry.Scheme.Modules.Hom.mapsTo_range_restrict f.hom.hom.hom
         (inf_basicOpen_coord_le R i) hx
   map_id E := by
-    apply hom_ext
+    apply Hom.ext
     ext x
     simp only [id_linear, LinearMap.id_apply, LinearMap.restrictScalars_apply,
       AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
     rfl
   map_comp f g := by
-    apply hom_ext
+    apply Hom.ext
     ext x
     simp only [comp_linear, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
@@ -99,7 +101,7 @@ local notation "L(" E ")" => Functor.obj Uq E
   rw [restriction_obj_lattices]
   exact PolynomialLattices.mem_ofBundle_chart E.sheaf.property (LinearEquiv.refl _ _) i
 
-theorem coe_restriction_obj_chart (E : Conn) (i : Fin 2) :
+@[simp↓] theorem coe_restriction_obj_chart (E : Conn) (i : Fin 2) :
     (L(E).lattices.chart i : Set L(E).carrier) = chartRange R M(E) i :=
   Set.ext (mem_restriction_obj_chart q hI E i)
 
@@ -133,7 +135,7 @@ def fullyFaithfulRestriction : (Uq).FullyFaithful where
       exact (mem_restriction_obj_chart q hI F i _).mp
         (f.mapsTo i ((mem_restriction_obj_chart q hI E i x).mpr hx))
   map_preimage {E F} f := by
-    apply hom_ext
+    apply Hom.ext
     ext x
     erw [restriction_map_linear_apply, ← AlgebraicGeometry.Scheme.Modules.Hom.appₗ_apply]
     exact LinearMap.congr_fun (torusHomEquiv_symm_apply R q hI E F _) x
@@ -149,4 +151,4 @@ def fullyFaithfulRestriction : (Uq).FullyFaithful where
     ((fullyFaithfulRestriction q hI).preimage f).hom.hom.hom.app U x = f.linear x := by
   rw [← restriction_map_linear_apply q hI, Functor.FullyFaithful.map_preimage]
 
-end TauCeti.AlgebraicGeometry.projectiveLine.LaurentPresentation
+end QPainleve.AlgebraicGeometry.projectiveLine.LaurentPresentation
