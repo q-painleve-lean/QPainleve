@@ -84,7 +84,7 @@ theorem _root_.IsBaseChange.isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : F
       exact fun x hx ↦ ⟨n, hLK x hx⟩
     have step (b : Fin r) :=
       QPainleve.sub_smul_mem_span_image (f := f.restrictScalars R⟦X⟧) (T' := T')
-      (c := algebraMap R S (c b)) (hle (Fin.castSucc_le_succ b)) (htor b) (by
+      (c := algebraMap R S (c b)) (htor b) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
           ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul (c b) x

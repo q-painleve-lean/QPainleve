@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.PowerSeries.BaseChange
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.RingTheory.LaurentSeries.BaseChange
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Recovery
 import TauCeti.LinearAlgebra.Span.ScalarTower

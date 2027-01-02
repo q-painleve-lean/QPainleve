@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 public import QPainleve.RingTheory.LaurentSeries.Localization
-import QPainleve.RingTheory.LaurentSeries.BaseChange
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.RingTheory.LaurentSeries.Lattice.ScalarFlag
 import QPainleve.RingTheory.LaurentSeries.Rescale.Span
