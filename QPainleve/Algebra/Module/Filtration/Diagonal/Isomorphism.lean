@@ -14,8 +14,8 @@ import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 # Detecting filtered isomorphisms on one simultaneous cut
 
 Surjectivity at the cut and on the grades below it suffices to lift
-arbitrary sections. In the reverse direction, simultaneous lifting on
-the target one step further gives surjectivity on the grades at the cut.
+arbitrary sections. In the reverse direction, independent lifts on
+the target give surjectivity on the grades at the cut.
 -/
 
 public section
@@ -29,38 +29,42 @@ variable {ι R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup
     (f : M →ₗ[R] N)
 
 /-- A surjection on simultaneous sections induces surjections on the
-interval at that cut if the target admits independent lifts at a refined cut. -/
+interval at that cut if the target admits independent lifts there. -/
 theorem surjective_grades_of_surjOn_intersectionStep
-    {c d : ι → ℤ} (ha : ∀ i, Q i (d i) ≤ Q i (c i))
-    (hl : Surjective (filtrationDiagonal Q d))
+    {c d : ι → ℤ}
+    (hl : Subquotient.IndependentLifts (fun j ↦ Q j (c j)) (fun j ↦ Q j (d j)))
     (hs : Set.SurjOn f (intersectionStep P c) (intersectionStep Q c))
     {i : ι} (hc : P i (c i) ≤ (Q i (c i)).comap f) (hd : P i (d i) ≤ (Q i (d i)).comap f) :
     Surjective (Subquotient.map f hc hd) := by
   rw [Subquotient.map_surjective_iff]
-  have he := intersectionStep_sup_eq_of_surjective_filtrationDiagonal (c := c) ha hl i
-  refine he.ge.trans (sup_le_sup ?_ le_rfl)
+  refine (((Subquotient.independentLifts_iff _ _).mp hl i).trans
+    (sup_le_sup_right inf_le_left _)).trans (sup_le_sup ?_ le_rfl)
+  rw [← intersectionStep_def]
   exact Set.Subset.trans hs (Set.image_mono (intersectionStep_le P i))
 
 /-- Reflection of a refined cut on simultaneous sections gives
 injectivity on the individual intervals whenever the source has independent
 lifts there. No lifting hypothesis on the target is needed. -/
 theorem injective_grades_of_inf_comap_intersectionStep_le
-    {c d : ι → ℤ} (ha : ∀ i, P i (d i) ≤ P i (c i))
+    {c d : ι → ℤ}
     (hd : ∀ j, P j (d j) ≤ (Q j (d j)).comap f)
-    (hl : Surjective (filtrationDiagonal P d))
+    (hl : Subquotient.IndependentLifts (fun j ↦ P j (c j)) (fun j ↦ P j (d j)))
     (hs : intersectionStep P c ⊓ (intersectionStep Q d).comap f ≤ intersectionStep P d)
     {i : ι} (hc : P i (c i) ≤ (Q i (c i)).comap f) :
     Injective (Subquotient.map f hc (hd i)) := by
-  let A (j : ι) := P j (c j) ⊓ (Q j (d j)).comap f
-  let B (j : ι) := P j (d j)
   rw [Subquotient.map_injective_iff]
-  suffices hh : A ≤ B from hh i
-  rw [filtrationDiagonal_def] at hl
-  refine (iInf_le_iInf_iff_of_surjective_pi_mkQ B hl
-    (show B ≤ A from fun j ↦ le_inf (ha j) (hd j)) le_rfl).mp ?_
-  rw [intersectionStep_def P c, intersectionStep_def Q, intersectionStep_def P,
-    comap_iInf, ← iInf_inf_eq] at hs
-  exact hs
+  rintro x ⟨hxc, hfx⟩
+  obtain ⟨y, ⟨hyc, hyd⟩, z, hz, rfl⟩ :=
+    mem_sup.mp (((Subquotient.independentLifts_iff _ _).mp hl i) hxc)
+  rw [← intersectionStep_def] at hyc
+  have hyQ : y ∈ (intersectionStep Q d).comap f := by
+    rw [mem_comap, mem_intersectionStep]
+    intro j
+    by_cases hj : j = i
+    · subst hj
+      simpa only [map_add, add_sub_cancel_right] using (Q j (d j)).sub_mem hfx (hd j hz)
+    · exact hd j ((mem_iInf _).mp ((mem_iInf _).mp hyd j) hj)
+  exact (P i (d i)).add_mem (intersectionStep_le P i (hs ⟨hyc, hyQ⟩)) hz
 
 variable (h : ∀ i n, P i n ≤ (Q i n).comap f) {c : ι → ℤ}
 

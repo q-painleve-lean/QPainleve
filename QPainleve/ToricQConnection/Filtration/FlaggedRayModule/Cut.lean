@@ -60,8 +60,10 @@ theorem intersectionStep_sup_stage (i : ι) (j : Fin (r i + 1)) :
     H(c) ⊔ X.stage i (c i) j = X.underlying.step i (c i) := by
   have he := ((X.flag i).flag (c i)).mem_Icc j
   refine le_antisymm (sup_le (intersectionStep_le _ _) he.2) ?_
-  exact (intersectionStep_sup_eq_of_surjective_filtrationDiagonal (c := c)
-    (fun l ↦ X.underlying.antitone l (Int.le_add_one le_rfl)) hx i).ge.trans
+  have hl := independentLifts_of_surjective_filtrationDiagonal
+    (fun l ↦ le_inf (X.underlying.antitone l (Int.le_add_one le_rfl)) le_rfl) hx
+  exact (intersectionStep_sup_eq_of_independentLifts
+    (X.underlying.antitone i (Int.le_add_one le_rfl)) hl).ge.trans
     (sup_le_sup_left he.1 _)
 
 /-- The codimension is the sum of all remaining multiplicities. This

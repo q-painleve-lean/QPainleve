@@ -57,8 +57,9 @@ private theorem isIso_of_bijOn_of_injective_grade
   have hsur (i : ι) : ∀ n, Surjective (Subquotient.map f.linear
       (f.mapsTo i n) (f.mapsTo i (n + 1))) := by
     have ht := f.linear.surjective_grades_of_surjOn_intersectionStep
-      (d := c + 1) (fun j ↦ Y.antitone j (Int.le_add_one le_rfl)) hy hs.surjOn
-      (f.mapsTo i (c i)) (f.mapsTo i (c i + 1))
+      (independentLifts_of_surjective_filtrationDiagonal
+        (fun j ↦ le_inf (Y.antitone j (Int.le_add_one le_rfl)) le_rfl) hy)
+      hs.surjOn (f.mapsTo i (c i)) (f.mapsTo i (c i + 1))
     exact (X.equivariant i).surjective_subquotient_map (Y.equivariant i)
       (hu i) f.intertwine (f.mapsTo i) ht
   apply (isIso_iff f).mpr
@@ -111,7 +112,9 @@ theorem isIso_iff_bijOn_intersectionStep_and_surjOn
     exact Subquotient.surjective_pi_mkQ_of_le _ _ ht' hx
   refine isIso_of_bijOn_of_injective_grade f hu hy hl hs c fun i _ ↦
     f.linear.injective_grades_of_inf_comap_intersectionStep_le
-      (d := c + 1) ht' (fun j ↦ f.mapsTo j (c j + 1)) hx ?_ (f.mapsTo i (c i))
+      (fun j ↦ f.mapsTo j (c j + 1))
+      (independentLifts_of_surjective_filtrationDiagonal
+        (fun j ↦ le_inf (ht' j) le_rfl) hx) ?_ (f.mapsTo i (c i))
   intro x hx'
   obtain ⟨y, hy', he⟩ := ht hx'.2
   exact hs.injOn (antitone_intersectionStep X.step X.antitone
