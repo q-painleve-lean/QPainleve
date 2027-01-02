@@ -49,7 +49,7 @@ theorem Int.le_add_toNat_sub_nsmul (n l : ℤ) {b : ℤ} (hb : 0 < b) :
 
 open Filter in
 /-- An eventually constant integer affine function has zero slope and the given intercept. -/
-theorem Int.eq_of_eventually_affine {a b c : ℤ}
+theorem Int.eq_and_eq_zero_of_eventually_add_mul_eq {a b c : ℤ}
     (h : ∀ᶠ n : ℤ in atTop, a + b * n = c) : a = c ∧ b = 0 := by
   obtain ⟨n, hn, hiff⟩ := ((tendsto_natCast_atTop_atTop.eventually h).and
     (TauCeti.eventually_add_mul_eq_zero_iff (a - c) b)).exists

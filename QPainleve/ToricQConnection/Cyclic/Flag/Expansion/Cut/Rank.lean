@@ -101,7 +101,7 @@ private theorem rankAtStalk_intersectionStep_cutRow_and_fiberRank (g : E(k) ⊗ 
       fiberDegree V x + ∑ b, k b * w b =
         (rankAtStalk (intersectionStep P c) x : ℤ) + ∑ b, c b * w b ∧
       (fiberRank V x : ℤ) - ∑ b, period(e) b * w b = 0 := by
-    apply Int.eq_of_eventually_affine
+    apply Int.eq_and_eq_zero_of_eventually_add_mul_eq
     filter_upwards [eventually_surjective_filtrationDiagonal_cutRow R D π s k e,
       eventually_rankAtStalk_intersectionStep_cutRow R D π s k V g e] with n hn hr
     rw [← rank_add_sum_eq R D π s hn hc x, hr x]
