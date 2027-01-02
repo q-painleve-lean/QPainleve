@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 
 /-! # Detection of intersections by equivariant coefficients -/

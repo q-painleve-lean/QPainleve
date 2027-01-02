@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber.Basic
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 
 /-!
 # Joint separation from a finite intersection and twisted translations

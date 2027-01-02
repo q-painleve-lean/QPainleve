@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.Algebra.Module.Filtration.Coefficient.Detection
 import QPainleve.LinearAlgebra.End.CoefficientSeparation
 

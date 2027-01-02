@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.RingTheory.LocalProperties.Fiber.Exhaustion
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 public import QPainleve.LinearAlgebra.Matrix.DotProduct

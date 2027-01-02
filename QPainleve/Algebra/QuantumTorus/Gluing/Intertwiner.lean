@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Universal
-public import QPainleve.Algebra.QuantumTorus.Intertwiner
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 
 /-! # Restriction of intertwiners to the zeroth vertex -/
 

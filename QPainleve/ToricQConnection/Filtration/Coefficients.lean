@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.BaseChange
 public import QPainleve.Algebra.Module.Filtration.Simultaneous.BaseChange
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
-import all QPainleve.Algebra.Module.Filtration.Intersection
+import all QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-! # Simultaneous coefficients of a positive filtration interval -/

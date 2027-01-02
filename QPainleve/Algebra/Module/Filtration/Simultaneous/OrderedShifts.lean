@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.Noetherian.Defs
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.Order.Int
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
 
