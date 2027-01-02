@@ -76,18 +76,4 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
   rw [baseChangeAction_def, baseChangeAction_def]
   exact TwistedMonoidAlgebra.intertwines_baseChangeAction _ _ _ _ h
 
-variable {W V : Type*} [AddCommMonoid W] [Module R W] [AddCommMonoid V] [Module R V]
-    {α : OrientedTorus o hN q →ₐ[R] Module.End R W}
-    {β : OrientedTorus o hN q →ₐ[R] Module.End R V}
-
-/-- Testing the extended action suffices whenever scalar extension
-is injective on the relevant Hom space. -/
-theorem intertwines_baseChangeAction_iff
-    (hi : Function.Injective (LinearMap.baseChange S :
-      (W →ₗ[R] V) → S ⊗[R] W →ₗ[S] S ⊗[R] V)) {f : W →ₗ[R] V} :
-    (∀ z, Function.Semiconj (f.baseChange S) (baseChangeAction α S z) (baseChangeAction β S z)) ↔
-      ∀ a, Function.Semiconj f (α a) (β a) := by
-  rw [baseChangeAction_def, baseChangeAction_def]
-  exact TwistedMonoidAlgebra.intertwines_baseChangeAction_iff _ _ _ hi
-
 end QPainleve.IntegralTorus

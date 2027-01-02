@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.Flat.ModuleDescent.Action
 public import QPainleve.RingTheory.Flat.ModuleDescent.Hom
 public import QPainleve.RingTheory.Flat.ModuleDescent.Submodule
-import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
 /-!
 # Descent of filtered intertwiners
@@ -29,18 +28,6 @@ variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
   [AddCommMonoid N] [Module R N] [Module S N] [IsScalarTower R S N]
   {D : ModuleDescent R S M} {E : ModuleDescent R S N}
   {f : M →ₗ[S] N} {e : M ≃ₗ[S] N}
-
-/-- Images of stable submodules along compatible maps are stable, without
-a flatness assumption on the cover. -/
-theorem CompatibleHom.stable_map (hf : D.CompatibleHom E f) {P : Submodule S M} (h : D.Stable P) :
-    E.Stable (P.map f) := by
-  rw [stable_iff]
-  rintro _ ⟨x, hx, rfl⟩
-  rw [(compatibleHom_iff _ _ _).mp hf, ← LinearMap.baseChange_eq_lTensor]
-  exact Submodule.baseChange_apply_mem_baseChange (f := f.restrictScalars R)
-    (Q := (P.map f).restrictScalars R) (fun _ hw ↦ Submodule.mem_map_of_mem hw)
-    ((stable_iff _ _).mp h x hx)
-
 
 /-- Taking the image along a compatible map commutes with extension of steps. -/
 theorem CompatibleHom.map_extend (hf : D.CompatibleHom E f) (P : Submodule R D.descended) :

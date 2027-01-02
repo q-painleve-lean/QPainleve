@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.ModuleDescent.Hom
-import TauCeti.RingTheory.Flat.Amitsur.LinearMap
 import TauCeti.LinearAlgebra.LinearMap.BaseChange
 
 /-! # Maps between modules with canonical descent data -/
@@ -39,34 +38,27 @@ end
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module.FaithfullyFlat R S]
 
-/-- A map compatible with the canonical coactions descends to a unique
-linear map on the original modules. -/
-theorem CompatibleHom.existsUnique_baseChange_eq
-    {g : S ⊗[R] M →ₗ[S] S ⊗[R] N}
-    (hg : (baseChange R S M).CompatibleHom (baseChange R S N) g) :
-    ∃! f : M →ₗ[R] N, f.baseChange S = g := by
-  apply LinearMap.baseChange_injective.existsUnique_iff_exists.mpr
-  apply LinearMap.exists_baseChange_eq_iff.mpr
-  intro m
-  have he := (compatibleHom_iff _ _ _).mp hg (1 ⊗ₜ[R] m)
-  rw [baseChange_coaction_tmul, LinearMap.lTensor_tmul, LinearMap.restrictScalars_apply,
-    baseChange_coaction] at he
-  exact he
-
 /-- Invertibility descends with the map. No finiteness of either module is
 needed for the lifted equivalence. -/
 theorem CompatibleHom.existsUnique_linearEquiv_baseChange_eq
     {g : S ⊗[R] M ≃ₗ[S] S ⊗[R] N}
     (hg : (baseChange R S M).CompatibleHom (baseChange R S N) g.toLinearMap) :
     ∃! f : M ≃ₗ[R] N, f.baseChange R S M N = g := by
-  obtain ⟨f, hf, hu⟩ := hg.existsUnique_baseChange_eq
   let : AddCommGroup M := Module.addCommMonoidToAddCommGroup R
   let : AddCommGroup N := Module.addCommMonoidToAddCommGroup R
-  have hbij : Function.Bijective f := LinearMap.baseChange_bijective_iff (A := S) (f := f) |>.mp
-    (by rw [hf]; exact g.bijective)
-  refine ⟨LinearEquiv.ofBijective f hbij, LinearEquiv.toLinearMap_injective hf, ?_⟩
-  intro e he
-  apply LinearEquiv.toLinearMap_injective
-  exact hu e.toLinearMap (congrArg LinearEquiv.toLinearMap he)
+  let eM := equivDescendedBaseChange R S M
+  let eN := equivDescendedBaseChange R S N
+  let f : M ≃ₗ[R] N := eM.trans (hg.descendEquiv.trans eN.symm)
+  have hf : f.baseChange R S M N = g := by
+    rw [← hg.extendEquiv_descendEquiv]
+    apply LinearEquiv.toLinearMap_injective
+    refine (TensorProduct.isBaseChange R M S).algHom_ext _ _ fun m ↦ ?_
+    rw [TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.baseChange_tmul, ← coe_equivDescendedBaseChange_apply R S M m, extendEquiv_coe]
+    exact (coe_equivDescendedBaseChange_apply R S N (f m)).symm.trans
+      (congrArg Subtype.val (eN.apply_symm_apply _))
+  refine ⟨f, hf, fun e he ↦ LinearEquiv.toLinearMap_injective (LinearMap.baseChange_injective
+    (by simpa only [← LinearEquiv.coe_baseChange] using
+      congrArg LinearEquiv.toLinearMap (he.trans hf.symm)))⟩
 
 end QPainleve.ModuleDescent
