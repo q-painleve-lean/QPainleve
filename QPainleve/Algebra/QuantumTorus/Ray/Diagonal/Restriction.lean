@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 import QPainleve.Algebra.QuantumTorus.Intertwiner.Diagonal
-import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Morphism
 import QPainleve.Algebra.Module.Filtration.Diagonal.Translates
