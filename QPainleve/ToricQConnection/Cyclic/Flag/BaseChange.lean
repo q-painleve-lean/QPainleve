@@ -83,9 +83,6 @@ theorem HasCyclicFlag.extendCoefficients
     rw [ProjectiveLattice.toSubmodule_baseChange]
     rfl
   refine ⟨mul_coordinate hG, he L ▸ h.cyclic.transport hm hc hg, ?_⟩
-  have hinv (j : Fin (r + 1)) :
-      (Z ^ (-a) * F ^ (m : ℤ)) • small(K j) ≤ small(K j) :=
-    map_le_iff_le_comap.mpr (h.flag.invariant_of_last (map_le_iff_le_comap.mp h.cyclic.turn.le) j)
   have hz (x : M) : f (Z • x) = Y • f x := by
     change f (Z x) = Y (f x)
     rw [coordinate_apply, coordinate_apply]
@@ -97,7 +94,7 @@ theorem HasCyclicFlag.extendCoefficients
     apply map_le_iff_le_comap.mp
     change (Y ^ (-a) * G ^ (m : ℤ)) • H small(K 0) ≤ H small(K 0)
     rw [← MulAction.apply_ordered_smul hc hg]
-    exact hm (hinv 0)
+    exact hm (h.turn 0).le
   have hs := hf.isScalarFlag_span (K := K) h.flag ht (fun _ ↦ hk)
   rw [← he, ← MulAction.apply_ordered_smul hc hg]
   convert hs using 1
