@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Ray.Scalar
+public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Basic
 
 /-! # Simultaneous refinement of all integer steps along a ray -/
 
