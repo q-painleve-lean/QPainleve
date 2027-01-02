@@ -55,14 +55,17 @@ theorem exists_iso_baseChange_iff :
     obtain ⟨hb, hp⟩ := (RayModule.isIso_iff _).mp hiso
     constructor
     · intro g
-      apply he.of_semiconj hb.2 _ (e.hom.val.intertwine (of g))
-      change (ModuleDescent.baseChange R S Y.underlying.carrier).CompatibleHom _
-        (baseChangeAction Y.underlying.action S (of g))
-      rw [baseChangeAction_of]
-      exact ModuleDescent.compatibleHom_baseChange S _
+      refine he.of_comp_surjective hb.2 ?_
+      have hsc : (e.hom.val.linear : S ⊗[R] Y.underlying.carrier →ₗ[S] X.underlying.carrier) ∘ₗ
+          (Y.underlying.action (of g)).baseChange S =
+          X.underlying.action (of g) ∘ₗ e.hom.val.linear :=
+        LinearMap.ext fun x ↦ by
+          simp only [← baseChangeAction_of, ← baseChange_action]
+          exact e.hom.val.intertwine (of g) x
+      exact hsc ▸ he.comp (ModuleDescent.compatibleHom_baseChange S _)
     · intro i n j
       rw [← map_stage_eq_of_map_step_eq e.hom.val (hp i n)
-        ((mem_homSpace_iff _).mp e.hom.property i n j)]
+        ((mem_homSpace_iff _).mp e.hom.property i n j), baseChange_stage]
       exact he.stable_map (ModuleDescent.stable_baseChange S (Y.stage i n j))
   rintro ⟨ha, hs⟩
   let α : OrientedTorus o h q →ₐ[R] Module.End R D.descended :=
@@ -109,8 +112,9 @@ theorem exists_iso_baseChange_iff :
   have : IsIso (forget.map f) := by
     change IsIso f.val
     refine (RayModule.isIso_iff _).mpr ⟨D.baseChangeEquiv.bijective, fun i n ↦ ?_⟩
-    change ((P i n).baseChange S).map D.baseChangeEquiv.toLinearMap = _
-    rw [hp, map_comap_eq_of_surjective D.baseChangeEquiv.surjective]
+    rw [baseChange_step, ofRows_step]
+    erw [hp]
+    exact map_comap_eq_of_surjective D.baseChangeEquiv.surjective _
   have := isIso_of_reflects_iso f forget
   exact ⟨Y, asIso f, D.compatibleHom_baseChangeEquiv⟩
 

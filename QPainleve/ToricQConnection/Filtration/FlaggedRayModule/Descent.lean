@@ -48,13 +48,15 @@ instance : (B).ReflectsIsomorphisms where
   reflects {X Y} f hf := by
     suffices IsIso (forget.map f) from isIso_of_reflects_iso f forget
     change IsIso f.val
-    have h := (RayModule.isIso_iff _).mp (forget.map_isIso ((B).map f))
-    rw [forget_map, baseChangeFunctor_map_linear] at h
+    have h := (RayModule.isIso_iff ((B).map f).val).mp (forget.map_isIso ((B).map f))
+    rw [baseChangeFunctor_map_linear] at h
     refine (RayModule.isIso_iff _).mpr ⟨?_, fun i n ↦ ?_⟩
     · exact (LinearMap.baseChange_bijective_iff (A := S) (f := f.val.linear)).mp h.1
     · apply Submodule.baseChange_injective (A := S)
       rw [Submodule.baseChange_map]
-      exact h.2 i n
+      have hstep := h.2 i n
+      simp only [baseChangeFunctor_obj, baseChange_step] at hstep
+      exact hstep
 
 /-- An intertwiner between scalar extensions preserving the ordered flags
 descends uniquely precisely when its linear map respects the coactions. -/
@@ -66,13 +68,17 @@ theorem existsUnique_map_eq_iff (g : (B).obj X ⟶ (B).obj Y) :
     rw [baseChangeFunctor_map_linear]
     exact ModuleDescent.compatibleHom_baseChange S _
   obtain ⟨e, he, -⟩ := hg.existsUnique_linearMap_baseChange_eq
+  have hi := g.val.intertwine
+  simp only [baseChangeFunctor_obj, baseChange_action] at hi
   have ha := (intertwines_baseChangeAction_iff X.underlying.action S Y.underlying.action
-    LinearMap.baseChange_injective (e := e)).mp (by rw [he]; exact g.val.intertwine)
+    LinearMap.baseChange_injective (e := e)).mp (by rw [he]; exact hi)
   have hc (i n j) : Set.MapsTo e (X.stage i n j) (Y.stage i n j) := by
     change X.stage i n j ≤ (Y.stage i n j).comap e
     rw [← map_le_iff_le_comap, ← Submodule.baseChange_le_iff (A := S),
       Submodule.baseChange_map, he]
-    exact map_le_iff_le_comap.mpr ((mem_homSpace_iff _).mp g.property i n j)
+    have hst := (mem_homSpace_iff _).mp g.property i n j
+    simp only [baseChangeFunctor_obj, baseChange_stage] at hst
+    exact map_le_iff_le_comap.mpr hst
   let f : X.underlying ⟶ Y.underlying := {
     linear := e
     intertwine := ha

@@ -45,6 +45,19 @@ The same cut still witnesses the finiteness condition. -/
       exact ⟨c, surjective_finite_projective_filtrationDiagonal_baseChange_of_flat S
         (fun i ↦ (X.flag i).flat_quotient (X.underlying.exhaustive i) (c i)) hc⟩)
 
+@[simp] theorem baseChange_carrier (X : FlaggedRayModule.{u, w} o h q v t d) :
+    (X.baseChange S).underlying.carrier = ModuleCat.of S (S ⊗[R] X.underlying.carrier) := (rfl)
+
+@[simp] theorem baseChange_action (X : FlaggedRayModule.{u, w} o h q v t d) :
+    (X.baseChange S).underlying.action = baseChangeAction X.underlying.action S := (rfl)
+
+@[simp] theorem baseChange_step (X : FlaggedRayModule.{u, w} o h q v t d) (i : ι) (n : ℤ) :
+    (X.baseChange S).underlying.step i n = (X.underlying.step i n).baseChange S := (rfl)
+
+@[simp] theorem baseChange_stage (X : FlaggedRayModule.{u, w} o h q v t d) (i : ι) (n : ℤ)
+    (j : Fin (r i + 1)) :
+    (X.baseChange S).stage i n j = (X.stage i n j).baseChange S := (rfl)
+
 /-- Scalar extension acts on arbitrary filtered intertwiners, including
 those that are neither invertible nor strict on steps. -/
 @[expose] def baseChangeFunctor : FlaggedRayModule.{u, w} o h q v t d ⥤

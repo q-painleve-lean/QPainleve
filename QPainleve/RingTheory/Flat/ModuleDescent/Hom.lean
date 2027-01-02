@@ -67,35 +67,26 @@ def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.d
 @[simp ←] theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
     (hg.comp hf).descend = hg.descend ∘ₗ hf.descend := by rfl
 
+/-- Compatibility cancels a surjective compatible map on the right. -/
+theorem CompatibleHom.of_comp_surjective (hf : D.CompatibleHom E f)
+    (hs : Function.Surjective f) (h : D.CompatibleHom F (g ∘ₗ f)) :
+    E.CompatibleHom F g := by
+  intro y
+  obtain ⟨x, rfl⟩ := hs y
+  have hx := h x
+  rw [LinearMap.comp_apply, LinearMap.restrictScalars_comp, LinearMap.lTensor_comp,
+    LinearMap.comp_apply, ← hf x] at hx
+  exact hx
+
 variable {e : M ≃ₗ[S] N}
 
 /-- The inverse of a compatible isomorphism respects gluing. -/
 theorem CompatibleHom.symm (he : D.CompatibleHom E e.toLinearMap) :
     E.CompatibleHom D e.symm.toLinearMap := by
-  intro y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [LinearEquiv.coe_toLinearMap, e.symm_apply_apply]
-  change D.coaction x = (e.symm.toLinearMap.restrictScalars R).lTensor S
-    (E.coaction (e.toLinearMap x))
-  rw [he x, ← LinearMap.comp_apply,
-    ← LinearMap.lTensor_comp]
-  have h : (e.symm.toLinearMap.restrictScalars R) ∘ₗ (e.toLinearMap.restrictScalars R) =
-      LinearMap.id := by ext; simp
-  rw [h, LinearMap.lTensor_id, LinearMap.id_apply]
-
-/-- An endomorphism induced on a compatible quotient is itself compatible. -/
-theorem CompatibleHom.of_semiconj (hf : D.CompatibleHom E f) (hs : Function.Surjective f)
-    {a : Module.End S M} {b : Module.End S N} (ha : D.CompatibleHom D a)
-    (h : Function.Semiconj f a b) : E.CompatibleHom E b := by
-  intro y
-  obtain ⟨x, rfl⟩ := hs y
-  have eq : f ∘ₗ a = b ∘ₗ f := LinearMap.ext h
-  have hd := hf.comp ha
-  rw [eq] at hd
-  have hx := hd x
-  rw [LinearMap.comp_apply, LinearMap.restrictScalars_comp, LinearMap.lTensor_comp,
-    LinearMap.comp_apply, ← hf x] at hx
-  exact hx
+  refine he.of_comp_surjective e.surjective ?_
+  have h : e.symm.toLinearMap ∘ₗ e.toLinearMap = LinearMap.id := by ext; simp
+  rw [h]
+  exact D.compatibleHom_id
 
 /-- Restrict a compatible isomorphism and its inverse to the two fixed modules. -/
 def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :

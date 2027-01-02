@@ -70,6 +70,29 @@ follow from the flags, including for an empty list of parameters. -/
   stage := C
   flag := H
 
+section
+
+variable (M : ModuleCat.{w} R) (α : OrientedTorus o h q →ₐ[R] Module.End R M)
+    (P : ι → ℤ → Submodule R M) (C : ∀ i, ℤ → Fin (r i + 1) → Submodule R M)
+    (H : ∀ i, IsRayScalarFlag α (v i) (P i) (t i) (d i) (C i))
+    (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hcut : ∃ c, Function.Surjective (filtrationDiagonal P c) ∧
+      Module.Finite R (intersectionStep P c) ∧ Projective R (intersectionStep P c))
+
+@[simp] theorem ofRows_carrier :
+    (ofRows M α P C H hex hcut).underlying.carrier = M := (rfl)
+
+@[simp] theorem ofRows_action :
+    (ofRows M α P C H hex hcut).underlying.action = α := (rfl)
+
+@[simp] theorem ofRows_step :
+    (ofRows M α P C H hex hcut).underlying.step = P := (rfl)
+
+@[simp] theorem ofRows_stage :
+    (ofRows M α P C H hex hcut).stage = C := (rfl)
+
+end
+
 /-- The submodule of filtered intertwiners that also preserve each flag stage. -/
 def homSpace (X Y : FlaggedRayModule.{u, w} o h q v t d) :
     Submodule R (X.underlying ⟶ Y.underlying) :=

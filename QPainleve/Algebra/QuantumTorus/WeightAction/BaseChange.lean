@@ -28,15 +28,6 @@ variable (S : Type*) [CommSemiring S] [Algebra R S]
 
 local notation "qS" => Units.map (algebraMap R S : R →* S) q
 
-/-- The oriented factor set commutes with change of coefficients. -/
-theorem algebraMap_orientedFactor (o : Orientation ℤ N (Fin 2))
-    (hN : finrank ℤ N = 2) (q : Rˣ) (S : Type*) [CommSemiring S] [Algebra R S]
-    (a b : Multiplicative (Dual ℤ N)) :
-    algebraMap R S (orientedFactor o hN q a b : R) =
-      (orientedFactor o hN (Units.map (algebraMap R S : R →* S) q) a b : S) := by
-  rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
-  rfl
-
 /-- Scalar extension on representations uses the canonical comparison of
 twisted algebras and central scalar extension of the original action. -/
 def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M) :=
