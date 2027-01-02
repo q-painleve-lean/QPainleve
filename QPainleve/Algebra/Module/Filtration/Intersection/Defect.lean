@@ -26,7 +26,7 @@ variable {ι R M N : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
     {P : ι → ℤ → Submodule R M} {Q : ι → ℤ → Submodule R N}
     {T : Module.End R M} {S : Module.End R N} {b : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (ha' : ∀ i, Antitone (Q i))
-    (ht : ∀ i n, (P i n).comap T = P i (n - b i))
+    (ht : ∀ i n, (P i n).map T ≤ P i (n + b i))
     (hs : ∀ i n, (Q i n).map S ≤ Q i (n + b i))
     (c d : ι → ℤ)
 
@@ -38,8 +38,7 @@ local notation "W" => intersectionStep Q (d ⊓ (d + b))
 /-- The difference between applying the map before and after the shift. -/
 def intersectionStepDefect : (U →ₗ[R] V) →ₗ[R] D →ₗ[R] W :=
   (compRight R (inclusion (antitone_intersectionStep Q ha' (inf_le_left : d ⊓ (d + b) ≤ d)))).comp
-    (lcomp R V (T.restrict (show D ≤ (U).comap T from
-      (inf_comap_intersectionStep ha ht c).ge.trans inf_le_right))) -
+    (lcomp R V (T.restrict (intersectionStep_le_comap ha ht c))) -
   (compRight R (S.restrict (show V ≤ (W).comap S from map_le_iff_le_comap.mp <|
     ((le_intersectionStep_iff Q).mpr fun i ↦
       (map_mono (intersectionStep_le Q i)).trans (hs i _)).trans
@@ -54,8 +53,7 @@ theorem intersectionStepDefect_def :
     δ =
       (compRight R (inclusion
         (antitone_intersectionStep Q ha' (inf_le_left : d ⊓ (d + b) ≤ d)))).comp
-        (lcomp R V (T.restrict (show D ≤ (U).comap T from
-          (inf_comap_intersectionStep ha ht c).ge.trans inf_le_right))) -
+        (lcomp R V (T.restrict (intersectionStep_le_comap ha ht c))) -
       (compRight R (S.restrict (show V ≤ (W).comap S from map_le_iff_le_comap.mp <|
         ((le_intersectionStep_iff Q).mpr fun i ↦
           (map_mono (intersectionStep_le Q i)).trans (hs i _)).trans
@@ -67,18 +65,19 @@ theorem intersectionStepDefect_def :
 /-- Evaluate the equation in the ambient module. -/
 @[simp] theorem coe_intersectionStepDefect_apply (f : U →ₗ[R] V) (x : D) :
     (δ f x).val =
-      (f ⟨T x.val, (inf_comap_intersectionStep ha ht c).ge x.prop |>.2⟩).val -
+      (f ⟨T x.val, intersectionStep_le_comap ha ht c x.prop⟩).val -
         S (f ⟨x.val, antitone_intersectionStep P ha le_sup_left x.prop⟩).val := by rfl
 
-/-- The kernel consists precisely of maps respecting all pairs in the cut
-related by a single shift. -/
-theorem mem_ker_intersectionStepDefect_iff (f : U →ₗ[R] V) :
+/-- When the source shift reflects each step by its weight, the kernel consists
+precisely of maps respecting all pairs in the cut related by a single shift. -/
+@[simp↓] theorem mem_ker_intersectionStepDefect_iff
+    (ht' : ∀ i n, (P i n).comap T = P i (n - b i)) (f : U →ₗ[R] V) :
     f ∈ ker (δ) ↔ ∀ x y : U, T x.val = y.val → (f y).val = S (f x).val := by
   rw [mem_ker, LinearMap.ext_iff]
   constructor
   · intro h x y e
     have hy : T x.val ∈ U := e.symm ▸ y.prop
-    have hx : x.val ∈ D := (inf_comap_intersectionStep ha ht c).le ⟨x.prop, hy⟩
+    have hx : x.val ∈ D := (inf_comap_intersectionStep ha ht' c).le ⟨x.prop, hy⟩
     have H := congrArg Subtype.val (h ⟨x.val, hx⟩)
     rw [coe_intersectionStepDefect_apply, LinearMap.zero_apply, coe_zero, sub_eq_zero] at H
     rw [← show (⟨T x.val, hy⟩ : U) = y from Subtype.ext e]

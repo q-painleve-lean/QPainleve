@@ -107,6 +107,17 @@ theorem Submodule.mem_of_one_sided_shift {R M : Type*} [Semiring R] [AddCommMono
 
 namespace Submodule
 
+/-- Pulling back a shifted filtration along an injective endomorphism lowers
+every step by the shift degree. -/
+theorem comap_of_map_eq_shift {G R M : Type*} [AddGroup G] [Semiring R]
+    [AddCommMonoid M] [Module R M] {P : G → Submodule R M} {T : Module.End R M} {b : G}
+    (hinj : Function.Injective T) (hT : ∀ n, (P n).map T = P (n + b)) (i : G) :
+    (P i).comap T = P (i - b) := by
+  have hmap := hT (i - b)
+  rw [sub_add_cancel] at hmap
+  rw [← hmap]
+  exact comap_map_eq_of_injective hinj _
+
 /-- A spanning family of eigenvectors with unit eigenvalues forces every step
 of an exhaustive filtration with nonzero shift to be the whole module. -/
 theorem eq_top_of_diagonal_shift_step {J R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]

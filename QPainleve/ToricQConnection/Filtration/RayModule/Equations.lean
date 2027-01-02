@@ -46,11 +46,11 @@ local notation "B" => (D(a) →ₗ[R] W(a)) × (D(bF) →ₗ[R] W(bF))
 def homEquations : A →ₗ[R] B :=
   (intersectionStepDefect (b := a) (T := p(X).X.val) (S := p(Y).X.val)
     X.antitone Y.antitone
-    (fun i ↦ (X.equivariant i).comap_X hm)
+    (fun i n ↦ ((X.equivariant i).X_smul X.action hm n).le)
     (fun i n ↦ ((Y.equivariant i).X_smul Y.action hm n).le) c c).prod
   (intersectionStepDefect (b := bF) (T := p(X).F.val) (S := p(Y).F.val)
     X.antitone Y.antitone
-    (fun i ↦ (X.equivariant i).comap_F hm)
+    (fun i n ↦ ((X.equivariant i).F_smul X.action hm n).le)
     (fun i n ↦ ((Y.equivariant i).F_smul Y.action hm n).le) c c)
 
 local notation "Δ" => homEquations X Y hm c
@@ -58,18 +58,18 @@ local notation "Δ" => homEquations X Y hm c
 theorem homEquations_def : Δ =
     (intersectionStepDefect (b := a) (T := p(X).X.val) (S := p(Y).X.val)
       X.antitone Y.antitone
-      (fun i ↦ (X.equivariant i).comap_X hm)
+      (fun i n ↦ ((X.equivariant i).X_smul X.action hm n).le)
       (fun i n ↦ ((Y.equivariant i).X_smul Y.action hm n).le) c c).prod
     (intersectionStepDefect (b := bF) (T := p(X).F.val) (S := p(Y).F.val)
       X.antitone Y.antitone
-      (fun i ↦ (X.equivariant i).comap_F hm)
+      (fun i n ↦ ((X.equivariant i).F_smul X.action hm n).le)
       (fun i n ↦ ((Y.equivariant i).F_smul Y.action hm n).le) c c) := by rfl
 
 /-- Evaluate the coordinate-operator equation in the ambient module. -/
 @[simp] theorem coe_homEquations_fst_apply (f : A) (x : D(a)) :
     ((Δ f).1 x).val =
-      (f ⟨p(X).X • x.val, (inf_comap_intersectionStep X.antitone
-        (fun i ↦ (X.equivariant i).comap_X hm) c).ge x.prop |>.2⟩).val -
+      (f ⟨p(X).X • x.val, intersectionStep_le_comap X.antitone
+        (fun i n ↦ ((X.equivariant i).X_smul X.action hm n).le) c x.prop⟩).val -
         p(Y).X •
           (f ⟨x.val, antitone_intersectionStep X.step X.antitone le_sup_left x.prop⟩).val := by
   rw [homEquations_def, LinearMap.prod_apply]
@@ -78,20 +78,21 @@ theorem homEquations_def : Δ =
 /-- Evaluate the shift-operator equation in the ambient module. -/
 @[simp] theorem coe_homEquations_snd_apply (f : A) (x : D(bF)) :
     ((Δ f).2 x).val =
-      (f ⟨p(X).F • x.val, (inf_comap_intersectionStep X.antitone
-        (fun i ↦ (X.equivariant i).comap_F hm) c).ge x.prop |>.2⟩).val -
+      (f ⟨p(X).F • x.val, intersectionStep_le_comap X.antitone
+        (fun i n ↦ ((X.equivariant i).F_smul X.action hm n).le) c x.prop⟩).val -
         p(Y).F •
           (f ⟨x.val, antitone_intersectionStep X.step X.antitone le_sup_left x.prop⟩).val := by
   rw [homEquations_def, LinearMap.prod_apply]
   exact coe_intersectionStepDefect_apply _ _ _ _ _ _ f x
 
 /-- At every cut, solutions of the equations are precisely the partial intertwiners. -/
-theorem mem_ker_homEquations_iff (f : A) :
+@[simp↓] theorem mem_ker_homEquations_iff (f : A) :
     f ∈ LinearMap.ker (Δ) ↔
       (∀ x y : H(X,c), p(X).X • x.val = y.val → (f y).val = p(Y).X • (f x).val) ∧
         ∀ x y : H(X,c), p(X).F • x.val = y.val → (f y).val = p(Y).F • (f x).val := by
   rw [homEquations_def, LinearMap.ker_prod, mem_inf]
-  erw [mem_ker_intersectionStepDefect_iff, mem_ker_intersectionStepDefect_iff]
+  erw [mem_ker_intersectionStepDefect_iff _ _ _ _ _ _ (fun i ↦ (X.equivariant i).comap_X hm),
+    mem_ker_intersectionStepDefect_iff _ _ _ _ _ _ (fun i ↦ (X.equivariant i).comap_F hm)]
   rfl
 
 /-- Every restricted morphism satisfies both equations, even at cuts
@@ -151,10 +152,10 @@ include hv hu hb hs hc hx hd in
 /-- The image of restriction on a sufficiently loose cut is exactly the kernel
 of the two intertwining equations. -/
 theorem range_restrictHom :
-    LinearMap.range (restrictHom X Y c) = LinearMap.ker (Δ) :=
-  le_antisymm
-    (by rintro _ ⟨g, rfl⟩; exact restrictHom_mem_ker_homEquations X Y hm c g)
-    fun f hf ↦ ⟨(homEquivKer X Y hm c hv hu hb hs hc hx hd).symm ⟨f, hf⟩,
-      restrictHom_homEquivKer_symm X Y hm c hv hu hb hs hc hx hd ⟨f, hf⟩⟩
+    LinearMap.range (restrictHom X Y c) = LinearMap.ker (Δ) := by
+  let E := homEquivKer X Y hm c hv hu hb hs hc hx hd
+  have hcomp : restrictHom X Y c = (LinearMap.ker (Δ)).subtype.comp E.toLinearMap :=
+    LinearMap.ext fun g ↦ (homEquivKer_apply X Y hm c hv hu hb hs hc hx hd g).symm
+  rw [hcomp, LinearEquiv.range_comp, Submodule.range_subtype]
 
 end QPainleve.IntegralTorus.RayModule

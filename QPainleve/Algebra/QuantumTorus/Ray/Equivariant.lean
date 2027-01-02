@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import TauCeti.LinearAlgebra.End.Restrict
+import QPainleve.Algebra.Module.Filtration.Shift
 import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
@@ -202,25 +203,19 @@ theorem IsRayEquivariant.F_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayE
 by the degree of the first character at that row's ray. -/
 theorem IsRayEquivariant.comap_X {α : OrientedTorus o h q →ₐ[R] Module.End R M}
     {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
-    (P i).comap (rayOperatorEquiv o h q hm α).X.val = P (i - m u) := by
-  ext x
-  have hX := hp.X_smul α hm (i - m u)
-  rw [sub_add_cancel] at hX
-  change (rayOperatorEquiv o h q hm α).X.val • x ∈ P i ↔ x ∈ P (i - m u)
-  rw [← hX, Units.smul_def, ← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe]
-  exact ((rayOperatorEquiv o h q hm α).X.isUnit.isSMulRegular M).mem_set_image
+    (P i).comap (rayOperatorEquiv o h q hm α).X.val = P (i - m u) :=
+  Submodule.comap_of_map_eq_shift
+    ((rayOperatorEquiv o h q hm α).X.isUnit.isSMulRegular M)
+    (fun n ↦ by rw [← hp.X_smul α hm n, Units.smul_def, Submodule.pointwise_smul_def]; rfl) i
 
 /-- Pulling back an equivariant row along the second operator lowers the index
 by the degree of the boundary character `intersectionForm v` at that row's ray. -/
 theorem IsRayEquivariant.comap_F {α : OrientedTorus o h q →ₐ[R] Module.End R M}
     {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
-    (P i).comap (rayOperatorEquiv o h q hm α).F.val = P (i - β u) := by
-  ext x
-  have hF := hp.F_smul α hm (i - β u)
-  rw [sub_add_cancel] at hF
-  change (rayOperatorEquiv o h q hm α).F.val • x ∈ P i ↔ x ∈ P (i - β u)
-  rw [← hF, Units.smul_def, ← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe]
-  exact ((rayOperatorEquiv o h q hm α).F.isUnit.isSMulRegular M).mem_set_image
+    (P i).comap (rayOperatorEquiv o h q hm α).F.val = P (i - β u) :=
+  Submodule.comap_of_map_eq_shift
+    ((rayOperatorEquiv o h q hm α).F.isUnit.isSMulRegular M)
+    (fun n ↦ by rw [← hp.F_smul α hm n, Units.smul_def, Submodule.pointwise_smul_def]; rfl) i
 
 /-- The conditions on all monomials reduce to the shift and one stabilizer. -/
 theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
