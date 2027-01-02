@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Horizontal
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Scalar.Iso
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Flag.Isomorphism
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Kernel
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
@@ -63,6 +64,12 @@ include h hc hrI
 base ring. The geometric hypotheses are needed only above the test algebra
 on which the ideal is used. -/
 theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f
+        Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ≅ (G(T)).obj F) ↦ ∀ i,
         let g := toModuleHom (p(T)) (e T) E F f.hom
@@ -74,18 +81,13 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
       (∀ q : PrimeSpectrum S, 0 < fiberRank F.sheaf (PrimeSpectrum.comap (algebraMap R S) q)) →
       (∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
         [IsScalarTower R S K] (f : (G(K)).obj E ⟶ (G(K)).obj F),
-        (∀ i, let g := toModuleHom (p(K)) (e K) E F f
-          Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(K)))).map g).app ⊤)
-            (affineRestrictionStep (S := K) (p := p(K)) (j i) E.sheaf.obj (L i).toSubmodule)
-            (affineRestrictionStep (S := K) (p := p(K)) (j i) F.sheaf.obj (M i).toSubmodule)) →
-        f ≠ 0 → IsIso f) →
+        Preserves K f → f ≠ 0 → IsIso f) →
       (HasFppfWitness Iso S ↔ J ≤ RingHom.ker (algebraMap R S)) ∧
       ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
         J ≤ RingHom.ker (algebraMap R S)) ∧
-      ∀ f g, Identifies S f → Identifies S g →
-        ∃! c : Sˣ, (c : S) • toModuleHom (p(S)) (e S) E F f.hom =
-          toModuleHom (p(S)) (e S) E F g.hom := by
-  intro Identifies Iso
+      ∀ f g, IsIso f → Preserves S f → Preserves S g →
+        ∃! c : S, scalarHom ((G(S)).obj E) c ≫ f = g := by
+  intro Preserves Identifies Iso
   have hI := hrI.isEffectiveCartier
   have := I.isAffineHom_support_compl_ι_of_locallyPrincipal hI.locallyPrincipal
   have := hI.isSchemeTheoreticallyDominant_support_compl_ι
@@ -140,7 +142,7 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
     (fun T _ _ ↦ (D T).map_smul) j L M hfg
   refine ⟨J, hfin, ?_⟩
   intro S _ _ hp hi
-  obtain ⟨hw, hcover, hu⟩ := hJ S hp (by
+  obtain ⟨hw, hcover, hmul⟩ := hJ S hp (by
     intro K _ _ _ _ _ g hg hflag hne
     obtain ⟨f, rfl, _⟩ := existsUnique_of_isClearedHorizontal (p(K)) (e K) E F a b
       (hD K) ha hb ((horizontalOperator_eq_zero_iff ..).mp hg)
@@ -149,22 +151,25 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
     apply hne
     erw [toModuleHom_def, FiniteLocallyFreeSheaf.toModuleHom_def, Limits.zero_comp,
       Limits.comp_zero])
-  refine ⟨hw, hcover, ?_⟩
-  intro f g hf hg
   have ht := (hrI.comap_of_isPullback (isPullback_baseChangeProjection R S)).isEffectiveCartier
   have := (I.comap (p(S))).isAffineHom_support_compl_ι_of_locallyPrincipal ht.locallyPrincipal
   have := ht.isSchemeTheoreticallyDominant_support_compl_ι
-  have hz (u : (G(S)).obj E ≅ (G(S)).obj F) :
-      D S (toModuleHom (p(S)) (e S) E F u.hom) = 0 :=
+  have hz (u : (G(S)).obj E ⟶ (G(S)).obj F) :
+      D S (toModuleHom (p(S)) (e S) E F u) = 0 :=
     (horizontalOperator_eq_zero_iff ..).mpr
-      (isClearedHorizontal_toModuleHom (p(S)) (e S) E F a b ha hb u.hom)
-  exact hu _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr inferInstance)
-    ((isIso_toModuleHom_iff ..).mpr inferInstance) hf hg
+      (isClearedHorizontal_toModuleHom (p(S)) (e S) E F a b ha hb u)
+  refine ⟨hw, hcover, fun f g hfi hf hg ↦ ?_⟩
+  refine (existsUnique_congr ?_).mp
+    (hmul _ _ (hz f) (hz g) ((isIso_toModuleHom_iff ..).mpr hfi) hf hg)
+  intro c
+  rw [scalarHom_comp_eq_iff, toModuleHom_def, toModuleHom_def]
+  exact FiniteLocallyFreeSheaf.smul_toModuleHom_eq_iff (p(S)) E.sheaf F.sheaf c
+    f.hom.hom g.hom.hom
 
 /-- If every nonzero horizontal map respecting the steps on a geometric fibre
 is invertible, a single finitely generated ideal detects the existence of a
 local horizontal isomorphism identifying the steps on all finite restrictions.
-Two such isomorphisms differ by a unique scalar unit on the underlying bundles. -/
+Each such isomorphism freely generates all horizontal maps preserving the steps. -/
 theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F.sheaf p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
@@ -174,6 +179,12 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
           (affineRestrictionStep (S := K) (p := p(K)) (j i) E.sheaf.obj (L i).toSubmodule)
           (affineRestrictionStep (S := K) (p := p(K)) (j i) F.sheaf.obj (M i).toSubmodule)) →
       f ≠ 0 → IsIso f) :
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f
+        Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
         (f : (G(T)).obj E ≅ (G(T)).obj F) ↦ ∀ i,
         let g := toModuleHom (p(T)) (e T) E F f.hom
@@ -185,10 +196,9 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
-        ∀ f g, Identifies S f → Identifies S g →
-          ∃! c : Sˣ, (c : S) • toModuleHom (p(S)) (e S) E F f.hom =
-            toModuleHom (p(S)) (e S) E F g.hom := by
-  intro Identifies Iso
+        ∀ f g, IsIso f → Preserves S f → Preserves S g →
+          ∃! c : S, scalarHom ((G(S)).obj E) c ≫ f = g := by
+  intro Preserves Identifies Iso
   obtain ⟨J, hfin, hJ⟩ := exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker E F e h hc hrI j L M
   have hL (S : Type u) [CommRing S] [Algebra R S] :=
     hJ S (fun _ ↦ hp _) (fun K _ _ _ _ _ ↦ hi K)
