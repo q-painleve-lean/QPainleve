@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.GlobalSections
+import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
 
 /-! # Images of quasi-coherent subobjects under affine base change -/
@@ -101,6 +102,28 @@ theorem forall_iInf_range_pulled_eq_bot_iff
     let := (Spec.preimage x).hom.toAlgebra
     rw [← Spec.map_preimage x]
     exact (iInf_baseChange_eq_bot_iff_pulled hU (Spec.preimage x)).mp h
+
+/-- When the target spectrum has at most one point, vanishing of the pulled-back
+intersection is equivalent to vanishing of the base-changed section intersection. -/
+theorem iInf_pulled_eq_bot_iff_baseChange_of_subsingleton
+    (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent)
+    {A : CommRingCat.{u}} [Subsingleton (Spec A)] (φ : R ⟶ A) :
+    let := φ.hom.toAlgebra
+    (⨅ i, pulled (Spec.map φ) (U i)) = ⊥ ↔ (⨅ i, (S (U i)).baseChange A) = ⊥ := by
+  intro alg
+  exact (iInf_eq_bot_iff_iInf_range_eq_bot _).trans
+    (iInf_baseChange_eq_bot_iff_pulled hU φ).symm
+
+/-- Over a spectrum with at most one point, vanishing of the pulled-back
+intersection for all morphisms into `Spec R` is equivalent to vanishing after
+all scalar extensions to `A`. -/
+theorem forall_iInf_pulled_eq_bot_iff_baseChange_of_subsingleton
+    (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent)
+    (A : CommRingCat.{u}) [Subsingleton (Spec A)] :
+    (∀ x : Spec A ⟶ Spec R, (⨅ i, pulled x (U i)) = ⊥) ↔
+      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ :=
+  (forall_congr' fun _ ↦ iInf_eq_bot_iff_iInf_range_eq_bot _).trans
+    (forall_iInf_range_pulled_eq_bot_iff hU A)
 
 end
 

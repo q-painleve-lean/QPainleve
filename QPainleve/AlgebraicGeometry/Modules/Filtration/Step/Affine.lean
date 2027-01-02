@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Sections
 
 /-! # Universal step separation in affine coordinates -/

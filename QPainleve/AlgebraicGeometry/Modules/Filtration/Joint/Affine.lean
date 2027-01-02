@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import TauCeti.Algebra.Category.ModuleCat.Equivalence
 
 /-! # Joint separation in affine coordinates -/
 
@@ -36,17 +35,9 @@ theorem iInf_pulled_eq_bot_iff_baseChange {D : Type*} {U : D → Subobject M}
     (∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Spec R),
       (⨅ d, pulled x (U d)) = ⊥) ↔
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
-        (⨅ d, (S (U d)).baseChange K) = ⊥ := by
-  refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  have hsec : (∀ x : Spec (.of K) ⟶ Spec R, (⨅ d, pulled x (U d)) = ⊥) ↔
-      ∀ x : Spec (.of K) ⟶ Spec R, (⨅ d, S (pulled x (U d))) = ⊥ := by
-    refine forall_congr' fun x ↦ ?_
-    let G := moduleSpecΓFunctor (R := CommRingCat.of K)
-    have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-    rw [← (G.asEquivalence.symm.subobjectOrderIsoSubmodule ((pullback x).obj M)).injective.eq_iff]
-    simp only [OrderIso.map_iInf, OrderIso.map_bot, Equivalence.subobjectOrderIsoSubmodule_apply]
-    rfl
-  exact hsec.trans (forall_iInf_range_pulled_eq_bot_iff hU (.of K))
+        (⨅ d, (S (U d)).baseChange K) = ⊥ :=
+  forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
+    forall_iInf_pulled_eq_bot_iff_baseChange_of_subsingleton hU (.of K)
 
 /-- Separation of an arbitrary family of quasi-coherent subobjects over
 algebraically closed fields implies separation over all fields. Only
