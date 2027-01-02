@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 import QPainleve.LinearAlgebra.Orientation.Primitive
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
