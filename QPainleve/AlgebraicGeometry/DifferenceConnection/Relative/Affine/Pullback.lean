@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Sections
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Pullback
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpen.Map
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Basic
+import QPainleve.CategoryTheory.Inserter.Ext
 
 /-! # Equivariant pullback on affine pole complements -/
 
@@ -142,8 +142,8 @@ local notation "β" => congrArg (fun L : FiniteLocallyFreeSheaf Y ↦ L.obj)
         (P).map (eqToHom α) ≫ g.hom ≫ eqToHom (β).symm := by
   simp only [pullbackOfAffineSectionsIso, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
     eqToHom_map, ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
-    isoMk_hom_hom_hom, ObjectProperty.isoMk_hom]
-  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, ObjectProperty.homMk_hom, eqToIso.hom]
+    ObjectProperty.eqToHom_hom, Inserter.eqToHom_hom, isoMk_hom_hom_hom, ObjectProperty.isoMk_hom]
+  erw [ObjectProperty.homMk_hom, eqToIso.hom]
   simp only [Category.assoc]
   erw [eqToHom_trans_assoc, eqToHom_trans_assoc]
   rfl
@@ -154,8 +154,8 @@ local notation "β" => congrArg (fun L : FiniteLocallyFreeSheaf Y ↦ L.obj)
         eqToHom (pullback_obj_obj p (C).sheaf).symm := by
   simp only [pullbackOfAffineSectionsIso, Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv,
     eqToHom_map, ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
-    isoMk_inv_hom_hom, ObjectProperty.isoMk_inv]
-  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, ObjectProperty.homMk_hom, eqToIso.inv]
+    ObjectProperty.eqToHom_hom, Inserter.eqToHom_hom, isoMk_inv_hom_hom, ObjectProperty.isoMk_inv]
+  erw [ObjectProperty.homMk_hom, eqToIso.inv]
   simp only [Category.assoc, eqToHom_trans]
   rfl
 

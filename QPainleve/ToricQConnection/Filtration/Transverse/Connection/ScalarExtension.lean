@@ -9,7 +9,7 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.ScalarExtension
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Functor
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
 import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Pullback
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Basic
+import QPainleve.CategoryTheory.Inserter.Ext
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization.BaseChange
 
 /-! # Geometric pullback of a transverse connection -/
@@ -134,9 +134,9 @@ local notation "θ(" A ")" => Eq.trans
     (hf.connectionIso hq hu hb hy c hI).hom.hom.hom.hom =
       eqToHom θ(X) ≫ (φ).hom ≫ eqToHom (ε(Y,hqS,hJ)).symm := by
   simp only [connectionIso, Iso.trans_hom, eqToIso.hom,
-    ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom]
-  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, pullbackOfAffineSectionsIso_hom_hom_hom_hom,
-    eqToHom_map]
+    ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
+    ObjectProperty.eqToHom_hom, Inserter.eqToHom_hom]
+  erw [pullbackOfAffineSectionsIso_hom_hom_hom_hom, eqToHom_map]
   erw [eqToHom_trans_assoc, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
 
 /-- The inverse comparison induces the inverse geometric map on bundles. -/
@@ -144,9 +144,9 @@ local notation "θ(" A ")" => Eq.trans
     (hf.connectionIso hq hu hb hy c hI).inv.hom.hom.hom =
       eqToHom ε(Y,hqS,hJ) ≫ (φ).inv ≫ eqToHom (θ(X)).symm := by
   simp only [connectionIso, Iso.trans_inv, eqToIso.inv,
-    ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom]
-  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, pullbackOfAffineSectionsIso_inv_hom_hom_hom,
-    eqToHom_map]
+    ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
+    ObjectProperty.eqToHom_hom, Inserter.eqToHom_hom]
+  erw [pullbackOfAffineSectionsIso_inv_hom_hom_hom, eqToHom_map]
   erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
     eqToHom_trans_assoc, eqToHom_trans, eqToHom_trans]
 
@@ -164,10 +164,8 @@ private theorem qShiftPullback_map (a : F(X) ⟶ F(X')) :
         eqToHom (θ(X')).symm := by
   rw [qShiftPullback_map_hom, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, FiniteLocallyFreeSheaf.pullback_map_hom]
-  have e {M N : FiniteLocallyFreeSheaf (projectiveLine S)} (h : M = N) :
-      (eqToHom h).hom = eqToHom (congrArg (fun W ↦ W.obj) h) :=
-    eqToHom_map (isFiniteLocallyFree (projectiveLine S)).ι h
-  simp only [e, Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+  simp only [ObjectProperty.eqToHom_hom, Functor.map_comp, eqToHom_map, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_trans]
 
 /-- Naturality for any two realizations and any compatible pair of
 filtered intertwiners. No flatness is required. -/
