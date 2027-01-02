@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint.Affine
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
 import TauCeti.AlgebraicGeometry.ResidueField
@@ -61,5 +61,36 @@ theorem jointlySeparated_iff_forall_pulled (hf : ∀ y : Y, ∃ j, y ∈ Set.ran
     JointlySeparated P ↔ ∀ j, JointlySeparated (fun i n ↦ pulled (f j) (P i n)) := by
   simpa only [jointlySeparated_iff, iInf_prod] using
     iInf_pulled_eq_bot_iff_forall_pulled f hf (fun a : I × ℤ ↦ P a.1 a.2)
+
+/-- A jointly surjective family of affine charts suffices to check geometric
+vanishing of an arbitrary family of subobjects by scalar extension.
+Flatness of the charts and global quasi-coherence on `Y` are unnecessary. -/
+theorem iInf_pulled_eq_bot_iff_forall_affine_baseChange {N : Y.Modules}
+    {D : Type*} {U : D → Subobject N} {A : J → CommRingCat.{u}} (p : ∀ j, Spec (A j) ⟶ Y)
+    (hp : ∀ y : Y, ∃ j, y ∈ Set.range (p j))
+    (hN : ∀ j, ((pullback (p j)).obj N).IsQuasicoherent)
+    (hU : ∀ j d, (pulled (p j) (U d) : (Spec (A j)).Modules).IsQuasicoherent) :
+    (∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
+      (⨅ d, pulled x (U d)) = ⊥) ↔
+      ∀ j (K : Type u) [Field K] [IsAlgClosed K] [Algebra (A j) K],
+        (⨅ d, (LinearMap.range
+          (moduleSpecΓFunctor.map (pulled (p j) (U d)).arrow).hom).baseChange K) = ⊥ := by
+  rw [iInf_pulled_eq_bot_iff_forall_pulled p hp]
+  exact forall_congr' fun j ↦ have := hN j; iInf_pulled_eq_bot_iff_baseChange (hU j)
+
+/-- A jointly surjective family of affine charts suffices to check joint
+separation by scalar extension. Flatness of the charts and global
+quasi-coherence on `Y` are unnecessary. -/
+theorem jointlySeparated_iff_forall_affine_baseChange {N : Y.Modules}
+    {Q : I → ℤ → Subobject N} {A : J → CommRingCat.{u}} (p : ∀ j, Spec (A j) ⟶ Y)
+    (hp : ∀ y : Y, ∃ j, y ∈ Set.range (p j))
+    (hN : ∀ j, ((pullback (p j)).obj N).IsQuasicoherent)
+    (hQ : ∀ j i n, (pulled (p j) (Q i n) : (Spec (A j)).Modules).IsQuasicoherent) :
+    JointlySeparated Q ↔ ∀ j (K : Type u) [Field K] [IsAlgClosed K] [Algebra (A j) K],
+      (⨅ i, ⨅ n, (LinearMap.range
+        (moduleSpecΓFunctor.map (pulled (p j) (Q i n)).arrow).hom).baseChange K) = ⊥ := by
+  simpa only [jointlySeparated_iff, iInf_prod] using
+    iInf_pulled_eq_bot_iff_forall_affine_baseChange p hp hN
+      (U := fun a : I × ℤ ↦ Q a.1 a.2) (fun j a ↦ hQ j a.1 a.2)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

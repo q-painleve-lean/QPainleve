@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
