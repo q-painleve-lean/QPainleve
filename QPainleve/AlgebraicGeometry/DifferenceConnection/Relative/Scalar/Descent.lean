@@ -39,6 +39,41 @@ variable (Y : ∀ (T : Type u) [CommRing T] [Algebra R T], Scheme.{u})
 
 include hp
 
+omit hp in
+private theorem existsUnique_scalarHom_eq_of_faithfullyFlat_pi {ι : Type*} (A : ι → Type u)
+    [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] (j : E ⟶ E)
+    (C : ∀ (T : Type u) [CommRing T], Type u)
+    (val : ∀ (T : Type u) [CommRing T], C T → T)
+    (descend : (∀ i, ∃ c : C (A i),
+      val (A i) c • (Scheme.Modules.pullback (p (A i))).map (𝟙 E.sheaf.obj) =
+        (Scheme.Modules.pullback (p (A i))).map j.hom.hom.hom) →
+      (∀ i k (a b : C (A i ⊗[R] A k)), let T := A i ⊗[R] A k
+        val T a • (Scheme.Modules.pullback (p T)).map (𝟙 E.sheaf.obj) =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom →
+        val T b • (Scheme.Modules.pullback (p T)).map (𝟙 E.sheaf.obj) =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom → a = b) →
+      ∃! c : C R, val R c • 𝟙 E.sheaf.obj = j.hom.hom.hom)
+    (hs : ∀ i, let D := pullback (p (A i)) (e (A i)) I
+      ∃ c : C (A i), scalarHom (D.obj E) (val (A i) c) = D.map j)
+    (hi : ∀ i k, let T := A i ⊗[R] A k
+      let D := pullback (p T) (e T) I
+      Function.Injective (fun c : C T ↦ scalarHom (D.obj E) (val T c))) :
+    ∃! c : C R, scalarHom E (val R c) ≫ 𝟙 E = j := by
+  have he (T : Type u) [CommRing T] [Algebra R T] (c : C T) :
+      let D := pullback (p T) (e T) I
+      scalarHom (D.obj E) (val T c) = D.map j ↔
+        val T c • (Scheme.Modules.pullback (p T)).map (𝟙 E.sheaf.obj) =
+          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom := by
+    refine Iff.trans ?_ (scalarHom_comp_map_eq_iff E (p T) (e T) (𝟙 E) j (val T c))
+    rw [CategoryTheory.Functor.map_id, Category.comp_id]
+  simp only [scalarHom_comp_eq_iff]
+  apply descend
+  · intro i
+    obtain ⟨c, hc⟩ := hs i
+    exact ⟨c, (he _ c).mp hc⟩
+  · intro i k a b T ha hb
+    exact hi i k (((he T a).mpr ha).trans ((he T b).mpr hb).symm)
+
 /-- Endomorphisms are uniquely scalar when this holds surjectively on a
 finite affine fpqc cover and injectively on its pairwise overlaps. -/
 theorem bijective_scalarHom_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : ι → Type u)
@@ -51,20 +86,10 @@ theorem bijective_scalarHom_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : �
     Function.Bijective (scalarHom E (R := R)) := by
   rw [bijective_scalarHom_iff_existsUnique E (Iso.refl E)]
   intro j
-  have he (T : Type u) [CommRing T] [Algebra R T] (c : T) :
-      let D := pullback (p T) (e T) I
-      scalarHom (D.obj E) c = D.map j ↔
-        c • (Scheme.Modules.pullback (p T)).map (Iso.refl E).hom.hom.hom.hom =
-          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom := by
-    simpa only [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id] using
-      scalarHom_comp_map_eq_iff E (p T) (e T) (𝟙 E) j c
-  simp only [Iso.refl_hom, scalarHom_comp_eq_iff]
-  apply Scheme.Modules.existsUnique_smul_eq_of_faithfullyFlat_pi Y p hp A
-  · intro i
-    obtain ⟨c, hc⟩ := hs i ((pullback (p (A i)) (e (A i)) I).map j)
-    exact ⟨c, (he _ c).mp hc⟩
-  · intro i k a b ha hb
-    exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
+  exact existsUnique_scalarHom_eq_of_faithfullyFlat_pi E Y p τ e A j
+    (fun T _ ↦ T) (fun _ _ ↦ id)
+    (Scheme.Modules.existsUnique_smul_eq_of_faithfullyFlat_pi Y p hp A)
+    (fun i ↦ hs i ((pullback (p (A i)) (e (A i)) I).map j)) hi
 
 /-- Automorphisms are precisely scalars if the action is surjective on
 a finite affine fpqc cover and injective on its pairwise overlaps. -/
@@ -76,23 +101,19 @@ theorem bijective_scalarAut_of_faithfullyFlat_pi {ι : Type*} [Finite ι] (A : �
       let D := pullback (p T) (e T) I
       Function.Injective (scalarAut (D.obj E) T)) :
     Function.Bijective (scalarAut E R) := by
-  rw [bijective_scalarAut_iff]
+  rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
   intro j
-  have he (T : Type u) [CommRing T] [Algebra R T] (c : Tˣ) :
-      let D := pullback (p T) (e T) I
-      scalarAut (D.obj E) T c = D.mapAut E (.of j) ↔
-        (c : T) • (Scheme.Modules.pullback (p T)).map (𝟙 E.sheaf.obj) =
-          (Scheme.Modules.pullback (p T)).map j.hom.hom.hom.hom := by
-    let D := pullback (p T) (e T) I
-    refine Iff.trans ?_ (scalarHom_comp_map_eq_iff E (p T) (e T) (𝟙 E) j.hom (c : T))
-    rw [CategoryTheory.Functor.map_id, Category.comp_id, ← scalarAut_hom]
-    exact ⟨fun h ↦ congrArg (fun a ↦ a.asIso.hom) h, fun h ↦ Aut.ext (Iso.ext h)⟩
-  apply Scheme.Modules.existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp A
-  · intro i
-    obtain ⟨c, hc⟩ := hs i ((pullback (p (A i)) (e (A i)) I).mapAut E (.of j))
-    exact ⟨c, (he _ c).mp hc⟩
-  · intro i k a b ha hb
-    exact hi i k (((he _ a).mpr ha).trans ((he _ b).mpr hb).symm)
+  refine existsUnique_scalarHom_eq_of_faithfullyFlat_pi E Y p τ e A j.hom
+    (fun T _ ↦ Tˣ) (fun _ _ ↦ Units.val)
+    (Scheme.Modules.existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp A) ?_ ?_
+  · intro i D
+    obtain ⟨c, hc⟩ := hs i (D.mapAut E (.of j))
+    refine ⟨c, ?_⟩
+    rw [← scalarAut_hom]
+    exact congrArg (fun a ↦ a.asIso.hom) hc
+  · intro i k T D a b h
+    apply hi i k
+    exact Aut.ext (Iso.ext (by simpa only [scalarAut_hom] using h))
 
 omit hp in
 private theorem existsUnique_scalarHom_comp_eq_of_cover (i j : E ⟶ F)

@@ -80,19 +80,6 @@ theorem IsIsoLocus.bijective_toSpanSingleton
   have := h.invertible_ker hl
   exact LinearMap.bijective_toSpanSingleton_iff.mpr hg
 
-/-- Two invertible solutions differ by a unique unit because both
-generate the same faithful solution module. -/
-theorem IsIsoLocus.existsUnique_smul_eq
-    {d : P →ₗ[R] Q} [Module.Finite R (Dual R P ⧸ LinearMap.range d.dualMap)]
-    {e : ∀ (T : Type u) [CommRing T] [Algebra R T],
-      Sol(d,T) → ((G(T)).obj E.obj ⟶ (G(T)).obj F.obj)}
-    {S : Type u} [CommRing S] [Algebra R S] (h : IsIsoLocus (E := E) (F := F) d e S)
-    (x y : Sol(d,S)) (hx : IsIso (e S x)) (hy : IsIso (e S y)) :
-    ∃! c : Sˣ, c • x = y := by
-  obtain ⟨hl, hg⟩ := (h.isIso_iff x).mp hx
-  have := h.invertible_ker hl
-  exact Submodule.existsUnique_units_smul_eq_of_span_singleton_eq_top hg ((h.isIso_iff y).mp hy).2
-
 variable [Module.Finite R P] [Module.Projective R P] [Module.Projective R Q]
 
 /-- A homogeneous family of maps on the solutions of a linear system has a
