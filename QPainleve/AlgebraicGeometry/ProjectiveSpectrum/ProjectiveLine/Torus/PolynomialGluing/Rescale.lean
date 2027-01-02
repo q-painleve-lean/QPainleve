@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
+public import TauCeti.Algebra.Polynomial.Laurent.Basic
+
+/-! # Rescaling in the two polynomial chart coordinates -/
+
+public noncomputable section
+
+open scoped Polynomial
+open LaurentPolynomial
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R[T;T⁻¹] M]
+    [AddCommMonoid N] [Module R[T;T⁻¹] N] (q : Rˣ) (j : Fin 2)
+
+local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
+local notation "r" => ite (j = 0) q q⁻¹
+local notation "t" => (T ε : R[T;T⁻¹])
+local notation "z" => Polynomial.C (Units.val r) * Polynomial.X
+
+/-- Substitution in a chart parameter commutes with the Laurent
+rescaling, with the inverse multiplier at infinity. -/
+theorem rescale_aeval_chart (p : R[X]) :
+    rescale R q (Polynomial.aeval t p) = Polynomial.aeval t (Polynomial.aeval z p) := by
+  have he : (rescale R q).comp (Polynomial.aeval t) =
+      (Polynomial.aeval t).comp (Polynomial.aeval (R := R) z) := by
+    ext
+    rw [AlgHom.comp_apply, Polynomial.aeval_X, AlgHom.comp_apply, Polynomial.aeval_X,
+      map_mul, Polynomial.aeval_C, Polynomial.aeval_X, rescale_T]
+    rw [show q ^ ε = r by split <;> simp]
+    rfl
+  exact DFunLike.congr_fun he p
+
+variable (f : M →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N)
+
+/-- View a semilinear map on Laurent modules as a semilinear map over
+the chart polynomial ring. -/
+def chartPolynomialRescaleMap :
+    letI := chartPolynomialModule R M j
+    letI := chartPolynomialModule R N j
+    M →ₛₗ[(Polynomial.aeval (R := R) z).toRingHom] N :=
+  letI := chartPolynomialModule R M j
+  letI := chartPolynomialModule R N j
+  { toAddHom := f.toAddHom
+    map_smul' := fun p x ↦ by
+      change f (p • x) = Polynomial.aeval z p • f x
+      rw [chartPolynomialModule_smul, chartPolynomialModule_smul, map_smulₛₗ]
+      change rescaleEquiv q _ • _ = _
+      rw [rescaleEquiv_apply, rescale_aeval_chart] }
+
+@[simp↓] theorem chartPolynomialRescaleMap_apply (x : M) :
+    letI := chartPolynomialModule R M j
+    letI := chartPolynomialModule R N j
+    chartPolynomialRescaleMap q j f x = f x := by rfl
+
+end TauCeti.AlgebraicGeometry.projectiveLine

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
+import QPainleve.LinearAlgebra.TensorProduct.Semilinear
 
 /-!
 # Semilinear maps on the two punctured discs
@@ -72,7 +73,7 @@ def semilinearTorusExpansion (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) :
   let := laurentModuleAt R N i
   rw [torusExpansion_apply, torusExpansion_apply, semilinearTorusExpansion_tmul, map_one]
 
-attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm in
+attribute [local instance] RingHomInvPair.of_ringEquiv in
 /-- A bijection on Laurent sections gives a bijection on either punctured disc. -/
 theorem bijective_semilinearTorusExpansion {f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)}
     (hf : Function.Bijective f) : Function.Bijective (semilinearTorusExpansion R q i f) := by
@@ -80,11 +81,8 @@ theorem bijective_semilinearTorusExpansion {f : Γ(M, U) →ₛₗ[τ₀] Γ(N, 
   let := laurentModuleAt R N i
   have hb : Function.Bijective (semilinearTorusMapAt R q i f) := by
     rwa [funext (semilinearTorusMapAt_apply R q i f)]
-  let e := LinearEquiv.ofBijective _ hb
-  have he : e.toLinearMap = semilinearTorusMapAt R q i f := by ext; rfl
-  rw [semilinearTorusExpansion, ← he]
-  erw [← LinearEquiv.coe_baseChangeₛₗ, LinearEquiv.coe_toLinearMap]
-  exact LinearEquiv.bijective _
+  unfold semilinearTorusExpansion
+  exact LinearMap.bijective_baseChangeₛₗ _ _ hb
 
 /-- Characterization by compatibility with expansion of sections. -/
 theorem eq_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U))
