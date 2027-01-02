@@ -92,7 +92,7 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
     (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L l).toSubmodule).toIsHausdorff
   have step (k : ℤ) (hk : cut(k + 1) ≤ cut(k)) :=
     (forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep R q i hp (fun l ↦ (L l).toSubmodule)
-      (fun l ↦ (L l).span_eq_top) hs g(α) hsurj hb k hk).mp ⟨hx, h⟩
+      (fun l ↦ (L l).span_eq_top) g(α) hsurj hb k (hs k) (hs (k + a)) hk).mp ⟨hx, h⟩
   by_cases hk : cut(-offset + 1) ≤ cut(-offset)
   case neg =>
     apply iff_of_false

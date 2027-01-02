@@ -54,16 +54,16 @@ variable {M} {N : (projectiveLine R).Modules}
 open scoped Pointwise in
 open TauCeti.LaurentSeries in
 include hp hL in
-/-- Detect translation by the local variable from its action on the
-torus. At infinity this is the inverse global coordinate. -/
+/-- Detect translation by an integer power of the local variable from its action
+on the torus. At infinity the local coordinate is the inverse global coordinate. -/
 theorem unitX_smul_eq_of_torusExpansion
-    (K : Submodule R⟦X⟧ A) (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔
-      π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ K) :
-    (unitX : R⸨X⸩ˣ) • (L : Set A) = K := by
+    (K : Submodule R⟦X⟧ A) (n : ℤ) (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔
+      π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x)) ∈ K) :
+    (unitX : R⸨X⸩ˣ) ^ n • (L : Set A) = K := by
   let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
   have := isScalarTower_laurentModule R M i
-  let b := LinearEquiv.smulOfUnit (M := A) (unitX : R⸨X⸩ˣ)
+  let b := LinearEquiv.smulOfUnit (M := A) ((unitX : R⸨X⸩ˣ) ^ n)
   have he : ∀ y, π y ∈ L ↔ b (π y) ∈ K := by
     refine (LinearMap.forall_mem_iff_of_expansion_iff
       (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
@@ -71,7 +71,7 @@ theorem unitX_smul_eq_of_torusExpansion
       (g := (b.toLinearMap.comp π).restrictScalars R⟦X⟧) (K := K)).mp ?_
     intro x
     have H := hx x
-    rwa [torusExpansion_T_smul, LinearMap.map_smul_of_tower, zpow_one] at H
+    rwa [torusExpansion_T_smul, LinearMap.map_smul_of_tower] at H
   change b '' (L : Set A) = (K : Set A)
   exact (Set.eq_preimage_iff_image_eq b.bijective).mp (Set.ext (hp.forall.mpr he))
 

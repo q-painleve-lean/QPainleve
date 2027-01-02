@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
-import QPainleve.Logic.Predicate
 import TauCeti.Algebra.Module.Equiv.RestrictScalars.OfAlgEquiv
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-!
 # Descent of the semilinear shift to punctured factors
@@ -92,28 +92,28 @@ attribute [local instance] isScalarTower_of_powerSeries
 
 variable [Module R A] [IsScalarTower R R⟦X⟧ A]
     (L : ℤ → Submodule R⟦X⟧ A)
-    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤)
-    (hhaus : ∀ n, IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n)) {a : ℤ}
+    (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤) {a : ℤ}
 
 local notation "j" => π ∘ torusExpansion R M i
 local notation "cut(" n ")" =>
   Submodule.restrictScalars R (L n)
 
-include hp hspan hhaus in
+include hp hspan in
 /-- There is a unique semilinear shift on the projected factor.
 It carries all cuts by the prescribed degree and is expressed over
-the base ring so it can be used in the cyclic flag equations. -/
+the base ring so it can be used in the cyclic flag equations.
+Separation is only needed at a single pair `k`, `k + a`. -/
 theorem existsUnique_semiconj_of_torusExpansion
+    (k : ℤ)
+    (hk : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L k))
+    (hka : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L (k + a)))
     (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
     (hg : Function.Surjective (π.comp (semilinearTorusExpansion R q i g)))
     (h : ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) :
     ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
       Function.Semiconj j g F ∧ ∀ n, F • cut(n) = cut(n + a) := by
-  have ht (n : ℤ) := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
-    R q i hp π (hspan n) (hhaus (n + a)) (hhaus n) g hg).mp (h n)
-  obtain ⟨e, ⟨he, he'⟩, _⟩ := QPainleve.existsUnique_forall_of_subsingleton
-    (fun _ _ h₁ h₂ ↦ LinearEquiv.toLinearMap_injective
-      ((LinearMap.cancel_right hp).mp (h₁.trans h₂.symm))) (fun n ↦ (ht n).exists)
+  obtain ⟨e, ⟨he, _⟩, _⟩ := (forall_mem_iff_semilinearTorusExpansion_iff_existsUnique
+    R q i hp π (hspan k) hka hk g hg).mp (h k)
   let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
   let F : A ≃ₗ[R] A := e.restrictScalarsOfAlgEquiv
   have hFe : ⇑F = ⇑e := LinearEquiv.coe_restrictScalarsOfAlgEquiv e
@@ -127,11 +127,30 @@ theorem existsUnique_semiconj_of_torusExpansion
     eq_of_comp_torusExpansion_eq R i (σ := ρ) hp h.1 hF
       (fun x ↦ (h.2.1 x).symm.trans (hc x))⟩
   intro n
+  let := laurentModuleAt R M i
+  let := sectionsBaseModule R M U
+  have := isScalarTower_laurentModule R M i
+  let e' := (e.toLinearMap.comp π).restrictScalarsₛₗ
+    (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)
+  have he' (y) : e' y = e (π y) :=
+    LinearMap.restrictScalarsₛₗ_apply (LaurentSeries.rescale_coe p) (e.toLinearMap.comp π) y
+  have hen : ∀ y, π y ∈ L n ↔ e (π y) ∈ L (n + a) := by
+    have H := (LinearMap.forall_mem_iff_of_expansion_iff
+      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
+      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) (hspan n)
+      (g := e') (K := L (n + a))).mp
+    intro y
+    rw [← he']
+    refine H (fun x ↦ ?_) y
+    rw [he', LinearMap.restrictScalars_apply, ← hFe]
+    have hx := h n x
+    rw [hc x] at hx
+    exact hx
   apply SetLike.coe_injective
   rw [coe_pointwise_smul, ← Set.image_smul]
   change ⇑F '' (L n : Set A) = (L (n + a) : Set A)
   rw [hFe]
-  exact (he' n).image_eq
+  exact (Set.eq_preimage_iff_image_eq e.bijective).mp (Set.ext (hp.forall.mpr hen))
 
 end
 

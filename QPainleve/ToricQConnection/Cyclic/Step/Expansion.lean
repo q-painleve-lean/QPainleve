@@ -55,21 +55,24 @@ variable {A : Type*} [AddCommGroup A] [Module R A] [Module R⟦X⟧ A] [Module R
     {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
     (L : ℤ → Submodule R⟦X⟧ A)
     (hspan : ∀ n, span R⸨X⸩ (L n : Set A) = ⊤)
-    (hhaus : ∀ n, IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L n))
     {m : ℕ} {a : ℤ}
 
 local notation "j" => π ∘ torusExpansion R M i
 local notation "z" => coordinate R A
 local notation "cut(" n ")" => Submodule.restrictScalars R (L n)
 
-include hp hspan hhaus in
+include hp hspan in
 /-- The two shift formulas on the preimages are equivalent to a unique
 semilinear operator giving a cyclic step and generating the entire chain.
-The family need only satisfy the inclusion at the chosen origin. -/
+The family need only satisfy the inclusion at the chosen origin, and
+separation is only required at `k` and `k + a`. -/
 theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
     (g : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
     (hg : Function.Surjective (π.comp (semilinearTorusExpansion R q i g)))
-    {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) (hk : L (k + 1) ≤ L k) :
+    {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ)
+    (hhaus : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L k))
+    (hhausa : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) (L (k + a)))
+    (hk : L (k + 1) ≤ L k) :
     ((∀ n x, j x ∈ L n ↔ j (torusCoordinateAlgEquiv R i (T 1) • x) ∈ L (n + m)) ∧
       ∀ n x, j x ∈ L n ↔ j (g x) ∈ L (n + a)) ↔
       ∃! F : A ≃ₗ[R] A, (∀ c : R⸨X⸩, ∀ x, F (c • x) = TauCeti.LaurentSeries.rescale p c • F x) ∧
@@ -85,12 +88,13 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
   constructor
   · rintro ⟨hx, h⟩
     obtain ⟨F, ⟨hs, hc, hF⟩, hu⟩ :=
-      existsUnique_semiconj_of_torusExpansion R q i hp L hspan hhaus g hg h
+      existsUnique_semiconj_of_torusExpansion R q i hp L hspan k hhaus hhausa g hg h
     have hz (n : ℤ) : z • cut(n) = cut(n + m) := by
       apply SetLike.coe_injective
       rw [coe_pointwise_smul, ← Set.image_smul]
       simp only [LinearEquiv.smul_def, coordinate_apply, Set.image_smul]
-      exact unitX_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) (hx n)
+      simpa only [zpow_one, coe_restrictScalars] using
+        unitX_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) 1 (hx n)
     refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb (restrictScalars_mono R hk), fun t ↦ by
       simpa using TauCeti.zpow_smul_eq_add_zsmul
         (MonomialFiber.parameter_smul_eq_add_one_of_shift hz hF hb) t k⟩, ?_⟩
