@@ -128,8 +128,8 @@ theorem mem_homSpace_iff_mapsTo (hv : ∀ i, 1 < r i → IsPrimitive (v i))
   simpa only [and_imp] using mem_homSpace_iff_forall_imp_mapsTo
     (test := fun i j ↦ j ≠ 0 ∧ j ≠ Fin.last (r i))
     (fun i j ⟨h₀, h₁⟩ ↦ hv i (by
-      have hlt : j.val < r i := lt_of_le_of_ne (Fin.is_le j) (fun h ↦ h₁ (Fin.ext h))
-      have hpos : 0 < j.val := Nat.pos_of_ne_zero (fun h ↦ h₀ (Fin.ext h))
+      have hpos := Fin.pos_iff_ne_zero.mpr h₀
+      have hlt := Fin.lt_last_iff_ne_last.mpr h₁
       omega))
     f
     (fun i j h n ↦ by

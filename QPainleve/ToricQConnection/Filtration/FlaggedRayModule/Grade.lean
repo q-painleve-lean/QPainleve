@@ -70,14 +70,6 @@ theorem ofGradeFlags_stage (W : RayModule.{u, w} o h q v)
   exact ((IsRayScalarFlag.gradeFlagEquiv_apply _ (hv i) (k i) _
     ((e(W,i)).symm (F i))).symm.trans ((e(W,i)).apply_symm_apply (F i)))
 
-@[simp] theorem ofGradeFlags_stage_self (W : RayModule.{u, w} o h q v)
-    (F : ∀ i, A(W,i,k i)) (i : ι) (j : Fin (r i + 1)) :
-    (ofGradeFlags hv k W F).stage i (k i) j =
-      Subquotient.intermediate (W.step i (k i)) (W.step i (k i + 1)) ((F i).val j) := by
-  rw [← ((ofGradeFlags hv k W F).flag i).intermediate_gradeFlag (k i) j,
-    gradeFlag_ofGradeFlags]
-  rfl
-
 /-- Passing to the quotients and extending gives the original object,
 including its stages at every degree. -/
 @[simp] theorem ofGradeFlags_gradeFlag (X : FlaggedRayModule.{u, w} o h q v t d) :
@@ -93,16 +85,6 @@ including its stages at every degree. -/
 
 end
 
-/-- A morphism preserves an intermediate submodule precisely when the
-induced map on that grade preserves the corresponding flag stage. -/
-theorem mapsTo_stage_iff (f : X.underlying ⟶ Y.underlying)
-    (i : ι) (n : ℤ) (j : Fin (r i + 1)) :
-    Set.MapsTo f.linear (X.stage i n j) (Y.stage i n j) ↔
-      Set.MapsTo (Subquotient.map f.linear (f.mapsTo i n) (f.mapsTo i (n + 1)))
-        (((X.flag i).gradeFlag n).val j) (((Y.flag i).gradeFlag n).val j) := by
-  rw [← (X.flag i).intermediate_gradeFlag n j, ← (Y.flag i).intermediate_gradeFlag n j]
-  exact Subquotient.intermediate_le_comap_iff f.linear (f.mapsTo i n) (f.mapsTo i (n + 1)) _ _
-
 /-- Each interior flag position may be inspected at its own degree.
 On primitive rays with interior positions these quotient tests suffice
 to lift any given filtered intertwiner, including noninvertible ones. -/
@@ -112,7 +94,11 @@ theorem mem_homSpace_iff_gradeFlag (hv : ∀ i, 1 < r i → IsPrimitive (v i))
       Set.MapsTo (Subquotient.map f.linear (f.mapsTo i (l i j)) (f.mapsTo i (l i j + 1)))
         (((X.flag i).gradeFlag (l i j)).val j) (((Y.flag i).gradeFlag (l i j)).val j) := by
   rw [mem_homSpace_iff_mapsTo hv _ l]
-  simp only [mapsTo_stage_iff]
+  refine forall_congr' fun i ↦ forall_congr' fun j ↦ ?_
+  rw [← (X.flag i).intermediate_gradeFlag (l i j) j,
+    ← (Y.flag i).intermediate_gradeFlag (l i j) j]
+  exact imp_congr_right fun _ ↦ imp_congr_right fun _ ↦
+    Subquotient.intermediate_le_comap_iff f.linear (f.mapsTo i _) (f.mapsTo i _) _ _
 
 end FlaggedRayModule
 
