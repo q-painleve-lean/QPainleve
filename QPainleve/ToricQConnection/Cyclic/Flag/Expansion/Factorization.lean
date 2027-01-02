@@ -107,10 +107,12 @@ theorem forall_mem_imp_iff_existsUnique_map_lattice
     exact (ht j).mpr ⟨c, ⟨hc, hm (k j) j⟩,
       fun _ he ↦ (LinearMap.cancel_right hp).mp (he.1.trans hc.symm)⟩
 
-/-- Identical bounds on the torus under an isomorphism induce a unique
-isomorphism of the punctured factors respecting the full periodic flags. -/
+/-- Identical bounds on the torus under a section map whose projected
+expansion is surjective induce a unique isomorphism of the punctured
+factors respecting the full periodic flags. -/
 theorem forall_mem_iff_existsUnique_equiv_lattice
-    (hr : Function.Surjective ρ) (g : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(N, U))
+    (g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
+    (hr : Function.Surjective (ρ.comp (torusExpansionMap R i g)))
     {shift : Γ(M, U) → Γ(M, U)}
     (hF : ∀ x : Γ(M, U), π (torusExpansion R M i (shift x)) = F (π (torusExpansion R M i x)))
     (hG : ∀ x : Γ(M, U),
@@ -118,14 +120,14 @@ theorem forall_mem_iff_existsUnique_equiv_lattice
     (k : J → ℤ) :
     (∀ j x, π (torusExpansion R M i x) ∈ D.lattice (k j) j ↔
       ρ (torusExpansion R N i (g x)) ∈ E.lattice (k j) j) ↔
-      ∃! e : A ≃ₗ[R⸨X⸩] B, e.toLinearMap.comp π = ρ.comp (torusExpansionMap R i g.toLinearMap) ∧
+      ∃! e : A ≃ₗ[R⸨X⸩] B, e.toLinearMap.comp π = ρ.comp (torusExpansionMap R i g) ∧
         Function.Semiconj e F G ∧ ∀ n j, Set.BijOn e (D.lattice n j) (E.lattice n j) := by
   have ht (j : J) := forall_mem_iff_torusExpansion_iff_existsUnique R i hp ρ
     (D.lattice (k j) j).span_eq_top
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (E.lattice (k j) j).toSubmodule).toIsHausdorff hr
+      (E.lattice (k j) j).toSubmodule).toIsHausdorff
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (D.lattice (k j) j).toSubmodule).toIsHausdorff g
+      (D.lattice (k j) j).toSubmodule).toIsHausdorff g hr
   have hu (e e' : A ≃ₗ[R⸨X⸩] B) (h : e.toLinearMap.comp π = e'.toLinearMap.comp π) : e = e' :=
     LinearEquiv.toLinearMap_injective ((LinearMap.cancel_right hp).mp h)
   constructor
@@ -173,15 +175,12 @@ theorem forall_mem_lattice_iff_of_forall_mem_imp
     (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E' g hF hG k).mp hm
   have hforward := (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E'
     g hF hG (fun _ ↦ b)).mpr ⟨c, ⟨hc, hs, hmap⟩, hu⟩
-  have ht := forall_mem_iff_torusExpansion_iff_existsUnique R i hp
-    (ρ.comp (torusExpansionMap R i g))
+  have ht := forall_mem_iff_torusExpansion_iff_existsUnique R i hp ρ
     (D.lattice b j).span_eq_top
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (E'.lattice b j).toSubmodule).toIsHausdorff hr
+      (E'.lattice b j).toSubmodule).toIsHausdorff
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (D.lattice b j).toSubmodule).toIsHausdorff (LinearEquiv.refl _ _)
-  simp only [LinearEquiv.refl_apply, LinearEquiv.refl_toLinearMap, torusExpansionMap_id,
-    LinearMap.comp_id, LinearMap.comp_apply, torusExpansionMap_torusExpansion] at ht
+      (D.lattice b j).toSubmodule).toIsHausdorff g hr
   obtain ⟨e, ⟨he, hb⟩, _⟩ := ht.mp fun x ↦ ⟨hforward j x, hj x⟩
   have hec : c = e.toLinearMap := (LinearMap.cancel_right hp).mp (hc.trans he.symm)
   subst c

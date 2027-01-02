@@ -120,8 +120,11 @@ theorem forall_mem_iff_existsUnique_iso_extension [M.IsQuasicoherent] [N.IsQuasi
         c.toLinearMap.comp (π i j) = (ρ i j).comp (torusExpansionMap R i (φ.hom.appₗ U)) ∧
         Function.Semiconj c (F i j) (G i j) ∧ ∀ n l,
           Set.BijOn c ((D i j).lattice n l) ((E i j).lattice n l) := by
-  simp_rw [forall_mem_iff_existsUnique_equiv_lattice R _ (hp _ _) (D _ _) (E _ _) (hr _ _) g
-    (hF _ _) (hG _ _)]
+  have heq (i j) := forall_mem_iff_existsUnique_equiv_lattice R i (hp i j) (D i j) (E i j)
+    g.toLinearMap ((hr i j).comp (bijective_torusExpansionMap R i g).surjective)
+    (hF i j) (hG i j) (k i j)
+  simp only [LinearEquiv.coe_toLinearMap] at heq
+  simp_rw [heq]
   constructor
   · intro h
     have hg (i : Fin 2) (x : Γ(M, U)) : x ∈ chartRange R M i ↔ g x ∈ chartRange R N i := by
