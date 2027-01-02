@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.ChangeCut
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Projective
 import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.Order.Int
@@ -259,14 +258,6 @@ theorem eq_positiveStepLattice_iff (K : Submodule R⟦X⟧ V(n)) :
   exact eq_positiveStepSubmodule_iff ha hs hz i hex n l
     (span_range_positiveStepExpansion_of_finite_at ha hs hz i hex l n) K
 
-/-- In any model containing the defining step, the lattice is the image of
-the completed inclusion followed by the canonical map to the punctured module. -/
-theorem toSubmodule_positiveStepLattice_of_le (h : P l ≤ P n) :
-    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P n)
-    (Λ).toSubmodule = (LinearMap.range ((φ(h)).restrictScalars R⟦X⟧)).map (g(n)) := by
-  rw [toSubmodule_positiveStepLattice_eq_positiveStepSubmodule]
-  exact positiveStepSubmodule_eq_map_range ha hs i n l h
-
 /-- Inclusion of recovered lattices is equivalent to inclusion of the
 corresponding bounds on the original module. -/
 @[simp] theorem positiveStepLattice_le_iff (k : ℤ)
@@ -277,20 +268,6 @@ corresponding bounds on the original module. -/
     toSubmodule_positiveStepLattice_eq_positiveStepSubmodule,
     toSubmodule_positiveStepLattice_eq_positiveStepSubmodule,
     positiveStepSubmodule_le_iff ha hs i n l hz.1]
-
-/-- Advancing a period multiplies the recovered lattice by the coordinate. -/
-theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
-    let e := positiveStepPeriodShiftEquiv hs hz.2 i l
-    letI := Module.Finite.equiv e
-    letI := Module.Projective.of_equiv e
-    (positiveStepLattice ha hs hz i n (l + b i)).toSubmodule =
-      (PowerSeries.X : R⟦X⟧) • (Λ).toSubmodule := by
-  intro e
-  have := Module.Finite.equiv e
-  have := Module.Projective.of_equiv e
-  rw [toSubmodule_positiveStepLattice_eq_positiveStepSubmodule,
-    toSubmodule_positiveStepLattice_eq_positiveStepSubmodule,
-    positiveStepSubmodule_add_eq_X_smul ha hs i n l hz.2]
 
 end Lattice
 
