@@ -109,14 +109,7 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionS
   have := isScalarTower_sectionsBaseModule R M U(R)
   let u := affineCoordinateUnit R (V := U(R)) inf_le_left inf_le_right
   let T : Γ(M, U(R)) ≃ₗ[R] Γ(M, U(R)) :=
-    { toFun := fun x ↦ u • x
-      invFun := fun x ↦ u⁻¹ • x
-      left_inv := inv_smul_smul u
-      right_inv := smul_inv_smul u
-      map_add' := smul_add u
-      map_smul' := fun r x ↦ by
-        change u.val • (r • x) = r • (u.val • x)
-        exact smul_algebra_smul_comm r u.val x }
+    (LinearEquiv.smulOfUnit (M := Γ(M, U(R))) u).restrictScalars R
   have hshift (b : I) (x : Γ(M, U(R))) :
       f b (T x) = (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^
         (if b.1 = 0 then (1 : ℤ) else -1) • f b x := by
@@ -126,25 +119,23 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionS
       split <;> norm_num
     rw [h1, zpow_one, h2] at h
     simp only [f, T, u, torusExpansionComponents_apply, LinearMap.comp_apply, LinearMap.proj_apply,
-      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.restrictScalars_apply, LinearEquiv.smulOfUnit,
+      DistribMulAction.toLinearEquiv_apply]
     rw [h, Units.smul_def, (π b.1).map_smul, Pi.smul_apply, ← Units.smul_def]
   have hspan (i : Fin 2) (q : I → Prop) (hq : ∀ b, q b ↔ b.1 = i) :
       span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2)
         (fun b ↦ f b.val))) = ⊤ := by
+    let e := (Equiv.subtypeEquivRight hq).trans (Equiv.sigmaSubtype i)
     let eqv : (∀ j : ι i, A i j) ≃ₗ[R⸨X⸩] (∀ b : Subtype q, A b.val.1 b.val.2) :=
-      { toFun := fun g ⟨⟨_, j⟩, hb⟩ ↦ by cases (hq _).mp hb; exact g j
-        invFun := fun g j ↦ g ⟨⟨i, j⟩, (hq ⟨i, j⟩).mpr rfl⟩
-        map_add' := fun _ _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl
-        map_smul' := fun _ _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl
-        left_inv := fun _ ↦ by ext _; rfl
-        right_inv := fun _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl }
+      LinearEquiv.piCongrLeft R⸨X⸩ (fun b : Subtype q ↦ A b.val.1 b.val.2) e.symm
     have hcomp : LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2) (fun b ↦ f b.val) =
         torusExpansionComponents R i ((π i).trans eqv).toLinearMap := by
-      ext x ⟨⟨_, _⟩, hb⟩
+      ext x b
+      obtain ⟨j, rfl⟩ := e.symm.surjective b
       simp only [LinearMap.pi_apply, torusExpansionComponents_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.trans_apply, f, LinearMap.comp_apply, LinearMap.proj_apply]
-      cases (hq _).mp hb
-      rfl
+      exact (Equiv.piCongrLeft_apply_apply (fun b : Subtype q ↦ A b.val.1 b.val.2) e.symm
+        (π i (torusExpansion R M i x)) j).symm
     rw [hcomp, span_range_torusExpansionComponents, LinearMap.range_eq_top]
     exact ((π i).trans eqv).surjective
   obtain ⟨n, hn⟩ := exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep
