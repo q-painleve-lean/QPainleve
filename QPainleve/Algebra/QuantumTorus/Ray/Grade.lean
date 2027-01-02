@@ -32,7 +32,7 @@ include hp hq hu he
 
 /-- All grade maps of an intertwiner on a primitive ray are surjective
 as soon as this holds in one degree. -/
-theorem surjective_subquotient_map {k : ℤ}
+theorem surjective_subquotient_map_of_surjective {k : ℤ}
     (hs : Surjective (Subquotient.map f (hf k) (hf (k + 1)))) (n : ℤ) :
     Surjective (Subquotient.map f (hf n) (hf (n + 1))) := by
   let B (i : ℤ) := (P i).map f ⊔ Q (i + 1)
@@ -47,7 +47,7 @@ theorem surjective_subquotient_map {k : ℤ}
 
 /-- Testing injectivity of one grade map likewise suffices, without
 any dimension assumptions. -/
-theorem injective_subquotient_map {k : ℤ}
+theorem injective_subquotient_map_of_injective {k : ℤ}
     (hi : Injective (Subquotient.map f (hf k) (hf (k + 1)))) (n : ℤ) :
     Injective (Subquotient.map f (hf n) (hf (n + 1))) := by
   obtain ⟨m, hm⟩ := isPrimitive_def.mp hu

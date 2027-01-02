@@ -38,6 +38,13 @@ theorem IndependentLifts.mono {P Q Q' : ι → Submodule R M}
   fun i ↦ (h i).trans (sup_le_sup
     (inf_le_inf_left _ (iInf_mono fun j ↦ iInf_mono fun _ ↦ hle j)) (hle i))
 
+/-- Independent lifts give representatives in the common intersection for
+every class in a single subquotient. -/
+theorem IndependentLifts.iInf_sup_eq {P Q : ι → Submodule R M}
+    (h : IndependentLifts P Q) {i : ι} (hle : Q i ≤ P i) :
+    (⨅ j, P j) ⊔ Q i = P i :=
+  le_antisymm (sup_le (iInf_le P i) hle) ((h i).trans (sup_le_sup_right inf_le_left _))
+
 end Lifts
 
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
@@ -127,6 +134,28 @@ theorem simultaneous_natural {N : Type*} [AddCommGroup N] [Module R N]
       map f (hp i) (hq i) (simultaneous P Q x i) := by
   obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
   simp only [map_mk, simultaneous_mk]
+
+/-- Reflection of the denominator intersection on common representatives
+gives injectivity on each subquotient whenever the source admits
+independent lifts. No lifting hypothesis on the target is needed. -/
+theorem injective_map_of_inf_comap_iInf_le {N : Type*} [AddCommGroup N] [Module R N]
+    {P₀ P₁ : ι → Submodule R M} {Q₁ : ι → Submodule R N} (f : M →ₗ[R] N)
+    (hd : ∀ j, P₁ j ≤ (Q₁ j).comap f) (hl : IndependentLifts P₀ P₁)
+    (hs : (⨅ j, P₀ j) ⊓ (⨅ j, Q₁ j).comap f ≤ ⨅ j, P₁ j)
+    {i : ι} {Q₀ : Submodule R N} (hc : P₀ i ≤ Q₀.comap f) :
+    Function.Injective (Subquotient.map f hc (hd i)) := by
+  rw [Subquotient.map_injective_iff]
+  rintro x ⟨hxc, hfx⟩
+  obtain ⟨y, ⟨hyc, hyd⟩, z, hz, rfl⟩ :=
+    mem_sup.mp (((independentLifts_iff _ _).mp hl i) hxc)
+  have hyQ : y ∈ (⨅ j, Q₁ j).comap f := by
+    rw [mem_comap, mem_iInf]
+    intro j
+    by_cases hj : j = i
+    · subst hj
+      simpa only [_root_.map_add, add_sub_cancel_right] using (Q₁ j).sub_mem hfx (hd j hz)
+    · exact hd j ((mem_iInf _).mp ((mem_iInf _).mp hyd j) hj)
+  exact (P₁ i).add_mem ((mem_iInf _).mp (hs ⟨hyc, hyQ⟩) i) hz
 
 /-- Interpolation descends through a map of pairs that is onto on
 each subquotient. Surjectivity on the numerators is not required. -/

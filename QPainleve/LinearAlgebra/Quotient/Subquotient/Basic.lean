@@ -76,6 +76,17 @@ theorem toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ (P Q : Submodule A M)
 theorem toQuotient_injective (P Q : Submodule A M) : Function.Injective (toQuotient P Q) :=
   (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
 
+/-- A linear map surjective from a submodule `U ≤ P₀` onto `V` induces a
+surjection on `P₀ / P₁ → Q₀ / Q₁` whenever `V` covers `Q₀` modulo `Q₁`. -/
+theorem surjective_map_of_surjOn {N : Type*} [AddCommGroup N] [Module A N]
+    (f : M →ₗ[A] N) {P₀ P₁ : Submodule A M} {Q₀ Q₁ : Submodule A N}
+    {U : Submodule A M} {V : Submodule A N}
+    (hU : U ≤ P₀) (hQ : Q₀ ≤ V ⊔ Q₁) (hs : Set.SurjOn f U V)
+    (hc : P₀ ≤ Q₀.comap f) (hd : P₁ ≤ Q₁.comap f) :
+    Function.Surjective (Subquotient.map f hc hd) := by
+  rw [Subquotient.map_surjective_iff]
+  exact hQ.trans (sup_le_sup (Set.Subset.trans hs (Set.image_mono hU)) le_rfl)
+
 end Subquotient
 
 /-- For a chain `N ≤ L ≤ U`, the canonical maps `L/N → U/N → U/L` form a short

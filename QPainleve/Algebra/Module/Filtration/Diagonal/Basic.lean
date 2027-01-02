@@ -66,21 +66,4 @@ theorem independentLifts_of_surjective_filtrationDiagonal
 
 end
 
-section
-
-variable {ι K M : Type*} [Semiring K] [AddCommMonoid M] [Module K M]
-
-/-- Independent lifts give representatives in the simultaneous cut for
-every class in the interval on a single row. -/
-theorem intersectionStep_sup_eq_of_independentLifts
-    {P : ι → ℤ → Submodule K M} {c d : ι → ℤ} {i : ι}
-    (ha : P i (d i) ≤ P i (c i))
-    (hl : Subquotient.IndependentLifts (fun j ↦ P j (c j)) (fun j ↦ P j (d j))) :
-    intersectionStep P c ⊔ P i (d i) = P i (c i) := by
-  refine le_antisymm (sup_le (intersectionStep_le P i) ha) ?_
-  rw [intersectionStep_def]
-  exact ((Subquotient.independentLifts_iff _ _).mp hl i).trans (sup_le_sup_right inf_le_left _)
-
-end
-
 end Submodule

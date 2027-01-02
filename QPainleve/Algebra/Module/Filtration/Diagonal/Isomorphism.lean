@@ -14,8 +14,8 @@ import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 # Detecting filtered isomorphisms on one simultaneous cut
 
 Surjectivity at the cut and on the grades below it suffices to lift
-arbitrary sections. In the reverse direction, independent lifts on
-the target give surjectivity on the grades at the cut.
+arbitrary sections. Combined with injectivity on all grades, a bijection
+on one cut gives a global filtered isomorphism.
 -/
 
 public section
@@ -28,43 +28,6 @@ variable {ι R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup
     {P : ι → ℤ → Submodule R M} {Q : ι → ℤ → Submodule R N}
     (f : M →ₗ[R] N)
 
-/-- A surjection on simultaneous sections induces a surjection on a single-row
-subquotient whenever the simultaneous cut covers its numerator modulo its
-denominator. -/
-theorem surjective_subquotient_map_of_surjOn_intersectionStep
-    {c : ι → ℤ} {i : ι} {d : ℤ}
-    (hl : Q i (c i) ≤ intersectionStep Q c ⊔ Q i d)
-    (hs : Set.SurjOn f (intersectionStep P c) (intersectionStep Q c))
-    (hc : P i (c i) ≤ (Q i (c i)).comap f) (hd : P i d ≤ (Q i d).comap f) :
-    Surjective (Subquotient.map f hc hd) := by
-  rw [Subquotient.map_surjective_iff]
-  refine hl.trans (sup_le_sup ?_ le_rfl)
-  exact Set.Subset.trans hs (Set.image_mono (intersectionStep_le P i))
-
-/-- Reflection of a refined cut on simultaneous sections gives
-injectivity on the individual intervals whenever the source has independent
-lifts there. No lifting hypothesis on the target is needed. -/
-theorem injective_subquotient_map_of_inf_comap_intersectionStep_le
-    {c d : ι → ℤ}
-    (hd : ∀ j, P j (d j) ≤ (Q j (d j)).comap f)
-    (hl : Subquotient.IndependentLifts (fun j ↦ P j (c j)) (fun j ↦ P j (d j)))
-    (hs : intersectionStep P c ⊓ (intersectionStep Q d).comap f ≤ intersectionStep P d)
-    {i : ι} (hc : P i (c i) ≤ (Q i (c i)).comap f) :
-    Injective (Subquotient.map f hc (hd i)) := by
-  rw [Subquotient.map_injective_iff]
-  rintro x ⟨hxc, hfx⟩
-  obtain ⟨y, ⟨hyc, hyd⟩, z, hz, rfl⟩ :=
-    mem_sup.mp (((Subquotient.independentLifts_iff _ _).mp hl i) hxc)
-  rw [← intersectionStep_def] at hyc
-  have hyQ : y ∈ (intersectionStep Q d).comap f := by
-    rw [mem_comap, mem_intersectionStep]
-    intro j
-    by_cases hj : j = i
-    · subst hj
-      simpa only [map_add, add_sub_cancel_right] using (Q j (d j)).sub_mem hfx (hd j hz)
-    · exact hd j ((mem_iInf _).mp ((mem_iInf _).mp hyd j) hj)
-  exact (P i (d i)).add_mem (intersectionStep_le P i (hs ⟨hyc, hyQ⟩)) hz
-
 variable (h : ∀ i n, P i n ≤ (Q i n).comap f) {c : ι → ℤ}
 
 include h
@@ -72,34 +35,23 @@ include h
 /-- Surjectivity on the lower grades lets us lift modulo each row.
 A simultaneous lift on the source then leaves just the given cut. -/
 theorem surjective_of_intersectionStep_le_range
-    (ha : ∀ i, Antitone (Q i)) (hex : ∀ i, ⨆ n, Q i n = ⊤)
+    (ha : ∀ i, Antitone (Q i)) (hex : ∀ i, range f ⊔ ⨆ n, Q i n = ⊤)
     (hl : Surjective (filtrationDiagonal P c))
     (hg : ∀ i, ∀ n < c i, Surjective (Subquotient.map f (h i n) (h i (n + 1))))
     (hs : intersectionStep Q c ≤ range f) :
     Surjective f := by
-  intro y
-  have he (i : ι) : ∃ x, y - f x ∈ Q i (c i) := by
-    have hy : y ∈ range f ⊔ Q i (c i) := by
-      rw [f.range_sup_eq_top_of_surjective_grades (ha i) (hex i) (h i) (hg i)]
-      exact mem_top
-    obtain ⟨_, ⟨x, rfl⟩, z, hz, rfl⟩ := mem_sup.mp hy
-    exact ⟨x, by simpa using hz⟩
-  choose x hx using he
   rw [filtrationDiagonal_def] at hl
-  obtain ⟨z, hz⟩ := (surjective_pi_mkQ_iff_exists_sub_mem _).mp hl x
-  have hy : y - f z ∈ intersectionStep Q c := by
-    refine (mem_intersectionStep _).mpr fun i ↦ ?_
-    have ht : f (x i - z) ∈ Q i (c i) := h i _ (hz i)
-    simpa only [map_sub, sub_add_sub_cancel] using (Q i _).add_mem (hx i) ht
-  obtain ⟨w, hw⟩ := hs hy
-  exact ⟨w + z, by rw [map_add, hw, sub_add_cancel]⟩
+  rw [intersectionStep_def] at hs
+  exact f.surjective_of_iInf_le_range hl (fun i ↦ h i (c i))
+    (fun i ↦ (f.range_sup_eq_range_sup_iSup_of_surjective_grades (ha i) (h i) (hg i)).trans
+      (hex i)) hs
 
 /-- A bijection on a single cut, injectivity on every grade, and surjectivity
 on the grades below the cut are strict and bijective globally. Neither
 individual nor joint separation is required. -/
 theorem bijective_and_map_eq_of_bijOn_intersectionStep
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (hb : ∀ i, Antitone (Q i)) (hey : ∀ i, ⨆ n, Q i n = ⊤)
+    (hb : ∀ i, Antitone (Q i)) (hey : ∀ i, range f ⊔ ⨆ n, Q i n = ⊤)
     (hl : Surjective (filtrationDiagonal P c))
     (hi : ∀ i n, Injective (Subquotient.map f (h i n) (h i (n + 1))))
     (hgs : ∀ i, ∀ n < c i, Surjective (Subquotient.map f (h i n) (h i (n + 1))))
@@ -107,8 +59,10 @@ theorem bijective_and_map_eq_of_bijOn_intersectionStep
     Bijective f ∧ ∀ i n, (P i n).map f = Q i n := by
   have he (i : ι) (n : ℤ) : (Q i n).comap f = P i n := by
     refine le_antisymm (fun x hx ↦ ?_) (h i n)
-    exact f.mem_of_injective_grades (ha i) (hex i) (h i) (fun j _ ↦ hi i j)
-      fun _ hj ↦ hb i hj hx
+    obtain ⟨m, hm⟩ := (mem_iSup_of_directed _ (ha i).directed_le (x := x)).mp
+      (by rw [hex i]; exact mem_top)
+    exact f.mem_of_injective_grades (ha i) (h i) (fun j _ _ ↦ hi i j) hm
+      fun _ _ hj ↦ hb i hj hx
   have hu := f.surjective_of_intersectionStep_le_range h hb hey hl hgs
     (Set.Subset.trans hs.surjOn (Set.image_subset_range ..))
   refine ⟨⟨?_, hu⟩, fun i n ↦ ?_⟩

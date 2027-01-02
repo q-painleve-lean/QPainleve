@@ -44,7 +44,7 @@ local notation "H(" Z "," c ")" => intersectionStep (RayModule.step (underlying 
 /-- An integral intertwiner lifts to a unique ordered isomorphism
 precisely when it is bijective on the cut and carries the interior
 stages there into the indicated target stages. -/
-theorem existsUnique_iso_iff_bijOn_and_mapsTo
+theorem existsUnique_iso_hom_val_eq_iff_bijOn_and_mapsTo
     (f : X.underlying ⟶ Y.underlying) (hu : ∀ i, IsPrimitive (v i))
     {c : ι → ℤ} (hx : Surjective (filtrationDiagonal X.underlying.step (c + 1)))
     (hy : Surjective (filtrationDiagonal Y.underlying.step (c + 1))) :
