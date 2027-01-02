@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Basic
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
 import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Semilinear.Equiv
 
 /-! # Rational connections from a semilinear bijection on a prescribed generic fiber -/
@@ -58,5 +59,25 @@ the underlying bundle. -/
   have h := FrobeniusModuleCat.map_frobenius e.hom z
   erw [he, ModuleCat.id_apply, ModuleCat.id_apply] at h
   exact h.trans (DFunLike.congr_fun (FrobeniusModuleCat.frobenius_ofFrobenius W G) z)
+
+/-- A rational connection on a fixed bundle is determined by the
+semilinear action on its generic fibre. -/
+theorem eq_ofGenericShift (A : RationalDifferenceConnection σ)
+    (G : ((genericFiber X).obj A.bundle).obj →ₛₗ[σ.hom.functionFieldMap.hom]
+      ((genericFiber X).obj A.bundle).obj) (hG : Function.Bijective G)
+    (he : A.toFrobeniusModule.obj.frobenius = G) :
+    A = ofGenericShift σ A.bundle G hG := by
+  let D := ofGenericShift σ A.bundle G hG
+  have hc := (A.comm_iff_semiconj_frobenius D (𝟙 _)).mpr (by
+    intro z
+    change A.toFrobeniusModule.obj.frobenius z =
+      (ofGenericShift σ A.bundle G hG).toFrobeniusModule.obj.frobenius z
+    rw [ofGenericShift_frobenius, he]
+    rfl)
+  erw [pullbackGenericMap_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id,
+    Category.id_comp] at hc
+  have hd : A.connectionIso = D.connectionIso := Iso.ext (ObjectProperty.hom_ext _ hc)
+  exact (mk_bundle_connectionIso A).symm.trans
+    ((congrArg (mk (σ := σ) A.bundle) hd).trans (mk_bundle_connectionIso D))
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection
