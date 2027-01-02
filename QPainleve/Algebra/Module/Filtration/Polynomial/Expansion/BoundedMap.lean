@@ -66,8 +66,8 @@ theorem existsUnique_comp_positiveStepLaurentExpansion
   have hu : span R⸨X⸩ (Set.range (P u).subtype.puncturedExpansion) = ⊤ := by
     rw [puncturedExpansion_subtype_positiveStep ha hs hz i hex u]
     exact (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex n u).mp hsp
-  obtain ⟨p, ⟨hp, _⟩, _⟩ :=
-    (LinearMap.mapsTo_iff_existsUnique_comp_puncturedExpansion (P u) (Q v) hu g).mp h
+  obtain ⟨p, hp, _⟩ := LinearMap.existsUnique_comp_puncturedExpansion
+    (P u).subtype (Q v).subtype hu (g.restrict (p := P u) (q := Q v) h) g (fun _ ↦ rfl)
   rw [puncturedExpansion_subtype_positiveStep ha hs hz i hex u,
     puncturedExpansion_subtype_positiveStep ha' hs' hz' j hex' v] at hp
   let q := (positiveStepExpansionEquiv ha' hs' j v m).toLinearMap.comp

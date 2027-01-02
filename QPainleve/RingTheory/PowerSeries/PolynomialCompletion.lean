@@ -242,20 +242,37 @@ theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q
     letI := powerSeriesModuleAdicCompletion R M
     Module.Finite R⟦X⟧ (AdicCompletion I M) := by
   let := powerSeriesModuleAdicCompletion R M
-  obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' R Q
-  obtain ⟨s, hs⟩ := Module.projective_lifting_property
-    ((z • (⊤ : Submodule R[X] M)).mkQ.restrictScalars R) f (Submodule.mkQ_surjective _)
-  let g := s.liftBaseChange R[X]
-  have hsur : Function.Surjective ((I • (⊤ : Submodule R[X] M)).mkQ.comp g) := by
-    rw [ideal_span_singleton_smul]
-    intro y
-    obtain ⟨v, rfl⟩ := hf y
-    refine ⟨1 ⊗ₜ[R] v, ?_⟩
-    change (z • (⊤ : Submodule R[X] M)).mkQ (g (1 ⊗ₜ[R] v)) = f v
-    rw [LinearMap.liftBaseChange_one_tmul]
-    exact LinearMap.congr_fun hs v
-  have := Module.Finite.of_surjective (AdicCompletion.map I g)
-    (AdicCompletion.map_surjective_of_mkQ_comp_surjective hsur)
+  have hI : (I).FG := fg_span_singleton z
+  let S := AdicCompletion I R[X]
+  let J : Ideal S := (I).map (algebraMap R[X] S)
+  have : IsAdicComplete J S :=
+    (IsAdicComplete.map_algebraMap_iff I S).mpr (AdicCompletion.isAdicComplete hI)
+  have : IsAdicComplete J (AdicCompletion I M) :=
+    (IsAdicComplete.map_algebraMap_iff I (AdicCompletion I M)).mpr
+      (AdicCompletion.isAdicComplete hI)
+  let N : Submodule S (AdicCompletion I M) := J • ⊤
+  have hker : LinearMap.ker (N.mkQ.restrictScalars R[X]) =
+      LinearMap.ker (AdicCompletion.eval I M 1) := by
+    rw [LinearMap.ker_restrictScalars, Submodule.ker_mkQ,
+      ← AdicCompletion.pow_smul_top_eq_ker_eval hI, pow_one, ideal_span_singleton_smul]
+    ext x
+    simp [N, J, Ideal.map_span, ideal_span_singleton_smul,
+      Submodule.mem_smul_pointwise_iff_exists, algebraMap_smul]
+  let e1 : (AdicCompletion I M ⧸ N) ≃ₗ[R[X]] M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M)) :=
+    ((N.mkQ.restrictScalars R[X]).quotKerEquivOfSurjective
+      (Submodule.mkQ_surjective _)).symm.trans
+      ((Submodule.quotEquivOfEq _ _ hker).trans
+        ((AdicCompletion.eval I M 1).quotKerEquivOfSurjective
+          (AdicCompletion.eval_surjective I M 1)))
+  let e2 : (M ⧸ (I ^ 1 • (⊤ : Submodule R[X] M))) ≃ₗ[R[X]] Q :=
+    Submodule.quotEquivOfEq _ _ (by rw [pow_one, ideal_span_singleton_smul])
+  have : Module.Finite R[X] Q := Module.Finite.of_restrictScalars_finite R R[X] Q
+  have : Module.Finite R[X] (AdicCompletion I M ⧸ N) :=
+    Module.Finite.equiv (e1.trans e2).symm
+  have : Module.Finite S (AdicCompletion I M ⧸ N) :=
+    Module.Finite.of_restrictScalars_finite R[X] S _
+  have : Module.Finite S (AdicCompletion I M) :=
+    Module.Finite.of_finite_quotient_smul_top J (AdicCompletion I M)
   exact Module.Finite.compHom_of_surjective
     (adicCompletionEquivPowerSeries R).symm.toRingEquiv.toRingHom
     (adicCompletionEquivPowerSeries R).symm.surjective
