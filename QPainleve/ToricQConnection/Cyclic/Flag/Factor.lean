@@ -39,6 +39,8 @@ structure CyclicFactor (p : Rˣ) (m : ℕ) (a : ℤ) (r : ℕ) where
   value : Fin r → R
   /-- Ranks of the successive graded pieces. -/
   weight : Fin r → ℕ
+  /-- Boundary values vanish on zero-rank stages. -/
+  value_eq_zero : ∀ i, weight i = 0 → value i = 0
   /-- The ordered cyclic flag on the reference lattice. -/
   flag : CyclicEndFlag p shift m a value weight lattice
 

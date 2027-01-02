@@ -58,7 +58,7 @@ local notation "labels" => Σ i, Σ j, J(i,j)
 
 /-- Take the quantum torus action on sections with one selected translate
 of each flag stage at each end. -/
-@[expose] def stepFunctor :
+def stepFunctor :
     CyclicConnection.{u, v, w} q hI m a r ⥤ OperatorsWithSubmodules.{u, u, w} q labels where
   obj E :=
     { carrier := SemimoduleCat.of R H(E)
@@ -74,16 +74,19 @@ local notation "Y(" E ")" => Functor.obj S E
 
 variable (E F : CyclicConnection.{u, v, w} q hI m a r)
 
-@[simp] theorem stepFunctor_obj_carrier : Y(E).carrier = SemimoduleCat.of R H(E) := by rfl
-
-@[simp] theorem stepFunctor_obj_operators : Y(E).operators = A(E) := by rfl
-
-@[simp] theorem stepFunctor_obj_bound (i : Fin 2) (j : ι i) (l : J(i,j)) :
-    Y(E).bound ⟨i, j, l⟩ = E.step i j (k i j l) l := by rfl
+@[simp] theorem stepFunctor_obj :
+    Y(E) = ⟨SemimoduleCat.of R H(E), A(E),
+      fun x ↦ E.step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2⟩ := (rfl)
 
 variable {E F}
 
-@[simp] theorem stepFunctor_map_linear (f : E ⟶ F) : ((S).map f).linear = f.linear := by rfl
+@[simp] theorem stepFunctor_map (f : E ⟶ F) :
+    (S).map f = eqToHom (stepFunctor_obj k E) ≫
+      ⟨f.linear, f.mem_intertwiners,
+        fun x ↦ f.mapsTo_step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2⟩ ≫
+      eqToHom (stepFunctor_obj k F).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 /-- Full faithfulness for any independent choice of translates. The
 preimage reconstructs the bundle map and all maps of punctured factors. -/
@@ -93,7 +96,6 @@ def fullyFaithfulStepFunctor : (S).FullyFaithful where
       ⟨f.intertwine, fun i j l ↦ f.mapsTo ⟨i, j, l⟩⟩).choose
   map_preimage {E F} f := by
     apply OperatorsWithSubmodules.hom_ext
-    rw [stepFunctor_map_linear]
     exact ((E.existsUnique_linear_eq_iff F k f.linear).mpr
       ⟨f.intertwine, fun i j l ↦ f.mapsTo ⟨i, j, l⟩⟩).choose_spec.1
   preimage_map {E F} f := by
@@ -108,8 +110,12 @@ instance : (S).Full := (ff).full
 instance : (S).Faithful := (ff).faithful
 
 @[simp] theorem fullyFaithfulStepFunctor_preimage_linear (f : Y(E) ⟶ Y(F)) :
-    ((ff).preimage f).linear = f.linear := by
-  rw [← stepFunctor_map_linear k, Functor.FullyFaithful.map_preimage]
+    ((ff).preimage f).linear =
+      (eqToHom (stepFunctor_obj k E).symm ≫ f ≫ eqToHom (stepFunctor_obj k F)).linear := by
+  have h := congrArg (fun g ↦ (eqToHom (stepFunctor_obj k E).symm ≫ g ≫
+    eqToHom (stepFunctor_obj k F)).linear) ((ff).map_preimage f)
+  simpa only [stepFunctor_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Category.assoc, eqToHom_trans, Category.comp_id] using h
 
 end CyclicConnection
 

@@ -120,10 +120,18 @@ instance : Category (CyclicConnection.{u, v, w} q hI m a r) where
     (f ≫ g).factorMap i j = (g.factorMap i j).comp (f.factorMap i j) := (rfl)
 
 /-- Forget the cyclic flags, retaining the relative q-connection. -/
-@[expose, simps] def forget : CyclicConnection.{u, v, w} q hI m a r ⥤
+def forget : CyclicConnection.{u, v, w} q hI m a r ⥤
     RelativeDifferenceConnection (qShift R q).hom I where
   obj := connection
   map f := f.hom
+
+@[simp] theorem forget_obj (E : CyclicConnection.{u, v, w} q hI m a r) :
+    forget.obj E = E.connection := (rfl)
+
+@[simp] theorem forget_map (f : E ⟶ F) :
+    forget.map f = eqToHom (forget_obj E) ≫ f.hom ≫ eqToHom (forget_obj F).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 instance : (forget (q := q) (hI := hI) (m := m) (a := a) (r := r)).Faithful where
   map_injective := hom_ext

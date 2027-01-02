@@ -173,21 +173,17 @@ variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module R⟦X⟧ M'] [Modu
 /-- An intertwiner taking one expansion step bijectively onto the
 corresponding step does so at the same flag position in every degree. -/
 theorem bijOn_expansionStep_of_bijOn_expansionStep
-    (D' : CyclicEndFlag p F' m a t' d' L') (hs : s * s = 1) (hp : p ^ s = q)
+    (D' : CyclicEndFlag p F' m a t' d' L')
+    (hdeg : Function.Surjective (degree ((m : ℤ) * s, a))) (hp : p ^ s = q)
     (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
     (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
     {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
     (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) (k : ℤ) :
     Set.BijOn u (D.expansionStep f k l) (D'.expansionStep f' k l) := by
-  obtain ⟨b, c, hd⟩ := D.flag
-  let x := s * (b * (k - n))
-  let y := c * (k - n)
+  obtain ⟨⟨x, y⟩, hxy⟩ := hdeg (k - n)
   have he : n + (m * (s * x) + a * y) = k := by
-    have hss : s * x = b * (k - n) := by
-      rw [show x = s * (b * (k - n)) from rfl, ← mul_assoc, hs, one_mul]
-    rw [hss, ← mul_assoc, show y = c * (k - n) from rfl, ← mul_assoc, ← add_mul,
-      hd.cyclic.bezout]
-    ring
+    rw [degree_apply] at hxy
+    linarith
   have ht : B.characterAction (x, y) '' (D.expansionStep f n l : Set W) =
       (D.expansionStep f k l : Set W) := by
     rw [← he, ← D.characterAction_smul_expansionStep hp hf n l x y]
@@ -207,7 +203,8 @@ theorem bijOn_expansionStep_of_bijOn_expansionStep
 /-- Bijectivity of an intertwiner on a single expansion step implies
 bijectivity on the entire source module. -/
 theorem bijective_of_bijOn_expansionStep
-    (D' : CyclicEndFlag p F' m a t' d' L') (hs : s * s = 1) (hp : p ^ s = q)
+    (D' : CyclicEndFlag p F' m a t' d' L')
+    (hdeg : Function.Surjective (degree ((m : ℤ) * s, a))) (hp : p ^ s = q)
     (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
     (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
     {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
@@ -215,7 +212,7 @@ theorem bijective_of_bijOn_expansionStep
     Function.Bijective u := by
   have h := Set.bijOn_iUnion_of_directed
     (s := fun k ↦ (D.expansionStep f k l : Set W)) (D.expansionStep_antitone f l).directed_le
-    (D.bijOn_expansionStep_of_bijOn_expansionStep D' hs hp hf hf' hu hb)
+    (D.bijOn_expansionStep_of_bijOn_expansionStep D' hdeg hp hf hf' hu hb)
   rwa [D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
 
 end

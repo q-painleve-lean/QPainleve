@@ -69,9 +69,16 @@ instance : Category (OperatorsWithSubmodules.{u, v, w} q ι) where
     (f ≫ g).linear = g.linear.comp f.linear := (rfl)
 
 /-- Forget the operators and bounds. -/
-@[expose, simps] def forget : OperatorsWithSubmodules.{u, v, w} q ι ⥤ SemimoduleCat R where
+def forget : OperatorsWithSubmodules.{u, v, w} q ι ⥤ SemimoduleCat R where
   obj := carrier
   map f := SemimoduleCat.ofHom f.linear
+
+@[simp] theorem forget_obj (X : OperatorsWithSubmodules.{u, v, w} q ι) :
+    forget.obj X = X.carrier := (rfl)
+
+@[simp] theorem forget_map (f : X ⟶ Y) :
+    forget.map f = eqToHom (forget_obj X) ≫ SemimoduleCat.ofHom f.linear ≫
+      eqToHom (forget_obj Y).symm := (rfl)
 
 instance : (forget (q := q) (ι := ι)).Faithful where
   map_injective h := hom_ext (congrArg SemimoduleCat.Hom.hom h)

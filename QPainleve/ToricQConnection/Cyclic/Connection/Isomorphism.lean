@@ -55,56 +55,24 @@ local notation "C(" E "," i "," j ")" => CyclicFactor.flag (factor E i j)
 
 open scoped Pointwise
 
-variable (E F : CyclicConnection.{u, v, w} q hI m a r) (i : Fin 2) (j : ι i) (l : Fin (r i j + 1))
-
-theorem step_antitone : Antitone fun n ↦ E.step i j n l := by
-  simp only [step_eq_expansionStep]
-  exact (C(E,i,j)).expansionStep_antitone _ l
-
-@[simp↓] theorem iSup_step : ⨆ n, E.step i j n l = ⊤ := by
-  simp only [step_eq_expansionStep]
-  exact (C(E,i,j)).iSup_expansionStep _ l
-
-@[simp↓] theorem iInf_step : ⨅ n, E.step i j n l = LinearMap.ker (E.expansion i j) := by
-  simp only [step_eq_expansionStep]
-  exact (C(E,i,j)).iInf_expansionStep _ l
-
-@[simp↓] theorem iUnion_step : ⋃ n, (E.step i j n l : Set H(E)) = Set.univ := by
-  simp only [step_eq_expansionStep]
-  exact (C(E,i,j)).iUnion_expansionStep _ l
+variable {E F : CyclicConnection.{u, v, w} q hI m a r} (i : Fin 2) (j : ι i) (l : Fin (r i j + 1))
 
 local notation "ε" => ite (i = 0) (1 : ℤ) (-1)
-
-/-- The signed local degree of a character gives its translation on
-every ordered stage, including the reciprocal chart at infinity. -/
-theorem characterAction_smul_step (n x y : ℤ) :
-    (A(E)).characterAction (x, y) • E.step i j n l =
-      E.step i j (n + (m i j * (ε * x) + a i j * y)) l := by
-  simp only [step_eq_expansionStep]
-  exact (C(E,i,j)).characterAction_smul_expansionStep (s := ε) (by split <;> simp)
-    (E.expansion_mem_intertwiners_and_span_eq_top i j).1 n l x y
-
-variable {E F}
-
-/-- An intertwiner taking one step bijectively to the corresponding
-step does so at the same flag position in every degree. -/
-theorem bijOn_step_of_bijOn_step {u : H(E) →ₗ[R] H(F)}
-    (hu : u ∈ A(E).intertwiners A(F)) {n : ℤ}
-    (hb : Set.BijOn u (E.step i j n l) (F.step i j n l)) (k : ℤ) :
-    Set.BijOn u (E.step i j k l) (F.step i j k l) := by
-  simp only [step_eq_expansionStep] at hb ⊢
-  exact (C(E,i,j)).bijOn_expansionStep_of_bijOn_expansionStep C(F,i,j)
-    (s := ε) (by split <;> simp) (by split <;> simp)
-    (E.expansion_mem_intertwiners_and_span_eq_top i j).1
-    (F.expansion_mem_intertwiners_and_span_eq_top i j).1 hu hb k
 
 /-- A single step detects bijectivity on the entire module of sections. -/
 theorem bijective_of_bijOn_step {u : H(E) →ₗ[R] H(F)}
     (hu : u ∈ A(E).intertwiners A(F)) {n : ℤ}
     (hb : Set.BijOn u (E.step i j n l) (F.step i j n l)) : Function.Bijective u := by
   simp only [step_eq_expansionStep] at hb
-  exact (C(E,i,j)).bijective_of_bijOn_expansionStep C(F,i,j)
-    (s := ε) (by split <;> simp) (by split <;> simp)
+  obtain ⟨b, c, hd⟩ := (C(E,i,j)).flag
+  have hdeg : Function.Surjective (degree ((m i j : ℤ) * ε, a i j)) := by
+    refine degree_surjective (u := (ε * b, c)) ?_
+    rw [degree_apply]
+    have hε : ε * ε = 1 := by split <;> simp
+    calc
+      ε * b * ((m i j : ℤ) * ε) + c * a i j = (m i j : ℤ) * b * (ε * ε) + a i j * c := by ring
+      _ = 1 := by rw [hε, mul_one, hd.cyclic.bezout]
+  exact (C(E,i,j)).bijective_of_bijOn_expansionStep C(F,i,j) hdeg (by split <;> simp)
     (E.expansion_mem_intertwiners_and_span_eq_top i j).1
     (F.expansion_mem_intertwiners_and_span_eq_top i j).1 hu hb
 
@@ -140,7 +108,6 @@ theorem subsingleton_of_isEmpty [IsEmpty (ι i)] : Subsingleton H(E) := by
 variable (F) (k : ∀ i j, Fin (r i j + 1) → ℤ)
 
 local notation "S" => stepFunctor (q := q) (hI := hI) (m := m) (a := a) k
-local notation "Y(" E ")" => Functor.obj S E
 local notation "ff" => fullyFaithfulStepFunctor (q := q) (hI := hI) (m := m) (a := a) k
 
 /-- An intertwiner taking all selected steps bijectively to their
@@ -150,11 +117,19 @@ theorem existsUnique_iso_hom_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
     (∃! φ : E ≅ F, φ.hom.linear = u) ↔
       u ∈ A(E).intertwiners A(F) ∧
         ∀ i j l, Set.BijOn u (E.step i j (k i j l) l) (F.step i j (k i j l) l) := by
+  let X₀ : OperatorsWithSubmodules.{u, u, w} q (Σ i, Σ j, Fin (r i j + 1)) :=
+    ⟨SemimoduleCat.of R H(E), A(E), fun x ↦ E.step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2⟩
+  let Y₀ : OperatorsWithSubmodules.{u, u, w} q (Σ i, Σ j, Fin (r i j + 1)) :=
+    ⟨SemimoduleCat.of R H(F), A(F), fun x ↦ F.step x.1 x.2.1 (k x.1 x.2.1 x.2.2) x.2.2⟩
+  let eE : (S).obj E ≅ X₀ := eqToIso (stepFunctor_obj k E)
+  let eF : (S).obj F ≅ Y₀ := eqToIso (stepFunctor_obj k F)
   constructor
   · rintro ⟨φ, rfl, _⟩
     refine ⟨φ.hom.mem_intertwiners, fun i j l ↦ ?_⟩
-    exact OperatorsWithSubmodules.bijOn_hom_linear
-      ((stepFunctor k).mapIso φ) ⟨i, j, l⟩
+    let ψ : X₀ ≅ Y₀ := eE.symm ≪≫ (S).mapIso φ ≪≫ eF
+    have hψ : ψ.hom.linear = φ.hom.linear := by
+      simp [ψ, eE, eF, stepFunctor_map]
+    simpa only [hψ] using OperatorsWithSubmodules.bijOn_hom_linear ψ ⟨i, j, l⟩
   · intro h
     have hu : Function.Bijective u := by
       cases isEmpty_or_nonempty (ι 0) with
@@ -167,11 +142,13 @@ theorem existsUnique_iso_hom_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
         exact bijective_of_bijOn_step 0 j 0 h.1 (h.2 0 j 0)
     let e := LinearEquiv.ofBijective u hu
     have hl := (OperatorsWithSubmodules.existsUnique_iso_hom_linear_eq_iff
-      (X := Y(E)) (Y := Y(F)) e).mpr ⟨h.1, fun p ↦ h.2 p.1 p.2.1 p.2.2⟩
-    refine Iff.mpr ((ff).isoEquiv.existsUnique_congr ?_) hl
+      (X := X₀) (Y := Y₀) e).mpr ⟨h.1, fun p ↦ h.2 p.1 p.2.1 p.2.2⟩
+    let cong : (E ≅ F) ≃ (X₀ ≅ Y₀) :=
+      (ff).isoEquiv.trans (Iso.isoCongr eE eF)
+    refine Iff.mpr (cong.existsUnique_congr ?_) hl
     intro φ
-    change _ ↔ ((S).map φ.hom).linear = _
-    rw [stepFunctor_map_linear]
+    change φ.hom.linear = u ↔ (eE.inv ≫ (S).map φ.hom ≫ eF.hom).linear = e.toLinearMap
+    simp [eE, eF, stepFunctor_map, e]
     rfl
 
 variable {E F}
