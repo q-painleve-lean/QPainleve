@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.RingTheory.PowerSeries.Jacobson
@@ -43,24 +43,27 @@ attribute [local instance] powerSeriesModuleAdicCompletion
 section Single
 
 variable (i : {i // 0 < b i}) {n : ℤ}
-    {W : Type*} [AddCommMonoid W] [Module R[X] W] [Module R⟦X⟧ W]
-    [IsScalarTower R[X] R⟦X⟧ W]
-    {j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] W}
+    {W : Type*} [AddCommMonoid W] [Module R[X] W]
     {e : M →ₗ[R[X]] W}
-    (hj : Function.Injective j)
-    (he : e.comp (positiveStep ha hs i n).subtype =
-      (j.restrictScalars R[X]).comp (of (Ideal.span {(X : R[X])}) _))
 
-local notation "L(" l ")" => span R⟦X⟧ (e '' (F i l : Set M))
-
-include he in
 /-- The image of the completed step is the image of the canonical completion map. -/
-theorem image_positiveStep_eq_image_range_of :
+theorem image_positiveStep_eq_image_range_of_comp_subtype
+    {j : AdicCompletion I (P i n) →ₗ[R[X]] W}
+    (he : e.comp (P i n).subtype = j.comp (of I _)) :
     e '' (F i n : Set M) = j '' Set.range (of I (P i n)) := by
   have hrow : (F i n : Set M) = (P i n : Set M) :=
     Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
   rw [hrow, Set.image_eq_range, ← Set.range_comp]
   exact congrArg Set.range (funext fun x ↦ LinearMap.congr_fun he x)
+
+variable [Module R⟦X⟧ W]
+    [IsScalarTower R[X] R⟦X⟧ W]
+    {j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] W}
+    (hj : Function.Injective j)
+    (he : e.comp (positiveStep ha hs i n).subtype =
+      (j.restrictScalars R[X]).comp (of (Ideal.span {(X : R[X])}) _))
+
+local notation "L(" l ")" => span R⟦X⟧ (e '' (F i l : Set M))
 
 include he in
 private theorem comp_subtype_map_inclusion {l : ℤ} (hl : P i l ≤ P i n) :
@@ -81,7 +84,8 @@ theorem span_image_le_range_map_inclusion_positiveStep {l : ℤ} (hl : P i l ≤
     L(l) ≤ LinearMap.range
       (j.comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧)) := by
   let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
-  rw [image_positiveStep_eq_image_range_of ha hs i (comp_subtype_map_inclusion ha hs i he hl)]
+  rw [image_positiveStep_eq_image_range_of_comp_subtype ha hs i
+    (comp_subtype_map_inclusion ha hs i he hl)]
   exact span_le.mpr (Set.image_subset_range _ _)
 
 include he in
@@ -94,7 +98,8 @@ theorem span_image_positiveStep_eq_range
     rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem]
     exact PowerSeries.mem_jacobson_iff.mpr (by simp [show algebraMap R[X] R⟦X⟧ z =
       PowerSeries.X from Polynomial.coe_X])
-  rw [image_positiveStep_eq_image_range_of ha hs i he, ← Submodule.map_span,
+  rw [image_positiveStep_eq_image_range_of_comp_subtype ha hs i he, LinearMap.coe_restrictScalars,
+    ← Submodule.map_span,
     span_range_of_eq_top_of_le_jacobson _ _ (fg_span_singleton z) hjac, Submodule.map_top]
 
 include he in
@@ -162,7 +167,7 @@ local notation "toRow(" i ")" => Submodule.inclusion
 include hH in
 /-- The expanded simultaneous cut spans the full product of the row
 images. The hypothesis on the completed diagonal asks only for generation. -/
-theorem span_image_pi_positiveStepExpansion
+theorem span_image_pi_positiveStep_eq_pi_range
     (e : ∀ i, M →ₗ[R[X]] V i)
     (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
       ((j i).restrictScalars R[X]).comp (of I _))
@@ -182,7 +187,7 @@ theorem span_image_pi_positiveStepExpansion
 include hH in
 /-- The simultaneous span is the product of the individual cut spans,
 even when the index set is infinite. -/
-theorem span_image_pi_positiveStepExpansion_eq_pi_span
+theorem span_image_pi_positiveStep_eq_pi_span
     (e : ∀ i, M →ₗ[R[X]] V i)
     (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
       ((j i).restrictScalars R[X]).comp (of I _))
@@ -190,13 +195,13 @@ theorem span_image_pi_positiveStepExpansion_eq_pi_span
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
     span R⟦X⟧ ((LinearMap.pi e) '' (H : Set M)) =
       Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (e i '' (F i (c i) : Set M))) := by
-  have hspl := span_image_pi_positiveStepExpansion ha hs c j hH e he h
+  have hspl := span_image_pi_positiveStep_eq_pi_range ha hs c j hH e he h
   refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
   · rintro _ ⟨x, hx, rfl⟩ i _
     exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.trans (iInf_le _ i)) hx), rfl⟩
   · intro y hy i _
     have hle : span R⟦X⟧ (e i '' (F i (c i) : Set M)) ≤ LinearMap.range (j i) := by
-      rw [image_positiveStep_eq_image_range_of ha hs i (he i)]
+      rw [image_positiveStep_eq_image_range_of_comp_subtype ha hs i (he i)]
       exact span_le.mpr (Set.image_subset_range _ _)
     exact hle (hy i (Set.mem_univ _))
 

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
 import QPainleve.Algebra.Module.Filtration.Localization
+import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
@@ -45,9 +46,11 @@ section Single
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤)
-    (n : ℤ) {V : Type*} [AddCommMonoid V] [Module R[X] V] [Module R⟦X⟧ V]
-    [IsScalarTower R[X] R⟦X⟧ V]
-    (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] V)
+    (n : ℤ) {V : Type*} [AddCommMonoid V] [Module R[X] V]
+
+section PolynomialMap
+
+variable (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R[X]] V)
     (hv : Function.Bijective fun v : V ↦ (X : R[X]) • v)
 
 /-- Expand using the completion of a single cut. The target may be
@@ -55,12 +58,12 @@ any module in which the coordinate acts invertibly. -/
 def positiveStepExpansion : M →ₗ[R[X]] V := by
   have := isLocalizedModule_positiveStep ha hs i n hex hz
   exact IsLocalizedModule.lift (Submonoid.powers z) (P i n).subtype
-    ((j.restrictScalars R[X]).comp (of I _)) hv.isLocalizedModule_id_powers.map_units
+    (j.comp (of I _)) hv.isLocalizedModule_id_powers.map_units
 
 local notation "E" => positiveStepExpansion ha hs hz i hex n j hv
 
 theorem positiveStepExpansion_comp_subtype :
-    (E).comp (P i n).subtype = (j.restrictScalars R[X]).comp (of I _) := by
+    (E).comp (P i n).subtype = j.comp (of I _) := by
   have := isLocalizedModule_positiveStep ha hs i n hex hz
   exact IsLocalizedModule.lift_comp (Submonoid.powers z) (P i n).subtype _ _
 
@@ -74,13 +77,22 @@ theorem eq_positiveStepExpansion {f : M →ₗ[R[X]] V}
     (hf : ∀ x : P i n, f x.val = j (of I _ x)) : f = E := by
   have := isLocalizedModule_positiveStep ha hs i n hex hz
   exact (IsLocalizedModule.lift_unique (Submonoid.powers z) (P i n).subtype
-    ((j.restrictScalars R[X]).comp (of I _)) _ f (LinearMap.ext hf)).symm
+    (j.comp (of I _)) _ f (LinearMap.ext hf)).symm
 
 /-- An injective realization of the completion kills exactly the intersection of the row. -/
 theorem ker_positiveStepExpansion (hj : Function.Injective j) :
     LinearMap.ker (E) = ⨅ l, P i l :=
-  ker_eq_iInf_positiveStep ha hs i hex (j.restrictScalars R[X]) hj
+  ker_eq_iInf_positiveStep ha hs i hex j hj
     (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) hz.2
+
+end PolynomialMap
+
+variable [Module R⟦X⟧ V]
+    [IsScalarTower R[X] R⟦X⟧ V]
+    (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] V)
+    (hv : Function.Bijective fun v : V ↦ (X : R[X]) • v)
+
+local notation "E" => positiveStepExpansion ha hs hz i hex n (j.restrictScalars R[X]) hv
 
 /-- Preimages of the power series spans of the expansions recover every
 cut, also those strictly larger than the one used for completion. -/
@@ -88,7 +100,7 @@ cut, also those strictly larger than the one used for completion. -/
     (l : ℤ) (x : M) :
     E x ∈ span R⟦X⟧ (E '' (F i l : Set M)) ↔ x ∈ F i l :=
   mem_span_image_positiveStep_iff ha hs i hj
-    (positiveStepExpansion_comp_subtype ha hs hz i hex n j hv) hex l x
+    (positiveStepExpansion_comp_subtype ha hs hz i hex n (j.restrictScalars R[X]) hv) hex l x
 
 end Single
 
@@ -114,7 +126,8 @@ as a scalar extension over any algebra inverting the coordinate. -/
 theorem isBaseChange_pi_positiveStepExpansion
     (h : IsBaseChange R⟦X⟧ (LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp toRow(i))) :
     IsBaseChange K (LinearMap.pi fun i ↦
-      positiveStepExpansion ha hs hz i (hex i) (c i) (j i)
+      positiveStepExpansion ha hs hz i (hex i) (c i)
+        ((j i).restrictScalars R[X])
         (by simpa only [algebraMap_smul] using hK.smul_bijective (β := V i))) := by
   have hloc : IsLocalizedModule (Submonoid.powers z) H.subtype := by
     subst H
@@ -122,7 +135,8 @@ theorem isBaseChange_pi_positiveStepExpansion
   rw [← IsBaseChange.comp_iff_of_isLocalizedModule _ H.subtype _ hK.algebraMap_powers]
   convert h.comp (IsBaseChange.pi j hj) using 1
   ext x i
-  exact LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i) (j i)
+  exact LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i)
+    ((j i).restrictScalars R[X])
     (by simpa only [algebraMap_smul] using hK.smul_bijective (β := V i))) (toRow(i) x)
 
 end QPainleve

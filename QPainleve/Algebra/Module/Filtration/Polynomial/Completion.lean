@@ -45,7 +45,7 @@ variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (i : {i // 0 <
 include hz in
 /-- Shifting a cut by an integral multiple of the weight preserves
 its completed module up to power series linear equivalence. -/
-theorem nonempty_completion_positiveStep_add_zsmul (l k : ℤ) :
+theorem nonempty_completion_equiv_positiveStep_add_zsmul (l k : ℤ) :
     Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
   let T := LinearEquiv.ofBijective (LinearMap.lsmul R[X] M z) hz
   have shift (m : ℤ) : (P i m).map T.toLinearMap = P i (m + b i) :=
@@ -59,12 +59,12 @@ theorem nonempty_completion_positiveStep_add_zsmul (l k : ℤ) :
 include hz in
 /-- Shifts by nonnegative multiples of the weight reach arbitrarily deep cuts
 while preserving the completed module up to linear equivalence. -/
-theorem exists_le_nonempty_completion_positiveStep_add_nsmul (n l : ℤ) :
+theorem exists_le_nonempty_completion_equiv_positiveStep_add_nsmul (n l : ℤ) :
     ∃ k : ℕ, n ≤ l + k • b i ∧
       Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
   refine ⟨(n - l).toNat, Int.le_add_toNat_sub_nsmul l n i.prop, ?_⟩
   rw [← natCast_zsmul]
-  exact nonempty_completion_positiveStep_add_zsmul ha hs hz i l _
+  exact nonempty_completion_equiv_positiveStep_add_zsmul ha hs hz i l _
 
 end Shift
 

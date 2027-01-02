@@ -49,33 +49,34 @@ variable (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤) (n : ℤ)
 local notation "C₀" => AdicCompletion I (P i n)
 local notation "W" => R⸨X⸩ ⊗[R⟦X⟧] C₀
 local notation "j" => TensorProduct.mk R⟦X⟧ R⸨X⸩ C₀ 1
+local notation "j₀" => LinearMap.restrictScalars R[X] j
 local notation "base" => TensorProduct.isBaseChange R⟦X⟧ C₀ R⸨X⸩
 
 /-- Laurent expansion of an arbitrary vector using one completed row. -/
 def positiveStepLaurentExpansion : M →ₗ[R[X]] W :=
-  positiveStepExpansion ha hs hz i hex n j
-    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W)
+  positiveStepExpansion ha hs hz i hex n j₀
+    (laurentSeries_X_smul_bijective (R := R) W)
 
 local notation "e" => positiveStepLaurentExpansion ha hs hz i hex n
 local notation "L(" l ")" => span R⟦X⟧ (e '' (F i l : Set M))
 
 theorem positiveStepLaurentExpansion_def :
-    e = positiveStepExpansion ha hs hz i hex n j
-      (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) := by rfl
+    e = positiveStepExpansion ha hs hz i hex n j₀
+      (laurentSeries_X_smul_bijective (R := R) W) := by rfl
 
 @[simp] theorem positiveStepLaurentExpansion_apply_coe (x : P i n) :
     e x.val = 1 ⊗ₜ[R⟦X⟧] of I _ x :=
-  positiveStepExpansion_apply_coe ha hs hz i hex n j
-    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) x
+  positiveStepExpansion_apply_coe ha hs hz i hex n j₀
+    (laurentSeries_X_smul_bijective (R := R) W) x
 
 /-- The prescribed values on the completed cut determine the Laurent expansion. -/
 theorem eq_positiveStepLaurentExpansion {f : M →ₗ[R[X]] W}
     (hf : ∀ x : P i n, f x.val = 1 ⊗ₜ[R⟦X⟧] of I _ x) : f = e :=
-  eq_positiveStepExpansion ha hs hz i hex n j
-    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) hf
+  eq_positiveStepExpansion ha hs hz i hex n j₀
+    (laurentSeries_X_smul_bijective (R := R) W) hf
 
-local notation "extn" => positiveStepExpansion_comp_subtype ha hs hz i hex n j
-  (TauCeti.LaurentSeries.bijective_X_smul (R := R) W)
+local notation "extn" => positiveStepExpansion_comp_subtype ha hs hz i hex n j₀
+  (laurentSeries_X_smul_bijective (R := R) W)
 
 include hz in
 private theorem injective_tmul : Function.Injective (j) := by
@@ -91,15 +92,16 @@ private theorem injective_tmul : Function.Injective (j) := by
 /-- Only the infinite intersection of this ray is lost in Laurent expansion. -/
 theorem ker_positiveStepLaurentExpansion :
     LinearMap.ker (e) = ⨅ l, P i l :=
-  ker_positiveStepExpansion ha hs hz i hex n j
-    (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) (injective_tmul ha hs hz i n)
+  ker_positiveStepExpansion ha hs hz i hex n j₀
+    (laurentSeries_X_smul_bijective (R := R) W) (injective_tmul ha hs hz i n)
 
 /-- Each cut spans the punctured module once any cut has finite completion.
 By default the finite cut is the one whose span is being computed. -/
 theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
     [Module.Finite R⟦X⟧ (AdicCompletion I (P i m))] :
     span R⸨X⸩ (e '' (F i l : Set M)) = ⊤ := by
-  obtain ⟨k, hk, ⟨g⟩⟩ := exists_le_nonempty_completion_positiveStep_add_nsmul ha hs hz i (max n l) m
+  obtain ⟨k, hk, ⟨g⟩⟩ :=
+    exists_le_nonempty_completion_equiv_positiveStep_add_nsmul ha hs hz i (max n l) m
   have := Module.Finite.equiv g
   let t := m + k • b i
   have ht := antitone_positiveStep ha hs i ((le_max_left n l).trans hk)
@@ -111,7 +113,7 @@ theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
   rw [LinearMap.coe_range, LinearMap.coe_comp, Set.range_comp]
   refine le_of_eq (Eq.symm ?_)
   refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z)
-    ((j).restrictScalars R[X]) R⸨X⸩ (TauCeti.LaurentSeries.isUnit_X (R := R)).algebraMap_powers
+    j₀ R⸨X⸩ (laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers
     (Set.subset_univ _) ?_).trans ?_
   · intro x _
     let d := (t - n).toNat
@@ -140,7 +142,7 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
       (v := (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ)) ?_ R⟦X⟧ _
     intro x
     dsimp only
-    rw [map_smul, Units.smul_def, ← TauCeti.LaurentSeries.algebraMap_X_eq_unitX, algebraMap_smul]
+    rw [map_smul, Units.smul_def, ← laurentSeries_algebraMap_X_eq_unitX, algebraMap_smul]
   have h := TauCeti.zpow_smul_eq_add_zsmul (c := fun t ↦ L(t)) shift k l
   rw [Units.smul_def, Submodule.pointwise_smul_def] at h
   exact h
@@ -166,7 +168,7 @@ variable (l : ℤ) [Module.Finite R⟦X⟧
 Only this completion needs to be finite, even if the expansion uses a different cut. -/
 theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
     Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] ↥L(l)) := by
-  obtain ⟨k, hk, ⟨g⟩⟩ := exists_le_nonempty_completion_positiveStep_add_nsmul ha hs hz i n l
+  obtain ⟨k, hk, ⟨g⟩⟩ := exists_le_nonempty_completion_equiv_positiveStep_add_nsmul ha hs hz i n l
   have hl := antitone_positiveStep ha hs i hk
   have := Module.Finite.equiv g
   obtain ⟨u₀⟩ := nonempty_completion_equiv_span_of_le ha hs hz i hex n hl
@@ -208,7 +210,7 @@ def positiveStepLaurentLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W w
 /-- Multiplication by the Laurent coordinate realizes the prescribed
 weight of the filtration on its projective lattices. -/
 theorem map_smulOfUnit_positiveStepLaurentLattice (k : ℤ) :
-    let g := (nonempty_completion_positiveStep_add_zsmul ha hs hz i l k).some
+    let g := (nonempty_completion_equiv_positiveStep_add_zsmul ha hs hz i l k).some
     letI := Module.Finite.equiv g
     letI := Module.Projective.of_equiv g
     (positiveStepLaurentLattice ha hs hz i hex n l).map
@@ -259,7 +261,7 @@ theorem span_image_pi_positiveStepLaurentExpansion
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
     span R⟦X⟧ ((LinearMap.pi fun i ↦ E(i)) '' (H : Set M)) =
       Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (E(i) '' (F i (c i) : Set M))) :=
-  span_image_pi_positiveStepExpansion_eq_pi_span ha hs c
+  span_image_pi_positiveStep_eq_pi_span ha hs c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1) hH
     (fun i ↦ E(i)) (fun i ↦ positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i) _ _) h
 
@@ -278,7 +280,7 @@ theorem isBaseChange_pi_positiveStepLaurentExpansion
     IsBaseChange R⸨X⸩ (LinearMap.pi fun i ↦ E(i)) :=
   isBaseChange_pi_positiveStepExpansion ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
-    _ hH TauCeti.LaurentSeries.isUnit_X
+    _ hH laurentSeries_isUnit_algebraMap_X
     (fun _ ↦ TensorProduct.isBaseChange _ _ _) h
 
 end QPainleve
