@@ -26,18 +26,12 @@ open TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 
 namespace QPainleve.IntegralTorus.RayModule
 
+open scoped QPainleve.IntegralTorus.RayModule
+
 universe u
 
 variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {R : Type u} [CommRing R]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : ι → N}
-
-local instance (X : RayModule.{u, u} o h q v) :
-    Module.Finite R (intersectionStep X.step X.exists_cut.choose) :=
-  X.exists_cut.choose_spec.2.1
-
-local instance (X : RayModule.{u, u} o h q v) :
-    Module.Projective R (intersectionStep X.step X.exists_cut.choose) :=
-  X.exists_cut.choose_spec.2.2
 
 local notation "aff" => IsAffineOpen.inf (isAffineOpen_basicOpen_coord R 0)
   (isAffineOpen_basicOpen_coord R 1)
@@ -52,9 +46,7 @@ variable [Finite ι] (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1))
 
-local notation "hx" => (
-  Module.Dual.isPrimitive_iff_exists_apply_eq_one.mpr
-    (Exists.imp (fun _ hw ↦ And.left hw) (o.exists_apply_eq_one_and_intersectionForm_eq h hy)))
+local notation "hx" => o.isPrimitive_of_apply_transverse_eq_one h hy
 
 local notation "B(" X ")" => transverseBundle (antitone X) (exhaustive X)
   (And.left (Exists.choose_spec (exists_cut X))) hq (equivariant X) hu
