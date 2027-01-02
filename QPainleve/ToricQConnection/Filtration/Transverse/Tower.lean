@@ -253,8 +253,8 @@ No choice of identification between iterated tensor products occurs in this equa
   change j(A,B) (j(S,A) z) = j(S,B) z
   simp only [AlgebraTensorModule.rTensor_linearMap_apply, ← LinearMap.rTensor_comp_apply]
   apply congrArg (fun F : S →ₗ[R] B ↦ F.rTensor M z)
-  ext s
-  exact (IsScalarTower.algebraMap_apply S A B s).symm
+  exact congrArg (LinearMap.restrictScalars R)
+    (IsScalarTower.linearMap_eq_restrictScalars_comp S A B).symm
 
 variable {c} {l : ι → ℤ} (hl : l ≤ c)
 
