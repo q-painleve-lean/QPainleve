@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.Filter.AtTopBot.Basic
+import Mathlib.Order.Filter.AtTopBot.Archimedean
+import TauCeti.Order.Filter.AtTopBot
 
 /-! # Bounds for integer intervals and finite families -/
 
@@ -49,9 +51,7 @@ open Filter in
 /-- An eventually constant integer affine function has zero slope and the given intercept. -/
 theorem Int.eq_of_eventually_affine {a b c : ℤ}
     (h : ∀ᶠ n : ℤ in atTop, a + b * n = c) : a = c ∧ b = 0 := by
-  obtain ⟨n, hn⟩ := eventually_atTop.1 h
-  have h₀ := hn n le_rfl
-  have h₁ := hn (n + 1) (by omega)
-  rw [mul_add, mul_one] at h₁
-  have hb : b = 0 := by omega
-  exact ⟨by simpa [hb] using h₀, hb⟩
+  obtain ⟨n, hn, hiff⟩ := ((tendsto_natCast_atTop_atTop.eventually h).and
+    (TauCeti.eventually_add_mul_eq_zero_iff (a - c) b)).exists
+  rw [← sub_eq_zero (a := a)]
+  exact hiff.mp (by rw [sub_add_eq_add_sub, mul_comm, sub_eq_zero]; exact hn)

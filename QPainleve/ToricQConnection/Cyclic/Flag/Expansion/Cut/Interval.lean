@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rows
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Interval
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
 
 /-! # The ranks of the rows of a split punctured expansion -/
 
@@ -31,6 +32,7 @@ local notation "D(" A "," i ")" =>
 local notation "U(" A ")" => D(A,0) ⊓ D(A,1)
 
 attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
+  QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 open scoped TorusAtZero
 
@@ -56,8 +58,6 @@ theorem finite_projective_rankAtStalk_cutRow_grade (b : I) (k : ℤ) :
     let V := (P b k).Subquotient (P b (k + 1))
     Module.Finite R V ∧ Projective R V ∧
       ∀ x : PrimeSpectrum R, rankAtStalk V x = ∑ l, d b.1 b.2 l := by
-  let (i : Fin 2) (j : ι i) : IsScalarTower R R⸨X⸩ (A i j) :=
-    .to₁₃₄ R R⟦X⟧ R⸨X⸩ (A i j)
   let g := (LinearMap.proj b.2).comp (π b.1).toLinearMap
   have hs : Function.Surjective g :=
     (LinearMap.proj_surjective (R := R⸨X⸩) (φ := A b.1) b.2).comp (π b.1).surjective
