@@ -110,4 +110,11 @@ theorem unitX_zpow_smul_range_of_mem_intertwiners
     (fun w ↦ (((B.mem_intertwiners_iff (ofRescale hF hp) f).mp hf).2 w).trans
       (ofRescale_X_apply hF hp (f w))) i
 
+/-- For either orientation of the coordinate, the intertwiner has
+range stable under the local parameter itself. -/
+theorem unitX_smul_range_of_mem_intertwiners
+    (hf : f ∈ B.intertwiners (ofRescale hF hp)) (hs : s * s = 1) :
+    (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f := by
+  simpa only [hs, zpow_one] using unitX_zpow_smul_range_of_mem_intertwiners hf s
+
 end QPainleve.IntegralTorus.Operators
