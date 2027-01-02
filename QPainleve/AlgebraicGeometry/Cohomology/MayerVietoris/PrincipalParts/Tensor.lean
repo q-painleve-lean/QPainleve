@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Tensor
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-! # Recomputing a diagonal presentation of cohomology after scalar extension
 

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import TauCeti.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-! # Degree-zero comparisons after scalar extension
 
