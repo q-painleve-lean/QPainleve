@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
-import QPainleve.ToricQConnection.Cyclic.Step.Intertwiner
+import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
@@ -79,13 +79,15 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY, hd⟩ := hc.cyclic.generators_and_approximation D.m_pos
-    D.semilinear hf (by decide) hsp
-  rw [← hc.flag.first] at hd
+  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear (zpow_one q) B f).mp hf
   rw [zpow_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
-  exact D.isScalarFlag_lift_Z_expansionStep_zero hX hY hd n
+  exact D.isScalarFlag_lift_Z_expansionStep_zero hX hY (by
+    rw [hc.flag.first,
+      Operators.smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
+        L.span_eq_top u v]
+    exact le_top) n
 
 /-- On a negative ray the extra period cancels the scalar discrepancy of
 the inverse boundary character. Thus the original labels reappear. -/
@@ -99,13 +101,16 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY, hd⟩ := hc.cyclic.generators_and_approximation D.m_pos
-    D.semilinear hf (by decide) hsp
-  rw [← hc.flag.first] at hd
+  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff D.semilinear
+    (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) B f).mp hf
   rw [zpow_neg_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
     characterCoordinates_boundary hb, hx, hy]
   rw [add_right_comm n (m : ℤ) 1]
-  exact D.isScalarFlag_lift_Z_expansionStep_infty hX hY hd n
+  exact D.isScalarFlag_lift_Z_expansionStep_infty hX hY (by
+    rw [hc.flag.first,
+      Operators.smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
+        L.span_eq_top u v]
+    exact le_top) n
 
 end QPainleve.ToricQConnection.CyclicEndFlag

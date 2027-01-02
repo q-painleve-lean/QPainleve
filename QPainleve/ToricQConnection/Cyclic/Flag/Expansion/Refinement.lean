@@ -7,8 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
+import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Step.Bound
-import QPainleve.ToricQConnection.Cyclic.Step.Intertwiner
 
 /-!
 # Cyclic end flags of an ordered ray
@@ -63,9 +63,11 @@ def zeroRayEquiv :
   have hx' := (one_mul _).trans hx
   have c := hP.hasCyclicStep_of_comap_eq hx' hy huv (one_mul 1) hf
     (L.span_eq_top.trans hsp.symm) he (by simpa using ha)
-  obtain ⟨hX, hY, hd⟩ := c.generators_and_approximation hm hF hf (by decide) hsp
+  obtain ⟨hX, hY⟩ := (mem_intertwiners_ofRescale_iff hF (zpow_one q) B f).mp hf
   rw [zpow_one] at hX
-  let e := zeroEquiv t d hm hF c hX hY hd 0
+  let e := zeroEquiv t d hm hF c hX hY
+    (le_top.trans_eq (smul_restrictScalars_sup_range_eq_top_ofRescale hf (by decide) hsp
+      L.span_eq_top (Int.gcdA m a) (Int.gcdB m a)).symm) 0
   refine e.trans ((Equiv.subtypeEquivRight ?_).trans
     (IsRayScalarFlag.evalEquiv hw hP t d 0).symm)
   intro C
@@ -127,9 +129,12 @@ def inftyRayEquiv :
       rw [add_comm]
       simpa only [zero_add] using
         (hP.le_iff_add_of_equivariant hw hP 1 0 (-(m : ℤ))).mp ha)
-  obtain ⟨hX, hY, hd⟩ := c.generators_and_approximation hm hF hf (by decide) hsp
+  obtain ⟨hX, hY⟩ :=
+    (mem_intertwiners_ofRescale_iff hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q)) B f).mp hf
   rw [zpow_neg_one] at hX
-  let e := inftyEquiv t d hm hF c hX hY hd 0
+  let e := inftyEquiv t d hm hF c hX hY
+    (le_top.trans_eq (smul_restrictScalars_sup_range_eq_top_ofRescale hf hs hsp
+      L.span_eq_top (Int.gcdA m a) (Int.gcdB m a)).symm) 0
   refine e.trans ((Equiv.subtypeEquivRight ?_).trans
     (IsRayScalarFlag.evalEquiv hw hP (fun i ↦ ↑(t i)) d 0).symm)
   intro C

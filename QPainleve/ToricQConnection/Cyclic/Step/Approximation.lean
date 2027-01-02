@@ -10,7 +10,7 @@ public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.Algebra.Group.Action.Pow
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import QPainleve.Algebra.Module.Submodule.Pointwise
 import QPainleve.RingTheory.Nakayama.Action
 import TauCeti.RingTheory.PowerSeries.Jacobson
 
@@ -36,21 +36,6 @@ section
 
 variable [AddCommMonoid W] [Module R W] {f : W →ₗ[R] M}
 
-/-- Spanning the punctured factor already gives surjectivity on
-the first cyclic quotient, even for a noninjective expansion. -/
-theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
-    (c : HasCyclicStep z F m a u v (U.restrictScalars R)) (hm : 0 < m)
-    (hF : F * z = smulOfUnit p * z * F) (hU : span R⸨X⸩ (U : Set M) = ⊤)
-    (hz : z • f.range = f.range) (hf : span R⸨X⸩ (Set.range f) = ⊤) :
-    T • U.restrictScalars R ⊔ f.range = ⊤ := by
-  have h := c.antitone (show (1 : ℤ) ≤ m by omega)
-  change T ^ (m : ℤ) • U.restrictScalars R ≤ T ^ (1 : ℤ) • U.restrictScalars R at h
-  rw [zpow_natCast, c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F)
-    hF (smulOfUnit_smul p _), zpow_one] at h
-  exact eq_top_mono (sup_le_sup_right h _)
-    (LinearMap.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-      (f.coordinate_smul_range_eq_iff.mp hz) hf hU hz.le)
-
 /-- Approximation on the first cyclic quotient forces spanning on the punctured
 factor. Only forward stability under the cyclic step is needed. -/
 theorem HasCyclicStep.span_range_eq_top {U : Submodule R⟦X⟧ M}
@@ -60,13 +45,11 @@ theorem HasCyclicStep.span_range_eq_top {U : Submodule R⟦X⟧ M}
     (hd : U.restrictScalars R ≤ T • U.restrictScalars R ⊔ f.range) :
     span R⸨X⸩ (Set.range f) = ⊤ := by
   have hp : T ^ m • U.restrictScalars R ≤ (Ring.jacobson R⟦X⟧ • U).restrictScalars R := by
-    rw [c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F) hF (smulOfUnit_smul p _)]
-    intro x hx
-    rw [← SetLike.mem_coe, Submodule.coe_coordinate_smul] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (unitX : R⸨X⸩ˣ) • y ∈ Ring.jacobson R⟦X⟧ • U
-    rw [← coordinate_apply, coordinate_apply_eq_X_smul]
-    exact smul_mem_smul (PowerSeries.mem_jacobson_iff.mpr (by simp)) hy
+    rw [c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F) hF (smulOfUnit_smul p _),
+      smul_restrictScalars_of_forall z (PowerSeries.X : R⟦X⟧) coordinate_apply_eq_X_smul,
+      restrictScalars_le, ← ideal_span_singleton_smul]
+    exact smul_mono_left ((Ideal.span_singleton_le_iff_mem _).mpr
+      (PowerSeries.mem_jacobson_iff.mpr (by simp)))
   have hl := hfg.le_span_of_le_smul_sup hd ht hp
   have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)
   rw [span_span_of_tower, hU, LinearMap.coe_range] at h

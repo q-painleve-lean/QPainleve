@@ -61,6 +61,23 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
 
 section
 
+variable {p' : ι → Rˣ} {F' : ∀ i, M i ≃ₗ[R] M i}
+    {m' r' : ι → ℕ} {a' : ι → ℤ}
+    {t' : ∀ i, Fin (r' i) → R} {d' : ∀ i, Fin (r' i) → ℕ}
+    {L' : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (E : ∀ i, CyclicEndFlag (p' i) (F' i) (m' i) (a' i) (t' i) (d' i) (L' i))
+    {l k : ι → ℤ} {s : ∀ i, Fin (r i + 1)} {j : ∀ i, Fin (r' i + 1)}
+
+/-- Pointwise inclusion suffices for arbitrary families and arbitrary expansions. -/
+theorem jointPreimage_mono
+    (h : ∀ i, (D i).lattice (l i) (s i) ≤ (E i).lattice (k i) (j i)) :
+    jointPreimage D f l s ≤ jointPreimage E f k j :=
+  fun _ hw ↦ (mem_jointPreimage E f).mpr fun i ↦ h i ((mem_jointPreimage D f).mp hw i)
+
+end
+
+section
+
 variable (k : ι → ℤ) (j : ∀ i, Fin (r i + 1))
 
 local notation "π(" i ")" => (LinearMap.proj i ∘ₗ f)
@@ -98,10 +115,9 @@ including when some bounds cut out intermediate steps of a flag. -/
 
 /-- Raising all cuts together shrinks the space of bounded sections. -/
 theorem jointPreimage_add_antitone :
-    Antitone fun n : ℤ ↦ jointPreimage D f (fun i ↦ n + k i) j := by
-  intro n m h
-  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
-  exact iInf_mono fun i ↦ (D i).expansionStep_antitone π(i) (j i) (add_le_add_left h _)
+    Antitone fun n : ℤ ↦ jointPreimage D f (fun i ↦ n + k i) j :=
+  fun _ _ h ↦ jointPreimage_mono D f D fun i ↦
+    (D i).lattice_left_antitone (j i) (add_le_add_left h _)
 
 /-- A single degree shift suffices to bound the poles of a section. -/
 theorem exists_mem_jointPreimage_add [Finite ι] (w : W) :
@@ -119,12 +135,6 @@ variable {p' : ι → Rˣ} {F' : ∀ i, M i ≃ₗ[R] M i}
     {L' : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
     (E : ∀ i, CyclicEndFlag (p' i) (F' i) (m' i) (a' i) (t' i) (d' i) (L' i))
     {l k : ι → ℤ} {s : ∀ i, Fin (r i + 1)} {j : ∀ i, Fin (r' i + 1)}
-
-/-- Pointwise inclusion suffices for arbitrary families and arbitrary expansions. -/
-theorem jointPreimage_mono
-    (h : ∀ i, (D i).lattice (l i) (s i) ≤ (E i).lattice (k i) (j i)) :
-    jointPreimage D f l s ≤ jointPreimage E f k j :=
-  fun _ hw ↦ (mem_jointPreimage E f).mpr fun i ↦ h i ((mem_jointPreimage D f).mp hw i)
 
 /-- A spanning expansion detects inclusion between bounds from different
 families, even when the flag lengths and the reference lattices differ. -/
