@@ -147,22 +147,34 @@ theorem eq_positiveStepExpansionEquiv_iff (hsp : span R⸨X⸩ (Set.range e) = �
   exact (h x).trans
     (positiveStepExpansionEquiv_positiveStepLaurentExpansion ha hs hz i hex n l x).symm
 
-/-- Each cut spans the punctured module once any cut has finite completion.
-By default the finite cut is the one whose span is being computed. -/
-theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
+/-- Clearing denominators shows that any cut has the same Laurent span
+as the full expansion, without finiteness hypotheses. -/
+theorem span_image_positiveStepLaurentExpansion_eq_span_range (l : ℤ) :
+    span R⸨X⸩ (e '' (F i l : Set M)) = span R⸨X⸩ (Set.range e) := by
+  refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z) e R⸨X⸩
+    (laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers
+    (Set.subset_univ _) fun x _ ↦ ?_).trans (by rw [Set.image_univ])
+  obtain ⟨k, hx, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex l l x
+  exact ⟨⟨z ^ k, k, rfl⟩, (mem_positiveStep ha hs).mp hx⟩
+
+/-- The Laurent expansion spans the punctured module once any cut has
+finite completion. By default that cut is the reference cut itself. -/
+theorem span_range_positiveStepLaurentExpansion_eq_top (m : ℤ := n)
     [Module.Finite R⟦X⟧ (AdicCompletion I (P i m))] :
-    span R⸨X⸩ (e '' (F i l : Set M)) = ⊤ := by
+    span R⸨X⸩ (Set.range e) = ⊤ := by
   have hm : span R⸨X⸩ (Set.range (positiveStepLaurentExpansion ha hs hz i hex m)) = ⊤ := by
     let := isLocalizedModule_positiveStep ha hs i m hex hz
     rw [← puncturedExpansion_subtype_positiveStep ha hs hz i hex m]
     exact LinearMap.span_range_puncturedExpansion_eq_top (P i m).subtype
-  have hn : span R⸨X⸩ (Set.range e) = ⊤ :=
-    (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex m n).mp hm
-  refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z) e R⸨X⸩
-    (laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers
-    (Set.subset_univ _) fun x _ ↦ ?_).trans (by rw [Set.image_univ]; exact hn)
-  obtain ⟨k, hx, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex l l x
-  exact ⟨⟨z ^ k, k, rfl⟩, (mem_positiveStep ha hs).mp hx⟩
+  exact (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex m n).mp hm
+
+/-- Each cut spans the punctured module once any cut has finite completion.
+By default the finite cut is the one whose span is being computed. -/
+theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
+    [Module.Finite R⟦X⟧ (AdicCompletion I (P i m))] :
+    span R⸨X⸩ (e '' (F i l : Set M)) = ⊤ :=
+  (span_image_positiveStepLaurentExpansion_eq_span_range ha hs hz i hex n l).trans
+    (span_range_positiveStepLaurentExpansion_eq_top ha hs hz i hex n m)
 
 /-- Multiplication by a coordinate power carries the span of a step
 onto the span of the corresponding translated step. -/
@@ -182,23 +194,22 @@ theorem map_smulOfUnit_span_image_positiveStepLaurentExpansion (l : ℤ) (k : �
   rw [Units.smul_def, Submodule.pointwise_smul_def] at h
   exact h
 
-section Lattice
-
-variable (l : ℤ) [Module.Finite R⟦X⟧
-      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
-
-/-- The completion at a cut is isomorphic to its span in the punctured module.
-Only this completion needs to be finite, even if the expansion uses a different cut. -/
-theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
+/-- The completion at a cut is isomorphic to its span in the punctured module
+whenever the Laurent expansion spans, without any finiteness hypothesis. -/
+theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion (l : ℤ)
+    (hsp : span R⸨X⸩ (Set.range e) = ⊤) :
     Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] ↥L(l)) := by
   let := isLocalizedModule_positiveStep ha hs i l hex hz
+  have hspl : span R⸨X⸩ (Set.range (positiveStepLaurentExpansion ha hs hz i hex l)) = ⊤ :=
+    (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex n l).mp hsp
   have hspan : span R⟦X⟧ (positiveStepLaurentExpansion ha hs hz i hex l '' (F i l : Set M)) =
       LinearMap.range (TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P i l)) 1) := by
     rw [← puncturedExpansion_subtype_positiveStep ha hs hz i hex l,
       show (F i l : Set M) = Set.range (P i l).subtype by
         rw [← LinearMap.coe_range, Submodule.range_subtype]
         exact Set.ext fun _ ↦ (mem_positiveStep ha hs).symm]
-    exact LinearMap.span_image_puncturedExpansion_range_eq_range_mk_one (P i l).subtype
+    exact (LinearMap.span_image_puncturedExpansion_range_eq_range_mk_one_iff (P i l).subtype).mpr
+      (by rwa [puncturedExpansion_subtype_positiveStep ha hs hz i hex l])
   let f₁ := LinearEquiv.ofInjective (TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P i l)) 1)
     (injective_mk_one_puncturedCompletion (IsSMulRegular.submodule (P i l) z hz.1))
   let T := (positiveStepExpansionEquiv ha hs i l n).restrictScalars R⟦X⟧
@@ -212,18 +223,23 @@ theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
       positiveStepExpansionEquiv_positiveStepLaurentExpansion]
   exact ⟨f₁.trans (T.ofSubmodules _ _ hmap)⟩
 
+section Lattice
+
+variable (l : ℤ) [Module.Finite R⟦X⟧
+      (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
+
 /-- Finiteness of the completed cut implies finiteness of its span. -/
 theorem finite_span_image_positiveStepLaurentExpansion : Module.Finite R⟦X⟧ ↥L(l) :=
-  Module.Finite.equiv
-    (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).some
+  Module.Finite.equiv (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion
+    ha hs hz i hex n l (span_range_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l)).some
 
 variable [Module.Projective R⟦X⟧
       (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
 
 /-- Projectivity also passes from the finite completed cut to its span. -/
 theorem projective_span_image_positiveStepLaurentExpansion : Module.Projective R⟦X⟧ ↥L(l) :=
-  Module.Projective.of_equiv
-    (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion ha hs hz i hex n l).some
+  Module.Projective.of_equiv (nonempty_completion_equiv_span_image_positiveStepLaurentExpansion
+    ha hs hz i hex n l (span_range_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l)).some
 
 /-- The projective lattice of a single cut in the Laurent module. -/
 def positiveStepLaurentLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ W where

@@ -8,13 +8,16 @@ module
 public import QPainleve.RingTheory.AdicCompletion.Punctured
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import TauCeti.RingTheory.LaurentSeries.Basic
+import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
+import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
+import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
-import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Localization.Module
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Laurent expansions from completed polynomial modules -/
 
@@ -125,16 +128,58 @@ back the lattice of series without poles. -/
     (LinearMap.range ι).comap (puncturedExpansion f) = LinearMap.range f :=
   comap_range_localizedMap_of z f ι
 
-variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
+/-- The image of the punctured expansion is stable under the Laurent coordinate unit. -/
+@[simp] theorem unitX_smul_range_puncturedExpansion :
+    (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • Set.range (puncturedExpansion f) =
+      Set.range (puncturedExpansion f) := by
+  have hsurj : Function.Surjective fun x : W ↦ z • x :=
+    ((Module.End.isUnit_iff _).mp
+      (IsLocalizedModule.map_units f (⟨z, 1, pow_one z⟩ : Submonoid.powers z))).2
+  simpa only [zpow_one] using MulAction.zpow_smul_range hsurj
+    (puncturedExpansion f).map_X_smul_eq_unitX_smul 1
 
-/-- The image of the original integral sections spans the completed lattice. -/
-theorem span_image_puncturedExpansion_range_eq_range_mk_one :
-    span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) := by
-  rw [← Set.range_comp, show puncturedExpansion f ∘ f = (g) ∘ (AdicCompletion.of I U) by
-    ext x; exact puncturedExpansion_apply f x,
-    ← Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R⟦X⟧)
-      (span_range_adicCompletionOf_eq_top_of_finite R U) (g),
-    ← LinearMap.coe_range, Submodule.span_eq]
+/-- Under Laurent generation by the punctured expansion, a power series submodule
+equals the completed lattice precisely when its preimage is the integral model. -/
+theorem eq_range_mk_one_iff_of_span_range_puncturedExpansion
+    (hsp : span R⸨X⸩ (Set.range (puncturedExpansion f)) = ⊤) (K : Submodule R⟦X⟧ V) :
+    K = LinearMap.range (g) ↔ ∀ x, puncturedExpansion f x ∈ K ↔ x ∈ LinearMap.range f := by
+  let := Module.compHom W (algebraMap R R[X])
+  have := IsScalarTower.of_compHom R R[X] W
+  let := IsScalarTower.to₁₂₄ R R[X] R⟦X⟧ V
+  have hL : span R⸨X⸩ (LinearMap.range (g) : Set V) = ⊤ := by
+    rw [LinearMap.coe_range]
+    exact (TensorProduct.isBaseChange R⟦X⟧ C R⸨X⸩).span_range_eq_top
+  have hmem (x : W) : puncturedExpansion f x ∈ LinearMap.range (g) ↔ x ∈ LinearMap.range f :=
+    SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
+  refine (((puncturedExpansion f).restrictScalars R).eq_iff_forall_mem_iff_of_span_eq
+    (unitX_smul_range_puncturedExpansion f) (hL.trans hsp.symm)
+    (hsp ▸ le_top)).trans ?_
+  exact forall_congr' fun x ↦ iff_congr Iff.rfl (hmem x)
+
+/-- The image of the integral model spans the completed lattice precisely when
+the punctured expansion spans the Laurent module. -/
+theorem span_image_puncturedExpansion_range_eq_range_mk_one_iff :
+    span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) ↔
+      span R⸨X⸩ (Set.range (puncturedExpansion f)) = ⊤ := by
+  have hL : span R⸨X⸩ (LinearMap.range (g) : Set V) = ⊤ := by
+    rw [LinearMap.coe_range]
+    exact (TensorProduct.isBaseChange R⟦X⟧ C R⸨X⸩).span_range_eq_top
+  constructor
+  · intro h
+    rw [← h, span_span_of_tower] at hL
+    exact top_unique (hL.ge.trans (span_mono (Set.image_subset_range _ _)))
+  · intro hsp
+    let := Module.compHom W (algebraMap R R[X])
+    have := IsScalarTower.of_compHom R R[X] W
+    let := IsScalarTower.to₁₂₄ R R[X] R⟦X⟧ V
+    have hpre : ((puncturedExpansion f).restrictScalars R) ⁻¹' (LinearMap.range (g) : Set V) =
+        Set.range f :=
+      Set.ext fun x ↦ SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
+    rw [← hpre]
+    exact ((puncturedExpansion f).restrictScalars R).span_image_preimage_eq_of_span_eq
+      (unitX_smul_range_puncturedExpansion f) (hL.trans hsp.symm)
+
+variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
 
 /-- The expansion spans on the punctured disc. No injectivity of the
 completion map or finiteness of the original model is needed. -/
@@ -144,5 +189,11 @@ theorem span_range_puncturedExpansion_eq_top :
     (.powers p) (g) (span_range_adicCompletionOf_eq_top_of_finite R U)) |>.trans (span_mono ?_))
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
   exact ⟨f x, puncturedExpansion_apply f x⟩
+
+/-- The image of the original integral sections spans the completed lattice. -/
+theorem span_image_puncturedExpansion_range_eq_range_mk_one :
+    span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) :=
+  (span_image_puncturedExpansion_range_eq_range_mk_one_iff f).mpr
+    (span_range_puncturedExpansion_eq_top f)
 
 end LinearMap

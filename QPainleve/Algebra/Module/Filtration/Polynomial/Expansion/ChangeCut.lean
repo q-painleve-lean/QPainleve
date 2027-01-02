@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 import QPainleve.Order.Int
 
