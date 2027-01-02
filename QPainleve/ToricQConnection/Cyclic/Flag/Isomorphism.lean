@@ -160,12 +160,17 @@ theorem bijective_and_forall_map_lattice_eq_iff_bijective_subquotient :
         (Subquotient.map (f.restrictScalars R) (h i.succ) (h i.castSucc)) := by
   constructor
   · rintro ⟨hb, he⟩ i
-    refine ⟨?_, (D.forall_map_lattice_eq_iff_surjective_subquotient E hF h).mp he i⟩
-    rw [Subquotient.map_injective_iff]
-    have hi := (D.map_lattice_eq_iff E hF 0 i.castSucc i.castSucc).mp (he 0 i.castSucc)
-    rw [← hi, restrictScalars_map, comap_map_eq_of_injective
-      (show Function.Injective (f.restrictScalars R) from hb.1)]
-    exact inf_le_right
+    let e := LinearEquiv.ofBijective (f.restrictScalars R) hb
+    have hs (j : Fin (r + 1)) :
+        ((D.stage j).toSubmodule.restrictScalars R).map e.toLinearMap =
+          (E.stage j).toSubmodule.restrictScalars R := by
+      rw [← (D.map_lattice_eq_iff E hF 0 j j).mp (he 0 j), restrictScalars_map]
+      rfl
+    have heq : Subquotient.map (f.restrictScalars R) (h i.succ) (h i.castSucc) =
+        (Subquotient.congr e (hs i.succ) (hs i.castSucc)).toLinearMap :=
+      (Subquotient.coe_congr e (hs i.succ) (hs i.castSucc)).symm
+    rw [heq]
+    exact (Subquotient.congr e (hs i.succ) (hs i.castSucc)).bijective
   intro hs
   have he := (D.forall_map_lattice_eq_iff_surjective_subquotient E hF h).mpr fun i ↦ (hs i).2
   refine ⟨?_, he⟩
