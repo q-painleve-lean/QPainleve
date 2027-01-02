@@ -41,7 +41,7 @@ local notation "hdim(" K ")" =>
 /-- One finitely generated ideal detects isomorphisms satisfying the condition
 both on fppf covering families and on finite principal open covers. Only the
 geometric fibres need a comparison with rational difference connections.
-Whenever two such isomorphisms exist they differ by a unique scalar unit. -/
+One such isomorphism freely generates all solutions over the test algebra. -/
 theorem existsUnique_fg_cutsOutOn_isIso_of_hasNonpositiveInvariantDegrees
     (h : PresentsPullbackHom U E F.obj d) (hc : ⨆ i, U i = ⊤)
     (D : ∀ (S : Type u) [CommRing S] [Algebra R S],
@@ -67,7 +67,7 @@ theorem existsUnique_fg_cutsOutOn_isIso_of_hasNonpositiveInvariantDegrees
       ∀ (S : Type u) [CommRing S] [Algebra R S],
         ((∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s, Iso (Localization.Away r)) ↔
           J ≤ RingHom.ker (algebraMap R S)) ∧
-        ∀ f g, D S f = 0 → D S g = 0 → IsIso f → IsIso g → ∃! c : Sˣ, (c : S) • f = g := by
+        ∀ f g, D S f = 0 → D S g = 0 → IsIso f → ∃! c : S, c • f = g := by
   intro Iso
   obtain ⟨J, hfg, hj⟩ :=
     exists_fg_hasFppfWitness_isIso_iff_le_ker (B := B) (C := C) h hc D hn hs

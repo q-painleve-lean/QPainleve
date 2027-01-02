@@ -36,6 +36,15 @@ theorem scalarHom_comp_eq_iff (i j : E ⟶ F) (c : R) :
   exact ⟨fun h ↦ congrArg (fun f ↦ f.hom.hom.hom) h,
     fun h ↦ hom_ext (ObjectProperty.hom_ext _ h)⟩
 
+/-- A fixed isomorphism freely generates the horizontal maps to its
+target exactly when the endomorphisms are the base scalars. -/
+theorem bijective_scalarHom_iff_existsUnique (i : E ≅ F) :
+    Function.Bijective (scalarHom E (R := R)) ↔
+      ∀ j : E ⟶ F, ∃! c : R, scalarHom E c ≫ i.hom = j := by
+  let e := Iso.homCongr (Iso.refl E) i
+  rw [← Equiv.comp_bijective (scalarHom E (R := R)) e, Function.bijective_iff_existsUnique]
+  simp only [Function.comp_apply, e, Iso.homCongr_apply, Iso.refl_inv, Category.id_comp]
+
 /-- Given a single isomorphism, the unit action accounts for all
 automorphisms uniquely iff every isomorphism to this target is a unique unit multiple of it. -/
 theorem bijective_scalarAut_iff_existsUnique (i : E ≅ F) :
