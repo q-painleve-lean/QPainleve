@@ -95,38 +95,6 @@ theorem forall_iInf_pulled_eq_bot_iff_sections {Y : Scheme.{u}} {M : Y.Modules}
 variable {R : CommRingCat.{u}} {M : (Spec R).Modules} [M.IsQuasicoherent]
     {U : I → Subobject M}
 
-/-- Compare the intersection of the images after a change of rings with
-the intersection in the module of sections of the new ambient sheaf. -/
-theorem iInf_baseChange_eq_bot_iff_pulled (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent)
-    {A : CommRingCat.{u}} (φ : R ⟶ A) :
-    let := φ.hom.toAlgebra
-    (⨅ i, (S (U i)).baseChange A) = ⊥ ↔ (⨅ i, S (pulled (Spec.map φ) (U i))) = ⊥ := by
-  intro alg
-  let a : TensorProduct R A (moduleSpecΓFunctor.obj M) ≃ₗ[A]
-      moduleSpecΓFunctor.obj ((pullback (Spec.map φ)).obj M) :=
-    (φ.moduleSpecΓPullbackIso M).toLinearEquiv
-  let e := Submodule.orderIsoMapComap a
-  rw [← e.injective.eq_iff, e.map_bot, e.map_iInf]
-  refine iff_of_eq (congrArg (fun p ↦ p = ⊥) ?_)
-  exact iInf_congr fun i ↦ map_baseChange_eq_range_pulled φ (U i)
-
-/-- For a fixed test ring, giving a morphism of spectra amounts to
-specifying its algebra structure on the linear side. -/
-theorem forall_iInf_range_pulled_eq_bot_iff
-    (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent) (A : CommRingCat.{u}) :
-    (∀ g : Spec A ⟶ Spec R, (⨅ i, S (pulled g (U i))) = ⊥) ↔
-      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ := by
-  constructor
-  · intro h _
-    let φ : R ⟶ A := CommRingCat.ofHom (algebraMap R A)
-    have H := (iInf_baseChange_eq_bot_iff_pulled hU φ).mpr (h _)
-    have ha : φ.hom.toAlgebra = ‹Algebra R A› := toAlgebra_algebraMap
-    rwa [ha] at H
-  · intro h x
-    let := (Spec.preimage x).hom.toAlgebra
-    rw [← Spec.map_preimage x]
-    exact (iInf_baseChange_eq_bot_iff_pulled hU (Spec.preimage x)).mp h
-
 /-- Universal vanishing of the intersection of quasi-coherent subobjects
 over a spectrum amounts to vanishing after all scalar extensions. -/
 theorem forall_iInf_pulled_eq_bot_iff_baseChange

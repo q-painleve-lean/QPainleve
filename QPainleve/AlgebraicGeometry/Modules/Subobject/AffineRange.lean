@@ -6,8 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+import QPainleve.CategoryTheory.Subobject.Image
+import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.HomExt
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Images
+import TauCeti.Algebra.Category.ModuleCat.Subobject
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # Testing containment of image sheaves on affine opens -/
@@ -58,3 +63,23 @@ theorem imageSubobject_le_iff_range_appₗ_top_le [A.IsQuasicoherent] [IsAffine 
     (U := fun _ : Unit ↦ ⊤) (by simp) (fun _ ↦ isAffineOpen_top X)
 
 end AlgebraicGeometry.Scheme.Modules.Hom
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- For a morphism between quasi-coherent modules on an affine scheme,
+the sections of the image are precisely the range on sections. -/
+@[simp]
+theorem range_moduleSpecΓFunctor_imageSubobject_arrow {R : CommRingCat.{u}}
+    {M N : (Spec R).Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) :
+    LinearMap.range (moduleSpecΓFunctor.map (imageSubobject f).arrow).hom =
+      LinearMap.range (moduleSpecΓFunctor.map f).hom := by
+  have : (imageSubobject f : (Spec R).Modules).IsQuasicoherent :=
+    (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
+      (imageSubobjectIso f).symm (isQuasicoherent_image f)
+  have : Epi (moduleSpecΓFunctor.map (factorThruImageSubobject f)) :=
+    (ModuleCat.epi_iff_surjective _).mpr
+      (TauCeti.AlgebraicGeometry.moduleSpecΓFunctor_map_surjective_of_epi_of_isQuasicoherent _)
+  exact (ModuleCat.imageSubobject_eq_iff_range_eq _ _ _).mp
+    (moduleSpecΓFunctor.imageSubobject_map_imageSubobject_arrow f)
+
+end AlgebraicGeometry.Scheme.Modules
