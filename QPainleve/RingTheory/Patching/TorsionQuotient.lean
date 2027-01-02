@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.TensorProduct.SpanQuotient
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
+import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.LinearAlgebra.TensorProduct.Quotient.BaseChange
 import TauCeti.RingTheory.FormalGlueing.Torsion
@@ -39,6 +40,9 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
       ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (hp : Module.IsTorsion' (M ⧸ P) (Submonoid.powers z))
     (he : span S (f '' P) = Q)
+
+local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
+  (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
 
 namespace IsBaseChange
 
@@ -82,7 +86,8 @@ theorem map_quotientEquivOfIsTorsionBySet_map_mkQ (A : Submodule R M) :
   have hs : span S (f '' (P ⊔ A : Submodule R M)) =
       Q ⊔ span S (f '' A) := by
     rw [← he]
-    simp only [hf.span_image_eq_map_baseChange, Submodule.baseChange_sup, Submodule.map_sup]
+    simpa only [LinearMap.coe_toSemilinearMapOfCompHom] using
+      (g).gc_span_image_comap.l_sup (a₁ := P) (a₂ := A)
   have hc : ((Q ⊔ span S (f '' A)).restrictScalars R).comap f = P ⊔ A := by
     rw [← hs]
     apply hf.comap_span_image_eq_of_isTorsionBySet hi
@@ -138,9 +143,6 @@ private theorem exists_sub_mem_span_image_aux {I : Ideal R}
 
 end IsBaseChange
 
-local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
-  (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
-
 private theorem comap_toSemilinearMapOfCompHom (Q : Submodule S N) :
     Q.comap g = (Q.restrictScalars R).comap f := by
   ext x
@@ -174,7 +176,9 @@ theorem span_image_comap_eq_of_primaryComponent_eq_top {I : Ideal R}
     (ht : (I.map (algebraMap R S)).primaryComponent (N ⧸ Q) = ⊤) :
     span S (f '' ((Q.restrictScalars R).comap f)) = Q := by
   let A := (Q.restrictScalars R).comap f
-  have h : span S (f '' A) ≤ Q := span_le.mpr (Set.image_preimage_subset _ _)
+  have h : span S (f '' A) ≤ Q := by
+    simpa only [comap_toSemilinearMapOfCompHom, LinearMap.coe_toSemilinearMapOfCompHom]
+      using (g).gc_span_image_comap.l_u_le Q
   refine le_antisymm h fun y hy ↦ ?_
   have ht' := (g).primaryComponent_quotient_comap ht
   rw [comap_toSemilinearMapOfCompHom] at ht'
@@ -221,9 +225,9 @@ def primaryComponentSubmoduleOrderIso {I : Ideal R}
     hf.span_range_eq_top (pow_one I ▸ (hI 1).2) B.property)
   map_rel_iff' {A B} := by
     change span S (f '' A.val) ≤ span S (f '' B.val) ↔ A.val ≤ B.val
-    refine ⟨fun h x hx ↦ ?_, fun h ↦ span_mono (Set.image_mono h)⟩
-    rw [← hf.comap_span_image_eq_of_primaryComponent_eq_top hI B.property]
-    exact h (subset_span ⟨_, hx, rfl⟩)
+    simpa only [LinearMap.coe_toSemilinearMapOfCompHom, comap_toSemilinearMapOfCompHom,
+      hf.comap_span_image_eq_of_primaryComponent_eq_top hI B.property] using
+      (g).gc_span_image_comap A.val (span S (f '' B.val))
 
 @[simp] theorem primaryComponentSubmoduleOrderIso_apply {I : Ideal R}
     (hI : ∀ n : ℕ, Function.Bijective (Ideal.quotientMap
