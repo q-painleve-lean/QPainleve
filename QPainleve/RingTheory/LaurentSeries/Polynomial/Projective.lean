@@ -85,6 +85,10 @@ def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V w
 @[simp] theorem toSubmodule_puncturedCompletionLattice :
     (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) := by rfl
 
+@[simp] theorem mem_puncturedCompletionLattice (x : V) :
+    x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range (g) := by
+  rw [← TauCeti.ProjectiveLattice.mem_toSubmodule, toSubmodule_puncturedCompletionLattice]
+
 end QPainleve
 
 namespace LinearMap
@@ -96,8 +100,9 @@ variable (f : U →ₗ[R[X]] W) [IsLocalizedModule (Submonoid.powers (X : R[X]))
 /-- Membership in the projective lattice is detected on the original
 model, even when the map to the completion has a kernel. -/
 @[simp↓] theorem puncturedExpansion_mem_puncturedCompletionLattice (x : W) :
-    puncturedExpansion f x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range f :=
-  SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
+    puncturedExpansion f x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range f := by
+  rw [QPainleve.mem_puncturedCompletionLattice]
+  exact SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
 
 end LinearMap
 
