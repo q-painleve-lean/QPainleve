@@ -9,6 +9,8 @@ public import QPainleve.ToricQConnection.Filtration.RayModule.Linear
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import QPainleve.Algebra.QuantumTorus.Ray.Grade
 import QPainleve.Algebra.Module.Filtration.Diagonal.Isomorphism
+import Mathlib.RingTheory.Flat.LocallyFree
+import TauCeti.RingTheory.Spectrum.Prime.Rank.Surjective
 
 /-!
 # Detecting isomorphisms on simultaneous sections of ray modules
@@ -91,13 +93,8 @@ theorem isIso_iff_bijOn_intersectionStep_of_rankAtStalk_le
   have := Y.finite i
   have := X.projective i
   have := Y.projective i
-  exact (bijective_of_localized_maximal φ fun m _ ↦
-    have := Module.free_of_flat_of_isLocalRing (R := Localization m.primeCompl)
-      (P := LocalizedModule m.primeCompl G(X,i))
-    have := Module.free_of_flat_of_isLocalRing (R := Localization m.primeCompl)
-      (P := LocalizedModule m.primeCompl G(Y,i))
-    OrzechProperty.bijective_of_surjective_of_finrank_le (LocalizedModule.map m.primeCompl φ)
-      (LocalizedModule.map_surjective m.primeCompl φ hsur) (hd i m)).1
+  exact (Module.bijective_of_surjective_of_rankAtStalk_eq hsur fun m _ ↦
+    le_antisymm (hd i m) (φ.rankAtStalk_le_of_surjective hsur ⟨m, inferInstance⟩)).1
 
 /-- Without comparing grade ranks, surjectivity on the next cut
 supplements the bijection test. Both diagonals need only lift at
