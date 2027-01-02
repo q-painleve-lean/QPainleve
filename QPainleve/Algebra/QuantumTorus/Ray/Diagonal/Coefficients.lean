@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.Algebra.Module.Filtration.Diagonal.ScalarExtension
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 
 /-! # Half-space bounds and their jets under a change of coefficients -/

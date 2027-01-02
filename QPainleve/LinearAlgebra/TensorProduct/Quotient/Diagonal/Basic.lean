@@ -9,7 +9,6 @@ public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Range
-import QPainleve.RingTheory.Pure.Basic
 
 /-!
 # Scalar extension of a finite diagonal of quotients
@@ -26,7 +25,8 @@ open TensorProduct LinearMap
 namespace Submodule
 
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (S : Type*) [Ring S] [Algebra R S]
+
+variable (S : Type*) [Ring S] [Algebra R S]
 
 section
 
@@ -44,6 +44,44 @@ def piQuotientBaseChange :
       quotientBaseChangeEquiv S (P i) (s ⊗ₜ[R] x i) := by
   simp [piQuotientBaseChange]
 
+/-- Extension also intertwines reduction along a family of different
+maps out of one source, with varying targets and denominators. -/
+theorem piQuotientBaseChange_comp_pi_mkQ_comp (g : ∀ i, M →ₗ[R] V i) :
+    (piQuotientBaseChange S P).toLinearMap ∘ₗ
+      (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i).baseChange S =
+        LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S := by
+  ext x i
+  simp
+
+/-- A family of quotient tests which is jointly surjective stays so
+after any change of coefficients. -/
+theorem surjective_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) :
+    Function.Surjective
+      (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) := by
+  rw [← piQuotientBaseChange_comp_pi_mkQ_comp]
+  exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
+
+/-- The kernel of a family of quotient tests commutes with scalar extension
+when the combined map has flat cokernel. -/
+theorem ker_pi_mkQ_comp_baseChange_of_flat_cokernel (g : ∀ i, M →ₗ[R] V i)
+    [Module.Flat R ((∀ i, V i ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i))] :
+    ker (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) =
+      (ker (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)).baseChange S := by
+  rw [← piQuotientBaseChange_comp_pi_mkQ_comp,
+    ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _), ker_baseChange_of_flat_quotient_range S]
+
+/-- For jointly surjective quotient tests, extending their common kernel
+gives the kernel of the recomputed tests over any coefficient algebra. -/
+theorem ker_pi_mkQ_comp_baseChange {g : ∀ i, M →ₗ[R] V i}
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) :
+    ker (LinearMap.pi fun i ↦ ((P i).baseChange S).mkQ ∘ₗ (g i).baseChange S) =
+      (ker (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)).baseChange S := by
+  have : Module.Flat R ((∀ i, V i ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ ∘ₗ g i)) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  exact ker_pi_mkQ_comp_baseChange_of_flat_cokernel S P g
+
 end
 
 variable [Finite ι] (P : ι → Submodule R M)
@@ -54,14 +92,12 @@ local notation "ΔS" => (LinearMap.pi fun i ↦ mkQ (Submodule.baseChange S (P i
 /-- Under this identification the extended map is the new diagonal. -/
 theorem piQuotientBaseChange_comp :
     (piQuotientBaseChange S P).toLinearMap ∘ₗ (Δ).baseChange S = ΔS := by
-  ext x i
-  simp
+  simpa using piQuotientBaseChange_comp_pi_mkQ_comp S P (fun _ ↦ LinearMap.id)
 
 /-- Surjectivity persists for arbitrary extensions. -/
 theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
     Function.Surjective ΔS := by
-  rw [← piQuotientBaseChange_comp]
-  exact (piQuotientBaseChange S P).surjective.comp (baseChange_surjective S hs)
+  simpa using surjective_pi_mkQ_comp_baseChange S P (g := fun _ ↦ LinearMap.id) hs
 
 /-- The diagonal range inclusion need only stay injective over the chosen ring. -/
 theorem baseChange_iInf_of_injective_lTensor_range_pi_mkQ
@@ -71,21 +107,6 @@ theorem baseChange_iInf_of_injective_lTensor_range_pi_mkQ
   rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _),
     ker_baseChange_of_injective_lTensor_range S Δ hi] at he
   simpa only [ker_pi, ker_mkQ] using he
-
-/-- The diagonal intersection commutes with base change when its cokernel is flat. -/
-theorem baseChange_iInf_of_flat_cokernel_pi_mkQ [Module.Flat R ((∀ i, M ⧸ P i) ⧸ range Δ)] :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S :=
-  baseChange_iInf_of_injective_lTensor_range_pi_mkQ S P
-    ((isPure_subtype_restrictScalars_of_flat_quotient (R := R) (range Δ)).lTensor_injective S)
-
-/-- For a surjective diagonal, extension of the intersection as an image
-commutes with recomputing the intersection. -/
-theorem baseChange_iInf_of_surjective_pi_mkQ (hs : Function.Surjective Δ) :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  have : Module.Flat R ((∀ i, M ⧸ P i) ⧸ LinearMap.range Δ) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  exact baseChange_iInf_of_flat_cokernel_pi_mkQ S P
 
 /-- Fix the tensor base for quotients of the product of extended quotients. -/
 local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup

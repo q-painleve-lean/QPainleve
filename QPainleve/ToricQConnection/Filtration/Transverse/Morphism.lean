@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Morphism
-import TauCeti.Algebra.Algebra.Tower
 
 /-! # Restriction of transverse bundle morphisms to the torus -/
 
@@ -88,6 +87,16 @@ theorem transverseMap_apply (φ : E ⟶ E') (m : M) :
   let := act(a,M)
   let := act(b,M')
   exact (L).laurentMap_apply K φ m
+
+/-- Restricting a bundle map to Laurent sections respects the action
+of the base ring on sheaf morphisms. -/
+@[simp] theorem transverseMap_smul (r : R) (φ : E ⟶ E') :
+    ρ (r • φ) = r • ρ φ := by
+  let := act(a,M)
+  let := act(b,M')
+  have := tower(a,M)
+  have := tower(b,M')
+  exact congrArg (LinearMap.restrictScalars R) ((L).laurentMap_smul K r φ)
 
 @[simp] theorem transverseMap_gluedLaurentEquiv (φ : E ⟶ E') (z : Γ(E, U)) :
     letI := act(a,M)
