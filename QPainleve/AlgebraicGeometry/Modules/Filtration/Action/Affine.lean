@@ -52,7 +52,7 @@ theorem forall_mem_invtSubmodule_iff_pullback [A.IsQuasicoherent]
   induction b using φ.pullback_section_induction (M := A) with
   | hadd a b ha hb =>
     rw [Mod.operator_add, Functor.map_add, ModuleCat.hom_add]
-    exact fun _ hx ↦ V.add_mem (ha hx) (hb hx)
+    exact Module.End.add ha hb
   | hsmul s c =>
     erw [operator_smul, Functor.map_comp, ModuleCat.hom_comp]
     intro x hx
@@ -83,9 +83,9 @@ theorem forall_mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top
   | mem j a => exact h j a
   | zero =>
     simp only [Mod.operator_zero, Functor.map_zero, ModuleCat.hom_zero, LinearMap.baseChange_zero]
-    exact fun _ _ ↦ V.zero_mem
+    simp [Module.End.invtSubmodule.zero]
   | add a b ha hb =>
     simp only [Mod.operator_add, Functor.map_add, ModuleCat.hom_add, LinearMap.baseChange_add]
-    exact fun _ hx ↦ V.add_mem (ha hx) (hb hx)
+    exact Module.End.add ha hb
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Action

@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Affine
-public import QPainleve.CategoryTheory.GradedObject.Monoidal
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Affine
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Colimits
 
 /-! # Index stability by homogeneous operators -/
 
@@ -79,45 +77,6 @@ theorem geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top
   rw [geometricallyIndexStable_iff_baseChange W hP]
   exact forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top ι W hι K _
-
-/-- On a field-valued point, homogeneous sections of a total monoid algebra
-suffice to test fibre stability. -/
-theorem isStableOn_specMap_totalMon_iff
-    {M : Type} [AddMonoid M] [DecidableEq M] (F : Discrete M ⥤ (Spec R).Modules)
-    [F.LaxMonoidal] [∀ m, (F.obj m).IsQuasicoherent]
-    (Z : Mod (Spec R).Modules F.totalMon.X) [Z.X.IsQuasicoherent]
-    {Q : I → Subobject Z.X} (hQ : ∀ i, (Q i : (Spec R).Modules).IsQuasicoherent)
-    {K : Type u} [Field K] (φ : R ⟶ .of K) :
-    let := φ.hom.toAlgebra
-    IsStableOn (K := K) (moduleSpecΓFunctor (R := .of K))
-      (((pullback (Spec.map φ)).mapMod F.totalMon.X).obj Z)
-      (fun i ↦ pulled (Spec.map φ) (Q i)) ↔
-      Submodule.IsIndexStable (K := K)
-        (fun p : Σ m, 𝟙_ (Spec R).Modules ⟶ F.obj (Discrete.mk m) ↦
-          (moduleSpecΓFunctor.map (Mod.operator Z (p.2 ≫ F.ιTotalMon p.1))).hom.baseChange K)
-        (fun i ↦ (LinearMap.range (moduleSpecΓFunctor.map (Q i).arrow).hom).baseChange K) := by
-  have : F.totalMon.X.IsQuasicoherent :=
-    inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
-  exact isStableOn_specMap_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    F.iSup_imageSubobject_ιTotalMon_eq_top hQ φ
-
-/-- For any lax monoidal total algebra, homogeneous sections suffice in every
-geometric fibre. The weight modules need not admit global frames. -/
-theorem geometricallyIndexStable_totalMon_iff
-    {M : Type} [AddMonoid M] [DecidableEq M] (F : Discrete M ⥤ (Spec R).Modules)
-    [F.LaxMonoidal] [∀ m, (F.obj m).IsQuasicoherent]
-    (Z : Mod (Spec R).Modules F.totalMon.X) [Z.X.IsQuasicoherent]
-    {Q : I → Subobject Z.X} (hQ : ∀ i, (Q i : (Spec R).Modules).IsQuasicoherent) :
-    GeometricallyIndexStable Z Q ↔
-      ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
-        Submodule.IsIndexStable (K := K)
-          (fun p : Σ m, 𝟙_ (Spec R).Modules ⟶ F.obj (Discrete.mk m) ↦
-            (moduleSpecΓFunctor.map (Mod.operator Z (p.2 ≫ F.ιTotalMon p.1))).hom.baseChange K)
-          (fun i ↦ (LinearMap.range (moduleSpecΓFunctor.map (Q i).arrow).hom).baseChange K) := by
-  have : F.totalMon.X.IsQuasicoherent :=
-    inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
-  exact geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    F.iSup_imageSubobject_ιTotalMon_eq_top hQ
 
 end Filtration
 

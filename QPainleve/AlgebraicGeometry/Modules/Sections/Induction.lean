@@ -59,9 +59,7 @@ theorem pullback_section_induction
       erw [globalSectionsSmul_naturality,
         unitHomEquivTop_comp, globalSectionsSmul_app_top_apply,
         pullback_ε, Scheme.Hom.unitHomEquivTop_pullback _ c]
-      have hs : s ⊗ₜ[R] m = s • ((1 : S) ⊗ₜ[R] m) := by
-        rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-      erw [hs]
+      erw [TensorProduct.tmul_eq_smul_one_tmul (R := R) s m]
       erw [_root_.map_smul (φ.moduleSpecΓPullbackIso M).hom.hom,
         moduleSpecΓAddEquiv_smul, CommRingCat.Hom.moduleSpecΓPullbackIso_hom_one_tmul]
       rw [show M.unitHomEquivTop c = _ from M.unitHomEquivTop.apply_symm_apply _]
