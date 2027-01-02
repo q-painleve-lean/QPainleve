@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Over
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
 import QPainleve.AlgebraicGeometry.Sites.Big.Module
-import QPainleve.LinearAlgebra.Span.Image
+import TauCeti.LinearAlgebra.Span.ScalarTower
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
@@ -532,13 +532,11 @@ private theorem exists_stepImageMap (i : α) (F : U.Modules) :
       Set Γ(res(i,q,F), ⊤)) = (Submodule.map b'
         (affineRestrictionStep (S := T) (p := q) (j i) E P) : Set Γ(res(i,q,F), ⊤))
   rw [affineRestrictionStep_eq_span, affineRestrictionStep_eq_span, Submodule.map_span,
-    Submodule.map_span, SetLike.coe_set_eq]
-  refine (d.toAddMonoidHom.span_image_span_of_map_smul
-    (fun s : S ↦ ⟨algebraMap S T s, d.map_smulₛₗ s⟩) _).trans ?_
-  rw [Set.image_image, Set.image_image, Set.image_image]
+    Submodule.map_span, SetLike.coe_set_eq, Submodule.span_image_span,
+    Set.image_image, Set.image_image, Set.image_image]
   congr 2
   funext x
-  simp only [d, b₀, b', u, v, g, N, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
+  simp only [d, b₀, b', u, v, g, N, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, globalSectionsMap_apply,
     globalSectionsBaseLinearEquiv_apply, globalSectionsLinearEquivSectionsBaseTop_apply,
     bigSectionsRestrictLESemilinear_apply, Iso.app_hom]
