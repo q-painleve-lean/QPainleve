@@ -15,9 +15,9 @@ import Mathlib.LinearAlgebra.TensorProduct.Projective
 public section
 
 /-- Linear maps from a finitely generated projective module into any projective
-module form a projective module over a commutative ring. -/
-instance Module.Projective.linearMap {R M N : Type*} [CommRing R]
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+module form a projective module over a commutative semiring. -/
+instance Module.Projective.linearMap {R M N : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
     [Module.Finite R M] [Module.Projective R M] [Module.Projective R N] :
     Module.Projective R (M →ₗ[R] N) :=
   Module.Projective.of_equiv (dualTensorHomEquiv R M N)

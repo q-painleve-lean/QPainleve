@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Opposite
 import QPainleve.LinearAlgebra.Pi.Subtype
 import QPainleve.Order.OppositeChains
+import TauCeti.LinearAlgebra.Prod.Ker
 import Mathlib.Order.SuccPred.Int
 
 /-!
@@ -91,9 +92,9 @@ private theorem cover_chain (j : ℤ) : A (j + 1) ⊔ B j = ⊤ := by
       ← filtrationDiagonal_def (fun i : Subtype p ↦ P i.val) (fun i ↦ d i.val),
       ← filtrationDiagonal_def (fun i : {i // ¬p i} ↦ P i.val) (fun i ↦ d i.val)] at hs
     have hsG : Surjective (G ∘ₗ (LinearMap.ker F).subtype) := hs.2
-    have hG : Surjective G := fun y ↦ let ⟨x, hx⟩ := hsG y; ⟨x.val, hx⟩
-    have hsup : LinearMap.ker F ⊔ LinearMap.ker G = ⊤ :=
-      codisjoint_iff.mp ((LinearMap.surjective_domRestrict_iff hG).mp hsG)
+    have hsup : LinearMap.ker F ⊔ LinearMap.ker G = ⊤ := by
+      rw [sup_comm]
+      exact LinearMap.ker_sup_ker_eq_top_of_surjective_comp (LinearMap.comp_ker_subtype F) hsG
     rw [ker_filtrationDiagonal, ker_filtrationDiagonal] at hsup
     refine top_unique (hsup.ge.trans (sup_le_sup ?_ ?_))
     · intro x hx
