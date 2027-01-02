@@ -113,6 +113,14 @@ namespace CyclicEndFlag
 
 variable (D : CyclicEndFlag p F m a t d L)
 
+/-- Equality of coefficient submodules suffices to identify the projective flags. -/
+theorem ext_of_restrictScalars_stage {E : CyclicEndFlag p F m a t d L}
+    (h : ∀ j, (D.stage j).toSubmodule.restrictScalars R =
+      (E.stage j).toSubmodule.restrictScalars R) : D = E := by
+  apply CyclicEndFlag.ext
+  exact funext fun j ↦ ProjectiveLattice.toSubmodule_injective
+    (restrictScalars_injective R _ _ (h j))
+
 /-- Read the flag in any Bézout parameter. -/
 theorem hasCyclicFlag (hb : (m : ℤ) * u + a * v = 1) :
     HasCyclicFlag p Z F m a u v t d P (fun j ↦ (D.stage j).toSubmodule.restrictScalars R) := by
@@ -258,6 +266,25 @@ theorem mapsTo_lattice_iff {b : M → N}
 
 end
 
+/-- Each intermediate position can be tested at its own integral degree.
+The two endpoints are forced by the initial lattice. -/
+theorem ext_of_lattice_eq {E : CyclicEndFlag p F m a t d L}
+    (h : ∀ j, j ≠ 0 → j ≠ Fin.last r → ∃ n, D.lattice n j = E.lattice n j) : D = E := by
+  apply CyclicEndFlag.ext
+  funext j
+  by_cases hj : j = Fin.last r
+  · rw [hj, stage_last, stage_last]
+  by_cases h₀ : j = 0
+  · obtain ⟨_, _, H⟩ := D.flag
+    apply ProjectiveLattice.toSubmodule_injective
+    apply restrictScalars_injective R
+    rw [h₀, stage_first, stage_first, D.restrictScalars_lattice H.cyclic.bezout,
+      E.restrictScalars_lattice H.cyclic.bezout, stage_last, stage_last]
+  obtain ⟨n, he⟩ := h j h₀ hj
+  exact le_antisymm
+    ((D.mapsTo_lattice_iff E (b := id) (fun _ ↦ rfl) (fun _ ↦ rfl) n j).mp he.le)
+    ((E.mapsTo_lattice_iff D (b := id) (fun _ ↦ rfl) (fun _ ↦ rfl) n j).mp he.ge)
+
 variable (hm : 0 < m) (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
     (t : Fin r → R) (d : Fin r → ℕ)
@@ -269,10 +296,7 @@ def stageEquiv (hb : (m : ℤ) * u + a * v = 1) :
   Equiv.ofBijective (fun D ↦ ⟨_, D.hasCyclicFlag hb⟩) <| by
     constructor
     · intro D E he
-      apply CyclicEndFlag.ext
-      funext j
-      exact ProjectiveLattice.toSubmodule_injective
-        (restrictScalars_injective R _ _ (congrFun (congrArg Subtype.val he) j))
+      exact D.ext_of_restrictScalars_stage (congrFun (congrArg Subtype.val he))
     · rintro ⟨C, h⟩
       have ex (j) : ∃ N : ProjectiveLattice R⟦X⟧ R⸨X⸩ M, N.toSubmodule.restrictScalars R = C j := by
         simpa only [zpow_zero, one_smul] using (h.existsUnique_lattice hm 0 j).exists

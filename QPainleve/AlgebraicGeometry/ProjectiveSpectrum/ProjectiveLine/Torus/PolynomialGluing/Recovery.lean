@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
+public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.Algebra.Module.Projective.CompHom
 import TauCeti.LinearAlgebra.Span.Basic
 
@@ -128,3 +129,55 @@ def ofBundle (f : Γ(M, U) ≃ₗ[R[T;T⁻¹]] N) : PolynomialLattices R N where
   rw [coe_ofBundle_chart, gluedLaurentEquiv_image_chartRange]
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+variable {R : Type u} [CommRing R]
+
+local notation "D(" i ")" =>
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R i)
+local notation "U" => D(0) ⊓ D(1)
+
+attribute [local instance] Scheme.algebraOfOver
+
+open scoped TorusAtZero
+
+variable {M : (projectiveLine R).Modules}
+    (hM : isFiniteLocallyFree (projectiveLine R) M) (i : Fin 2)
+
+/-- At each end, the regular sections of a vector bundle form a finite
+projective polynomial lattice inside the torus sections. -/
+def chartPolynomialLattice :
+    letI := chartPolynomialModule R Γ(M, U) i
+    letI := laurentModuleAt R M i
+    letI := isScalarTower_chartPolynomialModule_laurentModuleAt R M i
+    ProjectiveLattice (Polynomial R) R[T;T⁻¹] Γ(M, U) := by
+  let K := PolynomialLattices.ofBundle hM (LinearEquiv.refl R[T;T⁻¹] Γ(M, U))
+  let := chartPolynomialModule R Γ(M, U) i
+  let P := K.chart i
+  have hp := K.localized i
+  have hfg := K.finite i
+  have hproj := K.projective i
+  let := laurentModuleAt R M i
+  have := isScalarTower_chartPolynomialModule_laurentModuleAt R M i
+  have hi := IsLocalizedModule.isBaseChange (Submonoid.powers Polynomial.X) R[T;T⁻¹]
+    P.subtype
+  exact
+    { toSubmodule := P
+      fg := Module.Finite.iff_fg.mp hfg
+      projective := hproj
+      span_eq_top := by
+        simpa only [← LinearMap.coe_range, Submodule.range_subtype] using hi.span_range_eq_top }
+
+@[simp] theorem coe_chartPolynomialLattice :
+    (chartPolynomialLattice hM i : Set Γ(M, U)) = chartRange R M i := by
+  change ((PolynomialLattices.ofBundle hM (LinearEquiv.refl R[T;T⁻¹] Γ(M, U))).chart i :
+    Set Γ(M, U)) = chartRange R M i
+  rw [PolynomialLattices.coe_ofBundle_chart]
+  exact Set.image_id _
+
+@[simp] theorem mem_chartPolynomialLattice (x : Γ(M, U)) :
+    x ∈ chartPolynomialLattice hM i ↔ x ∈ chartRange R M i := by
+  rw [← SetLike.mem_coe, coe_chartPolynomialLattice]
+
+end TauCeti.AlgebraicGeometry.projectiveLine

@@ -166,19 +166,28 @@ theorem span_image_jointPreimage (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) (i 
   exact f.span_image_proj_forall_mem hz (L := fun l ↦ lat(l,k,j))
     ((Submodule.span_pi_eq_top fun l ↦ ((D l).lattice (k l) (j l)).span_eq_top).trans hf.symm) i
 
+/-- A set of simultaneous tests suffices as soon as every intermediate
+position on every ray occurs in some test. The degrees and the constraints
+on all the other rays are arbitrary and may vary between tests. -/
+theorem ext_of_jointPreimage_of_cover
+    {E : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i)}
+    {A : Type*} (k : A → ι → ℤ) (j : A → ∀ i, Fin (r i + 1))
+    (hc : ∀ i l, l ≠ 0 → l ≠ Fin.last (r i) → ∃ u, j u i = l)
+    (h : ∀ u, jointPreimage D f (k u) (j u) = jointPreimage E f (k u) (j u)) : D = E := by
+  funext i
+  apply ext_of_lattice_eq
+  intro l h₀ hl
+  obtain ⟨u, rfl⟩ := hc i l h₀ hl
+  exact ⟨k u i, le_antisymm ((jointPreimage_le_iff D f E hz hf).mp (h u).le i)
+    ((jointPreimage_le_iff E f D hz hf).mp (h u).ge i)⟩
+
 /-- A family of flags is determined by the joint algebraic bounds
 at degree zero, without relaxing the constraints at any other ray. -/
 theorem ext_of_jointPreimage
     {E : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i)}
     (h : ∀ j, jointPreimage D f 0 j = jointPreimage E f 0 j) : D = E := by
-  funext i
-  apply CyclicEndFlag.ext
-  funext b
-  obtain ⟨j, hj⟩ := Function.surjective_eval (β := fun l ↦ Fin (r l + 1)) i b
-  change j i = b at hj
-  have he := le_antisymm ((jointPreimage_le_iff D f E hz hf).mp (h j).le i)
-    ((jointPreimage_le_iff E f D hz hf).mp (h j).ge i)
-  simpa only [Pi.zero_apply, lattice_zero, hj] using he
+  exact ext_of_jointPreimage_of_cover D hz hf (fun _ ↦ 0) id
+    (fun i l _ _ ↦ Function.surjective_eval (β := fun j ↦ Fin (r j + 1)) i l) h
 
 section
 
