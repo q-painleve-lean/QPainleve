@@ -142,10 +142,7 @@ theorem forall_existsUnique_iso_pullbackLaurent_iff :
       (K c).gluedLaurentEquiv (φ.hom.app U(S) ((L c).pullbackLaurent S x)) = f x) ↔
       ∀ i, b i ≠ 0 → ∀ n, span S (f '' (P i n : Set M)) = Q i n := by
   rw [← hL.baseChange_eq_iff hK hf ht hc ha hex, funext_iff]
-  refine forall_congr' fun c ↦ ?_
-  rw [(L c).existsUnique_iso_pullbackLaurent_iff S hf ht (K c)]
-  simp only [← coe_baseChange_chart S _ hf ht]
-  exact ⟨fun h ↦ PolynomialLattices.ext fun j ↦ SetLike.coe_injective (h j),
-    fun h j ↦ by rw [h]⟩
+  exact forall_congr' fun c ↦
+    (L c).existsUnique_iso_pullbackLaurent_iff_baseChange_eq S hf ht (K c)
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices.IsDiagonal

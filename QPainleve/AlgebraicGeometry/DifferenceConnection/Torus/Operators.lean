@@ -44,9 +44,6 @@ attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
 
 open scoped TorusAtZero
 
-local instance (M : (projectiveLine R).Modules) :
-    IsScalarTower R R[T;T⁻¹] Γ(M, U) := isScalarTower_laurentModule R M 0
-
 local notation "Conn(" M ")" => Γ(M, U) ≃ₗ[Γ(P, U)] Γ(S(M), U)
 local notation "C(" M ")" => qShiftTorusConnectionEquiv R q M M
 local notation "Ops(" M ")" =>
