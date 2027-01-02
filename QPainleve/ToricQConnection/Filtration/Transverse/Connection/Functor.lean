@@ -67,6 +67,9 @@ def connection (X : RayModule.{u, u} o h q v) : RelativeDifferenceConnection σ 
 
 local notation "C(" X ")" => connection hq hu hb hy c hI X
 
+theorem connection_def (X : RayModule.{u, u} o h q v) :
+    C(X) = ofAffineSections aff hI B(X) A(X) := by rfl
+
 @[simp] theorem connection_sheaf (X : RayModule.{u, u} o h q v) :
     (C(X)).sheaf = B(X) :=
   ofAffineSections_sheaf aff hI B(X) A(X)
