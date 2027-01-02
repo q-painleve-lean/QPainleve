@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.Algebra.Module.Torsion.Basic
 import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Separation of one primary component -/
@@ -62,15 +63,17 @@ precisely the `I`-primary component. -/
 theorem comap_primaryComponent_of_injective (I : Ideal R) {f : M →ₛₗ[σ] N}
     (hf : Function.Injective f) :
     ((I.map σ).primaryComponent N).comap f = I.primaryComponent M := by
+  let := σ.toAlgebra
+  let := Module.compHom N σ
+  let := IsScalarTower.of_compHom R S N
+  let g : M →ₗ[R] N := f.toLinearMapOfCompHom fun _ _ ↦ rfl
+  have hg : Function.Injective g := by simpa only [g, coe_toLinearMapOfCompHom] using hf
   refine le_antisymm (fun x hx ↦ ?_) (f.primaryComponent_le_comap I)
-  obtain ⟨n, hn⟩ := ((I.map σ).primaryComponent_mem N (f x)).mp hx
-  refine (I.primaryComponent_mem M x).mpr ⟨n, (mem_torsionBySet_iff _ _).mpr fun ⟨r, hr⟩ ↦ ?_⟩
-  have hmem : σ r ∈ (I.map σ) ^ n := by
-    rw [← Ideal.map_pow]
-    exact Ideal.mem_map_of_mem σ hr
-  apply hf
-  rw [map_smulₛₗ, map_zero]
-  exact (mem_torsionBySet_iff _ _).mp hn ⟨σ r, hmem⟩
+  obtain ⟨n, hn⟩ := (I.primaryComponent_mem N (f x)).mp
+    ((Ideal.mem_primaryComponent_map_iff (S := S) I).mp hx)
+  refine (I.primaryComponent_mem M x).mpr ⟨n, ?_⟩
+  rw [← comap_torsionBySet_of_injective hg]
+  simpa only [mem_comap, g, coe_toLinearMapOfCompHom] using hn
 
 end PrimaryComponent
 
