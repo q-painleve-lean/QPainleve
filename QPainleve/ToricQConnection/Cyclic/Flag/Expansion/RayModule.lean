@@ -144,13 +144,6 @@ variable (j : ∀ i, Fin (r i + 1))
 
 @[simp] theorem rayModule_action : Y(j).action = α := by rfl
 
-/-- At the last positions the entire family of intermediate rows refines
-the resulting module with the given global scalars and multiplicities. -/
-theorem isRayScalarFlag_rayModule (i : ι) :
-    IsRayScalarFlag Y(lastStage).action (v i) (Y(lastStage).step i) (u i) (d i)
-      (fun n ↦ C(i,n)) :=
-  isRayScalarFlag_of_joint_span D e hp hf h₀ h₁ h hb hx hy ht hu i
-
 /-- Every grade has the full row multiplicity at every prime of the base. -/
 @[simp] theorem rankAtStalk_rayModule_grade (i : ι) (n : ℤ) (x : PrimeSpectrum R) :
     rankAtStalk ((Y(j).step i n).Subquotient (Y(j).step i (n + 1))) x = ∑ l, d i l := by
