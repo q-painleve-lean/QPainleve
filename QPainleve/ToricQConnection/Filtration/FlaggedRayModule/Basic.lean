@@ -100,6 +100,24 @@ local notation "U" => forget (o := o) (h := h) (q := q) (v := v) (t := t) (d := 
 instance : (U).Faithful where
   map_injective := hom_ext
 
+/-- If every stage outside `test` is preserved automatically in all degrees,
+then preserving the stages selected by `test` at one chosen degree each
+suffices on primitive rays. -/
+theorem mem_homSpace_iff_forall_imp_mapsTo {test : ∀ i, Fin (r i + 1) → Prop}
+    (hv : ∀ i j, test i j → IsPrimitive (v i))
+    (f : X.underlying ⟶ Y.underlying)
+    (hauto : ∀ i j, ¬ test i j → ∀ n, Set.MapsTo f.linear (X.stage i n j) (Y.stage i n j))
+    (k : ∀ i, Fin (r i + 1) → ℤ) :
+    f ∈ X.homSpace Y ↔ ∀ i j, test i j →
+      Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
+  rw [mem_homSpace_iff]
+  refine ⟨fun H i j _ ↦ H i _ j, fun H i n j ↦ ?_⟩
+  by_cases ht : test i j
+  · have hm := (((X.flag i).equivariant j).mapsTo_add_iff ((Y.flag i).equivariant j)
+      f.intertwine (hv i j ht) (k i j) (k i j) (n - k i j)).mpr (H i j ht)
+    simpa only [add_sub_cancel] using hm
+  · exact hauto i j ht n
+
 /-- For rays with interior flag positions, primitivity reduces the test
 to one degree per interior position. The two endpoints are already
 preserved by every morphism of ray modules. -/
@@ -107,21 +125,21 @@ theorem mem_homSpace_iff_mapsTo (hv : ∀ i, 1 < r i → IsPrimitive (v i))
     (f : X.underlying ⟶ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
     f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
       Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
-  rw [mem_homSpace_iff]
-  refine ⟨fun H i j _ _ ↦ H i _ j, fun H i n j ↦ ?_⟩
-  by_cases h₀ : j = 0
-  · rw [h₀, ((X.flag i).flag n).first, ((Y.flag i).flag n).first]
-    exact f.mapsTo i _
-  by_cases h₁ : j = Fin.last (r i)
-  · rw [h₁, ((X.flag i).flag n).last, ((Y.flag i).flag n).last]
-    exact f.mapsTo i _
-  have hr : 1 < r i := by
-    have hlt : j.val < r i := lt_of_le_of_ne (Fin.is_le j) (fun h ↦ h₁ (Fin.ext h))
-    have hpos : 0 < j.val := Nat.pos_of_ne_zero (fun h ↦ h₀ (Fin.ext h))
-    omega
-  have hm := (((X.flag i).equivariant j).mapsTo_add_iff ((Y.flag i).equivariant j)
-    f.intertwine (hv i hr) (k i j) (k i j) (n - k i j)).mpr (H i j h₀ h₁)
-  simpa only [add_sub_cancel] using hm
+  simpa only [and_imp] using mem_homSpace_iff_forall_imp_mapsTo
+    (test := fun i j ↦ j ≠ 0 ∧ j ≠ Fin.last (r i))
+    (fun i j ⟨h₀, h₁⟩ ↦ hv i (by
+      have hlt : j.val < r i := lt_of_le_of_ne (Fin.is_le j) (fun h ↦ h₁ (Fin.ext h))
+      have hpos : 0 < j.val := Nat.pos_of_ne_zero (fun h ↦ h₀ (Fin.ext h))
+      omega))
+    f
+    (fun i j h n ↦ by
+      by_cases h₀ : j = 0
+      · rw [h₀, ((X.flag i).flag n).first, ((Y.flag i).flag n).first]
+        exact f.mapsTo i _
+      · have h₁ : j = Fin.last (r i) := of_not_not fun h₁ ↦ h ⟨h₀, h₁⟩
+        rw [h₁, ((X.flag i).flag n).last, ((Y.flag i).flag n).last]
+        exact f.mapsTo i _)
+    k
 
 end FlaggedRayModule
 

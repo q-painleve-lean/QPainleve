@@ -70,6 +70,14 @@ theorem ofGradeFlags_stage (W : RayModule.{u, w} o h q v)
   exact ((IsRayScalarFlag.gradeFlagEquiv_apply _ (hv i) (k i) _
     ((e(W,i)).symm (F i))).symm.trans ((e(W,i)).apply_symm_apply (F i)))
 
+@[simp] theorem ofGradeFlags_stage_self (W : RayModule.{u, w} o h q v)
+    (F : ∀ i, A(W,i,k i)) (i : ι) (j : Fin (r i + 1)) :
+    (ofGradeFlags hv k W F).stage i (k i) j =
+      Subquotient.intermediate (W.step i (k i)) (W.step i (k i + 1)) ((F i).val j) := by
+  rw [← ((ofGradeFlags hv k W F).flag i).intermediate_gradeFlag (k i) j,
+    gradeFlag_ofGradeFlags]
+  rfl
+
 /-- Passing to the quotients and extending gives the original object,
 including its stages at every degree. -/
 @[simp] theorem ofGradeFlags_gradeFlag (X : FlaggedRayModule.{u, w} o h q v t d) :

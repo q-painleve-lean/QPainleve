@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Basic
-import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Regular
 
 /-!
@@ -57,17 +56,10 @@ theorem mem_homSpace_iff_forall_exists_not_isRegular_imp_mapsTo
     (f : X.underlying ⟶ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
     f ∈ X.homSpace Y ↔ ∀ i j, (∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
         d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)) →
-      Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
-  rw [mem_homSpace_iff]
-  refine ⟨fun hf i j _ ↦ hf i _ j, fun H i n j ↦ ?_⟩
-  by_cases hnr : ∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
-      d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)
-  · have hm := (((X.flag i).equivariant j).mapsTo_add_iff ((Y.flag i).equivariant j)
-      f.intertwine (hv i j hnr) (k i j) (k i j) (n - k i j)).mpr (H i j hnr)
-    simpa only [add_sub_cancel] using hm
-  · apply mapsTo_stage_of_isRegular
-    intro a b ha hb hda hdb
-    exact of_not_not fun h ↦ hnr ⟨a, b, ha, hb, hda, hdb, h⟩
+      Set.MapsTo f.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) :=
+  mem_homSpace_iff_forall_imp_mapsTo hv f
+    (fun i j hnr n ↦ mapsTo_stage_of_isRegular f i n j fun a b ha hb hda hdb ↦
+      of_not_not fun h ↦ hnr ⟨a, b, ha, hb, hda, hdb, h⟩) k
 
 /-- Integral morphisms lift uniquely when the boundary scalars have
 pairwise regular differences on positive ranks. This works even when
