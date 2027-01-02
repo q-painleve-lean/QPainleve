@@ -30,7 +30,7 @@ local notation "F" => pullback (Spec.map φ)
 
 /-- For a quasi-coherent module over an affine base, the pulled-back
 sections generate the sections over any affine test. -/
-theorem induction_on_pullback_section
+theorem pullback_section_induction
     {M : (Spec R).Modules} [M.IsQuasicoherent]
     (motive : (𝟙_ (Spec S).Modules ⟶ (F).obj M) → Prop)
     (hadd : ∀ a b, motive a → motive b → motive (a + b))
@@ -70,7 +70,7 @@ variable {R : CommRingCat.{u}} {A : (Spec R).Modules} [A.IsQuasicoherent]
 
 /-- A family of quasi-coherent modules generating a quasi-coherent module
 on an affine scheme also generates its sections additively. -/
-theorem induction_on_section_of_iSup_imageSubobject_eq_top
+theorem section_induction_of_iSup_imageSubobject_eq_top
     (hι : ⨆ j, imageSubobject (ι j) = ⊤)
     (motive : (𝟙_ (Spec R).Modules ⟶ A) → Prop)
     (mem : ∀ j (a : 𝟙_ (Spec R).Modules ⟶ L j), motive (a ≫ ι j))
