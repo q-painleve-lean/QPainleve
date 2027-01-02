@@ -96,6 +96,18 @@ theorem appBaseLinearMap_apply (f : M ⟶ N) (s : Γ(M, U)) :
 
 end
 
+/-- Scalar multiplication on sheaf morphisms gives scalar multiplication
+on sections over each open, through the structural action of the base.
+The global sections rule takes precedence for the canonical action at the top open. -/
+@[simp low] theorem Hom.smul_app_apply {R : Type u} [CommRing R] {X : Scheme.{u}}
+    [X.Over (Spec (.of R))] {M N : X.Modules} (r : R) (φ : M ⟶ N) (U : X.Opens) (x : Γ(M, U)) :
+    letI := sectionsBaseModule R N U
+    (r • φ).app U x = r • φ.app U x := by
+  let := sectionsBaseModule R M U
+  let := sectionsBaseModule R N U
+  rw [← appBaseLinearMap_apply R U, LinearMap.map_smul, LinearMap.smul_apply,
+    appBaseLinearMap_apply]
+
 open TauCeti.AlgebraicGeometry
 
 /-- An isomorphism of modules induces a base-linear equivalence on global sections. -/
