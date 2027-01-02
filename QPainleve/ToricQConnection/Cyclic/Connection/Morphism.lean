@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Connection.Basic
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Restriction
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Factorization
 
 /-!

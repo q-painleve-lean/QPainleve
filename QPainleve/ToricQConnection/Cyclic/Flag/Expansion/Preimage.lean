@@ -223,35 +223,14 @@ theorem bijective_of_bijOn_expansionStep
     · exact ⟨g, hlt⟩
     · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
   let w : ℤ := degree ((m : ℤ) * s, a) g
-  have hm : Monotone fun t : ℕ ↦ D.expansionStep f (n + t • w) l := fun _ _ ht ↦
-    Submodule.monotone_steps_add_nsmul (F := fun _ : Unit ↦ fun j ↦ D.expansionStep f j l)
-      (b := fun _ ↦ w) (fun _ ↦ D.expansionStep_antitone f l) (fun _ ↦ hg.le) (fun _ ↦ n) ht ()
-  have hm' : Monotone fun t : ℕ ↦ D'.expansionStep f' (n + t • w) l := fun _ _ ht ↦
-    Submodule.monotone_steps_add_nsmul (F := fun _ : Unit ↦ fun j ↦ D'.expansionStep f' j l)
-      (b := fun _ ↦ w) (fun _ ↦ D'.expansionStep_antitone f' l) (fun _ ↦ hg.le) (fun _ ↦ n) ht ()
-  have hU : ⋃ t : ℕ, (D.expansionStep f (n + t • w) l : Set W) = Set.univ := by
-    rw [← Submodule.coe_iSup_of_directed _ hm.directed_le]
-    have ht : (⨆ t : ℕ, D.expansionStep f (n + t • w) l) = ⊤ := by
-      simpa only [Submodule.intersectionStep_def, iInf_unique, Pi.add_apply, Pi.smul_apply,
-        D.iSup_expansionStep f l] using
-        Submodule.iSup_intersectionStep_add_nsmul
-          (F := fun _ : Unit ↦ fun j ↦ D.expansionStep f j l) (b := fun _ ↦ w)
-          (fun _ ↦ D.expansionStep_antitone f l) (fun _ ↦ hg) (fun _ ↦ n)
-    rw [ht, Submodule.top_coe]
-  have hU' : ⋃ t : ℕ, (D'.expansionStep f' (n + t • w) l : Set W') = Set.univ := by
-    rw [← Submodule.coe_iSup_of_directed _ hm'.directed_le]
-    have ht : (⨆ t : ℕ, D'.expansionStep f' (n + t • w) l) = ⊤ := by
-      simpa only [Submodule.intersectionStep_def, iInf_unique, Pi.add_apply, Pi.smul_apply,
-        D'.iSup_expansionStep f' l] using
-        Submodule.iSup_intersectionStep_add_nsmul
-          (F := fun _ : Unit ↦ fun j ↦ D'.expansionStep f' j l) (b := fun _ ↦ w)
-          (fun _ ↦ D'.expansionStep_antitone f' l) (fun _ ↦ hg) (fun _ ↦ n)
-    rw [ht, Submodule.top_coe]
+  have hm := monotone_step_add_nsmul (D.expansionStep_antitone f l) hg.le n
   have h := Set.bijOn_iUnion_of_directed
     (s := fun t : ℕ ↦ (D.expansionStep f (n + t • w) l : Set W)) hm.directed_le
     (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
       ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [w]⟩)
-  rwa [hU, hU', Set.bijOn_univ] at h
+  rwa [iUnion_step_add_nsmul (D.expansionStep_antitone f l) hg,
+    iUnion_step_add_nsmul (D'.expansionStep_antitone f' l) hg,
+    D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
 
 end
 

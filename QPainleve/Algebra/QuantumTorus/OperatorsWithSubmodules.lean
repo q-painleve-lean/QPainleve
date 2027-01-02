@@ -108,6 +108,22 @@ theorem bijOn_hom_linear (φ : X ≅ Y) (i : ι) :
     Set.BijOn φ.hom.linear (X.bound i) (Y.bound i) :=
   (forget.mapIso φ).toLinearEquivₛ.toEquiv.bijOn' (φ.hom.mapsTo i) (φ.inv.mapsTo i)
 
+/-- An existing arrow is invertible exactly when it is bijective on the
+ambient semimodules and surjective on each specified bound. -/
+theorem isIso_iff (f : X ⟶ Y) :
+    IsIso f ↔ Function.Bijective f.linear ∧ ∀ i, Set.SurjOn f.linear (X.bound i) (Y.bound i) := by
+  constructor
+  · intro hf
+    exact ⟨(forget.mapIso (asIso f)).toLinearEquivₛ.bijective,
+      fun i ↦ (bijOn_hom_linear (asIso f) i).surjOn⟩
+  · rintro ⟨h, hb⟩
+    let e := LinearEquiv.ofBijective f.linear h
+    let φ := isoMk (X := X) (Y := Y) e f.intertwine fun i ↦
+      ⟨f.mapsTo i, h.1.injOn, hb i⟩
+    have he : f = φ.hom := Hom.ext rfl
+    rw [he]
+    infer_instance
+
 /-- An intertwiner of the underlying semimodules lifts uniquely to an
 isomorphism if and only if it identifies the indexed submodules. -/
 theorem existsUnique_iso_hom_linear_eq_iff :

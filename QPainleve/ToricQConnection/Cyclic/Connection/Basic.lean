@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Restriction
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Relative
 public import QPainleve.ToricQConnection.Cyclic.Flag.Factor
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 
