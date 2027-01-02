@@ -103,47 +103,62 @@ local notation "ε(" X ")" => restrictionGlueIso q hI X
 
 /-- Relative q-connections with the given torus complement are equivalent
 to Laurent presentations. The chosen inverse is polynomial gluing. -/
-@[expose] def equivalence : Conn ≌ LaurentPresentation.{u, u} q :=
+def equivalence : Conn ≌ LaurentPresentation.{u, u} q :=
   (fullyFaithfulRestriction q hI).equivalenceOfObjIso
     (G := glue q hI) (restrictionGlueIso q hI)
 
-instance : (Uq).IsEquivalence := (equivalence q hI).isEquivalence_functor
-
 local notation "ℰ" => equivalence q hI
 
-@[simp] theorem equivalence_functor : (ℰ).functor = Uq := by rfl
+@[simp] theorem equivalence_functor : (ℰ).functor = Uq := by
+  exact (fullyFaithfulRestriction q hI).equivalenceOfObjIso_functor (restrictionGlueIso q hI)
 
-@[simp] theorem equivalence_inverse_obj : (ℰ).inverse.obj X = G(X) := by rfl
+@[simp] theorem equivalence_inverse_obj : (ℰ).inverse.obj X = G(X) := by
+  exact (fullyFaithfulRestriction q hI).equivalenceOfObjIso_inverse_obj (restrictionGlueIso q hI) X
 
-@[simp] theorem equivalence_counitIso_app : (ℰ).counitIso.app X = ε(X) := by
-  exact (fullyFaithfulRestriction q hI).equivalenceOfObjIso_counitIso_app
+instance : (Uq).IsEquivalence := by
+  rw [← equivalence_functor q hI]
+  exact (ℰ).isEquivalence_functor
+
+/-- The composite on presentations restricts the bundle glued from the charts. -/
+theorem equivalence_functor_inverse_obj :
+    (ℰ).functor.obj ((ℰ).inverse.obj X) = L(G(X)) := by simp
+
+@[simp] theorem equivalence_counitIso_app :
+    (ℰ).counitIso.app X = eqToIso (equivalence_functor_inverse_obj q hI X) ≪≫ ε(X) :=
+  (fullyFaithfulRestriction q hI).equivalenceOfObjIso_counitIso_app
     (G := glue q hI) (restrictionGlueIso q hI) X
 
-@[simp] theorem equivalence_counit_app : (ℰ).counit.app X = (ε(X)).hom := by
-  exact congrArg Iso.hom (equivalence_counitIso_app q hI X)
+@[simp] theorem equivalence_counit_app :
+    (ℰ).counit.app X = eqToHom (equivalence_functor_inverse_obj q hI X) ≫ (ε(X)).hom :=
+  congrArg Iso.hom (equivalence_counitIso_app q hI X)
 
-@[simp] theorem equivalence_counitInv_app : (ℰ).counitInv.app X = (ε(X)).inv := by
-  exact congrArg Iso.inv (equivalence_counitIso_app q hI X)
+@[simp] theorem equivalence_counitInv_app :
+    (ℰ).counitInv.app X = (ε(X)).inv ≫ eqToHom (equivalence_functor_inverse_obj q hI X).symm :=
+  congrArg Iso.inv (equivalence_counitIso_app q hI X)
 
 variable {X Y}
 
 local notation "ff" => fullyFaithfulRestriction q hI
+local notation "gEq(" X ")" => equivalence_inverse_obj q hI X
 
 /-- On the Laurent module the inverse functor acts by the given linear map. -/
 @[simp↓] theorem gluedLaurentEquiv_inverse_map_app (f : X ⟶ Y) (x : H(G(X))) :
-    e(Y) (((ℰ).inverse.map f).hom.hom.hom.app U x) = f.linear (e(X) x) := by
-  have he : (ℰ).inverse.map f = (ff).preimage ((ε(X)).hom ≫ f ≫ (ε(Y)).inv) :=
+    e(Y) ((eqToHom (gEq(X)).symm ≫ (ℰ).inverse.map f ≫ eqToHom (gEq(Y))).hom.hom.hom.app U x) =
+      f.linear (e(X) x) := by
+  have he : (ℰ).inverse.map f = eqToHom (gEq(X)) ≫
+      (ff).preimage ((ε(X)).hom ≫ f ≫ (ε(Y)).inv) ≫ eqToHom (gEq(Y)).symm :=
     (ff).equivalenceOfObjIso_inverse_map (G := glue q hI) (restrictionGlueIso q hI) f
-  rw [he]
-  change e(Y) (((ff).preimage ((ε(X)).hom ≫ f ≫ (ε(Y)).inv)).hom.hom.hom.app U x) = _
+  simp only [he, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id,
+    eqToHom_trans_assoc, Category.id_comp]
   rw [fullyFaithfulRestriction_preimage_app, comp_linear, comp_linear,
     restrictionGlueIso_hom_linear, restrictionGlueIso_inv_linear]
   exact (e(Y)).apply_symm_apply _
 
 /-- The horizontal map produced by the inverse equivalence is the
 usual extension of the Laurent-linear map on polynomial lattices. -/
-@[simp] theorem equivalence_inverse_map_hom (f : X ⟶ Y) :
-    ((ℰ).inverse.map f).hom.hom.hom = X.lattices.glueMap Y.lattices f.linear f.mapsTo := by
+@[simp↓] theorem equivalence_inverse_map_hom (f : X ⟶ Y) :
+    (eqToHom (gEq(X)).symm ≫ (ℰ).inverse.map f ≫ eqToHom (gEq(Y))).hom.hom.hom =
+      X.lattices.glueMap Y.lattices f.linear f.mapsTo := by
   apply (X.lattices.eq_glueMap_iff Y.lattices f.linear f.mapsTo _).mpr
   ext x
   apply Y.lattices.gluedLaurentEquiv.injective
@@ -153,21 +168,34 @@ usual extension of the Laurent-linear map on polynomial lattices. -/
 
 variable (E : RelativeDifferenceConnection (qShift R q).hom I)
 
+/-- The composite on connections glues the polynomial charts of the restriction. -/
+theorem equivalence_inverse_functor_obj :
+    (ℰ).inverse.obj ((ℰ).functor.obj E) = G(L(E)) := by simp
+
 /-- The unit identifies the original Laurent coordinates with those
 of the glued bundle. -/
 @[simp↓] theorem equivalence_unit_app_apply (x : H(E)) :
-    ((ℰ).unit.app E).hom.hom.hom.app U x = (e(L(E))).symm x := by
-  change ((ℰ).unitIso.hom.app E).hom.hom.hom.app U x = _
+    ((ℰ).unit.app E ≫ eqToHom (equivalence_inverse_functor_obj q hI E)).hom.hom.hom.app U x =
+      (e(L(E))).symm x := by
+  change (((ℰ).unitIso.app E).hom ≫
+    eqToHom (equivalence_inverse_functor_obj q hI E)).hom.hom.hom.app U x = _
   unfold equivalence
-  erw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_hom_app]
+  rw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_app]
+  erw [Iso.trans_hom, eqToIso.hom, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := E) (F := G(L(E))) (ε(L(E))).inv x).trans
     (LinearMap.congr_fun (restrictionGlueIso_inv_linear q hI L(E)) x)
 
+/-- In Laurent coordinates the inverse unit is the polynomial gluing map. -/
 @[simp↓] theorem equivalence_unitInv_app_apply (x : H(G(L(E)))) :
-    ((ℰ).unitInv.app E).hom.hom.hom.app U x = e(L(E)) x := by
-  change ((ℰ).unitIso.inv.app E).hom.hom.hom.app U x = _
+    (eqToHom (equivalence_inverse_functor_obj q hI E).symm ≫
+      (ℰ).unitInv.app E).hom.hom.hom.app U x =
+      e(L(E)) x := by
+  change (eqToHom (equivalence_inverse_functor_obj q hI E).symm ≫
+    ((ℰ).unitIso.app E).inv).hom.hom.hom.app U x = _
   unfold equivalence
-  erw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_inv_app]
+  rw [Functor.FullyFaithful.equivalenceOfObjIso_unitIso_app]
+  simp only [Iso.trans_inv, eqToIso.inv, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Functor.FullyFaithful.preimageIso, Iso.symm_inv]
   exact (fullyFaithfulRestriction_preimage_app q hI (E := G(L(E))) (F := E) (ε(L(E))).hom x).trans
     (LinearMap.congr_fun (restrictionGlueIso_hom_linear q hI L(E)) x)
 

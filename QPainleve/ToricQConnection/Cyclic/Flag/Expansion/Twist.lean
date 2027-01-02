@@ -95,12 +95,28 @@ variable (l : ∀ i, ι i → ℤ)
 include hl in
 /-- The twist by `b[0]+c[∞]` removes `b` periods at zero and `c` at
 infinity, keeping every intermediate flag position fixed. -/
-abbrev cutTwistIso : E(l,s) ⊗ 𝒪(b + c) ≅ E(k,s) := by
+def cutTwistIso : E(l,s) ⊗ 𝒪(b + c) ≅ E(k,s) := by
   have hd : l = deg(b,c) := funext fun i ↦ funext (hl i)
   apply (C(l,s)).twistIso C(k,s) (LinearEquiv.refl _ _) b c
   · simpa only [hd, ite_true, LinearEquiv.refl_apply] using
       image_T_smul_cutPolynomialLattices_chart_add_mul_period R D π k s b c 0
   · simpa only [hd, one_ne_zero, ite_false, LinearEquiv.refl_apply] using
       image_T_smul_cutPolynomialLattices_chart_add_mul_period R D π k s b c 1
+
+local notation "g(" l ")" => PolynomialLattices.gluedLaurentEquiv C(l,s)
+local notation "u" => untwistOnTorus R E(l,s) b c
+local notation "φ" => cutTwistIso R D π k s b c l hl
+
+/-- After trivializing the twist, the comparison preserves Laurent sections. -/
+@[simp] theorem gluedLaurentEquiv_cutTwistIso_hom_app (x : Γ(E(l,s) ⊗ 𝒪(b + c), U(R))) :
+    g(k) ((φ).hom.app U(R) x) = g(l) (u x) := by
+  rw [cutTwistIso, PolynomialLattices.gluedLaurentEquiv_twistIso_hom_app]
+  rfl
+
+/-- The inverse comparison also preserves Laurent sections in the same trivialization. -/
+@[simp] theorem gluedLaurentEquiv_untwistOnTorus_cutTwistIso_inv_app (x : Γ(E(k,s), U(R))) :
+    g(l) (u ((φ).inv.app U(R) x)) = g(k) x := by
+  rw [cutTwistIso, PolynomialLattices.gluedLaurentEquiv_untwistOnTorus_twistIso_inv_app]
+  rfl
 
 end QPainleve.ToricQConnection.CyclicEndFlag

@@ -94,7 +94,8 @@ theorem existsUnique_iso_glue_cutPresentation_app_eq_iff :
       ∀ i x, x ∈ formalChart R M i ↔
         ∀ j, π i x j ∈ (D i j).lattice (k i j) (s i j) := by
   unfold cutPresentation
-  rw [cutPolynomialLattices_def]
+  rw [(formalLatticeEquiv R M).eq_symm_apply.mpr
+    (formalLatticeEquiv_cutPolynomialLattices R D π k s)]
   refine (existsUnique_iso_glue_formalPresentation_app_eq_iff hI E
     (cutLattice R D π k s)).trans ?_
   refine forall_congr' fun i ↦ ?_
@@ -163,8 +164,7 @@ theorem cutTwistIso_trans_horizontalRecoveryIso_eq
   ext x
   erw [Hom.appₗ_apply, Iso.trans_hom, Hom.comp_app_apply]
   change (horizontalRecoveryIso hI E D π k s _).hom.hom.hom.hom.app U _ = _
-  erw [horizontalRecoveryIso_hom_app, cutTwistIso,
-    PolynomialLattices.gluedLaurentEquiv_twistIso_hom_app, LinearEquiv.refl_apply,
+  erw [horizontalRecoveryIso_hom_app, gluedLaurentEquiv_cutTwistIso_hom_app,
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
     PolynomialLattices.gluedSectionsEquiv_apply]
 

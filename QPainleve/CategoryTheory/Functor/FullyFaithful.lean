@@ -30,7 +30,6 @@ variable {G}
 
 /-- The given isomorphisms serve as the counit, with unit obtained by
 lifting the inverse isomorphisms along the fully faithful functor. -/
-@[expose, simps! functor inverse_obj unitIso_hom_app unitIso_inv_app]
 def equivalenceOfObjIso : C ≌ D := by
   let := h.faithful
   exact {
@@ -48,16 +47,39 @@ def equivalenceOfObjIso : C ≌ D := by
         liftOfFaithfulCompIso_hom_app, Iso.symm_hom]
       erw [h.map_preimage, Iso.inv_hom_id] }
 
-/-- The inverse lifts each conjugated map. -/
-@[simp] theorem equivalenceOfObjIso_inverse_map {X Y : D} (f : X ⟶ Y) :
-    (h.equivalenceOfObjIso e).inverse.map f = h.preimage ((e X).hom ≫ f ≫ (e Y).inv) := by
-  let := h.faithful
-  exact liftOfFaithful_map_eq (𝟭 D) F G e (lifts) (f := f) (h.map_preimage _)
+@[simp] theorem equivalenceOfObjIso_functor : (h.equivalenceOfObjIso e).functor = F := (rfl)
 
+@[simp] theorem equivalenceOfObjIso_inverse_obj (Y : D) :
+    (h.equivalenceOfObjIso e).inverse.obj Y = G Y := (rfl)
+
+local notation "ℰ" => h.equivalenceOfObjIso e
+
+/-- The inverse lifts each conjugated map between the prescribed objects. -/
+@[simp] theorem equivalenceOfObjIso_inverse_map {X Y : D} (f : X ⟶ Y) :
+    (ℰ).inverse.map f = eqToHom (h.equivalenceOfObjIso_inverse_obj e X) ≫
+      h.preimage ((e X).hom ≫ f ≫ (e Y).inv) ≫
+      eqToHom (h.equivalenceOfObjIso_inverse_obj e Y).symm := by
+  let := h.faithful
+  refine (conj_eqToHom_iff_heq _ _ (h.equivalenceOfObjIso_inverse_obj e X)
+    (h.equivalenceOfObjIso_inverse_obj e Y)).mpr ?_
+  exact heq_of_eq (liftOfFaithful_map_eq (𝟭 D) F G e (lifts) (f := f) (h.map_preimage _))
+
+/-- The counit is the given family of identifications. -/
 @[simp] theorem equivalenceOfObjIso_counitIso_app (Y : D) :
-    (h.equivalenceOfObjIso e).counitIso.app Y = e Y := by
+    (ℰ).counitIso.app Y = eqToIso (show (ℰ).functor.obj ((ℰ).inverse.obj Y) = F.obj (G Y)
+      by simp) ≪≫ e Y := by
   let := h.faithful
   apply Iso.ext
+  unfold equivalenceOfObjIso
+  erw [Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.id_comp]
   exact liftOfFaithfulCompIso_hom_app (𝟭 D) F G e (lifts) Y
+
+/-- The unit lifts the inverse of the identification at the image of the object. -/
+@[simp] theorem equivalenceOfObjIso_unitIso_app (X : C) :
+    (ℰ).unitIso.app X = h.preimageIso (e (F.obj X)).symm ≪≫
+      eqToIso (show G (F.obj X) = (ℰ).inverse.obj ((ℰ).functor.obj X) by simp) := by
+  unfold equivalenceOfObjIso
+  erw [eqToIso_refl, Iso.trans_refl]
+  rfl
 
 end CategoryTheory.Functor.FullyFaithful

@@ -101,9 +101,6 @@ ends. The common module is unchanged. -/
 def cutPolynomialLattices : PolynomialLattices R Γ(M, U(R)) :=
   (formalLatticeEquiv R M).symm (cutLattice R D π k s)
 
-theorem cutPolynomialLattices_def :
-    cutPolynomialLattices R D π k s = (formalLatticeEquiv R M).symm (cutLattice R D π k s) := by rfl
-
 local notation "C(" l "," v ")" => cutPolynomialLattices R D π l v
 local notation "E(" l "," v ")" =>
   ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle C(l,v))
