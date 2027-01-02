@@ -72,13 +72,17 @@ theorem positiveStepExpansion_eq_restrictScalars :
     show algebraMap R[X] R⟦X⟧ z = PowerSeries.X from coe_X] at hx
 
 open TauCeti.LaurentSeries in
+/-- The expansion intertwines the polynomial coordinate action with `unitX`. -/
+theorem positiveStepExpansion_X_smul_eq_unitX_smul (x : M) :
+    j (z • x) = (unitX : R⸨X⸩ˣ) • j x := by
+  rw [positiveStepExpansion_X_smul, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
+    IsUnit.unit_spec, IsScalarTower.algebraMap_smul]
+
+open TauCeti.LaurentSeries in
 /-- The expansion image is stable under the local coordinate in both directions. -/
 theorem unitX_smul_range_positiveStepExpansion :
     (unitX : R⸨X⸩ˣ) • Set.range j = Set.range j := by
-  have he (x : M) : j (z • x) = (unitX : R⸨X⸩ˣ) • j x := by
-    rw [positiveStepExpansion_X_smul, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-      IsUnit.unit_spec, IsScalarTower.algebraMap_smul]
-  rw [← Set.range_smul, ← funext he]
+  rw [← Set.range_smul, ← funext (positiveStepExpansion_X_smul_eq_unitX_smul ha hs hz i hex n)]
   exact hz.2.range_comp j
 
 /-- At every choice of cut the kernel is the intersection of the row. -/

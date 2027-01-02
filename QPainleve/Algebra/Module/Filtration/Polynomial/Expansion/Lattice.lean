@@ -169,26 +169,18 @@ theorem eq_positiveStepSubmodule_iff (hsp : span R⸨X⸩ (Set.range j(n)) = ⊤
     K = Λ₀ ↔ ∀ x, j(n) x ∈ K ↔ x ∈ F i l := by
   refine ⟨fun h x ↦ h ▸ positiveStepExpansion_mem_positiveStepSubmodule ha hs hz i hex n l x,
     fun h ↦ ?_⟩
-  have he (y : M) : j(n) (z • y) = (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • j(n) y := by
-    rw [positiveStepExpansion_X_smul, Units.smul_def,
-      ← TauCeti.LaurentSeries.algebraMap_isUnit_X_unit_eq_unitX,
-      IsUnit.unit_spec, IsScalarTower.algebraMap_smul]
   have hpow (k : ℕ) (y : M) :
       j(n) (z ^ k • y) = (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k • j(n) y := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ', mul_smul, he, ih, pow_succ', mul_smul]
+    simpa only [smul_iterate] using Function.Semiconj.iterate_right
+      (f := j(n)) (ga := (z • ·)) (gb := ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • ·))
+      (positiveStepExpansion_X_smul_eq_unitX_smul ha hs hz i hex n) k y
   have hK : span R⸨X⸩ (K : Set V(n)) = ⊤ := by
     rw [eq_top_iff, ← hsp, span_le]
     rintro _ ⟨x, rfl⟩
     let := isLocalizedModule_positiveStep ha hs hz i hex l
-    obtain ⟨⟨y, s⟩, hy⟩ := IsLocalizedModule.mk'_surjective (.powers z) (P l).subtype x
-    obtain ⟨k, hk⟩ := s.prop
-    dsimp only at hk
+    obtain ⟨k, y, hy⟩ := IsLocalizedModule.Away.surj (P l).subtype z x
     have hxk : z ^ k • x ∈ F i l := by
-      rw [← mem_positiveStep ha hs, hk, ← hy]
-      change s • IsLocalizedModule.mk' (P l).subtype y s ∈ P l
-      rw [IsLocalizedModule.mk'_cancel']
+      rw [← mem_positiveStep ha hs, hy]
       exact y.prop
     have hmem : (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k • j(n) x ∈ K := by
       rw [← hpow]
