@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.Algebra.Exact.Basic
 
 /-! # Simultaneous lifting along a family of quotient maps -/
 
@@ -28,6 +28,12 @@ theorem surjective_pi_mkQ_iff_exists_sub_mem :
   rw [Surjective, h.forall]
   simp only [eq_comm (a := Δ _), funext_iff, LinearMap.pi_apply, Pi.map_apply, mkQ_apply,
     Submodule.Quotient.eq]
+
+/-- The diagonal and the inclusion of the intersection are exact. -/
+theorem exact_subtype_pi_mkQ {M : Type*} [AddCommGroup M] [Module R M] (H : ι → Submodule R M) :
+    Function.Exact (⨅ i, H i).subtype (LinearMap.pi fun i ↦ (H i).mkQ) := by
+  rw [LinearMap.exact_iff, ker_pi, range_subtype]
+  simp only [ker_mkQ]
 
 /-- Above a family admitting simultaneous lifts, the intersection remembers
 the order of every row. The two families may cross. -/

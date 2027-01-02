@@ -10,6 +10,7 @@ public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import QPainleve.LinearAlgebra.Quotient.Pi.Basic
 import TauCeti.Algebra.Module.LinearMap.Index
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-! # A surjective diagonal with finite projective kernel -/
 

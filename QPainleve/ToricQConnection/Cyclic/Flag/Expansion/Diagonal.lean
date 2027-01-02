@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.OppositeShifts
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.LinearAlgebra.Pi.Subtype
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 
 /-!

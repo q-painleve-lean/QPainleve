@@ -64,6 +64,22 @@ in the Laurent expansion, including for negative powers. -/
   rw [← laurentModuleAt_smul, _root_.map_smul, ← IsScalarTower.algebraMap_smul R⸨X⸩,
     algebraMap_eq_toLaurentSeries, toLaurentSeries_T, Units.smul_def, val_unitX_zpow]
 
+section
+
+local notation "X" => affineCoordinateUnit R (V := U) inf_le_left inf_le_right
+
+open TauCeti.LaurentSeries in
+/-- Expansion of a Laurent monomial in the local parameter at either endpoint. -/
+theorem torusExpansion_affineCoordinateUnit_smul (a b : ℤ) (x : Γ(M, U)) :
+    torusExpansion R M i (X ^ (if i = 0 then -a else b) • x) =
+      (unitX : R⸨X⸩ˣ) ^ (if i = 0 then -a else -b) • torusExpansion R M i x := by
+  rw [← torusExpansion_T_smul]
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · simp only [ite_true, torusCoordinateAlgEquiv_zero_T, Units.smul_def]
+  · simp only [one_ne_zero, ite_false, torusCoordinateAlgEquiv_one_T, neg_neg, Units.smul_def]
+
+end
+
 open TauCeti.LaurentSeries in
 /-- The image of torus sections is stable in both directions under
 the parameter of either chart. -/
