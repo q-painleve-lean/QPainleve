@@ -10,6 +10,7 @@ public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 
 /-! # Laurent expansions from completed polynomial modules -/
@@ -125,8 +126,10 @@ variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
 theorem span_image_range_puncturedExpansion :
     span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) := by
   rw [← Set.range_comp, show puncturedExpansion f ∘ f = (g) ∘ (AdicCompletion.of I U) by
-    ext x; exact puncturedExpansion_apply f x, Set.range_comp, ← Submodule.map_span,
-    span_range_adicCompletionOf_eq_top_of_finite, Submodule.map_top]
+    ext x; exact puncturedExpansion_apply f x,
+    ← Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R⟦X⟧)
+      (span_range_adicCompletionOf_eq_top_of_finite R U) (g),
+    ← LinearMap.coe_range, Submodule.span_eq]
 
 /-- The expansion spans on the punctured disc. No injectivity of the
 completion map or finiteness of the original model is needed. -/
