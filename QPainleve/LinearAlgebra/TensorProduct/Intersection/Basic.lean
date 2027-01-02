@@ -121,26 +121,6 @@ theorem eq_iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
   ext x
   simp
 
-open Module
-
-variable (he : (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S)
-
-include he
-
-/-- Finite generation passes to the intersection as an image, even if tensoring
-does not preserve its inclusion. -/
-theorem finite_iInf_baseChange_of_eq [Module.Finite R (⨅ i, P i : Submodule R M)] :
-    Module.Finite S ↥(⨅ i, (P i).baseChange S) := by
-  rw [← he]
-  exact Module.Finite.range ((⨅ i, P i).subtype.baseChange S)
-
-/-- Projectivity passes to the intersection if its inclusion stays injective. -/
-theorem projective_iInf_baseChange_of_eq
-    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
-    [Projective R (⨅ i, P i : Submodule R M)] :
-    Projective S ↥(⨅ i, (P i).baseChange S) :=
-  Projective.of_equiv (iInfEquivOfEq S he hi)
-
 end
 
 section

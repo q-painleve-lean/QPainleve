@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Projection.Equivariant
-public import QPainleve.Algebra.QuantumTorus.Projection.BaseChange
+public import QPainleve.Algebra.QuantumTorus.WeightAction.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Map
 
 /-! # The transverse Laurent variable under scalar extension -/
@@ -37,7 +37,9 @@ theorem T_one_smul_baseChange_projectionX (z : S ⊗[R] M) :
   change laurentEval (R := S) (Units.map (baseChangeAction a S).toMonoidHom X(qS)) (T 1) z = _
   rw [laurentEval_T_one]
   change baseChangeAction a S X(qS) z = _
-  rw [baseChangeAction_projectionX]
+  rw [Orientation.coe_projectionX, Orientation.coe_projectionX, map_smul, map_smul,
+    baseChangeAction_of, LinearMap.baseChange_smul, ← algebraMap_smul S (q : R)]
+  rfl
 
 /-- The coefficient map for the transverse module commutes with the
 variable. This needs neither a complement nor primitivity. -/
@@ -45,9 +47,11 @@ theorem one_tmul_T_one_smul_projectionX (m : M) :
     letI := act(R,M,a,q)
     letI := act(S,S ⊗[R] M,baseChangeAction a S,qS)
     (1 : S) ⊗ₜ[R] ((T 1 : R[T;T⁻¹]) • m) = (T 1 : S[T;T⁻¹]) • ((1 : S) ⊗ₜ[R] m) := by
-  have H := tmul_laurent_smul_projection a S x 1 (T 1) m
-  rw [mapRingHom_T] at H
-  exact H
+  let := act(S,S ⊗[R] M,baseChangeAction a S,qS)
+  rw [T_one_smul_baseChange_projectionX, LinearMap.baseChange_tmul]
+  change (1 : S) ⊗ₜ[R] laurentEval (R := R) (Units.map a.toMonoidHom X(q)) (T 1) m = _
+  rw [laurentEval_T_one]
+  rfl
 
 /-- Changing the coefficient factor of the tensor product commutes with the transverse
 variable. This works even for a linear map on the coefficients. -/

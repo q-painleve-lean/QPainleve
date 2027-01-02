@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
-import QPainleve.LinearAlgebra.TensorProduct.Kernel.Range
 
 /-!
 # Scalar extension of a finite diagonal of quotients
@@ -98,15 +97,6 @@ theorem piQuotientBaseChange_comp :
 theorem surjective_pi_mkQ_baseChange (hs : Function.Surjective Δ) :
     Function.Surjective ΔS := by
   simpa using surjective_pi_mkQ_comp_baseChange S P (g := fun _ ↦ LinearMap.id) hs
-
-/-- The diagonal range inclusion need only stay injective over the chosen ring. -/
-theorem baseChange_iInf_of_injective_lTensor_range_pi_mkQ
-    (hi : Function.Injective ((range Δ).subtype.lTensor S)) :
-    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  have he := congrArg ker (piQuotientBaseChange_comp S P)
-  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _),
-    ker_baseChange_of_injective_lTensor_range S Δ hi] at he
-  simpa only [ker_pi, ker_mkQ] using he
 
 /-- Fix the tensor base for quotients of the product of extended quotients. -/
 local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup

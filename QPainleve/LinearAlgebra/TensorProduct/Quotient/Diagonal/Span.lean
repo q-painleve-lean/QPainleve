@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
-public import QPainleve.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Range
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Intersections of image spans along a coefficient extension
@@ -33,7 +34,12 @@ include hf
 theorem span_image_iInf_of_injective_lTensor_range_pi_mkQ
     (hi : Function.Injective ((range Δ).subtype.lTensor S)) :
     span S (f '' ((⨅ i, P i : Submodule R M) : Set M)) =
-      ⨅ i, span S (f '' (P i : Set M)) :=
-  (hf.span_image_iInf_eq_iff P).mpr (baseChange_iInf_of_injective_lTensor_range_pi_mkQ S P hi)
+      ⨅ i, span S (f '' (P i : Set M)) := by
+  have he := congrArg ker (piQuotientBaseChange_comp S P)
+  rw [ker_comp_of_ker_eq_bot _ (LinearEquiv.ker _),
+    ker_baseChange_of_injective_lTensor_range S Δ hi] at he
+  simp only [ker_pi, ker_mkQ] at he
+  simp only [hf.span_image_eq_map_baseChange, he]
+  exact (Submodule.orderIsoMapComap hf.equiv).map_iInf _
 
 end IsBaseChange

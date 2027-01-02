@@ -36,12 +36,11 @@ theorem surjective_finite_projective_filtrationDiagonal_baseChange_of_flat [Fini
   intro Q
   rw [filtrationDiagonal_def] at hs ⊢
   let L := fun i ↦ P i (d i)
+  have hi := (isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S
+  let e := iInfEquivOfEq S (baseChange_iInf_of_surjective_pi_mkQ S L hs) hi
   have : Module.Finite R ↥(⨅ i, P i (d i)) := by rw [← intersectionStep_def]; infer_instance
   have : Projective R ↥(⨅ i, P i (d i)) := by rw [← intersectionStep_def]; infer_instance
   rw [intersectionStep_def]
-  have he := baseChange_iInf_of_surjective_pi_mkQ S L hs
-  exact ⟨surjective_pi_mkQ_baseChange S L hs,
-    finite_iInf_baseChange_of_eq S he, projective_iInf_baseChange_of_eq S he
-      ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)⟩
+  exact ⟨surjective_pi_mkQ_baseChange S L hs, Module.Finite.equiv e, Projective.of_equiv e⟩
 
 end Submodule
