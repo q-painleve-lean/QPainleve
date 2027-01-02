@@ -56,11 +56,11 @@ variable [AddCommMonoid A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
 
 include hp hL in
-/-- Detect an image equality of power series lattices under a bijective
+/-- Detect an image equality of power series lattices under a surjective
 semilinear map from the corresponding equivalence on torus sections. -/
 theorem image_eq_of_forall_mem_torusExpansion_iff
     {S C : Type*} [Semiring S] {τ : R⟦X⟧ →+* S} [AddCommMonoid C] [Module S C]
-    {K : Submodule S C} {b : A →ₛₗ[τ] C} (hb : Function.Bijective b)
+    {K : Submodule S C} {b : A →ₛₗ[τ] C} (hb : Function.Surjective b)
     (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔ b (π (torusExpansion R M i x)) ∈ K) :
     b '' (L : Set A) = K := by
   let := laurentModuleAt R M i
@@ -71,7 +71,8 @@ theorem image_eq_of_forall_mem_torusExpansion_iff
       (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
       (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
       (g := b.comp (π.restrictScalars R⟦X⟧)) (K := K)).mp hx
-  exact (Set.eq_preimage_iff_image_eq hb).mp (Set.ext (hp.forall.mpr he))
+  rw [show (L : Set A) = b ⁻¹' (K : Set C) from Set.ext (hp.forall.mpr he)]
+  exact Set.image_preimage_eq _ hb
 
 open scoped Pointwise in
 open TauCeti.LaurentSeries in
@@ -85,7 +86,7 @@ theorem unitX_smul_eq_of_torusExpansion
   let := laurentModuleAt R M i
   let b := LinearEquiv.smulOfUnit (M := A) ((unitX : R⸨X⸩ˣ) ^ n)
   refine image_eq_of_forall_mem_torusExpansion_iff R i hp hL
-    (b := b.toLinearMap.restrictScalars R⟦X⟧) b.bijective fun x ↦ ?_
+    (b := b.toLinearMap.restrictScalars R⟦X⟧) b.surjective fun x ↦ ?_
   have H := hx x
   rwa [torusExpansion_T_smul, LinearMap.map_smul_of_tower] at H
 

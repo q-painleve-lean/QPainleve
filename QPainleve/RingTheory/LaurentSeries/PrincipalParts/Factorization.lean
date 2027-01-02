@@ -92,11 +92,11 @@ include hp in
 /-- Testing on the Laurent sections alone detects both factorization
 of the semilinear map and preservation of the specified lattice. -/
 theorem forall_mem_imp_of_expansion_iff_existsUniqueₛₗ
-    {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ N] {K : Submodule R⟦X⟧ N}
-    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
-    {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
-    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
+    {S N : Type*} [CommRing S] [AddCommGroup N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
+    [IsScalarTower S⟦X⟧ S⸨X⸩ N] {K : Submodule S⟦X⟧ N}
+    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : S⟦X⟧)}) K)
+    {σ : R⸨X⸩ →+* S⸨X⸩} {τ : R⟦X⟧ →+* S⟦X⟧}
+    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap S⟦X⟧ S⸨X⸩ (τ a))
     {g : V →ₛₗ[σ] N} [RingHomSurjective σ] :
     (∀ w, π (f w) ∈ L → g (f w) ∈ K) ↔
       ∃! c : M →ₛₗ[σ] N, c.comp π = g ∧ Set.MapsTo c L K := by
@@ -121,15 +121,15 @@ theorem forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
     [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π)
     {L : Submodule R⟦X⟧ M} (hL : span R⸨X⸩ (L : Set M) = ⊤)
-    {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ N] {K : Submodule R⟦X⟧ N}
-    {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
-    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
+    {S N : Type*} [CommRing S] [AddCommGroup N] [Module S⟦X⟧ N] [Module S⸨X⸩ N]
+    [IsScalarTower S⟦X⟧ S⸨X⸩ N] {K : Submodule S⟦X⟧ N}
+    {σ : R⸨X⸩ →+* S⸨X⸩} {τ : R⟦X⟧ →+* S⟦X⟧}
+    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap S⟦X⟧ S⸨X⸩ (τ a))
     {g : V →ₛₗ[σ] N}
-    {σ' : R⸨X⸩ →+* R⸨X⸩} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
+    {σ' : S⸨X⸩ →+* R⸨X⸩} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
     (hb : Function.Surjective g)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
-    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K) :
+    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : S⟦X⟧)}) K) :
     (∀ w, π (f w) ∈ L ↔ g (f w) ∈ K) ↔
       ∃! e : M ≃ₛₗ[σ] N, e.toLinearMap.comp π = g ∧ Set.BijOn e L K := by
   have H := forall_mem_iff_of_expansion_iff hz hf hL (π := π) (g := g.restrictScalarsₛₗ hσ) (K := K)
@@ -137,10 +137,9 @@ theorem forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
   rw [H]
   constructor
   · intro h
-    have hu : (Ideal.span {(PowerSeries.X : R⟦X⟧)}).map (algebraMap R⟦X⟧ R⸨X⸩) = ⊤ := by
-      rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top]
+    refine existsUnique_comp_eq_of_preimage_eq ?_ hK ?_ hl hp hb h <;>
+      rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top] <;>
       exact IsLocalization.Away.algebraMap_isUnit _
-    exact existsUnique_comp_eq_of_preimage_eq hu hK hu hl hp hb h
   · rintro ⟨e, ⟨rfl, he⟩, _⟩ x
     change π x ∈ (L : Set M) ↔ e (π x) ∈ (K : Set N)
     rw [← he.image_eq, e.injective.mem_set_image]

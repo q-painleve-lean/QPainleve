@@ -138,7 +138,7 @@ theorem existsUnique_semiconj_of_torusExpansion
     funext (LinearMap.restrictScalarsₛₗ_apply (LaurentSeries.rescale_coe p) e.toLinearMap)
   rw [← hb]
   refine image_eq_of_forall_mem_torusExpansion_iff R i hp (hspan n) (b := b)
-    (hb.symm ▸ e.bijective) fun x ↦ ?_
+    (hb.symm ▸ e.surjective) fun x ↦ ?_
   rw [hb, ← hFe]
   have hx := h n x
   rw [hc x] at hx
