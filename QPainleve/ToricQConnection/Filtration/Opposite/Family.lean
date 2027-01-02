@@ -52,15 +52,19 @@ attribute [local instance] Submodule.extendedGroup
 local notation "U" S:arg =>
   (⨅ i : I, Submodule.baseChange S (P (Subtype.val i) (l (Subtype.val i))))
 
-include hv ha he hx hu hf hp hd H hr hi hs hle hb
+local notation "B(" K ")" => Function.extend v
+  (fun i j ↦ Submodule.baseChange K (P i j)) (fun _ ↦ ⊤)
 
-/-- For a family of positive index, stability at one field-valued point
-above each maximal ideal suffices to impose both opposite bounds. There is a
-common threshold beyond which every independent relaxation of the other
-rows has a surjective diagonal with the predicted finite projective kernel.
-Inside the fixed intersection this rank and simultaneous lifting for all
-further relaxations persist under arbitrary base change. -/
-theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
+include hv ha he hx hu hf hp hd H hr
+
+/-- At prescribed opposite cuts, it suffices to test spanning on a
+field above each closed point. No positivity or stability is required.
+The moving bounds can be relaxed independently and the restricted
+diagonal remains split after base change. -/
+theorem exists_forall_hasDiagonalRank_of_sup_opposite [Nontrivial R]
+    (hsum : ∀ m : Ideal R, m.IsMaximal → ∃ (K : Type*) (_ : Field K) (_ : Algebra R K),
+      m • (⊤ : Submodule R K) ≠ ⊤ ∧ B(K) u r ⊔ B(K) (-u) s = ⊤)
+    (hb : ∀ i, p i → (v i = u ∧ l i ≤ r) ∨ (v i = -u ∧ l i ≤ s)) :
     ∃ n : ℕ, ∀ a : ι → ℤ, (∀ i, p i → a i = l i) →
       (∀ i, ¬p i → a i ≤ c i - (n : ℤ)) →
         ∃ w : ℕ, HasDiagonalRank (fun i ↦ P i (a i)) w ∧
@@ -98,21 +102,52 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
     exact hw.baseChange_comap_subtype_of_injective (p := p) S
       ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)
   intro m hm
-  obtain ⟨K, _, _, hK, hstable⟩ := hs m hm
+  obtain ⟨K, _, _, hK, hspan⟩ := hsum m hm
   refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
+  let G (i : ι) (j : ℤ) := (P i j).baseChange K
+  have hG (i) : Antitone (G i) := fun _ _ h ↦ baseChange_mono K (ha i h)
+  exact (surjective_pi_mkQ_ite_top_iff (fun i ↦ G i (l i)) p).mp
+    (surjective_pi_mkQ_ite_top_of_sup_opposite_eq_top hv hG hb hspan)
+
+include hi hle in
+/-- Each stable fibre of a positive-index family spans at every
+complementary or looser pair of bounds. -/
+theorem sup_opposite_baseChange_eq_top_of_isIndexStable (u : N)
+    (K : Type*) [Field K] [Algebra R K]
+    (hstable : IsIndexStable (fun z ↦ baseChangeAction A K z)
+      (fun i ↦ (P i 0).baseChange K)) :
+    B(K) u r ⊔ B(K) (-u) s = ⊤ := by
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
   obtain ⟨-, hq, hidx⟩ := finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
     ha he hx hu hf (fun i ↦ by have := hp i; infer_instance) hd H hr 0 K
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
   have hG (i) : Antitone (G i) := fun _ _ h ↦ baseChange_mono K (ha i h)
-  let b (i : ι) : ℕ := if p i then 0 else 1
-  have hb' : (fun i ↦ b i = 0) = p := by ext i; simp [b]
-  have hfixed := surjective_pi_mkQ_fixed_of_isIndexStable hv hG
-    (fun i ↦ (he i).baseChange A K) hstable hk hle (b := b) (by simpa [b] using hb)
-  let onto (q : ι → Prop) := Surjective (LinearMap.pi fun i : Subtype q ↦ (G i (l i)).mkQ)
-  exact (congrArg onto hb').mp <|
-    (surjective_pi_mkQ_ite_top_iff (fun i ↦ G i (l i)) (fun i ↦ b i = 0)).mp hfixed
+  exact sup_opposite_eq_top hv hG (fun i ↦ (he i).baseChange A K) hstable hk u hle
+
+include hi hs hle hb
+
+/-- For a family of positive index, stability at one field-valued point
+above each maximal ideal suffices to impose both opposite bounds. There is a
+common threshold beyond which every independent relaxation of the other
+rows has a surjective diagonal with the predicted finite projective kernel.
+Inside the fixed intersection this rank and simultaneous lifting for all
+further relaxations persist under arbitrary base change. -/
+theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
+    ∃ n : ℕ, ∀ a : ι → ℤ, (∀ i, p i → a i = l i) →
+      (∀ i, ¬p i → a i ≤ c i - (n : ℤ)) →
+        ∃ w : ℕ, HasDiagonalRank (fun i ↦ P i (a i)) w ∧
+          (w : ℤ) = e - (∑ i, a i * (d i : ℤ)) ∧
+          ∀ (S : Type*) [CommRing S] [Algebra R S],
+            let G (i : J) := ((P i (a i)).baseChange S).comap (U S).subtype
+            HasDiagonalRank G w ∧
+              ∀ V : J → Submodule S ↥(U S), G ≤ V →
+                Bijective (Subquotient.simultaneous V G) := by
+  refine exists_forall_hasDiagonalRank_of_sup_opposite hv ha he hx hu hf hp hd H hr ?_ hb
+  intro m hm
+  obtain ⟨K, _, _, hK, hstable⟩ := hs m hm
+  exact ⟨K, inferInstance, inferInstance, hK,
+    sup_opposite_baseChange_eq_top_of_isIndexStable hv ha he hx hu hf hp hd H hr hi hle u K hstable⟩
 
 open scoped TensorProduct
 
