@@ -82,6 +82,23 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
       baseChangeAction_tmul, LinearMap.baseChange_tmul, h b y]
   exact fun z x ↦ DFunLike.congr_fun (DFunLike.congr_fun he z) x
 
+/-- Testing the extended action suffices whenever scalar extension
+is injective on the relevant Hom space. -/
+theorem intertwines_baseChangeAction_iff {M' : Type*} [AddCommMonoid M'] [Module R M']
+    (ρ : B →ₐ[R] Module.End R M) (σ : B →ₐ[R] Module.End R M')
+    (hi : Function.Injective (LinearMap.baseChange S :
+      (M →ₗ[R] M') → S ⊗[R] M →ₗ[S] S ⊗[R] M')) {e : M →ₗ[R] M'} :
+    (∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction R S ρ z)
+      (baseChangeAction R S σ z)) ↔ ∀ b, Function.Semiconj e (ρ b) (σ b) := by
+  refine ⟨fun H b ↦ ?_, intertwines_baseChangeAction R S ρ σ e⟩
+  have he : e ∘ₗ ρ b = (σ b) ∘ₗ e := by
+    apply hi
+    rw [LinearMap.baseChange_comp, LinearMap.baseChange_comp]
+    have hz := H (1 ⊗ₜ[R] b)
+    rw [baseChangeAction_tmul_eq_smul, baseChangeAction_tmul_eq_smul, one_smul, one_smul] at hz
+    exact LinearMap.ext hz
+  exact fun x ↦ LinearMap.congr_fun he x
+
 variable [Algebra S B] [IsScalarTower R S B] [Module S M] [IsScalarTower R S M]
 
 /-- Restrict both the algebra and the endomorphisms of a representation to the ground ring. -/

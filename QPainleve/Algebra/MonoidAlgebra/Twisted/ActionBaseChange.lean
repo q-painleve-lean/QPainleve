@@ -67,4 +67,18 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
   simp only [baseChangeAction_def, AlgHom.comp_apply]
   exact CentralBaseChange.intertwines_baseChangeAction R S ρ σ e h _
 
+/-- Testing the extended action suffices whenever scalar extension
+is injective on the relevant Hom space. -/
+theorem intertwines_baseChangeAction_iff {M' : Type*} [AddCommMonoid M'] [Module R M']
+    (σ : twistedMonoidAlgebra R G α →ₐ[R] Module.End R M')
+    (hi : Function.Injective (LinearMap.baseChange S :
+      (M →ₗ[R] M') → S ⊗[R] M →ₗ[S] S ⊗[R] M')) {e : M →ₗ[R] M'} :
+    (∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction hr ρ z)
+      (baseChangeAction hr σ z)) ↔ ∀ a, Function.Semiconj e (ρ a) (σ a) := by
+  rw [← CentralBaseChange.intertwines_baseChangeAction_iff R S ρ σ hi]
+  simp only [baseChangeAction_def, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply]
+  exact ((baseChange α β hr).symm.surjective.forall (p := fun z ↦
+    Function.Semiconj (e.baseChange S) (CentralBaseChange.baseChangeAction R S ρ z)
+      (CentralBaseChange.baseChangeAction R S σ z))).symm
+
 end TauCeti.TwistedMonoidAlgebra

@@ -87,12 +87,7 @@ theorem intertwines_baseChangeAction_iff
       (W →ₗ[R] V) → S ⊗[R] W →ₗ[S] S ⊗[R] V)) {f : W →ₗ[R] V} :
     (∀ z, Function.Semiconj (f.baseChange S) (baseChangeAction α S z) (baseChangeAction β S z)) ↔
       ∀ a, Function.Semiconj f (α a) (β a) := by
-  refine ⟨fun H a ↦ ?_, intertwines_baseChangeAction α S β f⟩
-  have he : f ∘ₗ α a = (β a) ∘ₗ f := by
-    apply hi
-    rw [LinearMap.baseChange_comp, LinearMap.baseChange_comp, ← baseChangeAction_mapRingHom,
-      ← baseChangeAction_mapRingHom β]
-    exact LinearMap.ext (H _)
-  exact fun x ↦ LinearMap.congr_fun he x
+  rw [baseChangeAction_def, baseChangeAction_def]
+  exact TwistedMonoidAlgebra.intertwines_baseChangeAction_iff _ _ _ hi
 
 end QPainleve.IntegralTorus
