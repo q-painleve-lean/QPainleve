@@ -8,10 +8,10 @@ module
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Algebra.Module.ProjectiveLattice.BaseChange
 import QPainleve.Algebra.Module.ProjectiveLattice.Torsion
 import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.RingTheory.PowerSeries.BaseChange
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Changing coefficients of intervals between formal lattices
@@ -60,7 +60,7 @@ local instance [Module R N] [IsScalarTower R S N] {P Q : Submodule S⟦X⟧ N} :
 include hf h in
 /-- At the level of finite jets the induced subquotient map extends the
 coefficients over the ground ring itself. -/
-theorem _root_.IsBaseChange.toSpanSubquotient
+theorem _root_.IsBaseChange.restrictScalars_toSpanSubquotient
     [Module R N] [IsScalarTower R S N] :
     let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
     IsBaseChange S ((toSpanSubquotient S⟦X⟧ (f.restrictScalars R⟦X⟧)
@@ -68,17 +68,6 @@ theorem _root_.IsBaseChange.toSpanSubquotient
   let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
     ((T).isTorsion'_relQuotient L K)]
-  let eQ : (L.baseChange S⟦X⟧ T hf).RelQuotient (K.baseChange S⟦X⟧ T hf) ≃ₗ[S⟦X⟧]
-      (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' L.toSubmodule)).Subquotient
-        (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' K.toSubmodule)) :=
-    Submodule.subquotientEquivOfEq _ _ _ _
-      (toSubmodule_baseChange T hf K) (toSubmodule_baseChange T hf L)
-  refine IsBaseChange.of_equiv ((relQuotientBaseChangeEquiv (B' := S⟦X⟧) T hf h).trans eQ) ?_
-  intro y
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  rw [LinearEquiv.trans_apply, relQuotientBaseChangeEquiv_tmul_mk, toSpanSubquotient_mk]
-  unfold eQ
-  erw [Submodule.subquotientEquivOfEq_mk]
-  exact congrArg Submodule.Quotient.mk (Subtype.ext (one_smul _ _))
+  exact hf.toSpanSubquotient T h
 
 end TauCeti.ProjectiveLattice

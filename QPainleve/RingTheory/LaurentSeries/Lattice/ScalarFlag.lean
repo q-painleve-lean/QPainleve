@@ -7,9 +7,10 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Lattice.Coefficients
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import QPainleve.RingTheory.PowerSeries.BaseChange
+import QPainleve.RingTheory.PowerSeries.Span
 import TauCeti.LinearAlgebra.Dimension.BaseChange
 import TauCeti.LinearAlgebra.Submodule.Filtration
+import TauCeti.RingTheory.PowerSeries.Operator
 
 /-! # Scalar actions on intervals of formal lattices after coefficient extension -/
 
@@ -60,7 +61,7 @@ theorem _root_.IsBaseChange.isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : F
   have := IsScalarTower.to₁₃₄ R S S⟦X⟧ N
   have := IsScalarTower.to₁₂₄ R R⟦X⟧ S⟦X⟧ N
   have := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
-  have hb (i : Fin r) := hf.toSpanSubquotient (hle (Fin.castSucc_le_succ i))
+  have hb (i : Fin r) := hf.restrictScalars_toSpanSubquotient (hle (Fin.castSucc_le_succ i))
   refine ⟨?_, ?_, hm, fun i ↦ ?_, fun i ↦ ?_, fun i x ↦ ?_, fun i ↦ ?_⟩
   · rw [← h.first]
     rfl
@@ -83,7 +84,7 @@ theorem _root_.IsBaseChange.isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : F
         exists_smul_mem (Submonoid.powers (PowerSeries.X : R⟦X⟧)) (K b.succ) (K b.castSucc)
       exact fun x hx ↦ ⟨n, hLK x hx⟩
     have step (b : Fin r) :=
-      QPainleve.sub_smul_mem_span_image (f := f.restrictScalars R⟦X⟧) (T' := T')
+      PowerSeries.sub_smul_mem_span_image (f := f.restrictScalars R⟦X⟧) (T' := T')
       (c := algebraMap R S (c b)) (htor b) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=

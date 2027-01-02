@@ -47,17 +47,10 @@ attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
   QPainleve.LaurentSeries.isScalarTower_of_powerSeries
   QPainleve.LaurentSeries.isScalarTower_of_powerSeries_map
 
-local notation "extended(" K ")" =>
-  ((fun (_ : IsScalarTower R⟦X⟧ R⸨X⸩ N) ↦ ProjectiveLattice.baseChange S⟦X⟧ T hf K)
-    (IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N))
-
 local notation "Z" => coordinate R M
 local notation "Y" => coordinate S N
 local notation "q" => Units.map (algebraMap R S : R →* S) p
 local notation "small(" K ")" => Submodule.restrictScalars R (ProjectiveLattice.toSubmodule K)
-local notation "large(" K ")" =>
-  Submodule.restrictScalars S (ProjectiveLattice.toSubmodule
-    extended(K))
 
 variable (hG : ∀ c : S⸨X⸩, ∀ x, G (c • x) = rescale (Units.map (algebraMap R S : R →* S) p) c • G x)
     (hF : ∀ x, f (F x) = G (f x))
@@ -69,8 +62,10 @@ factor, is the image of the original scalar. -/
 theorem HasCyclicFlag.extendCoefficients
     {K : Fin (r + 1) → ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     (h : HasCyclicFlag p Z F m a u v t d small(L) (fun j ↦ small(K j))) :
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
     HasCyclicFlag q Y G m a u v (fun i ↦ algebraMap R S (t i)) d
-      large(L) (fun j ↦ large(K j)) := by
+      ((L.baseChange S⟦X⟧ T hf).toSubmodule.restrictScalars S)
+      (fun j ↦ ((K j).baseChange S⟦X⟧ T hf).toSubmodule.restrictScalars S) := by
   let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   let H (U : Submodule R M) := (span S⟦X⟧ (f '' U)).restrictScalars S
   have hm : Monotone H := fun _ _ h _ hx ↦ span_mono (Set.image_mono h) hx
@@ -79,7 +74,8 @@ theorem HasCyclicFlag.extendCoefficients
       ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) U
   have hg (U : Submodule R M) : H (F • U) = G • H U :=
     span_image_smul_rescale (F := F) (G := G) (b := f) hG hF U
-  have he (K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) : H small(K) = large(K) := by
+  have he (K : ProjectiveLattice R⟦X⟧ R⸨X⸩ M) :
+      H small(K) = (K.baseChange S⟦X⟧ T hf).toSubmodule.restrictScalars S := by
     rw [ProjectiveLattice.toSubmodule_baseChange]
     rfl
   refine ⟨mul_coordinate hG, he L ▸ h.cyclic.transport hm hc hg, ?_⟩
@@ -111,23 +107,27 @@ variable (D : CyclicEndFlag p F m a t d L)
 /-- Extend the ordered flag along a change of coefficients of the
 punctured module, with its compatible target operator. -/
 def extendCoefficients :
-    CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d extended(L) where
-  m_pos := D.m_pos
-  semilinear := hG
-  stage j := extended(D.stage j)
-  flag := by
-    obtain ⟨u, v, h⟩ := D.flag
-    exact ⟨u, v, h.extendCoefficients hf hG hF⟩
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.baseChange S⟦X⟧ T hf) :=
+  let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+  { m_pos := D.m_pos
+    semilinear := hG
+    stage j := (D.stage j).baseChange S⟦X⟧ T hf
+    flag := by
+      obtain ⟨u, v, h⟩ := D.flag
+      exact ⟨u, v, h.extendCoefficients hf hG hF⟩ }
 
 @[simp] theorem stage_extendCoefficients (j : Fin (r + 1)) :
-    (D.extendCoefficients hf hG hF).stage j = extended(D.stage j) := by
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    (D.extendCoefficients hf hG hF).stage j = (D.stage j).baseChange S⟦X⟧ T hf := by
   unfold extendCoefficients
   rfl
 
 /-- At every integral translate the new lattice is the scalar extension
 of the old one, even for an intermediate step of the ordered flag. -/
 @[simp] theorem lattice_extendCoefficients (k : ℤ) (j : Fin (r + 1)) :
-    (D.extendCoefficients hf hG hF).lattice k j = extended(D.lattice k j) := by
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    (D.extendCoefficients hf hG hF).lattice k j = (D.lattice k j).baseChange S⟦X⟧ T hf := by
   let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   have he := (D.span_image_lattice_eq_iff (D.extendCoefficients hf hG hF)
     (b := f) ((f.restrictScalars R⟦X⟧).map_unitX_smul_of_algebra (S := S)) hF k j j).mpr
@@ -137,12 +137,13 @@ of the old one, even for an intermediate step of the ordered flag. -/
 
 /-- Generation at any one translate of each interior stage characterizes the
 extended flag. The test degrees can be different at different stages. -/
-theorem eq_extendCoefficients_iff
-    (E : CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d extended(L))
-    (k : Fin (r + 1) → ℤ) :
-    E = D.extendCoefficients hf hG hF ↔ ∀ j, j ≠ 0 → j ≠ Fin.last r →
-      span S⟦X⟧ (f '' (D.lattice (k j) j : Set M)) = (E.lattice (k j) j).toSubmodule := by
-  let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+theorem eq_extendCoefficients_iff :
+    let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
+    ∀ (E : CyclicEndFlag q G m a (fun i ↦ algebraMap R S (t i)) d (L.baseChange S⟦X⟧ T hf))
+      (k : Fin (r + 1) → ℤ),
+      E = D.extendCoefficients hf hG hF ↔ ∀ j, j ≠ 0 → j ≠ Fin.last r →
+        span S⟦X⟧ (f '' (D.lattice (k j) j : Set M)) = (E.lattice (k j) j).toSubmodule := by
+  intro _ E k
   refine ⟨fun he j _ _ ↦ ?_, fun he ↦ ?_⟩
   · rw [he, lattice_extendCoefficients, ProjectiveLattice.toSubmodule_baseChange]
   · apply CyclicEndFlag.ext_of_interior

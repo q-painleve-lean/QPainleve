@@ -17,7 +17,7 @@ open scoped PowerSeries LaurentSeries
 
 /-- The images of powers of the original coordinate also give the Laurent localization. -/
 local instance QPainleve.LaurentSeries.isLocalization_map_powers_X
-    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] :
+    {R S : Type*} [CommSemiring R] [CommRing S] [Algebra R S] :
     IsLocalization (Algebra.algebraMapSubmonoid S⟦X⟧
       (Submonoid.powers (PowerSeries.X : R⟦X⟧))) S⸨X⸩ := by
   rw [Algebra.algebraMapSubmonoid_powers, PowerSeries.algebraMap_X]

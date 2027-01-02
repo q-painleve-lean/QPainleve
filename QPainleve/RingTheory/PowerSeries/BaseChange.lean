@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.TensorProduct.Residue
 public import TauCeti.RingTheory.PowerSeries.Operator
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Span
-import QPainleve.RingTheory.PowerSeries.Span
 import TauCeti.LinearAlgebra.Quotient.Basic
 import TauCeti.RingTheory.TensorProduct.BaseChange.Kernel
 
@@ -120,41 +119,3 @@ theorem comap_span_image_eq_of_isTorsion'_X (hf : IsBaseChange S⟦X⟧ f)
   simpa only [ker_comp, ker_restrictScalars, ker_mkQ] using he
 
 end IsBaseChange
-
-namespace QPainleve
-
-open Submodule
-
-section
-
-variable {R S M N : Type*} [CommSemiring R] [CommRing S] [Algebra R S]
-    [AddCommMonoid M] [Module R⟦X⟧ M]
-    [AddCommGroup N] [Module S N] [Module S⟦X⟧ N] [IsScalarTower S S⟦X⟧ N]
-    [Module R⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    {f : M →ₗ[R⟦X⟧] N} {T' : Module.End S N}
-
-local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '' (K : Set M)))
-
-/-- The scalar identity descends to the extended interval. The target
-operator need only be linear over the coefficients and preserve the
-extended lower submodule. -/
-theorem sub_smul_mem_span_image {K L : Submodule R⟦X⟧ M}
-    (ht : ∀ x ∈ L, ∃ n : ℕ, (PowerSeries.X : R⟦X⟧) ^ n • x ∈ K) {c : S}
-    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
-    (hK : large(K) ≤ large(K).comap T') :
-    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
-  refine PowerSeries.sub_smul_mem_of_mem_span (P := span S⟦X⟧ (f '' (K : Set M)))
-    (s := f '' (L : Set M)) ?_ ?_ (by rintro _ ⟨x, hx, rfl⟩; exact hc x hx) hK
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← PowerSeries.algebraMap_X (A := R), IsScalarTower.algebraMap_smul, ← map_smul]
-    exact subset_span ⟨_, L.smul_mem _ hx, rfl⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨n, hxn⟩ := ht x hx
-    refine ⟨n, ?_⟩
-    rw [← PowerSeries.algebraMap_X (A := R), ← map_pow,
-      IsScalarTower.algebraMap_smul, ← map_smul]
-    exact subset_span ⟨_, hxn, rfl⟩
-
-end
-
-end QPainleve
