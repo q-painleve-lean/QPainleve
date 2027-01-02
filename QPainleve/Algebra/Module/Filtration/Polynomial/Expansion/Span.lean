@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
-import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.LinearAlgebra.Pi.Map
-import TauCeti.RingTheory.PowerSeries.Jacobson
 
 /-!
 # Recovering a row by membership in power series spans
@@ -94,13 +92,9 @@ whole image in the punctured module. -/
 theorem span_image_positiveStep_eq_range
     [Module.Finite R⟦X⟧ (AdicCompletion I (P i n))] :
     L(n) = LinearMap.range j := by
-  have hjac : (I).map (algebraMap R[X] R⟦X⟧) ≤ Ring.jacobson R⟦X⟧ := by
-    rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem]
-    exact PowerSeries.mem_jacobson_iff.mpr (by simp [show algebraMap R[X] R⟦X⟧ z =
-      PowerSeries.X from Polynomial.coe_X])
   rw [image_positiveStep_eq_image_range_of_comp_subtype ha hs i he, LinearMap.coe_restrictScalars,
     ← Submodule.map_span,
-    span_range_of_eq_top_of_le_jacobson _ _ (fg_span_singleton z) hjac, Submodule.map_top]
+    span_range_adicCompletionOf_eq_top_of_finite, Submodule.map_top]
 
 include he in
 /-- The submodule spanned by a deeper step is the image of its own

@@ -39,3 +39,13 @@ theorem laurentSeries_X_smul_bijective (W : Type*) [AddCommMonoid W] [Module R[X
     (laurentSeries_isUnit_algebraMap_X (R := R)).smul_bijective (β := W)
 
 end QPainleve
+
+/-- A polynomial linear map into a Laurent series module intertwines
+the coordinate action with multiplication by the Laurent unit. -/
+theorem LinearMap.map_X_smul_eq_unitX_smul {R M W : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R[X] M] [AddCommMonoid W] [Module R[X] W]
+    [Module R⸨X⸩ W] [IsScalarTower R[X] R⸨X⸩ W]
+    (f : M →ₗ[R[X]] W) (x : M) :
+    f ((X : R[X]) • x) = (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • f x := by
+  rw [map_smul, Units.smul_def, ← QPainleve.laurentSeries_algebraMap_X_eq_unitX,
+    IsScalarTower.algebraMap_smul]
