@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Rank
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 
 /-!
 # Cohomology of a bundle glued from polynomial lattices
@@ -43,13 +44,16 @@ variable {R} {M : Type u} [AddCommGroup M] [Module R M] [Module R[T;T⁻¹] M]
 
 local notation "E" => ObjectProperty.FullSubcategory.obj (bundle L)
 
+local notation "hU" => basicOpen_coord_sup_eq_top R
+
+section
+
 variable {ι : Type*} (A : ι → Submodule R M) (p : ι → Prop)
     (hu : ∀ x, (∀ i, p i → x ∈ A i) ↔ x ∈ L.chart 0)
     (hv : ∀ x, (∀ i, ¬p i → x ∈ A i) ↔ x ∈ L.chart 1)
 
 local notation "a" => fun i ↦ Submodule.mkQ (A i)
 local notation "Δ" => LinearMap.pi a
-local notation "hU" => basicOpen_coord_sup_eq_top R
 local notation "e" => LinearEquiv.symm (gluedBaseEquiv L)
 
 include hu in
@@ -135,6 +139,79 @@ theorem hasDiagonalRank_iff (r : ℕ) :
     (fun x ↦ (hu x).trans (L.mem_chart_iff_mem_range 0 x))
     (fun x ↦ (hv x).trans (L.mem_chart_iff_mem_range 1 x)) hinj hδ,
     and_iff_right su, and_iff_right sv]
+
+end
+
+open Submodule
+
+variable {ι : Type*} (F : ι → ℤ → Submodule R M) (c : ι → ℤ) (p : ι → Prop)
+    (hu : ∀ x, (∀ i, p i → x ∈ F i (c i)) ↔ x ∈ L.chart 0)
+    (hv : ∀ x, (∀ i, ¬p i → x ∈ F i (c i)) ↔ x ∈ L.chart 1)
+
+local notation "A" => fun i ↦ F i (c i)
+
+/-- When the chart conditions are given by a cut, global sections form
+the intersection of its steps. No surjectivity is needed. -/
+def cohomologyZeroEquivIntersectionStep :
+    Cohomology E 0 ≃ₗ[R] intersectionStep F c :=
+  L.cohomologyZeroEquivKer A p hu hv ≪≫ₗ
+    LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def F, ker_filtrationDiagonal])
+
+theorem cohomologyZeroEquivIntersectionStep_def :
+    L.cohomologyZeroEquivIntersectionStep F c p hu hv =
+      L.cohomologyZeroEquivKer A p hu hv ≪≫ₗ
+        LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def F, ker_filtrationDiagonal]) := by rfl
+
+@[simp] theorem cohomologyZeroEquivIntersectionStep_apply (s : Cohomology E 0) :
+    (L.cohomologyZeroEquivIntersectionStep F c p hu hv s).val =
+      L.gluedLaurentEquiv ((E).presheaf.map (U).leTop.op (cohomologyZeroEquiv E s)) :=
+  L.cohomologyZeroEquivKer_apply A p hu hv s
+
+@[simp] theorem cohomologyZeroEquivIntersectionStep_symm_apply (w : intersectionStep F c) :
+    (E).presheaf.map (U).leTop.op (cohomologyZeroEquiv E
+      ((L.cohomologyZeroEquivIntersectionStep F c p hu hv).symm w)) =
+        L.gluedLaurentEquiv.symm w.val := by
+  rw [LinearEquiv.eq_symm_apply, ← cohomologyZeroEquivIntersectionStep_apply L F c p hu hv,
+    LinearEquiv.apply_symm_apply]
+
+variable (su : Surjective (LinearMap.pi fun i : Subtype p ↦ (F i.val (c i.val)).mkQ))
+    (sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (F i.val (c i.val)).mkQ))
+
+/-- If each chart admits simultaneous lifts, first cohomology is the
+cokernel of the filtration diagonal at the cut. -/
+def cokernelFiltrationDiagonalEquiv :
+    ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) ≃ₗ[R] Cohomology E 1 :=
+  (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def F c))) ≪≫ₗ
+    L.cokernelEquivCohomologyOne A p hu hv su sv
+
+theorem cokernelFiltrationDiagonalEquiv_def :
+    L.cokernelFiltrationDiagonalEquiv F c p hu hv su sv =
+      (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def F c))) ≪≫ₗ
+        L.cokernelEquivCohomologyOne A p hu hv su sv := by rfl
+
+theorem cokernelFiltrationDiagonalEquiv_mk (w z : M) (y : ∀ i, M ⧸ F i (c i))
+    (hw : ∀ i, p i → (F i (c i)).mkQ w = y i)
+    (hz : ∀ i, ¬p i → (F i (c i)).mkQ z = y i) :
+    L.cokernelFiltrationDiagonalEquiv F c p hu hv su sv (Submodule.Quotient.mk y) =
+      mayerVietorisBoundaryLinear E D(0) D(1) hU (L.gluedLaurentEquiv.symm (z - w)) := by
+  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
+  exact L.cokernelEquivCohomologyOne_mk A p hu hv su sv w z y hw hz
+
+@[simp] theorem cokernelFiltrationDiagonalEquiv_symm_boundary [DecidablePred p] (s : Γ(E, U)) :
+    (L.cokernelFiltrationDiagonalEquiv F c p hu hv su sv).symm
+      (mayerVietorisBoundaryLinear E D(0) D(1) hU s) =
+        Submodule.Quotient.mk (fun i ↦
+          if p i then 0 else (F i (c i)).mkQ (L.gluedLaurentEquiv s)) := by
+  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.symm_trans_apply,
+    cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply, LinearEquiv.symm_apply_eq,
+    Submodule.quotEquivOfEq_mk]
+
+include hu hv su sv in
+/-- The diagonal at a cut is surjective exactly when first cohomology vanishes. -/
+theorem surjective_filtrationDiagonal_iff_cohomologyOne :
+    Surjective (filtrationDiagonal F c) ↔ Subsingleton (Cohomology E 1) := by
+  rw [filtrationDiagonal_def]
+  exact L.surjective_iff_subsingleton_cohomologyOne A p hu hv su sv
 
 end PolynomialLattices
 

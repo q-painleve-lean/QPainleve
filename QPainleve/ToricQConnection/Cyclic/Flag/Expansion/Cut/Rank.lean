@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Vanishing
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Interval
 import QPainleve.Algebra.Module.Filtration.Diagonal.Rank
+import QPainleve.Order.Int
 
 /-!
 # The relative index of a cyclic cut
@@ -79,26 +80,18 @@ private theorem rank_add_sum_eq {c l : I → ℤ}
     (hl : Function.Surjective (filtrationDiagonal P l)) (x : PrimeSpectrum R) :
     (rankAtStalk (intersectionStep P c) x : ℤ) + ∑ b, c b * w b =
       (rankAtStalk (intersectionStep P l) x : ℤ) + ∑ b, l b * w b := by
-  obtain ⟨_, _⟩ := finite_projective_cutIntersection R D π s c hc
-  obtain ⟨_, _⟩ := finite_projective_cutIntersection R D π s l hl
+  obtain ⟨_, _⟩ := finite_projective_intersectionStep_cutRow R D π s c hc
+  obtain ⟨_, _⟩ := finite_projective_intersectionStep_cutRow R D π s l hl
   refine rankAtStalk_intersectionStep_add_sum_eq hc hl x fun b j _ ↦ ?_
   obtain ⟨hf, hp, hr⟩ := finite_projective_rankAtStalk_cutRow_grade R D π s b j
   exact ⟨cutRow_antitone R D π s b (by omega), hf, inferInstance, hr x⟩
-
-private theorem eq_of_eventually_affine {a b c : ℤ}
-    (h : ∀ᶠ n : ℤ in atTop, a + b * n = c) : a = c ∧ b = 0 := by
-  obtain ⟨n, hn, hn'⟩ :=
-    (h.and ((tendsto_atTop_add_const_right atTop 1 tendsto_id).eventually h)).exists
-  simp only [id_eq, mul_add, mul_one] at hn'
-  have hb : b = 0 := by omega
-  exact ⟨by simpa [hb] using hn, hb⟩
 
 variable (V : FiniteLocallyFreeSheaf (projectiveLine R))
 
 /-- The corrected kernel rank at every surjective cut recovers the
 degree on each fibre. The slope of the same calculation recovers the
 rank from the periods and multiplicities at either end. -/
-private theorem rankAtStalk_cutIntersection_and_fiberRank (g : E(k) ⊗ 𝒪(1) ≅ V.obj)
+private theorem rankAtStalk_intersectionStep_cutRow_and_fiberRank (g : E(k) ⊗ 𝒪(1) ≅ V.obj)
     (c : I → ℤ) (hc : Function.Surjective (filtrationDiagonal P c))
     (x : PrimeSpectrum R) :
     (rankAtStalk (intersectionStep P c) x : ℤ) =
@@ -108,9 +101,9 @@ private theorem rankAtStalk_cutIntersection_and_fiberRank (g : E(k) ⊗ 𝒪(1) 
       fiberDegree V x + ∑ b, k b * w b =
         (rankAtStalk (intersectionStep P c) x : ℤ) + ∑ b, c b * w b ∧
       (fiberRank V x : ℤ) - ∑ b, period(e) b * w b = 0 := by
-    apply eq_of_eventually_affine
+    apply Int.eq_of_eventually_affine
     filter_upwards [eventually_surjective_filtrationDiagonal_cutRow R D π s k e,
-      eventually_rankAtStalk_cutIntersection R D π s k V g e] with n hn hr
+      eventually_rankAtStalk_intersectionStep_cutRow R D π s k V g e] with n hn hr
     rw [← rank_add_sum_eq R D π s hn hc x, hr x]
     simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
     ring
@@ -125,12 +118,12 @@ private theorem rankAtStalk_cutIntersection_and_fiberRank (g : E(k) ⊗ 𝒪(1) 
 
 /-- The rank at every surjective cut, measured from any reference cut
 whose twist by one is the given bundle. -/
-theorem rankAtStalk_cutIntersection_eq (g : E(k) ⊗ 𝒪(1) ≅ V.obj)
+theorem rankAtStalk_intersectionStep_cutRow_eq (g : E(k) ⊗ 𝒪(1) ≅ V.obj)
     (c : I → ℤ) (hc : Function.Surjective (filtrationDiagonal P c))
     (x : PrimeSpectrum R) :
     (rankAtStalk (intersectionStep P c) x : ℤ) =
       fiberDegree V x - ∑ b, (c b - k b) * w b :=
-  (rankAtStalk_cutIntersection_and_fiberRank R D π s k V g c hc x).1
+  (rankAtStalk_intersectionStep_cutRow_and_fiberRank R D π s k V g c hc x).1
 
 /-- Each end separately recovers the rank of the given bundle from
 its periods and ordered multiplicities. -/
@@ -139,6 +132,6 @@ theorem fiberRank_eq_sum_period_mul (g : E(k) ⊗ 𝒪(1) ≅ V.obj)
     fiberRank V x = ∑ j, m e j * ∑ l, d e j l := by
   obtain ⟨n, hn⟩ :=
     (eventually_surjective_filtrationDiagonal_cutRow_sub R D π s k).exists
-  exact (rankAtStalk_cutIntersection_and_fiberRank R D π s k V g _ hn x).2 e
+  exact (rankAtStalk_intersectionStep_cutRow_and_fiberRank R D π s k V g _ hn x).2 e
 
 end QPainleve.ToricQConnection.CyclicEndFlag

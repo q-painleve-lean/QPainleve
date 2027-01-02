@@ -64,14 +64,11 @@ local notation "C(" l ")" => cutPolynomialLattices R D π (fun i j ↦ l (Sigma.
 local notation "E(" l ")" =>
   ObjectProperty.FullSubcategory.obj (PolynomialLattices.bundle C(l))
 
-private theorem not_zero_iff_one {i : Fin 2} : (¬ i = 0) ↔ i = 1 := by omega
-
 local notation "pos" => fun b : I ↦ Sigma.fst b = 0
-local notation "Aₖ" => fun b ↦ P b (k b)
 local notation "neg" => fun b : I ↦ ¬Sigma.fst b = 0
 local notation "su" => surjective_pi_mkQ_cutRow_subtype R D π s k pos 0 (fun _ ↦ id)
 local notation "sv" => surjective_pi_mkQ_cutRow_subtype R D π s k neg 1
-  (fun _ ↦ not_zero_iff_one.mp)
+  (fun _ ↦ Fin.eq_one_of_ne_zero _)
 
 private theorem mem_zero_chart (x : Γ(M, U(R))) :
     (∀ b : I, b.1 = 0 → x ∈ P b (k b)) ↔ x ∈ (C(k)).chart 0 := by
@@ -85,22 +82,20 @@ local notation "h₀" => mem_zero_chart R D π s k
 local notation "h₁" => mem_infty_chart R D π s k
 
 /-- Global sections in the original torus coordinates. -/
-def cohomologyZeroEquivCutIntersection :
+def cohomologyZeroEquivIntersectionStep :
     Cohomology E(k) 0 ≃ₗ[R] intersectionStep P k :=
-  ((C(k)).cohomologyZeroEquivKer Aₖ pos h₀ h₁).trans
-    (LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal]))
+  (C(k)).cohomologyZeroEquivIntersectionStep P k pos h₀ h₁
 
-@[simp] theorem cohomologyZeroEquivCutIntersection_apply (x : Cohomology E(k) 0) :
-    (cohomologyZeroEquivCutIntersection R D π s k x).val =
+@[simp] theorem cohomologyZeroEquivIntersectionStep_apply (x : Cohomology E(k) 0) :
+    (cohomologyZeroEquivIntersectionStep R D π s k x).val =
       (C(k)).gluedLaurentEquiv ((E(k)).presheaf.map (U(R)).leTop.op (cohomologyZeroEquiv E(k) x)) :=
-  (C(k)).cohomologyZeroEquivKer_apply Aₖ pos h₀ h₁ x
+  (C(k)).cohomologyZeroEquivIntersectionStep_apply P k pos h₀ h₁ x
 
-@[simp] theorem cohomologyZeroEquivCutIntersection_symm_apply (w : intersectionStep P k) :
+@[simp] theorem cohomologyZeroEquivIntersectionStep_symm_apply (w : intersectionStep P k) :
     (E(k)).presheaf.map (U(R)).leTop.op (cohomologyZeroEquiv E(k)
-      ((cohomologyZeroEquivCutIntersection R D π s k).symm w)) =
-        (C(k)).gluedLaurentEquiv.symm w.val := by
-  rw [LinearEquiv.eq_symm_apply, ← cohomologyZeroEquivCutIntersection_apply R D π s k,
-    LinearEquiv.apply_symm_apply]
+      ((cohomologyZeroEquivIntersectionStep R D π s k).symm w)) =
+        (C(k)).gluedLaurentEquiv.symm w.val :=
+  (C(k)).cohomologyZeroEquivIntersectionStep_symm_apply P k pos h₀ h₁ w
 
 local notation "δ" => mayerVietorisBoundaryLinear E(k) D(R,0) D(R,1) (basicOpen_coord_sup_eq_top R)
 
@@ -108,43 +103,38 @@ local notation "δ" => mayerVietorisBoundaryLinear E(k) D(R,0) D(R,1) (basicOpen
 all intermediate positions and arbitrary signed degrees. -/
 def cutCokernelEquivCohomologyOne :
     ((∀ b, Γ(M, U(R)) ⧸ P b (k b)) ⧸ range (filtrationDiagonal P k)) ≃ₗ[R] Cohomology E(k) 1 :=
-  (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P k))) ≪≫ₗ
-    (C(k)).cokernelEquivCohomologyOne Aₖ pos h₀ h₁ su sv
+  (C(k)).cokernelFiltrationDiagonalEquiv P k pos h₀ h₁ su sv
 
 theorem cutCokernelEquivCohomologyOne_mk (w z : Γ(M, U(R))) (y : (∀ b, Γ(M, U(R)) ⧸ P b (k b)))
     (hw : ∀ b : I, b.1 = 0 → (P b (k b)).mkQ w = y b)
     (hz : ∀ b : I, b.1 = 1 → (P b (k b)).mkQ z = y b) :
     cutCokernelEquivCohomologyOne R D π s k (Submodule.Quotient.mk y) =
-      δ ((C(k)).gluedLaurentEquiv.symm (z - w)) := by
-  rw [cutCokernelEquivCohomologyOne, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
-  exact (C(k)).cokernelEquivCohomologyOne_mk Aₖ pos h₀ h₁ su sv w z y hw
-    (fun b hb ↦ hz b (not_zero_iff_one.mp hb))
+      δ ((C(k)).gluedLaurentEquiv.symm (z - w)) :=
+  (C(k)).cokernelFiltrationDiagonalEquiv_mk P k pos h₀ h₁ su sv w z y hw
+    (fun b hb ↦ hz b (Fin.eq_one_of_ne_zero _ hb))
 
 /-- A boundary is represented by the principal parts of the section
 at infinity and zero principal parts at zero. -/
 @[simp] theorem cutCokernelEquivCohomologyOne_symm_boundary (x : Γ(E(k), U(R))) :
     (cutCokernelEquivCohomologyOne R D π s k).symm (δ x) =
       Submodule.Quotient.mk (fun b ↦
-        if b.1 = 0 then 0 else (P b (k b)).mkQ ((C(k)).gluedLaurentEquiv x)) := by
-  rw [cutCokernelEquivCohomologyOne, LinearEquiv.symm_trans_apply,
-    PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
-    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+        if b.1 = 0 then 0 else (P b (k b)).mkQ ((C(k)).gluedLaurentEquiv x)) :=
+  (C(k)).cokernelFiltrationDiagonalEquiv_symm_boundary P k pos h₀ h₁ su sv x
 
 /-- The diagonal admits simultaneous lifts exactly at the acyclic cuts. -/
 theorem surjective_filtrationDiagonal_cutRow_iff :
-    Function.Surjective (filtrationDiagonal P k) ↔ Subsingleton (Cohomology E(k) 1) := by
-  rw [filtrationDiagonal_def]
-  exact (C(k)).surjective_iff_subsingleton_cohomologyOne Aₖ pos h₀ h₁ su sv
+    Function.Surjective (filtrationDiagonal P k) ↔ Subsingleton (Cohomology E(k) 1) :=
+  (C(k)).surjective_filtrationDiagonal_iff_cohomologyOne P k pos h₀ h₁ su sv
 
 /-- At every surjective cut the common intersection is a vector bundle,
 even when the dimensions at different points of the base vary. -/
-theorem finite_projective_cutIntersection
+theorem finite_projective_intersectionStep_cutRow
     (h : Function.Surjective (filtrationDiagonal P k)) :
     Module.Finite R (intersectionStep P k) ∧ Module.Projective R (intersectionStep P k) := by
   obtain ⟨hf, hp, _⟩ :=
     finite_projective_cohomology_zero_and_baseChange_of_subsingleton_cohomology_one R
       (C(k)).bundle ((surjective_filtrationDiagonal_cutRow_iff R D π s k).mp h)
-  let e := cohomologyZeroEquivCutIntersection R D π s k
+  let e := cohomologyZeroEquivIntersectionStep R D π s k
   exact ⟨Module.Finite.equiv e, Module.Projective.of_equiv e⟩
 
 end QPainleve.ToricQConnection.CyclicEndFlag

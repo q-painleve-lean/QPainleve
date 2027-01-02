@@ -72,17 +72,33 @@ def cutRow (b : Σ i, ι i) (n : ℤ) : Submodule R Γ(M, U(R)) :=
 
 local notation "P" => cutRow R D π s
 
+/-- Increasing the flag position relaxes the bound at that component. -/
+theorem cutRow_mono_position {v : ∀ i j, Fin (r i j + 1)} (b : I) (n : ℤ)
+    (h : s b.1 b.2 ≤ v b.1 b.2) : P b n ≤ cutRow R D π v b n :=
+  (D b.1 b.2).expansionStep_monotone _ n h
+
 @[simp] theorem mem_cutRow (b : I) (n : ℤ) (x : Γ(M, U(R))) :
     x ∈ P b n ↔ π b.1 (torusExpansion R M b.1 x) b.2 ∈
       (D b.1 b.2).lattice n (s b.1 b.2) := by
   simp only [cutRow, mem_expansionStep, LinearMap.comp_apply, LinearMap.proj_apply,
     torusExpansionComponents_apply, LinearEquiv.coe_toLinearMap]
 
+theorem cutRow_eq_expansionStep (b : I) (n : ℤ) :
+    P b n = (D b.1 b.2).expansionStep
+      (torusExpansionComponents R b.1 ((LinearMap.proj b.2).comp (π b.1).toLinearMap))
+      n (s b.1 b.2) := by
+  ext x
+  simp
+
 theorem cutRow_antitone (b : I) : Antitone (P b) :=
   (D b.1 b.2).expansionStep_antitone _ _
 
 @[simp] theorem iSup_cutRow (b : I) : ⨆ n, P b n = ⊤ :=
   (D b.1 b.2).iSup_expansionStep _ _
+
+@[simp] theorem iInf_cutRow (b : I) :
+    ⨅ n, P b n = LinearMap.ker ((LinearMap.proj b.2).comp f(b.1)) :=
+  (D b.1 b.2).iInf_expansionStep _ _
 
 variable (k : (Σ i, ι i) → ℤ)
 

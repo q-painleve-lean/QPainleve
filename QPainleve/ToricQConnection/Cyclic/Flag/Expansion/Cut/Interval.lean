@@ -66,12 +66,8 @@ theorem finite_projective_rankAtStalk_cutRow_grade (b : I) (k : ℤ) :
     ((span_range_torusExpansionComponents R b.1 g).trans (LinearMap.range_eq_top.mpr hs))
     k 1 (s b.1 b.2) (s b.1 b.2)
   simp only [cyclicJetRank_self, one_mul] at H
-  have he (n : ℤ) : P b n = (D b.1 b.2).expansionStep
-      (torusExpansionComponents R b.1 g) n (s b.1 b.2) := by
-    ext x
-    simp [g]
   dsimp only
-  rw [he, he]
+  rw [cutRow_eq_expansionStep, cutRow_eq_expansionStep]
   exact H
 
 end QPainleve.ToricQConnection.CyclicEndFlag

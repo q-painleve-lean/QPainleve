@@ -48,6 +48,26 @@ theorem eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add :
   rw [FiniteLocallyFreeSheaf.rank_pullback_apply] at he
   exact he
 
+/-- The sections of a bundle whose twist by one is the given bundle have
+eventual rank equal to the fibre degree plus the twist times the fibre rank. -/
+theorem eventually_rankAtStalk_twist {B : (projectiveLine R).Modules}
+    (g : B ⊗ 𝒪(R,1) ≅ E.obj) :
+    ∀ᶠ n : ℤ in atTop, ∀ x : PrimeSpectrum R,
+      (rankAtStalk (R := R) (Cohomology (B ⊗ 𝒪(R,n)) 0) x : ℤ) =
+        fiberDegree E x + fiberRank E x * n := by
+  have ht : Tendsto (fun n : ℤ ↦ n - 1) atTop atTop :=
+    tendsto_atTop_add_const_right atTop (-1) tendsto_id
+  filter_upwards [ht.eventually (eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add E)]
+    with n hn
+  let h : E.obj ⊗ 𝒪(R,n - 1) ≅ B ⊗ 𝒪(R,n) :=
+    whiskerRightIso g.symm _ ≪≫ α_ _ _ _ ≪≫
+      whiskerLeftIso _ (Proj.twistingSheaf.tensorObjIso (coord R) (coord_mem R)
+        (iSup_basicOpen_coord_eq_top R) 1 (n - 1)) ≪≫
+      eqToIso (congrArg (fun z ↦ B ⊗ 𝒪(R,z)) (show 1 + (n - 1) = n by omega))
+  intro x
+  rw [← rankAtStalk_eq_of_equiv (cohomologyBaseLinearEquivOfIso R h 0)]
+  simpa only [sub_add_cancel] using hn x
+
 /-- The rise in the rank of the section module from one twist to the next
 is precisely the bundle rank. -/
 theorem eventually_rankAtStalk_cohomology_zero_add_one :

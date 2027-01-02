@@ -130,8 +130,7 @@ theorem IsDiagonal.twistIso_def :
 def IsDiagonal.cohomologyZeroTwistEquiv (hb : ∀ i, b i ≠ 0) :
     Cohomology (E(c) ⊗ 𝒪(r + s)) 0 ≃ₗ[R] intersectionStep P c' := by
   refine cohomologyBaseLinearEquivOfIso R (IsDiagonal.twistIso hs hL c r s) 0 ≪≫ₗ
-    (L c').cohomologyZeroEquivKer (fun i ↦ P i (c' i)) (fun i ↦ 0 < b i) ?_ ?_ ≪≫ₗ
-      LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal])
+    (L c').cohomologyZeroEquivIntersectionStep P c' (fun i ↦ 0 < b i) ?_ ?_
   · exact hL.forall_mem_iff_mem_chart_zero c'
   · exact hL.forall_mem_iff_mem_chart_one hb c'
 
@@ -170,8 +169,8 @@ theorem IsDiagonal.eq_twistIso_iff :
         (L c).gluedLaurentEquiv ((untwist) ((E(c) ⊗ 𝒪(r + s)).presheaf.map (U).leTop.op
           (cohomologyZeroEquiv _ z))) := by
   intro z
-  rw [IsDiagonal.cohomologyZeroTwistEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    LinearEquiv.coe_ofEq_apply, cohomologyZeroEquivKer_apply, cohomologyBaseLinearEquivOfIso_apply,
+  rw [IsDiagonal.cohomologyZeroTwistEquiv, LinearEquiv.trans_apply,
+    cohomologyZeroEquivIntersectionStep_apply, cohomologyBaseLinearEquivOfIso_apply,
     cohomologyMapBaseLinear_apply, cohomologyZeroEquiv_naturality, ← Hom.naturality_apply,
     IsDiagonal.gluedLaurentEquiv_twistIso_hom_app]
 
@@ -205,17 +204,22 @@ local notation "ob" =>
       (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
       (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
 
+local notation "obCut" => PolynomialLattices.cokernelFiltrationDiagonalEquiv (L c') P c'
+  (fun i ↦ 0 < b i) (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
+  (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
+
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivTwist :
     ((∀ i, M ⧸ P i (c' i)) ⧸ range (filtrationDiagonal P c')) ≃ₗ[R]
       Cohomology (E(c) ⊗ 𝒪(r + s)) 1 :=
-  (ob) ≪≫ₗ
+  (obCut) ≪≫ₗ
     (cohomologyBaseLinearEquivOfIso R (τ) 1).symm
 
 theorem cokernelFiltrationDiagonalEquivTwist_def :
     cokernelFiltrationDiagonalEquivTwist hs hL c r s hb su sv =
       (ob) ≪≫ₗ
-        (cohomologyBaseLinearEquivOfIso R (τ) 1).symm := by rfl
+        (cohomologyBaseLinearEquivOfIso R (τ) 1).symm := by
+  rw [cokernelFiltrationDiagonalEquivTwist, cokernelFiltrationDiagonalEquiv_def]
 
 /-- Transporting a twisted class to the shifted cut recovers the original obstruction. -/
 @[simp]
@@ -249,9 +253,8 @@ theorem cokernelFiltrationDiagonalEquivTwist_mk
       (Submodule.Quotient.mk y) =
         mayerVietorisBoundaryLinear _ D(0) D(1) (basicOpen_coord_sup_eq_top R)
           ((untwist).symm ((L c).gluedLaurentEquiv.symm (z - w))) := by
-  rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.trans_apply,
-    LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
-    cokernelEquivCohomologyOne_mk _ _ _ _ _ _ _ w z y hw
+  rw [cokernelFiltrationDiagonalEquivTwist, LinearEquiv.trans_apply,
+    cokernelFiltrationDiagonalEquiv_mk _ _ _ _ _ _ _ _ w z y hw
       (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i))),
     LinearEquiv.symm_apply_eq, cohomologyBaseLinearEquivOfIso_apply,
     cohomologyMapBaseLinear_apply, ← cohomologyMapLinear_apply,
@@ -271,12 +274,10 @@ principal parts on the negative indices. -/
         Submodule.Quotient.mk (fun i ↦
           if b i < 0 then (P i (c' i)).mkQ ((L c).gluedLaurentEquiv ((untwist) z))
           else 0) := by
-  rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.symm_trans_apply,
+  rw [cokernelFiltrationDiagonalEquivTwist, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply, cohomologyMapBaseLinear_apply,
     ← cohomologyMapLinear_apply, mayerVietorisBoundaryLinear_naturality,
-    LinearEquiv.symm_trans_apply, cokernelEquivCohomologyOne_symm_boundary,
-    gluedLaurentEquiv_twistIso_hom_app, toCokernelPi_apply, LinearEquiv.symm_apply_eq,
-    Submodule.quotEquivOfEq_mk]
+    cokernelFiltrationDiagonalEquiv_symm_boundary, gluedLaurentEquiv_twistIso_hom_app]
   congr 1
   funext i
   have := hb i

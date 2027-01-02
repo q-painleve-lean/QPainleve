@@ -96,7 +96,7 @@ theorem eventually_surjective_filtrationDiagonal_cutRow (e : Fin 2) :
 /-- A fixed sufficiently low constant bound suffices for every flag
 position and all weaker cuts. At each such cut the kernel is finite
 projective, including over a nonreduced base. -/
-theorem exists_surjective_finite_projective_cutRow :
+theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_cutRow :
     ∃ n : ℕ, ∀ l : I → ℤ, (∀ b, l b ≤ -(n : ℤ)) → ∀ v : ∀ i j, Fin (r i j + 1),
       Function.Surjective (filtrationDiagonal (cutRow R D π v) l) ∧
         Module.Finite R (intersectionStep (cutRow R D π v) l) ∧
@@ -108,21 +108,20 @@ theorem exists_surjective_finite_projective_cutRow :
   refine ⟨n, ?_⟩
   intro l hl v
   suffices hs : Function.Surjective (filtrationDiagonal (cutRow R D π v) l) from
-    ⟨hs, finite_projective_cutIntersection R D π v l hs⟩
+    ⟨hs, finite_projective_intersectionStep_cutRow R D π v l hs⟩
   rw [filtrationDiagonal_def] at hz ⊢
   refine Subquotient.surjective_pi_mkQ_of_le _ _ ?_ hz
   intro b
   have he : l b ≤ c b := (hl b).trans (hn b)
-  refine (cutRow_antitone R D π w b he).trans ?_
-  intro x hx
-  rw [mem_cutRow] at hx ⊢
-  exact (D b.1 b.2).lattice_right_monotone _ (Fin.zero_le _) hx
+  exact (cutRow_antitone R D π w b he).trans
+    (cutRow_mono_position R D π w b _ (Fin.zero_le _))
 
 /-- Every sufficiently deep uniform translation of any reference cut
 has surjective diagonal. -/
 theorem eventually_surjective_filtrationDiagonal_cutRow_sub :
     ∀ᶠ n : ℕ in atTop, Function.Surjective (filtrationDiagonal P (fun b ↦ k b - n)) := by
-  obtain ⟨z, hz⟩ := exists_surjective_finite_projective_cutRow R D π
+  obtain ⟨z, hz⟩ :=
+    exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_cutRow R D π
   obtain ⟨n, hn⟩ := Int.exists_forall_sub_mul_le (l := k) (c := fun _ ↦ -(z : ℤ))
     (b := fun _ ↦ 1) (by simp)
   filter_upwards [eventually_ge_atTop n] with l hl
@@ -130,36 +129,18 @@ theorem eventually_surjective_filtrationDiagonal_cutRow_sub :
 
 variable (V : FiniteLocallyFreeSheaf (projectiveLine R))
 
-private theorem eventually_rankAtStalk_twist {B : (projectiveLine R).Modules}
-    (g : B ⊗ 𝒪(1) ≅ V.obj) :
-    ∀ᶠ n : ℤ in atTop, ∀ x : PrimeSpectrum R,
-      (rankAtStalk (R := R) (Cohomology (B ⊗ 𝒪(n)) 0) x : ℤ) =
-        fiberDegree V x + fiberRank V x * n := by
-  have ht : Tendsto (fun n : ℤ ↦ n - 1) atTop atTop :=
-    tendsto_atTop_add_const_right atTop (-1) tendsto_id
-  filter_upwards [ht.eventually (eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add V)]
-    with n hn
-  let h : V.obj ⊗ 𝒪(n - 1) ≅ B ⊗ 𝒪(n) :=
-    whiskerRightIso g.symm _ ≪≫ α_ _ _ _ ≪≫
-      whiskerLeftIso _ (Proj.twistingSheaf.tensorObjIso (coord R) (coord_mem R)
-        (iSup_basicOpen_coord_eq_top R) 1 (n - 1)) ≪≫
-      eqToIso (congrArg (fun z ↦ B ⊗ 𝒪(z)) (show 1 + (n - 1) = n by omega))
-  intro x
-  rw [← rankAtStalk_eq_of_equiv (cohomologyBaseLinearEquivOfIso R h 0)]
-  simpa only [sub_add_cancel] using hn x
-
 /-- If the bundle at the reference cut is the negative twist of `V`,
 moving that cut down by `n` periods at one end gives the Hilbert
 polynomial of `V` at `n - 1`. The bound works simultaneously at all
 primes, with no constancy assumption on the fibre invariants. -/
-theorem eventually_rankAtStalk_cutIntersection (g : E(k) ⊗ 𝒪(1) ≅ V.obj) (e : Fin 2) :
+theorem eventually_rankAtStalk_intersectionStep_cutRow (g : E(k) ⊗ 𝒪(1) ≅ V.obj) (e : Fin 2) :
     ∀ᶠ n : ℤ in atTop, ∀ x : PrimeSpectrum R,
       (rankAtStalk (intersectionStep P shift(e,n)) x : ℤ) =
         fiberDegree V x + fiberRank V x * n := by
-  filter_upwards [eventually_rankAtStalk_twist R V g] with n hn
+  filter_upwards [eventually_rankAtStalk_twist V g] with n hn
   obtain ⟨f⟩ := nonempty_iso_shift R D π s k e n
   let u := (cohomologyBaseLinearEquivOfIso R f 0).trans
-    (cohomologyZeroEquivCutIntersection R D π s shift(e,n))
+    (cohomologyZeroEquivIntersectionStep R D π s shift(e,n))
   intro x
   rw [← rankAtStalk_eq_of_equiv u]
   exact hn x
