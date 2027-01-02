@@ -42,10 +42,12 @@ theorem existsUnique_smul_eq_of_isAffineOpen
         a • (pullback (p T)).map f = (pullback (p T)).map g →
         b • (pullback (p T)).map f = (pullback (p T)).map g → a = b) :
     ∃! c : R, c • f = g :=
-  of_isAffineOpen_witness
-    (C := fun (T : Type u) [CommRing T] [Algebra R T] ↦ T)
-    (P := fun (T : Type u) [CommRing T] [Algebra R T] (a : T) ↦
-      a • (pullback (p T)).map f = (pullback (p T)).map g)
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∃ c : T, c • (pullback (p T)).map f = (pullback (p T)).map g)
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∀ a b : T, a • (pullback (p T)).map f = (pullback (p T)).map g →
+        b • (pullback (p T)).map f = (pullback (p T)).map g → a = b)
     (fun A ↦ existsUnique_smul_eq_of_faithfullyFlat_pi Y p hp A) hl
 
 /-- A unit relating two morphisms descends if it exists on affine neighbourhoods
@@ -60,10 +62,12 @@ theorem existsUnique_units_smul_eq_of_isAffineOpen
         (a : T) • (pullback (p T)).map f = (pullback (p T)).map g →
         (b : T) • (pullback (p T)).map f = (pullback (p T)).map g → a = b) :
     ∃! c : Rˣ, (c : R) • f = g :=
-  of_isAffineOpen_witness
-    (C := fun (T : Type u) [CommRing T] [Algebra R T] ↦ Tˣ)
-    (P := fun (T : Type u) [CommRing T] [Algebra R T] (a : Tˣ) ↦
-      (a : T) • (pullback (p T)).map f = (pullback (p T)).map g)
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∃ c : Tˣ, (c : T) • (pullback (p T)).map f = (pullback (p T)).map g)
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∀ a b : Tˣ, (a : T) • (pullback (p T)).map f = (pullback (p T)).map g →
+        (b : T) • (pullback (p T)).map f = (pullback (p T)).map g → a = b)
     (fun A ↦ existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp A) hl
 
 end AlgebraicGeometry.Scheme.Modules

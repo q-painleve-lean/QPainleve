@@ -82,21 +82,18 @@ theorem exists_finset_faithfullyFlat_pi_of_isAffineOpen {R : Type u} {ι : Type*
 
 open scoped TensorProduct in
 /-- Any conclusion that descends along finite faithfully flat products of
-coordinate algebras holds once a witness exists on affine neighbourhoods of
-every point and is unique after flat extensions of each neighbourhood. -/
-theorem of_isAffineOpen_witness {R : Type u} [CommRing R]
-    {C : ∀ (T : Type u) [CommRing T] [Algebra R T], Type*}
-    {P : ∀ (T : Type u) [CommRing T] [Algebra R T], C T → Prop} {Q : Prop}
+coordinate algebras holds once `P₁` holds on affine neighbourhoods of every
+point and `P₂` holds after flat extensions of each neighbourhood. -/
+theorem elim_of_faithfullyFlat_pi_of_isAffineOpen {R : Type u} [CommRing R]
+    {P₁ P₂ : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {Q : Prop}
     (glue : ∀ {ι : Type u} [Finite ι] (A : ι → Type u)
       [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)],
-      (∀ i, ∃ a : C (A i), P (A i) a) →
-      (∀ i j (a b : C (A i ⊗[R] A j)), P (A i ⊗[R] A j) a → P (A i ⊗[R] A j) b → a = b) → Q)
+      (∀ i, P₁ (A i)) → (∀ i j, P₂ (A i ⊗[R] A j)) → Q)
     (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
       let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
-      (∃ c : C A, P A c) ∧
-      ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
-        [Module.Flat A T] (a b : C T), P T a → P T b → a = b) :
+      P₁ A ∧ ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T], P₂ T) :
     Q := by
   choose U hx hu hU using hl
   let A (i : Spec (.of R)) : Type u := Γ(Spec (.of R), U i)

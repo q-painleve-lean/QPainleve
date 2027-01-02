@@ -132,11 +132,14 @@ theorem existsUnique_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
         scalarHom (D.obj E) a ≫ D.map i = D.map j →
         scalarHom (D.obj E) b ≫ D.map i = D.map j → a = b) :
     ∃! c : R, scalarHom E c ≫ i = j :=
-  of_isAffineOpen_witness
-    (C := fun (T : Type u) [CommRing T] [Algebra R T] ↦ T)
-    (P := fun (T : Type u) [CommRing T] [Algebra R T] (c : T) ↦
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       let D := pullback (p T) (e T) I
-      scalarHom (D.obj E) (c : T) ≫ D.map i = D.map j)
+      ∃ c : T, scalarHom (D.obj E) c ≫ D.map i = D.map j)
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∀ a b : T, let D := pullback (p T) (e T) I
+        scalarHom (D.obj E) a ≫ D.map i = D.map j →
+        scalarHom (D.obj E) b ≫ D.map i = D.map j → a = b)
     (fun A ↦ existsUnique_scalarHom_comp_eq_of_faithfullyFlat_pi E Y p τ e A i j
       (fun T _ ↦ T) (fun _ _ ↦ id)
       (Scheme.Modules.existsUnique_smul_eq_of_faithfullyFlat_pi Y p hp A)) hl
@@ -155,11 +158,14 @@ theorem existsUnique_unit_scalarHom_comp_eq_of_isAffineOpen (i j : E ⟶ F)
         scalarHom (D.obj E) (a : T) ≫ D.map i = D.map j →
         scalarHom (D.obj E) (b : T) ≫ D.map i = D.map j → a = b) :
     ∃! c : Rˣ, scalarHom E (c : R) ≫ i = j :=
-  of_isAffineOpen_witness
-    (C := fun (T : Type u) [CommRing T] [Algebra R T] ↦ Tˣ)
-    (P := fun (T : Type u) [CommRing T] [Algebra R T] (c : Tˣ) ↦
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       let D := pullback (p T) (e T) I
-      scalarHom (D.obj E) (c : T) ≫ D.map i = D.map j)
+      ∃ c : Tˣ, scalarHom (D.obj E) (c : T) ≫ D.map i = D.map j)
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      ∀ a b : Tˣ, let D := pullback (p T) (e T) I
+        scalarHom (D.obj E) (a : T) ≫ D.map i = D.map j →
+        scalarHom (D.obj E) (b : T) ≫ D.map i = D.map j → a = b)
     (fun A ↦ existsUnique_scalarHom_comp_eq_of_faithfullyFlat_pi E Y p τ e A i j
       (fun T _ ↦ Tˣ) (fun _ _ ↦ Units.val)
       (Scheme.Modules.existsUnique_units_smul_eq_of_faithfullyFlat_pi Y p hp A)) hl
@@ -176,16 +182,15 @@ theorem bijective_scalarHom_of_isAffineOpen
         [Module.Flat A T],
         let D := pullback (p T) (e T) I
         Function.Injective (scalarHom (D.obj E) (R := T))) :
-    Function.Bijective (scalarHom E (R := R)) := by
-  rw [bijective_scalarHom_iff_existsUnique E (Iso.refl E)]
-  intro j
-  apply existsUnique_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e
-  intro x
-  obtain ⟨U, hx, hu, h⟩ := hl x
-  refine ⟨U, hx, hu, ?_⟩
-  intro A _ D
-  simp only [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id]
-  exact ⟨h.1 (D.map j), fun T _ _ _ _ _ _ _ ha hb ↦ h.2 T (ha.trans hb.symm)⟩
+    Function.Bijective (scalarHom E (R := R)) :=
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      let D := pullback (p T) (e T) I
+      Function.Surjective (scalarHom (D.obj E) (R := T)))
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      let D := pullback (p T) (e T) I
+      Function.Injective (scalarHom (D.obj E) (R := T)))
+    (fun A ↦ bijective_scalarHom_of_faithfullyFlat_pi E Y p hp τ e A) hl
 
 /-- Surjectivity on affine neighbourhoods and injectivity after flat extension
 suffice for bijectivity of the global action. -/
@@ -199,21 +204,14 @@ theorem bijective_scalarAut_of_isAffineOpen
         [Module.Flat A T],
         let D := pullback (p T) (e T) I
         Function.Injective (scalarAut (D.obj E) T)) :
-    Function.Bijective (scalarAut E R) := by
-  rw [bijective_scalarAut_iff_existsUnique E (Iso.refl E)]
-  intro j
-  apply existsUnique_unit_scalarHom_comp_eq_of_isAffineOpen E Y p hp τ e
-  intro x
-  obtain ⟨U, hx, hu, h⟩ := hl x
-  refine ⟨U, hx, hu, ?_⟩
-  intro A _ D
-  refine ⟨?_, ?_⟩
-  · obtain ⟨c, hc⟩ := h.1 (D.mapAut E (.of j))
-    refine ⟨c, ?_⟩
-    rw [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id, ← scalarAut_hom]
-    exact congrArg (fun a ↦ a.asIso.hom) hc
-  · intro T _ _ _ _ _ a b D' ha hb
-    rw [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.comp_id, ← scalarAut_hom] at ha hb
-    exact h.2 T (Aut.ext (Iso.ext (ha.trans hb.symm)))
+    Function.Bijective (scalarAut E R) :=
+  elim_of_faithfullyFlat_pi_of_isAffineOpen
+    (P₁ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      let D := pullback (p T) (e T) I
+      Function.Surjective (scalarAut (D.obj E) T))
+    (P₂ := fun (T : Type u) [CommRing T] [Algebra R T] ↦
+      let D := pullback (p T) (e T) I
+      Function.Injective (scalarAut (D.obj E) T))
+    (fun A ↦ bijective_scalarAut_of_faithfullyFlat_pi E Y p hp τ e A) hl
 
 end TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
