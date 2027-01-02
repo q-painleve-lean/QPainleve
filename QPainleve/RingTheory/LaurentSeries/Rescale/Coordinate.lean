@@ -20,6 +20,11 @@ namespace QPainleve.LaurentSeries
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [Module R⸨X⸩ M] [IsScalarTower R R⸨X⸩ M]
 
+/-- Rescaling Laurent series fixes the coefficient ring. -/
+@[simp] theorem rescale_algebraMap_coeff (p : Rˣ) (r : R) :
+    rescale p (algebraMap R R⸨X⸩ r) = algebraMap R R⸨X⸩ r := by
+  rw [TauCeti.LaurentSeries.algebraMap_eq_C, TauCeti.LaurentSeries.rescale_C]
+
 /-- Multiplication by the formal coordinate on the punctured module,
 viewed over the coefficient ring. -/
 def coordinate (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
