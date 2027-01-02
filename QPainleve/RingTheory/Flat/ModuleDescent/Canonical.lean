@@ -38,6 +38,9 @@ noncomputable def baseChange : ModuleDescent R S (S ⊗[R] M) where
     | tmul s m => simp
     | add x y hx hy => simp only [map_add, hx, hy]
 
+theorem baseChange_coaction :
+    (baseChange R S M).coaction = (TensorProduct.mk R S M 1).baseChange S := by rfl
+
 @[simp] theorem baseChange_coaction_tmul (s : S) (m : M) :
     (baseChange R S M).coaction (s ⊗ₜ[R] m) = s ⊗ₜ[R] (1 ⊗ₜ[R] m) :=
   (rfl)
