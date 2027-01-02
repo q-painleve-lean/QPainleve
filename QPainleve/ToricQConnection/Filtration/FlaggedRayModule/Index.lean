@@ -35,8 +35,11 @@ local notation "D" => fun i ↦ Finset.sum Finset.univ (d i)
 variable [Fintype ι]
 
 /-- Affine families of index `e`, using a common nonpositive bound. -/
-@[expose] def hasIndex (e : ℤ) : ObjectProperty (FlaggedRayModule.{u, w} o h q v t d) :=
+def hasIndex (e : ℤ) : ObjectProperty (FlaggedRayModule.{u, w} o h q v t d) :=
   fun W ↦ HasDiagonalIndex W.underlying.step D e
+
+theorem hasIndex_iff (e : ℤ) :
+    hasIndex e X ↔ HasDiagonalIndex X.underlying.step D e := by rfl
 
 local notation "I(" e ")" => hasIndex (o := o) (h := h) (q := q) (v := v) (t := t) (d := d) e
 
@@ -46,13 +49,13 @@ instance (e : ℤ) : (I(e)).IsClosedUnderIsomorphisms where
     have : IsIso g := inferInstanceAs (IsIso (forget.mapIso f).inv)
     obtain ⟨hb, hg⟩ := (RayModule.isIso_iff g).mp inferInstance
     let E := LinearEquiv.ofBijective g.linear hb
-    have H := HasDiagonalIndex.comap_equiv hX E
+    have H := HasDiagonalIndex.comap_equiv ((hasIndex_iff X e).mp hX) E
     have hstep i n : (X.underlying.step i n).comap E.toLinearMap = Y.underlying.step i n := by
       rw [← hg i n]
       exact comap_map_eq_of_injective hb.1 _
     rw [show (fun i n ↦ (X.underlying.step i n).comap E.toLinearMap) = Y.underlying.step from
       funext fun i ↦ funext (hstep i)] at H
-    exact H
+    exact (hasIndex_iff Y e).mpr H
 
 attribute [local instance] Submodule.extendedGroup
 
@@ -66,7 +69,7 @@ theorem hasIndex_iff_forall_index (e : ℤ) (a : ι → ℤ) :
           e - ∑ i, a i * (∑ j, d i j : ℕ) := by
   obtain ⟨c, hs, hf, hp⟩ := X.underlying.exists_cut
   exact hasDiagonalIndex_iff_forall_index_baseChange X.underlying.antitone
-    X.underlying.exhaustive (fun i n ↦ ((X.flag i).flag n).finite_projective_rankAtStalk_endpoints)
-    hs hf hp a
+    X.underlying.exhaustive hs hf hp a
+    (fun i n _ ↦ ((X.flag i).flag n).finite_projective_rankAtStalk_endpoints)
 
 end QPainleve.IntegralTorus.FlaggedRayModule

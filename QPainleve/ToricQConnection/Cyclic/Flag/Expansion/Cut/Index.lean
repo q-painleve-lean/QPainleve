@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Family.Fiber
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rank
 
 /-!
@@ -147,8 +147,10 @@ theorem finite_and_index_filtrationDiagonal_cutRow_baseChange_of_iso
   let l := lo(n)
   obtain ⟨hf, hp⟩ := finite_projective_intersectionStep_cutRow R D π s l hn
   obtain ⟨hk, hc, hi⟩ := finite_and_index_filtrationDiagonal_baseChange_of_grade_rank
-    (cutRow_antitone R D π s) (iSup_cutRow R D π s)
-    (finite_projective_rankAtStalk_cutRow_grade R D π s) hn hf inferInstance c K
+    (cutRow_antitone R D π s) (iSup_cutRow R D π s) hn hf inferInstance c
+    (fun b j _ ↦
+      have h := finite_projective_rankAtStalk_cutRow_grade R D π s b j
+      ⟨h.1, by have := h.2.1; infer_instance, h.2.2⟩) K
   refine ⟨hk, hc, hi.trans ?_⟩
   rw [rankAtStalk_intersectionStep_cutRow_eq R D π s k V g l hn x]
   simp only [l, sub_mul, Finset.sum_sub_distrib]

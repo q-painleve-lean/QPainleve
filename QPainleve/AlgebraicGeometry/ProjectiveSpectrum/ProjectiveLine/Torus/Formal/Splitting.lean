@@ -91,4 +91,31 @@ theorem exists_isBaseChange_torusExpansionComponents
     (g := f) (fun _ ↦ rfl)).mp hp, ?_⟩
   exact LinearMap.ext fun x ↦ torusExpansionComponents_apply R i π x
 
+/-- Expanding torus sections into the factors at one end spans their product
+over Laurent series, even when the end predicate reindexes the fibre. -/
+theorem span_range_pi_torusExpansionComponents {ι : Fin 2 → Type*}
+    {A : ∀ k, ι k → Type*} [∀ k j, AddCommGroup (A k j)]
+    [∀ k j, Module R (A k j)] [∀ k j, Module R⸨X⸩ (A k j)]
+    [∀ k j, IsScalarTower R R⸨X⸩ (A k j)]
+    {M : (projectiveLine R).Modules} (i : Fin 2)
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] ∀ j, A i j)
+    (hπ : Function.Surjective π) {p : (Σ k, ι k) → Prop} (hp : ∀ b, p b ↔ b.1 = i)
+    (f : ∀ b : Subtype p, letI := sectionsBaseModule R M U; Γ(M, U) →ₗ[R] A b.val.1 b.val.2)
+    (hf : ∀ (j : ι i) (x : Γ(M, U)),
+      f ⟨⟨i, j⟩, (hp ⟨i, j⟩).mpr rfl⟩ x = π (torusExpansion R M i x) j) :
+    letI := sectionsBaseModule R M U
+    span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun b : Subtype p ↦ A b.val.1 b.val.2) f)) = ⊤ := by
+  let := sectionsBaseModule R M U
+  let e : ι i ≃ Subtype p := (Equiv.sigmaSubtype i).symm.trans
+    (Equiv.subtypeEquivRight fun b ↦ (hp b).symm)
+  let g := LinearEquiv.piCongrLeft R⸨X⸩ (fun b : Subtype p ↦ A b.val.1 b.val.2) e
+  apply Submodule.map_injective_of_injective g.symm.injective
+  rw [Submodule.map_top, LinearMap.range_eq_top.mpr g.symm.surjective,
+    Submodule.map_span, ← Set.range_comp]
+  refine Eq.trans ?_ ((span_range_torusExpansionComponents R i π).trans
+    (LinearMap.range_eq_top.mpr hπ))
+  congr 2
+  funext x j
+  exact hf j x
+
 end TauCeti.AlgebraicGeometry.projectiveLine

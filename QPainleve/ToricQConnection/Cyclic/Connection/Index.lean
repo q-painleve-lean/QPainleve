@@ -37,7 +37,24 @@ variable {I : (projectiveLine R).IdealSheafData}
     {q : Rˣ} {hI : I.support.compl =
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 0) ⊓
       Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R 1)}
-open Module Module.Basis
+open Module Module.Basis QPainleve.AlgebraicGeometry.projectiveLine
+
+section
+
+variable (t : ∀ l : (Σ i, ι i), Fin (r l.1 l.2) → R)
+    (d : ∀ l : (Σ i, ι i), Fin (r l.1 l.2) → ℕ)
+
+local notation "P" => rayParameters (q := q) (hI := hI) (m := m) (a := a) (r := r) t d
+
+/-- The degree stratum inside the category with prescribed boundary data. -/
+def hasFiberDegree (e : ℤ) : ObjectProperty (P).FullSubcategory :=
+  fun E ↦ ∀ x, fiberDegree E.obj.connection.sheaf x = e
+
+theorem hasFiberDegree_iff (e : ℤ) (E : (P).FullSubcategory) :
+    hasFiberDegree (q := q) (hI := hI) (m := m) (a := a) (r := r) t d e E ↔
+      ∀ x, fiberDegree E.obj.connection.sheaf x = e := by rfl
+
+end
 
 variable [∀ i, Fintype (ι i)]
     {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
@@ -52,12 +69,6 @@ variable (t : ∀ l : (Σ i, ι i), Fin (r l.1 l.2) → R)
 local notation "P" => rayParameters (q := q) (hI := hI) (m := m) (a := a) (r := r) t d
 local notation "G" => flaggedRayFunctor (q := q) (hI := hI) (r := r) h hb hx hy t d
 
-open QPainleve.AlgebraicGeometry.projectiveLine
-
-/-- The degree stratum inside the category with prescribed boundary data. -/
-@[expose] def hasFiberDegree (e : ℤ) : ObjectProperty (P).FullSubcategory :=
-  fun E ↦ ∀ x, fiberDegree E.obj.connection.sheaf x = e
-
 local notation "A(" e ")" => hasFiberDegree (q := q) (hI := hI) (m := m) (a := a) (r := r) t d e
 local notation "L(" e ")" =>
   FlaggedRayModule.hasIndex (o := o) (h := h) (q := q) (v := ρ) (t := t) (d := d) e
@@ -69,9 +80,8 @@ zero ring. On any nonempty base, the index is exactly the fibre degree. -/
 theorem hasIndex_flaggedRayFunctor_obj_iff (E : (P).FullSubcategory) (e : ℤ) :
     L(e) ((G).obj E) ↔
       (Subsingleton R → ∃ n : ℕ, 0 ≤ e + n * ∑ i, ((∑ j, d i j : ℕ) : ℤ)) ∧ A(e) E := by
-  rw [FlaggedRayModule.hasIndex_iff_forall_index _ e 0]
+  rw [FlaggedRayModule.hasIndex_iff_forall_index _ e 0, hasFiberDegree_iff]
   refine and_congr_right fun _ ↦ ?_
-  change _ ↔ ∀ x, fiberDegree E.obj.connection.sheaf x = e
   rw [PrimeSpectrum.forall_iff_forall_comap_bot]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
   have hi := (E.obj.finite_and_index_rayModule_baseChange h hb hx hy 0 K).2.2
@@ -96,6 +106,12 @@ theorem inverseImage_hasIndex_flaggedRayFunctor (e : ℕ) :
     exact E.property)
 
 local notation "F(" e ")" => fixedDegreeFunctor (q := q) (hI := hI) (r := r) h hb hx hy t d e
+
+@[simp] theorem fixedDegreeFunctor_obj_obj (e : ℕ) (E : (A(e)).FullSubcategory) :
+    ((F(e)).obj E).obj = (G).obj E.obj := by rfl
+
+@[simp] theorem fixedDegreeFunctor_map_hom (e : ℕ) {E F : (A(e)).FullSubcategory} (f : E ⟶ F) :
+    ((F(e)).map f).hom = (G).map f.hom := by rfl
 
 instance (e : ℕ) : (F(e)).Faithful := by unfold fixedDegreeFunctor; infer_instance
 

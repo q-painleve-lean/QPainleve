@@ -14,10 +14,6 @@ import QPainleve.Algebra.QuantumTorus.Projection.Coordinates
 /-!
 # Recovering a cyclic connection from its normalized ray filtrations
 
-The product at a given end is indexed by the corresponding fibre of the
-disjoint union of labels. The joint expansion spans the whole product,
-including when the fibre is empty.
-
 At the last flag stages, gluing at degree zero on the normalized rows
 uses one extra period at infinity. To recover the given connection, we
 glue at degree zero at the positive end and minus one period at the
@@ -56,43 +52,7 @@ variable {I : (projectiveLine R).IdealSheafData}
 
 local notation "M" => ObjectProperty.FullSubcategory.obj (sheaf (connection E))
 local notation "H" => Γ(M, U)
-local notation "V(" b ")" => CyclicFactor.carrier (E.factor (b).1 (b).2)
-local notation "f(" b ")" => E.expansion (b).1 (b).2
 local notation "J" => Σ i, ι i
-
-/-- All components at one end span simultaneously. The predicate may
-describe the end either by equality or by excluding the opposite end. -/
-theorem span_range_pi_expansion (i : Fin 2) {p : J → Prop}
-    (hp : ∀ b, p b ↔ b.1 = i) :
-    Submodule.span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun b : Subtype p ↦ V(b.val))
-      (fun b ↦ f(b.val)))) = ⊤ := by
-  let e : ι i ≃ Subtype p := (Equiv.sigmaSubtype i).symm.trans
-    (Equiv.subtypeEquivRight fun b ↦ (hp b).symm)
-  let W (b : Subtype p) : Type v := (E.factor b.val.1 b.val.2).carrier
-  let g := LinearEquiv.piCongrLeft R⸨X⸩ W e
-  apply Submodule.map_injective_of_injective g.symm.injective
-  rw [Submodule.map_top, LinearMap.range_eq_top.mpr g.symm.surjective,
-    Submodule.map_span, ← Set.range_comp]
-  refine Eq.trans ?_ ((span_range_torusExpansionComponents R i (E.decomp i).toLinearMap).trans
-    (LinearMap.range_eq_top.mpr (E.decomp i).surjective))
-  congr 2
-  funext x j
-  change E.expansion i j x = torusExpansionComponents R i (E.decomp i).toLinearMap x j
-  rw [expansion_apply, torusExpansionComponents_apply]
-  rfl
-
-/-- The chart bound is a simultaneous bound on the same fibre of labels. -/
-theorem mem_chartRange_iff_forall (i : Fin 2) {p : J → Prop}
-    (hp : ∀ b, p b ↔ b.1 = i) (x : H) :
-    x ∈ chartRange R M i ↔ ∀ b, p b →
-      x ∈ (E.factor b.1 b.2).flag.expansionStep (E.expansion b.1 b.2) 0
-        (Fin.last (r b.1 b.2)) := by
-  rw [E.mem_chartRange_iff]
-  simp only [hp, Sigma.forall, step_eq_expansionStep]
-  constructor
-  · rintro h _ j rfl
-    exact h j
-  · exact fun h j ↦ h i j rfl
 
 /-- The formal-chart rows agree with the steps defined using the
 individual projections of the cyclic connection. -/
@@ -164,17 +124,19 @@ theorem rayModule_step_eq_cutRow (s : ∀ l : J, Fin (r l.1 l.2 + 1)) (l : J) (n
 
 local notation "hc" => Orientation.coord_one_transverse_coord_zero o h hb
 
-variable (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-    (hv : ∀ l, IsPrimitive (ρ l))
-    (hn : ∀ l, b.coord 0 (ρ l) ≠ 0)
-
 /-- Gluing the normalized rows at their original chart bounds recovers
 the relative difference connection. The comparison is uniquely determined
 by the identity on the original torus sections. -/
-theorem existsUnique_iso_connection :
+theorem existsUnique_iso_connection
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) :
+    let hv : ∀ l, IsPrimitive (ρ l) := fun l ↦
+      (E.factor l.1 l.2).flag.isPrimitive_of_repr (by split <;> simp) (hx l) (hy l)
+    let hn : ∀ l, b.coord 0 (ρ l) ≠ 0 := fun l ↦
+      (E.factor l.1 l.2).flag.coord_ne_zero_of_repr (by split <;> simp) (hx l)
     ∃! φ : RayModule.connection hq hv hn hc cut hI Y ≅ E.connection,
       ∀ z, φ.hom.hom.hom.hom.app U z =
         RayModule.connectionSectionsEquiv hq hv hn hc cut hI Y z := by
+  intro hv hn
   apply (RayModule.existsUnique_iso_connection_app_eq_iff hq hv hn hc cut hI Y
     E.connection LinearMap.id).mpr
   refine ⟨⟨fun z ↦ ?_, fun z ↦ ?_⟩, fun i ↦ ?_⟩

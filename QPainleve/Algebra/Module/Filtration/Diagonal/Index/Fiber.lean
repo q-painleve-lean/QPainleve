@@ -11,6 +11,8 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
+import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.BigOperators.Finset.Int
 
 /-! # The index of a family on field-valued points -/
 
@@ -209,5 +211,42 @@ theorem HasDiagonalRank.finite_and_index_filtrationDiagonal_baseChange {r : ℕ}
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
       hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩ p
   rw [intersectionStep_def F c, H.rank, hs' c le_sup_right, hs' a le_sup_left]
+
+/-- The diagonal at a single field-valued point detects the corrected
+kernel rank at any surjective reference cut. Only the grades strictly below
+the upper envelope of the two cuts are used. -/
+theorem finite_and_index_filtrationDiagonal_baseChange_of_grade_rank
+    {d : ι → ℕ} (ha : ∀ i, Antitone (F i)) (hx : ∀ i, ⨆ j, F i j = ⊤)
+    (hs : Function.Surjective (filtrationDiagonal F c))
+    (hf : Module.Finite R (intersectionStep F c))
+    (hp : Module.Flat R (intersectionStep F c)) (a : ι → ℤ)
+    (hg : ∀ i, ∀ j < max (a i) (c i),
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))) ∧
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))) ∧
+      ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i)
+    (K : Type*) [Field K] [Algebra R K] :
+    let G i j := (F i j).baseChange K
+    let x := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (rankAtStalk (intersectionStep F c) x : ℤ) +
+        ∑ i, c i * (d i : ℤ) - ∑ i, a i * (d i : ℤ) := by
+  intro G x
+  obtain ⟨hk, hq, hi⟩ := finite_and_index_filtrationDiagonal_baseChange hs hf hp a
+    (fun i ↦ (ha i).antitoneOn _)
+    (fun i ↦ flat_quotient_of_flat_grades (ha i) (hx i)
+      (fun j hj ↦ (hg i j (hj.trans_le min_le_max)).2.1))
+    (fun i j hj ↦ (hg i j hj.2).1) (fun i j hj ↦ (hg i j hj.2).2.1) K
+  refine ⟨hk, hq, hi.trans ?_⟩
+  have hs' (b : ι → ℤ) (hb : b ≤ a ⊔ c) :
+      (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
+        rankAtStalk ((F i j).Subquotient (F i (j + 1))) x) =
+      ∑ i, ∑ _ : Set.Ico (min (a i) (c i)) (b i), d i :=
+    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+      (hg i j (j.property.2.trans_le (hb i))).2.2 x
+  rw [hs' c le_sup_right, hs' a le_sup_left]
+  exact Finset.interval_index_min (d := d) (c := c)
+    (add_sub_cancel_right (rankAtStalk (intersectionStep F c) x : ℤ) _).symm a
 
 end Submodule

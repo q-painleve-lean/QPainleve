@@ -124,20 +124,9 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionS
     rw [h, Units.smul_def, (π b.1).map_smul, Pi.smul_apply, ← Units.smul_def]
   have hspan (i : Fin 2) (q : I → Prop) (hq : ∀ b, q b ↔ b.1 = i) :
       span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2)
-        (fun b ↦ f b.val))) = ⊤ := by
-    let e := (Equiv.subtypeEquivRight hq).trans (Equiv.sigmaSubtype i)
-    let eqv : (∀ j : ι i, A i j) ≃ₗ[R⸨X⸩] (∀ b : Subtype q, A b.val.1 b.val.2) :=
-      LinearEquiv.piCongrLeft R⸨X⸩ (fun b : Subtype q ↦ A b.val.1 b.val.2) e.symm
-    have hcomp : LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2) (fun b ↦ f b.val) =
-        torusExpansionComponents R i ((π i).trans eqv).toLinearMap := by
-      ext x b
-      obtain ⟨j, rfl⟩ := e.symm.surjective b
-      simp only [LinearMap.pi_apply, torusExpansionComponents_apply, LinearEquiv.coe_toLinearMap,
-        LinearEquiv.trans_apply, f, LinearMap.comp_apply, LinearMap.proj_apply]
-      exact (Equiv.piCongrLeft_apply_apply (fun b : Subtype q ↦ A b.val.1 b.val.2) e.symm
-        (π i (torusExpansion R M i x)) j).symm
-    rw [hcomp, span_range_torusExpansionComponents, LinearMap.range_eq_top]
-    exact ((π i).trans eqv).surjective
+        (fun b ↦ f b.val))) = ⊤ :=
+    span_range_pi_torusExpansionComponents R i (π i).toLinearMap (π i).surjective hq
+      (fun b ↦ f b.val) fun j x ↦ by simp [f]
   obtain ⟨n, hn⟩ := exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep
     (fun b : I ↦ D b.1 b.2) (f := f) (fun b : I ↦ b.1 = 0) (T := T)
     (fun b hb x ↦ by simpa [hb] using hshift b x)

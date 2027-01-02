@@ -59,8 +59,6 @@ variable [∀ i, Finite (ι i)]
     (hx : ∀ l, b.repr (ρ l) 0 = m l.1 l.2 * (if l.1 = 0 then (1 : ℤ) else -1))
     (hy : ∀ l, b.repr (ρ l) 1 = a l.1 l.2)
 
-local notation "lastStage" => fun l : (Σ i, ι i) ↦ Fin.last (r (Sigma.fst l) (Sigma.snd l))
-
 open Submodule Module
 
 local notation "flags" => fun i j ↦ CyclicFactor.flag (factor E i j)
@@ -78,8 +76,7 @@ theorem isPure_rayModule_step (l : J) (n : ℤ) :
     (fun i j ↦ s ⟨i, j⟩) l (n + δ(l))
   change (show Submodule R H from Y(s).step l n).subtype.IsPure
   rw [rayModule_step_eq_cutRow]
-  exact LinearMap.isPure_of_exact_of_flat (Submodule.subtype_injective _)
-    (LinearMap.exact_subtype_mkQ _) (Submodule.mkQ_surjective _)
+  exact Submodule.isPure_subtype_restrictScalars_of_flat_quotient (R := R) _
 
 /-- After arbitrary base change the common intersection is zero.
 Either end alone suffices, even if the labels at the other end are kept

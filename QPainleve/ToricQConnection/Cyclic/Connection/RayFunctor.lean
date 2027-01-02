@@ -135,7 +135,7 @@ local notation "G" => RayModule.transverseFunctor hq hv hn hc cut hI hi
 local notation "η(" E ")" =>
   RayModule.transverseFunctor_obj hq hv hn hc cut hI hi (Functor.obj T₀ E)
 local notation "recover(" E ")" =>
-  existsUnique_iso_connection E h hb hx hy hq hv hn
+  existsUnique_iso_connection E h hb hx hy hq
 local notation "ε(" E ")" => Exists.choose (ExistsUnique.exists recover(E))
 
 private theorem comparison_naturality (f : E ⟶ F) :
@@ -174,5 +174,14 @@ def reconstructionIso :
 @[simp] theorem reconstructionIso_app (E : CyclicConnection.{u, v, w} q hI m a r) :
     (reconstructionIso h hb hx hy hq hv hn hi).app E =
       eqToIso η(E) ≪≫ ε(E) ≪≫ (eqToIso (forget_obj E)).symm := by rfl
+
+@[simp] theorem reconstructionIso_hom_app (E : CyclicConnection.{u, v, w} q hI m a r) :
+    (reconstructionIso h hb hx hy hq hv hn hi).hom.app E =
+      eqToHom η(E) ≫ (ε(E)).hom ≫ eqToHom (forget_obj E).symm := by rfl
+
+@[simp] theorem reconstructionIso_inv_app (E : CyclicConnection.{u, v, w} q hI m a r) :
+    (reconstructionIso h hb hx hy hq hv hn hi).inv.app E =
+      eqToHom (forget_obj E) ≫ (ε(E)).inv ≫ eqToHom (η(E)).symm := by
+  exact Category.assoc _ _ _
 
 end QPainleve.ToricQConnection.CyclicConnection
