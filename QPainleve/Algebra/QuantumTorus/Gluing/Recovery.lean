@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Gluing.Operators
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Orbit
 import QPainleve.Algebra.QuantumTorus.Gluing.Universal
-import QPainleve.Algebra.QuantumTorus.Intertwiner
+import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 
 /-!
 # Recovering the torus action by gluing an orbit

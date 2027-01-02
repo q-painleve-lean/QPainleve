@@ -10,6 +10,7 @@ import TauCeti.LinearAlgebra.Submodule.EqOn
 import TauCeti.Algebra.Module.Equiv.Basic
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import QPainleve.Algebra.Group.Action.Pow
+import QPainleve.Logic.Predicate
 
 /-! # Intertwiners of integral quantum torus actions -/
 
@@ -65,6 +66,33 @@ theorem semiconj_lift_iff_of_iSup_zpow_smul_eq_top {H : Submodule R M}
   rintro i _ ⟨x, hx, rfl⟩
   change g (p.X • p.F ^ i • x) = r.X • g (p.F ^ i • x)
   rw [p.X_F_zpow, map_smul, he, h x hx, he, r.X_F_zpow]
+
+/-- The domain of the partial coordinate action need only contain a set of
+shift generators. For a map defined on the larger submodule, the extension
+problem then splits into a coordinate test and a shift extension problem. -/
+theorem existsUnique_semiconj_lift_iff_of_iSup_zpow_smul_eq_top
+    {U D : Submodule R M} (hD : D ≤ U) (hX : D.map p.X.val ≤ U)
+    (ht : ⨆ j : ℤ, p.F ^ j • D = ⊤) (f : U →ₗ[R] N) :
+    (∃! g : M →ₗ[R] N, (∀ x : U, g x.val = f x) ∧
+      ∀ z, Function.Semiconj g (p.lift z) (r.lift z)) ↔
+      (∀ x y : U, p.X • x.val = y.val → f y = r.X • f x) ∧
+        ∃! g : M →ₗ[R] N, (∀ x : U, g x.val = f x) ∧ Function.Semiconj g p.F.val r.F.val := by
+  have heq : (∃! g : M →ₗ[R] N, (∀ x : U, g x.val = f x) ∧
+        ∀ z, Function.Semiconj g (p.lift z) (r.lift z)) ↔
+      (∃! g : M →ₗ[R] N, ((∀ x : U, g x.val = f x) ∧ Function.Semiconj g p.F.val r.F.val) ∧
+        ∀ z, Function.Semiconj g (p.lift z) (r.lift z)) :=
+    existsUnique_congr fun g ↦
+      ⟨fun ⟨hg, h⟩ ↦ ⟨⟨hg, ((p.semiconj_lift_iff r g).mp h).2⟩, h⟩, fun ⟨⟨hg, _⟩, h⟩ ↦ ⟨hg, h⟩⟩
+  rw [heq, QPainleve.existsUnique_and_iff
+    (A := ∀ x y : U, p.X • x.val = y.val → f y = r.X • f x), and_comm]
+  rintro g ⟨hg, hf⟩
+  rw [p.semiconj_lift_iff_of_iSup_zpow_smul_eq_top r ht g hf]
+  refine ⟨fun h x y e ↦ ?_, fun h x hx ↦ ?_⟩
+  · have hX' := ((p.semiconj_lift_iff r g).mp
+      ((p.semiconj_lift_iff_of_iSup_zpow_smul_eq_top r ht g hf).mpr h)).1
+    rw [← hg, ← hg, ← e, hX']
+  · have e := h ⟨x, hD hx⟩ ⟨_, Submodule.map_le_iff_le_comap.mp hX hx⟩ rfl
+    rwa [← hg, ← hg] at e
 
 /-- The equalizers testing the two operators cut out the full space of intertwiners. -/
 def intertwiners : Submodule R (M →ₗ[R] N) :=

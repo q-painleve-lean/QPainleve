@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Opposite
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
+import QPainleve.LinearAlgebra.Pi.Subtype
 import QPainleve.Order.OppositeChains
 import Mathlib.Order.SuccPred.Int
 
@@ -24,12 +24,14 @@ all relations come from a single overlap. No eigenvalue conditions are used.
 public section
 
 open scoped Pointwise
-open Function
+open Function Submodule
 
-namespace Submodule
+namespace QPainleve
 
-variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    {P : ι → ℤ → Submodule R M} {b c d : ι → ℤ}
+section Semiring
+
+variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {b c : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) {T : M ≃ₗ[R] M}
     (ht : ∀ i n, (P i n).map T.toLinearMap = P i (n + b i))
 
@@ -60,28 +62,52 @@ private theorem monotone_chains : Antitone A ∧ Monotone B := by
     fun _ _ h x hx ↦ mem_chain.mpr fun i hi ↦
       ha i (add_le_add_right (mul_le_mul_of_nonpos_right h hi.le) _) (mem_chain.mp hx i hi)⟩
 
-variable (hb : ∀ i, b i ≠ 0) (hd : c ⊔ (c + b) ≤ d)
-    (hs : Surjective (filtrationDiagonal P d))
-
-include hb in
-private theorem inf_zero_chain : A 0 ⊓ B 0 = intersectionStep P c := by
+private theorem inf_zero_chain (hb : ∀ i, b i ≠ 0) : A 0 ⊓ B 0 = intersectionStep P c := by
   ext x
   simp only [mem_inf, mem_chain, zero_mul, add_zero, mem_intersectionStep]
   exact ⟨fun h i ↦ (hb i).lt_or_gt.elim (h.2 i) (h.1 i),
     fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
 
+end Semiring
+
+variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {b c d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) {T : M ≃ₗ[R] M}
+    (ht : ∀ i n, (P i n).map T.toLinearMap = P i (n + b i))
+
+local notation "A" => chain P b c (fun i ↦ 0 < b i)
+local notation "B" => chain P b c (fun i ↦ b i < 0)
+
+variable (hb : ∀ i, b i ≠ 0) (hd : c ⊔ (c + b) ≤ d)
+    (hs : Surjective (filtrationDiagonal P d))
+
 include ha ht hd hs in
 private theorem cover_chain (j : ℤ) : A (j + 1) ⊔ B j = ⊤ := by
   have h : A 1 ⊔ B 0 = ⊤ := by
-    rw [filtrationDiagonal_def, surjective_pi_mkQ_iff_exists_sub_mem] at hs
-    refine top_unique fun x _ ↦ ?_
-    obtain ⟨y, hy⟩ := hs (fun i ↦ if 0 < b i then x else 0)
-    refine mem_sup.mpr ⟨x - y, mem_chain.mpr fun i hi ↦ ?_, y, mem_chain.mpr fun i hi ↦ ?_,
-      sub_add_cancel _ _⟩
-    · simpa only [one_mul, Pi.add_apply] using ha i ((sup_le_iff.mp hd).2 i)
-        (show x - y ∈ P i (d i) by simpa [hi] using hy i)
-    · simpa only [zero_mul, add_zero] using ha i ((sup_le_iff.mp hd).1 i)
-        (show y ∈ P i (d i) by simpa [hi.not_gt] using hy i)
+    let p : ι → Prop := fun i ↦ 0 < b i
+    let F := filtrationDiagonal (fun i : Subtype p ↦ P i.val) (fun i ↦ d i.val)
+    let G := filtrationDiagonal (fun i : {i // ¬p i} ↦ P i.val) (fun i ↦ d i.val)
+    rw [filtrationDiagonal_def, LinearMap.surjective_pi_iff_subtype _ p,
+      ← filtrationDiagonal_def (fun i : Subtype p ↦ P i.val) (fun i ↦ d i.val),
+      ← filtrationDiagonal_def (fun i : {i // ¬p i} ↦ P i.val) (fun i ↦ d i.val)] at hs
+    have hsG : Surjective (G ∘ₗ (LinearMap.ker F).subtype) := hs.2
+    have hG : Surjective G := fun y ↦ let ⟨x, hx⟩ := hsG y; ⟨x.val, hx⟩
+    have hmap : (LinearMap.ker F).map G = ⊤ := by
+      rw [← Submodule.range_subtype (LinearMap.ker F), ← LinearMap.range_comp,
+        LinearMap.range_eq_top]
+      exact hsG
+    have hsup : LinearMap.ker F ⊔ LinearMap.ker G = ⊤ :=
+      (LinearMap.map_eq_top_iff (LinearMap.range_eq_top.mpr hG)).mp hmap
+    rw [ker_filtrationDiagonal, ker_filtrationDiagonal] at hsup
+    refine top_unique (hsup.ge.trans (sup_le_sup ?_ ?_))
+    · intro x hx
+      refine mem_chain.mpr fun i hi ↦ ?_
+      simpa only [one_mul, Pi.add_apply] using
+        ha i ((sup_le_iff.mp hd).2 i) ((mem_intersectionStep _).mp hx ⟨i, hi⟩)
+    · intro x hx
+      refine mem_chain.mpr fun i hi ↦ ?_
+      simpa only [zero_mul, add_zero] using
+        ha i ((sup_le_iff.mp hd).1 i) ((mem_intersectionStep _).mp hx ⟨i, hi.not_gt⟩)
   simpa only [add_comm 1 j, zero_add] using
     sup_eq_top_of_shift (shift_chain ht _) (shift_chain ht _) h j
 
@@ -137,7 +163,7 @@ theorem existsUnique_semiconj_of_surjective_filtrationDiagonal_iff
 respect the simultaneous bounds at either end. Neither exhaustivity
 nor simultaneous lifting is required in the target. -/
 theorem mapsTo_halfSpaces_of_mapsTo_intersectionStep
-    {S N : Type*} [Ring S] [AddCommGroup N] [Module S N] {σ : R →+* S}
+    {S N : Type*} [Semiring S] [AddCommMonoid N] [Module S N] {σ : R →+* S}
     {Q : ι → ℤ → Submodule S N} {G : N ≃ₗ[S] N}
     (ha' : ∀ i, Antitone (Q i))
     (ht' : ∀ i n, (Q i n).map G.toLinearMap = Q i (n + b i))
@@ -159,4 +185,4 @@ theorem mapsTo_halfSpaces_of_mapsTo_intersectionStep
     simpa [mem_chain] using
       mem_comap.mp (h₂ 0 (show x ∈ B 0 by simpa [mem_chain] using hx))
 
-end Submodule
+end QPainleve

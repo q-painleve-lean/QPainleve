@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Filtration.Approximation

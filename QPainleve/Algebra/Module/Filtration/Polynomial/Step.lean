@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.Order.Int
 import TauCeti.Algebra.Module.Submodule.Map
 public import TauCeti.LinearAlgebra.End.MulGenerator

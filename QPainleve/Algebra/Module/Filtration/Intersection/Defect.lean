@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 
 /-!
 # The intertwining equation between two simultaneous cuts
@@ -17,32 +17,16 @@ The resulting equation takes values in a Hom between intersections.
 
 public noncomputable section
 
-open LinearMap
+open LinearMap Submodule
 
-namespace Submodule
+namespace QPainleve
 
-section
-
-variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-    {P : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
-
-/-- The domain of the partial shift is a simultaneous cut. -/
-theorem inf_comap_intersectionStep (ha : ∀ i, Antitone (P i))
-    (ht : ∀ i n, (P i n).map T.toLinearMap = P i (n + b i)) (c : ι → ℤ) :
-    intersectionStep P c ⊓ (intersectionStep P c).comap T.toLinearMap =
-      intersectionStep P (c ⊔ (c - b)) := by
-  have h := map_intersectionStep ht (c - b)
-  rw [sub_add_cancel] at h
-  rw [← h, comap_map_eq_of_injective T.injective, h, intersectionStep_inf ha]
-
-end
-
-variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {ι R M N : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
     [AddCommGroup N] [Module R N]
     {P : ι → ℤ → Submodule R M} {Q : ι → ℤ → Submodule R N}
-    {T : M ≃ₗ[R] M} {S : Module.End R N} {b : ι → ℤ}
+    {T : Module.End R M} {S : Module.End R N} {b : ι → ℤ}
     (ha : ∀ i, Antitone (P i)) (ha' : ∀ i, Antitone (Q i))
-    (ht : ∀ i n, (P i n).map T.toLinearMap = P i (n + b i))
+    (ht : ∀ i n, (P i n).comap T = P i (n - b i))
     (hs : ∀ i n, (Q i n).map S ≤ Q i (n + b i))
     (c d : ι → ℤ)
 
@@ -51,24 +35,34 @@ local notation "V" => intersectionStep Q d
 local notation "D" => intersectionStep P (c ⊔ (c - b))
 local notation "W" => intersectionStep Q (d ⊓ (d + b))
 
-private def shiftOut : V →ₗ[R] W :=
-  S.restrict (show V ≤ (W).comap S from map_le_iff_le_comap.mp <| by
-    refine le_trans ?_ (antitone_intersectionStep Q ha' inf_le_right)
-    exact (le_intersectionStep_iff Q).mpr fun i ↦
-      (map_mono (intersectionStep_le Q i)).trans (hs i _))
-
-private def shiftIn : D →ₗ[R] U :=
-  T.toLinearMap.restrict (show D ≤ (U).comap T.toLinearMap from
-    (inf_comap_intersectionStep ha ht c).ge.trans inf_le_right)
-
 /-- The difference between applying the map before and after the shift. -/
 def intersectionStepDefect : (U →ₗ[R] V) →ₗ[R] D →ₗ[R] W :=
-  (compRight R (inclusion (antitone_intersectionStep Q ha' inf_le_left))).comp
-    (lcomp R V (shiftIn ha ht c)) -
-  (compRight R (shiftOut ha' hs d)).comp
-    (lcomp R V (inclusion (antitone_intersectionStep P ha le_sup_left)))
+  (compRight R (inclusion (antitone_intersectionStep Q ha' (inf_le_left : d ⊓ (d + b) ≤ d)))).comp
+    (lcomp R V (T.restrict (show D ≤ (U).comap T from
+      (inf_comap_intersectionStep ha ht c).ge.trans inf_le_right))) -
+  (compRight R (S.restrict (show V ≤ (W).comap S from map_le_iff_le_comap.mp <|
+    ((le_intersectionStep_iff Q).mpr fun i ↦
+      (map_mono (intersectionStep_le Q i)).trans (hs i _)).trans
+      (antitone_intersectionStep Q ha' (inf_le_right : d ⊓ (d + b) ≤ d + b))))).comp
+    (lcomp R V (inclusion (antitone_intersectionStep P ha (le_sup_left : c ≤ c ⊔ (c - b)))))
 
 local notation "δ" => intersectionStepDefect ha ha' ht hs c d
+
+/-- The intertwining defect as the difference of pre- and postcomposition with
+the restricted shifts and inclusions. -/
+theorem intersectionStepDefect_def :
+    δ =
+      (compRight R (inclusion
+        (antitone_intersectionStep Q ha' (inf_le_left : d ⊓ (d + b) ≤ d)))).comp
+        (lcomp R V (T.restrict (show D ≤ (U).comap T from
+          (inf_comap_intersectionStep ha ht c).ge.trans inf_le_right))) -
+      (compRight R (S.restrict (show V ≤ (W).comap S from map_le_iff_le_comap.mp <|
+        ((le_intersectionStep_iff Q).mpr fun i ↦
+          (map_mono (intersectionStep_le Q i)).trans (hs i _)).trans
+          (antitone_intersectionStep Q ha' (inf_le_right : d ⊓ (d + b) ≤ d + b))))).comp
+        (lcomp R V (inclusion
+          (antitone_intersectionStep P ha (le_sup_left : c ≤ c ⊔ (c - b))))) := by
+  rfl
 
 /-- Evaluate the equation in the ambient module. -/
 @[simp] theorem coe_intersectionStepDefect_apply (f : U →ₗ[R] V) (x : D) :
@@ -94,4 +88,4 @@ theorem mem_ker_intersectionStepDefect_iff (f : U →ₗ[R] V) :
     rw [coe_intersectionStepDefect_apply, LinearMap.zero_apply, coe_zero, sub_eq_zero]
     exact h _ _ rfl
 
-end Submodule
+end QPainleve

@@ -87,7 +87,7 @@ theorem existsUnique_restrictHom_eq_iff (hb : ∀ i, β (v i) ≠ 0)
       exact (f ⟨x, hx⟩).prop
     have hl := (sup_le_sup hc (add_le_add_left hc b)).trans hd
     exact (mapsTo_intersectionStep_iff_of_surjective X.antitone X.exhaustive
-      X.equivariant hs hv hu X.finite Y.antitone Y.equivariant hb hl h c).mp Hf
+      X.equivariant hs hv hu Y.antitone Y.equivariant hb hl h c).mp Hf
   refine (Equiv.existsUnique_subtype_congr ?_).trans H
   exact {
     toFun g := ⟨g.val.linear, (restrictHom_eq_iff c g.val f).mp g.prop, g.val.intertwine⟩

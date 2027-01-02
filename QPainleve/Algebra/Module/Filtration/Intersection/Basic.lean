@@ -368,3 +368,19 @@ theorem isNoetherian_iInf_iInf_of_intersectionStep (l : ι → ℤ)
 end Translation
 
 end Submodule
+
+namespace QPainleve
+
+/-- The domain of a partial shift is a simultaneous cut whenever the
+shift shifts each step's preimage by its weight. -/
+theorem inf_comap_intersectionStep {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    {P : ι → ℤ → Submodule R M} {T : Module.End R M} {b : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (ht : ∀ i n, (P i n).comap T = P i (n - b i)) (c : ι → ℤ) :
+    Submodule.intersectionStep P c ⊓ (Submodule.intersectionStep P c).comap T =
+      Submodule.intersectionStep P (c ⊔ (c - b)) := by
+  rw [Submodule.intersectionStep_def, Submodule.comap_iInf]
+  simp_rw [ht]
+  change Submodule.intersectionStep P c ⊓ Submodule.intersectionStep P (c - b) = _
+  exact Submodule.intersectionStep_inf ha c (c - b)
+
+end QPainleve

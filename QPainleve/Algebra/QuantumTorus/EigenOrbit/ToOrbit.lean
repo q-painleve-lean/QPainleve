@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.EigenOrbit.Basic
-public import QPainleve.Algebra.QuantumTorus.Intertwiner
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 import QPainleve.Algebra.QuantumTorus.OperatorAction
 import QPainleve.LinearAlgebra.End.FinsuppSeparation
 import TauCeti.Algebra.Group.Action.Pow

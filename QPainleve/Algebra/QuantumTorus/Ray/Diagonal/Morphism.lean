@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Detection
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!

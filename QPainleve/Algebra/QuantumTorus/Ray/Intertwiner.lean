@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import QPainleve.Algebra.QuantumTorus.Intertwiner
+import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 
 /-! # Testing intertwiners and preservation of equivariant families on a ray -/
 

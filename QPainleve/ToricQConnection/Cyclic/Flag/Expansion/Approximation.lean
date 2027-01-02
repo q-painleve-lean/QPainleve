@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Lifting
 
 /-!

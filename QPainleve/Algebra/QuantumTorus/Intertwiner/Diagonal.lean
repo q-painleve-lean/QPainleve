@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Intertwiner.Restriction
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Translates
 

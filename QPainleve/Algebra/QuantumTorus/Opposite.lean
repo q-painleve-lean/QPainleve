@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Intertwiner.Restriction
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 import QPainleve.Algebra.Module.Filtration.Opposite
 import QPainleve.Order.OppositeChains
 import Mathlib.Order.SuccPred.Int

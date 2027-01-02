@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Intertwiner
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Sections
 import QPainleve.Algebra.Module.LinearMap.Adjoin
 

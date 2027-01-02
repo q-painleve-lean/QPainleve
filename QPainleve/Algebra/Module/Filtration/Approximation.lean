@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 public import Mathlib.Data.Int.Interval
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 import TauCeti.LinearAlgebra.Submodule.Filtration
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import Mathlib.Order.SuccPred.Int
 import Mathlib.Algebra.Polynomial.RingDivision
 

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.ToricQConnection.Filtration.Opposite.Degree
 public import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Noetherian

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Shift
 public import QPainleve.LinearAlgebra.Quotient.Separated
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import Mathlib.Data.Fintype.Order
 import TauCeti.Algebra.Polynomial.Degree.Operations
 

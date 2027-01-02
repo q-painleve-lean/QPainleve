@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-! # Interpolation with the opposite rows kept bounded -/
