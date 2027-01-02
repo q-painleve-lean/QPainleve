@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.ProjectiveLattice.TensorProduct
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
-public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 import TauCeti.RingTheory.Patching.Polynomial
 

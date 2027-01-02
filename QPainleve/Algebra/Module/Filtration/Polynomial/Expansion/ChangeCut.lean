@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 import QPainleve.Order.Int
+import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
 # Changing the reference cut of a punctured row
@@ -178,5 +179,32 @@ theorem map_positiveStepPuncturedSubmodule_self (l : ℤ) :
       LinearMap.range (g(l)) := by
   simpa only [LinearEquiv.restrictScalars_toLinearMap, positiveStepPuncturedSubmodule_self] using
     map_positiveStepPuncturedSubmodule ha hs i n l l
+
+/-- Every transported cut spans the punctured Laurent module. -/
+theorem span_positiveStepPuncturedSubmodule_eq_top (l : ℤ) :
+    span R⸨X⸩ (positiveStepPuncturedSubmodule ha hs i n l : Set V(n)) = ⊤ := by
+  rw [positiveStepPuncturedSubmodule_def]
+  change span R⸨X⸩
+    (positiveStepExpansionEquiv ha hs i l n '' (LinearMap.range (g(l)) : Set V(l))) = ⊤
+  rw [Submodule.span_image_linearEquiv, Submodule.map_eq_top_iff]
+  rw [LinearMap.coe_range]
+  exact (TensorProduct.isBaseChange R⟦X⟧ A(l) R⸨X⸩).span_range_eq_top
+
+/-- In any model containing the defining step, the transported cut is the image
+of the completed inclusion followed by the canonical map to the punctured module. -/
+theorem positiveStepPuncturedSubmodule_eq_map_range (l : ℤ) (h : P l ≤ P n) :
+    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P n)
+    positiveStepPuncturedSubmodule ha hs i n l =
+      (LinearMap.range ((AdicCompletion.map I (Submodule.inclusion h)).restrictScalars R⟦X⟧)).map
+        (g(n)) := by
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P n)
+  rw [positiveStepPuncturedSubmodule_def, ← LinearMap.range_comp, ← LinearMap.range_comp]
+  congr 1
+  apply LinearMap.ext
+  intro x
+  have he := positiveStepExpansionEquiv_tmul ha hs i (le_refl (P l)) h x
+  rw [show Submodule.inclusion (le_refl (P l)) = LinearMap.id from rfl,
+    AdicCompletion.map_id, LinearMap.id_apply] at he
+  exact he
 
 end QPainleve
