@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Lifting
 
