@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
-public import QPainleve.Algebra.Module.Filtration.Diagonal.ScalarExtension
+public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
+import QPainleve.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Half-space bounds and their jets under a change of coefficients -/
 
