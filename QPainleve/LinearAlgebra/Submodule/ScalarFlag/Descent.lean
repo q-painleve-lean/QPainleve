@@ -29,7 +29,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- A faithfully flat extension detects a scalar step, including the
 specified constant rank of the projective quotient. -/
-theorem isScalarStep_baseChange_iff {a : R} {r : ℕ} :
+@[simp] theorem isScalarStep_baseChange_iff {a : R} {r : ℕ} :
     IsScalarStep (T.baseChange S) (algebraMap R S a) r (Q.baseChange S) (P.baseChange S) ↔
       IsScalarStep T a r Q P := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.baseChange S (fun _ ↦
@@ -52,7 +52,7 @@ theorem isScalarStep_baseChange_iff {a : R} {r : ℕ} :
 
 /-- Scalar flags can be checked after any faithfully flat extension.
 The two endpoints and the order on the labels are preserved. -/
-theorem isScalarFlag_baseChange_iff {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ}
+@[simp] theorem isScalarFlag_baseChange_iff {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ}
     {F : Fin (n + 1) → Submodule R M} :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) ↔

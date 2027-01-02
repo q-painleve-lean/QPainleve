@@ -52,7 +52,7 @@ variable [Module.FaithfullyFlat R S]
 
 /-- Equivariance, the ordered flag equations and all successive ranks
 can be tested together over a faithfully flat cover. -/
-theorem isRayScalarFlag_baseChange_iff :
+@[simp] theorem isRayScalarFlag_baseChange_iff :
     Fₛ(fun n j ↦ Submodule.baseChange S (C n j)) ↔ IsRayScalarFlag α w P t d C := by
   refine ⟨fun H ↦ ⟨fun j ↦ (isRayEquivariant_baseChange_iff S
       (fun _ _ ↦ Submodule.baseChange_injective)).mp (H.equivariant j),
