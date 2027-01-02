@@ -131,6 +131,42 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_injective
     ↑(∑ i, ∑ j : Set.Ico (l i) (c i), d i j) - n)
       (Finset.sum_congr rfl fun i _ ↦ (hg i).2)
 
+/-- At a surjective reference cut with finite flat kernel and flat principal
+parts at the common lower bound, the fieldwise index uses the stalk ranks of
+the kernel and the intervening grades at the given point. -/
+theorem finite_and_index_filtrationDiagonal_baseChange
+    (hs : Function.Surjective (filtrationDiagonal F c))
+    (hc₀ : Module.Finite R (intersectionStep F c))
+    (hp₀ : Module.Flat R (intersectionStep F c)) (a : ι → ℤ)
+    (ha : ∀ i, AntitoneOn (F i) (Set.Icc (min (a i) (c i)) (max (a i) (c i))))
+    (hfl : ∀ i, Module.Flat R (M ⧸ F i (min (a i) (c i))))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))))
+    (K : Type*) [Field K] [Algebra R K] :
+    let p := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
+    let d i j := rankAtStalk ((F i j).Subquotient (F i (j + 1))) p
+    let G i j := (F i j).baseChange K
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (rankAtStalk (intersectionStep F c) p : ℤ) +
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
+  have hs' := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ F i (min (a i) (c i)))
+    (fun i ↦ F i (c i)) (fun i ↦ ha i
+      ⟨le_rfl, min_le_max⟩ ⟨min_le_right _ _, le_max_right _ _⟩ (min_le_right _ _))
+    (by rw [← filtrationDiagonal_def F]; exact hs)
+  have hi := (isPure_iInf_of_surjective_pi_mkQ hs').lTensor_injective K
+  have ht (i) (h : c i < a i) : Function.Injective ((F i (c i)).subtype.lTensor K) := by
+    have hq := hfl i
+    rw [min_eq_right h.le] at hq
+    exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R)
+      (F i (c i))).lTensor_injective K
+  exact finite_and_index_filtrationDiagonal_baseChange_of_injective
+    hs hc₀ hp₀ a ha hf hp K hi ht
+
 /-- For a reference diagonal of rank `r` and constant grade ranks, the same
 integer computes the index at every field-valued point. Flat principal parts
 at the common lower bound supply the required tensor injectivity. -/
@@ -153,14 +189,6 @@ theorem HasDiagonalRank.finite_and_index_filtrationDiagonal_baseChange {r : ℕ}
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
   intro G
-  have hs := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ F i (min (a i) (c i)))
-    (fun i ↦ F i (c i)) (fun i ↦ ha i
-      ⟨le_rfl, min_le_max⟩ ⟨min_le_right _ _, le_max_right _ _⟩ (min_le_right _ _)) H.surjective
-  have hi := (isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective K
-  have ht (i) (h : c i < a i) : Function.Injective ((F i (c i)).subtype.lTensor K) := by
-    have hq := hfl i
-    rw [min_eq_right h.le] at hq
-    exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (F i (c i))).lTensor_injective K
   have hs₀ : Function.Surjective (filtrationDiagonal F c) := by
     rw [filtrationDiagonal_def]
     exact H.surjective
@@ -171,8 +199,8 @@ theorem HasDiagonalRank.finite_and_index_filtrationDiagonal_baseChange {r : ℕ}
     rw [intersectionStep_def]
     have := H.projective
     infer_instance
-  obtain ⟨hk, hq, he⟩ := finite_and_index_filtrationDiagonal_baseChange_of_injective
-    hs₀ hc₀ hp₀ a ha hf hp K hi ht
+  obtain ⟨hk, hq, he⟩ := Submodule.finite_and_index_filtrationDiagonal_baseChange
+    hs₀ hc₀ hp₀ a ha hfl hf hp K
   refine ⟨hk, hq, he.trans ?_⟩
   have hs' (b : ι → ℤ) (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R) :
       (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),

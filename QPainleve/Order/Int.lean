@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Fintype.Order
+public import Mathlib.Order.Filter.AtTopBot.Basic
+import Mathlib.Order.Filter.AtTopBot.Archimedean
+import TauCeti.Order.Filter.AtTopBot
 
 /-! # Bounds for integer intervals and finite families -/
 
@@ -43,3 +46,12 @@ theorem Int.le_add_toNat_sub_nsmul (n l : ℤ) {b : ℤ} (hb : 0 < b) :
   rw [nsmul_eq_mul]
   have hw := mul_le_mul_of_nonneg_left (show 1 ≤ b from hb) (Int.natCast_nonneg (l - n).toNat)
   omega
+
+open Filter in
+/-- An eventually constant integer affine function has zero slope and the given intercept. -/
+theorem Int.eq_and_eq_zero_of_eventually_add_mul_eq {a b c : ℤ}
+    (h : ∀ᶠ n : ℤ in atTop, a + b * n = c) : a = c ∧ b = 0 := by
+  obtain ⟨n, hn, hiff⟩ := ((tendsto_natCast_atTop_atTop.eventually h).and
+    (TauCeti.eventually_add_mul_eq_zero_iff (a - c) b)).exists
+  rw [← sub_eq_zero (a := a)]
+  exact hiff.mp (by rw [sub_add_eq_add_sub, mul_comm, sub_eq_zero]; exact hn)
