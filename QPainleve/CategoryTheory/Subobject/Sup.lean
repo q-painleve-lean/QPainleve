@@ -20,24 +20,30 @@ universe w w'
 
 namespace CategoryTheory.Subobject
 
--- `CompleteSemilatticeSup` extends `PartialOrder`, so `⨆` on `Subobject` uses
--- `Subobject.completeSemilatticeSup`, which requires these four category-level instances.
-/-- The images of the injections of any colimit cofan join to the top subobject. -/
-theorem iSup_imageSubobject_cofan_eq_top {C : Type*} [Category* C]
-    [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]
-    {I : Type*} {X : I → C} {c : Cofan X} (hc : IsColimit c) :
-    ⨆ i, imageSubobject (c.inj i) = ⊤ := by
+/-- The images of the injections of any colimit cofan have `⊤` as least upper bound. -/
+theorem isLUB_imageSubobject_cofan_top {C : Type*} [Category* C]
+    {I : Type*} {X : I → C} {c : Cofan X} (hc : IsColimit c) [∀ i, HasImage (c.inj i)] :
+    IsLUB (Set.range fun i ↦ imageSubobject (c.inj i)) ⊤ := by
+  have (i : I) : HasImage (c.inj i ≫ 𝟙 c.pt) := by
+    rw [Category.comp_id]; infer_instance
   have h := isLUB_imageSubobject_cofan hc (𝟙 c.pt)
   simp only [Category.comp_id] at h
-  rw [imageSubobject_mono, ← top_eq_id] at h
-  exact (CompleteSemilatticeSup.isLUB_sSup _).unique h
+  rwa [imageSubobject_mono, ← top_eq_id] at h
+
+/-- The images of the coproduct injections have `⊤` as least upper bound. -/
+theorem isLUB_imageSubobject_sigmaι_top {C : Type*} [Category* C]
+    {I : Type*} (X : I → C) [HasCoproduct X] [∀ i, HasImage (Sigma.ι X i)] :
+    IsLUB (Set.range fun i ↦ imageSubobject (Sigma.ι X i)) ⊤ := by
+  have (i : I) : HasImage ((Cofan.mk (∐ X) (Sigma.ι X)).inj i) := by
+    rw [cofan_mk_inj]; infer_instance
+  exact isLUB_imageSubobject_cofan_top (coproductIsCoproduct X)
 
 /-- The images of the coproduct injections join to the top subobject. -/
 @[simp] theorem iSup_imageSubobject_sigmaι_eq_top {C : Type*} [Category* C]
     [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]
     {I : Type*} (X : I → C) [HasCoproduct X] :
     ⨆ i, imageSubobject (Sigma.ι X i) = ⊤ :=
-  iSup_imageSubobject_cofan_eq_top (coproductIsCoproduct X)
+  (isLUB_imageSubobject_sigmaι_top X).iSup_eq
 
 end CategoryTheory.Subobject
 

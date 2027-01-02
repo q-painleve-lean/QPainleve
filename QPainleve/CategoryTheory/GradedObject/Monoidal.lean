@@ -7,8 +7,6 @@ module
 
 public import TauCeti.CategoryTheory.GradedObject.Total
 public import TauCeti.CategoryTheory.Monoidal.Functor.Discrete
-public import Mathlib.CategoryTheory.Subobject.Limits
-import QPainleve.CategoryTheory.Subobject.Sup
 
 /-!
 # Graded and total monoids of a discrete lax monoidal functor
@@ -146,13 +144,6 @@ theorem totalMon_X : F.totalMon.X = ∐ V :=
 
 /-- Inclusion of weight `i` into the underlying coproduct of the total monoid. -/
 abbrev ιTotalMon (i : M) : F.obj (deg i) ⟶ F.totalMon.X := ιTotal F.gradedMon.X i
-
-/-- When subobjects have arbitrary suprema, the homogeneous summands
-generate the total monoid. -/
-@[simp] theorem iSup_imageSubobject_ιTotalMon_eq_top.{w} [LocallySmall.{w} C] [WellPowered.{w} C]
-    [HasCoproducts.{w} C] [HasImages C] :
-    ⨆ i, imageSubobject (F.ιTotalMon i) = ⊤ :=
-  Subobject.iSup_imageSubobject_sigmaι_eq_top F.gradedMon.X
 
 /-- The coproduct identification sends the homogeneous inclusions to the coprojections. -/
 @[reassoc (attr := simp)] theorem ιTotalMon_eqToHom (i : M) :

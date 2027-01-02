@@ -27,7 +27,8 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 /-- The canonical base-change isomorphism carries the scalar extension of the
 section image of a quasi-coherent subobject onto the section image of its
 pullback. -/
-theorem map_baseChange_range_arrow_eq_range_pulled {R : CommRingCat.{u}} {M : (Spec R).Modules}
+@[simp↓] theorem map_baseChange_range_arrow_eq_range_pulled
+    {R : CommRingCat.{u}} {M : (Spec R).Modules}
     [M.IsQuasicoherent] (V : Subobject M) [(V : (Spec R).Modules).IsQuasicoherent]
     {A : CommRingCat.{u}} (φ : R ⟶ A) :
     let := φ.hom.toAlgebra
