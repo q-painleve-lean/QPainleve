@@ -245,22 +245,15 @@ theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q
   obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' R Q
   obtain ⟨s, hs⟩ := Module.projective_lifting_property
     ((z • (⊤ : Submodule R[X] M)).mkQ.restrictScalars R) f (Submodule.mkQ_surjective _)
-  let g : (Fin n → R[X]) →ₗ[R[X]] M :=
-    Fintype.linearCombination R[X] fun i ↦ s (Pi.single i 1)
+  let g := s.liftBaseChange R[X]
   have hsur : Function.Surjective ((I • (⊤ : Submodule R[X] M)).mkQ.comp g) := by
     rw [ideal_span_singleton_smul]
     intro y
     obtain ⟨v, rfl⟩ := hf y
-    refine ⟨fun i ↦ C (v i), ?_⟩
-    change (z • (⊤ : Submodule R[X] M)).mkQ (∑ i, C (v i) • s (Pi.single i 1)) = f v
-    rw [← hs]
-    change (z • (⊤ : Submodule R[X] M)).mkQ _ = (z • (⊤ : Submodule R[X] M)).mkQ (s v)
-    congr 1
-    calc ∑ i, C (v i) • s (Pi.single i 1)
-        = ∑ i, v i • s (Pi.single i 1) := by
-          simp only [← algebraMap_eq (R := R), algebraMap_smul]
-      _ = s (∑ i, v i • Pi.single i 1) := by rw [map_sum]; simp [map_smul]
-      _ = s v := by simp [← Pi.single_smul, Finset.univ_sum_single]
+    refine ⟨1 ⊗ₜ[R] v, ?_⟩
+    change (z • (⊤ : Submodule R[X] M)).mkQ (g (1 ⊗ₜ[R] v)) = f v
+    rw [LinearMap.liftBaseChange_one_tmul]
+    exact LinearMap.congr_fun hs v
   have := Module.Finite.of_surjective (AdicCompletion.map I g)
     (AdicCompletion.map_surjective_of_mkQ_comp_surjective hsur)
   exact Module.Finite.compHom_of_surjective
