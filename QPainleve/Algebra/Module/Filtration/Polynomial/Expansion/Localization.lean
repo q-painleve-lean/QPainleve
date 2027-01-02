@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Span
 import QPainleve.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.LinearAlgebra.Pi.Map
 
@@ -175,12 +176,7 @@ theorem isBaseChange_pi_positiveStepExpansion
   have hloc : IsLocalizedModule (Submonoid.powers z) H.subtype := by
     subst H
     exact isLocalizedModule_iInf_positiveStep ha hs hz hex c
-  have hu : ∀ a : Submonoid.powers z, IsUnit (algebraMap R[X] K a) := by
-    rintro ⟨_, k, rfl⟩
-    change IsUnit (algebraMap R[X] K (z ^ k))
-    rw [map_pow]
-    exact hK.pow _
-  rw [← IsBaseChange.comp_iff_of_isLocalizedModule _ H.subtype _ hu]
+  rw [← IsBaseChange.comp_iff_of_isLocalizedModule _ H.subtype _ hK.algebraMap_powers]
   convert h.comp (IsBaseChange.pi j hj) using 1
   ext x i
   exact LinearMap.congr_fun (positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i) (j i)

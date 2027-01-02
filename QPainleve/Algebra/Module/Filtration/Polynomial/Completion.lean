@@ -63,6 +63,16 @@ theorem nonempty_completion_positiveStep_add_zsmul (l k : ℤ) :
     rw [add_assoc, neg_add_cancel, add_zero] at u
     exact ⟨u.symm⟩
 
+include hz in
+/-- Shifts by nonnegative multiples of the weight reach arbitrarily deep cuts
+while preserving the completed module up to linear equivalence. -/
+theorem exists_le_nonempty_completion_positiveStep_add_nsmul (n l : ℤ) :
+    ∃ k : ℕ, n ≤ l + k • b i ∧
+      Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
+  refine ⟨(n - l).toNat, Int.le_add_toNat_sub_nsmul l n i.prop, ?_⟩
+  rw [← natCast_zsmul]
+  exact nonempty_completion_positiveStep_add_zsmul ha hs hz i l _
+
 end Shift
 
 section Interval

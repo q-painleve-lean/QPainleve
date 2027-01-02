@@ -142,12 +142,6 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
-private theorem X_smul_mem_positiveStep_succ (i : Pos) (n : ℤ)
-    (x : M) (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
-  apply (mem_positiveStep ha hs).mpr
-  apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
-  exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
-
 /-- Even if the coordinate is not regular, every cut spans the localization. -/
 theorem localized₀_positiveStep_eq_top (i : Pos) (n : ℤ)
     (hex : ⨆ l, F i l = ⊤) {N : Type*} [AddCommMonoid N] [Module R[X] N]

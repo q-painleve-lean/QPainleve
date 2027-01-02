@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Completion
 public import QPainleve.Algebra.Module.Filtration.Localization
-import QPainleve.Algebra.Module.LocalizedModule.Away.Submodule
 
 /-!
 # Expansion of an exhaustive positive row
@@ -58,10 +57,7 @@ theorem ker_eq_iInf_positiveStep
     rw [hy, ← map_zero j, hj.eq_iff]
   constructor
   · intro hx
-    let f := LocalizedModule.mkLinearMap (Submonoid.powers z₀) M
-    obtain ⟨k, hu⟩ := (f.mem_localized₀_iff_of_away (r := z₀) (row i n) x).mp (by
-      rw [localized₀_positiveStep_eq_top ha hs i n hex f]
-      exact mem_top)
+    obtain ⟨k, hu, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex n n x
     have ht := (hr ⟨_, hu⟩).mp (by simp only [map_smul, hx, smul_zero])
     intro t
     rw [← mem_positiveStep ha hs (i := i), ← X_pow_smul_mem_positiveStep_iff ha hs i t k]

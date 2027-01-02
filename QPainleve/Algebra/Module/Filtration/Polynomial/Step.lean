@@ -76,6 +76,13 @@ theorem antitone_positiveStep (i : Pos) : Antitone (positiveStep ha hs i) :=
   ext x
   simp only [mem_comap, mem_positiveStep, LinearMap.lsmul_apply, hs i i.prop]
 
+/-- A positive shift raises the filtration by at least one step. -/
+theorem X_smul_mem_positiveStep_succ (i : Pos) (n : ℤ)
+    (x : M) (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
+  apply antitone_positiveStep ha hs i (add_le_add_right (show 1 ≤ b i from i.prop) n)
+  rw [← comap_lsmul_X_positiveStep ha hs i n] at hx
+  exact hx
+
 /-- The coordinate takes each positive step onto the step one weight higher. -/
 theorem X_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) :

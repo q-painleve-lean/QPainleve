@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Localizat
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
 public import TauCeti.RingTheory.Patching.Polynomial
 public import TauCeti.Algebra.Module.ProjectiveLattice
+import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
@@ -91,20 +92,12 @@ theorem ker_positiveStepLaurentExpansion :
   ker_positiveStepExpansion ha hs hz i hex n j
     (TauCeti.LaurentSeries.bijective_X_smul (R := R) W) (injective_tmul ha hs hz i n)
 
-include hz in
-private theorem exists_deeper_shift (l : ℤ) :
-    ∃ k : ℕ, n ≤ l + k • b i ∧
-      Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] AdicCompletion I (P i (l + k • b i))) := by
-  refine ⟨(n - l).toNat, Int.le_add_toNat_sub_nsmul l n i.prop, ?_⟩
-  rw [← natCast_zsmul]
-  exact nonempty_completion_positiveStep_add_zsmul ha hs hz i l _
-
 /-- Each cut spans the punctured module once any cut has finite completion.
 By default the finite cut is the one whose span is being computed. -/
 theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
     [Module.Finite R⟦X⟧ (AdicCompletion I (P i m))] :
     span R⸨X⸩ (e '' (F i l : Set M)) = ⊤ := by
-  obtain ⟨k, hk, ⟨g⟩⟩ := exists_deeper_shift ha hs hz i (max n l) m
+  obtain ⟨k, hk, ⟨g⟩⟩ := exists_le_nonempty_completion_positiveStep_add_nsmul ha hs hz i (max n l) m
   have := Module.Finite.equiv g
   let t := m + k • b i
   have ht := antitone_positiveStep ha hs i ((le_max_left n l).trans hk)
@@ -113,14 +106,11 @@ theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
   have := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i t) ↥(P i n)
   rw [positiveStepLaurentExpansion_def, ← span_span_of_tower R⟦X⟧,
     span_image_positiveStep_eq_range_map_inclusion ha hs i extn ht]
-  have hu : ∀ s : Submonoid.powers z, IsUnit (algebraMap R[X] R⸨X⸩ (s : R[X])) := by
-    rintro ⟨_, k, rfl⟩
-    rw [map_pow]
-    exact (TauCeti.LaurentSeries.isUnit_X (R := R)).pow k
   rw [LinearMap.coe_range, LinearMap.coe_comp, Set.range_comp]
   refine le_of_eq (Eq.symm ?_)
   refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z)
-    ((j).restrictScalars R[X]) R⸨X⸩ hu (Set.subset_univ _) ?_).trans ?_
+    ((j).restrictScalars R[X]) R⸨X⸩ (TauCeti.LaurentSeries.isUnit_X (R := R)).algebraMap_powers
+    (Set.subset_univ _) ?_).trans ?_
   · intro x _
     let d := (t - n).toNat
     have hd := pow_smul_top_le_range_inclusion_positiveStep ha hs i ht
@@ -185,7 +175,7 @@ variable (l : ℤ) [Module.Finite R⟦X⟧
 Only this completion needs to be finite, even if the expansion uses a different cut. -/
 theorem nonempty_completion_equiv_span_image_positiveStepLaurentExpansion :
     Nonempty (AdicCompletion I (P i l) ≃ₗ[R⟦X⟧] ↥L(l)) := by
-  obtain ⟨k, hk, ⟨g⟩⟩ := exists_deeper_shift ha hs hz i n l
+  obtain ⟨k, hk, ⟨g⟩⟩ := exists_le_nonempty_completion_positiveStep_add_nsmul ha hs hz i n l
   have hl := antitone_positiveStep ha hs i hk
   have := Module.Finite.equiv g
   obtain ⟨u₀⟩ := nonempty_completion_equiv_span_of_le ha hs hz i hex n hl
