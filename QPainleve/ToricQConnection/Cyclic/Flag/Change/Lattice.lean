@@ -8,9 +8,8 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Change.Basic
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.Algebra.Group.MonomialFiber
-import QPainleve.RingTheory.LaurentSeries.Rescale.Semilinear
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import TauCeti.RingTheory.AdicCompletion.Finite
+import QPainleve.Algebra.Module.Submodule.Pointwise.OrderedMonomial
+import QPainleve.RingTheory.LaurentSeries.Rescale.Projective
 
 /-!
 # Transport of the projective lattice chain at a cyclic end
@@ -41,20 +40,6 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦
       (L.toSubmodule.restrictScalars R) (L'.toSubmodule.restrictScalars R))
     (D : CyclicEndFlag p F m a t d L)
 
-/-- A coefficient-linear map rescaling the coordinate and carrying a projective
-lattice into a projective lattice is semilinear on the punctured modules. -/
-theorem _root_.QPainleve.ToricQConnection.IsCyclicCoordinateChange.map_laurentSeries_smul
-    {e : M →ₗ[R] N}
-    (hc : ∀ x, e (coordinate R M x) = (b : R) • coordinate R N (e x))
-    (he : Set.MapsTo e L.toSubmodule L'.toSubmodule)
-    (r : R⸨X⸩) (x : M) : e (r • x) = rescale b r • e x := by
-  refine e.map_laurentSeries_smul_of_mapsTo (b := b) ?_ L.span_eq_top
-    (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      L'.toSubmodule).toIsHausdorff he r x
-  intro w
-  rw [← coordinate_apply_eq_X_smul, ← coordinate_apply_eq_X_smul]
-  exact hc w
-
 include h D in
 private theorem semilinear_change (s : R⸨X⸩) (y : N) :
     F' (s • y) = rescale p s • F' y := by
@@ -70,7 +55,7 @@ private theorem semilinear_change (s : R⸨X⸩) (y : N) :
   have he : Set.MapsTo e L.toSubmodule L'.toSubmodule :=
     Submodule.map_le_iff_le_comap.mp h.lattice.le
   have hmap (s : R⸨X⸩) (x : M) : e (s • x) = rescale b s • e x :=
-    IsCyclicCoordinateChange.map_laurentSeries_smul (e := e.toLinearMap) h.coord he s x
+    e.toLinearMap.map_laurentSeries_smul_of_projectiveLattice h.coord he s x
   apply c.isUnit.smul_left_cancel.mp
   rw [← hmap, ← h.shift, ht, hmap, hc, h.shift,
     smul_comm (c : R)]
@@ -108,7 +93,7 @@ the new refinement. The statement includes the intermediate lattices. -/
     exact MonomialFiber.shear_bezout H.cyclic.bezout k
   rw [restrictScalars_lattice _ hb, D.restrictScalars_lattice H.cyclic.bezout,
     restrictScalars_stage_change,
-    IsCyclicCoordinateChange.map_parameter_zpow_smul (e := e.toLinearMap) h.coord h.shift
+    Submodule.map_ordered_zpow_smul_of_shear (e := e.toLinearMap) h.coord h.shift
       H.relation]
 
 @[simp] theorem mem_lattice_change {n : ℤ} {j : Fin (r + 1)} {x : M} :
