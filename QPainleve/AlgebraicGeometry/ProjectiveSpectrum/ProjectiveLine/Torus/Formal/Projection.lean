@@ -39,14 +39,15 @@ attribute [local instance] Scheme.algebraOfOver
 variable (M : (projectiveLine R).Modules) (i : Fin 2)
 
 open TauCeti.LaurentSeries in
-/-- Multiplication by the chart parameter commutes with projected Laurent expansion
-as multiplication by the local coordinate unit. -/
+/-- Multiplication by an integer power of the chart parameter commutes with
+projected Laurent expansion as multiplication by the corresponding power of
+the local coordinate unit. -/
 theorem map_torusExpansion_T_smul {M : (projectiveLine R).Modules}
     {A : Type*} [AddCommMonoid A] [Module R⸨X⸩ A]
-    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] A) (x : Γ(M, U)) :
-    π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) =
-      (unitX : R⸨X⸩ˣ) • π (torusExpansion R M i x) := by
-  rw [torusExpansion_T_smul, zpow_one, Units.smul_def, Units.smul_def, _root_.map_smul]
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] A) (n : ℤ) (x : Γ(M, U)) :
+    π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x)) =
+      (unitX : R⸨X⸩ˣ) ^ n • π (torusExpansion R M i x) := by
+  rw [torusExpansion_T_smul, Units.smul_def, Units.smul_def, _root_.map_smul]
 
 variable {M} {N : (projectiveLine R).Modules}
     {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
@@ -78,7 +79,7 @@ theorem unitX_smul_eq_of_torusExpansion
       (g := (b.toLinearMap.comp π).restrictScalars R⟦X⟧) (K := K)).mp ?_
     intro x
     have H := hx x
-    rwa [map_torusExpansion_T_smul] at H
+    rwa [map_torusExpansion_T_smul, zpow_one] at H
   change b '' (L : Set A) = (K : Set A)
   exact (Set.eq_preimage_iff_image_eq b.bijective).mp (Set.ext (hp.forall.mpr he))
 

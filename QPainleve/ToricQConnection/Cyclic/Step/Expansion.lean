@@ -102,7 +102,7 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
     · intro n x
       change j x ∈ cut(n) ↔
         π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ cut(n + m)
-      rw [map_torusExpansion_T_smul, ← coordinate_apply, ← LinearEquiv.smul_def, ← hz]
+      rw [map_torusExpansion_T_smul, zpow_one, ← coordinate_apply, ← LinearEquiv.smul_def, ← hz]
       exact Set.smul_mem_smul_set_iff.symm
     · intro n x
       rw [hc x]
