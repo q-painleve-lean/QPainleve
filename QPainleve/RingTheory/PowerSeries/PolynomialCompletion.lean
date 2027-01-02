@@ -19,6 +19,7 @@ import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.RingTheory.PowerSeries.Jacobson
 import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
 import TauCeti.RingTheory.AdicCompletion.Finite
+import TauCeti.RingTheory.Finiteness.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-! # Completing polynomial modules at the variable -/
@@ -234,6 +235,49 @@ theorem bijective_map_liftBaseChange_of_section (hz : IsSMulRegular M z)
     change QuotSMulTop.map z _ (Submodule.Quotient.mk (1 ⊗ₜ[R] q)) = q
     rw [QuotSMulTop.map_apply_mk, LinearMap.liftBaseChange_tmul, one_smul, hs]
   exact ⟨(hi.rightInverse_of_surjective hj).injective, hi.surjective⟩
+
+/-- Finiteness of the special fiber suffices for finiteness of the completion
+of a polynomial module over power series. -/
+theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q] :
+    letI := powerSeriesModuleAdicCompletion R M
+    Module.Finite R⟦X⟧ (AdicCompletion I M) := by
+  let := powerSeriesModuleAdicCompletion R M
+  obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' R Q
+  obtain ⟨s, hs⟩ := Module.projective_lifting_property
+    ((z • (⊤ : Submodule R[X] M)).mkQ.restrictScalars R) f (Submodule.mkQ_surjective _)
+  let g : (Fin n → R[X]) →ₗ[R[X]] M :=
+    Fintype.linearCombination R[X] fun i ↦ s (Pi.single i 1)
+  have hsur : Function.Surjective ((I • (⊤ : Submodule R[X] M)).mkQ.comp g) := by
+    rw [ideal_span_singleton_smul]
+    intro y
+    obtain ⟨v, rfl⟩ := hf y
+    refine ⟨fun i ↦ C (v i), ?_⟩
+    change (z • (⊤ : Submodule R[X] M)).mkQ (∑ i, C (v i) • s (Pi.single i 1)) = f v
+    rw [← hs]
+    change (z • (⊤ : Submodule R[X] M)).mkQ _ = (z • (⊤ : Submodule R[X] M)).mkQ (s v)
+    congr 1
+    calc ∑ i, C (v i) • s (Pi.single i 1)
+        = ∑ i, v i • s (Pi.single i 1) := by
+          simp only [← algebraMap_eq (R := R), algebraMap_smul]
+      _ = s (∑ i, v i • Pi.single i 1) := by rw [map_sum]; simp [map_smul]
+      _ = s v := by simp [← Pi.single_smul, Finset.univ_sum_single]
+  have := Module.Finite.of_surjective (AdicCompletion.map I g)
+    (AdicCompletion.map_surjective_of_mkQ_comp_surjective hsur)
+  exact Module.Finite.compHom_of_surjective
+    (adicCompletionEquivPowerSeries R).symm.toRingEquiv.toRingHom
+    (adicCompletionEquivPowerSeries R).symm.surjective
+
+/-- A completed polynomial submodule is finite over power series once its
+first quotient is finite over the coefficients. -/
+theorem finite_powerSeriesModuleAdicCompletion_of_subquotient
+    (N : Submodule R[X] M) [Module.Finite R (N.Subquotient (z • N))] :
+    letI := powerSeriesModuleAdicCompletion R ↥N
+    Module.Finite R⟦X⟧ (AdicCompletion I ↥N) := by
+  have he : (z • N).comap N.subtype = z • ⊤ := by
+    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
+  let e := (quotEquivOfEq _ _ he).restrictScalars R
+  have := Module.Finite.equiv e
+  exact finite_powerSeriesModuleAdicCompletion_of_quotSMulTop R _
 
 /-- Finite projectivity of the special fiber suffices for the completion
 of a polynomial module without variable torsion. -/

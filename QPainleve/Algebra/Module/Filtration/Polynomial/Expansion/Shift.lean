@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Lattice
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Laurent
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Punctured
 import QPainleve.Algebra.Module.Filtration.Localization
 import TauCeti.Algebra.Module.Submodule.Map

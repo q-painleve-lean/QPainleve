@@ -67,10 +67,8 @@ def transverseRayShift :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  exact LinearEquiv.restrictScalarsOfAlgEquiv
-    (φ := AlgEquiv.ofCommutes (TauCeti.LaurentSeries.rescale p).toRingEquiv fun r ↦ by
-      rw [TauCeti.LaurentSeries.algebraMap_eq_C]
-      exact TauCeti.LaurentSeries.rescale_C p r)
+  let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
+  exact LinearEquiv.restrictScalarsOfAlgEquiv (φ := TauCeti.LaurentSeries.rescale p)
     (LinearEquiv.ofBijective S (bijective_positiveStepLaurentShift ha hs i F n hF(n)))
 
 local notation "G" => transverseRayShift he j ha hy i n
@@ -85,6 +83,7 @@ theorem transverseRayShift_apply :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
+  let : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
   intro z
   rw [transverseRayShift, LinearEquiv.coe_restrictScalarsOfAlgEquiv, LinearEquiv.ofBijective_apply]
 
@@ -193,12 +192,9 @@ theorem image_transverseRayShift (l : ℤ) :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have hsp := span_range_transverseRayExpansion j i he ha hex n hu
-  rw [transverseRayExpansion_def] at hsp
-  have hl (k : ℤ) : (Λ k).toSubmodule = positiveStepPuncturedSubmodule ha hs i n k := by
-    rw [toSubmodule_transverseRayLattice, transverseRayExpansion_def]
-    exact ((positiveStepPuncturedSubmodule_eq_span_iff ha hs hz i hex n k).mpr hsp).symm
-  rw [show ⇑(G) = _ from funext (transverseRayShift_apply he j ha hy i n), hl, hl]
+  rw [show ⇑(G) = _ from funext (transverseRayShift_apply he j ha hy i n),
+    toSubmodule_transverseRayLattice_eq_positiveStepPuncturedSubmodule,
+    toSubmodule_transverseRayLattice_eq_positiveStepPuncturedSubmodule]
   exact image_positiveStepLaurentShift ha hs i (a := d) (q := p)
     F n (bijOn_projectionShift_row he j ha hy i n).mapsTo l
     (bijOn_projectionShift_row he j ha hy i l)

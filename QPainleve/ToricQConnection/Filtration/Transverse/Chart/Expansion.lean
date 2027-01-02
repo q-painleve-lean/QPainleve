@@ -129,11 +129,10 @@ expansion at the other. -/
 
 variable (hu : IsPrimitive (v i))
     [Module.Finite R ((P i 0).Subquotient (P i 1))]
-    [Projective R ((P i 0).Subquotient (P i 1))]
 
 include hu in
 /-- Each transverse expansion spans its full Laurent module, without a
-diagonal hypothesis on the other rays. -/
+diagonal hypothesis on the other rays or projectivity of the first grade. -/
 theorem span_range_transverseRayExpansion :
     letI := act
     letI := tower
@@ -144,10 +143,12 @@ theorem span_range_transverseRayExpansion :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have := (finite_projective_transverseRow (x := x) he j ha i n hu).1
+  have := finite_transverseRow (x := x) he j ha i n hu
   rw [transverseRayExpansion_def]
   exact span_range_positiveStepLaurentExpansion_eq_top ha
     (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n n
+
+variable [Projective R ((P i 0).Subquotient (P i 1))]
 
 /-- The projective lattice at a cut of a single ray in the family's ambient
 punctured module. Only this ray needs exhaustivity, primitivity and finite
@@ -178,6 +179,25 @@ local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
     (Λ l).toSubmodule = span R⟦X⟧ (ray '' (P i l : Set M)) := by
   simp only [transverseRayLattice, transverseRayExpansion_def,
     toSubmodule_positiveStepLaurentLattice]
+
+/-- The underlying power series submodule of the transverse ray lattice
+is the transported punctured completion of that cut. -/
+theorem toSubmodule_transverseRayLattice_eq_positiveStepPuncturedSubmodule (l : ℤ) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    (Λ l).toSubmodule = positiveStepPuncturedSubmodule ha
+      (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i n l := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  have ht := finite_projective_transverseRow (x := x) he j ha i l hu
+  have := ht.1
+  have := ht.2
+  exact toSubmodule_positiveStepLaurentLattice_eq_positiveStepPuncturedSubmodule ha
+    (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
 
 @[simp↓] theorem mem_transverseRayLattice_iff (l : ℤ) (y : M) :
     letI := act
