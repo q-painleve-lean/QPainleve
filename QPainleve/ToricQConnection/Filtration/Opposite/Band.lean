@@ -5,13 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
-import QPainleve.LinearAlgebra.Quotient.Prod.Basic
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 
 /-!
 # Weighted bands through opposite cuts of a stable module
@@ -27,35 +26,6 @@ public section
 open Function LinearMap Module Submodule
 
 namespace QPainleve.IntegralTorus
-
-/-- Spanning opposite cuts solve the simultaneous equations on any
-subset of the two rows at these or weaker bounds. -/
-theorem surjective_pi_mkQ_ite_top_of_sup_opposite_eq_top
-    {ι N R M : Type*} [Neg N] [Ring R] [AddCommGroup M] [Module R M]
-    {v : ι → N} {P : ι → ℤ → Submodule R M} {p : ι → Prop} [DecidablePred p]
-    (hv : Injective v) (ha : ∀ i, Antitone (P i)) {u : N} {r s : ℤ} {l : ι → ℤ}
-    (hb : ∀ i, p i → (v i = u ∧ l i ≤ r) ∨ (v i = -u ∧ l i ≤ s))
-    (hsum : extend v P (fun _ ↦ ⊤) u r ⊔ extend v P (fun _ ↦ ⊤) (-u) s = ⊤) :
-    Surjective (LinearMap.pi fun i ↦ (if p i then P i (l i) else ⊤).mkQ) := by
-  let F := Function.extend v P (fun _ ↦ ⊤)
-  have ht := (surjective_prod_mkQ_iff (F u r) (F (-u) s)).mpr hsum
-  intro y
-  choose z hz using fun i ↦ Submodule.Quotient.mk_surjective _ (y i)
-  let Z := Function.extend v z (fun _ ↦ 0)
-  obtain ⟨x, hx⟩ := ht (Submodule.Quotient.mk (Z u), Submodule.Quotient.mk (Z (-u)))
-  have hr : x - Z u ∈ F u r := (Submodule.Quotient.eq _).mp (congrArg Prod.fst hx)
-  have hs' : x - Z (-u) ∈ F (-u) s := (Submodule.Quotient.eq _).mp (congrArg Prod.snd hx)
-  refine ⟨x, funext fun i ↦ ?_⟩
-  rw [← hz, pi_apply, mkQ_apply, Submodule.Quotient.eq]
-  split
-  · rcases hb i ‹_› with ⟨hu, hl⟩ | ⟨hu, hl⟩
-    · rw [← hu] at hr
-      simp only [F, Z, hv.extend_apply] at hr
-      exact ha i hl hr
-    · rw [← hu] at hs'
-      simp only [F, Z, hv.extend_apply] at hs'
-      exact ha i hl hs'
-  · exact mem_top
 
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {K M : Type*} [Field K] {q : Kˣ}

@@ -7,11 +7,12 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Opposite.Torsion
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
+public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Vertical
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Laurent
-public import QPainleve.RingTheory.Flat.Polynomial.Orbit
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import QPainleve.Algebra.Polynomial.Laurent.Projective
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intersection
 import QPainleve.RingTheory.Pure.Basic
-import TauCeti.Algebra.Polynomial.Laurent.Polynomial
 
 /-!
 # Laurent bundles at opposite cuts of a family
@@ -31,82 +32,12 @@ universe u
 
 namespace QPainleve.IntegralTorus
 
-section
-
-variable {ι N : Type*} {R : Type u} [CommRing R] {M : Type*}
-    [AddCommGroup M] [Module R M] [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
-    {v : ι → N} {P : ι → ℤ → Submodule R M}
-
-local notation "F" => Function.extend v P (fun _ ↦ ⊤)
-local notation "X" => Algebra.lsmul R R M (T 1 : R[T;T⁻¹])
-local notation "B(" K ")" => Function.extend v
-  (fun i j ↦ Submodule.baseChange K (P i j)) (fun _ ↦ ⊤)
-
-/-- A fibrewise injection into any two-row intersection avoiding the
-locally finite part of the coordinate suffices for Laurent projectivity.
-The two bounds need not be complementary. -/
-theorem projective_of_le_inf_extend_of_disjoint
-    {L : Submodule R[T;T⁻¹] M} [FinitePresentation R[T;T⁻¹] L] [Flat R L]
-    {D : Module.End R M} (hxl : ∀ y ∈ L, X y = D y)
-    (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
-      Injective ((L.restrictScalars R).subtype.lTensor K))
-    {u u' : N} {r s : ℤ} (hl : L.restrictScalars R ≤ F u r ⊓ F u' s)
-    (hd : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
-      Disjoint (B(K) u r ⊓ B(K) u' s) (Module.End.locallyFiniteSubmodule (D.baseChange K))) :
-    Projective R[T;T⁻¹] L := by
-  refine (projective_iff_disjoint_locallyFiniteSubmodule (A := R[T;T⁻¹])
-    (Submonoid.powers (Polynomial.X : Polynomial R)) (L.subtype.restrictScalars R)
-    D ?_ hi).mpr ⟨inferInstance, ?_⟩
-  · intro y
-    rw [algebraMap_eq_toLaurent, Polynomial.toLaurent_X]
-    exact (hxl _ y.property).symm
-  · intro K _ _ _
-    let G (i : ι) (n : ℤ) := (P i n).baseChange K
-    have hb (z n) : (F z n).baseChange K = Function.extend v G (fun _ ↦ ⊤) z n := by
-      simpa only [Function.comp_def, Pi.top_apply, baseChange_top] using!
-        congrFun (Function.apply_extend
-          (g := P) (fun row : ℤ → Submodule R M ↦ fun m ↦ (row m).baseChange K) v
-          (fun _ ↦ ⊤) z) n
-    apply (hd K).mono_left
-    change (L.restrictScalars R).baseChange K ≤
-      Function.extend v G (fun _ ↦ ⊤) u r ⊓ Function.extend v G (fun _ ↦ ⊤) u' s
-    rw [← hb, ← hb]
-    exact le_inf (baseChange_mono K (hl.trans inf_le_left))
-      (baseChange_mono K (hl.trans inf_le_right))
-
-end
-
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R : Type u} {M : Type*}
-    {x : Dual ℤ N}
-
-section
-
-variable [CommSemiring R] {q : Rˣ}
-    [AddCommMonoid M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {v : ι → N} {P : ι → ℤ → Submodule R M}
-    (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
-    (hx : Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = a (of (ofAdd x)))
-
-local notation "F" => Function.extend v P (fun _ ↦ ⊤)
-local notation "X" => Algebra.lsmul R R M (T 1 : R[T;T⁻¹])
-
-include he hx in
-/-- The horizontal coordinate acts onto the intersection at any two
-vertical bounds. An absent row contributes the whole module. -/
-theorem map_lsmul_inf_opposite {z : N} (hz : x z = 0) (r s : ℤ) :
-    (F z r ⊓ F (-z) s).map X = F z r ⊓ F (-z) s := by
-  rw [hx]
-  simpa only [hz, add_zero, sub_zero] using! smul_inf_opposite he z x r s
-
-end
-
-variable [CommRing R] {q : Rˣ}
+    {h : finrank ℤ N = 2} {R : Type u} [CommRing R] {M : Type*} {q : Rˣ}
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M}
     (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
+    [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] {x : Dual ℤ N}
     (hx : Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = a (of (ofAdd x)))
 
 local notation "F" => Function.extend v P (fun _ ↦ ⊤)
