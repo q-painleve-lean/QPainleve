@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
+import QPainleve.LinearAlgebra.Pi.Semilinear
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 
 /-!
@@ -26,6 +27,8 @@ open AlgebraicGeometry.Scheme.Modules
 namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 universe u
+
+section
 
 variable (R : Type u) [CommRing R]
 
@@ -121,5 +124,46 @@ theorem forall_mem_iff_torusExpansion_iff_existsUnique
     hg hl hK
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion] using h
+
+end
+
+section Factors
+
+local notation "D₀(" A "," i ")" =>
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule A (Fin 2 → A)) (coord A i)
+local notation "U₀(" A ")" => D₀(A, 0) ⊓ D₀(A, 1)
+
+/-- Given factorwise semilinear maps compatible with a section map, there is a
+semilinear map between the punctured expansion modules inducing them on each
+factor and intertwining the torus expansions. -/
+theorem exists_map_of_factors {R S : Type u} [CommRing R] [CommRing S]
+    {M : (projectiveLine R).Modules} {N : (projectiveLine S).Modules}
+    {ι : Type*} {A B : ι → Type*}
+    [∀ j, AddCommMonoid (A j)] [∀ j, Module R⟦X⟧ (A j)] [∀ j, Module R⸨X⸩ (A j)]
+    [∀ j, IsScalarTower R⟦X⟧ R⸨X⸩ (A j)]
+    [∀ j, AddCommMonoid (B j)] [∀ j, Module S⟦X⟧ (B j)] [∀ j, Module S⸨X⸩ (B j)]
+    [∀ j, IsScalarTower S⟦X⟧ S⸨X⸩ (B j)]
+    {i : Fin 2}
+    (π : torusExpansionModule R M i ≃ₗ[R⸨X⸩] ∀ j, A j)
+    (ρ : torusExpansionModule S N i ≃ₗ[S⸨X⸩] ∀ j, B j)
+    {σ : R⟦X⟧ →+* S⟦X⟧} (c : ∀ j, A j →ₛₗ[σ] B j)
+    {u : Γ(M, U₀(R)) → Γ(N, U₀(S))}
+    (hc : ∀ x j, ρ (torusExpansion S N i (u x)) j = c j (π (torusExpansion R M i x) j)) :
+    ∃ g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i,
+      (∀ x j, ρ (g x) j = c j (π x j)) ∧
+      ∀ x, torusExpansion S N i (u x) = g (torusExpansion R M i x) := by
+  let g : torusExpansionModule R M i →ₛₗ[σ] torusExpansionModule S N i :=
+    (LinearEquiv.arrowCongr (π.restrictScalars R⟦X⟧) (ρ.restrictScalars S⟦X⟧)).symm
+      (LinearMap.piMapₛₗ c)
+  have he (x j) : ρ (g x) j = c j (π x j) := by
+    dsimp only [g, LinearEquiv.arrowCongr_symm_apply]
+    change ρ (ρ.symm (LinearMap.piMapₛₗ c (π x))) j = _
+    rw [LinearEquiv.apply_symm_apply, LinearMap.coe_piMapₛₗ]
+    rfl
+  refine ⟨g, he, fun x ↦ ρ.injective ?_⟩
+  funext j
+  rw [he, hc]
+
+end Factors
 
 end TauCeti.AlgebraicGeometry.projectiveLine
