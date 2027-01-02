@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.AffineSections
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Sections
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Pullback
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpenMap
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpen.Map
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Basic
 
 /-! # Equivariant pullback on affine pole complements -/
 
@@ -31,45 +32,34 @@ local notation "P" => Scheme.Modules.pullback p
 local notation "S" => Scheme.Modules.pullback σ
 local notation "T" => Scheme.Modules.pullback τ
 
-/-- The linearization is obtained by taking sections of the open
-module map with the target identified via pullback. -/
-theorem affineSectionsEquiv_toLinearMap (hU : IsAffineOpen U)
-    (F : FiniteLocallyFreeSheaf X)
-    (a : (B (Scheme.Opens.ι U)).obj F ≅ (B (Scheme.Opens.ι U)).obj ((B σ).obj F)) :
-    (affineSectionsEquiv (I := I) hU rfl F a).toLinearMap =
-      (eqToHom (pullback_obj_obj σ F)).appₗ U ∘ₗ
-        affineOpenHomEquiv hU F.obj ((B σ).obj F).obj (toModuleHom a.hom) := by
-  conv_rhs =>
-    rw [← isoOnAffineComplement_affineSectionsEquiv hU rfl F a,
-      toModuleHom_isoOnAffineComplement_hom, ← affineOpenHomEquiv_map hU,
-      ← affineOpenHomEquiv_comp, Category.assoc, ← Functor.map_comp]
-  simp
-
 local notation "δ" => pullbackCompIsoOfCommSq (CommSq.mk e)
 local notation "η" => pullback_obj_obj p E.sheaf
 
 /-- The pullback connection on sections is scalar extension followed by
 the comparison for the equivariance square. -/
-theorem affineSectionsEquiv_pullbackIso (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
-    ((T).map (eqToHom η)).appₗ V ∘ₗ
-      (affineSectionsEquiv (I := I.comap p) hV rfl ((B p).obj E.sheaf)
-        (pullbackIso p e I E)).toLinearMap ∘ₗ (eqToHom (η).symm).appₗ V =
-      ((δ).hom.app E.sheaf.obj).appₗ V ∘ₗ
-        (p.pullbackSectionsLinearEquiv hU hV (I.compl_support_comap p).le
-          (affineSectionsEquiv (I := I) hU rfl E.sheaf E.iso)).toLinearMap := by
+theorem affineSectionsEquiv_pullbackIso
+    {W : X.Opens} {Z : Y.Opens} (hW : IsAffineOpen W) (hZ : IsAffineOpen Z)
+    (hI : U = W) (hJ : V = Z) :
+    ((T).map (eqToHom η)).appₗ Z ∘ₗ
+      (affineSectionsEquiv (I := I.comap p) hZ hJ ((B p).obj E.sheaf)
+        (pullbackIso p e I E)).toLinearMap ∘ₗ (eqToHom (η).symm).appₗ Z =
+      ((δ).hom.app E.sheaf.obj).appₗ Z ∘ₗ
+        (p.pullbackSectionsLinearEquiv hW hZ (by rw [← hI, ← hJ, I.compl_support_comap p])
+          (affineSectionsEquiv (I := I) hW hI E.sheaf E.iso)).toLinearMap := by
+  subst W Z
   have he := toModuleHom_pullbackIso_hom p e E
   dsimp only at he
   conv_rhs at he =>
     rw [← Category.assoc, ← Category.assoc, Category.assoc _ _ ((pullbackCompIsoOfCommSq
       ⟨Scheme.Hom.resLE_comp_ι p (I.compl_support_comap p).le⟩).hom.app _),
       pullbackCompIsoOfCommSq_inv_app_eq_flip (CommSq.mk e.symm)]
-  have hh := congrArg (affineOpenHomEquiv hV ((P).obj E.sheaf.obj)
+  have hh := congrArg (affineOpenHomEquiv hZ ((P).obj E.sheaf.obj)
     ((T).obj ((P).obj E.sheaf.obj))) he
   rw [affineOpenHomEquiv_comp, affineOpenHomEquiv_map, affineOpenHomEquiv_comp,
     affineOpenHomEquiv_comp, affineOpenHomEquiv_map, affineOpenHomEquiv_map] at hh
   conv_rhs at hh =>
     rw [affineOpenHomEquiv_comp (N := (P).obj ((S).obj E.sheaf.obj)),
-      affineOpenHomEquiv_map, affineOpenHomEquiv_pullback_resLE p hU hV,
+      affineOpenHomEquiv_map, affineOpenHomEquiv_pullback_resLE p hW hZ,
       openMap_def, affineOpenHomEquiv_comp, affineOpenHomEquiv_map]
   simp only [affineSectionsEquiv_toLinearMap, Scheme.Hom.pullbackSectionsLinearEquiv_toLinearMap,
     LinearMap.comp_assoc] at hh ⊢
@@ -99,7 +89,8 @@ theorem pullbackIso_comm_ofAffineSections_iff
   unfold a at hc
   rw [isoOnAffineComplement_affineSectionsEquiv] at hc
   rw [hc, Hom.appₗ_comp ((δ).hom.app E.sheaf.obj), LinearMap.comp_assoc,
-    ← affineSectionsEquiv_pullbackIso p e E, Functor.map_comp, Hom.appₗ_comp, Hom.appₗ_comp]
+    ← affineSectionsEquiv_pullbackIso p e E hW hZ rfl rfl, Functor.map_comp, Hom.appₗ_comp,
+    Hom.appₗ_comp]
   constructor
   · intro h
     simpa only [LinearMap.comp_assoc, ← Hom.appₗ_comp (eqToHom (η).symm) ρ,
@@ -145,21 +136,27 @@ local notation "α" => congrArg (fun L : FiniteLocallyFreeSheaf X ↦ L.obj)
 local notation "β" => congrArg (fun L : FiniteLocallyFreeSheaf Y ↦ L.obj)
   (ofAffineSections_sheaf hZ hJ F b)
 
-/-- Transport a connection and then forget to modules. -/
-theorem eqToHom_underlying {A B' : RelativeDifferenceConnection σ I} (w : A = B') :
-    (eqToHom w).hom.hom.hom = eqToHom (congrArg (fun L ↦ (sheaf L).obj) w) :=
-  eqToHom_map (forget σ I ⋙ (isFiniteLocallyFree X).ι) w
-
-@[simp] theorem pullbackOfAffineSectionsIso_hom_hom_hom :
+@[simp] theorem pullbackOfAffineSectionsIso_hom_hom_hom_hom :
     (φ).hom.hom.hom.hom =
       eqToHom (pullback_obj_obj p (C).sheaf) ≫
         (P).map (eqToHom α) ≫ g.hom ≫ eqToHom (β).symm := by
   simp only [pullbackOfAffineSectionsIso, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
     eqToHom_map, ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
     isoMk_hom_hom_hom, ObjectProperty.isoMk_hom]
-  erw [eqToHom_underlying, eqToHom_underlying, ObjectProperty.homMk_hom, eqToIso.hom]
+  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, ObjectProperty.homMk_hom, eqToIso.hom]
   simp only [Category.assoc]
   erw [eqToHom_trans_assoc, eqToHom_trans_assoc]
+  rfl
+
+@[simp] theorem pullbackOfAffineSectionsIso_inv_hom_hom_hom :
+    (φ).inv.hom.hom.hom =
+      eqToHom β ≫ g.inv ≫ (P).map (eqToHom (α).symm) ≫
+        eqToHom (pullback_obj_obj p (C).sheaf).symm := by
+  simp only [pullbackOfAffineSectionsIso, Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv,
+    eqToHom_map, ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
+    isoMk_inv_hom_hom, ObjectProperty.isoMk_inv]
+  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, ObjectProperty.homMk_hom, eqToIso.inv]
+  simp only [Category.assoc, eqToHom_trans]
   rfl
 
 end

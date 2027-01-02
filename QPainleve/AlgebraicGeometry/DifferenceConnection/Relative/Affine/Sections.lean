@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpenHom
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpen.Hom
 public import TauCeti.AlgebraicGeometry.DifferenceConnection.Relative.Basic
 
 /-!
@@ -125,6 +125,19 @@ given map on sections, up to the canonical identification of pullbacks. -/
       (Scheme.Modules.pullback (Scheme.Opens.ι I.support.compl)).map
         (eqToHom (pullback_obj_obj σ E)) ≫ (isoOfAffineOpenSections h u).inv := by
   simp [isoOnAffineComplement, FiniteLocallyFreeSheaf.toModuleHom_def, eqToHom_map]
+
+/-- The linearization is obtained by taking sections of the open
+module map with the target identified via pullback. -/
+theorem affineSectionsEquiv_toLinearMap (h : IsAffineOpen I.support.compl)
+    (a : (J).obj E ≅ (J).obj ((T).obj E)) :
+    (affineSectionsEquiv (I := I) h rfl E a).toLinearMap =
+      (eqToHom (pullback_obj_obj σ E)).appₗ I.support.compl ∘ₗ
+        affineOpenHomEquiv h E.obj ((T).obj E).obj (FiniteLocallyFreeSheaf.toModuleHom a.hom) := by
+  conv_rhs =>
+    rw [← isoOnAffineComplement_affineSectionsEquiv h rfl E a,
+      toModuleHom_isoOnAffineComplement_hom, ← affineOpenHomEquiv_map h,
+      ← affineOpenHomEquiv_comp, Category.assoc, ← Functor.map_comp]
+  simp
 
 /-- The categorical square is equivalent to the linear square on sections. -/
 theorem comm_ofAffineSections_iff (f : E.obj ⟶ F.obj) :

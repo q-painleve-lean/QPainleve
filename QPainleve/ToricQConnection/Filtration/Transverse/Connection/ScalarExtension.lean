@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.AffinePullback
+public import QPainleve.ToricQConnection.Filtration.Transverse.ScalarExtension
 public import QPainleve.ToricQConnection.Filtration.Transverse.Connection.Functor
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.ProjectiveLine.BaseChange
-import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.AffinePullback
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Affine.Pullback
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Linearization.BaseChange
 
 /-! # Geometric pullback of a transverse connection -/
@@ -129,14 +130,25 @@ local notation "θ(" A ")" => Eq.trans
     (congrArg (Functor.obj (Scheme.Modules.pullback π)) ε(A,hq,hI)))
 
 /-- The comparison induces the prescribed geometric map on bundles. -/
-@[simp] theorem connectionIso_hom_hom_hom :
+@[simp] theorem connectionIso_hom_hom_hom_hom :
     (hf.connectionIso hq hu hb hy c hI).hom.hom.hom.hom =
       eqToHom θ(X) ≫ (φ).hom ≫ eqToHom (ε(Y,hqS,hJ)).symm := by
   simp only [connectionIso, Iso.trans_hom, eqToIso.hom,
     ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom]
-  erw [eqToHom_underlying, eqToHom_underlying, pullbackOfAffineSectionsIso_hom_hom_hom,
+  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, pullbackOfAffineSectionsIso_hom_hom_hom_hom,
     eqToHom_map]
   erw [eqToHom_trans_assoc, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+
+/-- The inverse comparison induces the inverse geometric map on bundles. -/
+@[simp] theorem connectionIso_inv_hom_hom_hom :
+    (hf.connectionIso hq hu hb hy c hI).inv.hom.hom.hom =
+      eqToHom ε(Y,hqS,hJ) ≫ (φ).inv ≫ eqToHom (θ(X)).symm := by
+  simp only [connectionIso, Iso.trans_inv, eqToIso.inv,
+    ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom]
+  erw [eqToHom_hom_hom_hom, eqToHom_hom_hom_hom, pullbackOfAffineSectionsIso_inv_hom_hom_hom,
+    eqToHom_map]
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_trans, eqToHom_trans]
 
 variable {X' : RayModule.{u, u} o h q v}
     {Y' : RayModule.{u, u} o h (Units.map (algebraMap R S : R →* S) q) v}
@@ -165,7 +177,7 @@ filtered intertwiners. No flatness is required. -/
       (i(hf)).hom ≫ (connectionHomEquiv hqS hu hb hy c hJ hv Y Y').symm b := by
   let A := (connectionHomEquiv hq hu hb hy c hI hv X X').symm a
   let B' := (connectionHomEquiv hqS hu hb hy c hJ hv Y Y').symm b
-  have hn := hf.bundleIso_hom_naturality hq hu hx hb c hg
+  have hn := hf.bundleIso_hom_naturality hq hu hx hb c hg c
     (eqToHom (ε(X,hq,hI)).symm ≫ A.hom.hom.hom ≫ eqToHom ε(X',hq,hI))
     (eqToHom (ε(Y,hqS,hJ)).symm ≫ B'.hom.hom.hom ≫ eqToHom ε(Y',hqS,hJ)) (by
       intro z
@@ -175,7 +187,7 @@ filtered intertwiners. No flatness is required. -/
   apply RelativeDifferenceConnection.hom_ext
   apply ObjectProperty.hom_ext
   simp only [ObjectProperty.FullSubcategory.comp_hom, Inserter.comp_hom,
-    connectionIso_hom_hom_hom, qShiftPullback_map]
+    connectionIso_hom_hom_hom_hom, qShiftPullback_map]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   erw [reassoc_of% hn]
   simp only [B', eqToHom_trans, eqToHom_refl, Category.comp_id]

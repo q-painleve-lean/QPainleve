@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpenHom
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineOpen.Hom
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.SectionMap
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
 

@@ -72,4 +72,13 @@ def transverseFunctorBaseChangeIso :
   apply Iso.ext
   rfl
 
+@[simp] theorem transverseFunctorBaseChangeIso_hom_app (X : RayModule.{u, u} o h q v) :
+    (transverseFunctorBaseChangeIso S hq hu hb hy c hI hv).hom.app X =
+      (P).map (eqToHom η(X)) ≫ (e(X)).hom ≫ eqToHom (θ(X)).symm := by rfl
+
+@[simp] theorem transverseFunctorBaseChangeIso_inv_app (X : RayModule.{u, u} o h q v) :
+    (transverseFunctorBaseChangeIso S hq hu hb hy c hI hv).inv.app X =
+      eqToHom θ(X) ≫ (e(X)).inv ≫ (P).map (eqToHom (η(X)).symm) := by
+  exact Category.assoc _ _ _
+
 end QPainleve.IntegralTorus.RayModule
