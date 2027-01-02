@@ -9,14 +9,13 @@ public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
-import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.RingTheory.Patching.Polynomial
 
 /-! # Extending projective polynomial lattices to the formal disc -/
 
 public noncomputable section
 
-open scoped PowerSeries LaurentSeries LaurentPolynomial Polynomial
+open scoped PowerSeries LaurentSeries LaurentPolynomial Polynomial TensorProduct
 
 namespace TauCeti.ProjectiveLattice
 
@@ -45,11 +44,28 @@ def powerSeries : ProjectiveLattice R⟦X⟧ R⸨X⸩ V :=
   change x ∈ (L.powerSeries hj).toSubmodule ↔ _
   rw [toSubmodule_powerSeries]
 
+/-- The power series expansion of a polynomial lattice realizes base change
+from `R[X]` to `R⟦X⟧`. -/
+def powerSeriesEquiv :
+    R⟦X⟧ ⊗[R[X]] L.toSubmodule ≃ₗ[R⟦X⟧] (L.powerSeries hj).toSubmodule :=
+  letI := Module.compHom V (algebraMap R[X] R⸨X⸩)
+  letI := IsScalarTower.of_compHom R[X] R⸨X⸩ V
+  letI := IsScalarTower.to₁₂₄ R[X] R[T;T⁻¹] R⸨X⸩ V
+  letI := IsScalarTower.to₁₂₄ R[X] R⟦X⟧ R⸨X⸩ V
+  L.baseChangeEquiv R⟦X⟧ (Submonoid.powers Polynomial.X) hj
+
+@[simp] theorem powerSeriesEquiv_tmul (b : R⟦X⟧) (x : L.toSubmodule) :
+    (L.powerSeriesEquiv hj (b ⊗ₜ x) : V) = b • j x := by
+  let := Module.compHom V (algebraMap R[X] R⸨X⸩)
+  let := IsScalarTower.of_compHom R[X] R⸨X⸩ V
+  let := IsScalarTower.to₁₂₄ R[X] R[T;T⁻¹] R⸨X⸩ V
+  let := IsScalarTower.to₁₂₄ R[X] R⟦X⟧ R⸨X⸩ V
+  exact L.baseChangeEquiv_tmul (Submonoid.powers Polynomial.X) hj b x
+
 end TauCeti.ProjectiveLattice
 
 section PuncturedCompletionLattice
 
-open scoped TensorProduct
 open Polynomial AdicCompletion Submodule QPainleve
 
 attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion

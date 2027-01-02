@@ -190,7 +190,7 @@ theorem span_range_adicCompletionOf_eq_top_of_finite (R U : Type*) [CommRing R]
     [AddCommGroup U] [Module R[X] U]
     [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)] :
     span R⟦X⟧ (Set.range (of (Ideal.span {(X : R[X])}) U)) = ⊤ := by
-  apply span_range_of_eq_top_of_finite (fg_span_singleton _) U
+  apply span_range_of_eq_top_of_le_jacobson _ U (fg_span_singleton _)
   rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem,
     show algebraMap R[X] R⟦X⟧ (X : R[X]) = PowerSeries.X from coe_X]
   simp [PowerSeries.mem_jacobson_iff]

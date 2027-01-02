@@ -142,16 +142,24 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
-/-- Each step of a single exhaustive positive row localizes to the original module. -/
-theorem isLocalizedModule_positiveStep
-    (hz : Function.Bijective fun x : M ↦ z • x) (i : Pos)
-    (hex : ⨆ n, F i n = ⊤) (n : ℤ) :
+/-- Even if the coordinate is not regular, every cut spans the localization. -/
+theorem localized₀_positiveStep_eq_top (i : Pos) (n : ℤ)
+    (hex : ⨆ l, F i l = ⊤) {N : Type*} [AddCommMonoid N] [Module R[X] N]
+    (f : M →ₗ[R[X]] N) [IsLocalizedModule (Submonoid.powers z) f] :
+    (positiveStep ha hs i n).localized₀ (Submonoid.powers z) f = ⊤ :=
+  Submodule.localized₀_eq_top_of_exhaustive _ f (antitone_positiveStep ha hs i)
+    ((iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
+    (fun l x hx ↦ ⟨⟨z, Submonoid.mem_powers _⟩, X_smul_mem_positiveStep_succ ha hs i l x hx⟩) n
+
+/-- A single exhaustive positive row localizes to the ambient module
+at any cut, regardless of the number of other rows. -/
+theorem isLocalizedModule_positiveStep (i : Pos) (n : ℤ)
+    (hex : ⨆ l, F i l = ⊤) (hz : Function.Bijective fun x : M ↦ z • x) :
     IsLocalizedModule (Submonoid.powers z) (positiveStep ha hs i n).subtype := by
-  rw [← show (⨅ _ : Unit, positiveStep ha hs i n) = positiveStep ha hs i n from iInf_const]
-  exact IsLocalizedModule.iInf_of_positive_shift
-    (P := fun _ : Unit ↦ positiveStep ha hs i) hz (fun _ ↦ antitone_positiveStep ha hs i)
-    (fun _ ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
-    (fun _ ↦ X_smul_mem_positiveStep_add_one ha hs i) (fun _ ↦ n)
+  have := hz.isLocalizedModule_id_powers
+  exact IsLocalizedModule.of_linearEquiv (Submonoid.powers z)
+    ((positiveStep ha hs i n).toLocalized₀ (Submonoid.powers z) LinearMap.id)
+    (LinearEquiv.ofTop _ (localized₀_positiveStep_eq_top ha hs i n hex LinearMap.id))
 
 /-- After inverting the variable the simultaneous positive lattice is the
 whole ambient module. No finiteness of the individual steps is needed. -/
@@ -162,6 +170,6 @@ theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
   apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
   · exact antitone_positiveStep ha hs
   · exact fun i ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr (hex i)
-  · exact X_smul_mem_positiveStep_add_one ha hs
+  · exact X_smul_mem_positiveStep_succ ha hs
 
 end QPainleve

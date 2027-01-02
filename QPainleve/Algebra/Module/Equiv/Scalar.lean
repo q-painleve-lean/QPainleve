@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.Equiv.Basic
 import QPainleve.Algebra.Group.OrderedMonomial.Basic
+import TauCeti.Algebra.Group.Action.Pow
 
 /-! # Scalar automorphisms in products of linear equivalences -/
 
@@ -26,6 +27,17 @@ theorem smulOfUnit_commute (a : Rˣ) (e : M ≃ₗ[R] M) :
 @[simp] theorem smulOfUnit_zpow (a : Rˣ) (j : ℤ) :
     (smulOfUnit a : M ≃ₗ[R] M) ^ j = smulOfUnit (a ^ j) :=
   (map_zpow (DistribMulAction.toModuleAut R M) a j).symm
+
+/-- An intertwiner up to a unit rescales every integral power by the corresponding unit power. -/
+theorem apply_zpow_of_apply_eq_smul {N : Type*} [AddCommMonoid N] [Module R N]
+    {z : M ≃ₗ[R] M} {z' : N ≃ₗ[R] N} {b : Rˣ} {e : M → N}
+    (hc : ∀ x, e (z x) = (b : R) • z' (e x))
+    (i : ℤ) (x : M) :
+    e ((z ^ i) x) = (↑(b ^ i) : R) • (z' ^ i) (e x) := by
+  have H : ∀ x, e (z • x) = (smulOfUnit b * z') • e x := hc
+  have E := TauCeti.apply_zpow_smul H i x
+  rw [(smulOfUnit_commute b z').mul_zpow, smulOfUnit_zpow] at E
+  exact E
 
 theorem smulOfUnit_mul (a b : Rˣ) :
     (smulOfUnit (a * b) : M ≃ₗ[R] M) = smulOfUnit a * smulOfUnit b :=
