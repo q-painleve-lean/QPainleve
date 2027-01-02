@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Span
 import TauCeti.LinearAlgebra.Quotient.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Quotient.BaseChange
 
 /-! # Quotient comparison for a submodule and its extended span -/
 
@@ -24,35 +24,54 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (hf : IsBaseChange S f)
     (he : span S (f '' P) = Q)
 
+private def mapQSpan : (M ⧸ P) →ₗ[R] (N ⧸ Q) :=
+  P.mapQ (Q.restrictScalars R) f fun _ hx ↦ by
+    change f _ ∈ Q
+    rw [← he]
+    exact subset_span ⟨_, hx, rfl⟩
+
+include hf in
+private theorem isBaseChange_mapQSpan : IsBaseChange S (mapQSpan he) :=
+  (hf.quotient_iff_span_image_eq (g := mapQSpan he) (fun x ↦ Submodule.mapQ_apply _ _ _ x)).mpr he
+
 include hf in
 /-- Injectivity on quotient classes suffices to recover the original submodule. -/
 theorem comap_span_image_eq_of_injective
     (hi : Function.Injective (TensorProduct.mk R S (M ⧸ P) 1)) :
-    ((span S (f '' P)).restrictScalars R).comap f = P :=
-  let e := ((P.baseChangeQuotientEquiv hf.equiv (N' := span S (f '' P)) (by
-    rw [restrictScalars_self, restrictScalars_self,
-      ← hf.span_image_eq_map_baseChange])).restrictScalars R).trans
-    (Submodule.Quotient.restrictScalarsEquiv R (span S (f '' P))).symm
-  (Submodule.eq_comap_of_mkQ_apply_eq_of_injective (f := f)
-    (c := e.toLinearMap.comp (TensorProduct.mk R S (M ⧸ P) 1))
-    (fun x ↦ by
-      simp [e, Submodule.Quotient.restrictScalarsEquiv_symm_mk, -LinearMap.restrictScalars_self])
-    (e.injective.comp hi)).symm
+    ((span S (f '' P)).restrictScalars R).comap f = P := by
+  have hle : P ≤ ((span S (f '' P)).restrictScalars R).comap f :=
+    fun _ hx ↦ subset_span ⟨_, hx, rfl⟩
+  have hq := hf.isBaseChange_mapQSpan (P := P) (Q := span S (f '' P)) rfl
+  exact le_antisymm
+    ((Submodule.mapQ_injective_iff P _ f hle).mp
+      ((LinearMap.injective_iff_tensorProduct_mk_injective hq.liftBaseChange_injective).mpr hi)) hle
+
+include hf he in
+/-- Surjectivity on quotient classes gives representatives in the original module
+modulo any extended span. -/
+theorem exists_sub_mem_of_surjective
+    (hs : Function.Surjective (TensorProduct.mk R S (M ⧸ P) 1)) (y : N) :
+    ∃ x : M, f x - y ∈ Q := by
+  have hq := hf.isBaseChange_mapQSpan he
+  obtain ⟨a, ha⟩ := hq.equiv.surjective.comp hs (Submodule.Quotient.mk y)
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective P a
+  refine ⟨x, (Submodule.Quotient.eq _).mp ?_⟩
+  change hq.equiv (1 ⊗ₜ[R] Submodule.Quotient.mk x) = _ at ha
+  rwa [IsBaseChange.equiv_tmul, one_smul] at ha
 
 variable (hb : Function.Bijective (TensorProduct.mk R S (M ⧸ P) 1))
 
 /-- If every tensor class has a unique representative over the original ring,
 extension induces an equivalence of the two quotients over that ring. -/
 def quotientEquivOfBijective : (M ⧸ P) ≃ₗ[R] (N ⧸ Q) :=
-  (LinearEquiv.ofBijective _ hb).trans
-    ((P.baseChangeQuotientEquiv hf.equiv (N' := Q) (by
-      rw [restrictScalars_self, restrictScalars_self,
-        ← hf.span_image_eq_map_baseChange, he])).restrictScalars R)
+  (LinearEquiv.ofBijective _ hb).trans ((hf.isBaseChange_mapQSpan he).equiv.restrictScalars R)
 
 @[simp] theorem quotientEquivOfBijective_mk (x : M) :
     hf.quotientEquivOfBijective he hb (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (f x) := by
-  simp [quotientEquivOfBijective, -LinearMap.restrictScalars_self]
+  change (hf.isBaseChange_mapQSpan he).equiv (1 ⊗ₜ[R] Submodule.Quotient.mk x) = _
+  rw [IsBaseChange.equiv_tmul, one_smul]
+  exact Submodule.mapQ_apply _ _ _ x
 
 /-- The comparison commutes with the quotient maps for nested submodules. -/
 theorem quotientEquivOfBijective_factor {P' : Submodule R M} {Q' : Submodule S N}

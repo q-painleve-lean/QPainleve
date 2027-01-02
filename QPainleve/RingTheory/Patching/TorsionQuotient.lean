@@ -10,7 +10,6 @@ public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
-import TauCeti.LinearAlgebra.TensorProduct.Quotient.BaseChange
 import TauCeti.RingTheory.FormalGlueing.Torsion
 
 /-!
@@ -125,22 +124,6 @@ theorem comap_span_image_eq_of_isTorsion' :
     ((span S (f '' P)).restrictScalars R).comap f = P :=
   hf.comap_span_image_eq_of_injective (TauCeti.tensorProduct_mk_bijective_of_isTorsion' hq hp).1
 
-include hf in
-/-- Surjectivity modulo an ideal suffices to find representatives in the
-original module modulo any extended submodule whose quotient is `I`-primary. -/
-private theorem exists_sub_mem_span_image_aux {I : Ideal R}
-    (hI : Function.Surjective (Ideal.quotientMap
-      (I.map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
-    (ht : I.primaryComponent (M ⧸ P) = ⊤) (y : N) : ∃ x, f x - y ∈ span S (f '' P) := by
-  let e := P.baseChangeQuotientEquiv hf.equiv (N' := span S (f '' P)) (by
-    rw [restrictScalars_self, restrictScalars_self, ← hf.span_image_eq_map_baseChange])
-  obtain ⟨a, ha⟩ := e.surjective.comp
-    (TauCeti.tensorProduct_mk_surjective_of_primaryComponent_eq_top hI ht)
-    (Submodule.Quotient.mk y)
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective P a
-  refine ⟨x, (Submodule.Quotient.eq _).mp ?_⟩
-  simpa [e, -LinearMap.restrictScalars_self] using ha
-
 end IsBaseChange
 
 private theorem comap_toSemilinearMapOfCompHom (Q : Submodule S N) :
@@ -162,7 +145,8 @@ theorem exists_sub_mem_span_image {I : Ideal R}
   have surj : Function.Surjective (f.liftBaseChange S) := by
     rwa [← range_eq_top, range_liftBaseChange, LinearMap.coe_range]
   obtain ⟨v, rfl⟩ := surj y
-  obtain ⟨x, hx⟩ := (TensorProduct.isBaseChange R M S).exists_sub_mem_span_image_aux hI ht v
+  obtain ⟨x, hx⟩ := (TensorProduct.isBaseChange R M S).exists_sub_mem_of_surjective rfl
+    (TauCeti.tensorProduct_mk_surjective_of_primaryComponent_eq_top hI ht) v
   refine ⟨x, ?_⟩
   have hm := Submodule.mem_map_of_mem (f := f.liftBaseChange S) hx
   simpa [Submodule.map_span, Set.image_image, Function.comp_def] using hm
