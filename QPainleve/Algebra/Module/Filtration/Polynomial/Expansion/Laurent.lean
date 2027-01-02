@@ -11,6 +11,8 @@ public import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
 public import TauCeti.RingTheory.Patching.Polynomial
 public import TauCeti.Algebra.Module.ProjectiveLattice
 import QPainleve.Algebra.Module.Filtration.Localization
+import QPainleve.Algebra.Module.LocalizedModule.Denominator
+import TauCeti.Algebra.Algebra.IsUnit
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import QPainleve.LinearAlgebra.Span.Image
@@ -153,20 +155,11 @@ theorem span_image_positiveStepLaurentExpansion_eq_top (l : ℤ) (m : ℤ := l)
     exact LinearMap.span_range_puncturedExpansion_eq_top (P i m).subtype
   have hn : span R⸨X⸩ (Set.range e) = ⊤ :=
     (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex m n).mp hm
-  refine top_unique (hn.ge.trans (span_le.mpr ?_))
-  rintro _ ⟨x, rfl⟩
+  refine (span_image_eq_of_subset_of_exists_smul_mem (Submonoid.powers z) e R⸨X⸩
+    (laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers
+    (Set.subset_univ _) fun x _ ↦ ?_).trans (by rw [Set.image_univ]; exact hn)
   obtain ⟨k, hx, -⟩ := exists_X_pow_smul_mem_positiveStep ha hs i hex l l x
-  have hsm : e (z ^ k • x) = ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k : R⸨X⸩) • e x := by
-    have H : Function.Semiconj e (z • ·)
-        ((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • ·) := (e).map_X_smul_eq_unitX_smul
-    simpa only [smul_iterate, Units.smul_def, Units.val_pow_eq_pow_val] using H.iterate_right k x
-  have hmem : e (z ^ k • x) ∈ span R⸨X⸩ (e '' (F i l : Set M)) :=
-    subset_span ⟨z ^ k • x, (mem_positiveStep ha hs).mp hx, rfl⟩
-  rw [hsm] at hmem
-  simpa only [SetLike.mem_coe, ← mul_smul, ← Units.val_pow_eq_pow_val, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, one_smul] using
-    (span R⸨X⸩ (e '' (F i l : Set M))).smul_mem
-      ((((TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^ k)⁻¹ : R⸨X⸩ˣ) : R⸨X⸩) hmem
+  exact ⟨⟨z ^ k, k, rfl⟩, (mem_positiveStep ha hs).mp hx⟩
 
 /-- Multiplication by a coordinate power carries the span of a step
 onto the span of the corresponding translated step. -/

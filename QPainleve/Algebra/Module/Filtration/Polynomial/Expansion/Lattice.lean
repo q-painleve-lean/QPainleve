@@ -11,7 +11,7 @@ import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Order.Int
 import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
-import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.RingTheory.AdicCompletion.PrimaryComponent
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -149,32 +149,13 @@ corresponding bounds on the original module, even with coordinate torsion. -/
         simpa only [LinearMap.restrictScalars_apply, _root_.map_zero] using
           LinearMap.mem_ker.mp hy)
     rw [smul_zero] at hd
-    obtain ⟨u, hu⟩ := Submodule.Quotient.mk_surjective _ (eval I (P r) (c + d) y)
-    have huc : eval I (P r) c y = Submodule.Quotient.mk u := by
-      rw [show eval I (P r) c y = transitionMap I (P r) (Nat.le_add_right c d)
-        (eval I (P r) (c + d) y) from (y.property (Nat.le_add_right c d)).symm,
-        ← hu, transitionMap_mk]
-    have hzd : z ^ d • u ∈ I ^ (c + d) • (⊤ : Submodule R[X] (P r)) := by
-      rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_smul, hu, ← map_smul, hd,
-        _root_.map_zero]
-    rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff] at hzd
-    obtain ⟨v, hv⟩ := hzd
-    have hsub : z ^ d • (u - z ^ c • v).val = 0 := by
-      change (z ^ d • (u - z ^ c • v)).val = 0
-      rw [smul_sub, ← mul_smul, ← pow_add, add_comm d c, hv, sub_self, ZeroMemClass.coe_zero]
-    have hu1 : (u - z ^ c • v).val ∈ F i k := by
-      rw [← mem_positiveStep ha hs (i := i), ← X_pow_smul_mem_positiveStep_iff ha hs i k d, hsub]
-      exact zero_mem _
-    have hu2 : (z ^ c • v).val ∈ F i k := by
-      have hv' : z ^ c • v ∈ LinearMap.range (Submodule.inclusion (ht hk)) := by
-        apply hb
-        rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
-        exact ⟨v, rfl⟩
-      rwa [range_inclusion, mem_comap, coe_subtype, mem_positiveStep] at hv'
+    obtain ⟨u, hu, he⟩ := exists_pow_smul_eq_zero_and_mkQ_eq_eval y hd c
     have hu_mem : u ∈ LinearMap.range (Submodule.inclusion (ht hk)) := by
-      rw [range_inclusion, mem_comap, coe_subtype, mem_positiveStep]
-      simpa only [Submodule.coe_sub, sub_add_cancel] using (F i k).add_mem hu1 hu2
-    exact (mem_range_map_iff_of_eval_eq hb huc).mpr hu_mem
+      rw [range_inclusion, mem_comap, coe_subtype,
+        ← X_pow_smul_mem_positiveStep_iff ha hs i k d,
+        show z ^ d • u.val = 0 from congrArg Subtype.val hu]
+      exact zero_mem _
+    exact (mem_range_map_iff_of_eval_eq hb he.symm).mpr hu_mem
   rw [map_le_iff_le_comap, Submodule.comap_map_eq_self hker]
   change LinearMap.range (φ(ht hl)) ≤ LinearMap.range (φ(ht hk)) ↔ F i l ≤ F i k
   refine (range_map_le_iff_of_pow_smul_top_le_range hb (Submodule.inclusion (ht hl))).trans ?_
@@ -210,7 +191,7 @@ theorem eq_positiveStepPuncturedSubmodule_iff (hsp : span R⸨X⸩ (Set.range j(
   have hr : (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) • Set.range j(n) = Set.range j(n) := by
     simpa only [zpow_one] using MulAction.zpow_smul_range hz.2
       (j(n)).map_X_smul_eq_unitX_smul 1
-  let := isScalarTower_puncturedCompletion R ↥(P n)
+  let := IsScalarTower.to₁₂₄ R R[X] R⟦X⟧ (puncturedCompletion R ↥(P n))
   let f := (j(n)).restrictScalars R
   have h2 := f.span_image_preimage_eq_of_span_eq (L := Λ₀) hr
     ((span_positiveStepPuncturedSubmodule_eq_top ha hs i n l).trans hsp.symm)

@@ -54,11 +54,6 @@ theorem isLocalizedModule_puncturedCompletion :
     infer_instance
   exact IsLocalizedModule.restrictScalars_powers z (g)
 
-/-- The coefficient ring actions agree through the polynomial ring. -/
-theorem isScalarTower_puncturedCompletion (R U : Type*) [CommRing R] [AddCommGroup U]
-    [Module R[X] U] : IsScalarTower R R[X] (puncturedCompletion R U) :=
-  .to₁₂₄ R R[X] R⟦X⟧ (puncturedCompletion R U)
-
 /-- A regular parameter on the model suffices to embed its entire
 completion into the punctured module. -/
 theorem injective_mk_one_puncturedCompletion (hr : IsSMulRegular U (X : R[X])) :
