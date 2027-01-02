@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.Data.Set.Function
+import TauCeti.LinearAlgebra.Submodule.Pi.Coordinate
 
 /-!
 # Products of modules, coordinatewise equivalences and increasing unions
@@ -32,6 +33,18 @@ theorem bijOn_piCongrRight_zero (e : ∀ i, V i ≃ₗ[R] W i) (s : Set I) :
 end LinearEquiv
 
 namespace Submodule
+
+/-- Equality of product submodules is detected on the constrained coordinates. -/
+@[simp] theorem pi_eq_pi_iff {ι R : Type*} [Semiring R] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
+    {I : Set ι} {P Q : ∀ i, Submodule R (M i)} :
+    pi I P = pi I Q ↔ ∀ i ∈ I, P i = Q i := by
+  classical
+  refine ⟨fun h i hi ↦ ?_, fun h ↦ ?_⟩
+  · rw [← comap_single_pi P hi, h, comap_single_pi Q hi]
+  · ext x
+    simp only [mem_pi]
+    exact forall_congr' fun i ↦ forall_congr' fun hi ↦ by rw [h i hi]
 
 /-- Finite products commute with increasing unions of submodules, including
 the empty product. -/
