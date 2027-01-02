@@ -1,0 +1,135 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Algebraization
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Approximation
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
+
+/-!
+# Rows on the common torus of two split formal charts
+
+The rows are indexed by the disjoint union of the two sets of factors.
+Their degrees use the local parameter at each end. In these coordinates
+the initial bound for the untwisted bundle is zero at the first end
+and one full period at the second.
+-/
+
+public noncomputable section
+
+open scoped PowerSeries LaurentSeries Pointwise
+open AlgebraicGeometry CategoryTheory MonoidalCategory LaurentPolynomial Submodule
+open AlgebraicGeometry.Scheme.Modules
+
+open TauCeti TauCeti.LaurentSeries
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
+
+namespace QPainleve.ToricQConnection.CyclicEndFlag
+
+universe u
+
+variable (R : Type u) [CommRing R]
+
+local notation "D(" A "," i ")" =>
+  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule A (Fin 2 → A)) (coord A i)
+local notation "U(" A ")" => D(A,0) ⊓ D(A,1)
+
+attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
+
+open scoped TorusAtZero
+
+variable {M : (projectiveLine R).Modules}
+    {ι : Fin 2 → Type*} {A : ∀ i, ι i → Type*}
+    [∀ i j, AddCommGroup (A i j)] [∀ i j, Module R (A i j)]
+    [∀ i j, Module R⟦X⟧ (A i j)] [∀ i j, Module R⸨X⸩ (A i j)]
+    [∀ i j, IsScalarTower R R⟦X⟧ (A i j)] [∀ i j, IsScalarTower R⟦X⟧ R⸨X⸩ (A i j)]
+    {L : ∀ i j, ProjectiveLattice R⟦X⟧ R⸨X⸩ (A i j)}
+    {p : ∀ i, ι i → Rˣ} {F : ∀ i j, A i j ≃ₗ[R] A i j}
+    {m r : ∀ i, ι i → ℕ} {a : ∀ i, ι i → ℤ}
+    {t : ∀ i j, Fin (r i j) → R} {d : ∀ i j, Fin (r i j) → ℕ}
+    (D : ∀ i j, CyclicEndFlag (p i j) (F i j) (m i j) (a i j) (t i j) (d i j) (L i j))
+    (π : ∀ i, torusExpansionModule R M i ≃ₗ[R⸨X⸩] ∀ j, A i j)
+    (s : ∀ i j, Fin (r i j + 1))
+
+local notation "I" => Sigma ι
+
+local instance towerFactor (i : Fin 2) (j : ι i) : IsScalarTower R R⸨X⸩ (A i j) :=
+  .to₁₃₄ R R⟦X⟧ R⸨X⸩ (A i j)
+
+local notation "f(" i ")" => torusExpansionComponents R i (LinearEquiv.toLinearMap (π i))
+
+/-- The row of Laurent sections cut out by one factor of a split
+punctured expansion, at any fixed position of its cyclic flag. -/
+def cutRow (b : Σ i, ι i) (n : ℤ) : Submodule R Γ(M, U(R)) :=
+  (D b.1 b.2).expansionStep ((LinearMap.proj b.2).comp f(b.1)) n (s b.1 b.2)
+
+local notation "P" => cutRow R D π s
+
+@[simp] theorem mem_cutRow (b : I) (n : ℤ) (x : Γ(M, U(R))) :
+    x ∈ P b n ↔ π b.1 (torusExpansion R M b.1 x) b.2 ∈
+      (D b.1 b.2).lattice n (s b.1 b.2) := by
+  simp only [cutRow, mem_expansionStep, LinearMap.comp_apply, LinearMap.proj_apply,
+    torusExpansionComponents_apply, LinearEquiv.coe_toLinearMap]
+
+theorem cutRow_antitone (b : I) : Antitone (P b) :=
+  (D b.1 b.2).expansionStep_antitone _ _
+
+@[simp] theorem iSup_cutRow (b : I) : ⨆ n, P b n = ⊤ :=
+  (D b.1 b.2).iSup_expansionStep _ _
+
+variable (k : (Σ i, ι i) → ℤ)
+
+/-- Each block of the diagonal admits simultaneous lifts, independently
+of the other end, even when individual projections have kernels. -/
+theorem surjective_pi_mkQ_cutRow (i : Fin 2) [Finite (ι i)] :
+    Function.Surjective (LinearMap.pi fun j : ι i ↦ (P ⟨i, j⟩ (k ⟨i, j⟩)).mkQ) := by
+  refine surjective_pi_mkQ_expansionStep (D i)
+    (f := fun j ↦ (LinearMap.proj j).comp f(i)) ?_ ?_ (fun j ↦ k ⟨i, j⟩) (s i)
+  · exact unitX_smul_range_torusExpansionComponents R i (π i).toLinearMap
+  · have h : span R⸨X⸩ (Set.range f(i)) = ⊤ :=
+      (span_range_torusExpansionComponents R i _).trans
+        (LinearMap.range_eq_top.mpr (π i).surjective)
+    have he : LinearMap.pi (fun j ↦ (LinearMap.proj j).comp f(i)) = f(i) := by rfl
+    simp only [he, h, Submodule.map_top, LinearMap.range_eq_top.mpr
+      (LinearMap.proj_surjective _), Submodule.pi_top]
+
+/-- Restricting the two-ended diagonal to any subset of one block is
+surjective. -/
+theorem surjective_pi_mkQ_cutRow_subtype (e : I → Prop) (i : Fin 2) [Finite (ι i)]
+    (he : ∀ b, e b → b.1 = i) :
+    Function.Surjective (LinearMap.pi fun b : Subtype e ↦ (P b.val (k b.val)).mkQ) := by
+  classical
+  rw [surjective_pi_mkQ_iff_exists_sub_mem]
+  intro x
+  obtain ⟨y, hy⟩ := (surjective_pi_mkQ_iff_exists_sub_mem _).mp
+    (surjective_pi_mkQ_cutRow R D π s k i)
+    (fun j ↦ if h : e ⟨i, j⟩ then x ⟨⟨i, j⟩, h⟩ else 0)
+  refine ⟨y, ?_⟩
+  rintro ⟨⟨a, j⟩, ha⟩
+  have h : a = i := he _ ha
+  subst a
+  simpa only [dite_eq_left ha] using hy j
+
+variable [∀ i, Finite (ι i)] [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+    [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]
+
+/-- The entire family of algebraizations is diagonal for any weight
+whose sign distinguishes the two ends. -/
+theorem isDiagonal_cutPolynomialLattices (b : I → ℤ)
+    (hb : ∀ a, b a ≠ 0) (h : ∀ a, 0 < b a ↔ a.1 = 0) :
+    PolynomialLattices.IsDiagonal
+      (fun c : I → ℤ ↦ cutPolynomialLattices R D π (fun i j ↦ c ⟨i, j⟩) s) P b := by
+  have hn (a) : b a < 0 ↔ a.1 = 1 := by
+    have := hb a
+    have := h a
+    omega
+  intro c i
+  ext x
+  fin_cases i <;> simp [mem_cutPolynomialLattices_chart, h, hn, Sigma.forall]
+
+end QPainleve.ToricQConnection.CyclicEndFlag
