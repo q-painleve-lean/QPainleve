@@ -143,6 +143,12 @@ theorem sup_span_image_eq_restrictScalars_span {f : M →ₗ[R⟦X⟧] N}
       (span S⟦X⟧ (f '' (L : Set M))).restrictScalars S := by
   refine le_antisymm
     (sup_le (span_mono (Set.image_mono h)) (Submodule.span_le_restrictScalars S S⟦X⟧ (f '' L))) ?_
+  have hX : span S (f '' (L : Set M)) ≤
+      (span S (f '' (L : Set M))).comap (Algebra.lsmul S S N (PowerSeries.X : S⟦X⟧)) := by
+    refine Submodule.span_image_le_iff.mpr fun x hx ↦ ?_
+    change (PowerSeries.X : S⟦X⟧) • f x ∈ span S (f '' (L : Set M))
+    rw [← PowerSeries.algebraMap_X (A := R), IsScalarTower.algebraMap_smul, ← map_smul]
+    exact subset_span ⟨_, L.smul_mem _ hx, rfl⟩
   intro y hy
   obtain ⟨c, hc, rfl⟩ := Submodule.mem_span_set.mp hy
   refine sum_mem fun z hz ↦ ?_
@@ -154,12 +160,9 @@ theorem sup_span_image_eq_restrictScalars_span {f : M →ₗ[R⟦X⟧] N}
   · rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
       IsScalarTower.algebraMap_smul, ← map_smul]
     exact (span S⟦X⟧ (f '' (K : Set M))).smul_mem _ (subset_span ⟨_, hxn, rfl⟩)
-  · rw [← Polynomial.eval₂_C_X_eq_coe, PowerSeries.eval₂_trunc_eq_sum_range, Finset.sum_smul]
-    refine sum_mem fun i _ ↦ ?_
-    rw [mul_smul, ← PowerSeries.algebraMap_X (A := R), ← map_pow,
-      IsScalarTower.algebraMap_smul, ← map_smul, ← PowerSeries.algebraMap_eq,
-      IsScalarTower.algebraMap_smul]
-    exact (span S (f '' (L : Set M))).smul_mem _ (subset_span ⟨_, L.smul_mem _ hx, rfl⟩)
+  · rw [← Polynomial.eval₂_C_X_eq_coe, ← PowerSeries.algebraMap_eq, ← Polynomial.aeval_def]
+    exact Polynomial.aeval_apply_smul_mem_of_le_comap'
+      (subset_span (Set.mem_image_of_mem f hx)) _ _ hX
 
 end
 
