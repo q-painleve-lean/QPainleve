@@ -39,14 +39,6 @@ theorem rescale_aeval_chart (p : R[X]) :
     rfl
   exact DFunLike.congr_fun he p
 
-private theorem chartTower :
-    letI := chartPolynomialModule R M j
-    letI := (Polynomial.aeval (R := R) t).toRingHom.toAlgebra
-    IsScalarTower R[X] R[T;T⁻¹] M := by
-  let := chartPolynomialModule R M j
-  let := (Polynomial.aeval (R := R) t).toRingHom.toAlgebra
-  exact IsScalarTower.of_algebraMap_smul fun a x ↦ (chartPolynomialModule_smul R M j a x).symm
-
 variable (f : M →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N)
 
 /-- View a semilinear map on Laurent modules as a semilinear map over
@@ -58,8 +50,8 @@ def chartPolynomialRescaleMap :
   letI := chartPolynomialModule R M j
   letI := chartPolynomialModule R N j
   letI := (Polynomial.aeval (R := R) t).toRingHom.toAlgebra
-  letI := chartTower (R := R) (M := M) j
-  letI := chartTower (R := R) (M := N) j
+  letI := isScalarTower_chartPolynomialModule_laurent R M j
+  letI := isScalarTower_chartPolynomialModule_laurent R N j
   f.restrictScalarsₛₗ (τ := (Polynomial.aeval (R := R) z).toRingHom) (fun p ↦ by
     change rescaleEquiv q (Polynomial.aeval t p) = Polynomial.aeval t (Polynomial.aeval z p)
     rw [rescaleEquiv_apply, rescale_aeval_chart])
@@ -71,8 +63,8 @@ def chartPolynomialRescaleMap :
   let := chartPolynomialModule R M j
   let := chartPolynomialModule R N j
   let := (Polynomial.aeval (R := R) t).toRingHom.toAlgebra
-  have := chartTower (R := R) (M := M) j
-  have := chartTower (R := R) (M := N) j
+  have := isScalarTower_chartPolynomialModule_laurent R M j
+  have := isScalarTower_chartPolynomialModule_laurent R N j
   rw [chartPolynomialRescaleMap, LinearMap.restrictScalarsₛₗ_apply]
 
 end TauCeti.AlgebraicGeometry.projectiveLine
