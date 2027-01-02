@@ -19,6 +19,25 @@ public noncomputable section
 open Submodule
 open scoped Pointwise
 
+section
+
+variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
+    [IsScalarTower R S N] {z : R} {w : S}
+
+/-- A spanning map sends each power of a parameter to a spanning family
+for the corresponding power on the target. -/
+theorem LinearMap.span_image_pow_smul_top (f : M →ₗ[R] N)
+    (hspan : span S (Set.range f) = ⊤) (hw : algebraMap R S z = w) (n : ℕ) :
+    span S (f '' (↑((z ^ n) • (⊤ : Submodule R M)) : Set M)) =
+      (w ^ n) • (⊤ : Submodule S N) := by
+  let g := LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
+    (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
+  simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
+    g.span_image_smul_top (z ^ n)
+
+end
+
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
     [IsScalarTower R S N] {f : M →ₗ[R] N} {z : R} {w : S}
@@ -27,23 +46,12 @@ variable (hf : IsBaseChange S f)
     (hspan : span S (Set.range f) = ⊤)
     (hw : algebraMap R S z = w)
 
-local notation "g" => LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
-  (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
-
 local notation "V(" n ")" => ((z ^ n) • (⊤ : Submodule R M))
 local notation "W(" n ")" => ((w ^ n) • (⊤ : Submodule S N))
 
 namespace LinearMap
 
 variable (f)
-
-include hspan hw in
-/-- A spanning map sends each power of a parameter to a spanning family
-for the corresponding power on the target. -/
-theorem span_image_pow_smul_top (n : ℕ) :
-    span S (f '' (↑V(n) : Set M)) = W(n) := by
-  simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
-    (g).span_image_smul_top (z ^ n)
 
 include hspan hw in
 /-- Surjectivity modulo the parameter yields representatives at every order. -/
