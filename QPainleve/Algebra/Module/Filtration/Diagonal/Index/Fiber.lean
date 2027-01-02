@@ -8,9 +8,12 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Rank
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
+public import Mathlib.LinearAlgebra.Dual.Defs
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Flat.Pi
 import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
+import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.BigOperators.Finset.Int
 
 /-! # The index of a family on field-valued points -/
 
@@ -167,6 +170,17 @@ theorem finite_and_index_filtrationDiagonal_baseChange
   exact finite_and_index_filtrationDiagonal_baseChange_of_injective
     hs hc₀ hp₀ a ha hf hp K hi ht
 
+/-- Sum the grade ranks over a prefix of each interval. The prescribed
+ranks only have to agree at the point where the index is computed. -/
+theorem sum_rankAtStalk_grade_eq {a b : ι → ℤ} (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R)
+    {d : ι → ℤ → ℕ} (hd : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j) :
+    (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p) =
+    ∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i), d i j :=
+  Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+    hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩
+
 /-- For a reference diagonal of rank `r` and constant grade ranks, the same
 integer computes the index at every field-valued point. Flat principal parts
 at the common lower bound supply the required tensor injectivity. -/
@@ -189,25 +203,55 @@ theorem HasDiagonalRank.finite_and_index_filtrationDiagonal_baseChange {r : ℕ}
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
   intro G
-  have hs₀ : Function.Surjective (filtrationDiagonal F c) := by
-    rw [filtrationDiagonal_def]
-    exact H.surjective
-  have hc₀ : Module.Finite R (intersectionStep F c) := by
-    rw [intersectionStep_def]
-    exact H.finite
-  have hp₀ : Module.Flat R (intersectionStep F c) := by
-    rw [intersectionStep_def]
-    have := H.projective
-    infer_instance
+  rw [hasDiagonalRank_iff, ← intersectionStep_def F c, ← filtrationDiagonal_def F c] at H
+  obtain ⟨hs₀, hc₀, hp₀, hr⟩ := H
   obtain ⟨hk, hq, he⟩ := Submodule.finite_and_index_filtrationDiagonal_baseChange
-    hs₀ hc₀ hp₀ a ha hfl hf hp K
+    hs₀ hc₀ inferInstance a ha hfl hf hp K
   refine ⟨hk, hq, he.trans ?_⟩
-  have hs' (b : ι → ℤ) (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R) :
-      (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
-        rankAtStalk ((F i j).Subquotient (F i (j + 1))) p) =
-      ∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i), d i j :=
-    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
-      hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩ p
-  rw [intersectionStep_def F c, H.rank, hs' c le_sup_right, hs' a le_sup_left]
+  rw [hr, sum_rankAtStalk_grade_eq (a := a) (c := c) le_sup_right _
+    (fun i j hj ↦ hd i j hj _), sum_rankAtStalk_grade_eq (a := a) (c := c) le_sup_left _
+    (fun i j hj ↦ hd i j hj _)]
+
+/-- For a family of filtrations with lattice shifts along primitive vectors,
+the fieldwise index at any cut is determined by the stalk ranks of the
+reference intersection and the initial grades at the image of the field point. -/
+theorem finite_and_index_filtrationDiagonal_baseChange_of_lattice_shifts
+    {N : Type*} [AddCommGroup N] {v : ι → N}
+    (ha : ∀ i, Antitone (F i))
+    (hx : ∀ i, ⨆ j, F i j = ⊤)
+    (ht : ∀ i (m : Dual ℤ N), ∃ T : M ≃ₗ[R] M,
+      ∀ n, (F i n).map T.toLinearMap = F i (n + m (v i)))
+    (hu : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
+    (hf : ∀ i, Module.Finite R ((F i 0).Subquotient (F i 1)))
+    (hp : ∀ i, Module.Flat R ((F i 0).Subquotient (F i 1)))
+    (hs : Function.Surjective (filtrationDiagonal F c))
+    (hf₀ : Module.Finite R (intersectionStep F c))
+    (hp₀ : Module.Flat R (intersectionStep F c))
+    (a : ι → ℤ) (K : Type*) [Field K] [Algebra R K] :
+    let p := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
+    let G i j := (F i j).baseChange K
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (rankAtStalk (intersectionStep F c) p : ℤ) -
+        ∑ i, (a i - c i) * (rankAtStalk ((F i 0).Subquotient (F i 1)) p : ℤ) := by
+  intro p G
+  obtain ⟨hk, hq, hidx⟩ := Submodule.finite_and_index_filtrationDiagonal_baseChange
+    hs hf₀ hp₀ a (fun i ↦ (ha i).antitoneOn _)
+    (fun i ↦ flat_quotient_of_lattice_shifts (ha i) (hx i) (ht i) (hu i))
+    (fun i j _ ↦ finite_grade_of_lattice_shifts (ht i) (hu i) j)
+    (fun i j _ ↦ by
+      obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := F i) (ht i) (hu i) j
+      exact Module.Flat.of_linearEquiv E.symm) K
+  refine ⟨hk, hq, hidx.trans ?_⟩
+  let m i := rankAtStalk ((F i 0).Subquotient (F i 1)) p
+  have hw (i) (j : ℤ) (_ : j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i))) :
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = m i := by
+    rw [rankAtStalk_grade_of_lattice_shifts (F := F i) (ht i) (hu i) j]
+  rw [sum_rankAtStalk_grade_eq (d := fun i _ ↦ m i) (a := a) (c := c) le_sup_right p hw,
+    sum_rankAtStalk_grade_eq (d := fun i _ ↦ m i) (a := a) (c := c) le_sup_left p hw,
+    Finset.interval_index_min (d := m) (c := c) (add_sub_cancel_right _ _).symm]
+  simp only [m, p, sub_mul, Finset.sum_sub_distrib]
+  omega
 
 end Submodule

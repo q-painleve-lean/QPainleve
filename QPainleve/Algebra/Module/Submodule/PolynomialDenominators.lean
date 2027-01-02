@@ -68,6 +68,21 @@ theorem HasPolynomialDenominators.inf (hp : P.HasPolynomialDenominators T)
   rw [map_mul, mul_apply_eq_comp]
   exact ⟨aeval_apply_smul_mem_of_le_comap hx q T ht, hy⟩
 
+/-- A finite family of invariant submodules admitting polynomial
+denominators admits simultaneous denominators. -/
+theorem HasPolynomialDenominators.iInf {ι : Type*} [Finite ι] {F : ι → Submodule R M}
+    (h : ∀ i, (F i).HasPolynomialDenominators T) (ht : ∀ i, F i ≤ (F i).comap T) :
+    (⨅ i, F i).HasPolynomialDenominators T := by
+  classical
+  have aux (s : Finset ι) : (⨅ i ∈ s, F i).HasPolynomialDenominators T := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert i s _ ih =>
+      rw [Finset.iInf_insert]
+      exact (h i).inf ih (ht i)
+  let := Fintype.ofFinite ι
+  simpa using aux Finset.univ
+
 end
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]

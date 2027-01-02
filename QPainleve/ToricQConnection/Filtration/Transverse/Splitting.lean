@@ -52,12 +52,8 @@ local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X) 
 local notation "hs" => fun i ↦ T_smul_transverse_step (he i) x
 local notation "hL" => coe_transverseLattices_chart ha hex hD hq he hu hf
   (fun _ ↦ Module.Projective.of_free) hx hb
-local notation "block(" p ")" => surjective_pi_mkQ_of_positive_character hD
-  (e := @Subtype.val ι p) Subtype.val_injective (w := fun i ↦ v (Subtype.val i))
-  (fun i ↦ he i) (fun i ↦ ha i)
-local notation "su" => block(fun i ↦ 0 < x (v i)) x (fun i ↦ Subtype.property i) (fun i ↦ c i)
-local notation "sv" => block(fun i ↦ ¬0 < x (v i)) (-x)
-  (fun i ↦ neg_pos.mpr (lt_of_le_of_ne (not_lt.mp (Subtype.property i)) (hb i))) (fun i ↦ c i)
+local notation "su" => And.left (surjective_pi_mkQ_of_transverse he ha hD hb c)
+local notation "sv" => And.right (surjective_pi_mkQ_of_transverse he ha hD hb c)
 
 /-- Triviality of the connection bundle is equivalent to unique solvability
 of the simultaneous principal-part problem. This includes rank zero. -/

@@ -9,6 +9,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
+import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Index
 
 /-!
 # Index and degree for a transverse projection
@@ -60,12 +61,8 @@ theorem finite_and_index_filtrationDiagonal_eq_eulerCharBelow :
     (fun _ ↦ inferInstance) hx hb c
   let f := cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf
     (fun _ ↦ inferInstance) hx hb c
-  have := finite_cohomology_of_isProper R (E(c)).obj 0
-  have := finite_cohomology_of_isProper R (E(c)).obj 1
-  rw [ker_filtrationDiagonal]
-  refine ⟨Module.Finite.equiv e, Module.Finite.equiv f.symm, ?_⟩
-  rw [index_eq_finrank_sub, ker_filtrationDiagonal, eulerCharBelow_two,
-    e.finrank_eq, f.finrank_eq]
+  exact finite_and_index_eq_eulerCharBelow_of_equiv (E(c)).obj (filtrationDiagonal P c)
+    (e ≪≫ₗ LinearEquiv.ofEq _ _ (ker_filtrationDiagonal P c).symm) f
 
 /-- At every cut the index is the degree after twisting by one. At cut
 zero this is the degree of the bundle used for the connection. -/
