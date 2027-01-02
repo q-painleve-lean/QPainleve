@@ -42,13 +42,13 @@ theorem Submodule.eq_bot_of_restrictScalars_le_isHausdorff {P : Submodule S N}
 
 namespace LinearMap
 
-variable {T V M : Type*} [AddCommGroup V] [AddCommGroup M]
+variable {T V M : Type*} [AddCommGroup V]
 
 /-- A single bound on the preimage of a set containing zero detects a
 unique semilinear map on the quotient. Only the target bound needs separation.
 The source scalars may be noncommutative. -/
 theorem existsUnique_comp_eq_of_mapsTo_preimage
-    [Semiring T] [Module T V] [Module T M] {σ : T →+* S} [RingHomSurjective σ]
+    [Semiring T] [Module T V] [AddCommMonoid M] [Module T M] {σ : T →+* S} [RingHomSurjective σ]
     {π : V →ₗ[T] M} {b : V →ₛₗ[σ] N}
     (hp : Function.Surjective π)
     {L : Set M} (hL : 0 ∈ L) (h : Set.MapsTo b (π ⁻¹' L) K) :
@@ -58,7 +58,8 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage
     rintro _ ⟨x, hx, rfl⟩
     exact h (show π x ∈ L by rw [mem_ker.mp hx]; exact hL)
   have hf (x y : V) (hxy : π x = π y) : b x = b y :=
-    b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (π.sub_mem_ker_iff_eq.mpr hxy))
+    b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (by
+      rw [mem_ker, sub_eq_add_neg, map_add, hxy, ← map_add, add_neg_cancel, map_zero]))
   refine ⟨π.descend hp b hf, ⟨π.descend_comp hp b hf, ?_⟩,
     fun k hk ↦ π.descend_unique hp b hf k hk.1⟩
   refine hp.forall.mpr fun x hx ↦ ?_
@@ -68,7 +69,8 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage
 /-- If the preimages of two separated bounds coincide and the target
 map is surjective, the induced map is a semilinear isomorphism. -/
 theorem existsUnique_comp_eq_of_preimage_eq
-    [CommRing T] [Module T V] [Module T M] {σ : T →+* S} {π : V →ₗ[T] M} {b : V →ₛₗ[σ] N}
+    [CommRing T] [Module T V] [AddCommGroup M] [Module T M] {σ : T →+* S}
+    {π : V →ₗ[T] M} {b : V →ₛₗ[σ] N}
     {τ : S →+* T} [RingHomInvPair σ τ] [RingHomInvPair τ σ]
     {A : Type*} [CommRing A] [Algebra A T] [Module A M] [IsScalarTower A T M]
     {J : Ideal A} (hJ : J.map (algebraMap A T) = ⊤)

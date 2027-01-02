@@ -30,9 +30,12 @@ namespace LinearMap
 variable {R W V M : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     [AddCommGroup V] [Module R V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
     [IsScalarTower R R⟦X⟧ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
-    [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     {f : W →ₗ[R] V} (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
     (hf : span R⸨X⸩ (Set.range f) = ⊤)
+
+section
+
+variable [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
     {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π)
     {L : Submodule R⟦X⟧ M}
     (hL : span R⸨X⸩ (L : Set M) = ⊤)
@@ -85,19 +88,16 @@ theorem forall_mem_iff_of_expansion_iff :
 
 end
 
-variable {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+include hp in
+/-- Testing on the Laurent sections alone detects both factorization
+of the semilinear map and preservation of the specified lattice. -/
+theorem forall_mem_imp_of_expansion_iff_existsUniqueₛₗ
+    {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
     [IsScalarTower R⟦X⟧ R⸨X⸩ N] {K : Submodule R⟦X⟧ N}
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
     {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
     (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
-    {g : V →ₛₗ[σ] N}
-
-include hp hσ
-
-include hK in
-/-- Testing on the Laurent sections alone detects both factorization
-of the semilinear map and preservation of the specified lattice. -/
-theorem forall_mem_imp_of_expansion_iff_existsUniqueₛₗ [RingHomSurjective σ] :
+    {g : V →ₛₗ[σ] N} [RingHomSurjective σ] :
     (∀ w, π (f w) ∈ L → g (f w) ∈ K) ↔
       ∃! c : M →ₛₗ[σ] N, c.comp π = g ∧ Set.MapsTo c L K := by
   have H := forall_mem_imp_of_expansion_iff hz hf hL (π := π) (g := g.restrictScalarsₛₗ hσ) (K := K)
@@ -111,10 +111,21 @@ theorem forall_mem_imp_of_expansion_iff_existsUniqueₛₗ [RingHomSurjective σ
   · rintro ⟨c, ⟨rfl, hc⟩, _⟩ x hx
     exact hc hx
 
+end
+
+include hz hf in
 /-- Equality of the two bounds on the source determines the unique
 semilinear isomorphism between the punctured quotients carrying one lattice
 onto the other. The projections need not have chosen splittings. -/
 theorem forall_mem_iff_of_expansion_iff_existsUniqueₛₗ
+    [AddCommGroup M] [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    {π : V →ₗ[R⸨X⸩] M} (hp : Function.Surjective π)
+    {L : Submodule R⟦X⟧ M} (hL : span R⸨X⸩ (L : Set M) = ⊤)
+    {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ N] {K : Submodule R⟦X⟧ N}
+    {σ : R⸨X⸩ →+* R⸨X⸩} {τ : R⟦X⟧ →+* R⟦X⟧}
+    (hσ : ∀ a, σ (algebraMap R⟦X⟧ R⸨X⸩ a) = algebraMap R⟦X⟧ R⸨X⸩ (τ a))
+    {g : V →ₛₗ[σ] N}
     {σ' : R⸨X⸩ →+* R⸨X⸩} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
     (hb : Function.Surjective g)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
