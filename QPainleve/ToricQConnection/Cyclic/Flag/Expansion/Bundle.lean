@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.RayModule
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 import QPainleve.Algebra.QuantumTorus.Projection.Coordinates
 import QPainleve.LinearAlgebra.Dual.Primitive
@@ -70,43 +70,43 @@ local notation "ε" => fun i ↦ c i - δ(i)
 local notation "ξ" => b.coord 0
 
 /-- Transverse gluing at the original bounds returns the given bundle.
-The cyclic Bézout equations ensure primitivity of every direction,
-and positivity of each local period makes the projection transverse. -/
-theorem exists_transverseBundle_rayModule_eq
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) :
-    ∃ (hv : ∀ i, IsPrimitive (v i)) (hx' : IsPrimitive ξ) (hb' : ∀ i, ξ (v i) ≠ 0),
-    letI := (X).exists_cut.choose_spec.2.1
-    letI := (X).exists_cut.choose_spec.2.2
-    transverseBundle (X).antitone (X).exhaustive (X).exists_cut.choose_spec.1
+The auxiliary surjective cut may be chosen independently of the bounds. -/
+theorem transverseBundle_rayModule_eq
+    {l : ι → ℤ} (hD : Function.Surjective (filtrationDiagonal (X).step l))
+    [Module.Finite R (intersectionStep (X).step l)]
+    [Module.Projective R (intersectionStep (X).step l)]
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+    (hv : ∀ i, IsPrimitive (v i)) (hx' : IsPrimitive ξ) (hb' : ∀ i, ξ (v i) ≠ 0) :
+    transverseBundle (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε = K.bundle := by
-  have hv (i : ι) : IsPrimitive (v i) := by
-    obtain ⟨z, y, hc'⟩ := (D i).flag
-    have hc'' : IsCoprime (m i : ℤ) (a i) :=
-      ⟨z, y, by rw [mul_comm z, mul_comm y, hc'.cyclic.bezout]⟩
-    rw [b.isPrimitive_iff_isCoprime_repr, hx, hy]
-    by_cases hi : e i
-    · simpa only [ite_eq_left hi, mul_one] using hc''
-    · simpa only [ite_eq_right hi, mul_neg_one] using hc''.neg_left
-  have hx' : IsPrimitive ξ := Dual.isPrimitive_iff_exists_apply_eq_one.mpr
-    ⟨b 0, by simp⟩
-  have hb' (i : ι) : ξ (v i) ≠ 0 := by
-    change b.repr (v i) 0 ≠ 0
-    rw [hx]
-    have := (D i).m_pos
-    split <;> simp [this.ne']
-  refine ⟨hv, hx', hb', ?_⟩
-  have hf' := (X).exists_cut.choose_spec.2.1
-  have hp' := (X).exists_cut.choose_spec.2.2
   let Z : (Module.End R W)ˣ := Units.map (X).action.toMonoidHom (o.projectionX h q ξ)
   have hZ : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = Z.val :=
     hB.trans (congrArg Units.val (B.map_projectionX_coord_zero h hb).symm)
   refine PolynomialLattices.bundle_eq_of_laurentEval (R := R) (W := W) K Z hZ
-    (transverseLattices (X).antitone (X).exhaustive (X).exists_cut.choose_spec.1
+    (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε) (fun l ↦ ?_)
-  exact coe_chart_eq_of_isDiagonal_rayModule D e _ hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu
-    (transverseLattices (X).antitone (X).exhaustive (X).exists_cut.choose_spec.1
+  exact coe_chart_eq_of_isDiagonal_rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu
+    (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb')
-    (coe_transverseLattices_chart (X).antitone (X).exhaustive (X).exists_cut.choose_spec.1
+    (coe_transverseLattices_chart (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb') l
+
+/-- The cyclic flags supply the primitivity and transversality witnesses
+for bundle recovery simultaneously at every admissible auxiliary cut. -/
+theorem exists_transverseBundle_rayModule_eq :
+    ∃ (hv : ∀ i, IsPrimitive (v i)) (hx' : IsPrimitive ξ) (hb' : ∀ i, ξ (v i) ≠ 0),
+    ∀ (l : ι → ℤ) (hD : Function.Surjective (filtrationDiagonal (X).step l))
+      [Module.Finite R (intersectionStep (X).step l)]
+      [Module.Projective R (intersectionStep (X).step l)]
+      (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)),
+      transverseBundle (X).antitone (X).exhaustive hD
+        hq (X).equivariant hv (X).finite (X).projective hx' hb' ε = K.bundle := by
+  have hs (i : ι) : IsUnit (if e i then (1 : ℤ) else -1) := by split <;> simp
+  refine ⟨fun i ↦ (D i).isPrimitive_of_repr (hs i) (hx i) (hy i),
+    Dual.isPrimitive_iff_exists_apply_eq_one.mpr ⟨b 0, by simp⟩,
+    fun i ↦ (D i).coord_ne_zero_of_repr (hs i).ne_zero (hx i), ?_⟩
+  intro l hD _ _ hq
+  exact transverseBundle_rayModule_eq D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu
+    hD hq _ _ _
 
 end QPainleve.ToricQConnection.CyclicEndFlag

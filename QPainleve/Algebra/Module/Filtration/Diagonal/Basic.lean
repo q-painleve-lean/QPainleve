@@ -52,20 +52,13 @@ theorem surjective_filtrationDiagonal_subtype {c : ι → ℤ}
   rw [filtrationDiagonal_def, filtrationDiagonal_def]
   exact Subquotient.piMap_factor_comp_pi_mkQ _ _ (fun i ↦ ha i (h i))
 
-/-- The diagonal condition depends only on the submodules at the
-chosen cuts, independently of the rest of the two filtrations. -/
-theorem surjective_finite_projective_filtrationDiagonal_iff_of_eq
+/-- Surjectivity of the diagonal depends only on the steps selected at the cut. -/
+theorem surjective_filtrationDiagonal_iff_of_eq
     {G : ι → ℤ → Submodule K M} {c l : ι → ℤ}
     (h : ∀ i, F i (c i) = G i (l i)) :
-    (Function.Surjective (filtrationDiagonal F c) ∧
-      Module.Finite K (intersectionStep F c) ∧ Module.Projective K (intersectionStep F c)) ↔
-    (Function.Surjective (filtrationDiagonal G l) ∧
-      Module.Finite K (intersectionStep G l) ∧ Module.Projective K (intersectionStep G l)) := by
-  let P (A : ι → Submodule K M) :=
-    Function.Surjective (LinearMap.pi fun i ↦ (A i).mkQ) ∧
-      Module.Finite K ↥(⨅ i, A i) ∧ Module.Projective K ↥(⨅ i, A i)
-  rw [filtrationDiagonal_def, filtrationDiagonal_def, intersectionStep_def, intersectionStep_def]
-  exact iff_of_eq (congrArg P (funext h))
+    Function.Surjective (filtrationDiagonal F c) ↔ Function.Surjective (filtrationDiagonal G l) :=
+  iff_of_eq (congrArg (fun A : ι → Submodule K M ↦
+    Function.Surjective (LinearMap.pi fun i ↦ (A i).mkQ)) (funext h))
 
 end
 

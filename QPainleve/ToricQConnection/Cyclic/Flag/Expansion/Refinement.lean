@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 import QPainleve.ToricQConnection.Cyclic.Step.Bound
 import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.RingTheory.Coprime.Lemmas

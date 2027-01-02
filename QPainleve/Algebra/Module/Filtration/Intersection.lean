@@ -36,6 +36,11 @@ def intersectionStep (h : ι → ℤ) : Submodule R M := ⨅ i, F i (h i)
 /-- Expand simultaneous bounds into the infimum of the individual steps. -/
 theorem intersectionStep_def (h : ι → ℤ) : intersectionStep F h = ⨅ i, F i (h i) := by rfl
 
+/-- The selected submodules alone determine the simultaneous intersection. -/
+theorem intersectionStep_eq_of_eq {G : ι → ℤ → Submodule R M} {c l : ι → ℤ}
+    (h : ∀ i, F i (c i) = G i (l i)) : intersectionStep F c = intersectionStep G l :=
+  iInf_congr h
+
 @[simp] theorem mem_intersectionStep {h : ι → ℤ} {x : M} :
     x ∈ intersectionStep F h ↔ ∀ i, x ∈ F i (h i) := mem_iInf _
 

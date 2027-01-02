@@ -38,6 +38,63 @@ universe u
 
 attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
+section
+
+variable {R : Type*} {ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
+    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
+    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
+    {W : Type*} [AddCommGroup W] [Module R W]
+    {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
+    {q : Rˣ} {B : Operators q (Module.End R W)}
+    (hp : ∀ i, p i ^ (if e i then (1 : ℤ) else -1) = q)
+    (hf : ∀ i, f i ∈ B.intertwiners (Operators.ofRescale (D i).semilinear (hp i)))
+    (h₀ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (h₁ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
+    {v : ι → N} {u : ∀ i, Fin (r i) → R}
+    (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
+    (hy : ∀ i, b.repr (v i) 1 = a i)
+    (ht : ∀ i, e i → t i = u i) (hu : ∀ i, ¬e i → ∀ j, u i j * t i j = 1)
+
+local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
+
+omit [∀ i, Module R⟦X⟧ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    [DecidablePred e] in
+include h₀ h₁ in
+private theorem span_range_factor (i : ι) : span R⸨X⸩ (Set.range (f i)) = ⊤ := by
+  by_cases hi : e i
+  · have hs := span_image_eq_top_of_surjective h₀ (LinearMap.proj_surjective ⟨i, hi⟩)
+    rw [← Set.range_comp] at hs
+    exact hs
+  · have hs := span_image_eq_top_of_surjective h₁ (LinearMap.proj_surjective ⟨i, hi⟩)
+    rw [← Set.range_comp] at hs
+    exact hs
+
+include hf h₀ h₁ hx hy ht hu in
+/-- A spanning expansion at each end gives ordered flags on the original rays. -/
+theorem isRayScalarFlag_of_joint_span (i : ι) :
+    IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
+      (fun n ↦ C(i,n)) := by
+  exact (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
+    (span_range_factor e h₀ h₁ i) (ht i) (hu i)
+
+end
+
+section
+
 variable {R : Type u} {ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
@@ -48,7 +105,54 @@ variable {R : Type u} {ι : Type*} [CommRing R]
     (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
     {W : Type u} [AddCommGroup W] [Module R W]
     [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
-    (A : Module R[T;T⁻¹] W)
+    [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
+    (h₀ : ∀ i, e i → ∀ x, f i ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ) • f i x)
+    (h₁ : ∀ i, ¬e i → ∀ x, f i ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ)⁻¹ • f i x)
+    (c : ι → ℤ) (s : ∀ i, Fin (r i + 1)) (K : PolynomialLattices R W)
+    (hc : ∀ x, x ∈ K.chart 0 ↔ ∀ i, e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+    (hd : ∀ x, x ∈ K.chart 1 ↔ ∀ i, ¬e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+local notation "row(" j ")" => fun i n ↦ C(i,n) (j i)
+
+include h₀ h₁ hc hd in
+/-- The simultaneous diagonal at the given positions is surjective with
+finite projective kernel at some global cut. The positive image needs
+only to split as a product, and no shift operator is required. -/
+theorem exists_surjective_finite_projective_filtrationDiagonal_of_charts
+    (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val)))
+      H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
+    (hm : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤) :
+    ∃ l : ι → ℤ, Function.Surjective (filtrationDiagonal row(s) l) ∧
+      Module.Finite R (intersectionStep row(s) l) ∧
+      Projective R (intersectionStep row(s) l) := by
+  obtain ⟨n, hn⟩ := (eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
+    D e h₀ h₁ c s K hc hd hp hm).exists
+  let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
+  let l := fun i ↦ k i - δ(i)
+  let G := fun i n ↦ (D i).expansionStep (f i) n (s i)
+  have he (i) : C(i,l i) (s i) = G i (k i) := by simp only [l, sub_add_cancel, G]
+  refine ⟨l, ?_⟩
+  rw [surjective_filtrationDiagonal_iff_of_eq _ (G := G) (l := k) he,
+    intersectionStep_eq_of_eq _ (G := G) (l := k) he]
+  exact hn 0
+
+end
+
+variable {R : Type u} {ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
+    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
+    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
+    {W : Type u} [AddCommGroup W] [Module R W]
+    [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
+    {A : Module R[T;T⁻¹] W}
     [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
     {q : Rˣ} {B : Operators q (Module.End R W)}
     (hB : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = B.X.val)
@@ -64,31 +168,6 @@ variable {R : Type u} {ι : Type*} [CommRing R]
 
 local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
 local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
-local notation "row(" j ")" => fun i n ↦ C(i,n) (j i)
-
-include h₀ h₁ hB hf hc hd in
-/-- The diagonal condition in the global degree convention follows from
-one pair of polynomial charts for the local expansions. -/
-theorem exists_surjective_finite_projective_filtrationDiagonal_of_charts :
-    ∃ (l : ι → ℤ) (j : ∀ i, Fin (r i + 1)),
-      Function.Surjective (filtrationDiagonal row(j) l) ∧
-      Module.Finite R (intersectionStep row(j) l) ∧
-      Projective R (intersectionStep row(j) l) := by
-  have hx (i : ι) (x : W) : f i ((T 1 : R[T;T⁻¹]) • x) =
-      (unitX : R⸨X⸩ˣ) ^ (if e i then (1 : ℤ) else -1) • f i x := by
-    rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
-      ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
-  have ha := eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
-    D e (f := f) (fun i hi x ↦ by simpa [hi] using hx i x)
-    (fun i hi x ↦ by simpa [hi] using hx i x) c s K hc hd (by
-      simp only [h₀, Submodule.map_top, LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _),
-        Submodule.pi_top]) h₁
-  obtain ⟨n, hn⟩ := ha.exists
-  let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
-  refine ⟨fun i ↦ k i - δ(i), s, ?_⟩
-  exact (surjective_finite_projective_filtrationDiagonal_iff_of_eq _
-    (G := fun i n ↦ (D i).expansionStep (f i) n (s i)) (l := k)
-    (fun i ↦ by rw [sub_add_cancel])).mpr (hn 0)
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
@@ -99,28 +178,6 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
 
 local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
 
-omit [∀ i, Module R⟦X⟧ (M i)]
-    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
-    [Finite ι] [DecidablePred e] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] in
-include h₀ h₁ in
-private theorem span_range_factor (i : ι) : span R⸨X⸩ (Set.range (f i)) = ⊤ := by
-  by_cases hi : e i
-  · have hs := span_image_eq_top_of_surjective h₀ (LinearMap.proj_surjective ⟨i, hi⟩)
-    rw [← Set.range_comp] at hs
-    exact hs
-  · have hs := span_image_eq_top_of_surjective h₁ (LinearMap.proj_surjective ⟨i, hi⟩)
-    rw [← Set.range_comp] at hs
-    exact hs
-
-omit [Finite ι] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] in
-include hf h₀ h₁ hx hy ht hu in
-/-- A spanning expansion at each end gives ordered flags on the original rays. -/
-theorem isRayScalarFlag_of_joint_span (i : ι) :
-    IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
-      (fun n ↦ C(i,n)) := by
-  exact (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
-    (span_range_factor e h₀ h₁ i) (ht i) (hu i)
-
 /-- The ray module of Laurent sections at arbitrary ordered stages.
 The reference charts may use different positions from the output. -/
 @[expose] def rayModule (j : ∀ i, Fin (r i + 1)) : RayModule o h q v :=
@@ -129,8 +186,17 @@ The reference charts may use different positions from the output. -/
       intro i
       exact (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep (f i) n (Fin.last (r i)))
         (Equiv.addRight δ(i))).trans ((D i).iSup_expansionStep _ _))
-    (exists_surjective_finite_projective_filtrationDiagonal_of_charts
-      D e hB hp hf h₀ h₁ c s K hc hd) j
+    (by
+      have hX (i : ι) (x : W) : f i ((T 1 : R[T;T⁻¹]) • x) =
+          (unitX : R⸨X⸩ˣ) ^ (if e i then (1 : ℤ) else -1) • f i x := by
+        rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
+          ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
+      obtain ⟨l, hl⟩ := exists_surjective_finite_projective_filtrationDiagonal_of_charts
+        D e (f := f) (fun i hi x ↦ by simpa [hi] using hX i x)
+        (fun i hi x ↦ by simpa [hi] using hX i x) c s K hc hd (by
+          simp only [h₀, Submodule.map_top,
+            LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _), Submodule.pi_top]) h₁
+      exact ⟨l, s, hl⟩) j
 
 local notation "Y(" j ")" => rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu j
 local notation "lastStage" => fun i ↦ Fin.last (r i)
