@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Span.Basic
 
-/-! # Nonzero elements of a generating set -/
+/-! # Generating sets and tests on generators -/
 
 public section
 
@@ -22,3 +22,23 @@ theorem nonempty_sdiff_zero_of_span_eq_top {R M : Type*} [Semiring R] [AddCommMo
   exact bot_ne_top h
 
 end Submodule
+
+/-- A square with semilinear horizontal arrows and linear vertical arrows can be
+checked on generating families. Only the upper left family needs to span. -/
+theorem LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
+    {A B P Q P' Q' : Type*} [Semiring A] [Semiring B] {τ : A →+* B}
+    [AddCommMonoid P] [Module A P] [AddCommMonoid Q] [Module B Q]
+    [AddCommMonoid P'] [Module A P'] [AddCommMonoid Q'] [Module B Q']
+    {M N M' N' : Sort*} {i : M → P} {j : N → Q} {i' : M' → P'} {j' : N' → Q'}
+    {e : M → N} {e' : M' → N'} {b : M → M'} {c : N → N'}
+    {D : P →ₛₗ[τ] Q} {T : P' →ₛₗ[τ] Q'} {u : P →ₗ[A] P'} {v : Q →ₗ[B] Q'}
+    (hi : Submodule.span A (Set.range i) = ⊤)
+    (hD : ∀ x, D (i x) = j (e x)) (hT : ∀ x, T (i' x) = j' (e' x))
+    (hu : ∀ x, u (i x) = i' (b x)) (hv : ∀ y, v (j y) = j' (c y)) :
+    (∀ x, v (D x) = T (u x)) ↔ ∀ x, j' (c (e x)) = j' (e' (b x)) := by
+  refine ⟨fun H x ↦ by simpa only [hD, hu, hv, hT] using H (i x), fun H ↦ ?_⟩
+  have he : v.comp D = T.comp u := by
+    apply LinearMap.ext_on_range hi
+    intro x
+    simp only [LinearMap.comp_apply, hD, hu, hv, hT, H]
+  exact LinearMap.congr_fun he

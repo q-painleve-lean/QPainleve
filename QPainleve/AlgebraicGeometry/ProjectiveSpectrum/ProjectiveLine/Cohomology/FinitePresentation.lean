@@ -6,8 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.FinitePresentation
 import QPainleve.AlgebraicGeometry.Cohomology.Free
+import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.DimensionShifting
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
@@ -89,5 +91,22 @@ theorem finitePresentation_cohomology_zero_of_subsingleton_cohomology_one
   exact finitePresentation_cohomology_X₃_of_projective_X₂ R hs 0
     (finitePresentation_cohomology_one R (kernel p)) h₁ h₀
     (inferInstanceAs (Subsingleton (Cohomology E.obj 1)))
+
+/-- If a vector bundle on the projective line has vanishing first cohomology,
+its global sections are finite projective and commute with every base change,
+and first cohomology still vanishes on the pullback. -/
+theorem finite_projective_cohomology_zero_and_baseChange_of_subsingleton_cohomology_one
+    (E : FiniteLocallyFreeSheaf P) (h : Subsingleton (Cohomology E.obj 1)) :
+    Module.Finite R (Cohomology E.obj 0) ∧ Module.Projective R (Cohomology E.obj 0) ∧
+      ∀ (S : Type u) [CommRing S] [Algebra R S],
+        Function.Bijective (cohomologyBaseChange (isPullback_baseChangeProjection R S).toCommSq
+          E.obj 0) ∧ Subsingleton (Cohomology
+            ((Scheme.Modules.pullback (baseChangeProjection R S)).obj E.obj) 1) := by
+  have := E.property.2
+  have := finitePresentation_cohomology_zero_of_subsingleton_cohomology_one R E
+  obtain ⟨hf, hb⟩ := flat_and_bijective_cohomologyBaseChange_zero R E.obj
+    (isFlatOver_of_isFiniteLocallyFree (P ↘ Spec (CommRingCat.of R)) E.property) h
+  exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation, fun S _ _ ↦
+    ⟨hb S, subsingleton_cohomology_one_pullback_baseChangeProjection R E.obj h S⟩⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.FinitePresentation
-public import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Vanishing
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
 /-! # Uniform vanishing and base change on the projective line
@@ -31,7 +31,6 @@ variable (R : Type u) [CommRing R]
 local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
-local notation "π" => (P ↘ Spec (CommRingCat.of R))
 
 /-- All sufficiently high twists of a vector bundle have finite projective
 global sections compatible with arbitrary base change. First cohomology
@@ -47,13 +46,10 @@ theorem eventually_finite_projective_cohomology_zero_and_baseChange
           Subsingleton (Cohomology
             ((Scheme.Modules.pullback (baseChangeProjection R S)).obj M) 1) := by
   obtain ⟨n₀, hn₀⟩ := exists_subsingleton_cohomology_one_tensor_twistingSheaf R E.obj
-  filter_upwards [eventually_ge_atTop n₀,
-    eventually_finitePresentation_cohomology_zero_tensor_twistingSheaf R E] with n hn hfp
-  have hM := isFiniteLocallyFree_tensor_twistingSheaf R E.property n
-  obtain ⟨hf, hb⟩ := flat_and_bijective_cohomologyBaseChange_zero R _
-    (isFlatOver_of_isFiniteLocallyFree π hM) (hn₀ n hn)
-  exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation, hn₀ n hn,
-    fun S _ _ ↦ ⟨hb S,
-      subsingleton_cohomology_one_pullback_baseChangeProjection R _ (hn₀ n hn) S⟩⟩
+  filter_upwards [eventually_ge_atTop n₀] with n hn
+  obtain ⟨hf, hp, hb⟩ :=
+    finite_projective_cohomology_zero_and_baseChange_of_subsingleton_cohomology_one R
+      ⟨_, isFiniteLocallyFree_tensor_twistingSheaf R E.property n⟩ (hn₀ n hn)
+  exact ⟨hf, hp, hn₀ n hn, hb⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine

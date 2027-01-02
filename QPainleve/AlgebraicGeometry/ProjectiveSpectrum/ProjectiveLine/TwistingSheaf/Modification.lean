@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Twis
 import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.FiniteProjective
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
+import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
 import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Basic
