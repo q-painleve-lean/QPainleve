@@ -40,11 +40,10 @@ local notation "P" => positiveStep ha hs
 attribute [local instance] powerSeriesModuleAdicCompletion
   isScalarTower_powerSeriesModuleAdicCompletion
 
-variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
-
 section Single
 
-variable (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤)
+variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
+    (i : {i // 0 < b i}) (hex : ⨆ l, F i l = ⊤)
     (n : ℤ) {V : Type*} [AddCommGroup V] [Module R[X] V] [Module R⟦X⟧ V]
     [IsScalarTower R[X] R⟦X⟧ V]
     (j : AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n) →ₗ[R⟦X⟧] V)
@@ -89,58 +88,51 @@ cut, also those strictly larger than the one used for completion. -/
 
 end Single
 
-variable [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = ⊤)
-    (c : {i // 0 < b i} → ℤ)
-    {V : {i // 0 < b i} → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R[X] (V i)]
-    [∀ i, Module R⟦X⟧ (V i)] [∀ i, IsScalarTower R[X] R⟦X⟧ (V i)]
-    (j : ∀ i, AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i (c i)) →ₗ[R⟦X⟧] V i)
-    (hv : ∀ i, Function.Bijective fun v : V i ↦ (X : R[X]) • v)
-    (K : Type*) [CommRing K] [Algebra R[X] K] [Algebra R⟦X⟧ K] [IsScalarTower R[X] R⟦X⟧ K]
-    [∀ i, Module K (V i)] [∀ i, IsScalarTower R⟦X⟧ K (V i)]
-    [∀ i, IsScalarTower R[X] K (V i)]
-
-local notation "row(" i ")" => P i (c i)
-local notation "e(" i ")" => positiveStepExpansion ha hs hz i (hex i) (c i) (j i) (hv i)
-
-variable {H : Submodule R[X] M}
-
 section Span
 
-variable (hH : H ≤ ⨅ i, positiveStep ha hs i (c i))
+variable (c : {i // 0 < b i} → ℤ)
+    {V : {i // 0 < b i} → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R[X] (V i)]
+    [∀ i, Module R⟦X⟧ (V i)] [∀ i, IsScalarTower R[X] R⟦X⟧ (V i)]
+    (j : ∀ i, AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i (c i)) →ₗ[R⟦X⟧] V i)
+    {H : Submodule R[X] M} (hH : H ≤ ⨅ i, positiveStep ha hs i (c i))
 
+local notation "row(" i ")" => P i (c i)
 local notation "toRow(" i ")" => Submodule.inclusion
   (le_trans hH (iInf_le (fun l : Pos ↦ row(l)) i))
 
-omit [Finite {i // 0 < b i}] in
 include hH in
 /-- The expanded simultaneous cut spans the full product of the row
 images. The hypothesis on the completed diagonal asks only for generation. -/
 theorem span_image_pi_positiveStepExpansion
+    (e : ∀ i, M →ₗ[R[X]] V i)
+    (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
+      ((j i).restrictScalars R[X]).comp (of I _))
     (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
-    span R⟦X⟧ ((LinearMap.pi fun i ↦ e(i)) '' (H : Set M)) =
+    span R⟦X⟧ ((LinearMap.pi e) '' (H : Set M)) =
       Submodule.pi Set.univ (fun i ↦ LinearMap.range (j i)) := by
   let f := LinearMap.pi fun i : Pos ↦ (of I ↥row(i)).comp toRow(i)
-  have he : (LinearMap.pi fun i ↦ e(i)) '' (H : Set M) =
-      LinearMap.piMap j '' Set.range f := by
+  have hcomp : (LinearMap.pi e) '' (H : Set M) = LinearMap.piMap j '' Set.range f := by
     rw [← Set.range_comp, ← show Set.range H.subtype = (H : Set M) by
       rw [← LinearMap.coe_range, Submodule.range_subtype], ← Set.range_comp]
     congr 1
     ext x i
-    exact positiveStepExpansion_apply_coe ha hs hz i (hex i) (c i) (j i) (hv i) (toRow(i) x)
-  rw [he, ← Submodule.map_span, show span R⟦X⟧ (Set.range f) = ⊤ from h, Submodule.map_top,
+    exact LinearMap.congr_fun (he i) (toRow(i) x)
+  rw [hcomp, ← Submodule.map_span, show span R⟦X⟧ (Set.range f) = ⊤ from h, Submodule.map_top,
     LinearMap.range_piMap]
 
-omit [Finite {i // 0 < b i}] in
 include hH in
 /-- The simultaneous span is the product of the individual cut spans,
 even when the index set is infinite. -/
 theorem span_image_pi_positiveStepExpansion_eq_pi_span
+    (e : ∀ i, M →ₗ[R[X]] V i)
+    (he : ∀ i, (e i).comp (positiveStep ha hs i (c i)).subtype =
+      ((j i).restrictScalars R[X]).comp (of I _))
     (h : span R⟦X⟧ (Set.range (LinearMap.pi fun i : Pos ↦
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
-    span R⟦X⟧ ((LinearMap.pi fun i ↦ e(i)) '' (H : Set M)) =
-      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (e(i) '' (F i (c i) : Set M))) := by
-  have hspl := span_image_pi_positiveStepExpansion ha hs hz hex c j hv hH h
+    span R⟦X⟧ ((LinearMap.pi e) '' (H : Set M)) =
+      Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (e i '' (F i (c i) : Set M))) := by
+  have hspl := span_image_pi_positiveStepExpansion ha hs c j hH e he h
   refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
   · rintro _ ⟨x, hx, rfl⟩ i _
     exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.trans (iInf_le _ i)) hx), rfl⟩
@@ -148,13 +140,23 @@ theorem span_image_pi_positiveStepExpansion_eq_pi_span
     refine span_le.mpr ?_ (hy i (Set.mem_univ _))
     rintro _ ⟨x, hx, rfl⟩
     let u : row(i) := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
-    exact ⟨of I _ u, (positiveStepExpansion_apply_coe ha hs hz i (hex i) (c i) (j i) (hv i) u).symm⟩
+    exact ⟨of I _ u, (LinearMap.congr_fun (he i) u).symm⟩
 
 end Span
 
-variable (hH : H = ⨅ i, positiveStep ha hs i (c i))
+variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
+    [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = ⊤)
+    (c : {i // 0 < b i} → ℤ)
+    {V : {i // 0 < b i} → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R[X] (V i)]
+    [∀ i, Module R⟦X⟧ (V i)] [∀ i, IsScalarTower R[X] R⟦X⟧ (V i)]
+    (j : ∀ i, AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i (c i)) →ₗ[R⟦X⟧] V i)
+    (K : Type*) [CommRing K] [Algebra R[X] K] [Algebra R⟦X⟧ K] [IsScalarTower R[X] R⟦X⟧ K]
+    [∀ i, Module K (V i)] [∀ i, IsScalarTower R⟦X⟧ K (V i)]
+    [∀ i, IsScalarTower R[X] K (V i)]
+    {H : Submodule R[X] M} (hH : H = ⨅ i, positiveStep ha hs i (c i))
     (hK : IsUnit (algebraMap R[X] K X)) (hj : ∀ i, IsBaseChange K (j i))
 
+local notation "row(" i ")" => P i (c i)
 local notation "toRow(" i ")" => Submodule.inclusion
   (le_trans (Eq.le hH) (iInf_le (fun l : Pos ↦ row(l)) i))
 

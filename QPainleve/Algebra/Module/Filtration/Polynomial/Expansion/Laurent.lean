@@ -272,9 +272,9 @@ theorem span_image_pi_positiveStepLaurentExpansion
       (of I ↥row(i)).comp toRow(i))) = ⊤) :
     span R⟦X⟧ ((LinearMap.pi fun i ↦ E(i)) '' (H : Set M)) =
       Submodule.pi Set.univ (fun i ↦ span R⟦X⟧ (E(i) '' (F i (c i) : Set M))) :=
-  span_image_pi_positiveStepExpansion_eq_pi_span ha hs hz hex c
-    (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
-    (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) hH h
+  span_image_pi_positiveStepExpansion_eq_pi_span ha hs c
+    (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1) hH
+    (fun i ↦ E(i)) (fun i ↦ positiveStepExpansion_comp_subtype ha hs hz i (hex i) (c i) _ _) h
 
 end Span
 
