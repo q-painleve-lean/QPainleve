@@ -1,0 +1,207 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ordered
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Period
+public import QPainleve.ToricQConnection.Filtration.RayModule.Refinement
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
+import TauCeti.LinearAlgebra.Span.Basic
+
+/-!
+# From two cyclic ends to an ordered ray module
+
+Use the original index of the rays, with a predicate selecting the
+positive end. The expansions intertwine the coordinate and shift,
+and jointly span the factors on each side. Only one pair of polynomial
+charts is needed, at arbitrary degrees and ordered positions. In
+particular no diagonal witness is required as input.
+
+The last flag positions give the integral filtrations: at degree zero
+the positive bound is the given lattice, and the negative bound is its
+coordinate multiple. The ordered rows between consecutive bounds have
+the original boundary values on both sides.
+-/
+
+public noncomputable section
+
+open scoped PowerSeries LaurentSeries Pointwise
+open LaurentPolynomial Submodule TauCeti TauCeti.LaurentSeries Module Module.Basis
+open TauCeti.AlgebraicGeometry.projectiveLine QPainleve.IntegralTorus
+
+namespace QPainleve.ToricQConnection.CyclicEndFlag
+
+universe u
+
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+
+variable {R : Type u} {ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
+    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
+    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
+    {W : Type u} [AddCommGroup W] [Module R W]
+    [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
+    (A : Module R[T;T⁻¹] W)
+    [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
+    {q : Rˣ} {B : Operators q (Module.End R W)}
+    (hB : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = B.X.val)
+    (hp : ∀ i, p i ^ (if e i then (1 : ℤ) else -1) = q)
+    (hf : ∀ i, f i ∈ B.intertwiners (Operators.ofRescale (D i).semilinear (hp i)))
+    (h₀ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (h₁ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (c : ι → ℤ) (s : ∀ i, Fin (r i + 1)) (K : PolynomialLattices R W)
+    (hc : ∀ x, x ∈ K.chart 0 ↔ ∀ i, e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+    (hd : ∀ x, x ∈ K.chart 1 ↔ ∀ i, ¬e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+local notation "row(" j ")" => fun i n ↦ C(i,n) (j i)
+
+include h₀ h₁ hB hf hc hd in
+/-- The diagonal condition in the global degree convention follows from
+one pair of polynomial charts for the local expansions. -/
+theorem exists_surjective_finite_projective_filtrationDiagonal_of_charts :
+    ∃ (l : ι → ℤ) (j : ∀ i, Fin (r i + 1)),
+      Function.Surjective (filtrationDiagonal row(j) l) ∧
+      Module.Finite R (intersectionStep row(j) l) ∧
+      Projective R (intersectionStep row(j) l) := by
+  have hx (i : ι) (x : W) : f i ((T 1 : R[T;T⁻¹]) • x) =
+      (unitX : R⸨X⸩ˣ) ^ (if e i then (1 : ℤ) else -1) • f i x := by
+    rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
+      ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
+  have ha := eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
+    D e (f := f) (fun i hi x ↦ by simpa [hi] using hx i x)
+    (fun i hi x ↦ by simpa [hi] using hx i x) c s K hc hd (by
+      simp only [h₀, Submodule.map_top, LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _),
+        Submodule.pi_top]) h₁
+  obtain ⟨n, hn⟩ := ha.exists
+  let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
+  refine ⟨fun i ↦ k i - δ(i), s, ?_⟩
+  exact (surjective_finite_projective_filtrationDiagonal_iff_of_eq _
+    (G := fun i n ↦ (D i).expansionStep (f i) n (s i)) (l := k)
+    (fun i ↦ by rw [sub_add_cancel])).mpr (hn 0)
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
+    {v : ι → N} {u : ∀ i, Fin (r i) → R}
+    (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
+    (hy : ∀ i, b.repr (v i) 1 = a i)
+    (ht : ∀ i, e i → t i = u i) (hu : ∀ i, ¬e i → ∀ j, u i j * t i j = 1)
+
+local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
+
+omit [∀ i, Module R⟦X⟧ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    [Finite ι] [DecidablePred e] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] in
+include h₀ h₁ in
+private theorem span_range_factor (i : ι) : span R⸨X⸩ (Set.range (f i)) = ⊤ := by
+  by_cases hi : e i
+  · have hs := span_image_eq_top_of_surjective h₀ (LinearMap.proj_surjective ⟨i, hi⟩)
+    rw [← Set.range_comp] at hs
+    exact hs
+  · have hs := span_image_eq_top_of_surjective h₁ (LinearMap.proj_surjective ⟨i, hi⟩)
+    rw [← Set.range_comp] at hs
+    exact hs
+
+omit [Finite ι] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] in
+include hf h₀ h₁ hx hy ht hu in
+/-- A spanning expansion at each end gives ordered flags on the original rays. -/
+theorem isRayScalarFlag_of_joint_span (i : ι) :
+    IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
+      (fun n ↦ C(i,n)) := by
+  exact (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
+    (span_range_factor e h₀ h₁ i) (ht i) (hu i)
+
+/-- The ray module of Laurent sections at arbitrary ordered stages.
+The reference charts may use different positions from the output. -/
+@[expose] def rayModule (j : ∀ i, Fin (r i + 1)) : RayModule o h q v :=
+  RayModule.ofScalarFlags (isRayScalarFlag_of_joint_span D e hp hf h₀ h₁ h hb hx hy ht hu)
+    (by
+      intro i
+      exact (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep (f i) n (Fin.last (r i)))
+        (Equiv.addRight δ(i))).trans ((D i).iSup_expansionStep _ _))
+    (exists_surjective_finite_projective_filtrationDiagonal_of_charts
+      D e hB hp hf h₀ h₁ c s K hc hd) j
+
+local notation "Y(" j ")" => rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy ht hu j
+local notation "lastStage" => fun i ↦ Fin.last (r i)
+
+variable (j : ∀ i, Fin (r i + 1))
+
+@[simp] theorem rayModule_carrier : Y(j).carrier = ModuleCat.of R W := by rfl
+
+@[simp] theorem rayModule_step (i : ι) (n : ℤ) :
+    Y(j).step i n = C(i,n) (j i) := by rfl
+
+@[simp] theorem rayModule_action : Y(j).action = α := by rfl
+
+/-- At the last positions the entire family of intermediate rows refines
+the resulting module with the given global scalars and multiplicities. -/
+theorem isRayScalarFlag_rayModule (i : ι) :
+    IsRayScalarFlag Y(lastStage).action (v i) (Y(lastStage).step i) (u i) (d i)
+      (fun n ↦ C(i,n)) :=
+  isRayScalarFlag_of_joint_span D e hp hf h₀ h₁ h hb hx hy ht hu i
+
+/-- Every grade has the full row multiplicity at every prime of the base. -/
+@[simp] theorem rankAtStalk_rayModule_grade (i : ι) (n : ℤ) (x : PrimeSpectrum R) :
+    rankAtStalk ((Y(j).step i n).Subquotient (Y(j).step i (n + 1))) x = ∑ l, d i l := by
+  unfold rayModule
+  apply RayModule.rankAtStalk_ofScalarFlags_grade
+
+/-- Recover any formal lattice by expanding a single step and taking its
+power series span. No test on the other rays is needed. -/
+theorem span_image_rayModule_step (i : ι) (n : ℤ) :
+    span R⟦X⟧ (f i '' (SetLike.coe (Y(j).step i n))) =
+      ((D i).lattice (n + δ(i)) (j i)).toSubmodule := by
+  rw [rayModule_step]
+  exact (D i).span_image_expansionStep
+    (Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide))
+    (span_range_factor e h₀ h₁ i) _ _
+
+/-- The power series span at degree zero recovers the original formal
+lattice at zero and its coordinate multiple at infinity. -/
+theorem span_image_rayModule_step_zero (i : ι) :
+    span R⟦X⟧ (f i '' (SetLike.coe (Y(lastStage).step i 0))) =
+      if e i then (L i).toSubmodule else (PowerSeries.X : R⟦X⟧) • (L i).toSubmodule := by
+  rw [span_image_rayModule_step]
+  by_cases hi : e i <;> simp only [hi, ↓reduceIte, add_zero, lattice_add_period, lattice_zero,
+    stage_last]
+
+/-- Reading off the charts of a diagonal family at the original bounds
+recovers the initial polynomial lattices as sets of Laurent sections.
+The reconstructed Laurent action need not be definitionally the input
+one. The transverse gluing uses the first coordinate as weight. -/
+theorem coe_chart_eq_of_isDiagonal_rayModule
+    (J : letI := A
+         (ι → ℤ) → PolynomialLattices R W)
+    (hJ : @PolynomialLattices.IsDiagonal ι R W _ _ _ A J
+      Y(s).step (fun i ↦ b.repr (v i) 0))
+    (l : Fin 2) :
+    (letI := A
+     ((J (fun i ↦ c i - δ(i))).chart l : Set W)) = (K.chart l : Set W) := by
+  rw [hJ]
+  ext x
+  have pos (i : ι) : 0 < b.repr (v i) 0 ↔ e i := by
+    have := (D i).m_pos
+    rw [hx]
+    by_cases hi : e i <;> simp [hi, this]
+  have neg (i : ι) : b.repr (v i) 0 < 0 ↔ ¬e i := by
+    have := (D i).m_pos
+    rw [hx]
+    by_cases hi : e i <;> simp [hi, this]
+  fin_cases l
+  · simp [pos, hc, -mem_expansionStep]
+    rfl
+  · simp [neg, hd, -mem_expansionStep]
+    rfl
+
+end QPainleve.ToricQConnection.CyclicEndFlag
