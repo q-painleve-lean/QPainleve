@@ -42,8 +42,7 @@ theorem bijective_algebraMap_end :
     Function.Bijective (algebraMap K (CategoryTheory.End X)) := by
   have hn := LinearMap.finrank_ker_pos_of_index_pos
     (show 0 < idx(X) by rw [hi]; exact zero_lt_one)
-  have := Module.finite_of_finrank_pos hn
-  have := Module.finrank_pos_iff.mp hn
+  have := Module.nontrivial_of_finrank_pos hn
   have : Nontrivial X.carrier :=
     (LinearMap.ker (filtrationDiagonal X.step 0)).subtype_injective.nontrivial
   refine CategoryTheory.End.bijective_algebraMap_iff.mpr ⟨fun f ↦ ?_, ?_⟩
