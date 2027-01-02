@@ -54,3 +54,31 @@ theorem iInf_le_iInf_iff_of_surjective_pi_mkQ (h : Surjective Δ)
   simpa using (B i).add_mem (hb i hi) ((mem_iInf _).mp (hle hm) i)
 
 end Submodule
+
+namespace LinearMap
+
+open Submodule
+
+/-- Surjectivity modulo each row and a simultaneous lift on the source
+reduce global surjectivity to covering the target intersection. -/
+theorem surjective_of_iInf_le_range {ι R M N : Type*} [Ring R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    {P : ι → Submodule R M} {Q : ι → Submodule R N} (f : M →ₗ[R] N)
+    (hl : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    (h : ∀ i, P i ≤ (Q i).comap f) (hsup : ∀ i, range f ⊔ Q i = ⊤)
+    (hs : (⨅ i, Q i) ≤ range f) : Function.Surjective f := by
+  intro y
+  have he (i : ι) : ∃ x, y - f x ∈ Q i := by
+    have hy : y ∈ range f ⊔ Q i := hsup i ▸ mem_top
+    obtain ⟨_, ⟨x, rfl⟩, z, hz, rfl⟩ := mem_sup.mp hy
+    exact ⟨x, by simpa using hz⟩
+  choose x hx using he
+  obtain ⟨z, hz⟩ := (surjective_pi_mkQ_iff_exists_sub_mem P).mp hl x
+  have hy : y - f z ∈ ⨅ i, Q i := by
+    refine (mem_iInf _).mpr fun i ↦ ?_
+    have ht : f (x i - z) ∈ Q i := h i (hz i)
+    simpa only [map_sub, sub_add_sub_cancel] using (Q i).add_mem (hx i) ht
+  obtain ⟨w, hw⟩ := hs hy
+  exact ⟨w + z, by rw [map_add, hw, sub_add_cancel]⟩
+
+end LinearMap
