@@ -83,6 +83,24 @@ theorem span_image_preimage_eq_of_span_eq
     rw [he]; exact subset_span (Set.mem_range_self w)), ← he]
   exact inf_eq_right.mpr fun _ hx ↦ subset_span hx
 
+variable (f) in
+omit [IsScalarTower R R⸨X⸩ M] in
+/-- A power series submodule inside the Laurent span of an expansion is uniquely
+determined by its preimage, whenever the reference submodule has the same Laurent span. -/
+theorem eq_iff_forall_mem_iff_of_span_eq {K : Submodule R⟦X⟧ M}
+    (he : span R⸨X⸩ (L : Set M) = span R⸨X⸩ (Set.range f))
+    (hK : span R⸨X⸩ (K : Set M) ≤ span R⸨X⸩ (Set.range f)) :
+    K = L ↔ ∀ w, f w ∈ K ↔ f w ∈ L := by
+  refine ⟨fun h w ↦ h ▸ Iff.rfl, fun h ↦ ?_⟩
+  have hpre : f ⁻¹' (K : Set M) = f ⁻¹' (L : Set M) := Set.ext h
+  have hL := f.span_image_preimage_eq_of_span_eq hz he
+  have hle : L ≤ K := by
+    rw [← hL, ← hpre]
+    exact span_le.mpr (Set.image_preimage_subset ..)
+  have hKeq : span R⸨X⸩ (K : Set M) = span R⸨X⸩ (Set.range f) :=
+    le_antisymm hK (he.ge.trans (span_mono hle))
+  rw [← f.span_image_preimage_eq_of_span_eq hz hKeq, hpre, hL]
+
 omit [IsScalarTower R R⸨X⸩ M] in
 /-- An endomorphism preserving the expansion range carries the Laurent span
 into the sum of the image of the lattice and the expansion range. -/

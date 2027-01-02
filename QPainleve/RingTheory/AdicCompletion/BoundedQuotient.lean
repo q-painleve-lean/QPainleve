@@ -71,6 +71,23 @@ theorem comap_of_range_map :
   exact mem_range_map_iff_of_eval_eq hk (eval_of I N k x)
 
 include hk in
+/-- Completion preserves and reflects containment in the image of a map
+with bounded cokernel. Only the map defining the upper bound needs this hypothesis. -/
+theorem range_map_le_iff_of_pow_smul_top_le_range {P : Type*} [AddCommGroup P] [Module R P]
+    (g : P →ₗ[R] N) :
+    LinearMap.range (map I g) ≤ LinearMap.range (map I f) ↔
+      LinearMap.range g ≤ LinearMap.range f := by
+  constructor
+  · intro h
+    rw [← comap_of_range_map hk]
+    rintro _ ⟨x, rfl⟩
+    exact h ⟨of I _ x, map_of I g x⟩
+  · intro h
+    rw [range_map_eq_range_map_subtype I g, range_map_eq_range_map_subtype I f]
+    rintro _ ⟨x, rfl⟩
+    exact ⟨map I (Submodule.inclusion h) x, by rw [map_comp_apply]; rfl⟩
+
+include hk in
 theorem range_of_sup_range_map :
     LinearMap.range (of I N) ⊔ (LinearMap.range (map I f)).restrictScalars R = ⊤ := by
   refine eq_top_iff.mpr fun x _ ↦ ?_
@@ -141,17 +158,11 @@ def boundedSubmoduleOrderIso :
     change of I N y ∈ Q.val ↔ x ∈ Q.val
     rw [← Q.val.add_mem_iff_right hd, sub_add_cancel]
   map_rel_iff' {P Q} := by
+    have hQ : I ^ k • (⊤ : Submodule R N) ≤ LinearMap.range Q.val.subtype :=
+      le_trans Q.property Q.val.range_subtype.ge
     change LinearMap.range (map I P.val.subtype) ≤ LinearMap.range (map I Q.val.subtype) ↔
       P.val ≤ Q.val
-    constructor
-    · intro h x hx
-      have hQ : I ^ k • (⊤ : Submodule R N) ≤ LinearMap.range Q.val.subtype :=
-        le_trans Q.property Q.val.range_subtype.ge
-      rw [← Q.val.range_subtype, ← comap_of_range_map hQ]
-      exact h ⟨of I _ (⟨x, hx⟩ : P.val), by rw [map_of]; rfl⟩
-    · intro h _ hx
-      obtain ⟨x, rfl⟩ := hx
-      exact ⟨map I (Submodule.inclusion h) x, by rw [map_comp_apply]; rfl⟩
+    rw [range_map_le_iff_of_pow_smul_top_le_range hQ, range_subtype, range_subtype]
 
 @[simp] theorem boundedSubmoduleOrderIso_apply (P) :
     (boundedSubmoduleOrderIso I N k P).val = LinearMap.range (map I P.val.subtype) := by
