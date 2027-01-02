@@ -45,38 +45,6 @@ theorem IsBaseChange.comp_iff_of_span_range_eq_top
 
 namespace IsBaseChange
 
-section
-
-open Submodule
-
-variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]
-    [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f)
-
-include hf
-
-/-- Restriction to an image span gives base change if tensoring preserves the inclusion. -/
-theorem restrict_of_injective_of_eq_span {U : Submodule R M} {V : Submodule S N}
-    {g : U →ₗ[R] V} (hg : ∀ x, (g x : N) = f x)
-    (hi : Function.Injective (U.subtype.lTensor S)) (he : V = span S (f '' U)) :
-    IsBaseChange S g :=
-  (restrict_iff_injective_and_injOn_and_eq_span hg).mpr
-    ⟨hi, hf.liftBaseChange_injective.injOn, he⟩
-
-variable {ι : Sort*} (P : ι → Submodule R M)
-
-/-- The extension of a simultaneous bound agrees with imposing each
-extended bound separately precisely when the tensor product commutes
-with this intersection as an image. -/
-theorem span_image_iInf_eq_iff :
-    span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) ↔
-      (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  simp_rw [hf.span_image_eq_map_baseChange]
-  exact ((orderIsoMapComap hf.equiv).map_iInf (fun i ↦ (P i).baseChange S) ▸
-    (orderIsoMapComap hf.equiv).injective.eq_iff)
-
-end
-
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A]
     [CommSemiring B] [Algebra R S] [Algebra R A] [Algebra S B] [Algebra A B]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module S N]

@@ -8,8 +8,8 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Span
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
-import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
-import QPainleve.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
+import QPainleve.RingTheory.Pure.Basic
 
 /-! # Half-space bounds and their jets under a change of coefficients -/
 
@@ -44,7 +44,9 @@ theorem span_image_intersectionStep_of_positive_character (c : κ → ℤ) :
       intersectionStep (fun i n ↦ span S (f '' P (e i) n)) c := by
   rw [intersectionStep_def, intersectionStep_def]
   have hs := surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c
-  exact (hf.span_image_iInf_eq_iff _).mpr (baseChange_iInf_of_surjective_pi_mkQ S _ hs)
+  refine hf.span_image_iInf_of_injective_lTensor_range_pi_mkQ _ ?_
+  rw [LinearMap.range_eq_top.mpr hs]
+  exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) _).lTensor_injective S
 
 include hD hf in
 /-- Simultaneous bounds on any open half-space commute with arbitrary

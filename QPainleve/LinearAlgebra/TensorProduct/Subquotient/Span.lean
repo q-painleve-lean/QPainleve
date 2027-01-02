@@ -94,7 +94,8 @@ theorem toSpanSubquotient_iInf_of_injective_rows {ι : Type*} [Finite ι] (hf : 
   apply hl.isBaseChange_toSpanSubquotient_iInf
   intro i h
   refine (toSpanSubquotient_iff (U i) (V i)
-    (hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) (hi i h) rfl)).mpr ?_
+    ((restrict_iff_injective_and_injOn_and_eq_span (R' := S) (f := f) (g := u(U i))
+      (fun _ ↦ rfl)).mpr ⟨hi i h, hf.liftBaseChange_injective.injOn, rfl⟩)).mpr ?_
   by_cases k : V i ≤ U i
   · rw [inf_eq_right.mpr k]
     exact inf_eq_right.mpr (span_mono (Set.image_mono (SetLike.coe_subset_coe.mpr k)))
