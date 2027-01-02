@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.RayModule.ScalarExtension.Basic
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # The universal property of a scalar extension of ray modules -/
 
@@ -52,9 +53,9 @@ def lift (g : X.carrier →ₗ[R] Z.carrier)
   mapsTo i n := by
     rw [hf.step_eq]
     change _ ≤ (Z.step i n).comap (hf.isBaseChange.lift g)
-    rw [Submodule.span_le]
-    rintro _ ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Submodule.mem_comap, hf.isBaseChange.lift_eq]
+    rw [Submodule.span_image_le_iff]
+    intro x hx
+    rw [Submodule.mem_comap, hf.isBaseChange.lift_eq]
     exact hs i n hx
 
 variable (g : X.carrier →ₗ[R] Z.carrier)

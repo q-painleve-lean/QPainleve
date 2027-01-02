@@ -53,7 +53,7 @@ local notation "F" => baseChangeFunctor (o := o) (h := h) (q := q) S hu
 instance : (F).Additive where
   map_add := IsScalarExtension.map_add _ _ _ _
 
-theorem baseChangeFunctor_map_smul (r : R) (a : X ⟶ Y) :
+@[simp↓] theorem baseChangeFunctor_map_smul (r : R) (a : X ⟶ Y) :
     (F).map (r • a) = algebraMap R S r • (F).map a :=
   IsScalarExtension.map_smul _ _ _ _
 

@@ -7,6 +7,8 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.RayModule
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
+import TauCeti.LinearAlgebra.Span.Basic
+import TauCeti.LinearAlgebra.Span.ScalarTower
 
 /-!
 # Scalar extensions of ray modules
@@ -46,9 +48,8 @@ structure IsScalarExtension (X : RayModule.{u, w} o h q v)
 namespace IsScalarExtension
 
 theorem mapsTo (hf : IsScalarExtension X Y f) (i : ι) (n : ℤ) :
-    Set.MapsTo f (X.step i n) (Y.step i n) := by
-  rw [hf.step_eq]
-  exact fun _ hx ↦ subset_span (Set.mem_image_of_mem f hx)
+    Set.MapsTo f (X.step i n) (Y.step i n) :=
+  fun _ hx ↦ Submodule.span_image_le_iff.mp (hf.step_eq i n).ge _ hx
 
 /-- The identity comparison realizes extension over the original ring. -/
 theorem id (X : RayModule.{u, w} o h q v) : IsScalarExtension X X LinearMap.id where
@@ -69,8 +70,7 @@ theorem comp_iff (hf : IsScalarExtension X Y f) :
     IsScalarExtension X Z ((g.restrictScalars R).comp f) ↔ IsScalarExtension Y Z g := by
   have hstep (i : ι) (n : ℤ) :
       span T (g '' Y.step i n) = span T (((g.restrictScalars R).comp f) '' X.step i n) := by
-    change span T (↑((Y.step i n).map g) : Set Z.carrier) = _
-    rw [hf.step_eq, map_span, span_span_of_tower, Set.image_image]
+    rw [hf.step_eq, Submodule.span_image_span, Set.image_image]
     rfl
   have hq : algebraMap R T (q : R) = algebraMap S T (q' : S) := by
     rw [IsScalarTower.algebraMap_apply R S T, hf.parameter]

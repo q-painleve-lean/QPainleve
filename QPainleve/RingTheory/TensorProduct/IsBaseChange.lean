@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import QPainleve.LinearAlgebra.Span.Basic
 
 /-! # Composition and cancellation of base change maps -/
 
@@ -114,14 +115,8 @@ variable {R S M N P : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
 relation on its original generators. -/
 theorem semiconj_comp_iff (hf : IsBaseChange S f) {a : M → M} {b : Module.End S N}
     (hab : Semiconj f a b) (g : N →ₗ[S] P) (c : Module.End S P) :
-    Semiconj (g ∘ f) a c ↔ Semiconj g b c := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_left hab⟩
-  have he : g.comp b = c.comp g := by
-    apply hf.algHom_ext
-    intro x
-    rw [LinearMap.comp_apply, ← hab x]
-    exact h x
-  exact LinearMap.congr_fun he
+    Semiconj (g ∘ f) a c ↔ Semiconj g b c :=
+  g.semiconj_comp_iff_of_span_range_eq_top hf.span_range_eq_top hab c
 
 end
 
