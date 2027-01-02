@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Connection.Morphism
-import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Extension
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Connection
 
 /-!
 # Restriction and extension of cyclic connection morphisms
@@ -58,8 +58,10 @@ local notation "J(" i "," j ")" => Fin (r i j + 1)
 
 variable {E F G : CyclicConnection.{u, v, w} q hI m a r}
 
-local notation "res(" f ")" => AlgebraicGeometry.Scheme.Modules.Hom.appₗ f U
-local notation "lin(" f ")" => LinearMap.restrictScalars R (res(f))
+local notation "aff" => IsAffineOpen.inf (isAffineOpen_basicOpen_coord R 0)
+  (isAffineOpen_basicOpen_coord R 1)
+local notation "α(" Z ")" => affineSectionsEquiv (σ := Iso.hom (qShift R q)) aff hI
+  (sheaf (connection Z)) (RelativeDifferenceConnection.iso (connection Z))
 
 variable (i : Fin 2) (j : ι i)
 
@@ -100,11 +102,11 @@ theorem existsUnique_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
   · rintro ⟨f, rfl, _⟩
     exact ⟨f.mem_intertwiners, fun i j l ↦ f.mapsTo_step i j (k i j l) l⟩
   rintro ⟨hu, ht⟩
-  obtain ⟨hl, hs⟩ := (mem_intertwiners_torusAction_iff R q hI E.connection F.connection u).mp hu
-  let g : H(E) →ₗ[Γ(P, U)] H(F) := { toFun := u, map_add' := map_add u, map_smul' := hl }
+  rw [torusAction_eq, torusAction_eq] at hu
   have := E.connection.sheaf.property.1
   have := F.connection.sheaf.property.1
-  obtain ⟨φ, ⟨hφ, hfac⟩, _⟩ := (CyclicEndFlag.forall_mem_imp_iff_existsUnique_extension R
+  obtain ⟨φ, ⟨hlin, hcomm, hfac⟩, _⟩ :=
+    (CyclicEndFlag.forall_mem_imp_iff_existsUnique_horizontal_extension R q
     (fun i j ↦ E.projection_surjective i j) (ρ := F.projection)
     (fun i y hy j ↦ by
       simpa only [projection_apply, mem_step, expansion_apply, CyclicEndFlag.lattice_zero,
@@ -115,23 +117,18 @@ theorem existsUnique_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
     (fun i j ↦ C(E,i,j)) (fun i j ↦ C(F,i,j))
     (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R
       F.connection.sheaf.property)
-    g (shift := A(E).F.val)
+    α(E) α(F) u
     (fun i j x ↦ by
-      simpa only [projection_apply, ← expansion_apply] using E.semiconj_expansion i j x)
+      simpa only [projection_apply, torusAction_F_apply] using E.horizontal i j x)
     (fun i j x ↦ by
-      simpa only [projection_apply, ← expansion_apply, Function.comp_apply, g,
-        LinearMap.coe_mk, AddHom.coe_mk] using (F.semiconj_expansion i j).comp_left hs x)
-    k).mp (fun i j l x hx ↦ by
-      simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply, g,
-        LinearMap.coe_mk, AddHom.coe_mk] using ht i j l (by
-        simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply] using hx))
-  have hlin : lin(φ) = u := by
-    rw [hφ]
-    rfl
+      simpa only [projection_apply, torusAction_F_apply] using F.horizontal i j x)
+    k).mp ⟨hu, fun i j l x hx ↦ by
+      simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply] using
+        ht i j l (by
+          simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply] using hx)⟩
   let ψ : E.connection ⟶ F.connection :=
-    homMk (ObjectProperty.homMk φ)
-      ((comm_iff_mem_intertwiners_torusAction R q hI E.connection F.connection _).mpr (by
-        rwa [ObjectProperty.homMk_hom, hlin]))
+    homMk (ObjectProperty.homMk φ) ((comm_iff_affineSectionsEquiv aff hI
+      E.connection F.connection _).mpr hcomm)
   let f : E ⟶ F :=
     { hom := ψ
       factorMap := fun i j ↦ (hfac i j).choose

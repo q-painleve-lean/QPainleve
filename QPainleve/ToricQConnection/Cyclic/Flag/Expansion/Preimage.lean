@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -197,10 +198,8 @@ theorem bijOn_expansionStep_of_bijOn_expansionStep
     rw [Operators.characterAction_apply, Operators.characterAction_apply]
     exact ((B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w).symm
   rw [← ht, ← ht']
-  refine Set.bijOn_image_image hc hb ?_
-  rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩ h
-  rw [← hc, ← hc] at h
-  exact congrArg _ (hb.injOn hw₁ hw₂ ((B'.characterAction (x, y)).injective h))
+  apply (Set.bijOn_comp_iff (B.characterAction (x, y)).injective.injOn).mp
+  exact (((B'.characterAction (x, y)).injective.bijOn_image).comp hb).congr fun w _ ↦ hc w
 
 /-- Bijectivity of an intertwiner on a single expansion step implies
 bijectivity on the entire source module whenever the character degree
@@ -224,19 +223,11 @@ theorem bijective_of_bijOn_expansionStep
     · exact ⟨g, hlt⟩
     · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
   let k (t : ℕ) : ℤ := n + (t : ℤ) * degree ((m : ℤ) * s, a) g
-  have hk_anti : Antitone k := fun t₁ t₂ ht ↦ by
-    have : (t₁ : ℤ) ≤ (t₂ : ℤ) := Int.ofNat_le.mpr ht
-    simp only [k]
-    nlinarith
-  have hk_cov : ∀ j : ℤ, ∃ t : ℕ, k t ≤ j := fun j ↦
-    ⟨(n - j).toNat, by
-      have : n - j ≤ ((n - j).toNat : ℤ) := Int.self_le_toNat _
-      simp only [k]
-      nlinarith⟩
+  have hk_anti : Antitone k := fun _ _ ht ↦
+    add_le_add_right (Nat.mono_cast.mul_const_of_nonpos hg.le ht) n
   have hk_bot : Filter.Tendsto k Filter.atTop Filter.atBot :=
-    Filter.tendsto_atBot.mpr fun j ↦ Filter.eventually_atTop.mpr <|
-      let ⟨t, ht⟩ := hk_cov j
-      ⟨t, fun _ hm ↦ (hk_anti hm).trans ht⟩
+    Filter.tendsto_atBot_add_const_left _ n
+      (Filter.Tendsto.atTop_mul_const_of_neg' hg tendsto_natCast_atTop_atTop)
   have h := Set.bijOn_iUnion_of_directed
     (s := fun t : ℕ ↦ (D.expansionStep f (k t) l : Set W))
     (Monotone.directed_le fun _ _ ht ↦ D.expansionStep_antitone f l (hk_anti ht))
