@@ -107,7 +107,7 @@ theorem ker_puncturedExpansion (hg : Function.Injective (g)) :
 variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
 
 /-- The image of the original integral sections spans the completed lattice. -/
-theorem span_image_range_puncturedExpansion :
+theorem span_image_puncturedExpansion_range_eq_range_mk_one :
     span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) := by
   rw [← Set.range_comp, show puncturedExpansion f ∘ f = (g) ∘ (AdicCompletion.of I U) by
     ext x; exact puncturedExpansion_apply f x,
@@ -117,7 +117,7 @@ theorem span_image_range_puncturedExpansion :
 
 /-- The expansion spans on the punctured disc. No injectivity of the
 completion map or finiteness of the original model is needed. -/
-theorem span_range_puncturedExpansion :
+theorem span_range_puncturedExpansion_eq_top :
     span R⸨X⸩ (Set.range (puncturedExpansion f)) = ⊤ := by
   refine top_unique (ge_of_eq (span_eq_top_of_isLocalizedModule R⸨X⸩
     (.powers p) (g) (span_range_adicCompletionOf_eq_top_of_finite R U)) |>.trans (span_mono ?_))

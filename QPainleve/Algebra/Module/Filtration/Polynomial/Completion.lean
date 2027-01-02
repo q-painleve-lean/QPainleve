@@ -9,9 +9,13 @@ public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import QPainleve.RingTheory.AdicCompletion.BoundedQuotient
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 import QPainleve.Order.Int
 import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
+import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Length
+import TauCeti.RingTheory.Localization.Module
 import TauCeti.RingTheory.AdicCompletion.Basic
 import TauCeti.RingTheory.AdicCompletion.Map
 import TauCeti.RingTheory.AdicCompletion.Exactness
@@ -20,7 +24,7 @@ import TauCeti.RingTheory.AdicCompletion.Exactness
 
 public noncomputable section
 
-open scoped Pointwise PowerSeries
+open scoped Pointwise PowerSeries LaurentSeries TensorProduct
 open Polynomial Submodule AdicCompletion
 
 namespace QPainleve
@@ -142,6 +146,45 @@ def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (hl : P i l ≤ P i n)
       (mem_positiveStep ha hs).mp x.property⟩).symm
 
 end Interval
+
+section BaseChange
+
+attribute [local instance] powerSeriesModuleAdicCompletion
+  isScalarTower_powerSeriesModuleAdicCompletion
+  compatibleSMul_powerSeriesModuleAdicCompletion
+
+variable (i : {i // 0 < b i}) {n l : ℤ} (hl : positiveStep ha hs i l ≤ positiveStep ha hs i n)
+
+include hl in
+/-- Completing a deeper positive step into a shallower one still exhibits
+the punctured completion as its Laurent scalar extension. -/
+theorem isBaseChange_map_inclusion_positiveStep :
+    IsBaseChange R⸨X⸩
+      ((TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P i n)) 1).comp
+        (LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I (Submodule.inclusion hl)))) := by
+  let c := LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I (Submodule.inclusion hl))
+  let g := TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I (P i n)) 1
+  let p : R⟦X⟧ := PowerSeries.X
+  apply (isLocalizedModule_iff_isBaseChange (.powers p) R⸨X⸩ _).mp
+  apply (IsLocalizedModule.comp_iff_bijective_localizedMap (.powers p) c g).mpr
+  let k := (l - n).toNat
+  apply LocalizedModule.bijective_map_of_smul_mem_range
+    (show p ^ k ∈ Submonoid.powers p from ⟨k, rfl⟩)
+  · intro y
+    have he : p ^ k • y = z ^ k • y := by
+      rw [← IsScalarTower.algebraMap_smul R⟦X⟧ (z ^ k), map_pow,
+        show algebraMap R[X] R⟦X⟧ z = p from coe_X]
+    change p ^ k • y ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))
+    rw [he]
+    apply ker_eval_le_range_map (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+      (Int.le_add_toNat_sub_nsmul n l i.prop))
+    apply pow_smul_top_le_ker_eval
+    rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
+    exact ⟨y, rfl⟩
+  · intro x hx
+    rw [(map_eq_zero_iff _ (injective_map_inclusion_positiveStep ha hs i hl)).mp hx, smul_zero]
+
+end BaseChange
 
 /-- After completion the image of the cut a whole number of periods deeper
 is exactly the corresponding power of the polynomial variable. -/
