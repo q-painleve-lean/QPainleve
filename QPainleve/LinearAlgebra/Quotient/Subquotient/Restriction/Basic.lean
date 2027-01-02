@@ -158,14 +158,6 @@ theorem independentLifts_of_surjective_pi_mkQ (h : Q ≤ P) (hs : Function.Surje
     IndependentLifts P Q :=
   independentLifts_of_surjective P Q (surjective_simultaneous_of_surjective_pi_mkQ P Q h hs)
 
-/-- Solving the joint congruences modulo the pairwise intersections gives
-independent lifts without any inclusion between the two families. -/
-theorem independentLifts_of_surjective_pi_mkQ_inf
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i ⊓ Q i).mkQ)) :
-    IndependentLifts P Q :=
-  (independentLifts_of_surjective_pi_mkQ P (fun i ↦ P i ⊓ Q i)
-    (fun _ ↦ inf_le_left) hs).mono fun _ ↦ inf_le_right
-
 /-- The cokernel comparison commutes with the quotient projections. -/
 theorem cokernelEquiv_comp_mkQ (h : Q ≤ P)
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ)) :

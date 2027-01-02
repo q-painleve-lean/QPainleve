@@ -59,9 +59,10 @@ theorem independentLifts_of_surjective_filtrationDiagonal
     (he : ∀ i, F i (d i) ≤ F i (c i) ⊓ F i (l i))
     (hs : Function.Surjective (filtrationDiagonal F d)) :
     Subquotient.IndependentLifts (fun i ↦ F i (c i)) (fun i ↦ F i (l i)) := by
-  apply Subquotient.independentLifts_of_surjective_pi_mkQ_inf
   rw [filtrationDiagonal_def] at hs
-  exact Subquotient.surjective_pi_mkQ_of_le _ (fun i ↦ F i (d i)) he hs
+  exact (Subquotient.independentLifts_of_surjective_pi_mkQ (fun i ↦ F i (c i))
+    (fun i ↦ F i (d i)) (fun i ↦ (he i).trans inf_le_left) hs).mono
+    fun i ↦ (he i).trans inf_le_right
 
 end
 
