@@ -42,9 +42,13 @@ attribute [local instance] Scheme.algebraOfOver
 variable (M : (projectiveLine R).Modules) (i : Fin 2)
 
 variable {M} {N : (projectiveLine R).Modules}
-    {A B : Type*} [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
-    [IsScalarTower R⟦X⟧ R⸨X⸩ A] [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B]
+    {A B : Type*} [AddCommGroup B] [Module R⟦X⟧ B] [Module R⸨X⸩ B]
     [IsScalarTower R⟦X⟧ R⸨X⸩ B]
+
+section
+
+variable [AddCommMonoid A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
+    [IsScalarTower R⟦X⟧ R⸨X⸩ A]
     {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
     (ρ : torusExpansionModule R N i →ₗ[R⸨X⸩] B)
     {L : Submodule R⟦X⟧ A} {K : Submodule R⟦X⟧ B}
@@ -75,8 +79,7 @@ theorem unitX_smul_eq_of_torusExpansion
   change b '' (L : Set A) = (K : Set A)
   exact (Set.eq_preimage_iff_image_eq b.bijective).mp (Set.ext (hp.forall.mpr he))
 
-include hp hL hK
-
+include hp hL hK in
 /-- The bound on a single projected expansion detects a unique induced
 map of punctured factors preserving the lattice. -/
 theorem forall_mem_imp_torusExpansion_iff_existsUnique
@@ -93,10 +96,18 @@ theorem forall_mem_imp_torusExpansion_iff_existsUnique
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     torusExpansionMap_torusExpansion] using h
 
+end
+
 /-- When the projected expansion is surjective, identifying the two inverse
 images on sections is equivalent to identifying the lattices by a unique
 induced isomorphism. -/
 theorem forall_mem_iff_torusExpansion_iff_existsUnique
+    [AddCommGroup A] [Module R⟦X⟧ A] [Module R⸨X⸩ A] [IsScalarTower R⟦X⟧ R⸨X⸩ A]
+    {π : torusExpansionModule R M i →ₗ[R⸨X⸩] A} (hp : Function.Surjective π)
+    (ρ : torusExpansionModule R N i →ₗ[R⸨X⸩] B)
+    {L : Submodule R⟦X⟧ A} {K : Submodule R⟦X⟧ B}
+    (hL : span R⸨X⸩ (L : Set A) = ⊤)
+    (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
     (hl : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) L)
     (g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
     (hg : Function.Surjective (ρ.comp (torusExpansionMap R i g))) :

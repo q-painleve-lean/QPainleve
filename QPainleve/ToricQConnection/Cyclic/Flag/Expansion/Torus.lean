@@ -74,18 +74,30 @@ to the existence of a unique compatible factor operator and a unique
 ordered flag inducing the test and the entire prescribed chain. -/
 theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
     (α : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(S(M), U))
-    (hm : 0 < m) {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1)
+    (hm : 0 < m) (hcop : IsCoprime (m : ℤ) a)
     (hx : ∀ n x, j x ∈ L n ↔ j (torusCoordinateAlgEquiv R i (T 1) • x) ∈ L (n + m))
     (h : ∀ n x, j x ∈ L n ↔ j (g(α) x) ∈ L (n + a))
-    (f : Γ(M, U) →ₗ[R] A) (hf : ∀ x, j x = f x)
     {r : ℕ} (t : Fin r → Rˣ) (d : Fin r → ℕ) (n : ℤ)
     (C : Fin (r + 1) → Submodule R Γ(M, U)) :
+    letI := laurentModuleAt R M i
+    letI := isScalarTower_laurentModule R M i
     IsScalarFlag ((B(α)).lift (Z q (-a, (m : ℤ) * ε))) (fun l ↦ (↑(q ^ n) : R) * ↑(t l)) d
-      ((cut(n + 1)).comap f) ((cut(n)).comap f) C ↔
+      ((cut(n + 1)).comap ((π.restrictScalars R).comp ((torusExpansion R M i).restrictScalars R)))
+      ((cut(n)).comap ((π.restrictScalars R).comp ((torusExpansion R M i).restrictScalars R))) C ↔
       ∃! F : A ≃ₗ[R] A, Function.Semiconj j (fun x ↦ g(α) x) F ∧
         ∃! D : CyclicEndFlag p F m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset)),
-          D.expansionStep f (n + offset) = C ∧
+          D.expansionStep ((π.restrictScalars R).comp ((torusExpansion R M i).restrictScalars R))
+            (n + offset) = C ∧
             ∀ l, D.lattice (l + offset) (Fin.last r) = L l := by
+  let := laurentModuleAt R M i
+  have := isScalarTower_laurentModule R M i
+  let f : Γ(M, U) →ₗ[R] A :=
+    (π.restrictScalars R).comp ((torusExpansion R M i).restrictScalars R)
+  have hf (x : Γ(M, U)) : j x = f x := rfl
+  obtain ⟨u, v, hb⟩ := hcop
+  have hb : (m : ℤ) * u + a * v = 1 := by
+    rw [mul_comm (m : ℤ), mul_comm a]
+    exact hb
   have hsurj := hp.comp (bijective_semilinearTorusExpansion R q i
     (qShiftTorusConnectionEquiv R q M M α).property).surjective
   have hs (l : ℤ) := (IsAdicComplete.of_finite_projective
@@ -101,8 +113,6 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
       have hle : (cut(n + 1)).comap f ≤ (cut(n)).comap f := by
         rw [← hC.first, ← hC.last]
         exact hC.monotone (Fin.zero_le _)
-      let := laurentModuleAt R M i
-      have := isScalarTower_laurentModule R M i
       have ht := (LinearMap.forall_mem_imp_of_expansion_iff
         (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
         (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) (L (n + 1)).span_eq_top
@@ -133,6 +143,11 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
   obtain ⟨hB, hsp⟩ := hi.mpr ⟨π, ⟨⟨hf, hπ⟩, hp⟩,
     fun ψ hψ ↦ (eq_iff_comp_torusExpansion R M i ψ π).mpr
       (fun x ↦ (hψ.1.1 x).trans (hf x).symm)⟩
+  change IsScalarFlag _ _ _ ((cut(n + 1)).comap f) ((cut(n)).comap f) C ↔
+    ∃! F : A ≃ₗ[R] A, Function.Semiconj j (fun x ↦ g(α) x) F ∧
+      ∃! D : CyclicEndFlag p F m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset)),
+        D.expansionStep f (n + offset) = C ∧
+          ∀ l, D.lattice (l + offset) (Fin.last r) = L l
   rw [CyclicEndFlag.isScalarFlag_iff_existsUnique_expansionStep i L hm hc ht hsp hF hB]
   have heq (G : A ≃ₗ[R] A) (hG : Function.Semiconj j (fun x ↦ g(α) x) G)
       (D : CyclicEndFlag p G m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset))) : G = F :=
