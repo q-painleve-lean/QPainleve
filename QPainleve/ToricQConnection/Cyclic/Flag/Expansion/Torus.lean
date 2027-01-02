@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Descent
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Grade
 public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
 import Mathlib.RingTheory.AdicCompletion.Completeness

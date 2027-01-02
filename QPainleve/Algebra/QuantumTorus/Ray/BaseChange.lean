@@ -14,7 +14,7 @@ import QPainleve.Algebra.Module.Filtration.Grade.BaseChange
 
 public section
 
-open scoped Pointwise
+open scoped Pointwise TensorProduct
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
 namespace QPainleve.IntegralTorus
@@ -36,6 +36,19 @@ theorem IsRayEquivariant.baseChange {P : ℤ → Submodule R M} (hp : IsRayEquiv
   intro n i
   rw [baseChangeAction_of, ← hp n i]
   exact (Submodule.baseChange_map (A := S) (a (of (ofAdd n))) (P i)).symm
+
+/-- An extension that separates submodules detects the translation law. -/
+theorem isRayEquivariant_baseChange_iff {a : OrientedTorus o h q →ₐ[R] Module.End R M}
+    (hi : Function.Injective (Submodule.baseChange S : Submodule R M → Submodule S (S ⊗[R] M)))
+    {P : ℤ → Submodule R M} :
+    IsRayEquivariant (baseChangeAction a S) v (fun n ↦ (P n).baseChange S) ↔
+      IsRayEquivariant a v P := by
+  refine ⟨fun H ↦ ?_, fun H ↦ H.baseChange a S⟩
+  rw [isRayEquivariant_def] at H ⊢
+  intro χ n
+  apply hi
+  refine (Submodule.baseChange_map (A := S) (a (of (ofAdd χ))) (P n)).trans ?_
+  simpa only [baseChangeAction_of] using! H χ n
 
 /-- Constructing the family before or after changing the base gives identical images. -/
 theorem rayOrderIso_baseChange (L : {L : Submodule R M // a (of (ofAdd β)) • L = L}) (i : ℤ) :
