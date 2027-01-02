@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
-import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
+import QPainleve.RingTheory.LaurentSeries.Rescale.Span
 
 /-! # Extending cyclic steps to power series spans -/
 
@@ -36,15 +36,10 @@ theorem span_powerSeries {P : Submodule R M}
   refine c.transport (f := fun S ↦ (span R⟦X⟧ (S : Set M)).restrictScalars R)
     (fun _ _ h ↦ restrictScalars_mono _ (span_mono h)) ?_ ?_
   · intro S
-    apply SetLike.coe_injective
-    change (span R⟦X⟧ (z '' (S : Set M)) : Set M) =
-      z '' (span R⟦X⟧ (S : Set M) : Set M)
-    rw [show ⇑z = fun x ↦ (unitX : R⸨X⸩ˣ) • x from funext coordinate_apply,
-      Set.image_smul, Set.image_smul, span_smul, coe_pointwise_smul]
+    simpa only [Set.image_id, coe_pointwise_smul] using
+      span_image_smul_coordinate (R := R) (S := R) (b := (id : M → M)) (fun _ ↦ rfl) S
   · intro S
-    let g : M →ₛₗ[((rescale p).toRingEquiv : R⸨X⸩ →+* R⸨X⸩)] M :=
-      { F.toAddEquiv.toAddMonoidHom with map_smul' := hF }
-    apply SetLike.coe_injective
-    exact (image_span_powerSeries p g (S : Set M)).symm
+    simpa only [Set.image_id, coe_pointwise_smul] using
+      span_image_smul_rescale (F := F) (G := F) (b := (id : M → M)) hF (fun _ ↦ rfl) S
 
 end QPainleve.ToricQConnection.HasCyclicStep

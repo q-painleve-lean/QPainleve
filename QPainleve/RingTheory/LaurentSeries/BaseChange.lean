@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.LaurentSeries.Basic
+public import QPainleve.RingTheory.LaurentSeries.Localization
 import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.RingTheory.TensorProduct.IsBaseChange
-import TauCeti.RingTheory.PowerSeries.Basic
 
 /-! # Base change from power series to Laurent series -/
 
@@ -16,17 +15,17 @@ public section
 
 open scoped PowerSeries LaurentSeries
 
+open TauCeti.LaurentSeries
+
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra R⸨X⸩ S⸨X⸩] [IsScalarTower R⟦X⟧ R⸨X⸩ S⸨X⸩]
+
+attribute [local instance] QPainleve.LaurentSeries.isLocalization_map_powers_X
 
 /-- Changing the power series ring and inverting the parameter commute. -/
 theorem Algebra.isPushout_laurentSeries :
     Algebra.IsPushout R⟦X⟧ S⟦X⟧ R⸨X⸩ S⸨X⸩ := by
   let T := Submonoid.powers (PowerSeries.X : R⟦X⟧)
-  have : IsLocalization (Algebra.algebraMapSubmonoid S⟦X⟧ T) S⸨X⸩ := by
-    unfold T
-    rw [Algebra.algebraMapSubmonoid_powers, PowerSeries.algebraMap_X]
-    exact LaurentSeries.of_powerSeries_localization
   exact Algebra.isPushout_of_isLocalization T _ _ _
 
 variable {M N : Type*} [AddCommGroup M] [AddCommMonoid N]

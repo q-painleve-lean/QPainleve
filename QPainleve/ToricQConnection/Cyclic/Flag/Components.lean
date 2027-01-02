@@ -64,9 +64,7 @@ private theorem mapsTo_iff_of_components {b : ∀ i, M i →ₗ[R⸨X⸩] N i}
   have hc (i : ι) : ⇑(c i) = b i := by
     simp only [c, coe_restrictScalarsₛₗ, coe_toSemilinearMapOfCompHom]
   have hZ (i : ι) (x : M i) : c i ((unitX : R⸨X⸩ˣ) • x) = (unitX : S⸨X⸩ˣ) • c i x := by
-    rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-      ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
-      algebraMap_smul, algebraMap_smul, map_smulₛₗ, hx]
+    rw [unitX_smul_eq_X_smul, unitX_smul_eq_X_smul, map_smulₛₗ, hx]
   simpa only [hc] using forall_mapsTo_jointPreimage_zero_iff D hz hf (g := g) (u := u)
     (b := c) (by simpa only [hc] using h) E hZ (by
       intro i x
