@@ -29,7 +29,9 @@ attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
 
 namespace QPainleve.IntegralTorus
 
-variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {q : Rˣ}
+section
+
+variable {ι : Type*} {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {q : Rˣ}
     {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
     {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x y : Dual ℤ N}
@@ -44,7 +46,6 @@ local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X�
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "p" => ite (j = 0) q q⁻¹
 local notation "d" => y (v i)
-local notation "I" => Ideal.span (singleton (Polynomial.X : R[X]) : Set R[X])
 local notation "rows" => positiveStep (b := fun k ↦ ε * x (v k)) ha
   (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
 local notation "F" => chartPolynomialRescaleMap q j (AlgHom.projectionShift a hy)
@@ -99,22 +100,44 @@ theorem bijective_rowShift :
   rw [rowShift, LinearMap.bijective_restrict_iff]
   exact bijOn_projectionShift_row he j ha hy i n
 
-local notation "s(" m ")" => rowShift he j ha hy i m
-local notation "A(" m ")" => AdicCompletion I (rows m)
-local notation "S(" m ")" => Polynomial.rescaleCompletion s(m)
-
 @[simp↓] theorem rowShift_apply :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
-    ∀ z : rows n, (s(n) z).val = (a.projectionShift hy) z.val := by
+    ∀ z : rows n, (rowShift he j ha hy i n z).val = (a.projectionShift hy) z.val := by
   let := act
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
   intro z
   rw [rowShift, LinearMap.coe_restrict_apply, chartPolynomialRescaleMap_apply]
+
+end
+
+section
+
+variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {q : Rˣ}
+    {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
+    {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
+    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x y : Dual ℤ N}
+    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (j : Fin 2)
+    (ha : ∀ i, 0 < (if j = 0 then 1 else -1) * x (v i) → Antitone (P i))
+    (hy : y (o.transverse h x) = 1) (i : {i // 0 < (if j = 0 then 1 else -1) * x (v i)}) (n : ℤ)
+
+local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
+  (Orientation.projectionX o h q x)
+local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X₀))
+local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
+local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
+local notation "p" => ite (j = 0) q q⁻¹
+local notation "d" => y (v i)
+local notation "I" => Ideal.span (singleton (Polynomial.X : R[X]) : Set R[X])
+local notation "rows" => positiveStep (b := fun k ↦ ε * x (v k)) ha
+  (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
+local notation "s(" m ")" => rowShift he j ha hy i m
+local notation "A(" m ")" => AdicCompletion I (rows m)
+local notation "S(" m ")" => Polynomial.rescaleCompletion s(m)
 
 /-- At every integral cut the complementary shift gives a bijection of
 completed models over rescaling in the local parameter. -/
@@ -170,5 +193,7 @@ theorem rescaleCompletion_rowShift_mem_range_iff {l : ℤ} (hl : n ≤ l) :
   intro z
   change S(n) z ∈ Set.range incl(add_le_add_left hl d) ↔ z ∈ Set.range incl(hl)
   rw [← hr, hf.1.mem_set_image]
+
+end
 
 end QPainleve.IntegralTorus
