@@ -128,14 +128,14 @@ def zeroEquiv (hm : 0 < m)
   have hf := span_range_of_stable_generators c (mul_coordinate hF) hz
     ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf n
-    (zeroEquiv t d hm hF c hX hY hd n)
+    (zeroEquiv t d hm hF c hX hY hd n) Subtype.val
     (zeroEquiv_apply t d hm hF c hX hY hd n) C j
 
 variable {t d}
 
 /-- The ordered scalar flag on the positive ray is intrinsic.
 No choice of degree-one parameter appears in the statement. -/
-theorem isScalarFlag_zero_expansionStep (D : CyclicEndFlag q F m a t d L)
+theorem isScalarFlag_lift_Z_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
     (hX : ∀ w, f (X • w) = z • f w) (hY : ∀ w, f (Y • w) = F • f w)
     (hd : P ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
@@ -222,14 +222,14 @@ def inftyEquiv (hm : 0 < m)
   have hf := span_range_of_stable_generators c (mul_coordinate hF) hz
     ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf (n + m)
-    (inftyEquiv t d hm hF c hX hY hd n)
+    (inftyEquiv t d hm hF c hX hY hd n) Subtype.val
     (inftyEquiv_apply t d hm hF c hX hY hd n) C j
 
 variable {t d}
 
 /-- The ordered scalar flag on the negative ray is intrinsic.
 No choice of degree-one parameter appears in the statement. -/
-theorem isScalarFlag_infty_expansionStep (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L)
+theorem isScalarFlag_lift_Z_expansionStep_infty (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L)
     (hX : ∀ w, f (X • w) = z⁻¹ • f w) (hY : ∀ w, f (Y • w) = F • f w)
     (hd : P ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
     IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d

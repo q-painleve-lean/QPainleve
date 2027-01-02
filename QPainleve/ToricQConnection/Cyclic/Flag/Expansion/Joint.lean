@@ -108,7 +108,7 @@ including when some bounds cut out intermediate steps of a flag. -/
   simp [he]
 
 /-- Raising all cuts together shrinks the space of bounded sections. -/
-theorem antitone_jointPreimage_add :
+theorem jointPreimage_add_antitone :
     Antitone fun n : ℤ ↦ jointPreimage D f (fun i ↦ n + k i) j := by
   intro n m h
   simp only [jointPreimage_eq_iInf_expansionStep]
@@ -117,7 +117,7 @@ theorem antitone_jointPreimage_add :
 /-- A single degree shift suffices to bound the poles of a section. -/
 theorem exists_mem_jointPreimage_add [Finite ι] (w : W) :
     ∃ n : ℤ, w ∈ jointPreimage D f (fun i ↦ n + k i) j :=
-  (mem_iSup_of_directed _ (antitone_jointPreimage_add D f k j).directed_le).mp
+  (mem_iSup_of_directed _ (jointPreimage_add_antitone D f k j).directed_le).mp
     (by rw [iSup_jointPreimage]; exact mem_top)
 
 end
