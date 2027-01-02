@@ -54,7 +54,8 @@ local notation "c'" => twistCut (fun i ↦ x (v i)) c 0 n
 local notation "Jₙ" => rationalInfinityLine R q (0 + n)
 local notation "e" => rationalInfinityFrame R q (0 + n)
 local notation "G" => genericFiber (projectiveLine R)
-local notation "f" => rationalInfinityTensorIso R q (0 + n) E(c)
+local notation "f" => Iso.trans (β_ (RationalDifferenceConnection.bundle Jₙ) E(c))
+  (eqToIso (congrArg (E(c) ⊗ ·) (rationalInfinityLine_bundle R q (0 + n))))
 local notation "g" => transverseTwistIso ha hex hD hq he hu hf hp hx hb c 0 n
 
 /-- Move a twist supported at infinity into the negative bounds
@@ -79,11 +80,38 @@ in the fixed frame. This holds for every integral twist. -/
     ((G).map (τ).hom).hom.hom ((T) ((L(c)).toGenericFiber m)) =
       (L(c')).toGenericFiber m := by
   let := act
-  rw [transverseInfinityIso_hom, Functor.map_comp]
-  erw [ObjectProperty.FullSubcategory.comp_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
-    toGenericFiber_apply, genericFiber_map_rationalInfinityTensorIso_hom]
-  erw [← sectionsToGenericFiber_naturality, ← toGenericFiber_gluedLaurentEquiv L(c'),
-    ObjectProperty.homMk_hom, gluedLaurentEquiv_transverseTwistIso_hom_app,
+  rw [transverseInfinityIso_hom, Iso.trans_hom, Functor.map_comp, Functor.map_comp]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
+  erw [toGenericFiber_apply, genericFiber_map_braiding_rationalInfinityLine_hom]
+  have hcancel :
+      ((G).map (eqToHom (congrArg (E(c) ⊗ ·)
+        (rationalInfinityLine_bundle R q (0 + n))))).hom.hom
+        (((G).map (eqToHom (congrArg (E(c) ⊗ ·)
+          (rationalInfinityLine_bundle R q (0 + n))).symm)).hom.hom
+          ((E(c) ⊗ (ObjectProperty.FullSubcategory.mk
+            (Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
+              (0 + n)) (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
+              FiniteLocallyFreeSheaf (projectiveLine R))).sectionsToGenericFiber
+            (Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
+              (coord R 0) ⊓
+            Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
+              (coord R 1))
+            ((untwistOnTorus R E(c).obj 0 n).symm ((L(c)).gluedLaurentEquiv.symm m)))) =
+        (E(c) ⊗ (ObjectProperty.FullSubcategory.mk
+          (Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
+            (0 + n)) (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
+            FiniteLocallyFreeSheaf (projectiveLine R))).sectionsToGenericFiber _
+          ((untwistOnTorus R E(c).obj 0 n).symm ((L(c)).gluedLaurentEquiv.symm m)) := by
+    have hcomp :
+        (G).map (eqToHom (congrArg (E(c) ⊗ ·)
+          (rationalInfinityLine_bundle R q (0 + n))).symm) ≫
+        (G).map (eqToHom (congrArg (E(c) ⊗ ·)
+          (rationalInfinityLine_bundle R q (0 + n)))) = 𝟙 _ := by
+      rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
+    exact LinearMap.congr_fun (congrArg (fun u ↦ u.hom.hom) hcomp) _
+  erw [eqToIso.hom, hcancel, ← sectionsToGenericFiber_naturality,
+    ← toGenericFiber_gluedLaurentEquiv L(c'), ObjectProperty.homMk_hom,
+    gluedLaurentEquiv_transverseTwistIso_hom_app,
     LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 @[simp↓] theorem genericFiber_map_transverseInfinityIso_inv (m : M) :
@@ -154,11 +182,10 @@ open RationalDifferenceConnection
 /-- Moving all negative bounds by the signed periods realizes the infinity
 twist as an isomorphism of rational connections on the whole projective line. -/
 def transverseRationalInfinityIso : Jₙ ⊗ C(c) ≅ C(c') := by
-  refine RationalDifferenceConnection.isoMk τ ?_
-  obtain ⟨i, hi, -⟩ :=
-    (existsUnique_forgetBundle_map_eq_iff_semiconj (A := Jₙ ⊗ C(c)) (B := C(c')) (τ).hom).mpr
-      (semiconj_infinity ha hex hD hq he hu hf hx hb c n hw)
-  exact hi ▸ comm i
+  have hc := (((Jₙ ⊗ C(c)).comm_iff_semiconj_frobenius C(c') ((G).map (τ).hom)).mpr
+    (semiconj_infinity ha hex hD hq he hu hf hx hb c n hw)).symm
+  erw [pullbackGenericMap_map] at hc
+  exact RationalDifferenceConnection.isoMk τ (ObjectProperty.hom_ext _ hc)
 
 local notation "φ" => transverseRationalInfinityIso ha hex hD hq he hu hf hx hb c n hw
 

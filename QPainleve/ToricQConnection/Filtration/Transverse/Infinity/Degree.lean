@@ -83,17 +83,38 @@ local instance : IsIso (τ).hom.hom :=
 with the original inclusion on the common torus. -/
 noncomputable def transverseSaturatedInfinityIso :
     (Jₙ ⊗ sat(c)).obj ≅ (sat(c')).obj := by
-  refine whiskerLeftSaturatedIso hX W(c) Jₙ ≪≫ saturatedSubbundleIsoOfMap hX (τ).hom ?_
-  rw [← genericFiberTensorOrderIso_eq_range hX W(c) hB]
-  exact map_transverseInvariantOrderIso_twistCut ha hex hD hq he hu hf hx hb c n hw S
+  have : Mono ((Jₙ ⊗ E(c)).saturatedSubbundleι
+      (LinearMap.range ((G).map (Jₙ ◁ ιₛ(c))).hom.hom) hX ≫ (τ).hom).hom := by
+    rw [ObjectProperty.FullSubcategory.comp_hom]
+    exact mono_comp _ _
+  exact whiskerLeftSaturatedIso hX W(c) Jₙ ≪≫
+    isoSaturatedSubbundle hX
+      ((Jₙ ⊗ E(c)).saturatedSubbundleι _ hX ≫ (τ).hom)
+      (affineRange_saturatedSubbundleι_comp _ hX (τ).hom) ≪≫
+    eqToIso (congrArg (fun W ↦ (E(c').saturatedSubbundle W hX).obj)
+      (by
+        rw [← genericFiberTensorOrderIso_eq_range hX W(c) hB]
+        exact map_transverseInvariantOrderIso_twistCut ha hex hD hq he hu hf hx hb c n hw S))
 
 local notation "ψ" => transverseSaturatedInfinityIso ha hex hD hq he hu hf hx hb c n hw S
+
+private theorem eqToHom_saturatedSubbundleι {E : FiniteLocallyFreeSheaf (projectiveLine R)}
+    {W₁ W₂ : Submodule K ((G).obj E).obj} (hW : W₁ = W₂) :
+    eqToHom (congrArg (fun W ↦ (E.saturatedSubbundle W hX).obj) hW) ≫
+        (E.saturatedSubbundleι W₂ hX).hom =
+      (E.saturatedSubbundleι W₁ hX).hom := by
+  subst hW
+  exact Category.id_comp _
 
 @[reassoc (attr := simp↓)]
 theorem transverseSaturatedInfinityIso_hom_comp_ι :
     (ψ).hom ≫ (ιₛ(c')).hom = (Jₙ ◁ ιₛ(c)).hom ≫ (τ).hom.hom := by
-  rw [transverseSaturatedInfinityIso, Iso.trans_hom, Category.assoc,
-    saturatedSubbundleIsoOfMap_hom_comp_ι, whiskerLeftSaturatedIso_hom_comp_ι_assoc]
+  rw [transverseSaturatedInfinityIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
+    eqToIso.hom, eqToHom_saturatedSubbundleι (by
+      rw [← genericFiberTensorOrderIso_eq_range hX W(c) hB]
+      exact map_transverseInvariantOrderIso_twistCut ha hex hD hq he hu hf hx hb c n hw S),
+    isoSaturatedSubbundle_hom_comp_ι, ObjectProperty.FullSubcategory.comp_hom,
+    whiskerLeftSaturatedIso_hom_comp_ι_assoc]
 
 @[reassoc (attr := simp↓)]
 theorem transverseSaturatedInfinityIso_inv_comp_ι :
@@ -135,7 +156,8 @@ local notation "𝒪₋₁" => Proj.twistingSheaf
 saturation at the original bounds. -/
 theorem nonempty_iso_transverseSaturatedInfinityTwistDown :
     Nonempty ((sat(l₁)).obj ⊗ 𝒪₋₁ ≅ (sat(c)).obj) := by
-  let i := rationalInfinityTensorIso R q (0 + -1) sat(l₁)
+  let i := β_ (rationalInfinityLine R q (0 + -1)).bundle sat(l₁) ≪≫
+    eqToIso (congrArg (sat(l₁) ⊗ ·) (rationalInfinityLine_bundle R q (0 + -1)))
   have e := ((Scheme.Modules.isFiniteLocallyFree (projectiveLine R)).ι.mapIso i).symm ≪≫
     transverseSaturatedInfinityIso ha hex hD hq he hu hf hx hb l₁ (-1) hw S
   have hc : twistCut (fun i ↦ x (v i)) l₁ 0 (-1) = c := by
