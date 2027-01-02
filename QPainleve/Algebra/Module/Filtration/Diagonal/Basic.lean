@@ -64,6 +64,19 @@ theorem independentLifts_of_surjective_filtrationDiagonal
     (fun i ↦ F i (d i)) (fun i ↦ (he i).trans inf_le_left) hs).mono
     fun i ↦ (he i).trans inf_le_right
 
+/-- A simultaneous lift at a refinement gives representatives in the
+original cut for every class in the interval on a single row. -/
+theorem intersectionStep_sup_eq_of_surjective_filtrationDiagonal
+    {P : ι → ℤ → Submodule K M} {c d : ι → ℤ}
+    (ha : ∀ i, P i (d i) ≤ P i (c i)) (hl : Function.Surjective (filtrationDiagonal P d))
+    (i : ι) : intersectionStep P c ⊔ P i (d i) = P i (c i) := by
+  rw [filtrationDiagonal_def] at hl
+  have he := Subquotient.independentLifts_of_surjective_pi_mkQ
+    (fun j ↦ P j (c j)) (fun j ↦ P j (d j)) ha hl
+  refine le_antisymm (sup_le (intersectionStep_le P i) (ha i)) ?_
+  rw [intersectionStep_def]
+  exact ((Subquotient.independentLifts_iff _ _).mp he i).trans (sup_le_sup_right inf_le_left _)
+
 end
 
 end Submodule

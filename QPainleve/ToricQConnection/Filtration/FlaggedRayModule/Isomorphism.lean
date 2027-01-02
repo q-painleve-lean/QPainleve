@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Linear
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Cut
 public import QPainleve.ToricQConnection.Filtration.RayModule.Isomorphism
-import QPainleve.Algebra.Module.Filtration.Diagonal.Isomorphism
 
 /-! # One cut detects isomorphisms of ordered ray modules -/
 
@@ -35,37 +34,12 @@ theorem isIso_iff_bijOn_intersectionStep (f : X ⟶ Y)
     IsIso f ↔ Set.BijOn f.val.linear (intersectionStep X.underlying.step c)
       (intersectionStep Y.underlying.step c) := by
   rw [← isIso_iff_of_reflects_iso f forget, forget_map]
-  apply RayModule.isIso_iff_bijOn_intersectionStep_of_rankAtStalk_eq f.val hu hy hx
+  apply RayModule.isIso_iff_bijOn_intersectionStep_of_rankAtStalk_le f.val hu hy hx
   intro i I hI
-  exact (((X.flag i).flag 0).finite_projective_rankAtStalk_endpoints.2.2 _).trans
-    (((Y.flag i).flag 0).finite_projective_rankAtStalk_endpoints.2.2 _).symm
+  exact ((((X.flag i).flag 0).finite_projective_rankAtStalk_endpoints.2.2 _).trans
+    (((Y.flag i).flag 0).finite_projective_rankAtStalk_endpoints.2.2 _).symm).le
 
 local notation "H(" Z "," c ")" => intersectionStep (RayModule.step (underlying Z)) c
-
-/-- Test the forward flag conditions entirely inside one simultaneous
-cut. The target needs no lifting hypothesis. Only rows with interior
-stages need be primitive. -/
-theorem mem_homSpace_iff_mapsTo_intersectionStep
-    (f : X.underlying ⟶ Y.underlying) (hu : ∀ i, 1 < r i → IsPrimitive (v i))
-    {c : ι → ℤ} (hx : Surjective (filtrationDiagonal X.underlying.step (c + 1))) :
-    f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
-      Set.MapsTo (f.linear ∘ H(X,c).subtype) (X.cutStage c i j) (Y.stage i (c i) j) := by
-  rw [mem_homSpace_iff_mapsTo hu f (fun i _ ↦ c i)]
-  refine forall_congr' fun i ↦ forall_congr' fun j ↦
-    imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ ?_
-  have hX := ((X.flag i).flag (c i)).mem_Icc j
-  have hY := ((Y.flag i).flag (c i)).mem_Icc j
-  have he := X.intersectionStep_sup_stage hx i 0
-  rw [((X.flag i).flag (c i)).first, sup_comm] at he
-  rw [← Set.mapsTo_image_iff, ← Submodule.map_coe, map_subtype_cutStage]
-  change X.stage i (c i) j ≤ (Y.stage i (c i) j).comap f.linear ↔
-    H(X,c) ⊓ X.stage i (c i) j ≤ (Y.stage i (c i) j).comap f.linear
-  refine ⟨fun h ↦ inf_le_right.trans h, fun h ↦ ?_⟩
-  have hl : X.underlying.step i (c i + 1) ≤ (Y.stage i (c i) j).comap f.linear :=
-    (show _ ≤ (Y.underlying.step i (c i + 1)).comap f.linear from
-      f.mapsTo i _).trans (comap_mono hY.1)
-  have := sup_le hl h
-  rwa [← sup_inf_assoc_of_le _ hX.1, he, inf_eq_right.mpr hX.2] at this
 
 /-- An integral intertwiner lifts to a unique ordered isomorphism
 precisely when it is bijective on the cut and carries the interior
@@ -77,7 +51,7 @@ theorem existsUnique_iso_iff_bijOn_and_mapsTo
     (∃! e : X ≅ Y, e.hom.val = f) ↔ Set.BijOn f.linear H(X,c) H(Y,c) ∧
       ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
         Set.MapsTo (f.linear ∘ H(X,c).subtype) (X.cutStage c i j) (Y.stage i (c i) j) := by
-  rw [← mem_homSpace_iff_mapsTo_intersectionStep f (fun i _ ↦ hu i) hx]
+  rw [← mem_homSpace_iff_mapsTo_cutStage f (fun i _ ↦ hu i) hx]
   have hl : Surjective (filtrationDiagonal X.underlying.step c) := by
     rw [filtrationDiagonal_def] at hx ⊢
     exact Subquotient.surjective_pi_mkQ_of_le _ _

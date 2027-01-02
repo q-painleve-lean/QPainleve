@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Basic
-import QPainleve.Algebra.Module.Filtration.Diagonal.Isomorphism
 import QPainleve.Algebra.QuantumTorus.Ray.Scalar.BaseChange
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.Restriction
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
@@ -16,12 +15,13 @@ import QPainleve.LinearAlgebra.TensorProduct.Preimage
 
 Each condition has a finite projective quotient of known rank. The
 condition on the tensor product of the sections is the preimage of
-the extended stage even for nonflat changes of coefficients.
+the extended stage even for nonflat changes of coefficients, and
+forward flag preservation is detected on the cut stages.
 -/
 
 public noncomputable section
 
-open Module Submodule Function
+open CategoryTheory Module Submodule TauCeti Function
 
 namespace QPainleve.IntegralTorus.FlaggedRayModule
 
@@ -30,7 +30,9 @@ universe u w
 variable {ι L : Type*} [AddCommGroup L] [Free ℤ L] {R : Type u} [CommRing R]
     {o : Orientation ℤ L (Fin 2)} {h : finrank ℤ L = 2} {q : Rˣ} {v : ι → L}
     {r : ι → ℕ} {a : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
-    (X : FlaggedRayModule.{u, w} o h q v a d)
+section
+
+variable (X : FlaggedRayModule.{u, w} o h q v a d)
 
 local notation "H(" c ")" => intersectionStep X.underlying.step c
 
@@ -82,7 +84,7 @@ theorem fg_cutStage [Module.Finite R H(c)] (i : ι) (j : Fin (r i + 1)) :
 
 /-- A tensor of simultaneous sections satisfies the extended stage
 condition exactly when it lies in the extension of the cut stage. -/
-theorem baseChange_cutStage (S : Type*) [CommRing S] [Algebra R S]
+theorem baseChange_cutStage (S : Type*) [Ring S] [Algebra R S]
     (i : ι) (j : Fin (r i + 1)) :
     (X.cutStage c i j).baseChange S =
       ((X.stage i (c i) j).baseChange S).comap (H(c).subtype.baseChange S) := by
@@ -91,5 +93,34 @@ theorem baseChange_cutStage (S : Type*) [CommRing S] [Algebra R S]
     rw [range_subtype, sup_comm, X.intersectionStep_sup_stage hx]
     exact (X.flag i).flat_quotient (X.underlying.exhaustive i) (c i)
   exact baseChange_comap_of_flat_quotient_sup_range S _ _
+
+end
+
+/-- Test the forward flag conditions entirely inside one simultaneous
+cut. The target needs no lifting hypothesis. Only rows with interior
+stages need be primitive. -/
+theorem mem_homSpace_iff_mapsTo_cutStage
+    {X Y : FlaggedRayModule.{u, w} o h q v a d}
+    (f : X.underlying ⟶ Y.underlying) (hu : ∀ i, 1 < r i → IsPrimitive (v i))
+    {c : ι → ℤ} (hx : Surjective (filtrationDiagonal X.underlying.step (c + 1))) :
+    f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
+      Set.MapsTo (f.linear ∘ (intersectionStep X.underlying.step c).subtype)
+        (X.cutStage c i j) (Y.stage i (c i) j) := by
+  rw [mem_homSpace_iff_mapsTo hu f (fun i _ ↦ c i)]
+  refine forall_congr' fun i ↦ forall_congr' fun j ↦
+    imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ ?_
+  have hX := ((X.flag i).flag (c i)).mem_Icc j
+  have hY := ((Y.flag i).flag (c i)).mem_Icc j
+  have he := X.intersectionStep_sup_stage hx i 0
+  rw [((X.flag i).flag (c i)).first, sup_comm] at he
+  rw [← Set.mapsTo_image_iff, ← Submodule.map_coe, map_subtype_cutStage]
+  change X.stage i (c i) j ≤ (Y.stage i (c i) j).comap f.linear ↔
+    intersectionStep X.underlying.step c ⊓ X.stage i (c i) j ≤ (Y.stage i (c i) j).comap f.linear
+  refine ⟨fun h ↦ inf_le_right.trans h, fun h ↦ ?_⟩
+  have hl : X.underlying.step i (c i + 1) ≤ (Y.stage i (c i) j).comap f.linear :=
+    (show _ ≤ (Y.underlying.step i (c i + 1)).comap f.linear from
+      f.mapsTo i _).trans (comap_mono hY.1)
+  have := sup_le hl h
+  rwa [← sup_inf_assoc_of_le _ hX.1, he, inf_eq_right.mpr hX.2] at this
 
 end QPainleve.IntegralTorus.FlaggedRayModule

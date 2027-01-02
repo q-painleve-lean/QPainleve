@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.RayModule.Linear
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
-import Mathlib.RingTheory.Flat.LocallyFree
 import QPainleve.Algebra.QuantumTorus.Ray.Grade
 import QPainleve.Algebra.Module.Filtration.Diagonal.Isomorphism
 
@@ -55,34 +54,46 @@ private theorem isIso_of_bijOn_of_injective_grade
     (hi : ∀ i, Surjective (Subquotient.map f.linear (f.mapsTo i (k i)) (f.mapsTo i (k i + 1))) →
       Injective (Subquotient.map f.linear (f.mapsTo i (k i)) (f.mapsTo i (k i + 1)))) :
     IsIso f := by
+  have hsur (i : ι) : ∀ n, Surjective (Subquotient.map f.linear
+      (f.mapsTo i n) (f.mapsTo i (n + 1))) := by
+    have ht := f.linear.surjective_grades_of_surjOn_intersectionStep
+      (d := c + 1) (fun j ↦ Y.antitone j (Int.le_add_one le_rfl)) hy hs.surjOn
+      (f.mapsTo i (c i)) (f.mapsTo i (c i + 1))
+    exact (X.equivariant i).surjective_subquotient_map (Y.equivariant i)
+      (hu i) f.intertwine (f.mapsTo i) ht
   apply (isIso_iff f).mpr
   refine f.linear.bijective_and_map_eq_of_bijOn_intersectionStep f.mapsTo
-    X.antitone X.exhaustive Y.antitone Y.exhaustive hx (fun i n ↦ ?_) hs
-  have ht := f.linear.surjective_grades_of_surjOn_intersectionStep f.mapsTo
-    (fun j ↦ Y.antitone j (Int.le_add_one le_rfl)) hy hs.surjOn i
-  have hs' := (X.equivariant i).surjective_subquotient_map (Y.equivariant i)
-    (hu i) f.intertwine (f.mapsTo i) ht
-  exact ⟨(X.equivariant i).injective_subquotient_map (Y.equivariant i)
-    (hu i) f.intertwine (f.mapsTo i) (hi i (hs' _)) n, hs' n⟩
+    X.antitone X.exhaustive Y.antitone Y.exhaustive hx
+    (fun i n ↦ (X.equivariant i).injective_subquotient_map (Y.equivariant i)
+      (hu i) f.intertwine (f.mapsTo i) (hi i (hsur i _)) n)
+    (fun i n _ ↦ hsur i n) hs
 
-/-- At fixed grade ranks an intertwiner is invertible exactly when it
-induces a bijection on one cut. Ranks need agree only at closed points
-and only on the degree-zero grades. -/
-theorem isIso_iff_bijOn_intersectionStep_of_rankAtStalk_eq
+/-- When source grade ranks do not exceed target grade ranks, an intertwiner
+is invertible exactly when it induces a bijection on one cut. Ranks need
+only be compared at closed points and on the degree-zero grades. -/
+theorem isIso_iff_bijOn_intersectionStep_of_rankAtStalk_le
     (hx : Surjective (filtrationDiagonal X.step c))
     (hd : ∀ i (I : Ideal R) [I.IsMaximal],
-      rankAtStalk (R := R) G(X,i) ⟨I, inferInstance⟩ =
+      rankAtStalk (R := R) G(X,i) ⟨I, inferInstance⟩ ≤
         rankAtStalk (R := R) G(Y,i) ⟨I, inferInstance⟩) :
     IsIso f ↔ Set.BijOn f.linear H(X,c) H(Y,c) := by
   refine ⟨fun _ ↦ bijOn_intersectionStep f c, fun hs ↦ ?_⟩
   apply isIso_of_bijOn_of_injective_grade f hu hy hx hs 0
   intro i hsur
+  let φ : G(X,i) →ₗ[R] G(Y,i) := Subquotient.map f.linear (f.mapsTo i 0) (f.mapsTo i 1)
+  change Surjective φ at hsur
+  change Injective φ
   have := X.finite i
   have := Y.finite i
   have := X.projective i
   have := Y.projective i
-  exact (Module.bijective_of_surjective_of_rankAtStalk_eq (M := G(X,i))
-    (N := G(Y,i)) hsur (hd i)).1
+  exact (bijective_of_localized_maximal φ fun m _ ↦
+    have := Module.free_of_flat_of_isLocalRing (R := Localization m.primeCompl)
+      (P := LocalizedModule m.primeCompl G(X,i))
+    have := Module.free_of_flat_of_isLocalRing (R := Localization m.primeCompl)
+      (P := LocalizedModule m.primeCompl G(Y,i))
+    OrzechProperty.bijective_of_surjective_of_finrank_le (LocalizedModule.map m.primeCompl φ)
+      (LocalizedModule.map_surjective m.primeCompl φ hsur) (hd i m)).1
 
 /-- Without comparing grade ranks, surjectivity on the next cut
 supplements the bijection test. Both diagonals need only lift at
@@ -99,7 +110,8 @@ theorem isIso_iff_bijOn_intersectionStep_and_surjOn
     rw [filtrationDiagonal_def] at hx ⊢
     exact Subquotient.surjective_pi_mkQ_of_le _ _ ht' hx
   refine isIso_of_bijOn_of_injective_grade f hu hy hl hs c fun i _ ↦
-    f.linear.injective_grades_of_inf_comap_intersectionStep_le f.mapsTo ht' hx ?_ i
+    f.linear.injective_grades_of_inf_comap_intersectionStep_le
+      (d := c + 1) ht' (fun j ↦ f.mapsTo j (c j + 1)) hx ?_ (f.mapsTo i (c i))
   intro x hx'
   obtain ⟨y, hy', he⟩ := ht hx'.2
   exact hs.injOn (antitone_intersectionStep X.step X.antitone
