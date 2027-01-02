@@ -69,13 +69,13 @@ end AlgebraicGeometry.Scheme.Modules.Filtration
 
 namespace QPainleve.IntegralTorus
 
-variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] (o : Orientation ℤ N (Fin 2))
-    (hN : finrank ℤ N = 2)
+variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {hN : finrank ℤ N = 2}
     {R : CommRingCat.{u}} {J : GrothendieckTopology Scheme.{u}}
     {G : Sheaf (J.over (Spec R)) GrpCat.{u + 1}}
-    (χ : WeightEvaluation G (Multiplicative (Dual ℤ N)))
-    (hJ : J ≤ Scheme.fpqcTopology) (hZ : Scheme.zariskiTopology ≤ J) (q : Γ(Spec R, ⊤)ˣ)
-    (P : Sheaf.Torsor G)
+    {χ : WeightEvaluation G (Multiplicative (Dual ℤ N))}
+    {hJ : J ≤ Scheme.fpqcTopology} {hZ : Scheme.zariskiTopology ≤ J} {q : Γ(Spec R, ⊤)ˣ}
+    {P : Sheaf.Torsor G}
 
 attribute [local instance] dualDecidableEq
 open RayDiagram Action
