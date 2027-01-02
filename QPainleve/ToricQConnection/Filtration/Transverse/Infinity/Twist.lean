@@ -83,33 +83,10 @@ in the fixed frame. This holds for every integral twist. -/
   rw [transverseInfinityIso_hom, Iso.trans_hom, Functor.map_comp, Functor.map_comp]
   simp only [ObjectProperty.FullSubcategory.comp_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
   erw [toGenericFiber_apply, genericFiber_map_braiding_rationalInfinityLine_hom]
-  have hcancel :
-      ((G).map (eqToHom (congrArg (E(c) ⊗ ·)
-        (rationalInfinityLine_bundle R q (0 + n))))).hom.hom
-        (((G).map (eqToHom (congrArg (E(c) ⊗ ·)
-          (rationalInfinityLine_bundle R q (0 + n))).symm)).hom.hom
-          ((E(c) ⊗ (ObjectProperty.FullSubcategory.mk
-            (Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
-              (0 + n)) (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
-              FiniteLocallyFreeSheaf (projectiveLine R))).sectionsToGenericFiber
-            (Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
-              (coord R 0) ⊓
-            Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
-              (coord R 1))
-            ((untwistOnTorus R E(c).obj 0 n).symm ((L(c)).gluedLaurentEquiv.symm m)))) =
-        (E(c) ⊗ (ObjectProperty.FullSubcategory.mk
-          (Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
-            (0 + n)) (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
-            FiniteLocallyFreeSheaf (projectiveLine R))).sectionsToGenericFiber _
-          ((untwistOnTorus R E(c).obj 0 n).symm ((L(c)).gluedLaurentEquiv.symm m)) := by
-    have hcomp :
-        (G).map (eqToHom (congrArg (E(c) ⊗ ·)
-          (rationalInfinityLine_bundle R q (0 + n))).symm) ≫
-        (G).map (eqToHom (congrArg (E(c) ⊗ ·)
-          (rationalInfinityLine_bundle R q (0 + n)))) = 𝟙 _ := by
-      rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
-    exact LinearMap.congr_fun (congrArg (fun u ↦ u.hom.hom) hcomp) _
-  erw [eqToIso.hom, hcancel, ← sectionsToGenericFiber_naturality,
+  erw [ModuleCat.hom_inv_apply
+    ((finiteProjectiveModules (projectiveLine R).functionField).ι.mapIso
+      ((G).mapIso (eqToIso (congrArg (E(c) ⊗ ·) (rationalInfinityLine_bundle R q (0 + n))))))]
+  erw [← sectionsToGenericFiber_naturality,
     ← toGenericFiber_gluedLaurentEquiv L(c'), ObjectProperty.homMk_hom,
     gluedLaurentEquiv_transverseTwistIso_hom_app,
     LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]

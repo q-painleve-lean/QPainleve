@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Infinity.Twist
 public import QPainleve.ToricQConnection.Filtration.Transverse.Stability
-import QPainleve.ToricQConnection.Filtration.Transverse.Degree
 
 /-! # The transverse index at the infinity-shifted cut -/
 
@@ -98,23 +97,16 @@ noncomputable def transverseSaturatedInfinityIso :
 
 local notation "ψ" => transverseSaturatedInfinityIso ha hex hD hq he hu hf hx hb c n hw S
 
-private theorem eqToHom_saturatedSubbundleι {E : FiniteLocallyFreeSheaf (projectiveLine R)}
-    {W₁ W₂ : Submodule K ((G).obj E).obj} (hW : W₁ = W₂) :
-    eqToHom (congrArg (fun W ↦ (E.saturatedSubbundle W hX).obj) hW) ≫
-        (E.saturatedSubbundleι W₂ hX).hom =
-      (E.saturatedSubbundleι W₁ hX).hom := by
-  subst hW
-  exact Category.id_comp _
-
 @[reassoc (attr := simp↓)]
 theorem transverseSaturatedInfinityIso_hom_comp_ι :
     (ψ).hom ≫ (ιₛ(c')).hom = (Jₙ ◁ ιₛ(c)).hom ≫ (τ).hom.hom := by
+  have hW := (congrArg (Submodule.map ((G).map (τ).hom).hom.hom)
+    (genericFiberTensorOrderIso_eq_range hX W(c) hB).symm).trans
+    (map_transverseInvariantOrderIso_twistCut ha hex hD hq he hu hf hx hb c n hw S)
   rw [transverseSaturatedInfinityIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
-    eqToIso.hom, eqToHom_saturatedSubbundleι (by
-      rw [← genericFiberTensorOrderIso_eq_range hX W(c) hB]
-      exact map_transverseInvariantOrderIso_twistCut ha hex hD hq he hu hf hx hb c n hw S),
-    isoSaturatedSubbundle_hom_comp_ι, ObjectProperty.FullSubcategory.comp_hom,
-    whiskerLeftSaturatedIso_hom_comp_ι_assoc]
+    eqToIso.hom, ← eqToHom_naturality (fun W ↦ (E(c').saturatedSubbundleι W hX).hom) hW,
+    eqToHom_refl, Category.comp_id, isoSaturatedSubbundle_hom_comp_ι,
+    ObjectProperty.FullSubcategory.comp_hom, whiskerLeftSaturatedIso_hom_comp_ι_assoc]
 
 @[reassoc (attr := simp↓)]
 theorem transverseSaturatedInfinityIso_inv_comp_ι :
@@ -138,14 +130,6 @@ local notation "φ" => transverseRationalInfinityIso ha hex hD hq he hu hf hx hb
 local notation "J" => rationalInfinityLine R q 1
 local notation "hr" => rank_rationalInfinityLine R q 1 (genericPoint (projectiveLine R))
 local notation "A" => fun i ↦ P i (c i)
-
-/-- The original index is the degree of the bundle obtained directly
-from the shifted bounds, without choosing an auxiliary line. -/
-theorem index_filtrationDiagonal_eq_degree_twistCut :
-    (filtrationDiagonal P c).index = FiniteLocallyFreeSheaf.degree R E(l₁) := by
-  rw [index_filtrationDiagonal_eq_degree ha hex hD hq he hu hf hx hb c]
-  exact FiniteLocallyFreeSheaf.degree_congr R
-    ((β_ _ _) ≪≫ transverseTwistIso ha hex hD hq he hu hf (fun _ ↦ inferInstance) hx hb c 0 1)
 
 open AlgebraicGeometry.Scheme.Modules
 
