@@ -89,10 +89,9 @@ theorem sub_smul_mem_span_image {R M : Type*} [CommSemiring R]
     (hK : (span S⟦X⟧ (f '' K)).restrictScalars S ≤
       ((span S⟦X⟧ (f '' K)).restrictScalars S).comap T') :
     ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' K) := by
+  have H : Function.Semiconj f ((X : R⟦X⟧) • ·) ((X : S⟦X⟧) • ·) := hf
   have hfpow (n : ℕ) (x : M) : f ((X : R⟦X⟧) ^ n • x) = (X : S⟦X⟧) ^ n • f x := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ', mul_smul, hf, ih, ← mul_smul, ← pow_succ']
+    simpa only [smul_iterate] using H.iterate_right n x
   refine sub_smul_mem_of_mem_span (P := span S⟦X⟧ (f '' K))
     (s := f '' (L : Set M)) ?_ ?_ (by rintro _ ⟨x, hx, rfl⟩; exact hc x hx) hK
   · rintro _ ⟨x, hx, rfl⟩
