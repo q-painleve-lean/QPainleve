@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Precomp
 import QPainleve.Order.Int
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.Ideal.Operations
 
 /-!
@@ -172,11 +173,12 @@ include n in
 /-- Finiteness at a single cut gives Laurent generation at every cut. -/
 theorem span_range_positiveStepExpansion_of_finite_at (l : ℤ) :
     span R⸨X⸩ (Set.range j(l)) = ⊤ := by
-  have he := congrArg (Submodule.map (positiveStepExpansionEquiv ha hs i n l).toLinearMap)
+  have he := Submodule.span_image_eq_top_of_surjective
     (span_range_positiveStepExpansion ha hs hz i hex n)
-  rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top, LinearEquiv.range] at he
-  simpa only [Function.comp_def, LinearEquiv.coe_toLinearMap, positiveStepExpansionEquiv_apply]
-    using he
+    (f := (positiveStepExpansionEquiv ha hs i n l).toLinearMap)
+    (positiveStepExpansionEquiv ha hs i n l).surjective
+  simpa only [← Set.range_comp, Function.comp_def, LinearEquiv.coe_toLinearMap,
+    positiveStepExpansionEquiv_apply] using he
 
 /-- When expanded sections span the source, compatibility with expansion
 on the original module determines the comparison uniquely. -/

@@ -57,6 +57,24 @@ test, so the simplifier need not reconstruct an inequality of indices. -/
   rw [mem_range_map_iff_of_eval_eq hb (eval_of I _ _ x), range_inclusion, mem_comap,
     coe_subtype, mem_positiveStep]
 
+/-- The images of two completed inclusions in a common step recover
+the order of the original steps, even for a non-separated row. -/
+theorem range_map_inclusion_positiveStep_le_iff {k : ℤ} (hk : P i k ≤ P i n) :
+    LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl)) ≤
+      LinearMap.range (AdicCompletion.map I (Submodule.inclusion hk)) ↔ F i l ≤ F i k := by
+  constructor
+  · intro h x hx
+    let y : P i n := ⟨x, hl ((mem_positiveStep ha hs).mpr hx)⟩
+    rw [← of_mem_range_map_inclusion_positiveStep_iff ha hs i hk y]
+    exact h ((of_mem_range_map_inclusion_positiveStep_iff ha hs i hl y).mpr hx)
+  · intro h
+    have hc : P i l ≤ P i k := fun _ hx ↦ (mem_positiveStep ha hs).mpr
+      (h ((mem_positiveStep ha hs).mp hx))
+    rintro _ ⟨x, rfl⟩
+    refine ⟨AdicCompletion.map I (Submodule.inclusion hc) x, ?_⟩
+    rw [← LinearMap.comp_apply, AdicCompletion.map_comp]
+    rfl
+
 /-- Comparison of the original interval with the quotient of the
 completed step by the image of the deeper completed step. -/
 def positiveStepCompletionQuotEquiv (i : Pos) {n l : ℤ} (hl : P i l ≤ P i n) :

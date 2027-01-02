@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.ChangeCut
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
 /-!
@@ -110,24 +109,49 @@ theorem eq_positiveStepLattice_iff (K : Submodule R⟦X⟧ V(n)) :
   exact ((j(n)).span_image_preimage_eq_of_span_eq (L := K)
     (unitX_smul_range_positiveStepExpansion ha hs hz i hex n) (hspan.trans he.symm)).symm
 
-include hex in
+local notation "A(" k ")" => AdicCompletion I (P k)
+local notation "g(" k ")" => TensorProduct.mk R⟦X⟧ R⸨X⸩ A(k) 1
+local notation "φ(" h ")" => AdicCompletion.map I (Submodule.inclusion h)
+
+/-- In a shallower model, the lattice is the image of the completed
+inclusion followed by the canonical map to the punctured module. -/
+theorem toSubmodule_positiveStepLattice_of_le (h : n ≤ l) :
+    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P n)
+    (Λ).toSubmodule = (LinearMap.range
+      ((φ(antitone_positiveStep ha hs i h)).restrictScalars R⟦X⟧)).map (g(n)) := by
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P n)
+  obtain ⟨hfin, hp⟩ := finite_projective_positiveStepCompletion ha hs hz i l
+  rw [positiveStepLattice, ProjectiveLattice.toSubmodule_map,
+    toSubmodule_puncturedCompletionLattice, ← LinearMap.range_comp, ← LinearMap.range_comp]
+  congr 1
+  apply LinearMap.ext
+  intro x
+  have he := positiveStepExpansionEquiv_tmul ha hs i (le_refl l) h x
+  rw [show Submodule.inclusion (antitone_positiveStep ha hs i (le_refl l)) = LinearMap.id from
+    rfl, AdicCompletion.map_id, LinearMap.id_apply] at he
+  exact he
+
 /-- Inclusion of recovered lattices is equivalent to inclusion of the
 corresponding bounds on the original module. -/
 @[simp] theorem positiveStepLattice_le_iff (k : ℤ)
     [Module.Finite R ((F i k).Subquotient (F i (k + b i)))]
     [Module.Projective R ((F i k).Subquotient (F i (k + b i)))] :
     Λ ≤ positiveStepLattice ha hs hz i n k ↔ F i l ≤ F i k := by
-  constructor
-  · intro h x hx
-    rw [← positiveStepExpansion_mem_positiveStepLattice ha hs hz i hex n k]
-    exact h ((positiveStepExpansion_mem_positiveStepLattice ha hs hz i hex n l x).mpr hx)
-  · intro h
-    rw [← ProjectiveLattice.toSubmodule_le_toSubmodule,
-      toSubmodule_positiveStepLattice ha hs hz i hex,
-      toSubmodule_positiveStepLattice ha hs hz i hex]
-    exact span_mono (Set.image_mono h)
+  let r := min l k
+  have hl : r ≤ l := min_le_left _ _
+  have hk : r ≤ k := min_le_right _ _
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P l) ↥(P r)
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P k) ↥(P r)
+  have hr : IsSMulRegular ↥(P r) z := fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h))
+  rw [← ProjectiveLattice.map_le_map_iff (positiveStepExpansionEquiv ha hs i n r),
+    map_positiveStepLattice, map_positiveStepLattice,
+    ← ProjectiveLattice.toSubmodule_le_toSubmodule,
+    toSubmodule_positiveStepLattice_of_le ha hs hz i r l hl,
+    toSubmodule_positiveStepLattice_of_le ha hs hz i r k hk,
+    map_le_map_iff_of_injective (injective_mk_one_puncturedCompletion hr)]
+  exact range_map_inclusion_positiveStep_le_iff ha hs i
+    (antitone_positiveStep ha hs i hl) (antitone_positiveStep ha hs i hk)
 
-include hex in
 /-- Advancing a period multiplies the recovered lattice by the coordinate. -/
 theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
     let e := shiftSubquotientEquiv hz (hs i i.prop) l (l + b i)
@@ -138,13 +162,18 @@ theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
   intro e
   have := Module.Finite.equiv e
   have := Module.Projective.of_equiv e
-  rw [toSubmodule_positiveStepLattice ha hs hz i hex,
-    toSubmodule_positiveStepLattice ha hs hz i hex, smul_span]
-  rw [← restrictScalars_positiveStep ha hs i l, ← restrictScalars_positiveStep ha hs i (l + b i),
-    ← X_smul_positiveStep ha hs hz.2]
-  change span R⟦X⟧ (j(n) '' ((z • P l : Submodule R[X] M) : Set M)) =
-    span R⟦X⟧ ((PowerSeries.X : R⟦X⟧) • (j(n) '' (P l : Set M)))
-  rw [coe_pointwise_smul]
-  simp only [← Set.image_smul, Set.image_image, positiveStepExpansion_X_smul]
+  let T := positiveStepExpansionEquiv ha hs i n l
+  apply map_injective_of_injective (f := (T.restrictScalars R⟦X⟧).toLinearMap) T.injective
+  have h : l ≤ l + b i := le_add_of_nonneg_right i.prop.le
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P (l + b i)) ↥(P l)
+  have he := range_map_inclusion_positiveStep_powerSeries ha hs hz.2 i l 1
+  rw [one_smul] at he
+  rw [map_pointwise_smul, ← ProjectiveLattice.toSubmodule_map,
+    ← ProjectiveLattice.toSubmodule_map, map_positiveStepLattice, map_positiveStepLattice,
+    toSubmodule_positiveStepLattice_of_le ha hs hz i l (l + b i) h,
+    he (antitone_positiveStep ha hs i h), pow_one, Submodule.map_pointwise_smul, Submodule.map_top]
+  obtain ⟨hfin, hp⟩ := finite_projective_positiveStepCompletion ha hs hz i l
+  rw [positiveStepLattice, positiveStepExpansionEquiv_self, ProjectiveLattice.map_refl,
+    toSubmodule_puncturedCompletionLattice]
 
 end QPainleve

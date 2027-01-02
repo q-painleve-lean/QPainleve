@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import TauCeti.Algebra.Module.Submodule.Map
 public import TauCeti.LinearAlgebra.End.MulGenerator
 import TauCeti.Algebra.Group.Action.Pow
@@ -31,6 +32,31 @@ theorem map_lsmul_X_eq_add {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [
     (F i n).map (LinearEquiv.ofBijective
       ((LinearMap.lsmul R[X] M X).restrictScalars R) hz).toLinearMap = F i (n + b i) :=
   map_equiv_eq_iff.mpr (hs i n)
+
+section
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {G : ℤ → Submodule R M} {d : ℤ}
+    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
+    (h : ∀ n x, (X : R[X]) • x ∈ G (n + d) ↔ x ∈ G n)
+
+local notation "z" => (X : R[X])
+
+/-- Multiplication by the coordinate transports any interval of a shifted row.
+This requires neither monotonicity nor a sign condition on the shift. -/
+noncomputable def shiftSubquotientEquiv (hz : Function.Bijective fun x : M ↦ z • x)
+    (h : ∀ n x, z • x ∈ G (n + d) ↔ x ∈ G n) (n m : ℤ) :
+    (G n).Subquotient (G m) ≃ₗ[R] (G (n + d)).Subquotient (G (m + d)) :=
+  Subquotient.congr (LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz)
+    (map_equiv_eq_iff.mpr (h n)) (map_equiv_eq_iff.mpr (h m))
+
+@[simp] theorem shiftSubquotientEquiv_mk (n m : ℤ) (x : G n) :
+    shiftSubquotientEquiv hz h n m (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (⟨z • x.val, (h n x.val).mpr x.prop⟩ : G (n + d)) :=
+  Subquotient.congr_mk _ _ _ _
+
+end
 
 variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
