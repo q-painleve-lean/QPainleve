@@ -44,32 +44,13 @@ variable {R W : Type*} [CommSemiring R] [AddCommMonoid W] [Module R W]
 local notation "X" => (toLinearEquiv B.X ^ s)
 local notation "Y" => (toLinearEquiv B.F)
 
-section
-
-include hP hx hy
-
-private theorem signed_ordered_smul (i j k : ℤ) :
-    (X ^ i * Y ^ j) • P k = P (k + (m * i + a * j)) := by
-  rw [← zpow_mul, hP.ordered_smul, hy, ← hx]
-  congr 1
-  ring
-
-include huv
-
+include hP hx hy huv in
 /-- An integral ray row is cyclic at every cut for any degree-one
 parameter, using the signed coordinate as the first generator. -/
 theorem hasCyclicStep {k : ℤ} (ha : P (k + 1) ≤ P k) :
-    HasCyclicStep X Y m a u v (P k) where
-  bezout := huv
-  turn := by
-    rw [hP.signed_ordered_smul hx hy]
-    congr 1
-    ring
-  step := by
-    rw [hP.signed_ordered_smul hx hy, huv]
-    exact ha
-
-end
+    HasCyclicStep X Y m a u v (P k) :=
+  hasCyclicStep_of_shift (fun n ↦ by simpa [hx] using hP.ordered_smul s 0 n)
+    (fun n ↦ by simpa [hy] using hP.ordered_smul 0 1 n) huv ha
 
 variable {M : Type*} [AddCommMonoid M] [Module R M] [Module R⸨X⸩ M]
     [IsScalarTower R R⸨X⸩ M] {F : M ≃ₗ[R] M}

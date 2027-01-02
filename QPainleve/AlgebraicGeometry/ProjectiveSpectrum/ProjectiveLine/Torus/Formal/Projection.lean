@@ -79,7 +79,7 @@ open TauCeti.LaurentSeries in
 include hp hL in
 /-- Detect translation by an integer power of the local variable from its action
 on the torus. At infinity the local coordinate is the inverse global coordinate. -/
-theorem unitX_smul_eq_of_torusExpansion
+theorem unitX_zpow_smul_eq_of_torusExpansion
     (K : Submodule R⟦X⟧ A) (n : ℤ) (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔
       π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x)) ∈ K) :
     (unitX : R⸨X⸩ˣ) ^ n • (L : Set A) = K := by

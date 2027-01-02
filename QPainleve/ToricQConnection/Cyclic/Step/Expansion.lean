@@ -94,7 +94,7 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
       rw [coe_pointwise_smul, ← Set.image_smul]
       simp only [LinearEquiv.smul_def, coordinate_apply, Set.image_smul]
       simpa only [zpow_one, coe_restrictScalars] using
-        unitX_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) 1 (hx n)
+        unitX_zpow_smul_eq_of_torusExpansion R i hp (hspan n) (L (n + m)) 1 (hx n)
     refine ⟨F, ⟨hs, hc, hasCyclicStep_of_shift hz hF hb (restrictScalars_mono R hk), fun t ↦ by
       simpa using TauCeti.zpow_smul_eq_add_zsmul
         (MonomialFiber.parameter_smul_eq_add_one_of_shift hz hF hb) t k⟩, ?_⟩
