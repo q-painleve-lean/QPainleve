@@ -26,7 +26,7 @@ public noncomputable section
 
 open scoped PowerSeries LaurentSeries
 open AlgebraicGeometry CategoryTheory LaurentPolynomial Submodule
-open AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry.Scheme.Modules QPainleve.LaurentSeries
 
 open TauCeti TauCeti.LaurentSeries
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
@@ -101,8 +101,7 @@ theorem span_image_cutLattice_eq_iff (i : Fin 2)
       simp [PowerSeries.isUnit_iff_constantCoeff]
     apply hu.smul_eq_zero.mp
     have h' := hz j 0
-    rw [smul_zero, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec,
-      algebraMap_smul] at h'
+    rw [smul_zero, unitX_smul_eq_X_smul] at h'
     rw [sub_smul, one_smul, ← h', sub_self]
   have hz' (j : ι i) : 0 ∈ c j '' (D i j).lattice (k i j) (s i j) :=
     ⟨0, zero_mem _, h0 j⟩
@@ -197,9 +196,7 @@ theorem baseChange_cutPolynomialLattices_eq_iff :
   refine forall_congr' fun i ↦ span_image_cutLattice_eq_iff S π ρ D E k s v i
     (fun j ↦ ⇑(b i j)) ?_ (hF i) (g i) (he i)
   intro j x
-  rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-    ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
-    algebraMap_smul, algebraMap_smul, map_smulₛₗ, PowerSeries.algebraMap_X]
+  rw [unitX_smul_eq_X_smul, unitX_smul_eq_X_smul, map_smulₛₗ, PowerSeries.algebraMap_X]
 
 /-- The comparison on Laurent sections extends uniquely to the pullback
 of the glued bundle if and only if each stage comparison holds. -/
