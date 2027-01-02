@@ -41,21 +41,19 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦
       (L.toSubmodule.restrictScalars R) (L'.toSubmodule.restrictScalars R))
     (D : CyclicEndFlag p F m a t d L)
 
-include h in
-/-- The two coordinate rules force semilinearity on the entire punctured
-space. The projective lattices provide the required boundedness. -/
+/-- A coefficient-linear map rescaling the coordinate and carrying a projective
+lattice into a projective lattice is semilinear on the punctured modules. -/
 theorem _root_.QPainleve.ToricQConnection.IsCyclicCoordinateChange.map_laurentSeries_smul
+    {e : M →ₗ[R] N}
+    (hc : ∀ x, e (coordinate R M x) = (b : R) • coordinate R N (e x))
+    (he : Set.MapsTo e L.toSubmodule L'.toSubmodule)
     (r : R⸨X⸩) (x : M) : e (r • x) = rescale b r • e x := by
-  refine e.toLinearMap.map_laurentSeries_smul_of_mapsTo (b := b) ?_ L.span_eq_top
+  refine e.map_laurentSeries_smul_of_mapsTo (b := b) ?_ L.span_eq_top
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      L'.toSubmodule).toIsHausdorff ?_ r x
-  · intro w
-    rw [← coordinate_apply_eq_X_smul, ← coordinate_apply_eq_X_smul]
-    exact h.coord w
-  · intro w hw
-    change e w ∈ L'.toSubmodule.restrictScalars R
-    rw [← h.lattice]
-    exact Submodule.mem_map_of_mem hw
+      L'.toSubmodule).toIsHausdorff he r x
+  intro w
+  rw [← coordinate_apply_eq_X_smul, ← coordinate_apply_eq_X_smul]
+  exact hc w
 
 include h D in
 private theorem semilinear_change (s : R⸨X⸩) (y : N) :
@@ -69,8 +67,12 @@ private theorem semilinear_change (s : R⸨X⸩) (y : N) :
     change (coordinate R M ^ k) (F (r • x)) = rescale p r • (coordinate R M ^ k) (F x)
     rw [D.semilinear, coordinate_zpow_apply, coordinate_zpow_apply, Units.smul_def,
       Units.smul_def, smul_comm]
+  have he : Set.MapsTo e L.toSubmodule L'.toSubmodule :=
+    Submodule.map_le_iff_le_comap.mp h.lattice.le
+  have hmap (s : R⸨X⸩) (x : M) : e (s • x) = rescale b s • e x :=
+    IsCyclicCoordinateChange.map_laurentSeries_smul (e := e.toLinearMap) h.coord he s x
   apply c.isUnit.smul_left_cancel.mp
-  rw [← h.map_laurentSeries_smul, ← h.shift, ht, h.map_laurentSeries_smul, hc, h.shift,
+  rw [← hmap, ← h.shift, ht, hmap, hc, h.shift,
     smul_comm (c : R)]
 
 include h in
@@ -105,7 +107,9 @@ the new refinement. The statement includes the intermediate lattices. -/
     rw [h.numerator]
     exact MonomialFiber.shear_bezout H.cyclic.bezout k
   rw [restrictScalars_lattice _ hb, D.restrictScalars_lattice H.cyclic.bezout,
-    restrictScalars_stage_change, h.map_parameter_zpow_smul H.relation]
+    restrictScalars_stage_change,
+    IsCyclicCoordinateChange.map_parameter_zpow_smul (e := e.toLinearMap) h.coord h.shift
+      H.relation]
 
 @[simp] theorem mem_lattice_change {n : ℤ} {j : Fin (r + 1)} {x : M} :
     e x ∈ (D.change h).lattice n j ↔ x ∈ D.lattice n j := by

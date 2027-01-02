@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.Rescale
 import QPainleve.RingTheory.PowerSeries.Rescale.Semilinear
+import TauCeti.Algebra.Module.LocalizedModule.Submodule
 
 /-! # Automatic semilinearity of bounded maps over Laurent series -/
 
@@ -56,18 +57,19 @@ theorem map_laurentSeries_smul_of_mapsTo {L : Submodule R⟦X⟧ M} {P : Submodu
     rw [IsScalarTower.algebraMap_smul, LaurentSeries.coe_algebraMap, rescale_coe,
       ← LaurentSeries.coe_algebraMap, IsScalarTower.algebraMap_smul]
     exact congrArg Subtype.val (g.map_powerSeries_smul_of_X_smul hg hs a ⟨x, hx⟩)
-  have hx : x ∈ span R⸨X⸩ (L : Set M) := by rw [hL]; exact mem_top
-  induction hx using Submodule.span_induction generalizing s with
-  | mem x hx =>
-    obtain ⟨⟨a, z⟩, ha⟩ := IsLocalization.surj (Submonoid.powers X₀) s
-    have hu := (IsLocalization.map_units R⸨X⸩ z).map (rescale b)
-    obtain ⟨z, n, rfl⟩ := z
-    change s * ι (X₀ ^ n) = ι a at ha
-    apply hu.smul_left_cancel.mp
-    change rescale b (ι (X₀ ^ n)) • _ = rescale b (ι (X₀ ^ n)) • _
-    rw [← map_smul_X_pow f hX, ← mul_smul, ← mul_smul, ← map_mul, mul_comm, ha, H x hx]
-  | zero => simp
-  | add x y _ _ hx hy => rw [smul_add, f.map_add, hx, hy, f.map_add, smul_add]
-  | smul a x _ hx => rw [← mul_smul, hx, hx, map_mul, mul_smul]
+  obtain ⟨_, ⟨m, rfl⟩, hx⟩ :=
+    (span_eq_top_iff_forall_exists_smul_mem (Submonoid.powers X₀)).mp hL x
+  obtain ⟨⟨a, z⟩, ha⟩ := IsLocalization.surj (Submonoid.powers X₀) s
+  obtain ⟨z, n, rfl⟩ := z
+  change s * ι (X₀ ^ n) = ι a at ha
+  have hd : ι (X₀ ^ (n + m)) * s = ι a * ι (X₀ ^ m) := by
+    rw [pow_add, map_mul, mul_comm _ s, ← mul_assoc, ha]
+  have hu := (IsLocalization.map_units R⸨X⸩
+    (⟨X₀ ^ (n + m), n + m, rfl⟩ : Submonoid.powers X₀)).map (rescale b)
+  apply hu.smul_left_cancel.mp
+  change rescale b (ι (X₀ ^ (n + m))) • _ = rescale b (ι (X₀ ^ (n + m))) • _
+  rw [← map_smul_X_pow f hX, ← mul_smul, ← mul_smul, ← map_mul, hd, map_mul, mul_smul,
+    mul_smul, ← map_smul_X_pow f hX]
+  exact H _ (by rw [IsScalarTower.algebraMap_smul]; exact hx) a
 
 end LinearMap

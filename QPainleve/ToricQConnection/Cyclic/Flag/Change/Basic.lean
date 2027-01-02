@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Coordinates
 import QPainleve.ToricQConnection.Cyclic.Flag.Transport
 import QPainleve.Algebra.Group.Action.Pow
+import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-!
 # Changing the complement and the frame at a cyclic end
@@ -66,15 +67,16 @@ theorem shear (k : ℤ) :
 theorem refl : IsCyclicCoordinateChange (LinearEquiv.refl R M) 0 1 1 z F z F m a a t t L L := by
   simpa using (shear (z := z) (F := F) (m := m) (a := a) (t := t) (L := L) 0)
 
-include h
-
 /-- Formula for the image of any integral power of the local coordinate. -/
-theorem coord_zpow (i : ℤ) (x : M) :
+theorem coord_zpow {e : M → N} (hc : ∀ x, e (z x) = (b : R) • z' (e x))
+    (i : ℤ) (x : M) :
     e ((z ^ i) x) = (↑(b ^ i) : R) • (z' ^ i) (e x) := by
-  have H : ∀ x, e (z • x) = (smulOfUnit b * z') • e x := h.coord
+  have H : ∀ x, e (z • x) = (smulOfUnit b * z') • e x := hc
   have E := TauCeti.apply_zpow_smul H i x
   rw [(smulOfUnit_commute b z').mul_zpow, smulOfUnit_zpow] at E
   exact E
+
+include h
 
 /-- Composition includes the factor `b ^ k'` from shearing in the rescaled
 coordinate. This same correction makes the two label changes telescope. -/
@@ -87,7 +89,7 @@ theorem trans (g : IsCyclicCoordinateChange f k' b' c' z' F' z'' F'' m a' a'' t'
   · intro x
     rw [add_comm, zpow_add, mul_assoc, trans_apply, trans_apply]
     change f (e ((z ^ k') ((z ^ k * F) x))) = _
-    rw [h.coord_zpow, h.shift, (z' ^ k').map_smul, f.map_smul, f.map_smul,
+    rw [coord_zpow h.coord, h.shift, (z' ^ k').map_smul, f.map_smul, f.map_smul,
       show f ((z' ^ k') (F' (e x))) = (c' : R) • F'' (f (e x)) from g.shift (e x),
       Units.val_mul, Units.val_mul, mul_smul, mul_smul]
   · rw [g.numerator, h.numerator, add_mul, add_assoc]
@@ -113,7 +115,7 @@ theorem symm :
     rw [LinearEquiv.symm_apply_eq, e.symm_apply_apply, e.map_smul]
     have H := h.shift x
     change e ((z ^ k) (F x)) = _ at H
-    rw [h.coord_zpow] at H
+    rw [coord_zpow h.coord] at H
     have E := congrArg (z' ^ (-k)) H
     rw [(z' ^ (-k)).map_smul, (z' ^ (-k)).map_smul, zpow_neg] at E
     change (↑(b ^ k) : R) • (z' ^ k).symm ((z' ^ k) (e (F x))) = _ at E
@@ -130,25 +132,29 @@ theorem symm :
     rw [H, h.label, Units.inv_mul_cancel_left]
   · rw [← h.lattice, ← Submodule.map_comp, LinearEquiv.symm_comp, Submodule.map_id]
 
+omit h
+
 variable {p : Rˣ}
 
 /-- The transported parameter acts on every submodule as the image of the
 old parameter, including all negative translates. Only the commutation
 relation on the source is needed. -/
-theorem map_parameter_zpow_smul (hF : F * z = smulOfUnit p * z * F)
+theorem map_parameter_zpow_smul {e : M →ₗ[R] N}
+    (hc : ∀ x, e (z x) = (b : R) • z' (e x))
+    (hs : ∀ x, e ((z ^ k * F) x) = (c : R) • F' (e x))
+    (hF : F * z = smulOfUnit p * z * F)
     (P : Submodule R M) (u v n : ℤ) :
-    ((z ^ u * F ^ v) ^ n • P).map e.toLinearMap =
-      (z' ^ (u - k * v) * F' ^ v) ^ n • P.map e.toLinearMap := by
+    ((z ^ u * F ^ v) ^ n • P).map e =
+      (z' ^ (u - k * v) * F' ^ v) ^ n • P.map e := by
   rw [← ordered_shear_zpow_smul (smulOfUnit_commute p z) (smulOfUnit_commute p F)
     hF (smulOfUnit_smul p P) u v k n,
     ← ordered_rescale_zpow_smul (smulOfUnit_commute b z') (smulOfUnit_commute b F')
       (smulOfUnit_commute c z') (smulOfUnit_commute c F')
       (smulOfUnit_smul b _) (smulOfUnit_smul c _) (u - k * v) v n]
-  apply SetLike.coe_injective
-  rw [map_coe, coe_pointwise_smul, coe_pointwise_smul, map_coe]
   have E := MulAction.apply_ordered_smul (f := e) (z := z) (F := z ^ k * F)
-    (z' := smulOfUnit b * z') (F' := smulOfUnit c * F') h.coord h.shift (u - k * v) v
-  exact Set.image_comm (TauCeti.apply_zpow_smul E n)
+    (z' := smulOfUnit b * z') (F' := smulOfUnit c * F') hc hs (u - k * v) v
+  exact (Submodule.smul_map_restrictScalars_of_forall (S := R) e _ _
+    (fun x ↦ (TauCeti.apply_zpow_smul E n x).symm) P).symm
 
 end IsCyclicCoordinateChange
 

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Change.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
+import QPainleve.LinearAlgebra.Pi.Basic
 
 /-!
 # Comparing simultaneous bounds under changes of end coordinates
@@ -54,13 +55,12 @@ for the prescribed monomial on each factor, even for infinite families. -/
 theorem comap_jointPreimage_change (n : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     (jointPreimage (fun i ↦ (D i).change (h i)) g (fun i ↦ n i + m i * l i) j).comap T =
       jointPreimage D f n j := by
-  ext w
-  rw [mem_comap, mem_jointPreimage, mem_jointPreimage]
-  refine forall_congr' fun i ↦ ?_
-  have H := (D i).comap_expansionStep_change (h i) (g := (LinearMap.proj i).comp g)
-    (f := (LinearMap.proj i).comp f) (T := T) (l := l i) (fun w ↦ hg w i) (n i) (j i)
-  simpa only [mem_comap, mem_expansionStep, LinearMap.comp_apply, LinearMap.proj_apply] using
-    SetLike.ext_iff.mp H w
+  rw [jointPreimage_def, jointPreimage_def, Submodule.comap_pi_eq_iInf,
+    Submodule.comap_pi_eq_iInf, Submodule.comap_iInf]
+  refine iInf_congr fun i ↦ ?_
+  simpa only [expansionStep_eq_comap] using
+    (D i).comap_expansionStep_change (h i) (g := (LinearMap.proj i).comp g)
+      (f := (LinearMap.proj i).comp f) (T := T) (l := l i) (fun w ↦ hg w i) (n i) (j i)
 
 /-- A spanning source determines the transformed family uniquely. One may
 test each intermediate position while keeping all other bounds fixed,
