@@ -44,14 +44,19 @@ variable (H : IsRayScalarFlag α w P t d C)
 
 include H
 
+/-- Every principal-parts quotient of an exhaustive ordered row is flat,
+without any primitivity assumption on the ray. -/
+theorem flat_quotient (hex : ⨆ n, P n = ⊤) (k : ℤ) : Module.Flat R (W ⧸ P k) := by
+  apply flat_quotient_of_flat_grades H.antitone hex
+  intro n _
+  have := (H.flag n).finite_projective_rankAtStalk_endpoints.2.1
+  infer_instance
+
 /-- Every step of an exhaustive refined row is universally injective
 in the ambient representation. -/
 theorem isPure_subtype (hex : ⨆ n, P n = ⊤) (k : ℤ) : (P k).subtype.IsPure := by
-  apply isPure_subtype_of_flat_grades H.antitone hex
-  intro n _
-  have hp := ((H.flag n).finite_projective_rankAtStalk_subquotient 0 (Fin.last r)).2.1
-  rw [(H.flag n).first, (H.flag n).last] at hp
-  infer_instance
+  have := H.flat_quotient hex k
+  exact isPure_subtype_restrictScalars_of_flat_quotient (R := R) (P k)
 
 /-- The intermediate steps are also pure in the representation. -/
 theorem isPure_stage_subtype (hex : ⨆ n, P n = ⊤) (k : ℤ) (j : Fin (r + 1)) :

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Modules over an affine scheme with at most one point -/
@@ -54,5 +55,22 @@ theorem Scheme.Modules.isQuasicoherent_of_subsingleton_spec (M : (Spec R).Module
     M.IsQuasicoherent := by
   rw [isQuasicoherent_iff_isIso_fromTildeΓ]
   exact isIso_of_moduleSpecΓFunctor_map_of_subsingleton ((tilde.adjunction (R := R)).counit.app M)
+
+namespace Scheme.Modules
+
+/-- On an affine scheme with at most one point, vanishing of an intersection
+of subobjects is equivalent to vanishing of the intersection of their ranges
+on global sections. -/
+theorem iInf_eq_bot_iff_iInf_range_eq_bot {R : CommRingCat.{u}} [Subsingleton (Spec R)]
+    {X : (Spec R).Modules} {ι : Type*} (P : ι → Subobject X) :
+    (⨅ i, P i) = ⊥ ↔
+      (⨅ i, LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom) = ⊥ := by
+  let G := moduleSpecΓFunctor (R := R)
+  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := R)
+  rw [← (G.asEquivalence.symm.subobjectOrderIsoSubmodule X).injective.eq_iff]
+  simp only [OrderIso.map_iInf, OrderIso.map_bot, Equivalence.subobjectOrderIsoSubmodule_apply]
+  rfl
+
+end Scheme.Modules
 
 end AlgebraicGeometry

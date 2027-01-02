@@ -57,13 +57,10 @@ theorem existsUnique_filteredIso_baseChange_iff (g : S ⊗[R] W ≃ₗ[S] S ⊗[
   · rintro ⟨hg, hi, he⟩
     obtain ⟨f, rfl, hu⟩ := hg.existsUnique_linearEquiv_baseChange_eq
     have hf : ∀ a, Function.Semiconj f (α a) (β a) :=
-      (CentralBaseChange.intertwines_baseChangeAction_iff R S α β
-        LinearMap.baseChange_injective (e := f.toLinearMap)).mp fun z ↦ by
-        rw [← LinearEquiv.coe_baseChange, LinearEquiv.coe_toLinearMap]
-        simpa only [baseChangeAction_def, TwistedMonoidAlgebra.baseChangeAction_def,
-          AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, AlgEquiv.symm_apply_apply] using
-          hi (TwistedMonoidAlgebra.baseChange _ _ (fun a b ↦ by
-            rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]; rfl) z)
+      (intertwines_baseChangeAction_iff α S β LinearMap.baseChange_injective
+        (e := f.toLinearMap)).mp fun z ↦ by
+          rw [← LinearEquiv.coe_baseChange, LinearEquiv.coe_toLinearMap]
+          exact hi z
     refine ⟨f, ⟨rfl, hf, fun i ↦ ?_⟩, fun e h ↦ hu e h.1⟩
     let : AddCommGroup V := Module.addCommMonoidToAddCommGroup R
     obtain ⟨n, hn⟩ := he i

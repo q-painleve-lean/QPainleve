@@ -48,4 +48,14 @@ theorem finite_projective_rankAtStalk (H : IsScalarFlag T c d ⊥ P F) (j : Fin 
   rw [← rankAtStalk_eq_of_equiv e, hr]
   simp
 
+include H in
+/-- The subquotient between the two prescribed endpoints is finite
+projective of constant rank, including for an empty flag. -/
+theorem finite_projective_rankAtStalk_endpoints :
+    Module.Finite R (P.Subquotient Q) ∧ Module.Projective R (P.Subquotient Q) ∧
+      ∀ p : PrimeSpectrum R, rankAtStalk (P.Subquotient Q) p = ∑ i, d i := by
+  have h := H.finite_projective_rankAtStalk_subquotient 0 (Fin.last n)
+  rw [H.first, H.last] at h
+  simpa [Fin.le_last] using h
+
 end Submodule.IsScalarFlag

@@ -95,14 +95,13 @@ theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (j
     rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega]
     obtain ⟨hl, hf, ht, hr⟩ := ih (k + 1)
     have H := (h.shift k).flag
-    have e := H.finite_projective_rankAtStalk_subquotient 0 (Fin.last r)
-    rw [H.first, H.last, ← mul_smul, ← zpow_one_add, add_comm 1 k] at e
+    have e := H.finite_projective_rankAtStalk_endpoints
+    rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at e
     obtain ⟨hf', ht', hr'⟩ := e
     have hu := h.cyclic.antitone (show k ≤ k + 1 by omega)
     obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans (R := R) hu hl
     refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
     rw [hadd, hr, hr', Nat.succ_mul]
-    simp [Fin.le_last]
     ac_rfl
 
 /-- A jet between two stages in distinct periods is finite projective.

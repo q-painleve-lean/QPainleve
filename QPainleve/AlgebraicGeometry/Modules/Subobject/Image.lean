@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Images
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -262,6 +263,12 @@ theorem isQuasicoherent_pulled (f : T ⟶ Y) (U : Subobject M) [(U : Y.Modules).
     (h : Mono ((pullback f).map U.arrow)) : (pulled f U : T.Modules).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
     (pulledIso f U h) (isQuasicoherent_pullback f _)
+
+/-- The image subobject of a morphism between quasicoherent sheaves is quasicoherent. -/
+theorem isQuasicoherent_imageSubobject {N : Y.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
+    (a : M ⟶ N) : (imageSubobject a : Y.Modules).IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
+    (imageSubobjectIso a).symm (isQuasicoherent_image a)
 
 /-- A scalar relation on an interval is preserved under arbitrary pullback. -/
 theorem pulled_factors_sub_smul (f : T ⟶ Y) {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V : Subobject M}

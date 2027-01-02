@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
