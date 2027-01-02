@@ -54,6 +54,12 @@ def rescaleCompletion : AdicCompletion I M →ₛₗ[PowerSeries.rescale q] Adic
       (Submodule.pow_smul_top_le_comap_pow_smul_topₛₗ (map_span_X_le_of_rescale q) f n))
       (PowerSeries.trunc n p) (x.val n)
 
+@[simp] theorem rescaleCompletion_val_apply (x : AdicCompletion I M) (n : ℕ) :
+    (rescaleCompletion f x).val n = Submodule.mapQ _ _ f
+      (Submodule.pow_smul_top_le_comap_pow_smul_topₛₗ (map_span_X_le_of_rescale q) f n)
+      (x.val n) :=
+  mapₛₗ_val_apply _ f x n
+
 @[simp] theorem rescaleCompletion_of (x : M) :
     rescaleCompletion f (of I M x) = of I N (f x) := mapₛₗ_of _ f x
 
@@ -90,22 +96,11 @@ theorem rescaleCompletion_map {U V : Type*} [AddCommGroup U] [Module R[X] U]
   rw [LinearMap.comp_apply, LinearMap.comp_apply, mapₛₗ_eq_map, mapₛₗ_eq_map] at hc
   exact hc
 
-private theorem rescale_comp_eq_id (a b : R) (h : a * b = 1) :
-    (σ(b)).comp σ(a) = RingHom.id R[X] := by
-  apply Polynomial.ringHom_ext
-  · intro c
-    change aeval (C b * X) (aeval (C a * X) (C c)) = C c
-    simp
-  · change aeval (C b * X) (aeval (C a * X) X) = X
-    rw [aeval_X, map_mul, aeval_C, aeval_X, ← mul_assoc, algebraMap_eq, ← map_mul, h,
-      map_one, one_mul]
-
 /-- Bijective maps stay bijective upon completion for a unit rescaling. -/
 theorem bijective_rescaleCompletion (hq : IsUnit q) (hf : Function.Bijective f) :
     Function.Bijective (rescaleCompletion f) := by
-  obtain ⟨b, hb, hb'⟩ := isUnit_iff_exists.mp hq
-  let : RingHomInvPair σ(q) σ(b) :=
-    ⟨rescale_comp_eq_id q b hb, rescale_comp_eq_id b q hb'⟩
+  obtain ⟨b, hb, -⟩ := isUnit_iff_exists.mp hq
+  have := ringHomInvPair_rescale hb
   exact bijective_mapₛₗ (map_span_X_le_of_rescale q) f (map_span_X_le_of_rescale b) hf
 
 end Polynomial

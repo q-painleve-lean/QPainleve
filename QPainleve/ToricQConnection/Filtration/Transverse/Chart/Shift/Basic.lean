@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Basic
 public import QPainleve.Algebra.QuantumTorus.Projection.Action
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Rescale
-public import QPainleve.RingTheory.LaurentSeries.Rescale.Completion
+public import QPainleve.RingTheory.PowerSeries.Rescale.Completion
 import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
@@ -22,7 +22,7 @@ diagonal condition nor finiteness of any graded piece is needed.
 
 public noncomputable section
 
-open scoped PowerSeries Polynomial TensorProduct LaurentSeries
+open scoped PowerSeries Polynomial
 open Module Submodule LaurentPolynomial TauCeti AdicCompletion
 open TauCeti.AlgebraicGeometry.projectiveLine
 
@@ -103,8 +103,6 @@ theorem bijective_rowShift :
 local notation "s(" m ")" => rowShift he j ha hy i m
 local notation "A(" m ")" => AdicCompletion I (rows m)
 local notation "S(" m ")" => Polynomial.rescaleCompletion s(m)
-local notation "T(" m ")" => Polynomial.rescaleLaurentCompletion p s(m)
-local notation "ι(" m ")" => TensorProduct.mk R⟦X⟧ R⸨X⸩ A(m) 1
 
 @[simp↓] theorem rowShift_apply :
     letI := act
@@ -132,22 +130,6 @@ theorem bijective_rescaleCompletion_rowShift :
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
   exact Polynomial.bijective_rescaleCompletion _ (p).isUnit (bijective_rowShift he j ha hy i n)
-
-/-- The shift on the punctured disc transports the model at level
-`n` onto the one at level `n + y(v)`. -/
-theorem bijective_rescaleLaurentCompletion_rowShift_and_image_range :
-    letI := act
-    letI := tower
-    letI := chartPolynomialModule R M j
-    letI := isScalarTower_chartPolynomialModule R M j
-    Function.Bijective T(n) ∧ T(n) '' Set.range ι(n) = Set.range ι(n + d) := by
-  let := act
-  have := tower
-  let := chartPolynomialModule R M j
-  have := isScalarTower_chartPolynomialModule R M j
-  have hf := bijective_rowShift he j ha hy i n
-  exact ⟨Polynomial.bijective_rescaleLaurentCompletion p _ hf,
-    Polynomial.image_range_rescaleLaurentCompletion p _ hf⟩
 
 local notation "ht" => antitone_positiveStep (b := fun k ↦ ε * x (v k)) ha
   (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i

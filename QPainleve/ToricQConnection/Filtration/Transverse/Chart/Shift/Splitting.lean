@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Completion
-public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Shift
+public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Shift.Basic
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
-public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
+public import QPainleve.LinearAlgebra.TensorProduct.Semilinear
 import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
@@ -165,8 +165,7 @@ theorem transverseChart_equiv_baseChange_shift (i : J) :
   | add z w hz hw =>
     rw [map_add, map_add, map_add, Pi.add_apply, Pi.add_apply, map_add, hz, hw]
 
-/-- The bijections on all the completed rows give a bijection on
-the formal chart, even when there are no rays at this end. -/
+/-- The bijection on polynomial sections extends to a bijection on the formal chart. -/
 theorem bijective_baseChange_transverseChartShift :
     letI := act
     letI := tower
@@ -177,18 +176,9 @@ theorem bijective_baseChange_transverseChartShift :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  let := fun k : J ↦ Polynomial.powerSeriesModuleAdicCompletion R ↥row(k)
-  have := fun k : J ↦ Polynomial.isScalarTower_powerSeriesModuleAdicCompletion R ↥row(k)
-  let := fun k : J ↦ Polynomial.powerSeriesModuleAdicCompletion R ↥shifted(k)
-  have := fun k : J ↦ Polynomial.isScalarTower_powerSeriesModuleAdicCompletion R ↥shifted(k)
-  apply ((splitAt(c')).equiv.bijective.of_comp_iff' _).mp
-  have H : ⇑(splitAt(c')).equiv ∘ S =
-      Pi.map (fun k : J ↦ ⇑T(k)) ∘ (splitAt(c)).equiv :=
-    funext fun z ↦ funext fun k ↦
-      transverseChart_equiv_baseChange_shift he hx j ha hex hD hq hu hf hp hb c hy k z
-  rw [H]
-  exact (Function.Bijective.piMap fun k : J ↦
-    bijective_rescaleCompletion_rowShift he j (fun l _ ↦ ha l) hy k (c k)).comp
-      (splitAt(c)).equiv.bijective
+  have := Polynomial.ringHomInvPair_rescale (Units.mul_inv p)
+  have := PowerSeries.ringHomInvPair_rescale (Units.mul_inv p)
+  exact LinearMap.bijective_baseChangeₛₗ _ _
+    (bijective_transverseChartShift he hx j ha hex hD hq hu hf hp hb c hy)
 
 end QPainleve.IntegralTorus

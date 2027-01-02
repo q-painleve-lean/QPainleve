@@ -53,9 +53,7 @@ attribute [local instance] RingHomInvPair.of_ringEquiv in
 punctured completions. -/
 theorem bijective_rescaleLaurentCompletion (hf : Function.Bijective f) :
     Function.Bijective (rescaleLaurentCompletion q f) := by
-  let : RingHomInvPair (PowerSeries.rescale (q : R)) (PowerSeries.rescale (q⁻¹ : Rˣ).val) :=
-    ⟨by rw [← PowerSeries.rescale_mul, Units.mul_inv, PowerSeries.rescale_one],
-      by rw [← PowerSeries.rescale_mul, Units.inv_mul, PowerSeries.rescale_one]⟩
+  have := PowerSeries.ringHomInvPair_rescale (Units.mul_inv q)
   unfold rescaleLaurentCompletion
   exact LinearMap.bijective_baseChangeₛₗ _ _ (bijective_rescaleCompletion f q.isUnit hf)
 
