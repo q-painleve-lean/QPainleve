@@ -7,15 +7,37 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Image
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Subobject.Limits
 import TauCeti.CategoryTheory.Subobject.Limits
 
-/-! # Suprema of images under functors preserving coproducts -/
+/-! # Suprema of images of colimit cofans and functors preserving coproducts -/
 
 public noncomputable section
 
 open CategoryTheory.Limits
 
 universe w w'
+
+namespace CategoryTheory.Subobject
+
+/-- The images of the injections of any colimit cofan join to the top subobject. -/
+theorem iSup_imageSubobject_cofan_eq_top {C : Type*} [Category* C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]
+    {I : Type*} {X : I → C} {c : Cofan X} (hc : IsColimit c) :
+    ⨆ i, imageSubobject (c.inj i) = ⊤ := by
+  have h := isLUB_imageSubobject_cofan hc (𝟙 c.pt)
+  simp only [Category.comp_id] at h
+  rw [imageSubobject_mono, ← top_eq_id] at h
+  exact (CompleteSemilatticeSup.isLUB_sSup _).unique h
+
+/-- The images of the coproduct injections join to the top subobject. -/
+theorem iSup_imageSubobject_sigmaι_eq_top {C : Type*} [Category* C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]
+    {I : Type*} (X : I → C) [HasCoproduct X] :
+    ⨆ i, imageSubobject (Sigma.ι X i) = ⊤ :=
+  iSup_imageSubobject_cofan_eq_top (coproductIsCoproduct X)
+
+end CategoryTheory.Subobject
 
 namespace CategoryTheory.Functor
 
