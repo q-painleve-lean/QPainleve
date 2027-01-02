@@ -87,7 +87,8 @@ def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
       span R⟦X⟧ (f '' (C.val j : Set W)) :=
   lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
     hsp n
-    (zeroEquiv hm c hsp hF hf t d n) (zeroEquiv_apply hm c hsp hF hf t d n) C j
+    (zeroEquiv hm c hsp hF hf t d n) Subtype.val
+    (zeroEquiv_apply hm c hsp hF hf t d n) C j
 
 end Zero
 
@@ -135,7 +136,8 @@ def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) 
       span R⟦X⟧ (f '' (C.val j : Set W)) :=
   lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
     hsp (n + m)
-    (inftyEquiv hm c hsp hF hf t d n) (inftyEquiv_apply hm c hsp hF hf t d n) C j
+    (inftyEquiv hm c hsp hF hf t d n) Subtype.val
+    (inftyEquiv_apply hm c hsp hF hf t d n) C j
 
 end Infinity
 

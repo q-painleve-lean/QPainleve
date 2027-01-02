@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Ray.ScalarFlag
+public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
-import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Bound
+import QPainleve.ToricQConnection.Cyclic.Step.Bound
 import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.RingTheory.Coprime.Lemmas
 
@@ -88,12 +88,10 @@ def zeroRayEquiv :
 @[simp↓] theorem lattice_zeroRayEquiv_symm (C : {C // IsRayScalarFlag α w P t d C})
     (n : ℤ) (j : Fin (r + 1)) :
     (((zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d).symm C).lattice n j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val n j : Set W)) := by
-  have hz := unitX_smul_range_of_mem_intertwiners hf (by decide)
-  let e := zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d
-  have ht := (e.symm C).span_image_expansionStep hz hsp n j
-  rw [← zeroRayEquiv_apply hw hm hy hP ha hsp hx hF hf he t d, e.apply_symm_apply] at ht
-  exact ht.symm
+      span R⟦X⟧ (f '' (C.val n j : Set W)) :=
+  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide)) hsp n
+    (zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d) (fun C ↦ C.val n)
+    (fun D ↦ congrFun (zeroRayEquiv_apply hw hm hy hP ha hsp hx hF hf he t d D) n) C j
 
 end Zero
 
@@ -154,16 +152,10 @@ lattice at local degree `n + m`. -/
     (C : {C // IsRayScalarFlag α w P (fun i ↦ ↑(t i)) d C})
     (n : ℤ) (j : Fin (r + 1)) :
     (((inftyRayEquiv hw hm hy hP ha hsp hx hF hf he t d).symm C).lattice (n + m) j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val n j : Set W)) := by
-  have hz := unitX_smul_range_of_mem_intertwiners hf (by decide)
-  let e := inftyRayEquiv hw hm hy hP ha hsp hx hF hf he t d
-  have ht := (e.symm C).span_image_expansionStep hz hsp (n + m) j
-  have heq : C.val n = (e.symm C).expansionStep f (n + m) := by
-    have hh := inftyRayEquiv_apply hw hm hy hP ha hsp hx hF hf he t d (e.symm C)
-    rw [e.apply_symm_apply] at hh
-    exact congrFun hh n
-  rw [← heq] at ht
-  exact ht.symm
+      span R⟦X⟧ (f '' (C.val n j : Set W)) :=
+  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide)) hsp (n + m)
+    (inftyRayEquiv hw hm hy hP ha hsp hx hF hf he t d) (fun C ↦ C.val n)
+    (fun D ↦ congrFun (inftyRayEquiv_apply hw hm hy hP ha hsp hx hF hf he t d D) n) C j
 
 end Infinity
 

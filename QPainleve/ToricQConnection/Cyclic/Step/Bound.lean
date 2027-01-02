@@ -113,16 +113,17 @@ variable {R W : Type*} [CommRing R] [AddCommMonoid W] [Module R W]
     {s a u v : ℤ} {m : ℕ} (hx : s * b.repr w 0 = m) (hy : b.repr w 1 = a)
     (huv : (m : ℤ) * u + a * v = 1)
 
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+
 variable {M : Type*} [AddCommGroup M] [Module R M] [Module R⸨X⸩ M]
-    [IsScalarTower R R⸨X⸩ M] {F : M ≃ₗ[R] M}
+    [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    {F : M ≃ₗ[R] M}
     {hF : ∀ b : R⸨X⸩, ∀ x, F (b • x) = rescale p b • F x} {hp : p ^ s = q}
     {f : W →ₗ[R] M} (hs : s * s = 1) (hf : f ∈ B.intertwiners (ofRescale hF hp))
 
 local notation "z" => coordinate R M
 
 include hP hx hy huv hs hf
-
-variable [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
 
 /-- A power series lattice and an equivariant row with the same bound at one
 cut give a cyclic step whenever the two Laurent spans agree. The common
