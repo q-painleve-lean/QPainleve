@@ -52,35 +52,71 @@ private def homSpaceEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ homSp
   (X.homEquiv Y 0).trans (Equiv.subtypeEquivRight fun f ↦ by
     simp only [Pi.zero_apply, zero_add, mem_homSpace_iff])
 
+private theorem homSpaceEquiv_apply (f : X ⟶ Y) :
+    (homSpaceEquiv X Y f).val = f.linear :=
+  homEquiv_apply 0 f
+
+private theorem homSpaceEquiv_symm_apply (f : homSpace X Y) :
+    ((homSpaceEquiv X Y).symm f).linear = f.val :=
+  homEquiv_symm_apply 0 _
+
+private theorem add_linear_aux (f g : X ⟶ Y) :
+    ((homSpaceEquiv X Y).symm (homSpaceEquiv X Y f + homSpaceEquiv X Y g)).linear =
+      f.linear + g.linear := by
+  rw [homSpaceEquiv_symm_apply, Submodule.coe_add, homSpaceEquiv_apply, homSpaceEquiv_apply]
+
 @[no_expose] instance : Preadditive (RayModule.{u, w} o h q v) where
   homGroup X Y := (homSpaceEquiv X Y).addCommGroup
-  add_comp _ _ _ _ _ _ := by exact hom_ext (LinearMap.comp_add _ _ _)
-  comp_add _ _ _ _ _ _ := by exact hom_ext rfl
+  add_comp _ _ _ f g h := by
+    apply hom_ext
+    exact (congrArg h.linear.comp (add_linear_aux f g)).trans
+      ((LinearMap.comp_add _ _ _).trans (add_linear_aux (f ≫ h) (g ≫ h)).symm)
+  comp_add _ _ _ f g h := by
+    apply hom_ext
+    exact (congrArg (fun k ↦ k.comp f.linear) (add_linear_aux g h)).trans
+      ((LinearMap.add_comp _ _ _).trans (add_linear_aux (f ≫ g) (f ≫ h)).symm)
+
+@[simp] theorem zero_linear : (0 : X ⟶ Y).linear = 0 :=
+  homSpaceEquiv_symm_apply (0 : homSpace X Y)
+
+@[simp] theorem add_linear (f g : X ⟶ Y) : (f + g).linear = f.linear + g.linear :=
+  add_linear_aux f g
+
+@[simp] theorem sub_linear (f g : X ⟶ Y) : (f - g).linear = f.linear - g.linear := by
+  change ((homSpaceEquiv X Y).symm (homSpaceEquiv X Y f - homSpaceEquiv X Y g)).linear = _
+  rw [homSpaceEquiv_symm_apply, Submodule.coe_sub, homSpaceEquiv_apply, homSpaceEquiv_apply]
+
+@[simp] theorem neg_linear (f : X ⟶ Y) : (-f).linear = -f.linear := by
+  change ((homSpaceEquiv X Y).symm (-homSpaceEquiv X Y f)).linear = _
+  rw [homSpaceEquiv_symm_apply, Submodule.coe_neg, homSpaceEquiv_apply]
+
+private theorem smul_linear_aux (r : R) (f : X ⟶ Y) :
+    ((homSpaceEquiv X Y).symm (r • homSpaceEquiv X Y f)).linear = r • f.linear := by
+  rw [homSpaceEquiv_symm_apply, Submodule.coe_smul_of_tower, homSpaceEquiv_apply]
 
 @[no_expose] instance : Linear R (RayModule.{u, w} o h q v) where
   homModule X Y := (homSpaceEquiv X Y).addEquiv.module R
-  smul_comp _ _ _ _ _ _ := by exact hom_ext (LinearMap.comp_smul _ _ _)
-  comp_smul _ _ _ _ _ _ := by exact hom_ext rfl
+  smul_comp _ _ _ r f g := by
+    apply hom_ext
+    exact (congrArg g.linear.comp (smul_linear_aux r f)).trans
+      ((LinearMap.comp_smul _ _ _).trans (smul_linear_aux r (f ≫ g)).symm)
+  comp_smul _ _ _ f r g := by
+    apply hom_ext
+    exact (congrArg (fun k ↦ k.comp f.linear) (smul_linear_aux r g)).trans
+      (smul_linear_aux r (f ≫ g)).symm
 
-@[simp] theorem zero_linear : (0 : X ⟶ Y).linear = 0 := by rfl
-
-@[simp] theorem add_linear (f g : X ⟶ Y) : (f + g).linear = f.linear + g.linear := by rfl
-
-@[simp] theorem sub_linear (f g : X ⟶ Y) : (f - g).linear = f.linear - g.linear := by rfl
-
-@[simp] theorem neg_linear (f : X ⟶ Y) : (-f).linear = -f.linear := by rfl
-
-@[simp] theorem smul_linear (r : R) (f : X ⟶ Y) : (r • f).linear = r • f.linear := by rfl
+@[simp] theorem smul_linear (r : R) (f : X ⟶ Y) : (r • f).linear = r • f.linear :=
+  smul_linear_aux r f
 
 /-- Identify morphisms linearly with the submodule of maps on sections. -/
 def homLinearEquiv (X Y : RayModule.{u, w} o h q v) : (X ⟶ Y) ≃ₗ[R] homSpace X Y :=
   (homSpaceEquiv X Y).addEquiv.linearEquiv R
 
 @[simp] theorem homLinearEquiv_apply (f : X ⟶ Y) :
-    (homLinearEquiv X Y f).val = f.linear := by rfl
+    (homLinearEquiv X Y f).val = f.linear := homSpaceEquiv_apply f
 
 @[simp] theorem homLinearEquiv_symm_apply (f : homSpace X Y) :
-    ((homLinearEquiv X Y).symm f).linear = f.val := by rfl
+    ((homLinearEquiv X Y).symm f).linear = f.val := homSpaceEquiv_symm_apply f
 
 @[simp] theorem linear_eq_zero_iff (f : X ⟶ Y) : f.linear = 0 ↔ f = 0 :=
   ⟨fun h ↦ hom_ext (h.trans zero_linear.symm), fun h ↦ h ▸ zero_linear⟩

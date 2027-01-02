@@ -77,7 +77,7 @@ instance : Category (RayModule.{u, w} o h q v) where
     (f ≫ g).linear = g.linear.comp f.linear := (rfl)
 
 /-- Describe the same Hom set using a common translation on each ray. -/
-@[expose] def homEquiv (X Y : RayModule.{u, w} o h q v) (c : ι → ℤ) :
+def homEquiv (X Y : RayModule.{u, w} o h q v) (c : ι → ℤ) :
     (X ⟶ Y) ≃ {g : X.carrier →ₗ[R] Y.carrier //
       (∀ z, Function.Semiconj g (X.action z) (Y.action z)) ∧
       ∀ i n, Set.MapsTo g (X.step i (c i + n)) (Y.step i (c i + n))} where
