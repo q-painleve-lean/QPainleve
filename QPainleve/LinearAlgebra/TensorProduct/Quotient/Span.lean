@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangeRightExact
 import TauCeti.RingTheory.TensorProduct.BaseChange.Kernel
