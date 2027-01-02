@@ -37,15 +37,21 @@ section Quasicoherent
 
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type v}
 
+/-- The target of the simultaneous quotient map is quasi-coherent for a
+finite family of quasi-coherent inclusions. -/
+theorem isQuasicoherent_quotientProduct [M.IsQuasicoherent] [Finite I]
+    (U : I → Subobject M) (h : ∀ i, (U i : Y.Modules).IsQuasicoherent) :
+    (∏ᶜ fun i ↦ cokernel (U i).arrow).IsQuasicoherent := by
+  let Q := fun i ↦ cokernel (U i).arrow
+  have hQ : ∀ i, (Q i).IsQuasicoherent := fun i ↦ isQuasicoherent_cokernel (U i).arrow
+  exact (Scheme.Modules.isQuasicoherent Y).prop_product (f := Q) hQ
+
 /-- A finite intersection of quasi-coherent submodules of a quasi-coherent module is
 quasi-coherent. It is the kernel of the map to the product of the quotients. -/
 theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
     (U : I → Subobject M) (h : ∀ i, (U i : Y.Modules).IsQuasicoherent) :
     ((⨅ i, U i : Subobject M) : Y.Modules).IsQuasicoherent := by
-  let Q := fun i ↦ cokernel (U i).arrow
-  have hQ : ∀ i, (Q i).IsQuasicoherent := fun i ↦ isQuasicoherent_cokernel (U i).arrow
-  have hp : (∏ᶜ Q).IsQuasicoherent :=
-    (Scheme.Modules.isQuasicoherent Y).prop_product (f := Q) hQ
+  have := isQuasicoherent_quotientProduct U h
   rw [← Subobject.kernelSubobject_quotientDiagonal U]
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (kernelSubobjectIso (Subobject.quotientDiagonal U)).symm
