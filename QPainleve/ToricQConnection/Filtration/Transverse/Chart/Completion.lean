@@ -50,6 +50,16 @@ local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "rows" => positiveStep (b := fun k ↦ ε * x (v k)) ha
   (fun k _ ↦ chart_X_smul_mem_iff x j (he k))
 
+include he ha in
+private theorem finite_period_subquotient (i : {i : ι // 0 < ε * x (v i)}) (n : ℤ)
+    (hu : IsPrimitive (v i))
+    [Module.Finite R ((P i 0).Subquotient (P i 1))] :
+    Module.Finite R ((P i n).Subquotient (P i (n + ε * x (v i)))) := by
+  have ht (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
+  have hfin := finite_grade_of_lattice_shifts ht (isPrimitive_def.mp hu)
+  exact finite_filtrationInterval (F := P i) (fun _ _ _ ↦ ha i i.prop (by omega))
+    (le_add_of_nonneg_right i.prop.le) (fun k _ _ ↦ hfin k)
+
 /-- Each row at the chosen end gives a finite power series module once its
 first grade is finite over the coefficients. -/
 theorem finite_transverseRow (i : {i : ι // 0 < ε * x (v i)}) (n : ℤ)
@@ -65,14 +75,10 @@ theorem finite_transverseRow (i : {i : ι // 0 < ε * x (v i)}) (n : ℤ)
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have hz := bijective_chartPolynomialModule_X_smul R M j
-  have ht (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
-  have hfin := finite_grade_of_lattice_shifts ht (isPrimitive_def.mp hu)
-  have hle : n ≤ n + ε * x (v i) := le_add_of_nonneg_right i.prop.le
-  have := finite_filtrationInterval (F := P i) (fun _ _ _ ↦ ha i i.prop (by omega))
-    hle (fun k _ _ ↦ hfin k)
+  have := finite_period_subquotient he j ha i n hu
   exact finite_positiveStepCompletion (b := fun k ↦ ε * x (v k))
-    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz.2 i n
+    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k))
+    (bijective_chartPolynomialModule_X_smul R M j).2 i n
 
 /-- Each row at the chosen end gives a finite projective module over
 power series. The other end uses the inverse Laurent coordinate. -/
@@ -91,17 +97,14 @@ theorem finite_projective_transverseRow (i : {i : ι // 0 < ε * x (v i)}) (n : 
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have hz := bijective_chartPolynomialModule_X_smul R M j
+  have := finite_period_subquotient he j ha i n hu
   have ht (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
-  have hfin := finite_grade_of_lattice_shifts ht (isPrimitive_def.mp hu)
   have hproj := projective_grade_of_lattice_shifts ht (isPrimitive_def.mp hu)
-  have hle : n ≤ n + ε * x (v i) := le_add_of_nonneg_right i.prop.le
-  have := finite_filtrationInterval (F := P i) (fun _ _ _ ↦ ha i i.prop (by omega))
-    hle (fun k _ _ ↦ hfin k)
   have := projective_filtrationInterval (F := P i) (fun _ _ _ ↦ ha i i.prop (by omega))
-    hle (fun k _ _ ↦ hproj k)
+    (le_add_of_nonneg_right (a := n) i.prop.le) (fun k _ _ ↦ hproj k)
   exact finite_projective_positiveStepCompletion (b := fun k ↦ ε * x (v k))
-    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i n
+    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k))
+    (bijective_chartPolynomialModule_X_smul R M j) i n
 
 end Single
 

@@ -260,16 +260,19 @@ theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q
     (adicCompletionEquivPowerSeries R).symm.toRingEquiv.toRingHom
     (adicCompletionEquivPowerSeries R).symm.surjective
 
+private def subquotientEquivQuotSMulTop (N : Submodule R[X] M) :
+    N.Subquotient (z • N) ≃ₗ[R] QuotSMulTop z ↥N :=
+  (quotEquivOfEq _ _ (by
+    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul,
+      TauCeti.range_lsmul_eq_smul_top])).restrictScalars R
+
 /-- A completed polynomial submodule is finite over power series once its
 first quotient is finite over the coefficients. -/
 theorem finite_powerSeriesModuleAdicCompletion_of_subquotient
     (N : Submodule R[X] M) [Module.Finite R (N.Subquotient (z • N))] :
     letI := powerSeriesModuleAdicCompletion R ↥N
     Module.Finite R⟦X⟧ (AdicCompletion I ↥N) := by
-  have he : (z • N).comap N.subtype = z • ⊤ := by
-    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
-  let e := (quotEquivOfEq _ _ he).restrictScalars R
-  have := Module.Finite.equiv e
+  have := Module.Finite.equiv (subquotientEquivQuotSMulTop R M N)
   exact finite_powerSeriesModuleAdicCompletion_of_quotSMulTop R _
 
 /-- Finite projectivity of the special fiber suffices for the completion
@@ -298,11 +301,8 @@ theorem finite_projective_powerSeriesModuleAdicCompletion_of_subquotient
     letI := powerSeriesModuleAdicCompletion R ↥N
     Module.Finite R⟦X⟧ (AdicCompletion I ↥N) ∧
       Module.Projective R⟦X⟧ (AdicCompletion I ↥N) := by
-  have he : (z • N).comap N.subtype = z • ⊤ := by
-    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul, TauCeti.range_lsmul_eq_smul_top]
-  let e := (quotEquivOfEq _ _ he).restrictScalars R
-  have := Module.Finite.equiv e
-  have := Module.Projective.of_equiv e
+  have := Module.Finite.equiv (subquotientEquivQuotSMulTop R M N)
+  have := Module.Projective.of_equiv (subquotientEquivQuotSMulTop R M N)
   exact finite_projective_powerSeriesModuleAdicCompletion_of_quotSMulTop R _ hreg
 
 end Polynomial
