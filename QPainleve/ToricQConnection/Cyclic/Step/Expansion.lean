@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step.Shift
+public import QPainleve.ToricQConnection.Cyclic.Step
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Semilinear.Projection
@@ -102,7 +102,8 @@ theorem forall_mem_torusExpansion_iff_existsUnique_hasCyclicStep
     · intro n x
       change j x ∈ cut(n) ↔
         π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T 1) • x)) ∈ cut(n + m)
-      rw [map_torusExpansion_T_smul, zpow_one, ← coordinate_apply, ← LinearEquiv.smul_def, ← hz]
+      rw [torusExpansion_T_smul, LinearMap.map_smul_of_tower, zpow_one,
+        ← coordinate_apply, ← LinearEquiv.smul_def, ← hz]
       exact Set.smul_mem_smul_set_iff.symm
     · intro n x
       rw [hc x]

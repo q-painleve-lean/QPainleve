@@ -40,6 +40,19 @@ structure HasCyclicStep (z F : G) (m : ℕ) (a u v : ℤ) (L : X) : Prop where
   /-- The parameter takes the lattice into itself. -/
   step : (z ^ u * F ^ v) • L ≤ L
 
+/-- The two shifts and the single inclusion at a cut give a cyclic step there. -/
+theorem hasCyclicStep_of_shift {z F : G} {m : ℕ} {a u v : ℤ} {L : ℤ → X}
+    (hz : ∀ n, z • L n = L (n + m)) (hF : ∀ n, F • L n = L (n + a))
+    (hb : (m : ℤ) * u + a * v = 1) {n : ℤ}
+    (hstep : L (n + 1) ≤ L n) :
+    HasCyclicStep z F m a u v (L n) where
+  bezout := hb
+  turn := by
+    rw [ordered_smul_eq_add_of_shift hz hF, mul_neg, mul_comm, neg_add_cancel, add_zero]
+  step := by
+    rw [parameter_smul_eq_add_one_of_shift hz hF hb]
+    exact hstep
+
 /-- Changing the frames of the two operators leaves the cyclic lattice
 conditions unchanged when each factor fixes the lattice. -/
 theorem hasCyclicStep_rescale_iff {b c z F : G} {m : ℕ} {a u v : ℤ} {L : X}
