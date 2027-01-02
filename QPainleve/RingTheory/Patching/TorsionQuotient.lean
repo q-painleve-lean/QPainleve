@@ -60,6 +60,12 @@ def quotientEquivOfIsTorsionBySet : (M ⧸ P) ≃ₗ[R] (N ⧸ Q) :=
       Submodule.Quotient.mk (f x) := by
   exact hf.quotientEquivOfBijective_mk he _ x
 
+@[simp] theorem quotientEquivOfIsTorsionBySet_symm_mk (x : M) :
+    (hf.quotientEquivOfIsTorsionBySet he hi ht).symm (Submodule.Quotient.mk (f x)) =
+      Submodule.Quotient.mk x :=
+  (hf.quotientEquivOfIsTorsionBySet he hi ht).symm_apply_eq.mpr
+    (hf.quotientEquivOfIsTorsionBySet_mk he hi ht x).symm
+
 /-- The comparison respects nested submodules, even for different annihilating ideals. -/
 theorem quotientEquivOfIsTorsionBySet_factor {P' : Submodule R M} {Q' : Submodule S N}
     {J : Ideal R} (he' : span S (f '' P') = Q')

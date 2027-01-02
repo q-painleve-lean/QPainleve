@@ -53,6 +53,10 @@ def formalJetEquiv (n : ℕ) : (L.chart i ⧸ V(n)) ≃ₗ[Polynomial R] (F ⧸ 
   (L.isBaseChange_formalExpansion i).jetEquiv_mk
     (Polynomial.coe_X (R := R)) ((glueingPair_powerSeries_X R).quotientMap_bijective n) x
 
+@[simp] theorem formalJetEquiv_symm_mk (n : ℕ) (x : L.chart i) :
+    (L.formalJetEquiv i n).symm (Submodule.Quotient.mk (j x)) = Submodule.Quotient.mk x :=
+  (L.formalJetEquiv i n).symm_apply_eq.mpr (L.formalJetEquiv_mk i n x).symm
+
 open _root_.Submodule in
 /-- Expanding commutes with the transition maps of the jet tower. -/
 theorem formalJetEquiv_factor {m n : ℕ} (h : m ≤ n) (x : L.chart i ⧸ V(n)) :

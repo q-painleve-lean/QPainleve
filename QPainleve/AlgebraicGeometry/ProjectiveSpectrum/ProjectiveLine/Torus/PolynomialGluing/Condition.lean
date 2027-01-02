@@ -40,35 +40,6 @@ open TauCeti.LaurentSeries
 local notation "expAt(" x ")" => torusExpansion R E i (L.gluedLaurentEquiv.symm x)
 local notation "varUnit" => (unitX : R⸨X⸩ˣ)
 
-/-- A formal condition pulls back to its contraction inside the polynomial lattice. -/
-theorem torusExpansion_mem_map_subtype_iff (Q : Submodule R⟦X⟧ F) (x : M) :
-    letI := chartPolynomialModule R M i
-    expAt(x) ∈ Q.map (Submodule.subtype F) ↔
-      x ∈ ((Q.restrictScalars (Polynomial R)).comap j).map (L.chart i).subtype := by
-  let := chartPolynomialModule R M i
-  constructor
-  · rintro ⟨y, hy, he⟩
-    have hx : x ∈ L.chart i :=
-      (L.torusExpansion_gluedLaurentEquiv_symm_mem_formalChart_iff i x).mp (he ▸ y.property)
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    change j ⟨x, hx⟩ ∈ Q
-    have eq : j ⟨x, hx⟩ = y := Subtype.ext (by rw [coe_formalExpansion]; exact he.symm)
-    rwa [eq]
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨j y, hy, L.coe_formalExpansion i y⟩
-
-/-- An integral shift of a formal condition pulls back by the opposite monomial. -/
-theorem torusExpansion_mem_zpow_smul_map_subtype_iff (Q : Submodule R⟦X⟧ F) (n : ℤ) (x : M) :
-    letI := chartPolynomialModule R M i
-    expAt(x) ∈ varUnit ^ n • Q.map (Submodule.subtype F) ↔
-      (T (if i = 0 then -n else n) : R[T;T⁻¹]) • x ∈
-        ((Q.restrictScalars (Polynomial R)).comap j).map (L.chart i).subtype := by
-  let := chartPolynomialModule R M i
-  refine (Submodule.mem_pointwise_smul_iff_inv_smul_mem
-    (N := Q.map (Submodule.subtype F)) (g := varUnit ^ n) (x := expAt(x))).trans ?_
-  rw [← zpow_neg, ← L.torusExpansion_gluedLaurentEquiv_symm_T_smul i (-n) x, neg_neg]
-  exact L.torusExpansion_mem_map_subtype_iff i Q _
-
 variable {P : Submodule (Polynomial R) (L.chart i)}
     (hp : Module.IsTorsion' (L.chart i ⧸ P) (Submonoid.powers (Polynomial.X : Polynomial R)))
 

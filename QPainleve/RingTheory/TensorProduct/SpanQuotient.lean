@@ -73,6 +73,12 @@ def quotientEquivOfBijective : (M ⧸ P) ≃ₗ[R] (N ⧸ Q) :=
   rw [IsBaseChange.equiv_tmul, one_smul]
   exact Submodule.mapQ_apply _ _ _ x
 
+@[simp] theorem quotientEquivOfBijective_symm_mk (x : M) :
+    (hf.quotientEquivOfBijective he hb).symm (Submodule.Quotient.mk (f x)) =
+      Submodule.Quotient.mk x :=
+  (hf.quotientEquivOfBijective he hb).symm_apply_eq.mpr
+    (hf.quotientEquivOfBijective_mk he hb x).symm
+
 /-- The comparison commutes with the quotient maps for nested submodules. -/
 theorem quotientEquivOfBijective_factor {P' : Submodule R M} {Q' : Submodule S N}
     (he' : span S (f '' P') = Q')

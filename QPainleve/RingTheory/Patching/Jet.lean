@@ -71,6 +71,10 @@ def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
     hf.jetEquiv hw hq (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
   hf.quotientEquivOfIsTorsionBySet_mk _ hq _ x
 
+@[simp] theorem jetEquiv_symm_mk (x : M) :
+    (hf.jetEquiv hw hq).symm (Submodule.Quotient.mk (f x)) = Submodule.Quotient.mk x :=
+  (hf.jetEquiv hw hq).symm_apply_eq.mpr (hf.jetEquiv_mk hw hq x).symm
+
 include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
