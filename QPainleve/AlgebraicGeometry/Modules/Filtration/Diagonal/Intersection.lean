@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Criterion
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import QPainleve.Algebra.Category.ModuleCat.Functor.Intersection
+import QPainleve.CategoryTheory.Subobject.Inf.Equivalence
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Intersection
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Category.ModuleCat.Equivalence
@@ -60,7 +61,8 @@ theorem HasDiagonalIndex.epi_iff_rank {r : ℕ}
   obtain ⟨hk, hq, hi⟩ := h.section_index ha c hg
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   rw [epi_quotientDiagonal_iff_surjective,
-    isVectorBundleOfRank_iff_finrank_of_equiv ((G).iInfLinearEquiv (fun i ↦ P i (c i))),
+    isVectorBundleOfRank_iff_finrank_of_equiv ((G).iInfLinearEquivOfMkMap (fun i ↦ P i (c i))
+      (Functor.mk_map_iInf_arrow_of_equivalence.{u, u} G (fun i ↦ P i (c i)))),
     ← Submodule.intersectionStep_def (F) c,
     and_iff_right hk, ← Submodule.filtrationDiagonal_def (F) c]
   rw [← hr] at hi

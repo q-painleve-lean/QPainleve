@@ -58,16 +58,6 @@ theorem Scheme.Modules.isQuasicoherent_of_subsingleton_spec (M : (Spec R).Module
 
 namespace Scheme.Modules
 
-/-- On an affine scheme with at most one point, sections of an exhaustive
-family of subobjects span the whole module. -/
-theorem iSup_sections_eq_top {R : CommRingCat.{u}} [Subsingleton (Spec R)]
-    {X : (Spec R).Modules} {ι : Type*} {P : ι → Subobject X} (h : ⨆ i, P i = ⊤) :
-    ⨆ i, LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom = ⊤ := by
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := R)
-  simpa only [OrderIso.map_iSup, OrderIso.map_top,
-    Equivalence.subobjectOrderIsoSubmodule_apply] using!
-    congrArg ((moduleSpecΓFunctor (R := R)).asEquivalence.symm.subobjectOrderIsoSubmodule X) h
-
 /-- On an affine scheme with at most one point, vanishing of an intersection
 of subobjects is equivalent to vanishing of the intersection of their ranges
 on global sections. -/

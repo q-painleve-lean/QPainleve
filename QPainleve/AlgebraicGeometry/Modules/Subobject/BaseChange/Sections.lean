@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
 import QPainleve.AlgebraicGeometry.Modules.Point
-import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
 
 /-! # Images of quasi-coherent subobjects under affine base change -/
 

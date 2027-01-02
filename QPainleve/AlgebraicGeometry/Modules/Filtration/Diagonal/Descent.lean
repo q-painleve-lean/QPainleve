@@ -30,7 +30,7 @@ variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
     {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
 
 variable (ha : ∀ i, Antitone (P i))
-    (hg : ∀ i n, isVectorBundleOfRank Y (d i)
+    (hg : ∀ i n, n < 0 → isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
     {J : Type*} {S : J → Scheme.{u}} (p : ∀ j, S j ⟶ Y)
     [∀ j, Flat (p j)]
@@ -50,9 +50,9 @@ theorem exists_common_diagonal_rank [Finite J]
     | inr h₁ => exact h j h₁
   obtain ⟨a, ha'⟩ := he
   choose n hn using fun j ↦ (hh j).eventually_uniform
-    (fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)) fun i k ↦
+    (fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)) fun i k hk ↦
       isVectorBundleOfRank_pulledCokernel (p j) (ha i (Int.le_add_one (le_refl k)))
-        (by infer_instance) (hg i k)
+        (by infer_instance) (hg i k hk)
   obtain ⟨b, hb⟩ := (Set.finite_range n).bddAbove
   let m := max a b
   let r := (e + m * ∑ i, (d i : ℤ)).toNat

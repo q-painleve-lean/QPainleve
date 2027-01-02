@@ -42,7 +42,8 @@ intersection supplied by the index condition. -/
 theorem HasLocalDiagonalIndex.finite_joint_sections (h : HasLocalDiagonalIndex P d e)
     {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) : Module.Finite K ↥(J K x) := by
   obtain ⟨n, r, hr, -⟩ := hasDiagonalIndex_iff.mp (hasLocalDiagonalIndex_iff.mp h x)
-  rw [hasDiagonalRank_iff_moduleSpecΓ] at hr
+  have := isQuasicoherent_of_subsingleton_spec ((pullback x).obj M)
+  rw [hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ isQuasicoherent_of_subsingleton_spec _)] at hr
   have := hr.finite
   rw [← Submodule.intersectionStep_def (F K x) (fun _ ↦ -(n : ℤ))] at this
   have : _root_.IsNoetherian K ↥(J K x) :=

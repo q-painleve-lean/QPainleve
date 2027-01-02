@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 import TauCeti.CategoryTheory.Subobject.Limits
 
