@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
-public import QPainleve.RingTheory.Flat.ModuleDescent.CanonicalSubmodule
-import QPainleve.RingTheory.Flat.ModuleDescent.CanonicalHom
+public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical.Submodule
+import QPainleve.RingTheory.Flat.ModuleDescent.Canonical.Hom
 import QPainleve.RingTheory.Flat.ModuleDescent.Filtered
 
 /-! # Descent of equivariant ray rows -/

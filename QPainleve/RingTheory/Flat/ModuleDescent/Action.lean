@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical
+public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical.Basic
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 public import TauCeti.RingTheory.Flat.EffectiveDescent
 import TauCeti.LinearAlgebra.End.Restrict

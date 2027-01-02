@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.WeightAction.BaseChange
-public import QPainleve.RingTheory.Flat.ModuleDescent.CanonicalHom
+public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical.Hom
 import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 import TauCeti.LinearAlgebra.LinearMap.BaseChange

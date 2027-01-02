@@ -38,15 +38,14 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     {W : Type*} [AddCommGroup W] [Module R W]
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M} {P : ℤ → Submodule R W}
     (hw : IsPrimitive w) (hm : 0 < m) (hy : b.repr w 1 = a)
-    (hP : IsRayEquivariant (B.lift.comp (coordinateEquiv o h q hb).toAlgHom) w P)
-    (ha : P 1 ≤ P 0) (hsp : span R⸨X⸩ (Set.range f) = ⊤)
+    (hsp : span R⸨X⸩ (Set.range f) = ⊤)
 
 local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
 
 variable {S : Type*} [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
     {C : ℤ → Fin (r + 1) → Submodule S (S ⊗[R] W)}
 
-include hw hm hy hP ha hsp
+include hw hm hy hsp
 
 section Zero
 
@@ -66,6 +65,9 @@ theorem existsUnique_zero_expansionStep_baseChange_iff
       ∀ j, j ≠ 0 → j ≠ Fin.last r →
         (D.expansionStep f (n j) j).baseChange S = C (n j) j) ↔
       ∀ j, j ≠ 0 → j ≠ Fin.last r → (ModuleDescent.baseChange R S W).Stable (C (n j) j) := by
+  have hP := (isRayEquivariant_baseChange_iff S
+    (fun _ _ ↦ Submodule.baseChange_injective)).mp H.row_equivariant
+  have ha : P 1 ≤ P 0 := Submodule.baseChange_le_iff.mp (H.antitone zero_le_one)
   rw [← H.existsUnique_baseChange_iff hw n]
   apply (zeroRayEquiv hw hm hy hP ha hsp hx hF hf he t d).existsUnique_congr
   intro D
@@ -91,6 +93,9 @@ theorem existsUnique_infty_expansionStep_baseChange_iff
       ∀ j, j ≠ 0 → j ≠ Fin.last r →
         (D.expansionStep f (n j + m) j).baseChange S = C (n j) j) ↔
       ∀ j, j ≠ 0 → j ≠ Fin.last r → (ModuleDescent.baseChange R S W).Stable (C (n j) j) := by
+  have hP := (isRayEquivariant_baseChange_iff S
+    (fun _ _ ↦ Submodule.baseChange_injective)).mp H.row_equivariant
+  have ha : P 1 ≤ P 0 := Submodule.baseChange_le_iff.mp (H.antitone zero_le_one)
   rw [← H.existsUnique_baseChange_iff hw n]
   apply (inftyRayEquiv hw hm hy hP ha hsp hx hF hf he t d).existsUnique_congr
   intro D
