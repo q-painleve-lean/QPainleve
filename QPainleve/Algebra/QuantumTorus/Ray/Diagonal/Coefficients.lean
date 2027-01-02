@@ -9,7 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 public import QPainleve.Algebra.Module.Filtration.Diagonal.ScalarExtension
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Interval
 import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Flat
-import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Span
 
 /-! # Half-space bounds and their jets under a change of coefficients -/
 
@@ -43,8 +43,8 @@ theorem span_image_intersectionStep_of_positive_character (c : κ → ℤ) :
     span S (f '' (intersectionStep (fun i ↦ P (e i)) c : Set M)) =
       intersectionStep (fun i n ↦ span S (f '' P (e i) n)) c := by
   rw [intersectionStep_def, intersectionStep_def]
-  exact hf.span_image_iInf_of_surjective_pi_mkQ _
-    (surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c)
+  have hs := surjective_pi_mkQ_of_positive_character hD hi heq hanti m hm c
+  exact (hf.span_image_iInf_eq_iff _).mpr (baseChange_iInf_of_surjective_pi_mkQ S _ hs)
 
 include hD hf in
 /-- Simultaneous bounds on any open half-space commute with arbitrary
@@ -80,13 +80,15 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
     (hsc : IsBaseChange S f) :
     let F i := P (e i)
     IsBaseChange S (toSpanSubquotient S f (intersectionStep F c) (intersectionStep F l)) := by
-  apply hsc.toSpanSubquotient_intersectionStep
+  intro F
+  rw [intersectionStep_def, intersectionStep_def]
+  apply hsc.toSpanSubquotient_iInf _ _
     (independentLifts_of_positive_character hD hi heq hanti m hm c l)
-  · intro i
-    exact (le_total (c i) (l i)).elim (fun h ↦ .inr (hanti i h)) (fun h ↦ .inl (hanti i h))
   · intro i h
     have := hp i h
     exact (heq i).flat_quotient (hanti i) (hex i h) (hu i h) (c i)
+  · intro i h k
+    exact ((le_total (c i) (l i)).elim (fun t ↦ k (hanti i t)) (fun t ↦ h (hanti i t))).elim
 
 include heq hanti in
 omit [Finite κ] in

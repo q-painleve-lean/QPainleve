@@ -52,27 +52,4 @@ theorem toSpanSubquotient_intersectionStep_of_injective
   · rw [sup_eq_left.mpr t] at e
     exact (h (inf_eq_left.mp e.symm)).elim
 
-/-- Tensoring need only preserve the individual numerator inclusions on rows
-where the first endpoint is not contained in the second. -/
-theorem toSpanSubquotient_intersectionStep_of_injective_rows
-    (hl : Subquotient.IndependentLifts (fun i ↦ P i (c i)) (fun i ↦ P i (l i)))
-    (hcomp : ∀ i, P i (c i) ≤ P i (l i) ∨ P i (l i) ≤ P i (c i))
-    (hi : ∀ i, ¬ P i (c i) ≤ P i (l i) → Injective ((P i (c i)).subtype.lTensor S)) :
-    IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  rw [intersectionStep_def, intersectionStep_def]
-  exact hf.toSpanSubquotient_iInf_of_injective_rows _ _
-    hl hi
-    (fun i h k ↦ (k ((hcomp i).resolve_left h)).elim)
-
-/-- Only rows with nonzero intervals need flat principal parts at the first cut. -/
-theorem toSpanSubquotient_intersectionStep
-    (hl : Subquotient.IndependentLifts (fun i ↦ P i (c i)) (fun i ↦ P i (l i)))
-    (hcomp : ∀ i, P i (c i) ≤ P i (l i) ∨ P i (l i) ≤ P i (c i))
-    (hflat : ∀ i, ¬ P i (c i) ≤ P i (l i) → Module.Flat R (M ⧸ P i (c i))) :
-    IsBaseChange S (toSpanSubquotient S f (intersectionStep P c) (intersectionStep P l)) := by
-  rw [intersectionStep_def, intersectionStep_def]
-  exact hf.toSpanSubquotient_iInf _ _
-    hl hflat
-    (fun i h k ↦ (k ((hcomp i).resolve_left h)).elim)
-
 end IsBaseChange

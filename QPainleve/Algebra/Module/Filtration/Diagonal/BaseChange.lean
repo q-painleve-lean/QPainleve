@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
-import QPainleve.LinearAlgebra.TensorProduct.Intersection.Span
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Scalar extension of a surjective filtration diagonal -/
@@ -38,7 +38,9 @@ theorem surjective_finite_projective_filtrationDiagonal_baseChange_of_flat [Fini
   have : Module.Finite R ↥(⨅ i, P i (d i)) := by rw [← intersectionStep_def]; infer_instance
   have : Projective R ↥(⨅ i, P i (d i)) := by rw [← intersectionStep_def]; infer_instance
   rw [intersectionStep_def]
+  have he := baseChange_iInf_of_surjective_pi_mkQ S L hs
   exact ⟨surjective_pi_mkQ_baseChange S L hs,
-    finite_iInf_baseChange S L hs, projective_iInf_baseChange S L hs⟩
+    finite_iInf_baseChange_of_eq S he, projective_iInf_baseChange_of_eq S he
+      ((isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective S)⟩
 
 end Submodule
