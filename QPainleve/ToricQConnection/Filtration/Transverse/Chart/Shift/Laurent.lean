@@ -51,7 +51,7 @@ local notation "V" => puncturedCompletion R (row n)
 local notation "F" => chartPolynomialRescaleMap q j (AlgHom.projectionShift a hy)
 local notation "hF(" l ")" => bijOn_projectionShift_row he j ha hy i l
 local notation "S" => positiveStepLaurentShift ha hs i (a := d) (q := p)
-  F (fun k ↦ Set.BijOn.mapsTo hF(k)) n
+  F n (Set.BijOn.mapsTo hF(n))
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
@@ -68,9 +68,10 @@ def transverseRayShift :
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
   exact LinearEquiv.restrictScalarsOfAlgEquiv
-    (φ := AlgEquiv.ofCommutes (TauCeti.LaurentSeries.rescale p).toRingEquiv
-      (QPainleve.LaurentSeries.rescale_algebraMap_coeff p))
-    (LinearEquiv.ofBijective S (bijective_positiveStepLaurentShift ha hs i _ _ n hF(n)))
+    (φ := AlgEquiv.ofCommutes (TauCeti.LaurentSeries.rescale p).toRingEquiv fun r ↦ by
+      rw [TauCeti.LaurentSeries.algebraMap_eq_C]
+      exact TauCeti.LaurentSeries.rescale_C p r)
+    (LinearEquiv.ofBijective S (bijective_positiveStepLaurentShift ha hs i F n hF(n)))
 
 
 local notation "G" => transverseRayShift he j ha hy i n
@@ -188,7 +189,7 @@ theorem image_transverseRayShift (l : ℤ) :
   rw [show ⇑(transverseRayShift he j ha₀ hy i n) = _ from
     funext (transverseRayShift_apply he j ha₀ hy i n), hl, hl]
   exact image_positiveStepLaurentShift ha₀ hs i (a := d) (q := p)
-    F (fun k ↦ (bijOn_projectionShift_row he j ha₀ hy i k).mapsTo) n l
+    F n (bijOn_projectionShift_row he j ha₀ hy i n).mapsTo l
     (bijOn_projectionShift_row he j ha₀ hy i l)
 
 end

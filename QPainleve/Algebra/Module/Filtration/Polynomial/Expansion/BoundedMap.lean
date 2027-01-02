@@ -91,17 +91,17 @@ row is the intersection of the target filtration. In particular an
 algebraic intertwiner always gives an intertwiner of Laurent shifts. -/
 theorem semiconj_positiveStepLaurentShift_iff
     {q : Rˣ} {a a' : ℤ} {s : M →ₛₗ[σ(q)] M} {t : N →ₛₗ[σ(q)] N}
-    (h : ∀ l, Set.MapsTo s (P l) (P (l + a)))
-    (h' : ∀ l, Set.MapsTo t (Q l) (Q (l + a')))
+    (h : Set.MapsTo s (P n) (P (n + a)))
+    (h' : Set.MapsTo t (Q m) (Q (m + a')))
     (hsp : span R⸨X⸩ (Set.range E(n)) = ⊤)
     {g : M → N} {p : puncturedCompletion R ↥(P n) →ₗ[R⸨X⸩] puncturedCompletion R ↥(Q m)}
     (hp : ∀ x, p (E(n) x) = D(m) (g x)) :
-    Function.Semiconj p (positiveStepLaurentShift ha hs i s h n)
-      (positiveStepLaurentShift ha' hs' j t h' m) ↔
+    Function.Semiconj p (positiveStepLaurentShift ha hs i s n h)
+      (positiveStepLaurentShift ha' hs' j t m h') ↔
       ∀ x l, g (s x) - t (g x) ∈ G j l := by
   refine (LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top hsp
-    (positiveStepLaurentShift_positiveStepLaurentExpansion ha hs i s h n hz hex)
-    (positiveStepLaurentShift_positiveStepLaurentExpansion ha' hs' j t h' m hz' hex')
+    (positiveStepLaurentShift_positiveStepLaurentExpansion ha hs i s n hz hex h)
+    (positiveStepLaurentShift_positiveStepLaurentExpansion ha' hs' j t m hz' hex' h')
       hp hp).trans ?_
   refine forall_congr' fun x ↦ ?_
   rw [← sub_eq_zero, ← map_sub, ← LinearMap.mem_ker, ker_positiveStepLaurentExpansion]

@@ -41,22 +41,25 @@ local notation "P" => positiveStep ha hs i
 local notation "V(" n ")" => puncturedCompletion R ↥(P n)
 local notation "changeCut(" n "," l ")" => positiveStepExpansionEquiv ha hs i n l
 
-variable (f : M →ₛₗ[(aeval (R := R) (C (q : R) * X)).toRingHom] M)
-    (hf : ∀ l, Set.MapsTo f (positiveStep ha hs i l) (positiveStep ha hs i (l + a))) (n : ℤ)
+variable (f : M →ₛₗ[(aeval (R := R) (C (q : R) * X)).toRingHom] M) (n : ℤ)
 
-local notation "rowMap(" l ")" => LinearMap.restrict f
-  (p := P l) (q := P (l + a)) (fun _ hx ↦ hf l hx)
-local notation "puncturedMap(" l ")" => LinearMap.rescaleLaurentCompletion rowMap(l)
+local notation "rowMap(" l "," h ")" => LinearMap.restrict f
+  (p := P l) (q := P (l + a)) (fun _ hx ↦ h hx)
+local notation "puncturedMap(" l "," h ")" => LinearMap.rescaleLaurentCompletion rowMap(l,h)
 
 /-- Complete the shift at a cut and transport its target back to the same cut. -/
-def positiveStepLaurentShift : V(n) →ₛₗ[τ] V(n) :=
-  (changeCut(n + a,n)).toLinearMap.comp puncturedMap(n)
+def positiveStepLaurentShift (hf : Set.MapsTo f (P n) (P (n + a))) : V(n) →ₛₗ[τ] V(n) :=
+  (changeCut(n + a,n)).toLinearMap.comp puncturedMap(n,hf)
 
-local notation "shiftAt(" l ")" => positiveStepLaurentShift ha hs i f hf l
+local notation "shiftAt(" l "," h ")" => positiveStepLaurentShift ha hs i f l h
+
+theorem positiveStepLaurentShift_def (hf : Set.MapsTo f (P n) (P (n + a))) :
+    shiftAt(n,hf) = (changeCut(n + a,n)).toLinearMap.comp puncturedMap(n,hf) := by rfl
 
 /-- Bijectivity on the reference step alone is sufficient. -/
-theorem bijective_positiveStepLaurentShift (h : Set.BijOn f (P n) (P (n + a))) :
-    Function.Bijective shiftAt(n) := by
+theorem bijective_positiveStepLaurentShift {hf : Set.MapsTo f (P n) (P (n + a))}
+    (h : Set.BijOn f (P n) (P (n + a))) :
+    Function.Bijective shiftAt(n,hf) := by
   apply (changeCut(n + a,n)).bijective.comp
   apply LinearMap.bijective_rescaleLaurentCompletion
   rwa [LinearMap.bijective_restrict_iff]
@@ -65,12 +68,13 @@ variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (hex : ⨆ k, 
 local notation "j(" l ")" => positiveStepLaurentExpansion ha hs hz i hex l
 
 /-- The completed operator extends the shift on all sections. -/
-@[simp↓] theorem positiveStepLaurentShift_positiveStepLaurentExpansion (x : M) :
-    shiftAt(n) (j(n) x) = j(n) (f x) := by
+@[simp↓] theorem positiveStepLaurentShift_positiveStepLaurentExpansion
+    (hf : Set.MapsTo f (P n) (P (n + a))) (x : M) :
+    shiftAt(n,hf) (j(n) x) = j(n) (f x) := by
   let := isLocalizedModule_positiveStep ha hs i n hex hz
   let := isLocalizedModule_positiveStep ha hs i (n + a) hex hz
   have he := LinearMap.rescaleLaurentCompletion_puncturedExpansion (P n).subtype
-    (P (n + a)).subtype rowMap(n) f (fun _ ↦ rfl) x
+    (P (n + a)).subtype rowMap(n,hf) f (fun _ ↦ rfl) x
   rw [puncturedExpansion_subtype_positiveStep ha hs hz i hex n,
     puncturedExpansion_subtype_positiveStep ha hs hz i hex (n + a)] at he
   rw [positiveStepLaurentShift, LinearMap.comp_apply, he, LinearEquiv.coe_toLinearMap,
@@ -81,47 +85,57 @@ local notation "I" => Ideal.span (singleton (X : R[X]) : Set R[X])
 local notation "A(" l ")" => AdicCompletion I (P l)
 local notation "incl(" h ")" => AdicCompletion.map I (Submodule.inclusion (ht h))
 
-private theorem shift_tmul {k : ℤ} (h : n ≤ k) (x : A(k)) :
-    shiftAt(n) (1 ⊗ₜ[R⟦X⟧] incl(h) x) =
+private theorem shift_tmul (hf : Set.MapsTo f (P n) (P (n + a))) {k : ℤ} (h : n ≤ k)
+    (hfk : Set.MapsTo f (P k) (P (k + a))) (x : A(k)) :
+    shiftAt(n,hf) (1 ⊗ₜ[R⟦X⟧] incl(h) x) =
       changeCut(n + a,n) (1 ⊗ₜ[R⟦X⟧] incl(add_le_add_left h a)
-        ((rowMap(k)).rescaleCompletion x)) := by
+        ((rowMap(k,hfk)).rescaleCompletion x)) := by
   rw [positiveStepLaurentShift, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.rescaleLaurentCompletion_tmul, map_one,
-    LinearMap.rescaleCompletion_map rowMap(k) rowMap(n) _ (Submodule.inclusion
+    LinearMap.rescaleCompletion_map rowMap(k,hfk) rowMap(n,hf) _ (Submodule.inclusion
       (ht (add_le_add_left h a))) (fun _ ↦ rfl)]
 
 /-- Changing the reference cut intertwines the completed operators. -/
-theorem positiveStepExpansionEquiv_shift (l : ℤ) (x : V(n)) :
-    changeCut(n,l) (shiftAt(n) x) = shiftAt(l) (changeCut(n,l) x) := by
-  suffices (changeCut(n,l)).toLinearMap.comp shiftAt(n) =
-      (shiftAt(l)).comp (changeCut(n,l)).toLinearMap from LinearMap.congr_fun this x
-  have hn := le_max_left n l
-  have hl := le_max_right n l
-  apply LinearMap.ext_on_range
-    (isBaseChange_map_inclusion_positiveStep ha hs i (ht hn)).span_range_eq_top
-  intro y
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.restrictScalars_apply,
-    TensorProduct.mk_apply, positiveStepExpansionEquiv_tmul ha hs i (ht hn) (ht hl),
-    shift_tmul ha hs i f hf n hn, shift_tmul ha hs i f hf l hl]
-  rw [positiveStepExpansionEquiv_trans_apply,
-    ← positiveStepExpansionEquiv_tmul ha hs i (ht (add_le_add_left hn a))
-      (ht (add_le_add_left hl a)), positiveStepExpansionEquiv_trans_apply]
+theorem positiveStepExpansionEquiv_shift (hfn : Set.MapsTo f (P n) (P (n + a)))
+    (l : ℤ) (hfl : Set.MapsTo f (P l) (P (l + a))) (x : V(n)) :
+    changeCut(n,l) (shiftAt(n,hfn) x) = shiftAt(l,hfl) (changeCut(n,l) x) := by
+  have aux {u v : ℤ} (huv : u ≤ v) (hfu : Set.MapsTo f (P u) (P (u + a)))
+      (hfv : Set.MapsTo f (P v) (P (v + a))) (z : V(u)) :
+      changeCut(u,v) (shiftAt(u,hfu) z) = shiftAt(v,hfv) (changeCut(u,v) z) := by
+    suffices (changeCut(u,v)).toLinearMap.comp shiftAt(u,hfu) =
+        (shiftAt(v,hfv)).comp (changeCut(u,v)).toLinearMap from LinearMap.congr_fun this z
+    apply LinearMap.ext_on_range
+      (isBaseChange_map_inclusion_positiveStep ha hs i (ht huv)).span_range_eq_top
+    intro y
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.restrictScalars_apply,
+      TensorProduct.mk_apply, positiveStepExpansionEquiv_tmul ha hs i (ht huv) (ht le_rfl),
+      shift_tmul ha hs i f u hfu huv hfv, shift_tmul ha hs i f v hfv le_rfl hfv]
+    rw [positiveStepExpansionEquiv_trans_apply,
+      ← positiveStepExpansionEquiv_tmul ha hs i (ht (add_le_add_left huv a))
+        (ht (add_le_add_left le_rfl a)), positiveStepExpansionEquiv_trans_apply]
+  rcases le_total n l with hnl | hln
+  · exact aux hnl hfn hfl x
+  · apply (changeCut(l,n)).injective
+    rw [positiveStepExpansionEquiv_trans_apply, positiveStepExpansionEquiv_self,
+      LinearEquiv.refl_apply, aux hln hfl hfn, positiveStepExpansionEquiv_trans_apply,
+      positiveStepExpansionEquiv_self, LinearEquiv.refl_apply]
 
 local notation "g(" l ")" => TensorProduct.mk R⟦X⟧ R⸨X⸩ A(l) 1
 
 /-- A bijection on a single polynomial step transports the corresponding
 power series submodule, even in a different reference completion. -/
-theorem image_positiveStepLaurentShift (l : ℤ) (h : Set.BijOn f (P l) (P (l + a))) :
-    shiftAt(n) '' (positiveStepPuncturedSubmodule ha hs i n l : Set V(n)) =
+theorem image_positiveStepLaurentShift (hfn : Set.MapsTo f (P n) (P (n + a)))
+    (l : ℤ) (h : Set.BijOn f (P l) (P (l + a))) :
+    shiftAt(n,hfn) '' (positiveStepPuncturedSubmodule ha hs i n l : Set V(n)) =
       (positiveStepPuncturedSubmodule ha hs i n (l + a) : Set V(n)) := by
-  have hb : Function.Bijective rowMap(l) := (LinearMap.bijective_restrict_iff _).mpr h
-  have he := (rowMap(l)).image_range_rescaleLaurentCompletion
-    ((rowMap(l)).bijective_rescaleCompletion q.isUnit hb).surjective
+  have hb : Function.Bijective rowMap(l,h.mapsTo) := (LinearMap.bijective_restrict_iff _).mpr h
+  have he := (rowMap(l,h.mapsTo)).image_range_rescaleLaurentCompletion
+    ((rowMap(l,h.mapsTo)).bijective_rescaleCompletion q.isUnit hb).surjective
   simp only [positiveStepPuncturedSubmodule_def, Submodule.map_coe, LinearMap.coe_range]
   rw [← he, ← Set.image_comp, ← Set.image_comp]
   refine congrArg (fun u ↦ u '' Set.range g(l)) (funext fun x ↦ ?_)
   simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.restrictScalars_apply]
-  rw [← positiveStepExpansionEquiv_shift,
+  rw [← positiveStepExpansionEquiv_shift ha hs i f l h.mapsTo n hfn,
     positiveStepLaurentShift, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     positiveStepExpansionEquiv_trans_apply]
 

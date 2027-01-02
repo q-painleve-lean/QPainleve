@@ -100,8 +100,8 @@ theorem existsUnique_transverseRayMap (n m : ℤ) (g : M →ₗ[R] M')
   refine (semiconj_positiveStepLaurentShift_iff
     ha hs(he) (bijective_chartPolynomialModule_X_smul R M j) i hex n
     ha' hs(he') (bijective_chartPolynomialModule_X_smul R M' j) i' hex' m
-    (fun k ↦ (bijOn_projectionShift_row he j ha hy i k).mapsTo)
-    (fun k ↦ (bijOn_projectionShift_row he' j ha' hy i' k).mapsTo)
+    (bijOn_projectionShift_row he j ha hy i n).mapsTo
+    (bijOn_projectionShift_row he' j ha' hy i' m).mapsTo
     hsp (g := g) hp).mpr ?_ z
   intro z l
   rw [chartPolynomialRescaleMap_apply, chartPolynomialRescaleMap_apply, hf z, sub_self]
