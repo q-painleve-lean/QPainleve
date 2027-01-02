@@ -52,6 +52,14 @@ local notation "j(" l ")" => positiveStepLaurentExpansion ha hs hz i hex l
 
 open TauCeti
 
+/-- On any positive step, the general punctured expansion agrees with the
+row-specific Laurent expansion. -/
+theorem puncturedExpansion_subtype_positiveStep
+    [IsLocalizedModule (Submonoid.powers (X : R[X])) (P n).subtype] :
+    (P n).subtype.puncturedExpansion = j(n) :=
+  eq_positiveStepLaurentExpansion ha hs hz i hex n
+    (fun y ↦ LinearMap.puncturedExpansion_apply (P n).subtype y)
+
 section Submodule
 
 variable (l : ℤ)
@@ -74,11 +82,9 @@ theorem mem_positiveStepSubmodule_iff (x : V(n)) :
 @[simp↓] theorem positiveStepLaurentExpansion_mem_positiveStepSubmodule (x : M) :
     j(n) x ∈ Λ₀ ↔ x ∈ F i l := by
   let := isLocalizedModule_positiveStep ha hs i l hex hz
-  have he : (P l).subtype.puncturedExpansion = j(l) :=
-    eq_positiveStepLaurentExpansion ha hs hz i hex l
-      (fun y ↦ LinearMap.puncturedExpansion_apply (P l).subtype y)
   have hc := SetLike.ext_iff.mp (LinearMap.comap_range_puncturedExpansion (P l).subtype) x
-  rw [range_subtype, mem_positiveStep, he] at hc
+  rw [range_subtype, mem_positiveStep,
+    puncturedExpansion_subtype_positiveStep ha hs hz i hex l] at hc
   rw [mem_positiveStepSubmodule_iff, positiveStepExpansionEquiv_apply]
   exact hc
 
@@ -203,18 +209,25 @@ variable (l : ℤ)
     [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
     [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i l))]
 
+/-- Under the finite projective hypotheses, the projective lattice has
+`positiveStepSubmodule` as its underlying power series submodule. -/
+theorem toSubmodule_positiveStepLaurentLattice_eq_positiveStepSubmodule :
+    (positiveStepLaurentLattice ha hs hz i hex n l).toSubmodule =
+      positiveStepSubmodule ha hs i n l := by
+  have hsp : span R⸨X⸩ (Set.range j(n)) = ⊤ :=
+    top_unique ((span_image_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l).ge.trans
+      (span_mono (Set.image_subset_range _ _)))
+  rw [toSubmodule_positiveStepLaurentLattice,
+    ← (positiveStepSubmodule_eq_span_iff ha hs hz i hex n l).mpr hsp]
+
 /-- For an exhaustive row, the lattice from the completed model agrees
 with the lattice obtained by expanding all sections at any reference cut. -/
 theorem map_puncturedCompletionLattice_eq_positiveStepLaurentLattice :
     (puncturedCompletionLattice R ↥(P l)).map (positiveStepExpansionEquiv ha hs i l n) =
       positiveStepLaurentLattice ha hs hz i hex n l := by
-  have hsp : span R⸨X⸩ (Set.range j(n)) = ⊤ :=
-    top_unique ((span_image_positiveStepLaurentExpansion_eq_top ha hs hz i hex n l).ge.trans
-      (span_mono (Set.image_subset_range _ _)))
   apply ProjectiveLattice.toSubmodule_injective
   rw [ProjectiveLattice.toSubmodule_map, toSubmodule_puncturedCompletionLattice,
-    toSubmodule_positiveStepLaurentLattice,
-    ← (positiveStepSubmodule_eq_span_iff ha hs hz i hex n l).mpr hsp, positiveStepSubmodule]
+    toSubmodule_positiveStepLaurentLattice_eq_positiveStepSubmodule, positiveStepSubmodule]
 
 /-- The projective lattice at every step is independent of the reference
 cut. Neither reference completion is required to be finite. -/

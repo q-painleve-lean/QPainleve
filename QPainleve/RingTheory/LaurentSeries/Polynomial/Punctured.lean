@@ -83,6 +83,15 @@ def puncturedExpansion : W →ₗ[R[X]] V :=
     puncturedExpansion f (f x) = 1 ⊗ₜ[R⟦X⟧] AdicCompletion.of I U x :=
   IsLocalizedModule.map_apply (.powers z) f ι (AdicCompletion.of I U) x
 
+/-- Compatibility with the completion map on the polynomial model
+characterizes the punctured expansion uniquely. -/
+theorem eq_puncturedExpansion {h : W →ₗ[R[X]] V}
+    (hh : ∀ x : U, h (f x) = 1 ⊗ₜ[R⟦X⟧] AdicCompletion.of I U x) :
+    h = puncturedExpansion f := by
+  apply IsLocalizedModule.linearMap_ext (.powers z) f ι
+  ext x
+  exact (hh x).trans (puncturedExpansion_apply f x).symm
+
 /-- An integral model recovers precisely its own image by pulling
 back the lattice of series without poles. -/
 @[simp] theorem comap_range_puncturedExpansion :
