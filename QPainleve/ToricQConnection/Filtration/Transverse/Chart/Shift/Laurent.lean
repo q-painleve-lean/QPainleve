@@ -88,7 +88,7 @@ theorem transverseRayShift_apply :
   rw [transverseRayShift, LinearEquiv.coe_restrictScalarsOfAlgEquiv, LinearEquiv.ofBijective_apply]
 
 /-- The scalar rescaling is by the inverse unit on the negative chart. -/
-theorem transverseRayShift_smul :
+@[simp↓] theorem transverseRayShift_smul :
     letI := act
     letI := tower
     letI := chartPolynomialModule R M j
