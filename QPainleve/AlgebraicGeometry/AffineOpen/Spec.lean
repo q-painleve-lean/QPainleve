@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 import TauCeti.AlgebraicGeometry.AffineScheme.OpenImmersion
+import TauCeti.RingTheory.Flat.FaithfullyFlat.FiniteCover
 
 /-! # Flat algebras of finite presentation from an affine open cover -/
 
@@ -64,5 +65,42 @@ theorem flat_finitePresentation_forall_exists_mem_range {R : Type u} {ι : Type*
   refine ⟨i, ?_⟩
   change x ∈ Set.range (PrimeSpectrum.comap (Spec.preimage (hu i).fromSpec).hom)
   rwa [(hu i).range_comap_fromSpec]
+
+/-- Finitely many members of an affine open cover suffice for faithfully
+flat descent. The product is taken over their coordinate algebras. -/
+theorem exists_finset_faithfullyFlat_pi_of_isAffineOpen {R : Type u} {ι : Type*} [CommRing R]
+    {U : ι → (Spec (.of R)).Opens} (hu : ∀ i, IsAffineOpen (U i))
+    (hc : ∀ x : PrimeSpectrum R, ∃ i, x ∈ U i) :
+    let A (i : ι) : Type u := Γ(Spec (.of R), U i)
+    let (i : ι) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+    ∃ t : Finset ι, Module.FaithfullyFlat R (∀ i : t, A i) := by
+  intro A _
+  obtain ⟨hflat, hfp, h⟩ := flat_finitePresentation_forall_exists_mem_range hu hc
+  have (i : ι) : Module.Flat R (A i) := hflat i
+  have (i : ι) : Algebra.FinitePresentation R (A i) := hfp i
+  exact Module.FaithfullyFlat.exists_finset_pi A h
+
+open scoped TensorProduct in
+/-- Any conclusion that descends along finite faithfully flat products of
+coordinate algebras holds once `P₁` holds on affine neighbourhoods of every
+point and `P₂` holds after flat extensions of each neighbourhood. -/
+theorem elim_of_faithfullyFlat_pi_of_isAffineOpen {R : Type u} [CommRing R]
+    {P₁ P₂ : ∀ (T : Type u) [CommRing T] [Algebra R T], Prop} {Q : Prop}
+    (glue : ∀ {ι : Type u} [Finite ι] (A : ι → Type u)
+      [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)] [Module.FaithfullyFlat R (∀ i, A i)],
+      (∀ i, P₁ (A i)) → (∀ i j, P₂ (A i ⊗[R] A j)) → Q)
+    (hl : ∀ x : Spec (.of R), ∃ U : (Spec (.of R)).Opens, x ∈ U ∧ ∃ hu : IsAffineOpen U,
+      let A := Γ(Spec (.of R), U)
+      let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
+      P₁ A ∧ ∀ (T : Type u) [CommRing T] [Algebra A T] [Algebra R T] [IsScalarTower R A T]
+        [Module.Flat A T], P₂ T) :
+    Q := by
+  choose U hx hu hU using hl
+  let A (i : Spec (.of R)) : Type u := Γ(Spec (.of R), U i)
+  let (i : Spec (.of R)) : Algebra R (A i) := (Spec.preimage (hu i).fromSpec).hom.toAlgebra
+  have (i : Spec (.of R)) : Module.Flat R (A i) := (hu i).flat_fromSpec
+  obtain ⟨t, ht⟩ := exists_finset_faithfullyFlat_pi_of_isAffineOpen hu (fun x ↦ ⟨x, hx x⟩)
+  exact glue (fun i : t ↦ A i) (fun i ↦ (hU i.val).1)
+    (fun i j ↦ (hU i.val).2 (A i ⊗[R] A j))
 
 end AlgebraicGeometry

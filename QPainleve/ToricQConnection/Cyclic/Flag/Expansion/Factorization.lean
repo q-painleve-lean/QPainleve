@@ -59,7 +59,9 @@ local notation "J" => Fin (r + 1)
 
 include hp D E
 
-private theorem semiconj_of_comp_eq
+/-- A map induced on a punctured factor by a horizontal map on torus
+sections automatically intertwines the local semilinear shifts. -/
+theorem semiconj_of_comp_eq
     {g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U)}
     {shift : Γ(M, U) → Γ(M, U)}
     (hF : ∀ x : Γ(M, U), π (torusExpansion R M i (shift x)) = F (π (torusExpansion R M i x)))

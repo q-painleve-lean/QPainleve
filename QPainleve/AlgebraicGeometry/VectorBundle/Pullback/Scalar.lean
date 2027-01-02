@@ -36,4 +36,24 @@ theorem pullback_map_globalSectionsSmul {Y : Scheme.{u}} (p : Y ⟶ X)
   rw [Scheme.Modules.pullback_map_globalSectionsSmul, globalSectionsSmul_naturality,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
+/-- Scalar proportionality is unchanged by the canonical identifications
+of pulled-back bundles with the pullbacks of their underlying modules. -/
+theorem smul_toModuleHom_eq_iff {Y : Scheme.{u}} (p : Y ⟶ X)
+    (E F : FiniteLocallyFreeSheaf X) {S : Type*} [Semiring S] [Linear S Y.Modules]
+    (c : S) (f g : (pullback p).obj E ⟶ (pullback p).obj F) :
+    c • toModuleHom (j := p) (E := E) (F := F) f =
+      toModuleHom (j := p) (E := E) (F := F) g ↔
+      c • f.hom = g.hom := by
+  let a := Linear.homCongr S ((FiniteLocallyFreeSheaf.pullbackCompιIso p).app E)
+    ((FiniteLocallyFreeSheaf.pullbackCompιIso p).app F)
+  have he (v : (pullback p).obj E ⟶ (pullback p).obj F) :
+      toModuleHom (j := p) (E := E) (F := F) v = a v.hom := by
+    erw [FiniteLocallyFreeSheaf.toModuleHom_def]
+    unfold a
+    erw [Linear.homCongr_apply, Category.assoc, Iso.app_inv, Iso.app_hom,
+      FiniteLocallyFreeSheaf.pullbackCompιIso_inv_app,
+      FiniteLocallyFreeSheaf.pullbackCompιIso_hom_app]
+  rw [he, he]
+  erw [← a.map_smul, a.injective.eq_iff]
+
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
