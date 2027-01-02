@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Recovery
+import QPainleve.RingTheory.LaurentSeries.Polynomial.Projective
 import TauCeti.Algebra.Module.Submodule.Pointwise
-import TauCeti.RingTheory.Patching.Polynomial
 
 /-!
 # Formal expansion of glued polynomial lattices
@@ -93,37 +93,20 @@ theorem isBaseChange_formalExpansion : IsBaseChange R⟦X⟧ (L.formalExpansion 
     change L.gluedLaurentEquiv '' (Λ : Set Γ(E, U)) = (L.chart i : Set M)
     rw [coe_chartPolynomialLattice, L.gluedLaurentEquiv_image_chartRange]
   let eSource := ((L.gluedPolynomialEquiv i).ofSubmodules Λ.toSubmodule (L.chart i) h).symm
-  let mkBase {V : Type u} [AddCommGroup V] [Module R[T;T⁻¹] V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
-      [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
-      {j : Γ(E, U) →ₗ[R[T;T⁻¹]] V} (hj : IsBaseChange R⸨X⸩ j) :
-      R⟦X⟧ ⊗[Polynomial R] Λ.toSubmodule ≃ₗ[R⟦X⟧] Submodule.span R⟦X⟧ (j '' (Λ : Set Γ(E, U))) :=
-    letI := Module.compHom V (algebraMap (Polynomial R) R⸨X⸩)
-    letI := IsScalarTower.of_compHom (Polynomial R) R⸨X⸩ V
-    letI := IsScalarTower.to₁₂₄ (Polynomial R) R[T;T⁻¹] R⸨X⸩ V
-    letI := IsScalarTower.to₁₂₄ (Polynomial R) R⟦X⟧ R⸨X⸩ V
-    (Λ.baseChangeEquiv R⟦X⟧ (Submonoid.powers Polynomial.X) hj).trans
-      (LinearEquiv.ofEq _ _ (ProjectiveLattice.toSubmodule_baseChange _ hj Λ))
-  let eBase := mkBase (isBaseChange_torusExpansion R E i)
-  let eTarget : Submodule.span R⟦X⟧ (torusExpansion R E i '' (Λ : Set Γ(E, U))) ≃ₗ[R⟦X⟧]
+  let eBase := Λ.powerSeriesEquiv (isBaseChange_torusExpansion R E i)
+  let eTarget : (Λ.powerSeries (isBaseChange_torusExpansion R E i)).toSubmodule ≃ₗ[R⟦X⟧]
       formalChart R E i :=
-    LinearEquiv.ofEq _ _ (by rw [formalChart_eq_span, coe_chartPolynomialLattice])
+    LinearEquiv.ofEq _ _ (by
+      rw [ProjectiveLattice.toSubmodule_powerSeries, formalChart_eq_span,
+        coe_chartPolynomialLattice])
   let e : R⟦X⟧ ⊗[Polynomial R] L.chart i ≃ₗ[R⟦X⟧] formalChart R E i :=
     (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl R⟦X⟧ R⟦X⟧) eSource).trans
       (eBase.trans eTarget)
   refine IsBaseChange.of_equiv e fun x ↦ Subtype.ext ?_
   change (eBase (1 ⊗ₜ[Polynomial R] eSource x) : torusExpansionModule R E i) =
     (L.formalExpansion i x).val
-  have ht : ∀ {V : Type u} [AddCommGroup V] [Module R[T;T⁻¹] V] [Module R⟦X⟧ V] [Module R⸨X⸩ V]
-      [IsScalarTower R[T;T⁻¹] R⸨X⸩ V] [IsScalarTower R⟦X⟧ R⸨X⸩ V]
-      {j : Γ(E, U) →ₗ[R[T;T⁻¹]] V} (hj : IsBaseChange R⸨X⸩ j)
-      (b : R⟦X⟧) (y : Λ.toSubmodule), (mkBase hj (b ⊗ₜ y) : V) = b • j y :=
-    fun {V} _ _ _ _ _ _ _ hj b y ↦
-      letI := Module.compHom V (algebraMap (Polynomial R) R⸨X⸩)
-      letI := IsScalarTower.of_compHom (Polynomial R) R⸨X⸩ V
-      letI := IsScalarTower.to₁₂₄ (Polynomial R) R[T;T⁻¹] R⸨X⸩ V
-      letI := IsScalarTower.to₁₂₄ (Polynomial R) R⟦X⟧ R⸨X⸩ V
-      Λ.baseChangeEquiv_tmul (Submonoid.powers Polynomial.X) hj b y
-  rw [ht (isBaseChange_torusExpansion R E i) 1 (eSource x), one_smul, L.coe_formalExpansion]
+  rw [Λ.powerSeriesEquiv_tmul (isBaseChange_torusExpansion R E i) 1 (eSource x), one_smul,
+    L.coe_formalExpansion]
   exact congrArg (torusExpansion R E i) (L.gluedPolynomialEquiv_symm_apply i x.val)
 
 open TauCeti.LaurentSeries
