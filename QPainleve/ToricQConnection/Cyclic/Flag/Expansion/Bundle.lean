@@ -79,8 +79,12 @@ theorem transverseBundle_rayModule_eq
     transverseBundle (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε = K.bundle := by
   let Z : (Module.End R W)ˣ := Units.map (X).action.toMonoidHom (o.projectionX h q ξ)
-  have hZ : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = Z.val :=
-    hB.trans (congrArg Units.val (B.map_projectionX_coord_zero h hb).symm)
+  have hZ : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = Z.val := by
+    have hX : Z = B.X := by
+      rw [show Z = Units.map (B.lift.comp (coordinateEquiv o h q hb).toAlgHom : _ →* _)
+        (o.projectionX h q ξ) from Units.ext rfl]
+      simp only [map_projectionX_coord_zero, operators_lift]
+    exact hB.trans (congrArg Units.val hX.symm)
   refine PolynomialLattices.bundle_laurentEval_eq_of_T_one_eq_of_chart_eq (R := R) (W := W) K Z hZ
     (transverseLattices (X).antitone (X).exhaustive hD
       hq (X).equivariant hv (X).finite (X).projective hx' hb' ε) (fun l ↦ ?_)

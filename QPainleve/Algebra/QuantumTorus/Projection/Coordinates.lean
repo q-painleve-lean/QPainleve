@@ -30,11 +30,4 @@ normalization of the projection variable recovers the first coordinate operator.
   simp only [characterCoordinates_apply, Basis.coord_apply, Basis.repr_self, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1)]
 
-/-- In the representation given by a positive basis, the normalization
-of the projection variable cancels the weight of the first monomial. -/
-theorem Operators.map_projectionX_coord_zero (B : Operators q A) :
-    Units.map (B.lift.comp (coordinateEquiv o h q hb).toAlgHom)
-      (o.projectionX h q (b.coord 0)) = B.X := by
-  rw [QPainleve.IntegralTorus.map_projectionX_coord_zero h hb B.lift, operators_lift]
-
 end QPainleve.IntegralTorus

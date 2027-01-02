@@ -51,17 +51,11 @@ end
 variable {ι S W : Type*} [Semiring S] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] [∀ i, Module S (M i)]
 
-/-- Evaluation sends a generating set of the product to a generating
-set in each coordinate. -/
-theorem span_image_eval_eq_top_of_span_eq_top {A : Set (∀ i, M i)}
-    (h : span S A = ⊤) (i : ι) : span S (Function.eval i '' A) = ⊤ :=
-  span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
-
 /-- A map spanning a product spans each coordinate separately. -/
 theorem span_range_eq_top_of_span_range_pi (f : ∀ i, W → M i)
     (h : span S (Set.range fun x i ↦ f i x) = ⊤) (i : ι) :
     span S (Set.range (f i)) = ⊤ := by
-  have hi := span_image_eval_eq_top_of_span_eq_top h i
+  have hi := span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
   rwa [← Set.range_comp] at hi
 
 /-- Separate generation on a subset and its complement implies generation
