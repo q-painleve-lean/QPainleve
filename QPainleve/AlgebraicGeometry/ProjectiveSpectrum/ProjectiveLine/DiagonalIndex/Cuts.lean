@@ -204,22 +204,17 @@ local notation "ob" =>
       (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
       (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
 
-local notation "obCut" => PolynomialLattices.cokernelFiltrationDiagonalEquiv (L c') P c'
-  (fun i ↦ 0 < b i) (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
-  (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
-
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivTwist :
     ((∀ i, M ⧸ P i (c' i)) ⧸ range (filtrationDiagonal P c')) ≃ₗ[R]
       Cohomology (E(c) ⊗ 𝒪(r + s)) 1 :=
-  (obCut) ≪≫ₗ
+  (ob) ≪≫ₗ
     (cohomologyBaseLinearEquivOfIso R (τ) 1).symm
 
 theorem cokernelFiltrationDiagonalEquivTwist_def :
     cokernelFiltrationDiagonalEquivTwist hs hL c r s hb su sv =
       (ob) ≪≫ₗ
-        (cohomologyBaseLinearEquivOfIso R (τ) 1).symm := by
-  rw [cokernelFiltrationDiagonalEquivTwist, cokernelFiltrationDiagonalEquiv_def]
+        (cohomologyBaseLinearEquivOfIso R (τ) 1).symm := by rfl
 
 /-- Transporting a twisted class to the shifted cut recovers the original obstruction. -/
 @[simp]
@@ -253,8 +248,9 @@ theorem cokernelFiltrationDiagonalEquivTwist_mk
       (Submodule.Quotient.mk y) =
         mayerVietorisBoundaryLinear _ D(0) D(1) (basicOpen_coord_sup_eq_top R)
           ((untwist).symm ((L c).gluedLaurentEquiv.symm (z - w))) := by
-  rw [cokernelFiltrationDiagonalEquivTwist, LinearEquiv.trans_apply,
-    cokernelFiltrationDiagonalEquiv_mk _ _ _ _ _ _ _ _ w z y hw
+  rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
+    cokernelEquivCohomologyOne_mk _ _ _ _ _ _ _ w z y hw
       (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i))),
     LinearEquiv.symm_apply_eq, cohomologyBaseLinearEquivOfIso_apply,
     cohomologyMapBaseLinear_apply, ← cohomologyMapLinear_apply,
@@ -274,10 +270,12 @@ principal parts on the negative indices. -/
         Submodule.Quotient.mk (fun i ↦
           if b i < 0 then (P i (c' i)).mkQ ((L c).gluedLaurentEquiv ((untwist) z))
           else 0) := by
-  rw [cokernelFiltrationDiagonalEquivTwist, LinearEquiv.symm_trans_apply,
+  rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply, cohomologyMapBaseLinear_apply,
     ← cohomologyMapLinear_apply, mayerVietorisBoundaryLinear_naturality,
-    cokernelFiltrationDiagonalEquiv_symm_boundary, gluedLaurentEquiv_twistIso_hom_app]
+    LinearEquiv.symm_trans_apply, cokernelEquivCohomologyOne_symm_boundary,
+    gluedLaurentEquiv_twistIso_hom_app, toCokernelPi_apply, LinearEquiv.symm_apply_eq,
+    Submodule.quotEquivOfEq_mk]
   congr 1
   funext i
   have := hb i
