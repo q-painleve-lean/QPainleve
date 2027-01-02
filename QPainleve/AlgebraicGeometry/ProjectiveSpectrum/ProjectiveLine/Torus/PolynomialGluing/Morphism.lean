@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Scalar.Sections
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Extension
 
 /-!
