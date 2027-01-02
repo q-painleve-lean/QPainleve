@@ -8,9 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
 import QPainleve.Algebra.Module.LocalizedModule.Precomp
 import QPainleve.Order.Int
-import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Map
-import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Changing the reference cut of a punctured row
@@ -61,7 +59,8 @@ private theorem isBaseChange_inclusion :
     IsBaseChange R⸨X⸩ ((g(n)).comp (c)) := by
   apply (isLocalizedModule_iff_isBaseChange (.powers p) R⸨X⸩ _).mp
   apply (IsLocalizedModule.comp_iff_forall_exists_smul_mem_range (.powers p) (g(n))
-    (show Function.Injective (c) from injective_map_inclusion_positiveStep ha hs i hl)).mpr
+    (LocalizedModule.map_injective _ _
+      (show Function.Injective (c) from injective_map_inclusion_positiveStep ha hs i hl))).mpr
   intro y
   let k := (l - n).toNat
   refine ⟨⟨p ^ k, ⟨k, rfl⟩⟩, ?_⟩
@@ -94,7 +93,7 @@ private theorem inclusion_apply (x : M) :
       IsBaseChange.equiv_tmul, one_smul, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       AdicCompletion.map_of]
     rfl
-  rw [positiveStepExpansion, positiveStepExpansion]
+  rw [positiveStepExpansion_eq_restrictScalars, positiveStepExpansion_eq_restrictScalars]
   exact LinearMap.congr_fun he x
 
 end
@@ -106,7 +105,7 @@ def positiveStepExpansionEquiv (l : ℤ) : V(n) ≃ₗ[R⸨X⸩] V(l) :=
   (isBaseChange_inclusion ha hs i (ht (le_max_left n l))).equiv.symm.trans
     (isBaseChange_inclusion ha hs i (ht (le_max_right n l))).equiv
 
-@[simp] theorem positiveStepExpansionEquiv_apply (l : ℤ) (x : M) :
+@[simp↓] theorem positiveStepExpansionEquiv_apply (l : ℤ) (x : M) :
     positiveStepExpansionEquiv ha hs i n l (j(n) x) = j(l) x := by
   rw [positiveStepExpansionEquiv, LinearEquiv.trans_apply]
   have ht := antitone_positiveStep ha hs i
@@ -141,7 +140,7 @@ theorem positiveStepExpansionEquiv_tmul (hn : n ≤ k) (hl : l ≤ k) (x : A(k))
 end
 
 /-- The cocycle law holds without any generation or exhaustiveness assumption. -/
-theorem positiveStepExpansionEquiv_trans (l k : ℤ) :
+@[simp] theorem positiveStepExpansionEquiv_trans (l k : ℤ) :
     (positiveStepExpansionEquiv ha hs i n l).trans (positiveStepExpansionEquiv ha hs i l k) =
       positiveStepExpansionEquiv ha hs i n k := by
   let r := max (max n l) k
@@ -181,10 +180,9 @@ theorem span_range_positiveStepExpansion_of_finite_at (l : ℤ) :
 
 /-- For a finite source completion the comparison is uniquely determined
 by compatibility with expansion on the original module. -/
-theorem eq_positiveStepExpansionEquiv_iff (l : ℤ) (e : V(n) ≃ₗ[R⸨X⸩] V(l)) :
-    e = positiveStepExpansionEquiv ha hs i n l ↔ ∀ x, e (j(n) x) = j(l) x := by
+theorem eq_positiveStepExpansionEquiv_iff (l : ℤ) (e : V(n) →ₗ[R⸨X⸩] V(l)) :
+    e = (positiveStepExpansionEquiv ha hs i n l).toLinearMap ↔ ∀ x, e (j(n) x) = j(l) x := by
   refine ⟨fun h x ↦ h.symm ▸ positiveStepExpansionEquiv_apply ha hs hz i hex n l x, fun h ↦ ?_⟩
-  apply LinearEquiv.toLinearMap_injective
   apply LinearMap.ext_on_range (span_range_positiveStepExpansion ha hs hz i hex n)
   intro x
   exact (h x).trans (positiveStepExpansionEquiv_apply ha hs hz i hex n l x).symm

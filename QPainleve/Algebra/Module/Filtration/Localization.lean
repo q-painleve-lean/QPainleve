@@ -142,6 +142,23 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
+private theorem X_smul_mem_positiveStep_add_one (i : Pos) (n : ℤ) (x : M)
+    (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
+  apply (mem_positiveStep ha hs).mpr
+  apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
+  exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
+
+/-- Each step of a single exhaustive positive row localizes to the original module. -/
+theorem isLocalizedModule_positiveStep
+    (hz : Function.Bijective fun x : M ↦ z • x) (i : Pos)
+    (hex : ⨆ n, F i n = ⊤) (n : ℤ) :
+    IsLocalizedModule (Submonoid.powers z) (positiveStep ha hs i n).subtype := by
+  rw [← show (⨅ _ : Unit, positiveStep ha hs i n) = positiveStep ha hs i n from iInf_const]
+  exact IsLocalizedModule.iInf_of_positive_shift
+    (P := fun _ : Unit ↦ positiveStep ha hs i) hz (fun _ ↦ antitone_positiveStep ha hs i)
+    (fun _ ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr hex)
+    (fun _ ↦ X_smul_mem_positiveStep_add_one ha hs i) (fun _ ↦ n)
+
 /-- After inverting the variable the simultaneous positive lattice is the
 whole ambient module. No finiteness of the individual steps is needed. -/
 theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
@@ -151,9 +168,6 @@ theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
   apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
   · exact antitone_positiveStep ha hs
   · exact fun i ↦ (iSup_positiveStep_eq_top_iff ha hs i).mpr (hex i)
-  · intro i n x hx
-    apply (mem_positiveStep ha hs).mpr
-    apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
-    exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
+  · exact X_smul_mem_positiveStep_add_one ha hs
 
 end QPainleve

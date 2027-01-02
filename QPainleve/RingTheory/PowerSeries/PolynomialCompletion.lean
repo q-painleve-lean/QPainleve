@@ -15,6 +15,8 @@ import TauCeti.RingTheory.TensorProduct.IsBaseChange
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.PowerSeries.Expansion
 import QPainleve.Algebra.Module.Projective.CompHom
+import QPainleve.RingTheory.AdicCompletion.Span
+import TauCeti.RingTheory.PowerSeries.Jacobson
 import TauCeti.RingTheory.AdicCompletion.Regular.Reduction
 import TauCeti.RingTheory.AdicCompletion.Finite
 import Mathlib.LinearAlgebra.TensorProduct.Projective
@@ -178,6 +180,20 @@ namespace Polynomial
 
 open scoped Pointwise
 open Submodule
+
+attribute [local instance] powerSeriesModuleAdicCompletion
+  isScalarTower_powerSeriesModuleAdicCompletion
+
+/-- Original sections generate the completion as soon as the completion
+itself is finite. -/
+theorem span_range_adicCompletionOf_eq_top_of_finite (R U : Type*) [CommRing R]
+    [AddCommGroup U] [Module R[X] U]
+    [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)] :
+    span R⟦X⟧ (Set.range (of (Ideal.span {(X : R[X])}) U)) = ⊤ := by
+  apply span_range_of_eq_top_of_finite (fg_span_singleton _) U
+  rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem,
+    show algebraMap R[X] R⟦X⟧ (X : R[X]) = PowerSeries.X from coe_X]
+  simp [PowerSeries.mem_jacobson_iff]
 
 variable (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R[X] M]
     [Module R M] [IsScalarTower R R[X] M]

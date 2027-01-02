@@ -15,8 +15,8 @@ import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 
 The image of the completed module pulls back to the image of the
 original module after inverting the parameter. No separatedness is
-required. For a regular parameter we also compute the pullback of
-the localized image of any submodule of the completion.
+required. A submodule of the completion is recovered from its localized
+image whenever it contains the kernel of localization.
 -/
 
 public section
@@ -60,21 +60,21 @@ theorem comap_range_localizedMap_of :
     rw [IsLocalizedModule.map_apply]
     exact LinearMap.mem_range_self _ _
 
-/-- For an injective realization of the completion, the pullback of a
-submodule inside its image is computed before inverting the parameter. -/
-theorem comap_map_localizedMap_of (hg : Function.Injective g)
-    (Q : Submodule R (AdicCompletion I U)) :
+/-- The pullback of the localized image of a submodule can be computed
+before inverting the parameter if the submodule contains the localization kernel. -/
+theorem comap_map_localizedMap_of (Q : Submodule R (AdicCompletion I U))
+    (hQ : LinearMap.ker g ≤ Q) :
     (Q.map g).comap j = (Q.comap (of I U)).map f := by
   have h : (Q.map g).comap j ≤ LinearMap.range f :=
     (comap_mono (LinearMap.map_le_range (p := Q))).trans (comap_range_localizedMap_of r f g).le
   rw [← Submodule.map_comap_eq_of_le h, ← Submodule.comap_comp, IsLocalizedModule.map_comp,
-    Submodule.comap_comp, Submodule.comap_map_eq_of_injective hg]
+    Submodule.comap_comp, Submodule.comap_map_eq_self hQ]
 
-/-- In the regular case the kernel is the image of the non-separated
-part of the original module. -/
-theorem ker_localizedMap_of (hr : IsSMulRegular U r) :
+/-- If the completion embeds in its localization, the kernel of the expanded
+map is the image of the non-separated part of the original module. -/
+theorem ker_localizedMap_of (hg : Function.Injective g) :
     LinearMap.ker j = (⨅ n : ℕ, I ^ n • (⊤ : Submodule R U)).map f := by
-  have hg := IsLocalizedModule.injective_of_isSMulRegular_powers g hr.adicCompletion
-  simpa only [Submodule.map_bot, comap_bot, ker_of] using comap_map_localizedMap_of r f g hg ⊥
+  simpa only [Submodule.map_bot, comap_bot, ker_of] using
+    comap_map_localizedMap_of r f g ⊥ (LinearMap.ker_eq_bot.mpr hg).le
 
 end AdicCompletion

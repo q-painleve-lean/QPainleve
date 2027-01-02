@@ -31,6 +31,26 @@ local notation "Pos" => {i // 0 < b i}
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
 
+section
+
+variable {G : ℤ → Submodule R M} {d : ℤ}
+    (h : ∀ n x, z • x ∈ G (n + d) ↔ x ∈ G n)
+
+/-- Multiplication by the coordinate transports any interval of a shifted row.
+This requires neither monotonicity nor a sign condition on the shift. -/
+def shiftSubquotientEquiv (hz : Function.Bijective fun x : M ↦ z • x)
+    (h : ∀ n x, z • x ∈ G (n + d) ↔ x ∈ G n) (n m : ℤ) :
+    (G n).Subquotient (G m) ≃ₗ[R] (G (n + d)).Subquotient (G (m + d)) :=
+  Subquotient.congr (LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz)
+    (map_equiv_eq_iff.mpr (h n)) (map_equiv_eq_iff.mpr (h m))
+
+@[simp] theorem shiftSubquotientEquiv_mk (n m : ℤ) (x : G n) :
+    shiftSubquotientEquiv hz h n m (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (⟨z • x.val, (h n x.val).mpr x.prop⟩ : G (n + d)) :=
+  Subquotient.congr_mk _ _ _ _
+
+end
+
 /-- A band on just the positive rows suffices to interpolate first jets. -/
 theorem surjective_restriction_positiveStep_of_positive
     {a e : Pos → ℤ} (he : ∀ i : Pos, a i + b i ≤ e i)

@@ -9,12 +9,8 @@ public import QPainleve.RingTheory.AdicCompletion.Punctured
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.Basic
-import QPainleve.RingTheory.AdicCompletion.Span
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
-import TauCeti.RingTheory.PowerSeries.Jacobson
-import Mathlib.RingTheory.Localization.Module
-import Mathlib.RingTheory.Localization.BaseChange
 
 /-! # Laurent expansions from completed polynomial modules -/
 
@@ -87,37 +83,26 @@ theorem injective_mk_one_puncturedCompletion (hr : IsSMulRegular U (X : R[X])) :
   IsLocalizedModule.injective_of_isSMulRegular_powers ι hr.adicCompletion
 
 /-- The obstruction to injectivity is the non-separated part of the model. -/
-theorem ker_puncturedExpansion (hr : IsSMulRegular U (X : R[X])) :
+theorem ker_puncturedExpansion (hg : Function.Injective (g)) :
     LinearMap.ker (puncturedExpansion f) =
       (⨅ n : ℕ, I ^ n • (⊤ : Submodule R[X] U)).map f :=
-  ker_localizedMap_of z f ι hr
+  ker_localizedMap_of z f ι hg
 
 variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
-
-/-- Original sections generate the completion as soon as the completion
-itself is finite. -/
-theorem span_range_adicCompletion_of_powerSeries (R U : Type*) [CommRing R]
-    [AddCommGroup U] [Module R[X] U]
-    [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)] :
-    span R⟦X⟧ (Set.range (of (Ideal.span {(X : R[X])}) U)) = ⊤ := by
-  apply span_range_of_eq_top_of_finite (fg_span_singleton _) U
-  rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem,
-    show algebraMap R[X] R⟦X⟧ (X : R[X]) = PowerSeries.X from coe_X]
-  simp [PowerSeries.mem_jacobson_iff]
 
 /-- The image of the original integral sections spans the completed lattice. -/
 theorem span_image_range_puncturedExpansion :
     span R⟦X⟧ (puncturedExpansion f '' Set.range f) = LinearMap.range (g) := by
   rw [← Set.range_comp, show puncturedExpansion f ∘ f = (g) ∘ (of I U) by
     ext x; exact puncturedExpansion_apply f x, Set.range_comp, ← Submodule.map_span,
-    span_range_adicCompletion_of_powerSeries, Submodule.map_top]
+    span_range_adicCompletionOf_eq_top_of_finite, Submodule.map_top]
 
 /-- The expansion spans on the punctured disc. No injectivity of the
 completion map or finiteness of the original model is needed. -/
 theorem span_range_puncturedExpansion :
     span R⸨X⸩ (Set.range (puncturedExpansion f)) = ⊤ := by
   refine top_unique (ge_of_eq (span_eq_top_of_isLocalizedModule R⸨X⸩
-    (.powers p) (g) (span_range_adicCompletion_of_powerSeries R U)) |>.trans (span_mono ?_))
+    (.powers p) (g) (span_range_adicCompletionOf_eq_top_of_finite R U)) |>.trans (span_mono ?_))
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
   exact ⟨f x, puncturedExpansion_apply f x⟩
 
@@ -141,7 +126,7 @@ def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V w
 
 /-- Membership in the projective lattice is detected on the original
 model, even when the map to the completion has a kernel. -/
-@[simp] theorem puncturedExpansion_mem_puncturedCompletionLattice (x : W) :
+@[simp↓] theorem puncturedExpansion_mem_puncturedCompletionLattice (x : W) :
     puncturedExpansion f x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range f :=
   SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
 
