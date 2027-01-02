@@ -106,6 +106,14 @@ def orientedFactor (m n : Multiplicative (Dual ℤ N)) : Rˣ :=
 @[simp] theorem orientedFactor_apply (m n : Multiplicative (Dual ℤ N)) :
     orientedFactor o h q m n = q ^ orientedTwist o h m.toAdd n.toAdd := (rfl)
 
+/-- The oriented factor set commutes with change of coefficients. -/
+theorem algebraMap_orientedFactor (S : Type*) [CommSemiring S] [Algebra R S]
+    (a b : Multiplicative (Dual ℤ N)) :
+    algebraMap R S (orientedFactor o h q a b : R) =
+      (orientedFactor o h (Units.map (algebraMap R S : R →* S) q) a b : S) := by
+  rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
+  rfl
+
 /-- Comparison of factor sets in a positive basis. -/
 theorem orientedFactor_eq (hb : b.orientation = o) (m n : Multiplicative (Dual ℤ N)) :
     orientedFactor o h q m n =
