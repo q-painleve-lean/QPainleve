@@ -59,6 +59,26 @@ can be tested together over a faithfully flat cover. -/
 
 namespace IsRayScalarFlag
 
+/-- Once some degree of a primitive row is stable, it suffices to check a single
+degree per intermediate stage, for an arbitrary ambient coaction. -/
+theorem stable_of_exists_of_stable_row {A : Type*} [CommSemiring A] [Algebra A R]
+    [Module A W] [IsScalarTower A R W] {D : ModuleDescent A R W}
+    (H : IsRayScalarFlag α w P t d C) (hw : IsPrimitive w)
+    (ha : ∀ χ : Dual ℤ N, D.CompatibleHom D (α (of (ofAdd χ))))
+    (hp : ∃ m, D.Stable (P m))
+    (hs : ∀ j, j ≠ 0 → j ≠ Fin.last r → ∃ n, D.Stable (C n j))
+    (k : ℤ) (j : Fin (r + 1)) : D.Stable (C k j) := by
+  obtain ⟨m, hm⟩ := hp
+  have hP := H.row_equivariant.stable_of_apply hw ha hm
+  by_cases h₀ : j = 0
+  · rw [h₀, (H.flag k).first]
+    exact hP _
+  by_cases hl : j = Fin.last r
+  · rw [hl, (H.flag k).last]
+    exact hP _
+  obtain ⟨n, hn⟩ := hs j h₀ hl
+  exact (H.equivariant j).stable_of_apply hw ha hn k
+
 local notation "ι" => TensorProduct.mk R S W 1
 
 variable {S} {B : ℤ → Fin (r + 1) → Submodule S (S ⊗[R] W)}
@@ -81,16 +101,9 @@ theorem stable_of_exists (hw : IsPrimitive w)
     (hs : ∀ j, j ≠ 0 → j ≠ Fin.last r → ∃ n, ModuleDescent.Stable δ (B n j))
     (k : ℤ) (j : Fin (r + 1)) :
     ModuleDescent.Stable δ (B k j) := by
-  by_cases h₀ : j = 0
-  · rw [h₀, (H.flag k).first]
-    exact ModuleDescent.stable_baseChange S _
-  by_cases hl : j = Fin.last r
-  · rw [hl, (H.flag k).last]
-    exact ModuleDescent.stable_baseChange S _
-  obtain ⟨n, hn⟩ := hs j h₀ hl
-  exact (H.equivariant j).stable_of_apply hw
+  exact H.stable_of_exists_of_stable_row hw
     (fun χ ↦ by simp only [baseChangeAction_of, ModuleDescent.compatibleHom_baseChange])
-    (n := n) hn k
+    ⟨0, ModuleDescent.stable_baseChange S _⟩ hs k j
 
 variable (S) (hw : IsPrimitive w) (α P t d)
 

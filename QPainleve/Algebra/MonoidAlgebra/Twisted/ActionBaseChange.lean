@@ -67,4 +67,17 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
   simp only [baseChangeAction_def, AlgHom.comp_apply]
   exact CentralBaseChange.intertwines_baseChangeAction R S ρ σ e h _
 
+/-- Scalar extension detects intertwiners as soon as it is injective
+on the underlying space of linear maps. -/
+theorem intertwines_baseChangeAction_iff {M' : Type*} [AddCommMonoid M'] [Module R M']
+    (σ : twistedMonoidAlgebra R G α →ₐ[R] Module.End R M')
+    (hi : Function.Injective (LinearMap.baseChange S :
+      (M →ₗ[R] M') → S ⊗[R] M →ₗ[S] S ⊗[R] M')) {e : M →ₗ[R] M'} :
+    (∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction hr ρ z)
+      (baseChangeAction hr σ z)) ↔ ∀ a, Function.Semiconj e (ρ a) (σ a) := by
+  refine ⟨fun h ↦ (CentralBaseChange.intertwines_baseChangeAction_iff R S ρ σ hi).mp
+    (fun z ↦ ?_), intertwines_baseChangeAction hr ρ σ e⟩
+  simpa only [baseChangeAction_def, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
+    AlgEquiv.symm_apply_apply] using h (baseChange α β hr z)
+
 end TauCeti.TwistedMonoidAlgebra

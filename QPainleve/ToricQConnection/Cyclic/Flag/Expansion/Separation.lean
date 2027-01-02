@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Separation
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Sections
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
 
 /-!
@@ -104,6 +105,25 @@ theorem iInf_baseChange_jointPreimage_eq_bot
   obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
   rw [he]
   exact iInf_baseChange_jointPreimage_eq_bot_of_isBaseChange D hf k j hk S
+
+/-- The cuts at one end detect universal vanishing of a family of
+subobjects on the coefficient scheme. A pure map to Laurent sections
+suffices, provided its images satisfy cofinal flag bounds. -/
+theorem forall_iInf_pulled_eq_bot_of_torusExpansion
+    (hm : letI := laurentModuleAt R M i
+      Module.Projective R[T;T⁻¹] Γ(M, U))
+    {κ : Type*} (k : κ → ι → ℤ) (j : κ → ∀ a, Fin (r a + 1))
+    (hk : ∀ a (n : ℤ), ∃ t, n ≤ k t a)
+    {N : (Spec (.of R)).Modules} [N.IsQuasicoherent]
+    {J : Type*} {P : J → Subobject N} (hP : ∀ s, (P s : (Spec (.of R)).Modules).IsQuasicoherent)
+    (h : letI := sectionsBaseModule R M U
+      ∃ f : moduleSpecΓFunctor.obj N →ₗ[R] Γ(M, U), f.IsPure ∧ ∀ t, ∃ s,
+        (LinearMap.range (moduleSpecΓFunctor.map (P s).arrow).hom).map f ≤ cut((k t),(j t))) :
+    ∀ ⦃T : Scheme.{u}⦄ (g : T ⟶ Spec (.of R)), (⨅ s, pulled g (P s)) = ⊥ := by
+  let := sectionsBaseModule R M U
+  obtain ⟨f, hf, he⟩ := h
+  exact forall_iInf_pulled_eq_bot_of_isPure hP hf he fun S _ _ ↦
+    iInf_baseChange_jointPreimage_eq_bot R i D hp hm k j hk S
 
 local notation "lat(" a "," k "," j ")" => Submodule.restrictScalars R
   (ProjectiveLattice.toSubmodule (lattice (D a) (k a) (j a)))

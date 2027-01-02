@@ -18,6 +18,17 @@ public section
 
 open scoped TensorProduct
 
+/-- Finite projectivity descends along a faithfully flat extension
+without any constancy assumption on the rank. -/
+theorem Module.finite_projective_of_baseChange {R S M : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
+    [AddCommGroup M] [Module R M] [Module.Finite S (S ⊗[R] M)]
+    [Module.Projective S (S ⊗[R] M)] : Module.Finite R M ∧ Module.Projective R M := by
+  have := Module.finitePresentation_of_projective S (S ⊗[R] M)
+  have : Module.FinitePresentation R M :=
+    .of_finitePresentation_tensorProduct_of_faithfullyFlat S
+  exact ⟨inferInstance, Module.Projective.of_projective_tensorProduct R M S⟩
+
 /-- If a faithfully flat base change of a module is finite projective of constant
 rank `r`, the original module is finite projective of the same rank. -/
 theorem Module.finite_projective_rank_of_baseChange {R S M : Type*}
@@ -27,10 +38,7 @@ theorem Module.finite_projective_rank_of_baseChange {R S M : Type*}
     (h : ∀ p : PrimeSpectrum S, Module.rankAtStalk (S ⊗[R] M) p = r) :
     Module.Finite R M ∧ Module.Projective R M ∧ ∀ p : PrimeSpectrum R,
       Module.rankAtStalk M p = r := by
-  have := Module.finitePresentation_of_projective S (S ⊗[R] M)
-  have : Module.FinitePresentation R M :=
-    .of_finitePresentation_tensorProduct_of_faithfullyFlat S
-  have := Module.Projective.of_projective_tensorProduct R M S
-  refine ⟨inferInstance, this, ?_⟩
+  obtain ⟨hf, hp⟩ := Module.finite_projective_of_baseChange (R := R) (S := S) (M := M)
+  refine ⟨hf, hp, ?_⟩
   exact funext_iff.mp ((TauCeti.Module.rankAtStalk_tensorProduct_eq_iff_of_comap_surjective
     (PrimeSpectrum.comap_surjective_of_faithfullyFlat (B := S)) (n := r)).mp (funext h))

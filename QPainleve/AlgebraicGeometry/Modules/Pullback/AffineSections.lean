@@ -54,3 +54,28 @@ theorem fromSpecPullbackSectionsEquivBaseChange_one_tmul (x : Γ(M, U)) :
   exact φ.moduleSpecΓPullbackIso_hom_one_tmul _ _
 
 end AlgebraicGeometry.Scheme.Modules
+
+namespace CommRingCat.Hom
+
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+/-- The range of the pulled back map is the image of the scalar extension
+of the range. Quasi-coherence of the source suffices. -/
+@[simp]
+theorem map_range_moduleSpecΓPullback {R S : CommRingCat.{u}} (φ : R ⟶ S)
+    {M N : (Spec R).Modules} [M.IsQuasicoherent] (f : M ⟶ N) :
+    (dsimp% (letI := φ.hom.toAlgebra;
+      ((LinearMap.range (moduleSpecΓFunctor.map f).hom).baseChange S).map
+        ((φ.moduleSpecΓPullback.app N).hom))) =
+      LinearMap.range (moduleSpecΓFunctor.map ((pullback (Spec.map φ)).map f)).hom := by
+  let := φ.hom.toAlgebra
+  have he := φ.moduleSpecΓPullback.naturality f
+  simp only [Functor.comp_map] at he
+  erw [← LinearMap.range_baseChange, ← LinearMap.range_comp]
+  change LinearMap.range (((ModuleCat.extendScalars φ.hom).map (moduleSpecΓFunctor.map f) ≫
+    φ.moduleSpecΓPullback.app N).hom) = _
+  rw [he, ModuleCat.hom_comp, LinearMap.range_comp_of_range_eq_top]
+  rw [← φ.moduleSpecΓPullbackIso_hom]
+  exact ModuleCat.range_eq_top_of_epi _
+
+end CommRingCat.Hom
