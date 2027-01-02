@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Semilinear.Projection
