@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Relative
 public import QPainleve.ToricQConnection.Cyclic.Flag.Factor
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
 
 /-!
 # Relative q-connections with cyclic flags at both ends
@@ -162,6 +163,29 @@ theorem mem_chartRange_iff (x : H(E)) :
   have := E.connection.sheaf.property.2
   rw [← torusExpansion_mem_formalChart_iff, E.chart]
   simp only [mem_step, expansion_apply, CyclicEndFlag.lattice_zero, CyclicEndFlag.stage_last]
+
+/-- All components at one end span simultaneously. The predicate may
+describe the end either by equality or by excluding the opposite end. -/
+theorem span_range_pi_expansion {p : (Σ k, ι k) → Prop} (hp : ∀ b, p b ↔ b.1 = i) :
+    Submodule.span R⸨X⸩ (Set.range (LinearMap.pi
+      (φ := fun b : Subtype p ↦ V(E,b.val.1,b.val.2))
+      (fun b ↦ E.expansion b.val.1 b.val.2))) = ⊤ :=
+  span_range_pi_torusExpansionComponents R (A := fun k j ↦ V(E,k,j)) i
+    (E.decomp i).toLinearMap (E.decomp i).surjective hp
+    (fun b ↦ E.expansion b.val.1 b.val.2) fun j x ↦ E.expansion_apply i j x
+
+/-- The chart bound is a simultaneous bound on the same fibre of labels. -/
+theorem mem_chartRange_iff_forall {p : (Σ k, ι k) → Prop}
+    (hp : ∀ b, p b ↔ b.1 = i) (x : H(E)) :
+    x ∈ chartRange R M(E) i ↔ ∀ b, p b →
+      x ∈ (E.factor b.1 b.2).flag.expansionStep (E.expansion b.1 b.2) 0
+        (Fin.last (r b.1 b.2)) := by
+  rw [E.mem_chartRange_iff]
+  simp only [hp, Sigma.forall, step_eq_expansionStep]
+  constructor
+  · rintro h _ j rfl
+    exact h j
+  · exact fun h j ↦ h i j rfl
 
 end CyclicConnection
 

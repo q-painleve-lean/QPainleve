@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import QPainleve.Algebra.BigOperators.Finset.Int
 
 /-! # Weighted indices of equivariant ray filtrations at field-valued points -/
 
@@ -47,16 +46,15 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
         LinearMap.range (filtrationDiagonal G a)) ∧
       (filtrationDiagonal G a).index = e - ∑ i, a i * (d i : ℤ) := by
   have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
-  obtain ⟨hk, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange a
-    (d := fun i _ ↦ d i) (fun i ↦ (ha i).antitoneOn _)
+  exact H.finite_and_index_filtrationDiagonal_baseChange_of_grade_rank hr a
+    (fun i ↦ (ha i).antitoneOn _)
     (fun i ↦ flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i))
     (fun i j _ ↦ finite_grade_of_lattice_shifts (hshift i) (hu i) j)
     (fun i j _ ↦ by
       obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P i) (hshift i) (hu i) j
-      exact Module.Flat.of_linearEquiv E.symm)
+      exact Module.Flat.of_linearEquiv E.symm) K
     (fun i j _ ↦ by
       rw [rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i) j]
-      exact hd i) K
-  exact ⟨hk, hq, hidx.trans (Finset.interval_index_min (c := c) (d := d) hr a)⟩
+      exact hd i _)
 
 end QPainleve.IntegralTorus

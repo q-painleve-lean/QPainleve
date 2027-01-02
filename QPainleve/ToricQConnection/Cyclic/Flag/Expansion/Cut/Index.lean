@@ -7,8 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rank
-import QPainleve.Algebra.BigOperators.Finset.Int
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 
 /-!
 # Degree and the relative diagonal condition
@@ -148,21 +146,20 @@ theorem finite_and_index_filtrationDiagonal_cutRow_baseChange_of_iso
   obtain ⟨n, hn⟩ := (eventually_surjective_filtrationDiagonal_cutRow_sub R D π s k).exists
   let l := lo(n)
   obtain ⟨hf, hp⟩ := finite_projective_intersectionStep_cutRow R D π s l hn
-  have hgr := finite_projective_rankAtStalk_cutRow_grade R D π s
-  have hfl (b : I) (j : ℤ) : Flat R ((P b j).Subquotient (P b (j + 1))) := by
-    have := (hgr b j).2.1
-    infer_instance
-  have ha := cutRow_antitone R D π s
-  have hq (b : I) (j : ℤ) : Flat R (Γ(V.obj, U(R)) ⧸ P b j) :=
-    flat_quotient_of_flat_grades (ha b) (iSup_cutRow R D π s b) (fun u _ ↦ hfl b u)
-  obtain ⟨hk, hc, hi⟩ := finite_and_index_filtrationDiagonal_baseChange
-    hn hf inferInstance c (fun b ↦ (ha b).antitoneOn _) (fun b ↦ hq b _)
-    (fun b j _ ↦ (hgr b j).1) (fun b j _ ↦ hfl b j) K
+  obtain ⟨hk, hc, hi⟩ := finite_and_index_filtrationDiagonal_baseChange_of_grade_rank_of_iSup_eq_top
+    (cutRow_antitone R D π s) (iSup_cutRow R D π s) hn hf inferInstance c
+    (fun b j _ ↦ by
+      have := (finite_projective_rankAtStalk_cutRow_grade R D π s b j).2.1
+      infer_instance)
+    (fun b j _ ↦ (finite_projective_rankAtStalk_cutRow_grade R D π s b j).1)
+    (fun b j _ ↦ by
+      have := (finite_projective_rankAtStalk_cutRow_grade R D π s b j).2.1
+      infer_instance) K
+    (fun b j _ ↦ (finite_projective_rankAtStalk_cutRow_grade R D π s b j).2.2 _)
   refine ⟨hk, hc, hi.trans ?_⟩
-  have h := rankAtStalk_intersectionStep_cutRow_eq R D π s k V g l hn x
-  simp only [sub_mul, Finset.sum_sub_distrib, sub_sub_eq_add_sub] at h ⊢
-  have hrow b j y := (hgr b j).2.2 y
-  simpa only [hrow] using Finset.interval_index_min (d := w) (c := l) h c
+  rw [rankAtStalk_intersectionStep_cutRow_eq R D π s k V g l hn x]
+  simp only [l, sub_mul, Finset.sum_sub_distrib]
+  abel
 
 end
 

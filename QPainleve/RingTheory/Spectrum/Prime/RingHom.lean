@@ -22,4 +22,16 @@ theorem _root_.AlgHom.comap_mem_range_comap_algebraMap {R S A : Type*}
   rw [← comap_comp_apply]
   exact congrArg (fun g : R →+* A ↦ comap g p) f.comp_algebraMap
 
+universe u
+
+/-- A predicate on the spectrum holds everywhere if and only if it
+holds at the point of every field-valued algebra over the ring. -/
+theorem forall_iff_forall_comap_bot {R : Type u} [CommRing R] (P : PrimeSpectrum R → Prop) :
+    (∀ x, P x) ↔ ∀ (K : Type u) [Field K] [Algebra R K],
+      P (comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩) := by
+  refine ⟨fun h _ _ _ ↦ h _, fun h x ↦ ?_⟩
+  have he : comap (algebraMap R x.asIdeal.ResidueField) ⟨⊥, Ideal.isPrime_bot⟩ = x :=
+    Set.mem_singleton_iff.mp ((PrimeSpectrum.residueField_comap x).le ⟨_, rfl⟩)
+  exact he ▸ h x.asIdeal.ResidueField
+
 end PrimeSpectrum
