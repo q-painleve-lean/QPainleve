@@ -49,9 +49,6 @@ local notation "S" => FiniteLocallyFreeSheaf.pullback shiftQ
 
 open scoped TorusAtZero
 
-local instance (M : (projectiveLine R).Modules) :
-    IsScalarTower R R[T;T⁻¹] Γ(M, U) := isScalarTower_laurentModule R M 0
-
 local notation "Ops(" V ")" =>
   {B : Operators q (Module.End R Γ(V, U)) //
     Algebra.lsmul R R Γ(V, U) (T 1 : R[T;T⁻¹]) = B.X.val}

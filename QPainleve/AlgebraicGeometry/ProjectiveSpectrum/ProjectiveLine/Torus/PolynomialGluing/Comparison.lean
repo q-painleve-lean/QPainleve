@@ -111,6 +111,17 @@ theorem existsUnique_iso_pullbackLaurent_iff :
     (L.pullbackLaurentEquiv_apply S hf ht)]
   simpa only [LinearEquiv.coe_toLinearMap, pullbackLaurentEquiv_image_chartRange] using he
 
+/-- The comparison prescribed on the Laurent module extends uniquely
+exactly when the target is the base change of the source lattice pair. -/
+theorem existsUnique_iso_pullbackLaurent_iff_baseChange_eq :
+    (∃! φ : V ≅ E(S,K), ∀ x,
+      K.gluedLaurentEquiv (φ.hom.app U(S) (L.pullbackLaurent S x)) = f x) ↔
+      L.baseChange S hf ht = K := by
+  rw [existsUnique_iso_pullbackLaurent_iff S L hf ht K]
+  simp only [← L.coe_baseChange_chart S hf ht]
+  exact ⟨fun h ↦ PolynomialLattices.ext fun i ↦ SetLike.coe_injective (h i),
+    fun h i ↦ by rw [h]⟩
+
 variable (hc : ∀ i, (Submodule.span S (f '' (L.chart i : Set M)) : Set N) = K.chart i)
 
 /-- The comparison between pullback of a gluing and gluing the two
