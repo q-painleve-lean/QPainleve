@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Point
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-import TauCeti.Algebra.Category.ModuleCat.Equivalence
 
 /-! # Joint separation on geometric fibres
 
@@ -50,10 +49,8 @@ theorem jointlySeparated_iff_sections :
           (G K) (pulled x (P i n)).arrow))) = ⊥ := by
   rw [jointlySeparated_iff]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun x ↦ ?_
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  rw [← ((G K).asEquivalence.symm.subobjectOrderIsoSubmodule ((pullback x).obj M)).injective.eq_iff]
-  simp only [OrderIso.map_iInf, OrderIso.map_bot, Equivalence.subobjectOrderIsoSubmodule_apply]
-  rfl
+  simpa only [iInf_prod] using
+    iInf_eq_bot_iff_iInf_range_eq_bot (fun a : I × ℤ ↦ pulled x (P a.1 a.2))
 
 theorem JointlySeparated.baseChange (h : JointlySeparated P) (f : T ⟶ Y) :
     JointlySeparated (fun i n ↦ pulled f (P i n)) := by

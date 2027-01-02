@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import QPainleve.RingTheory.Flat.ModuleDescent.Hom
 import TauCeti.RingTheory.Flat.SubmoduleDescent
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
@@ -114,6 +113,17 @@ theorem Stable.span_image_comap (hP : D.Stable P) {W : Type*} [AddCommGroup W] [
 @[simp] theorem Stable.extend_contract (hP : D.Stable P) :
     D.extend ((P.restrictScalars R).submoduleOf D.descended) = P :=
   hP.span_image_comap D.isBaseChange D.coaction_coe_descended
+
+/-- The comparison with the given module identifies the extension of a
+contracted stable submodule with the original submodule. -/
+theorem Stable.baseChange_contract (hP : D.Stable P) :
+    ((P.restrictScalars R).submoduleOf D.descended).baseChange S =
+      P.comap D.baseChangeEquiv.toLinearMap := by
+  apply map_injective_of_injective (f := D.baseChangeEquiv.toLinearMap)
+    D.baseChangeEquiv.injective
+  rw [map_comap_eq_of_surjective D.baseChangeEquiv.surjective]
+  refine Eq.trans ?_ hP.extend_contract
+  rw [baseChangeEquiv_def, extend_eq_span, D.isBaseChange.span_image_eq_map_baseChange]
 
 /-- Stability is equivalent to generation by descended elements over a flat extension. -/
 theorem stable_iff_extend_contract (D : ModuleDescent R S M) (P : Submodule S M) :

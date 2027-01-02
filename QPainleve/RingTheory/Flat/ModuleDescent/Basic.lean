@@ -101,6 +101,9 @@ theorem isBaseChange [Module.Flat R S] : IsBaseChange S D.descended.subtype := b
 noncomputable def baseChangeEquiv [Module.Flat R S] : S ⊗[R] D.descended ≃ₗ[S] M :=
   D.isBaseChange.equiv
 
+/-- The comparison is the equivalence induced by inclusion of fixed elements. -/
+theorem baseChangeEquiv_def [Module.Flat R S] : D.baseChangeEquiv = D.isBaseChange.equiv := by rfl
+
 @[simp] theorem baseChangeEquiv_tmul [Module.Flat R S] (s : S) (x : D.descended) :
     D.baseChangeEquiv (s ⊗ₜ[R] x) = s • (x : M) :=
   D.isBaseChange.equiv_tmul s x
