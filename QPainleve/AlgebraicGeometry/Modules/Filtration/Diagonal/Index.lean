@@ -103,21 +103,24 @@ theorem HasDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
 
 end NegativeGrades
 
+/-- An epic cut of the expected rank may be used in place of a uniform bound.
+Only grades strictly below the cut need to have the indicated ranks. -/
+theorem hasDiagonalIndex_of_cut (c : I → ℤ)
+    (hg : ∀ i n, n < c i → isVectorBundleOfRank Y (d i)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+    {r : ℕ} (hc : HasDiagonalRank (fun i ↦ P i (c i)) r)
+    (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
+  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
+  refine ⟨n, _, hc.lower ha hn (d := d) (fun i j hj ↦ hg i j (Finset.mem_Ico.mp hj).2), ?_⟩
+  rw [Nat.cast_add, hr, Finset.interval_index d hn]
+  simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]
+
 section AllGrades
 
 variable (hg : ∀ i n, isVectorBundleOfRank Y (d i)
   (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 include ha hg
-
-/-- An epic cut of the expected rank may be used in place of a uniform bound. -/
-theorem hasDiagonalIndex_of_cut (c : I → ℤ) {r : ℕ}
-    (hc : HasDiagonalRank (fun i ↦ P i (c i)) r)
-    (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
-  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
-  refine ⟨n, _, hc.lower ha hn (d := d) (fun i j _ ↦ hg i j), ?_⟩
-  rw [Nat.cast_add, hr, Finset.interval_index d hn]
-  simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]
 
 /-- One bound works for every requested cut. Each sufficiently low interval
 restriction is a map between bundles of the asserted rank difference.
