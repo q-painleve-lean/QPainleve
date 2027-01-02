@@ -84,11 +84,12 @@ theorem isBaseChange_toSpanSubquotient_of_positive_character
     IsBaseChange S (toSpanSubquotient S f (intersectionStep F c) (intersectionStep F l)) := by
   intro F
   rw [intersectionStep_def, intersectionStep_def]
-  apply hsc.toSpanSubquotient_iInf _ _
+  apply IsBaseChange.toSpanSubquotient_iInf
     (independentLifts_of_positive_character hD hi heq hanti m hm c l)
   · intro i h
     have := hp i h
     exact (heq i).flat_quotient (hanti i) (hex i h) (hu i h) (c i)
+  · exact fun _ _ ↦ hsc.1.injOn
   · intro i h k
     exact ((le_total (c i) (l i)).elim (fun t ↦ k (hanti i t)) (fun t ↦ h (hanti i t))).elim
 
