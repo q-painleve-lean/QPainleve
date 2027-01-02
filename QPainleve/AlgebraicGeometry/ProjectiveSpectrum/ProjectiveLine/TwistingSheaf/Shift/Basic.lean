@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 import TauCeti.AlgebraicGeometry.Modules.Linear
 import all TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling

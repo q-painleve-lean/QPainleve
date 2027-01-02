@@ -111,6 +111,17 @@ theorem existsUnique_iso_pullbackLaurent_iff :
     (L.pullbackLaurentEquiv_apply S hf ht)]
   simpa only [LinearEquiv.coe_toLinearMap, pullbackLaurentEquiv_image_chartRange] using he
 
+/-- The comparison prescribed on the Laurent module extends uniquely
+exactly when the target is the base change of the source lattice pair. -/
+theorem existsUnique_iso_pullbackLaurent_iff_baseChange_eq :
+    (∃! φ : V ≅ E(S,K), ∀ x,
+      K.gluedLaurentEquiv (φ.hom.app U(S) (L.pullbackLaurent S x)) = f x) ↔
+      L.baseChange S hf ht = K := by
+  rw [existsUnique_iso_pullbackLaurent_iff S L hf ht K]
+  simp only [← L.coe_baseChange_chart S hf ht]
+  exact ⟨fun h ↦ PolynomialLattices.ext fun i ↦ SetLike.coe_injective (h i),
+    fun h i ↦ by rw [h]⟩
+
 variable (hc : ∀ i, (Submodule.span S (f '' (L.chart i : Set M)) : Set N) = K.chart i)
 
 /-- The comparison between pullback of a gluing and gluing the two
@@ -130,6 +141,19 @@ def pullbackIso : V ≅ E(S,K) :=
       K.gluedLaurentEquiv y := by
   rw [← L.gluedLaurentEquiv_pullbackIso_hom_app S hf ht K hc,
     Iso.modules_inv_hom_id_app_apply]
+
+/-- On each original generator the comparison recovers the prescribed module map. -/
+@[simp↓] theorem pullbackIso_hom_app_pullbackLaurent (x : M) :
+    (L.pullbackIso S hf ht K hc).hom.app U(S) (L.pullbackLaurent S x) =
+      K.gluedLaurentEquiv.symm (f x) := by
+  rw [LinearEquiv.eq_symm_apply, gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
+
+/-- The inverse sends images of original coordinates back to their pullback sections. -/
+@[simp↓] theorem pullbackIso_inv_app_gluedLaurentEquiv_symm (x : M) :
+    (L.pullbackIso S hf ht K hc).inv.app U(S) (K.gluedLaurentEquiv.symm (f x)) =
+      L.pullbackLaurent S x := by
+  rw [← L.pullbackIso_hom_app_pullbackLaurent S hf ht K hc]
+  exact (L.pullbackIso S hf ht K hc).modules_hom_inv_id_app_apply U(S) _
 
 section
 
@@ -153,14 +177,11 @@ original Laurent module. All four arrows here are maps of bundles. -/
     (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree S
       ((torusLatticeEquivalence S).inverse.obj K'.toTorusLattices).property)
   intro x
-  have h₂ : (L.pullbackIso S hf ht K hc).hom.app U(S) (L.pullbackLaurent S x) =
-      K.gluedLaurentEquiv.symm (f x) := by
-    rw [LinearEquiv.eq_symm_apply, gluedLaurentEquiv_pullbackIso_hom_app,
-      pullbackLaurentEquiv_apply]
   apply K'.gluedLaurentEquiv.injective
   rw [Hom.comp_app, ConcreteCategory.comp_apply, Hom.comp_app, ConcreteCategory.comp_apply,
-    pullbackLaurent_naturality S L L' φ, h₂, gluedLaurentEquiv_pullbackIso_hom_app,
-    pullbackLaurentEquiv_apply, h]
+    pullbackLaurent_naturality S L L' φ,
+    L.pullbackIso_hom_app_pullbackLaurent S hf ht K hc,
+    gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply, h]
 
 end
 

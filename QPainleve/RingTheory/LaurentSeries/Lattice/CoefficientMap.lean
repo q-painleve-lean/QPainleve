@@ -102,4 +102,29 @@ def coefficientEquiv : S⟦X⟧ ⊗[R⟦X⟧] L.toSubmodule ≃ₗ[S⟦X⟧] Q :
     f.liftLaurentCoefficients L.toSubmodule ((L.coefficientEquiv hf he).symm x) = x := by
   rw [← L.coe_coefficientEquiv_apply hf he, LinearEquiv.apply_symm_apply]
 
+include hf in
+/-- After a coefficient extension of the punctured module, the induced
+map identifies the tensor product of the original projective lattice
+with a given submodule precisely when its image generates that submodule. -/
+theorem existsUnique_equiv_liftLaurentCoefficients_iff :
+    (∃! e : S⟦X⟧ ⊗[R⟦X⟧] L.toSubmodule ≃ₗ[S⟦X⟧] Q,
+      ∀ x, (e x : V) = f.liftLaurentCoefficients L.toSubmodule x) ↔
+      Submodule.span S⟦X⟧ (f '' L) = Q := by
+  constructor
+  · rintro ⟨e, he, -⟩
+    let P := Submodule.span S⟦X⟧ (f '' L)
+    let d := L.coefficientEquiv hf (Q := P) rfl
+    have h : Subtype.val ∘ d = (Subtype.val ∘ e : _ → V) := by
+      funext x
+      exact (L.coe_coefficientEquiv_apply hf rfl x).trans (he x).symm
+    apply SetLike.coe_injective
+    have h' := congrArg Set.range h
+    rwa [d.surjective.range_comp, e.surjective.range_comp,
+      Subtype.range_coe, Subtype.range_coe] at h'
+  · intro h
+    refine ⟨L.coefficientEquiv hf h, L.coe_coefficientEquiv_apply hf h, fun e he ↦ ?_⟩
+    apply LinearEquiv.ext
+    intro x
+    exact Subtype.ext ((he x).trans (L.coe_coefficientEquiv_apply hf h x).symm)
+
 end TauCeti.ProjectiveLattice

@@ -106,6 +106,10 @@ def gluedConnection : Γ(E(K), U) ≃ₗ[Γ(P, U)] Γ(σL, U) :=
   rw [gluedConnection, qShiftTorusConnectionEquiv_symm_symm_apply]
   rfl
 
+@[simp] theorem gluedConnection_symm_toLinearMap :
+    (L.gluedConnection K f hf).symm.toLinearMap = L.gluedLinearization K f := by
+  exact LinearMap.ext (L.gluedConnection_symm_apply K f hf)
+
 @[simp] theorem gluedConnection_gluedLinearization (z : Γ(σL, U)) :
     L.gluedConnection K f hf (L.gluedLinearization K f z) = z := by
   rw [← gluedConnection_symm_apply L K f hf, LinearEquiv.apply_symm_apply]
