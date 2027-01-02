@@ -113,15 +113,17 @@ def cokernelFiltrationDiagonalEquiv :
     ((∀ i, M ⧸ P i (c i)) ⧸ range (filtrationDiagonal P c)) ≃ₗ[R] Cohomology E 1 := by
   let := act
   have := tower
-  exact (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
-    (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv
+  exact (L).cokernelFiltrationDiagonalEquivCohomologyOne P c pos h₀ h₁ su sv
 
 theorem cokernelFiltrationDiagonalEquiv_def :
     letI := act
     letI := tower
     cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c =
       (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
-        (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv := by rfl
+        (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv := by
+  let := act
+  have := tower
+  exact (L).cokernelFiltrationDiagonalEquivCohomologyOne_def P c pos h₀ h₁ su sv
 
 attribute [local instance] Scheme.algebraOfOver
 
@@ -136,8 +138,7 @@ theorem cokernelFiltrationDiagonalEquiv_mk (w z : M) (y : ∀ i, M ⧸ P i (c i)
         ((L).gluedLaurentEquiv.symm (z - w)) := by
   let := act
   have := tower
-  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
-  exact (L).cokernelEquivCohomologyOne_mk A pos h₀ h₁ su sv w z y hw
+  exact (L).cokernelFiltrationDiagonalEquivCohomologyOne_mk P c pos h₀ h₁ su sv w z y hw
     (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i)))
 
 /-- The inverse sends a boundary to the principal parts of its Laurent
@@ -150,9 +151,8 @@ section on the negative rays, with zero entries on the positive rays. -/
           if x (v i) < 0 then (P i (c i)).mkQ ((L).gluedLaurentEquiv s) else 0) := by
   let := act
   have := tower
-  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.symm_trans_apply,
-    PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
-    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+  rw [cokernelFiltrationDiagonalEquiv,
+    PolynomialLattices.cokernelFiltrationDiagonalEquivCohomologyOne_symm_boundary]
   congr 1
   funext i
   have := hb i
@@ -163,8 +163,7 @@ theorem surjective_filtrationDiagonal_iff_cohomologyOne :
     Surjective (filtrationDiagonal P c) ↔ Subsingleton (Cohomology E 1) := by
   let := act
   have := tower
-  rw [filtrationDiagonal_def]
-  exact (L).surjective_iff_subsingleton_cohomologyOne A pos h₀ h₁ su sv
+  exact (L).surjective_filtrationDiagonal_iff_subsingleton_cohomologyOne P c pos h₀ h₁ su sv
 
 /-- All weaker bounds than the reference cut have vanishing first cohomology. -/
 theorem subsingleton_cohomologyOne_of_le (hc : c ≤ d) :

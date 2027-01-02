@@ -137,7 +137,7 @@ theorem eventually_rankAtStalk_intersectionStep_cutRow (g : E(k) ⊗ 𝒪(1) ≅
     ∀ᶠ n : ℤ in atTop, ∀ x : PrimeSpectrum R,
       (rankAtStalk (intersectionStep P shift(e,n)) x : ℤ) =
         fiberDegree V x + fiberRank V x * n := by
-  filter_upwards [eventually_rankAtStalk_twist V g] with n hn
+  filter_upwards [eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add_of_iso V g] with n hn
   obtain ⟨f⟩ := nonempty_iso_shift R D π s k e n
   let u := (cohomologyBaseLinearEquivOfIso R f 0).trans
     (cohomologyZeroEquivIntersectionStep R D π s shift(e,n))

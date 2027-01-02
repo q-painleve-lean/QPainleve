@@ -50,8 +50,8 @@ theorem eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add :
 
 /-- The sections of a bundle whose twist by one is the given bundle have
 eventual rank equal to the fibre degree plus the twist times the fibre rank. -/
-theorem eventually_rankAtStalk_twist {B : (projectiveLine R).Modules}
-    (g : B ⊗ 𝒪(R,1) ≅ E.obj) :
+theorem eventually_rankAtStalk_cohomology_zero_eq_fiberDegree_add_of_iso
+    {B : (projectiveLine R).Modules} (g : B ⊗ 𝒪(R,1) ≅ E.obj) :
     ∀ᶠ n : ℤ in atTop, ∀ x : PrimeSpectrum R,
       (rankAtStalk (R := R) (Cohomology (B ⊗ 𝒪(R,n)) 0) x : ℤ) =
         fiberDegree E x + fiberRank E x * n := by

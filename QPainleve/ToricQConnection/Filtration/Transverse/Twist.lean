@@ -151,7 +151,8 @@ theorem cokernelFiltrationDiagonalEquivCohomologyOneTwist_def :
   let := act
   have := tower
   unfold cokernelFiltrationDiagonalEquivCohomologyOneTwist transverseTwistIso
-  erw [IsDiagonal.cokernelFiltrationDiagonalEquivTwist_def, cokernelFiltrationDiagonalEquiv_def]
+  erw [IsDiagonal.cokernelFiltrationDiagonalEquivTwist_def, cokernelFiltrationDiagonalEquiv_def,
+    PolynomialLattices.cokernelFiltrationDiagonalEquivCohomologyOne_def]
 
 /-- Transporting a twisted class to the shifted cut recovers the original obstruction. -/
 @[simp]
@@ -162,7 +163,8 @@ theorem cohomologyMap_transverseTwistIso_hom_cokernelFiltrationDiagonalEquivCoho
       cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c' z := by
   let := act
   have := tower
-  erw [cokernelFiltrationDiagonalEquiv_def]
+  erw [cokernelFiltrationDiagonalEquiv_def,
+    ← PolynomialLattices.cokernelFiltrationDiagonalEquivCohomologyOne_def]
   exact IsDiagonal.cohomologyMap_twistIso_hom_cokernelFiltrationDiagonalEquivTwist
     hs hL c r s hb su sv z
 
@@ -175,7 +177,8 @@ theorem cohomologyMap_transverseTwistIso_hom_cokernelFiltrationDiagonalEquivCoho
         z := by
   let := act
   have := tower
-  erw [cokernelFiltrationDiagonalEquiv_def]
+  erw [cokernelFiltrationDiagonalEquiv_def,
+    ← PolynomialLattices.cokernelFiltrationDiagonalEquivCohomologyOne_def]
   exact IsDiagonal.cokernelFiltrationDiagonalEquiv_symm_twistIso_hom hs hL c r s hb su sv z
 
 attribute [local instance] Scheme.algebraOfOver

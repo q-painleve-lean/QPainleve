@@ -174,6 +174,46 @@ theorem cohomologyZeroEquivIntersectionStep_def :
   rw [LinearEquiv.eq_symm_apply, ← cohomologyZeroEquivIntersectionStep_apply L F c p hu hv,
     LinearEquiv.apply_symm_apply]
 
+variable (su : Surjective (LinearMap.pi fun i : Subtype p ↦ (F i (c i)).mkQ))
+    (sv : Surjective (LinearMap.pi fun i : {i // ¬p i} ↦ (F i (c i)).mkQ))
+
+/-- When the chart conditions are given by a cut, the cokernel of the
+filtration diagonal is first cohomology. -/
+def cokernelFiltrationDiagonalEquivCohomologyOne :
+    ((∀ i, M ⧸ F i (c i)) ⧸ range (filtrationDiagonal F c)) ≃ₗ[R] Cohomology E 1 :=
+  Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def F c)) ≪≫ₗ
+    L.cokernelEquivCohomologyOne A p hu hv su sv
+
+theorem cokernelFiltrationDiagonalEquivCohomologyOne_def :
+    L.cokernelFiltrationDiagonalEquivCohomologyOne F c p hu hv su sv =
+      Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def F c)) ≪≫ₗ
+        L.cokernelEquivCohomologyOne A p hu hv su sv := by rfl
+
+theorem cokernelFiltrationDiagonalEquivCohomologyOne_mk (w z : M) (y : ∀ i, M ⧸ F i (c i))
+    (hw : ∀ i, p i → (F i (c i)).mkQ w = y i) (hz : ∀ i, ¬p i → (F i (c i)).mkQ z = y i) :
+    L.cokernelFiltrationDiagonalEquivCohomologyOne F c p hu hv su sv (Submodule.Quotient.mk y) =
+      mayerVietorisBoundaryLinear E D(0) D(1) hU (L.gluedLaurentEquiv.symm (z - w)) := by
+  rw [cokernelFiltrationDiagonalEquivCohomologyOne_def, LinearEquiv.trans_apply,
+    Submodule.quotEquivOfEq_mk]
+  exact L.cokernelEquivCohomologyOne_mk A p hu hv su sv w z y hw hz
+
+@[simp] theorem cokernelFiltrationDiagonalEquivCohomologyOne_symm_boundary
+    [DecidablePred p] (s : Γ(E, U)) :
+    (L.cokernelFiltrationDiagonalEquivCohomologyOne F c p hu hv su sv).symm
+      (mayerVietorisBoundaryLinear E D(0) D(1) hU s) =
+        Submodule.Quotient.mk (fun i ↦
+          if p i then 0 else (F i (c i)).mkQ (L.gluedLaurentEquiv s)) := by
+  rw [cokernelFiltrationDiagonalEquivCohomologyOne_def, LinearEquiv.symm_trans_apply,
+    cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
+    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+
+include hu hv su sv in
+/-- The filtration diagonal is surjective exactly when first cohomology vanishes. -/
+theorem surjective_filtrationDiagonal_iff_subsingleton_cohomologyOne :
+    Surjective (filtrationDiagonal F c) ↔ Subsingleton (Cohomology E 1) := by
+  rw [filtrationDiagonal_def]
+  exact L.surjective_iff_subsingleton_cohomologyOne A p hu hv su sv
+
 end PolynomialLattices
 
 end TauCeti.AlgebraicGeometry.projectiveLine
