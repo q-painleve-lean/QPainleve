@@ -49,7 +49,7 @@ theorem mem_invtSubmodule_iff_pullback [A.IsQuasicoherent]
       ∀ c : 𝟙_ (Spec R).Modules ⟶ A, V ∈ Module.End.invtSubmodule
         (moduleSpecΓFunctor.map (Mod.operator W' (ε F ≫ (F).map c))).hom := by
   refine ⟨fun h _ ↦ h _, fun h b ↦ ?_⟩
-  induction b using pullback_section_induction φ (M := A) with
+  induction b using φ.pullback_section_induction (M := A) with
   | hadd a b ha hb =>
     rw [Mod.operator_add, Functor.map_add, ModuleCat.hom_add]
     exact fun _ hx ↦ V.add_mem (ha hx) (hb hx)

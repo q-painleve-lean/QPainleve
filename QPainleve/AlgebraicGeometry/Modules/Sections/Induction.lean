@@ -22,7 +22,9 @@ open scoped CategoryTheory.Obj TensorProduct
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace CommRingCat.Hom
+
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 
 variable {R S : CommRingCat.{u}} (φ : R ⟶ S)
 
@@ -64,6 +66,10 @@ theorem pullback_section_induction
       rw [show M.unitHomEquivTop c = _ from M.unitHomEquivTop.apply_symm_apply _]
       erw [moduleSpecΓAddEquiv_apply, moduleSpecΓAddEquiv_apply]
     exact hc.symm ▸ hsmul s c
+
+end CommRingCat.Hom
+
+namespace AlgebraicGeometry.Scheme.Modules
 
 variable {R : CommRingCat.{u}} {A : (Spec R).Modules} [A.IsQuasicoherent]
     {J : Type*} {L : J → (Spec R).Modules} [∀ j, (L j).IsQuasicoherent] (ι : ∀ j, L j ⟶ A)

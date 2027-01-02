@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Torus
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Affine
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Generators
-import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # The stable ordered locus via the weight sections on an affine base -/
 
@@ -109,12 +108,9 @@ theorem isStableOrdered_iff_weightSections (hv : ∀ i, IsPrimitive (v i)) :
     obtain ⟨m⟩ := m
     rw [Functor.onAdditiveWeights_obj, WeightEvaluation.weightFunctor_obj]
     infer_instance
-  refine isStableOrdered_iff_moduleSpecΓ_of_iSup_imageSubobject_eq_top X ?_ fun i k _ ↦
-    isFlatOver_of_isFiniteLocallyFree (𝟙 (Spec R))
+  exact isStableOrdered_iff_moduleSpecΓ_of_iSup_imageSubobject_eq_top X
+    (Scheme.Modules.twist Fₓ (orientedFactor o hN q)).iSup_imageSubobject_ιTotalMon
+    fun i k _ ↦ isFlatOver_of_isFiniteLocallyFree (𝟙 (Spec R))
       (isVectorBundleOfRank_iff.mp (ordered_grade_rank o hN χ hJ hZ q P X i (hv i) k)).choose
-  let B := (Scheme.Modules.twist Fₓ (orientedFactor o hN q)).gradedMon.X
-  change ⨆ m, imageSubobject (Sigma.ι B m) = ⊤
-  simp only [imageSubobject_mono]
-  exact isLUB_iSup.unique (Subobject.isLUB_range_mk_sigma_ι B)
 
 end QPainleve.IntegralTorus

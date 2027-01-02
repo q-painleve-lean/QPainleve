@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Affine
 public import QPainleve.CategoryTheory.GradedObject.Monoidal
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Affine
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Colimits
-import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # Index stability by homogeneous operators -/
 
@@ -17,7 +16,7 @@ public noncomputable section
 
 open CategoryTheory MonoidalCategory
 open CategoryTheory.Limits hiding pullback
-open scoped CategoryTheory.Obj
+open scoped CategoryTheory.Obj TensorProduct
 
 universe u
 
@@ -28,11 +27,26 @@ variable {R : CommRingCat.{u}} {A : (Spec R).Modules} [A.IsQuasicoherent]
 
 namespace Filtration
 
-variable [MonObj A] {I : Type*} (W : Mod (Spec R).Modules A) [W.X.IsQuasicoherent]
-    {P : I → Subobject W.X}
+variable [MonObj A] {I : Type*} (W : Mod (Spec R).Modules A)
 
 local notation "op" c:arg => ModuleCat.Hom.hom
   (CategoryTheory.Functor.map moduleSpecΓFunctor (Mod.operator W c))
+
+/-- After scalar extension to any field, index stability for a generating family
+of the algebra agrees with index stability for all sections of the algebra. -/
+theorem isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top
+    (hι : ⨆ j, imageSubobject (ι j) = ⊤)
+    (K : Type*) [Field K] [Algebra R K]
+    (Q : I → Submodule K (K ⊗[R] moduleSpecΓFunctor.obj W.X)) :
+    Submodule.IsIndexStable (K := K) (fun c ↦ (op c).baseChange K) Q ↔
+      Submodule.IsIndexStable (K := K)
+        (fun p : Σ j, 𝟙_ (Spec R).Modules ⟶ L j ↦ (op (p.2 ≫ ι p.1)).baseChange K) Q := by
+  rw [Submodule.isIndexStable_iff, Submodule.isIndexStable_iff]
+  refine forall_congr' fun V ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
+  simp only [Action.mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top W ι hι K V,
+    Sigma.forall]
+
+variable [W.X.IsQuasicoherent] {P : I → Subobject W.X}
 
 /-- On a field-valued point, testing fibre stability reduces to the scalar
 extensions of operators coming from any generating family of the algebra. -/
@@ -48,11 +62,8 @@ theorem isStableOn_specMap_iff_of_iSup_imageSubobject_eq_top
         (fun p : Σ j, 𝟙_ (Spec R).Modules ⟶ L j ↦ (op (p.2 ≫ ι p.1)).baseChange K)
         (fun i ↦ (LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom).baseChange K) := by
   intro alg
-  refine (isStableOn_specMap_iff_baseChange W hP φ).trans ?_
-  rw [Submodule.isIndexStable_iff, Submodule.isIndexStable_iff]
-  refine forall_congr' fun V ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  simp only [Action.mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top W ι hι K V,
-    Sigma.forall]
+  exact (isStableOn_specMap_iff_baseChange W hP φ).trans
+    (isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top ι W hι K _)
 
 /-- If the algebra is generated as a module by the specified summands,
 only the operators coming from the summands need to be tested. -/
@@ -65,21 +76,8 @@ theorem geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top
           (fun p : Σ j, 𝟙_ (Spec R).Modules ⟶ L j ↦ (op (p.2 ≫ ι p.1)).baseChange K)
           (fun i ↦ (LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom).baseChange K) := by
   rw [geometricallyIndexStable_iff_baseChange W hP]
-  refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  rw [Submodule.isIndexStable_iff, Submodule.isIndexStable_iff]
-  refine forall_congr' fun V ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  simp only [Action.mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top W ι hι K V,
-    Sigma.forall]
-
-open TauCeti
-
-private theorem iSup_imageSubobject_ιTotalMon
-    {M : Type} [AddMonoid M] [DecidableEq M] (F : Discrete M ⥤ (Spec R).Modules) [F.LaxMonoidal] :
-    ⨆ m, imageSubobject (F.ιTotalMon m) = ⊤ := by
-  let B := F.gradedMon.X
-  change ⨆ m, imageSubobject (Sigma.ι B m) = ⊤
-  simp only [imageSubobject_mono]
-  exact isLUB_iSup.unique (Subobject.isLUB_range_mk_sigma_ι B)
+  exact forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
+    isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top ι W hι K _
 
 /-- On a field-valued point, homogeneous sections of a total monoid algebra
 suffice to test fibre stability. -/
@@ -100,7 +98,7 @@ theorem isStableOn_specMap_totalMon_iff
   have : F.totalMon.X.IsQuasicoherent :=
     inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
   exact isStableOn_specMap_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    (iSup_imageSubobject_ιTotalMon F) hQ φ
+    F.iSup_imageSubobject_ιTotalMon hQ φ
 
 /-- For any lax monoidal total algebra, homogeneous sections suffice in every
 geometric fibre. The weight modules need not admit global frames. -/
@@ -118,7 +116,7 @@ theorem geometricallyIndexStable_totalMon_iff
   have : F.totalMon.X.IsQuasicoherent :=
     inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
   exact geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    (iSup_imageSubobject_ιTotalMon F) hQ
+    F.iSup_imageSubobject_ιTotalMon hQ
 
 end Filtration
 
