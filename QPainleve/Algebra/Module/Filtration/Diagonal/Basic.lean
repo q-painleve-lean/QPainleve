@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+import QPainleve.LinearAlgebra.Pi.Subtype
 
 /-! # The diagonal for simultaneous filtration bounds -/
 
@@ -30,6 +31,14 @@ theorem filtrationDiagonal_def (c : ι → ℤ) :
 
 @[simp] theorem filtrationDiagonal_apply (c : ι → ℤ) (x : M) (i : ι) :
     filtrationDiagonal F c x i = Quotient.mk x := by rfl
+
+/-- A simultaneous lift restricts to any subfamily of the filtration. -/
+theorem surjective_filtrationDiagonal_subtype {c : ι → ℤ}
+    (h : Function.Surjective (filtrationDiagonal F c)) (p : ι → Prop) :
+    Function.Surjective (filtrationDiagonal (fun i : Subtype p ↦ F i) (fun i ↦ c i)) := by
+  classical
+  rw [filtrationDiagonal_def] at h ⊢
+  exact ((LinearMap.surjective_pi_iff_subtype _ p).mp h).1
 
 @[simp] theorem ker_filtrationDiagonal (c : ι → ℤ) :
     ker (filtrationDiagonal F c) = intersectionStep F c := by

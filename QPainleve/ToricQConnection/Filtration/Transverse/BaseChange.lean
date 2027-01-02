@@ -8,7 +8,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
-import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.Order.Int
 
 /-!
@@ -49,7 +48,6 @@ variable {N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation ℤ N
 
 local notation "B(" l ")" => transverseBundle ha hex hD hq he hu hf hp hx hb l
 local notation "E(" l ")" => ObjectProperty.FullSubcategory.obj B(l)
-local notation "π" => projectiveLine R ↘ Spec (CommRingCat.of R)
 local notation "g(" S ")" => baseChangeProjection R S
 local notation "H(" S ")" => IsPullback.toCommSq (isPullback_baseChangeProjection R S)
 
@@ -64,11 +62,7 @@ theorem transverseBundle_cohomology_baseChange
         Subsingleton (Cohomology ((Scheme.Modules.pullback g(S)).obj E(c)) 1) := by
   have h₁ := (surjective_filtrationDiagonal_iff_cohomologyOne
     ha hex hD hq he hu hf hp hx hb c).mp hs
-  have := finitePresentation_cohomology_zero_of_subsingleton_cohomology_one R B(c)
-  obtain ⟨hf, hbc⟩ := flat_and_bijective_cohomologyBaseChange_zero R E(c)
-    (isFlatOver_of_isFiniteLocallyFree π (B(c)).property) h₁
-  exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation, fun S _ _ ↦
-    ⟨hbc S, subsingleton_cohomology_one_pullback_baseChangeProjection R E(c) h₁ S⟩⟩
+  exact finite_projective_cohomology_zero_and_baseChange_of_subsingleton_cohomology_one R B(c) h₁
 
 variable (hs : Surjective (filtrationDiagonal P c)) (S : Type u) [CommRing S] [Algebra R S]
 

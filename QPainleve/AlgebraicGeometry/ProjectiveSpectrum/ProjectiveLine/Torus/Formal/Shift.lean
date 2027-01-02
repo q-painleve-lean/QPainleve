@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Chart
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Shift.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Expansion
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Semilinear maps on the two punctured discs
@@ -92,14 +91,34 @@ theorem eq_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U))
     (g : torusExpansionModule R M i →ₛₗ[ρ] torusExpansionModule R N i) :
     g = semilinearTorusExpansion R q i f ↔
       ∀ x, g (torusExpansion R M i x) = torusExpansion R N i (f x) := by
-  constructor
-  · rintro rfl x
-    exact semilinearTorusExpansion_torusExpansion R q i f x
-  · intro h
-    let := laurentModuleAt R M i
-    apply LinearMap.ext_one_tmul
-    intro x
-    rw [← torusExpansion_apply, h, semilinearTorusExpansion_torusExpansion]
+  rw [eq_iff_comp_torusExpansion]
+  simp only [semilinearTorusExpansion_torusExpansion]
+
+section
+
+variable {V : Type*} [AddCommMonoid V] [Module R⸨X⸩ V]
+
+/-- A semilinear square between two punctured factors commutes exactly
+when it commutes on the expansions of all torus sections. -/
+theorem comp_semilinearTorusExpansion_eq_iff
+    {W : Type*} [AddCommMonoid W] [Module R⸨X⸩ W]
+    (f : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) (G : V →ₛₗ[ρ] W)
+    (π : torusExpansionModule R M i →ₗ[R⸨X⸩] V)
+    (ψ : torusExpansionModule R N i →ₗ[R⸨X⸩] W) :
+    ψ.comp (semilinearTorusExpansion R q i f) = G.comp π ↔
+      ∀ x, ψ (torusExpansion R N i (f x)) = G (π (torusExpansion R M i x)) := by
+  rw [eq_iff_comp_torusExpansion]
+  simp only [LinearMap.comp_apply, semilinearTorusExpansion_torusExpansion]
+
+/-- Semiconjugacy on a punctured factor can be tested on sections. -/
+theorem semiconj_semilinearTorusExpansion_iff (f : Γ(M, U) →ₛₗ[τ₀] Γ(M, U))
+    (G : V →ₛₗ[ρ] V) (π : torusExpansionModule R M i →ₗ[R⸨X⸩] V) :
+    Function.Semiconj π (semilinearTorusExpansion R q i f) G ↔
+      ∀ x, π (torusExpansion R M i (f x)) = G (π (torusExpansion R M i x)) := by
+  rw [← comp_semilinearTorusExpansion_eq_iff R q i f G π π, LinearMap.ext_iff]
+  rfl
+
+end
 
 @[simp] theorem semilinearTorusExpansion_zero :
     semilinearTorusExpansion R q i (0 : Γ(M, U) →ₛₗ[τ₀] Γ(N, U)) = 0 := by
@@ -134,19 +153,10 @@ theorem torusExpansionMap_comp_semilinearTorusExpansion
     (h : ∀ x, v (f x) = g (u x)) :
     (torusExpansionMap R i v).comp (semilinearTorusExpansion R q i f) =
       (semilinearTorusExpansion R q i g).comp (torusExpansionMap R i u) := by
-  let := laurentModuleAt R M i
-  let := laurentModuleAt R N i
-  let := laurentModuleAt R M' i
-  let := laurentModuleAt R N' i
-  have := compatibleSMul_laurentModuleAt R M M' i
-  have := compatibleSMul_laurentModuleAt R N N' i
-  rw [torusExpansionMap_eq_baseChange, torusExpansionMap_eq_baseChange]
-  refine LinearMap.baseChange_comp_baseChangeₛₗ_of_comm (τ := ρ)
-    («p» := u.restrictScalars R[T;T⁻¹]) (q := v.restrictScalars R[T;T⁻¹])
-    (f := semilinearTorusMapAt R q i f) (g := semilinearTorusMapAt R q i g)
-    (LinearMap.ext fun x ↦ ?_) (LaurentSeries.rescale_algebraMap_laurentPolynomial p)
-  simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, semilinearTorusMapAt_apply]
-    using h x
+  rw [comp_semilinearTorusExpansion_eq_iff]
+  intro x
+  rw [torusExpansionMap_torusExpansion, torusExpansionMap_torusExpansion,
+    semilinearTorusExpansion_torusExpansion, h]
 
 /-- A commuting square can be checked at one end if expansion into the
 final target is injective there. -/
