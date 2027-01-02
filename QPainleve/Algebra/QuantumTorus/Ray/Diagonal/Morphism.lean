@@ -160,6 +160,58 @@ theorem mapsTo_halfSpace_iff_of_surjective_pi_mkQ (x : Dual ℤ N) [Finite {i //
     rw [add_zero, add_zero] at h
     exact h (hz i hi)
 
+/-- Simultaneous lifting on both open half-spaces of a transverse character
+suffices to detect all step inclusions with prescribed offsets. -/
+theorem mapsTo_halfSpaces_iff_of_surjective_pi_mkQ [Finite ι] {x : Dual ℤ N}
+    (hb : ∀ i, x (v i) ≠ 0) (hv : Injective v) (hu : ∀ i, IsPrimitive (v i))
+    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (he' : ∀ i, IsRayEquivariant b (v i) (Q i))
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hpos : ∀ r : {i // 0 < x (v i)} → ℤ,
+      Surjective (LinearMap.pi fun j ↦ (P j.val (r j)).mkQ))
+    (hneg : ∀ r : {i // x (v i) < 0} → ℤ,
+      Surjective (LinearMap.pi fun j ↦ (P j.val (r j)).mkQ))
+    (c c' : ι → ℤ) :
+    Set.MapsTo g {z | ∀ i, 0 < x (v i) → z ∈ P i (c i)}
+        {z | ∀ i, 0 < x (v i) → z ∈ Q i (c' i)} ∧
+      Set.MapsTo g {z | ∀ i, x (v i) < 0 → z ∈ P i (c i)}
+        {z | ∀ i, x (v i) < 0 → z ∈ Q i (c' i)} ↔
+      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
+  have hpos' := mapsTo_halfSpace_iff_of_surjective_pi_mkQ hg x hv.injOn
+    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
+    (fun i _ ↦ ha i) (fun i _ ↦ hex i) hpos c c'
+  have hneg' := mapsTo_halfSpace_iff_of_surjective_pi_mkQ hg (-x) hv.injOn
+    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
+    (fun i _ ↦ ha i) (fun i _ ↦ hex i) (fun r y ↦ by
+      obtain ⟨m, hm⟩ := hneg
+        (fun j ↦ r ⟨j.val, by simpa only [LinearMap.neg_apply, neg_pos] using j.property⟩)
+        (fun j ↦ y ⟨j.val, by simpa only [LinearMap.neg_apply, neg_pos] using j.property⟩)
+      exact ⟨m, funext fun j ↦
+        congrFun hm ⟨j.val, by simpa only [LinearMap.neg_apply, neg_pos] using j.property⟩⟩) c c'
+  simp only [LinearMap.neg_apply, neg_pos] at hneg'
+  rw [hpos', hneg']
+  exact ⟨fun h i ↦ (hb i).lt_or_gt.elim (h.2 i) (h.1 i),
+    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
+
+omit hg in
+private theorem surjective_pi_mkQ_of_finite_grades {κ : Type*} [Finite κ]
+    {e : κ → ι} (hinj : Injective (v ∘ e))
+    (hu : ∀ j, IsPrimitive (v (e j)))
+    (he : ∀ j, IsRayEquivariant a (v (e j)) (P (e j)))
+    (ha : ∀ j, Antitone (P (e j))) (hex : ∀ j, ⨆ n, P (e j) n = ⊤)
+    (hf : ∀ j, Module.Finite R ((P (e j) 0).Subquotient (P (e j) 1)))
+    (x : Dual ℤ N) (hx : ∀ j, 0 < x (v (e j))) (r : κ → ℤ) :
+    Surjective (LinearMap.pi fun j ↦ (P (e j) (r j)).mkQ) := by
+  classical
+  let := Fintype.ofFinite κ
+  refine (surjective_pi_mkQ_iff_exists_sub_mem _).mpr fun z ↦ ?_
+  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace
+    (F := fun j : κ ↦ P (e j)) (v := fun j : κ ↦ v (e j)) Finset.univ
+    (fun m ↦ (exists_ray_shift (v := fun j : κ ↦ v (e j)) (F := fun j : κ ↦ P (e j))
+      he m).imp fun _ h j _ ↦ h.1 j)
+    (fun j _ ↦ ha j) (fun j _ ↦ hex j) (fun j _ ↦ hf j)
+    hinj.injOn (fun j _ ↦ isPrimitive_def.mp (hu j)) (x := x) (fun j _ ↦ hx j) r z
+  exact ⟨y, fun j ↦ hy j (Finset.mem_univ _)⟩
+
 /-- The half-space test is independent of the number, monotonicity, and ranks
 of the target grades. Distinctness and primitivity are needed only on the
 selected rays. -/
@@ -174,22 +226,13 @@ theorem mapsTo_halfSpace_iff (x : Dual ℤ N) [Finite {i // 0 < x (v i)}]
     (c d : ι → ℤ) :
     Set.MapsTo g {z | ∀ i, 0 < x (v i) → z ∈ P i (c i)}
       {z | ∀ i, 0 < x (v i) → z ∈ Q i (d i)} ↔
-      ∀ i, 0 < x (v i) → ∀ n : ℤ, Set.MapsTo g (P i (c i + n)) (Q i (d i + n)) := by
-  classical
-  let I := {j // 0 < x (v j)}
-  let := Fintype.ofFinite I
-  refine mapsTo_halfSpace_iff_of_surjective_pi_mkQ hg x hinj hu he he' ha hex (fun r ↦ ?_) c d
-  refine (surjective_pi_mkQ_iff_exists_sub_mem _).mpr fun z ↦ ?_
-  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace
-    (F := fun j : I ↦ P j.val) (v := fun j : I ↦ v j.val) Finset.univ
-    (fun m ↦ (exists_ray_shift (v := fun j : I ↦ v j.val) (F := fun j : I ↦ P j.val)
-      (fun j ↦ he j.val j.property) m).imp fun _ h j _ ↦ h.1 j)
-    (fun j _ ↦ ha j.val j.property) (fun j _ ↦ hex j.val j.property)
-    (fun j _ ↦ hf j.val j.property)
-    (fun _ _ _ _ e ↦ Subtype.ext (hinj (Subtype.property _) (Subtype.property _) e))
-    (fun j _ ↦ isPrimitive_def.mp (hu j.val j.property))
-    (x := x) (fun j _ ↦ j.property) r z
-  exact ⟨y, fun j ↦ hy j (Finset.mem_univ _)⟩
+      ∀ i, 0 < x (v i) → ∀ n : ℤ, Set.MapsTo g (P i (c i + n)) (Q i (d i + n)) :=
+  mapsTo_halfSpace_iff_of_surjective_pi_mkQ hg x hinj hu he he' ha hex
+    (surjective_pi_mkQ_of_finite_grades (e := Subtype.val)
+      (fun _ _ e ↦ Subtype.ext (hinj (Subtype.property _) (Subtype.property _) e))
+      (fun j ↦ hu j.val j.property) (fun j ↦ he j.val j.property)
+      (fun j ↦ ha j.val j.property) (fun j ↦ hex j.val j.property)
+      (fun j ↦ hf j.val j.property) x fun j ↦ j.property) c d
 
 /-- For a transverse character, the two simultaneous half-space tests
 together detect all step inclusions with prescribed offsets. -/
@@ -204,15 +247,14 @@ theorem mapsTo_halfSpaces_iff [Finite ι] {x : Dual ℤ N} (hb : ∀ i, x (v i) 
         {z | ∀ i, 0 < x (v i) → z ∈ Q i (c' i)} ∧
       Set.MapsTo g {z | ∀ i, x (v i) < 0 → z ∈ P i (c i)}
         {z | ∀ i, x (v i) < 0 → z ∈ Q i (c' i)} ↔
-      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
-  have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hg l hv.injOn
-    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
-    (fun i _ ↦ ha i) (fun i _ ↦ hex i)
-    (fun i _ ↦ hf i) c c'
-  have hn := aux (-x)
-  simp only [LinearMap.neg_apply, neg_pos] at hn
-  rw [aux x, hn]
-  exact ⟨fun h i ↦ (hb i).lt_or_gt.elim (h.2 i) (h.1 i),
-    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
+      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) :=
+  mapsTo_halfSpaces_iff_of_surjective_pi_mkQ hg hb hv hu he he' ha hex
+    (surjective_pi_mkQ_of_finite_grades (e := Subtype.val) (hv.comp Subtype.val_injective)
+      (fun j ↦ hu j.val) (fun j ↦ he j.val) (fun j ↦ ha j.val) (fun j ↦ hex j.val)
+      (fun j ↦ hf j.val) x fun j ↦ j.property)
+    (surjective_pi_mkQ_of_finite_grades (e := Subtype.val) (hv.comp Subtype.val_injective)
+      (fun j ↦ hu j.val) (fun j ↦ he j.val) (fun j ↦ ha j.val) (fun j ↦ hex j.val)
+      (fun j ↦ hf j.val) (-x) fun j ↦ by
+        simpa only [LinearMap.neg_apply, neg_pos] using j.property) c c'
 
 end QPainleve.IntegralTorus

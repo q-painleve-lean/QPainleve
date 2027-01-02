@@ -61,23 +61,13 @@ theorem mapsTo_intersectionStep_iff_of_surjective
       fun i ↦ (isRayEquivariant_def _ _ _).mp (ht' i) x
     obtain ⟨Hpos, Hneg⟩ := mapsTo_halfSpaces_of_mapsTo_intersectionStep
       ha hT hb hd hs he ha' hG (show Semiconj g T G from hg _) H
-    have half (y : Dual ℤ L)
-        (Hy : Set.MapsTo g {z | ∀ j, 0 < y (v j) → z ∈ P j (c j)}
-          {z | ∀ j, 0 < y (v j) → z ∈ Q j (c' j)}) :
-        ∀ i, 0 < y (v i) → ∀ n : ℤ, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
-      let I := {j // 0 < y (v j)}
-      have hsurj (r : I → ℤ) : Surjective (LinearMap.pi fun j : I ↦ (P j.val (r j)).mkQ) :=
-        surjective_pi_mkQ_of_positive_character hs (e := fun j : I ↦ j.val)
-          Subtype.val_injective (w := fun j : I ↦ v j.val) (fun j ↦ ht j.val)
-          (fun j ↦ ha j.val) y (fun j ↦ j.property) r
-      exact (mapsTo_halfSpace_iff_of_surjective_pi_mkQ hg y hv.injOn
-        (fun i _ ↦ hu i) (fun i _ ↦ ht i) (fun i _ ↦ ht' i)
-        (fun i _ ↦ ha i) (fun i _ ↦ he i) hsurj c c').mp Hy
-    intro i n
-    rcases (hb i).lt_or_gt with hlt | hgt
-    · exact half (-x) (by simpa only [LinearMap.neg_apply, neg_pos] using Hneg) i
-        (by simpa using hlt) n
-    · exact half x Hpos i hgt n
+    exact (mapsTo_halfSpaces_iff_of_surjective_pi_mkQ hg hb hv hu ht ht' ha he
+      (surjective_pi_mkQ_of_positive_character hs (e := Subtype.val) Subtype.val_injective
+        (fun j ↦ ht j.val) (fun j ↦ ha j.val) x fun j ↦ j.property)
+      (surjective_pi_mkQ_of_positive_character hs (e := Subtype.val) Subtype.val_injective
+        (fun j ↦ ht j.val) (fun j ↦ ha j.val) (-x) fun j ↦ by
+          simpa only [LinearMap.neg_apply, neg_pos] using j.property)
+      c c').mp ⟨Hpos, Hneg⟩
   · intro H z hz
     refine (mem_intersectionStep _).mpr fun i ↦ ?_
     have h := H i 0
