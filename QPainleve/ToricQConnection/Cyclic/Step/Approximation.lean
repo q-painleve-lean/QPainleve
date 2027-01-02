@@ -8,6 +8,8 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Coordinate
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
+public import TauCeti.Algebra.Module.ProjectiveLattice
+import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import QPainleve.RingTheory.Nakayama.Action
 import TauCeti.RingTheory.PowerSeries.Jacobson
@@ -69,6 +71,18 @@ theorem HasCyclicStep.span_range_eq_top {U : Submodule R⟦X⟧ M}
   have h := span_mono (R := R⸨X⸩) (SetLike.coe_subset_coe.mpr hl)
   rw [span_span_of_tower, hU, LinearMap.coe_range] at h
   exact top_unique h
+
+variable {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
+
+local notation "P" => L.toSubmodule.restrictScalars R
+
+/-- Stability under both generators turns first-step approximation into spanning. -/
+theorem HasCyclicStep.span_range_of_stable_generators (c : HasCyclicStep z F m a u v P)
+    (hF : F * z = smulOfUnit p * z * F)
+    (hz : z • f.range = f.range) (hy : F • f.range = f.range) (hd : P ≤ T • P ⊔ f.range) :
+    span R⸨X⸩ (Set.range f) = ⊤ :=
+  c.span_range_eq_top hF L.fg L.span_eq_top
+    (MulAction.ordered_zpow_smul_eq_self hz hy u v).le hd
 
 end
 

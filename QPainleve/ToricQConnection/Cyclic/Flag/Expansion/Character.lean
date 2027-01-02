@@ -41,17 +41,6 @@ local notation "Y" => toLinearEquiv B.F
 
 variable (D : CyclicEndFlag p F m a t d L)
 
-private theorem smul_expansionStep_of_intertwine (g : W ≃ₗ[R] W) (i j : ℤ)
-    (hg : ∀ w, f (g • w) = (z ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
-    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l := by
-  ext w
-  obtain ⟨y, rfl⟩ := g.surjective w
-  change g • y ∈ _ ↔ g • y ∈ _
-  rw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul,
-    expansionStep_eq_comap, expansionStep_eq_comap,
-    mem_comap, mem_comap, hg, ← D.translate_eq k l i j,
-    mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
-
 /-- Each normalized character translates the full ordered ray
 filtration by the degree of the ordered monomial in the local coordinate and shift. -/
 theorem map_character_expansionStep {e : ℤ}

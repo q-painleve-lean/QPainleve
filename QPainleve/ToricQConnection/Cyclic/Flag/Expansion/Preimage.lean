@@ -134,6 +134,18 @@ end
 
 variable {f}
 
+/-- An intertwining equivalence translates each stage by the degree of its monomial. -/
+theorem smul_expansionStep_of_intertwine (g : W ≃ₗ[R] W) (i j : ℤ)
+    (hg : ∀ w, f (g • w) = (coordinate R M ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
+    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l := by
+  ext w
+  obtain ⟨y, rfl⟩ := g.surjective w
+  change g • y ∈ _ ↔ g • y ∈ _
+  rw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul,
+    expansionStep_eq_comap, expansionStep_eq_comap,
+    mem_comap, mem_comap, hg, ← D.translate_eq k l i j,
+    mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+
 /-- Every intermediate lattice is recovered by taking the power series span
 of expansions that meet its bound. -/
 theorem span_image_expansionStep (hz : z • Set.range f = Set.range f)

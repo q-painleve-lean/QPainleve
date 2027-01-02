@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
-import QPainleve.ToricQConnection.Cyclic.Expansion
+import QPainleve.ToricQConnection.Cyclic.Step.Intertwiner
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Character
 
 /-!
@@ -69,23 +69,6 @@ theorem isRayEquivariant_expansionStep {W : Type*} [AddCommMonoid W] [Module R W
 variable {W : Type*} [AddCommGroup W] [Module R W]
     {B : Operators q (Module.End R W)} {f : W →ₗ[R] M}
 
-/-- The two generator equations and first-step approximation supplied by a
-spanning intertwiner for either choice of local coordinate. -/
-theorem generators_and_approximation {u v s : ℤ} (hm : 0 < m)
-    (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
-    (hF : ∀ b : R⸨X⸩, ∀ x, F (b • x) = rescale p b • F x)
-    {hp : p ^ s = q} (hf : f ∈ B.intertwiners (Operators.ofRescale hF hp))
-    (hs : s * s = 1) (hsp : span R⸨X⸩ (Set.range f) = ⊤) :
-    (∀ w, f (toLinearEquiv B.X • w) = coordinate R M ^ s • f w) ∧
-    (∀ w, f (toLinearEquiv B.F • w) = F • f w) ∧
-    L.toSubmodule.restrictScalars R ≤
-      (coordinate R M ^ u * F ^ v) • L.toSubmodule.restrictScalars R ⊔ f.range := by
-  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff hF hp B f).mp hf
-  have hz := f.coordinate_smul_range_eq_iff.mpr
-    (Operators.unitX_smul_range_of_mem_intertwiners hf hs)
-  exact ⟨hX, hY, le_top.trans_eq (c.step_sup_range_eq_top hm (mul_coordinate hF)
-    L.span_eq_top hz hsp).symm⟩
-
 /-- The boundary character on the positive ray acts by the prescribed
 graded scalars at every degree. No Bézout solution is needed as input. -/
 theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
@@ -96,8 +79,8 @@ theorem isScalarFlag_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
       (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
       (D.expansionStep f n) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY, hd⟩ := generators_and_approximation D.m_pos hc.cyclic D.semilinear hf
-    (by decide) hsp
+  obtain ⟨hX, hY, hd⟩ := hc.cyclic.generators_and_approximation D.m_pos
+    D.semilinear hf (by decide) hsp
   rw [← hc.flag.first] at hd
   rw [zpow_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,
@@ -116,8 +99,8 @@ theorem isScalarFlag_expansionStep_infty {t : Fin r → Rˣ}
       (D.expansionStep f (n + m + 1) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
       (D.expansionStep f (n + m)) := by
   obtain ⟨u, v, hc⟩ := D.flag
-  obtain ⟨hX, hY, hd⟩ := generators_and_approximation D.m_pos hc.cyclic D.semilinear hf
-    (by decide) hsp
+  obtain ⟨hX, hY, hd⟩ := hc.cyclic.generators_and_approximation D.m_pos
+    D.semilinear hf (by decide) hsp
   rw [← hc.flag.first] at hd
   rw [zpow_neg_one] at hX
   rw [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, coordinateEquiv_of,

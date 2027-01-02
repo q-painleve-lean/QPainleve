@@ -7,10 +7,9 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
-import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 import TauCeti.Algebra.Module.Equiv.Basic
-import QPainleve.ToricQConnection.Cyclic.Expansion
+import QPainleve.ToricQConnection.Cyclic.Step.Approximation
 
 /-!
 # Recovering a cyclic end flag from the torus
@@ -52,13 +51,6 @@ variable [AddCommGroup W] [Module R W] {B : Operators q (Module.End R W)} {f : W
 local notation "Y" => toLinearEquiv B.F
 
 local notation "X" => toLinearEquiv B.X
-
-private theorem span_range_of_stable_generators (c : HasCyclicStep z F m a u v P)
-    (hF : F * z = smulOfUnit p * z * F)
-    (hz : z • f.range = f.range) (hy : F • f.range = f.range) (hd : P ≤ T • P ⊔ f.range) :
-    span R⸨X⸩ (Set.range f) = ⊤ :=
-  c.span_range_eq_top hF L.fg L.span_eq_top
-    (MulAction.ordered_zpow_smul_eq_self hz hy u v).le hd
 
 section Zero
 
@@ -125,7 +117,7 @@ def zeroEquiv (hm : 0 < m)
     (((zeroEquiv t d hm hF c hX hY hd n).symm C).lattice n j).toSubmodule =
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
-  have hf := span_range_of_stable_generators c (mul_coordinate hF) hz
+  have hf := c.span_range_of_stable_generators (mul_coordinate hF) hz
     ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf n
     (zeroEquiv t d hm hF c hX hY hd n) Subtype.val
@@ -219,7 +211,7 @@ def inftyEquiv (hm : 0 < m)
       span R⟦X⟧ (f '' (C.val j : Set W)) := by
   have hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
       (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
-  have hf := span_range_of_stable_generators c (mul_coordinate hF) hz
+  have hf := c.span_range_of_stable_generators (mul_coordinate hF) hz
     ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
   exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf (n + m)
     (inftyEquiv t d hm hF c hX hY hd n) Subtype.val
