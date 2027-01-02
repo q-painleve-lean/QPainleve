@@ -86,7 +86,7 @@ theorem HasDiagonalIndex.local (hf : ∀ i n, n < 0 → IsFlatOver
     (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e :=
   fun _ _ _ f ↦ h.baseChange ha he hf f
 
-variable (hg : ∀ i n, isVectorBundleOfRank Y (d i)
+variable (hg : ∀ i n, n < 0 → isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 include ha hg in
@@ -102,8 +102,8 @@ theorem HasLocalDiagonalIndex.eq_of_forall_flat [Nonempty Y] {e' : ℤ}
   have : Nonempty (Y.affineCover.X j) := ⟨x⟩
   exact (hasLocalDiagonalIndex_iff.mp h f).unique
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i n ↦ isVectorBundleOfRank_pulledCokernel f (ha i (Int.le_add_one (le_refl n)))
-      (by infer_instance) (hg i n))
+    (fun i n hn ↦ isVectorBundleOfRank_pulledCokernel f (ha i (Int.le_add_one (le_refl n)))
+      (by infer_instance) (hg i n hn))
     (h' f)
 
 include ha hg in
@@ -144,8 +144,9 @@ theorem hasLocalDiagonalIndex_iff_of_mem_fpqcTopology {R : Sieve Y}
       (Scheme.fpqcTopology.pullback_stable f hR)
   refine hasDiagonalIndex_of_forall_pulled_nonempty
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i n ↦
-      grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) f n (fun j _ ↦ hg i j))
+    (fun i n hn ↦
+      grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) f n
+        (fun j hj ↦ hg i j (by omega)))
     p hc fun j hj ↦ ?_
   exact (hasDiagonalIndex_pulled_comp (p j) f).mpr (h _ (hr j))
 
@@ -171,13 +172,14 @@ theorem hasLocalDiagonalIndex_iff_forall_of_compactSpace {J : Type*} {Z : J → 
   rw [hasLocalDiagonalIndex_iff_forall_pulled ha he hg p hp]
   refine forall_congr' fun j ↦ ?_
   have ha' := fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)
-  have hg' := fun i n ↦
-    grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) (p j) n (fun k _ ↦ hg i k)
+  have hg' := fun i n (hn : n < 0) ↦
+    grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) (p j) n
+      (fun k hk ↦ hg i k (by omega))
   refine ⟨fun h _ ↦ h.global ha' hg', fun h ↦ ?_⟩
   cases isEmpty_or_nonempty (Z j) with
   | inl h₀ => exact hasLocalDiagonalIndex_of_isEmpty
   | inr h₁ =>
-    exact (h h₁).local ha' (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) fun i n _ ↦
-      isFlatOver_of_isFiniteLocallyFree (𝟙 (Z j)) (isVectorBundleOfRank_iff.mp (hg' i n)).choose
+    exact (h h₁).local ha' (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) fun i n hn ↦
+      isFlatOver_of_isFiniteLocallyFree (𝟙 (Z j)) (isVectorBundleOfRank_iff.mp (hg' i n hn)).choose
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

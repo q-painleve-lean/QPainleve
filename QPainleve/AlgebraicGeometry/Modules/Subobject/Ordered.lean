@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Basic
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Quasicoherent
 
 /-!
 # Ordered families of quasi-coherent subobjects under flat descent
