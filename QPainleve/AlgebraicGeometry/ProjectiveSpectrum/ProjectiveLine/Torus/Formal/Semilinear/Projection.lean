@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Shift
 public import QPainleve.RingTheory.LaurentSeries.ScalarTower
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import TauCeti.Algebra.Module.Equiv.RestrictScalars.OfAlgEquiv
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
@@ -127,30 +128,21 @@ theorem existsUnique_semiconj_of_torusExpansion
     eq_of_comp_torusExpansion_eq R i (σ := ρ) hp h.1 hF
       (fun x ↦ (h.2.1 x).symm.trans (hc x))⟩
   intro n
-  let := laurentModuleAt R M i
-  let := sectionsBaseModule R M U
-  have := isScalarTower_laurentModule R M i
-  let e' := (e.toLinearMap.comp π).restrictScalarsₛₗ
-    (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)
-  have he' (y) : e' y = e (π y) :=
-    LinearMap.restrictScalarsₛₗ_apply (LaurentSeries.rescale_coe p) (e.toLinearMap.comp π) y
-  have hen : ∀ y, π y ∈ L n ↔ e (π y) ∈ L (n + a) := by
-    have H := (LinearMap.forall_mem_iff_of_expansion_iff
-      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
-      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) (hspan n)
-      (g := e') (K := L (n + a))).mp
-    intro y
-    rw [← he']
-    refine H (fun x ↦ ?_) y
-    rw [he', LinearMap.restrictScalars_apply, ← hFe]
-    have hx := h n x
-    rw [hc x] at hx
-    exact hx
   apply SetLike.coe_injective
   rw [coe_pointwise_smul, ← Set.image_smul]
   change ⇑F '' (L n : Set A) = (L (n + a) : Set A)
   rw [hFe]
-  exact (Set.eq_preimage_iff_image_eq e.bijective).mp (Set.ext (hp.forall.mpr hen))
+  let b := e.toLinearMap.restrictScalarsₛₗ
+    (τ := PowerSeries.rescale (p : Rˣ).val) (LaurentSeries.rescale_coe p)
+  have hb : ⇑b = ⇑e :=
+    funext (LinearMap.restrictScalarsₛₗ_apply (LaurentSeries.rescale_coe p) e.toLinearMap)
+  rw [← hb]
+  refine image_eq_of_forall_mem_torusExpansion_iff R i hp (hspan n) (b := b)
+    (hb.symm ▸ e.bijective) fun x ↦ ?_
+  rw [hb, ← hFe]
+  have hx := h n x
+  rw [hc x] at hx
+  exact hx
 
 end
 

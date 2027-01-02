@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Descent
 public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
-import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -113,17 +113,14 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
       have hle : (cut(n + 1)).comap f ≤ (cut(n)).comap f := by
         rw [← hC.first, ← hC.last]
         exact hC.monotone (Fin.zero_le _)
-      have ht := (LinearMap.forall_mem_imp_of_expansion_iff
-        (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
-        (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) (L (n + 1)).span_eq_top
-        (g := π.restrictScalars R⟦X⟧) (K := (L n).toSubmodule)).mp (fun x ↦ by
-          change j x ∈ cut(n + 1) → j x ∈ cut(n)
-          rw [hf]
-          exact fun h ↦ hle h)
-      have hn : cut(n + 1) ≤ cut(n) := by
-        apply (Submodule.comap_le_comap_iff_of_surjective
-          (f := π.restrictScalars R⟦X⟧) hp).mp
-        exact fun {x} hx ↦ ht x hx
+      obtain ⟨c, ⟨hc, hmap⟩, _⟩ :=
+        (forall_mem_imp_torusExpansion_iff_existsUnique R i hp π (L (n + 1)).span_eq_top (hs n)
+          LinearMap.id).mp fun x hx ↦ hle hx
+      have hcid : c = LinearMap.id := (LinearMap.cancel_right hp).mp (by
+        simpa only [torusExpansionMap_id, LinearMap.comp_id, LinearMap.id_comp] using hc)
+      have hn : cut(n + 1) ≤ cut(n) := fun x hx ↦ by
+        change x ∈ (L n).toSubmodule
+        simpa only [hcid, LinearMap.id_apply, SetLike.mem_coe] using hmap hx
       obtain ⟨F, ⟨_, _, hc, ht'⟩, _⟩ := step n hn
       have hanti := hc.antitone (show -offset - n ≤ -offset + 1 - n by omega)
       simpa only [ht', add_sub_cancel] using hanti

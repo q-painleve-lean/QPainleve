@@ -55,6 +55,24 @@ variable [AddCommMonoid A] [Module R⟦X⟧ A] [Module R⸨X⸩ A]
     (hL : span R⸨X⸩ (L : Set A) = ⊤)
     (hK : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) K)
 
+include hp hL in
+/-- Detect an image equality of power series lattices under a bijective
+semilinear map from the corresponding equivalence on torus sections. -/
+theorem image_eq_of_forall_mem_torusExpansion_iff
+    {S C : Type*} [Semiring S] {τ : R⟦X⟧ →+* S} [AddCommMonoid C] [Module S C]
+    {K : Submodule S C} {b : A →ₛₗ[τ] C} (hb : Function.Bijective b)
+    (hx : ∀ x, π (torusExpansion R M i x) ∈ L ↔ b (π (torusExpansion R M i x)) ∈ K) :
+    b '' (L : Set A) = K := by
+  let := laurentModuleAt R M i
+  let := sectionsBaseModule R M U
+  have := isScalarTower_laurentModule R M i
+  have he : ∀ y, π y ∈ L ↔ b (π y) ∈ K :=
+    (LinearMap.forall_mem_iff_of_expansion_iff
+      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
+      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
+      (g := b.comp (π.restrictScalars R⟦X⟧)) (K := K)).mp hx
+  exact (Set.eq_preimage_iff_image_eq hb).mp (Set.ext (hp.forall.mpr he))
+
 open scoped Pointwise in
 open TauCeti.LaurentSeries in
 include hp hL in
@@ -65,19 +83,11 @@ theorem unitX_smul_eq_of_torusExpansion
       π (torusExpansion R M i (torusCoordinateAlgEquiv R i (T n) • x)) ∈ K) :
     (unitX : R⸨X⸩ˣ) ^ n • (L : Set A) = K := by
   let := laurentModuleAt R M i
-  let := sectionsBaseModule R M U
-  have := isScalarTower_laurentModule R M i
   let b := LinearEquiv.smulOfUnit (M := A) ((unitX : R⸨X⸩ˣ) ^ n)
-  have he : ∀ y, π y ∈ L ↔ b (π y) ∈ K := by
-    refine (LinearMap.forall_mem_iff_of_expansion_iff
-      (f := (torusExpansion R M i).restrictScalars R) (unitX_smul_range_torusExpansion R M i)
-      (isBaseChange_torusExpansion R M i).span_range_eq_top (π := π) hL
-      (g := (b.toLinearMap.comp π).restrictScalars R⟦X⟧) (K := K)).mp ?_
-    intro x
-    have H := hx x
-    rwa [torusExpansion_T_smul, LinearMap.map_smul_of_tower] at H
-  change b '' (L : Set A) = (K : Set A)
-  exact (Set.eq_preimage_iff_image_eq b.bijective).mp (Set.ext (hp.forall.mpr he))
+  refine image_eq_of_forall_mem_torusExpansion_iff R i hp hL
+    (b := b.toLinearMap.restrictScalars R⟦X⟧) b.bijective fun x ↦ ?_
+  have H := hx x
+  rwa [torusExpansion_T_smul, LinearMap.map_smul_of_tower] at H
 
 include hp hL hK in
 /-- The bound on a single projected expansion detects a unique induced
