@@ -21,7 +21,7 @@ any realization of the target, including sections obtained by pullback.
 
 public section
 
-open Module Submodule TauCeti Function
+open CategoryTheory Module Submodule TauCeti Function
 open TwistedMonoidAlgebra (of)
 
 namespace QPainleve.IntegralTorus.RayModule
@@ -51,12 +51,23 @@ theorem mapsTo (hf : IsScalarExtension X Y f) (i : ι) (n : ℤ) :
     Set.MapsTo f (X.step i n) (Y.step i n) :=
   fun _ hx ↦ Submodule.span_image_le_iff.mp (hf.step_eq i n).ge _ hx
 
-/-- The identity comparison realizes extension over the original ring. -/
-theorem id (X : RayModule.{u, w} o h q v) : IsScalarExtension X X LinearMap.id where
+/-- An isomorphism of ray modules over the same ring realizes scalar extension. -/
+theorem of_iso {X' : RayModule.{u, w} o h q v} (e : X ≅ X') :
+    IsScalarExtension X X' e.hom.linear where
   parameter := rfl
-  isBaseChange := IsBaseChange.ofEquiv (LinearEquiv.refl R X.carrier)
-  intertwine _ _ := rfl
-  step_eq _ _ := by simp
+  isBaseChange := IsBaseChange.ofEquiv (LinearEquiv.ofLinearMap e.hom.linear e.inv.linear
+    (by rw [← comp_linear, e.inv_hom_id, id_linear])
+    (by rw [← comp_linear, e.hom_inv_id, id_linear]))
+  intertwine m := e.hom.intertwine (of m)
+  step_eq i n := le_antisymm
+    (fun y hy ↦ subset_span <| Set.mem_image _ _ _ |>.mpr ⟨e.inv.linear y, e.inv.mapsTo i n hy, by
+      simpa only [comp_linear, LinearMap.comp_apply, id_linear, LinearMap.id_apply] using
+        LinearMap.congr_fun (congrArg Hom.linear e.inv_hom_id) y⟩)
+    (Submodule.span_image_le_iff.mpr fun _ hx ↦ e.hom.mapsTo i n hx)
+
+/-- The identity comparison realizes extension over the original ring. -/
+theorem id (X : RayModule.{u, w} o h q v) : IsScalarExtension X X LinearMap.id :=
+  of_iso (Iso.refl X)
 
 variable {T : Type*} [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
     {q'' : Tˣ} {Z : RayModule o h q'' v} [Module R Z.carrier] [Module S Z.carrier]
@@ -84,6 +95,13 @@ theorem comp_iff (hf : IsScalarExtension X Y f) :
     exact ⟨hq.trans H.parameter, hf.isBaseChange.comp H.isBaseChange,
       fun m ↦ (H.intertwine m).comp_left (hf.intertwine m),
       fun i n ↦ (H.step_eq i n).trans (hstep i n)⟩
+
+/-- Composing a scalar extension with an isomorphism of the target
+produces another realization of the scalar extension. -/
+theorem comp_iso (hf : IsScalarExtension X Y f) {Y' : RayModule.{s, t} o h q' v}
+    [Module R Y'.carrier] [IsScalarTower R S Y'.carrier] (e : Y ≅ Y') :
+    IsScalarExtension X Y' ((e.hom.linear.restrictScalars R).comp f) :=
+  hf.comp_iff.mpr (of_iso e)
 
 end IsScalarExtension
 

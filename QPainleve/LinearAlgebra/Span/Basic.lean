@@ -52,10 +52,8 @@ theorem LinearMap.semiconj_comp_iff_of_span_range_eq_top
     {a : M → M} {b : Module.End R N} (hab : Function.Semiconj f a b)
     (c : Module.End S P) :
     Function.Semiconj (g ∘ f) a c ↔ Function.Semiconj g b c := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_left hab⟩
-  have he : g.comp b = c.comp g := by
-    apply LinearMap.ext_on_range hf
-    intro x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, ← hab x]
-    exact h x
-  exact LinearMap.congr_fun he
+  have h := LinearMap.comp_eq_iff_on_generators_of_span_range_eq_top
+    (D := g) (T := g) (u := b) (v := c) (i := f) (i' := f)
+    (j := _root_.id) (j' := _root_.id) (e := g ∘ f) (e' := g ∘ f) (b := a) (c := c)
+    hf (fun _ ↦ rfl) (fun _ ↦ rfl) (fun x ↦ (hab x).symm) (fun _ ↦ rfl)
+  exact ((forall_congr' fun _ ↦ eq_comm).trans h.symm).trans (forall_congr' fun _ ↦ eq_comm)

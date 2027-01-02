@@ -69,6 +69,20 @@ theorem map_comp (a : X ⟶ X') (b : X' ⟶ X'') :
   apply hf.hom_ext
   simp [IsScalarTower.algebraMap_smul S]
 
+/-- Transport an isomorphism between two objects to chosen realizations. -/
+def mapIso (e : X ≅ X') : Y ≅ Y' where
+  hom := hf.map hf' e.hom
+  inv := hf'.map hf e.inv
+  hom_inv_id := by rw [← map_comp, e.hom_inv_id, map_id]
+  inv_hom_id := by rw [← map_comp, e.inv_hom_id, map_id]
+
+@[simp] theorem mapIso_hom (e : X ≅ X') : (hf.mapIso hf' e).hom = hf.map hf' e.hom := by rfl
+
+@[simp] theorem mapIso_inv (e : X ≅ X') : (hf.mapIso hf' e).inv = hf'.map hf e.inv := by rfl
+
+instance isIso_map (a : X ⟶ X') [IsIso a] : IsIso (hf.map hf' a) :=
+  (hf.mapIso hf' (asIso a)).isIso_hom
+
 section
 
 /-- Comparison of two realizations, normalized on the original sections. -/
@@ -144,9 +158,7 @@ theorem map_injective [Module.FaithfullyFlat R S] : Function.Injective (hf.map h
 isomorphism precisely when its transport to any realizations is. -/
 theorem isIso_map_iff [Module.FaithfullyFlat R S] (a : X ⟶ X') :
     IsIso (hf.map hf' a) ↔ IsIso a := by
-  refine ⟨fun ha ↦ ?_, fun ha ↦ ⟨⟨hf'.map hf (inv a),
-    by rw [← map_comp, IsIso.hom_inv_id, map_id],
-    by rw [← map_comp, IsIso.inv_hom_id, map_id]⟩⟩⟩
+  refine ⟨fun ha ↦ ?_, fun _ ↦ inferInstance⟩
   have hlin := hf.map_linear_comp_equiv hf' a
   have ⟨hbij, hstep⟩ := (isIso_iff (hf.map hf' a)).mp ha
   refine (isIso_iff a).mpr ⟨?_, fun i n ↦ ?_⟩
