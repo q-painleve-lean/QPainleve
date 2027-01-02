@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Separation of one primary component -/
 
@@ -82,9 +83,7 @@ theorem primaryComponent_quotient_comap {I : Ideal R} {Q : Submodule S N} (f : M
     I.primaryComponent (M ⧸ Q.comap f) = ⊤ := by
   let q : (M ⧸ Q.comap f) →ₛₗ[σ] (N ⧸ Q) :=
     Submodule.mapQ (Q.comap f) Q f le_rfl
-  have hq : Function.Injective q := by
-    rw [← LinearMap.ker_eq_bot, Submodule.ker_mapQ]
-    simp
+  have hq : Function.Injective q := (Submodule.mapQ_injective_iff _ _ f le_rfl).2 le_rfl
   rw [← comap_primaryComponent_of_injective I hq, ht, comap_top]
 
 /-- Extension along a spanning semilinear map preserves `I`-primary quotients. -/
