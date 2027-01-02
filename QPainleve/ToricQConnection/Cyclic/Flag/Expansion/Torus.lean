@@ -111,9 +111,9 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
           rw [hf]
           exact fun h ↦ hle h)
       have hn : cut(n + 1) ≤ cut(n) := by
-        intro y hy
-        obtain ⟨x, rfl⟩ := hp y
-        exact ht x hy
+        apply (Submodule.comap_le_comap_iff_of_surjective
+          (f := π.restrictScalars R⟦X⟧) hp).mp
+        exact fun {x} hx ↦ ht x hx
       obtain ⟨F, ⟨_, _, hc, ht'⟩, _⟩ := step n hn
       have hanti := hc.antitone (show -offset - n ≤ -offset + 1 - n by omega)
       simpa only [ht', add_sub_cancel] using hanti

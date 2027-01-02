@@ -79,13 +79,8 @@ theorem unitX_smul_eq_of_torusExpansion
     intro x
     have H := hx x
     rwa [map_torusExpansion_T_smul] at H
-  ext w
-  obtain ⟨y, hy⟩ := hp (b.symm w)
-  rw [LinearEquiv.eq_symm_apply] at hy
-  subst w
-  change (unitX : R⸨X⸩ˣ) • π y ∈ (unitX : R⸨X⸩ˣ) • (L : Set A) ↔ _
-  rw [Set.smul_mem_smul_set_iff]
-  exact he y
+  change b '' (L : Set A) = (K : Set A)
+  exact (Set.eq_preimage_iff_image_eq b.bijective).mp (Set.ext (hp.forall.mpr he))
 
 include hp hL hK
 

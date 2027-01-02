@@ -61,10 +61,9 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage
     b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (π.sub_mem_ker_iff_eq.mpr hxy))
   refine ⟨π.descend hp b hf, ⟨π.descend_comp hp b hf, ?_⟩,
     fun k hk ↦ π.descend_unique hp b hf k hk.1⟩
-  intro y hy
-  obtain ⟨x, rfl⟩ := hp y
+  refine hp.forall.mpr fun x hx ↦ ?_
   rw [descend_apply]
-  exact h hy
+  exact h hx
 
 /-- If the preimages of two separated bounds coincide and the target
 map is surjective, the induced map is a semilinear isomorphism. -/
@@ -86,8 +85,7 @@ theorem existsUnique_comp_eq_of_preimage_eq
     exact (h x).mpr (by rw [mem_ker.mp hx]; exact K.zero_mem)
   have hi : Function.Injective c := by
     apply (injective_iff_map_eq_zero _).mpr
-    intro y
-    obtain ⟨x, rfl⟩ := hp y
+    refine hp.forall.mpr fun x ↦ ?_
     rw [← comp_apply, hc]
     exact fun hx ↦ he hx
   let e := LinearEquiv.ofBijective c ⟨hi, Function.Surjective.of_comp (hc.symm ▸ hb)⟩
