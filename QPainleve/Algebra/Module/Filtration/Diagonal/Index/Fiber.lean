@@ -10,6 +10,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Flat.Pi
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Finite
 
 /-! # The index of a family on field-valued points -/
 

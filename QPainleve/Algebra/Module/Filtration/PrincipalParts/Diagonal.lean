@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.Flat.Extensions
 public import TauCeti.LinearAlgebra.Exact
 
