@@ -233,22 +233,20 @@ theorem bijective_of_bijOn_expansionStep
       have : n - j ≤ ((n - j).toNat : ℤ) := Int.self_le_toNat _
       simp only [k]
       nlinarith⟩
-  have hU : ⋃ t : ℕ, (D.expansionStep f (k t) l : Set W) = Set.univ :=
-    Set.iUnion_eq_univ_iff.mpr fun w ↦ by
-      obtain ⟨j, hj⟩ := Set.iUnion_eq_univ_iff.mp (D.iUnion_expansionStep f l) w
-      obtain ⟨t, ht⟩ := hk_cov j
-      exact ⟨t, D.expansionStep_antitone f l ht hj⟩
-  have hU' : ⋃ t : ℕ, (D'.expansionStep f' (k t) l : Set W') = Set.univ :=
-    Set.iUnion_eq_univ_iff.mpr fun w ↦ by
-      obtain ⟨j, hj⟩ := Set.iUnion_eq_univ_iff.mp (D'.iUnion_expansionStep f' l) w
-      obtain ⟨t, ht⟩ := hk_cov j
-      exact ⟨t, D'.expansionStep_antitone f' l ht hj⟩
+  have hk_bot : Filter.Tendsto k Filter.atTop Filter.atBot :=
+    Filter.tendsto_atBot.mpr fun j ↦ Filter.eventually_atTop.mpr <|
+      let ⟨t, ht⟩ := hk_cov j
+      ⟨t, fun _ hm ↦ (hk_anti hm).trans ht⟩
   have h := Set.bijOn_iUnion_of_directed
     (s := fun t : ℕ ↦ (D.expansionStep f (k t) l : Set W))
     (Monotone.directed_le fun _ _ ht ↦ D.expansionStep_antitone f l (hk_anti ht))
     (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
       ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [k]⟩)
-  rwa [hU, hU', Set.bijOn_univ] at h
+  rwa [Antitone.iUnion_comp_tendsto_atBot (s := fun j ↦ (D.expansionStep f j l : Set W))
+      (fun _ _ ht ↦ D.expansionStep_antitone f l ht) hk_bot,
+    Antitone.iUnion_comp_tendsto_atBot (s := fun j ↦ (D'.expansionStep f' j l : Set W'))
+      (fun _ _ ht ↦ D'.expansionStep_antitone f' l ht) hk_bot,
+    D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
 
 end
 
