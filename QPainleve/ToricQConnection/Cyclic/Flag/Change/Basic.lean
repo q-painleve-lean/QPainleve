@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Coordinates
 import QPainleve.ToricQConnection.Cyclic.Flag.Transport
 import QPainleve.Algebra.Group.Action.Pow
-import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-!
 # Changing the complement and the frame at a cyclic end
