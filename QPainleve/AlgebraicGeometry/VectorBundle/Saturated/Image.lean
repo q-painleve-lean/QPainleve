@@ -27,6 +27,19 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] [IsNormalScheme
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
 
+omit [IsProper (X ↘ Spec (.of k))] in
+/-- An isomorphism of bundles carries each saturated generic subspace
+to a saturation of the same degree. -/
+theorem degree_saturatedSubbundle_map_of_isIso (f : E ⟶ F) [IsIso f.hom]
+    (W : Submodule X.functionField ((genericFiber X).obj E).obj) :
+    degree k (F.saturatedSubbundle (W.map ((genericFiber X).map f).hom.hom) hX) =
+      degree k (E.saturatedSubbundle W hX) := by
+  have : Mono (E.saturatedSubbundleι W hX ≫ f).hom := by
+    rw [ObjectProperty.FullSubcategory.comp_hom]
+    exact mono_comp _ _
+  exact (degree_congr k (isoSaturatedSubbundle hX (E.saturatedSubbundleι W hX ≫ f)
+    (affineRange_saturatedSubbundleι_comp W hX f))).symm
+
 /-- The saturation of the image of a bundle map has degree at least the
 degree of the source minus the degree of the saturated generic kernel.
 The sheaf image need not be a subbundle of the target. -/

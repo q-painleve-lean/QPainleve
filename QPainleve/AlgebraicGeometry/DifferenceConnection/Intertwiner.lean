@@ -84,9 +84,7 @@ theorem hasNonpositiveInvariantDegrees_iff_of_iso (i : E ≅ F) :
   have : IsIso i.hom.hom.hom.hom := inferInstanceAs (IsIso
     (((forgetBundle σ) ⋙ (Scheme.Modules.isFiniteLocallyFree X).ι).map i.hom))
   refine of_mono_of_degree_le k hX hF i.hom fun W ↦ ?_
-  have hw := (Submodule.comap_map_eq_of_injective (genericFiber_map_injective i.hom.hom.hom) W).symm
-  have := (isPullback_saturatedSubbundleMap hX i.hom.hom.hom hw).isIso_fst_of_isIso
-  exact (degree_congr k (asIso (saturatedSubbundleMap hX i.hom.hom.hom hw.le).hom)).le
+  exact (degree_saturatedSubbundle_map_of_isIso hX k i.hom.hom.hom W).ge
 
 /-- If the source has positive degree, the target has no larger degree,
 and both satisfy the invariant-subspace test, then any nonzero regular

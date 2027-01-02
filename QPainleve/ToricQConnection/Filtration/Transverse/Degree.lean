@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-
-public import QPainleve.ToricQConnection.Filtration.Transverse.Cohomology
+public import QPainleve.ToricQConnection.Filtration.Transverse.Twist
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Basic
 
@@ -73,6 +72,15 @@ theorem index_filtrationDiagonal_eq_degree :
     (filtrationDiagonal P c).index = FiniteLocallyFreeSheaf.degree R (𝒪₁ ⊙ₗ E(c)) :=
   (finite_and_index_filtrationDiagonal_eq_eulerCharBelow ha hex hD hq he hu hf hx hb c).2.2.trans
     (eulerCharBelow_eq_degree_twist_one E(c))
+
+/-- The original index is the degree of the bundle obtained directly
+from the shifted bounds, without choosing an auxiliary line. -/
+theorem index_filtrationDiagonal_eq_degree_twistCut :
+    (filtrationDiagonal P c).index =
+      FiniteLocallyFreeSheaf.degree R E(PolynomialLattices.twistCut (fun i ↦ x (v i)) c 0 1) := by
+  rw [index_filtrationDiagonal_eq_degree ha hex hD hq he hu hf hx hb c]
+  exact FiniteLocallyFreeSheaf.degree_congr R
+    ((β_ _ _) ≪≫ transverseTwistIso ha hex hD hq he hu hf (fun _ ↦ inferInstance) hx hb c 0 1)
 
 /-- The degree at any cut is given by the reference intersection and
 the signed sum of the grade dimensions, with no splitting assumption. -/

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Relative.Rational.PoleFree
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Twist
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Shift.Compatibility
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.GenericFiber
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.LineTwist
@@ -197,6 +198,50 @@ def rationalInfinityTwistIso :
       (tensorIsoOfFrame B D (rationalInfinityFrame R q n)
         (frobenius_rationalInfinityFrame_one R q n)).inv := by
   rw [rationalInfinityTwistIso, tensorLeftIsoOfFrame_inv_app]
+
+section Torus
+
+variable (V : FiniteLocallyFreeSheaf (projectiveLine R))
+
+/-- On torus sections, inserting the horizontal frame and braiding it to
+the right realizes the inverse of the infinity trivialization. -/
+@[simp↓] theorem genericFiber_map_braiding_rationalInfinityLine_hom (z : Γ(V.obj, U)) :
+    ((G).map (β_ (rationalInfinityLine R q (0 + n)).bundle V).hom).hom.hom
+        (genericFiberTensorEquiv (rationalInfinityFrame R q (0 + n)) V
+          (V.sectionsToGenericFiber U z)) =
+      ((G).map (eqToHom (congrArg (V ⊗ ·)
+        (rationalInfinityLine_bundle R q (0 + n))).symm)).hom.hom
+        ((V ⊗ (ObjectProperty.FullSubcategory.mk (Proj.twistingSheaf 𝒜 (0 + n))
+          (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
+            FiniteLocallyFreeSheaf P)).sectionsToGenericFiber U
+          ((untwistOnTorus R V.obj 0 n).symm z)) := by
+  have he := (eq_rationalInfinityFrame_iff R q (0 + n) (rationalInfinityFrame R q (0 + n))).mp rfl
+  rw [genericFiberTensorEquiv_apply, he]
+  erw [genericFiber_μ_sectionsToGenericFiber_tmul, untwistOnTorus_symm_apply,
+    zpow_zero, one_smul, eqToHom_refl, CategoryTheory.Functor.map_id]
+  refine (sectionsToGenericFiber_naturality
+    (β_ (rationalInfinityLine R q (0 + n)).bundle V).hom U _).symm.trans ?_
+  exact congrArg _ (braiding_hom_app_tmulRight (Proj.twistingSheaf 𝒜 (0 + n)) z _)
+
+@[simp↓] theorem genericFiber_map_braiding_rationalInfinityLine_inv
+    (z : Γ(V.obj ⊗ Proj.twistingSheaf 𝒜 (0 + n), U)) :
+    ((G).map (β_ (rationalInfinityLine R q (0 + n)).bundle V).inv).hom.hom
+        (((G).map (eqToHom (congrArg (V ⊗ ·)
+          (rationalInfinityLine_bundle R q (0 + n))).symm)).hom.hom
+          ((V ⊗ (ObjectProperty.FullSubcategory.mk (Proj.twistingSheaf 𝒜 (0 + n))
+            (Scheme.isInvertible_le_isFiniteLocallyFree _ _ inferInstance) :
+              FiniteLocallyFreeSheaf P)).sectionsToGenericFiber U z)) =
+      genericFiberTensorEquiv (rationalInfinityFrame R q (0 + n)) V
+        (V.sectionsToGenericFiber U (untwistOnTorus R V.obj 0 n z)) := by
+  have h := genericFiber_map_braiding_rationalInfinityLine_hom R q n V
+    (untwistOnTorus R V.obj 0 n z)
+  rw [LinearEquiv.symm_apply_apply] at h
+  rw [← h]
+  exact ModuleCat.inv_hom_apply
+    ((finiteProjectiveModules K).ι.mapIso
+      ((G).mapIso (β_ (rationalInfinityLine R q (0 + n)).bundle V))) _
+
+end Torus
 
 end Domain
 
