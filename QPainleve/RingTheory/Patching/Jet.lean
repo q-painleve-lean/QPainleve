@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.Patching.TorsionQuotient
 public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import TauCeti.RingTheory.Henselization.Neighbourhood
-import QPainleve.Algebra.Module.Torsion.Basic
 import QPainleve.LinearAlgebra.Span.Image
 import TauCeti.Algebra.Module.LinearMap.CompHom
 
@@ -33,8 +32,10 @@ theorem LinearMap.span_image_pow_smul_top (f : M →ₗ[R] N)
       (w ^ n) • (⊤ : Submodule S N) := by
   let g := LinearMap.toSemilinearMapOfCompHom (σ := algebraMap R S) f
     (fun a x ↦ Eq.symm (IsScalarTower.algebraMap_smul S a x))
-  simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
-    g.span_image_smul_top (z ^ n)
+  simpa only [g, LinearMap.coe_toSemilinearMapOfCompHom, Submodule.coe_pointwise_smul,
+    Submodule.top_coe, Set.image_univ, map_pow, hw, hspan] using
+    Function.Semiconj.span_image_smul (f := ⇑g) (u := z ^ n) (v := algebraMap R S (z ^ n))
+      (fun x ↦ g.map_smulₛₗ (z ^ n) x) S Set.univ
 
 end
 
@@ -72,8 +73,9 @@ variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.quotientEquivOfIsTorsionBySet (f.span_image_pow_smul_top hf.span_range_eq_top hw n) hq
-    (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
+  hf.quotientEquivOfIsTorsionBySet (f.span_image_pow_smul_top hf.span_range_eq_top hw n) hq <| by
+    rw [← Submodule.ideal_span_singleton_smul]
+    exact Module.isTorsionBySet_quotient_ideal_smul M _
 
 @[simp] theorem jetEquiv_mk (x : M) :
     hf.jetEquiv hw hq (Submodule.Quotient.mk x) = Submodule.Quotient.mk (f x) :=
@@ -88,8 +90,9 @@ include hf hw hq in
 theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
   rw [← f.span_image_pow_smul_top hf.span_range_eq_top hw n]
-  exact hf.comap_span_image_eq_of_isTorsionBySet (P := V(n)) hq
-    (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
+  exact hf.comap_span_image_eq_of_isTorsionBySet (P := V(n)) hq <| by
+    rw [← Submodule.ideal_span_singleton_smul]
+    exact Module.isTorsionBySet_quotient_ideal_smul M _
 
 /-- Comparison commutes with truncating jets. -/
 theorem jetEquiv_factor {m : ℕ} (h : m ≤ n) (x : M ⧸ V(n)) :
