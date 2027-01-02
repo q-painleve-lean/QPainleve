@@ -80,6 +80,17 @@ theorem isScalarTower_chartPolynomialModule [Module R M] [IsScalarTower R R[T;T�
   exact (Polynomial.aeval (R := R)
     (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).isScalarTower_compHom (M := M)
 
+/-- The chart polynomial action factors through the Laurent scalar action via
+evaluation at the signed Laurent monomial. -/
+theorem isScalarTower_chartPolynomialModule_laurent (i : Fin 2) :
+    letI := chartPolynomialModule R M i
+    letI := (Polynomial.aeval (R := R)
+      (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).toRingHom.toAlgebra
+    IsScalarTower (Polynomial R) R[T;T⁻¹] M :=
+  letI := (Polynomial.aeval (R := R)
+    (T (if i = 0 then 1 else -1) : R[T;T⁻¹])).toRingHom.toAlgebra
+  IsScalarTower.of_compHom (Polynomial R) R[T;T⁻¹] M
+
 /-- Two finite projective polynomial lattices in a single Laurent module, using
 the variable at zero and the inverse variable at infinity. -/
 structure PolynomialLattices where
