@@ -67,25 +67,4 @@ theorem map_character_expansionStep {e : ℤ}
   intro w
   rw [MulAction.apply_ordered_smul hX hY, zpow_mul]
 
-/-- At zero the global coordinate is the local coordinate. -/
-theorem map_character_expansionStep_zero
-    (hX : ∀ w, f (X • w) = z • f w)
-    (hY : ∀ w, f (Y • w) = F • f w)
-    (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    (D.expansionStep f k l).map (B.lift (Z q (i, j))) =
-      D.expansionStep f (k + (m * i + a * j)) l := by
-  simpa only [one_mul] using
-    D.map_character_expansionStep (e := 1) (by rwa [zpow_one]) hY k l i j
-
-/-- At infinity the global coordinate is the inverse local coordinate.
-The law is unchanged if the starting degree is displaced by one period. -/
-theorem map_character_expansionStep_infty
-    (hX : ∀ w, f (X • w) = z⁻¹ • f w)
-    (hY : ∀ w, f (Y • w) = F • f w)
-    (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    (D.expansionStep f (k + m) l).map (B.lift (Z q (i, j))) =
-      D.expansionStep f (k + (-(m : ℤ) * i + a * j) + m) l := by
-  rw [D.map_character_expansionStep (e := -1) (by rwa [zpow_neg_one]) hY,
-    neg_one_mul, mul_neg, neg_mul, add_right_comm]
-
 end QPainleve.ToricQConnection.CyclicEndFlag

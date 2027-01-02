@@ -146,9 +146,8 @@ theorem isScalarFlag_zero_expansionStep (D : CyclicEndFlag q F m a t d L)
   have he := zeroEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
   have hc := (zeroEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
   rw [he] at hc
-  rw [expansionStep_eq_comap, expansionStep_eq_comap,
-    D.restrictScalars_lattice h.cyclic.bezout, D.restrictScalars_lattice h.cyclic.bezout,
-    stage_last]
+  rw [D.expansionStep_last f h.cyclic.bezout,
+    D.expansionStep_last f h.cyclic.bezout]
   exact hc
 
 end Zero
@@ -241,9 +240,8 @@ theorem isScalarFlag_infty_expansionStep (D : CyclicEndFlag q⁻¹ F m a (fun i 
   have he := inftyEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
   have hc := (inftyEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
   rw [he] at hc
-  rw [add_right_comm n 1 (m : ℤ), expansionStep_eq_comap, expansionStep_eq_comap,
-    D.restrictScalars_lattice h.cyclic.bezout, D.restrictScalars_lattice h.cyclic.bezout,
-    stage_last]
+  rw [add_right_comm n 1 (m : ℤ), D.expansionStep_last f h.cyclic.bezout,
+    D.expansionStep_last f h.cyclic.bezout]
   exact hc
 
 end Infinity
