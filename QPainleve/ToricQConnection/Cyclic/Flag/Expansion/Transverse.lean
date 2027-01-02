@@ -35,7 +35,7 @@ variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
     {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x y : Dual ℤ N}
     (he : ∀ i, IsRayEquivariant a (v i) (P i)) (j : Fin 2)
-    (ha : ∀ i, Antitone (P i))
+    (ha : ∀ i, 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i) → Antitone (P i))
     (hy : y (o.transverse h x) = 1) (i : {i // 0 < (if j = 0 then 1 else -1) * x (v i)}) (n : ℤ)
 
 local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
@@ -45,9 +45,7 @@ local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X�
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "p" => ite (j = 0) q q⁻¹
 local notation "hs" => fun k _ ↦ chart_X_smul_mem_iff x j (he k)
-local notation "ha₀" => fun k _ ↦ ha k
-local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
-local notation "row" => positiveStep (b := fun k ↦ ε * x (v k)) ha₀ hs i
+local notation "row" => positiveStep (b := fun k ↦ ε * x (v k)) ha hs i
 local notation "V" => puncturedCompletion R (row n)
 
 variable (hex : ⨆ k, P i k = ⊤) (hu : IsPrimitive (v i))
@@ -56,8 +54,8 @@ variable (hex : ⨆ k, P i k = ⊤) (hu : IsPrimitive (v i))
 
 local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
 local notation "f" => LinearMap.restrictScalars R
-  (positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k)) ha₀ hs hz i hex n)
-local notation "F" => transverseRayShift he j ha₀ hy i n
+  (transverseRayExpansion (x := x) j i he ha hex n)
+local notation "F" => transverseRayShift he j ha hy i n
 local notation "offset" => ite (j = 0) (0 : ℤ) (m : ℤ)
 local notation "cut(" l ")" => Submodule.restrictScalars R
   (ProjectiveLattice.toSubmodule (Λ l))
@@ -89,7 +87,7 @@ private theorem comap_start (hm : ε * x (v i) = m) :
 /-- For either end, the original boundary flag is equivalent to a unique
 cyclic flag in the punctured row. Expansion recovers every stage, and
 its power series span recovers the corresponding projective lattice. -/
-theorem isRayScalarFlag_iff_existsUnique_transverseRayFlag
+theorem isRayScalarFlag_iff_existsUnique_cyclicEndFlag
     (hm : ε * x (v i) = m) (t : Fin r → Rˣ) (d : Fin r → ℕ)
     (C : ℤ → Fin (r + 1) → Submodule R M) :
     letI := act
@@ -107,8 +105,8 @@ theorem isRayScalarFlag_iff_existsUnique_transverseRayFlag
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
   let := IsScalarTower.to₁₂₄ R R[X] R⟦X⟧ V
-  have hsp := span_range_transverseRayExpansion he j i n hex ha hu
-  have hf := transverseRayExpansion_mem_intertwiners he j ha₀ hy i n hex
+  have hsp := span_range_transverseRayExpansion j i he ha hex n hu
+  have hf := transverseRayExpansion_mem_intertwiners he j ha hy i n hex
   have hX := Operators.unitX_smul_range_of_mem_intertwiners hf (by split <;> decide)
   obtain ⟨w, hw, hw'⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
   let b := o.rayBasis h hw
@@ -130,7 +128,7 @@ theorem isRayScalarFlag_iff_existsUnique_transverseRayFlag
   have hP : IsRayEquivariant (B.lift.comp (coordinateEquiv o h q hb).toAlgHom) (v i) (P i) :=
     ha'.symm ▸ he i
   have H := CyclicEndFlag.isRayScalarFlag_iff_existsUnique_expansionStep hu hm' hc.1.symm hP
-    (ha i zero_le_one) hsp j hx (transverseRayShift_smul he j ha₀ hy i n) hf
+    (ha i i.property zero_le_one) hsp j hx (transverseRayShift_smul he j ha hy i n) hf
     (comap_start he j ha i n hex hu hm) t d C
   rw [ha'] at H
   rw [H]

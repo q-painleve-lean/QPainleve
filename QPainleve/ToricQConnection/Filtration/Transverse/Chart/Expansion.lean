@@ -44,17 +44,110 @@ attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
 section Single
 
 variable (j : Fin 2) (i : {i : ι // 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i)})
-    (he : ∀ k, IsRayEquivariant a (v k) (P k)) (ha : ∀ k, Antitone (P k))
-    (hex : ⨆ n, P i n = ⊤) (n : ℤ) (hu : IsPrimitive (v i))
-    [Module.Finite R ((P i 0).Subquotient (P i 1))]
-    [Projective R ((P i 0).Subquotient (P i 1))]
+    (he : ∀ k, IsRayEquivariant a (v k) (P k))
+    (ha : ∀ k, 0 < (if j = 0 then (1 : ℤ) else -1) * x (v k) → Antitone (P k))
+    (hex : ⨆ n, P i n = ⊤) (n : ℤ)
 
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
 local notation "row" => positiveStep (b := fun k ↦ ε * x (v k))
-  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
-local notation "ray" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
-  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+  ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
+
+/-- Expansion of torus sections into the punctured completion of a single
+transverse ray at reference cut `n`. -/
+def transverseRayExpansion :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    M →ₗ[R[X]] R⸨X⸩ ⊗[R⟦X⟧] AdicCompletion I (row n) := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  exact positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
+    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+
+local notation "ray" => transverseRayExpansion (x := x) j i he ha hex n
+
+theorem transverseRayExpansion_def :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ray = positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
+      ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n := by rfl
+
+/-- On the reference step, transverse ray expansion sends each element to
+its formal completion. -/
+@[simp] theorem transverseRayExpansion_apply_coe :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ∀ y : row n, ray y.val = 1 ⊗ₜ[R⟦X⟧] of I _ y := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  intro y
+  rw [transverseRayExpansion_def, positiveStepLaurentExpansion_apply_coe]
+
+/-- Pulling back the power series span of any cut along transverse ray
+expansion recovers that cut exactly. -/
+@[simp↓] theorem transverseRayExpansion_mem_span_image_iff (l : ℤ) (y : M) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ray y ∈ span R⟦X⟧ (ray '' (P i l : Set M)) ↔ y ∈ P i l := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  rw [transverseRayExpansion_def]
+  exact positiveStepLaurentExpansion_mem_span_image_iff ha
+    (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l y
+
+/-- Changing the reference cut carries the expansion at one cut to the
+expansion at the other. -/
+@[simp↓] theorem positiveStepExpansionEquiv_transverseRayExpansion (l : ℤ) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ∀ y : M, positiveStepExpansionEquiv (b := fun k ↦ ε * x (v k)) ha
+      (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i n l (ray y) =
+      transverseRayExpansion (x := x) j i he ha hex l y := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  intro y
+  rw [transverseRayExpansion_def, transverseRayExpansion_def,
+    positiveStepExpansionEquiv_positiveStepLaurentExpansion]
+
+variable (hu : IsPrimitive (v i))
+    [Module.Finite R ((P i 0).Subquotient (P i 1))]
+    [Projective R ((P i 0).Subquotient (P i 1))]
+
+include hu in
+/-- Each transverse expansion spans its full Laurent module, without a
+diagonal hypothesis on the other rays. -/
+theorem span_range_transverseRayExpansion :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    span R⸨X⸩ (Set.range ray) = ⊤ := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  have := (finite_projective_transverseRow (x := x) he j ha i n hu).1
+  rw [transverseRayExpansion_def]
+  exact span_range_positiveStepLaurentExpansion_eq_top ha
+    (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n n
 
 /-- The projective lattice at a cut of a single ray in the family's ambient
 punctured module. Only this ray needs exhaustivity, primitivity and finite
@@ -73,7 +166,7 @@ def transverseRayLattice (l : ℤ) :
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
   exact positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
-    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
+    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
 
 local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
 
@@ -83,7 +176,8 @@ local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
     (Λ l).toSubmodule = span R⟦X⟧ (ray '' (P i l : Set M)) := by
-  simp only [transverseRayLattice, toSubmodule_positiveStepLaurentLattice]
+  simp only [transverseRayLattice, transverseRayExpansion_def,
+    toSubmodule_positiveStepLaurentLattice]
 
 @[simp↓] theorem mem_transverseRayLattice_iff (l : ℤ) (y : M) :
     letI := act
@@ -91,7 +185,8 @@ local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
     ray y ∈ Λ l ↔ y ∈ P i l := by
-  simp only [transverseRayLattice, positiveStepLaurentExpansion_mem_lattice_iff]
+  simp only [transverseRayLattice, transverseRayExpansion_def,
+    positiveStepLaurentExpansion_mem_lattice_iff]
 
 theorem antitone_transverseRayLattice : Antitone Λ := by
   let := act
@@ -102,7 +197,7 @@ theorem antitone_transverseRayLattice : Antitone Λ := by
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
   exact antitone_positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
-    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
+    ha (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
 
 /-- Integral powers of the chart coordinate translate the lattice by
 the signed weight at this end. -/

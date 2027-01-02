@@ -96,7 +96,7 @@ private theorem shift_tmul (hf : Set.MapsTo f (P n) (P (n + a))) {k : ℤ} (h : 
       (ht (add_le_add_left h a))) (fun _ ↦ rfl)]
 
 /-- Changing the reference cut intertwines the completed operators. -/
-theorem positiveStepExpansionEquiv_shift (hfn : Set.MapsTo f (P n) (P (n + a)))
+theorem positiveStepExpansionEquiv_positiveStepLaurentShift (hfn : Set.MapsTo f (P n) (P (n + a)))
     (l : ℤ) (hfl : Set.MapsTo f (P l) (P (l + a))) (x : V(n)) :
     changeCut(n,l) (shiftAt(n,hfn) x) = shiftAt(l,hfl) (changeCut(n,l) x) := by
   have aux {u v : ℤ} (huv : u ≤ v) (hfu : Set.MapsTo f (P u) (P (u + a)))
@@ -135,7 +135,7 @@ theorem image_positiveStepLaurentShift (hfn : Set.MapsTo f (P n) (P (n + a)))
   rw [← he, ← Set.image_comp, ← Set.image_comp]
   refine congrArg (fun u ↦ u '' Set.range g(l)) (funext fun x ↦ ?_)
   simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.restrictScalars_apply]
-  rw [← positiveStepExpansionEquiv_shift ha hs i f l h.mapsTo n hfn,
+  rw [← positiveStepExpansionEquiv_positiveStepLaurentShift ha hs i f l h.mapsTo n hfn,
     positiveStepLaurentShift, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     positiveStepExpansionEquiv_trans_apply]
 

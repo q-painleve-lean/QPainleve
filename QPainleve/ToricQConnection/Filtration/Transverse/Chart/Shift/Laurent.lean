@@ -73,7 +73,6 @@ def transverseRayShift :
       exact TauCeti.LaurentSeries.rescale_C p r)
     (LinearEquiv.ofBijective S (bijective_positiveStepLaurentShift ha hs i F n hF(n)))
 
-
 local notation "G" => transverseRayShift he j ha hy i n
 
 theorem transverseRayShift_apply :
@@ -104,9 +103,44 @@ theorem transverseRayShift_smul :
   rw [transverseRayShift_apply, transverseRayShift_apply, map_smulₛₗ]
   rfl
 
+/-- Changing the reference cut intertwines the completed transverse ray shifts. -/
+theorem positiveStepExpansionEquiv_transverseRayShift (l : ℤ) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ∀ z : V,
+      positiveStepExpansionEquiv (b := fun k ↦ ε * x (v k)) ha hs i n l (G z) =
+        transverseRayShift he j ha hy i l
+          (positiveStepExpansionEquiv (b := fun k ↦ ε * x (v k)) ha hs i n l z) := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  intro z
+  rw [transverseRayShift_apply, transverseRayShift_apply]
+  exact positiveStepExpansionEquiv_positiveStepLaurentShift ha hs i F n
+    (Set.BijOn.mapsTo hF(n)) l (Set.BijOn.mapsTo hF(l)) z
+
 variable (hex : ⨆ k, P i k = ⊤)
 local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
-local notation "ray" => positiveStepLaurentExpansion ha hs hz i hex n
+local notation "ray" => transverseRayExpansion (x := x) j i he ha hex n
+
+/-- The completed transverse ray shift extends the projection shift on
+expanded torus sections. -/
+@[simp↓] theorem transverseRayShift_transverseRayExpansion :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ∀ w : M, G (ray w) = ray (a.projectionShift hy w) := by
+  let := act
+  have := tower
+  let := chartPolynomialModule R M j
+  have := isScalarTower_chartPolynomialModule R M j
+  intro w
+  rw [transverseRayShift_apply, transverseRayExpansion_def,
+    positiveStepLaurentShift_positiveStepLaurentExpansion, chartPolynomialRescaleMap_apply]
 
 /-- On expansion of torus sections, the two operators are the signed
 coordinate and the completed complementary shift. -/
@@ -128,10 +162,7 @@ theorem transverseRayExpansion_mem_intertwiners :
   erw [Operators.mem_intertwiners_ofLaurentShift_ofRescale_iff]
   constructor
   · intro w
-    rw [LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply,
-      transverseRayShift_apply, positiveStepLaurentShift_positiveStepLaurentExpansion,
-      chartPolynomialRescaleMap_apply]
-    rfl
+    exact (transverseRayShift_transverseRayExpansion he j ha hy i n hex w).symm
   apply map_smul_eq_laurentEval_smul
   have hX (w : M) : ray ((genericUnit R) ^ ε • w) = (unitX : R⸨X⸩ˣ) • ray w := by
     rw [Units.smul_def, genericUnit_zpow_val, ← chartPolynomialModule_X_smul R M j,
@@ -144,30 +175,11 @@ theorem transverseRayExpansion_mem_intertwiners :
 
 section
 
-variable (ha' : ∀ i, Antitone (P i)) (hu : IsPrimitive (v i))
+variable (hu : IsPrimitive (v i))
     [Module.Finite R ((P i 0).Subquotient (P i 1))]
     [Projective R ((P i 0).Subquotient (P i 1))]
 
-local notation "Λ" => transverseRayLattice (x := x) j i he ha' hex n hu
-local notation "ha₀" => fun k _ ↦ ha' k
-local notation "E" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k)) ha₀ hs hz i hex n
-
-include hu in
-/-- Each transverse expansion spans its full Laurent module, without a
-diagonal hypothesis on the other rays. -/
-theorem span_range_transverseRayExpansion :
-    letI := act
-    letI := tower
-    letI := chartPolynomialModule R M j
-    letI := isScalarTower_chartPolynomialModule R M j
-    span R⸨X⸩ (Set.range E) = ⊤ := by
-  let := act
-  have := tower
-  let := chartPolynomialModule R M j
-  have := isScalarTower_chartPolynomialModule R M j
-  let := Polynomial.powerSeriesModuleAdicCompletion R ↥(positiveStep ha₀ hs i n)
-  have := (finite_projective_transverseRow (x := x) he j ha' i n hu).1
-  exact span_range_positiveStepLaurentExpansion_eq_top ha₀ hs hz i hex n n
+local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
 
 /-- The shift transfers every projective row lattice by the degree of the
 complementary character. The reference cut and the lattice cut are independent. -/
@@ -176,21 +188,20 @@ theorem image_transverseRayShift (l : ℤ) :
     letI := tower
     letI := chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M j
-    transverseRayShift he j ha₀ hy i n '' ((Λ l).toSubmodule : Set _) =
-      ((Λ (l + d)).toSubmodule : Set _) := by
+    G '' ((Λ l).toSubmodule : Set _) = ((Λ (l + d)).toSubmodule : Set _) := by
   let := act
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have hsp := span_range_transverseRayExpansion he j i n hex ha' hu
-  have hl (k : ℤ) : (Λ k).toSubmodule = positiveStepPuncturedSubmodule ha₀ hs i n k := by
-    rw [toSubmodule_transverseRayLattice]
-    exact ((positiveStepPuncturedSubmodule_eq_span_iff ha₀ hs hz i hex n k).mpr hsp).symm
-  rw [show ⇑(transverseRayShift he j ha₀ hy i n) = _ from
-    funext (transverseRayShift_apply he j ha₀ hy i n), hl, hl]
-  exact image_positiveStepLaurentShift ha₀ hs i (a := d) (q := p)
-    F n (bijOn_projectionShift_row he j ha₀ hy i n).mapsTo l
-    (bijOn_projectionShift_row he j ha₀ hy i l)
+  have hsp := span_range_transverseRayExpansion j i he ha hex n hu
+  rw [transverseRayExpansion_def] at hsp
+  have hl (k : ℤ) : (Λ k).toSubmodule = positiveStepPuncturedSubmodule ha hs i n k := by
+    rw [toSubmodule_transverseRayLattice, transverseRayExpansion_def]
+    exact ((positiveStepPuncturedSubmodule_eq_span_iff ha hs hz i hex n k).mpr hsp).symm
+  rw [show ⇑(G) = _ from funext (transverseRayShift_apply he j ha hy i n), hl, hl]
+  exact image_positiveStepLaurentShift ha hs i (a := d) (q := p)
+    F n (bijOn_projectionShift_row he j ha hy i n).mapsTo l
+    (bijOn_projectionShift_row he j ha hy i l)
 
 end
 

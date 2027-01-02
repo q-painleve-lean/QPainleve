@@ -47,14 +47,14 @@ local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "hs(" e ")" => fun k _ ↦ chart_X_smul_mem_iff x j (e k)
 local notation "row(" e "," A "," w "," l ")" =>
   positiveStep (b := fun k ↦ ε * x (w k)) A hs(e) l
-local notation "exp(" e "," A "," w "," l "," V "," H "," c ")" => positiveStepLaurentExpansion
-  (b := fun k ↦ ε * x (w k)) A hs(e) (bijective_chartPolynomialModule_X_smul R V j) l H c
+local notation "exp(" e "," A "," l "," H "," c ")" =>
+  transverseRayExpansion (x := x) j l e A H c
 
 /-- At either end, a torus intertwiner bounded on one pair of steps extends
 uniquely to a Laurent-linear intertwiner of the completed shifts. It detects
 all pairs of bounds. The two rows may come from different families at
 the same end. Only the source expansion is required to span. -/
-theorem existsUnique_transverseRayMap (n m : ℤ) (g : M →ₗ[R] M')
+theorem existsUnique_comp_transverseRayExpansion (n m : ℤ) (g : M →ₗ[R] M')
     (hg : ∀ z, Function.Semiconj g (a z) (b z))
     {u w : ℤ} (hb : Set.MapsTo g (P i u) (Q i' w)) :
     letI := act(a,M)
@@ -65,15 +65,15 @@ theorem existsUnique_transverseRayMap (n m : ℤ) (g : M →ₗ[R] M')
     letI := chartPolynomialModule R M' j
     letI := isScalarTower_chartPolynomialModule R M j
     letI := isScalarTower_chartPolynomialModule R M' j
-    span R⸨X⸩ (Set.range (exp(he,ha,v,i,M,hex,n))) = ⊤ →
+    span R⸨X⸩ (Set.range (exp(he,ha,i,hex,n))) = ⊤ →
     ∃! p : puncturedCompletion R ↥(row(he,ha,v,i) n) →ₗ[R⸨X⸩]
         puncturedCompletion R ↥(row(he',ha',v',i') m),
-      (∀ z, p (exp(he,ha,v,i,M,hex,n) z) = exp(he',ha',v',i',M',hex',m) (g z)) ∧
+      (∀ z, p (exp(he,ha,i,hex,n) z) = exp(he',ha',i',hex',m) (g z)) ∧
       Function.Semiconj p (transverseRayShift he j ha hy i n)
         (transverseRayShift he' j ha' hy i' m) ∧
       ∀ l k, Set.MapsTo g (P i l) (Q i' k) ↔
-        Set.MapsTo p (span R⟦X⟧ (exp(he,ha,v,i,M,hex,n) '' (P i l : Set M)))
-          (span R⟦X⟧ (exp(he',ha',v',i',M',hex',m) '' (Q i' k : Set M'))) := by
+        Set.MapsTo p (span R⟦X⟧ (exp(he,ha,i,hex,n) '' (P i l : Set M)))
+          (span R⟦X⟧ (exp(he',ha',i',hex',m) '' (Q i' k : Set M'))) := by
   let := act(a,M)
   let := act(b,M')
   have := tower(a,M)
@@ -83,6 +83,8 @@ theorem existsUnique_transverseRayMap (n m : ℤ) (g : M →ₗ[R] M')
   have := isScalarTower_chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M' j
   intro hsp
+  rw [transverseRayExpansion_def] at hsp
+  simp_rw [transverseRayExpansion_def]
   obtain ⟨hl, hf⟩ := (AlgHom.semiconj_iff_projectionShift a b hy g).mp hg
   let f : M →ₗ[R[X]] M' := {
     toAddHom := g.toAddHom

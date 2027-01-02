@@ -37,11 +37,8 @@ theorem ofLaurentShift_projectionShift (hy : y (o.transverse h x) = 1)
   let := act
   have := tower
   apply Operators.ext <;> apply Units.ext
-  · erw [ofLaurentShift_X, rayOperatorEquiv_X]
-    change laurentEval (R := R) X₀ (T 1) = _
-    rw [laurentEval_T_one]
-    change a (o.projectionX h q x).val = _
-    rw [Orientation.coe_projectionX, map_smul]
+  · exact (ofLaurentShift_X (a.bijective_projectionShift hy)).trans
+      (lsmul_T_one_eq_rayOperatorEquiv_X hw a)
   · rw [rayOperatorEquiv_F, he]
     exact LinearMap.ext fun u ↦
       (ofLaurentShift_F_apply (a.bijective_projectionShift hy) u).trans
