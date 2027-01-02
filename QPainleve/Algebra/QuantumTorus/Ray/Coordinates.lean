@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.QuantumTorus.Character
-public import QPainleve.Algebra.QuantumTorus.Intertwiner
+public import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 import QPainleve.Algebra.Group.Action.Pow
 import TauCeti.Algebra.Module.Submodule.Pointwise
 

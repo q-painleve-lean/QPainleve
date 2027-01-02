@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Jet.Recovery
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 
 /-! # Simultaneous approximation at steps raised by a common operator -/
 

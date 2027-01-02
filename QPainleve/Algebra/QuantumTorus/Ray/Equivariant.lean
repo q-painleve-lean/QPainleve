@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import TauCeti.LinearAlgebra.End.Restrict
+import QPainleve.Algebra.Module.Filtration.Shift
 import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
@@ -197,6 +198,24 @@ theorem IsRayEquivariant.F_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayE
     (i : ℤ) : (p).F • P i = P (i + β u) := by
   simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
     o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul] using hp β i
+
+/-- Pulling back an equivariant row along the first operator lowers the index
+by the degree of the first character at that row's ray. -/
+theorem IsRayEquivariant.comap_X {α : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
+    (P i).comap (rayOperatorEquiv o h q hm α).X.val = P (i - m u) :=
+  Submodule.comap_of_map_eq_shift
+    ((rayOperatorEquiv o h q hm α).X.isUnit.isSMulRegular M)
+    (fun n ↦ by rw [← hp.X_smul α hm n, Units.smul_def, Submodule.pointwise_smul_def]; rfl) i
+
+/-- Pulling back an equivariant row along the second operator lowers the index
+by the degree of the boundary character `intersectionForm v` at that row's ray. -/
+theorem IsRayEquivariant.comap_F {α : OrientedTorus o h q →ₐ[R] Module.End R M}
+    {u : N} {P : ℤ → Submodule R M} (hp : IsRayEquivariant α u P) (i : ℤ) :
+    (P i).comap (rayOperatorEquiv o h q hm α).F.val = P (i - β u) :=
+  Submodule.comap_of_map_eq_shift
+    ((rayOperatorEquiv o h q hm α).F.isUnit.isSMulRegular M)
+    (fun n ↦ by rw [← hp.F_smul α hm n, Units.smul_def, Submodule.pointwise_smul_def]; rfl) i
 
 /-- In coordinates adapted to `v`, the ray of an arbitrary vector `u`
 is tested by two translations, of degrees `m u` and `β u`. -/

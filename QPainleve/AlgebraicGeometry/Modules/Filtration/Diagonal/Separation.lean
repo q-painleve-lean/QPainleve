@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
-import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 
 /-! # The common intersection on field fibres

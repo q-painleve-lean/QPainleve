@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import QPainleve.Algebra.QuantumTorus.Intertwiner
+import QPainleve.Algebra.QuantumTorus.Intertwiner.Basic
 
 /-! # Testing intertwiners and preservation of equivariant families on a ray -/
 
@@ -28,26 +28,26 @@ local notation "p" => rayOperatorEquiv o h q hm a
 local notation "p'" => rayOperatorEquiv o h q hm b
 local notation "β" => o.intersectionForm v
 
+/-- The two operators in ray coordinates test intertwiners of the original
+actions, including the scalar normalization of the degree-one operator. -/
+theorem semiconj_rayOperatorEquiv_iff :
+    (∀ x, e ((p).X • x) = (p').X • e x) ∧ (∀ x, e ((p).F • x) = (p').F • e x) ↔
+      ∀ z, Function.Semiconj e (a z) (b z) := by
+  let E := coordinateEquiv o h q (o.rayBasis_orientation h hm)
+  rw [← Operators.semiconj_lift_iff, E.surjective.forall]
+  simp only [E, ← rayOperatorEquiv_symm_apply, Equiv.symm_apply_apply]
+
 include hm in
 /-- Commuting with the two monomials suffices even for noninvertible intertwiners. -/
 theorem intertwines_iff_ray :
     (∀ z, Function.Semiconj e (a z) (b z)) ↔
       Function.Semiconj e (a (of (ofAdd m))) (b (of (ofAdd m))) ∧
       Function.Semiconj e (a (of (ofAdd β))) (b (of (ofAdd β))) := by
-  refine ⟨fun H ↦ ⟨H _, H _⟩, ?_⟩
-  rintro ⟨hx, hf⟩
-  have hu (x : M) : e ((p).X • x) = (p').X • e x := by
-    change e ((p).X.val x) = (p').X.val (e x)
-    rw [rayOperatorEquiv_X, rayOperatorEquiv_X, LinearMap.smul_apply, LinearMap.smul_apply,
-      map_smul, hx x]
-  have hv (x : M) : e ((p).F • x) = (p').F • e x := by
-    change e ((p).F.val x) = (p').F.val (e x)
-    rw [rayOperatorEquiv_F, rayOperatorEquiv_F, hf x]
-  have H := (Operators.semiconj_lift_iff (p) (p') e).mpr ⟨hu, hv⟩
-  intro z
-  have hz := H (coordinateEquiv o h q (o.rayBasis_orientation h hm) z)
-  rwa [← rayOperatorEquiv_symm_apply, ← rayOperatorEquiv_symm_apply,
-    Equiv.symm_apply_apply, Equiv.symm_apply_apply] at hz
+  rw [← semiconj_rayOperatorEquiv_iff a b e hm]
+  change ((∀ x, e ((p).X.val x) = (p').X.val (e x)) ∧
+    (∀ x, e ((p).F.val x) = (p').F.val (e x))) ↔ _
+  simp only [rayOperatorEquiv_X, rayOperatorEquiv_F, LinearMap.smul_apply, map_smul,
+    (q.isUnit.isSMulRegular M').eq_iff, Function.Semiconj]
 
 variable {a b e} {P : ℤ → Submodule R M} {Q : ℤ → Submodule R M'}
 

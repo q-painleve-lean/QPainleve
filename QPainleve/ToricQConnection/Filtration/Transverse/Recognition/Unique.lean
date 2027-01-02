@@ -47,7 +47,7 @@ theorem le_of_subset {L' : Fin 2 → Set M} {c' : ι → ℤ}
     haveI : Finite {i // 0 < l (v i)} := (hset.symm ▸ hfin).to_subtype
     mapsTo_halfSpace_iff hid l (hset.symm ▸ hv) (fun i hi ↦ hu i ((hs i).mp hi))
       (fun i _ ↦ H.equivariant hy i) (fun i _ ↦ K.equivariant hy i)
-      (fun i _ ↦ H.antitone i) (fun i _ ↦ K.antitone i) (fun i _ ↦ H.exhaustive i)
+      (fun i _ ↦ H.antitone i) (fun i _ ↦ H.exhaustive i)
       (fun i _ ↦ H.finite i) c c'
   rcases lt_or_gt_of_ne hj with hj | hj
   · have hn := aux (-x) fun i ↦ by

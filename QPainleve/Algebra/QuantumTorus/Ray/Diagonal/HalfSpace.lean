@@ -88,6 +88,21 @@ theorem subset_halfSpace_iff {d : ι → ℤ} (hD : Surjective (filtrationDiagon
       (fun i ↦ ha i.val i.property le_sup_right)]
   exact ⟨fun h i hi ↦ h ⟨i, hi⟩, fun h i ↦ h _ i.property⟩
 
+include he ha hex hinj hp hx in
+/-- Simultaneous principal parts on any finite ray family in an open
+half-space admit a common lift once the initial grades are finite. -/
+theorem surjective_pi_mkQ_of_finite_grades [Finite ι]
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1))) (c : ι → ℤ) :
+    Surjective (LinearMap.pi fun i ↦ (P i (c i)).mkQ) := by
+  classical
+  let := Fintype.ofFinite ι
+  refine (surjective_pi_mkQ_iff_exists_sub_mem _).mpr fun z ↦ ?_
+  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace (F := P) Finset.univ
+    (fun m ↦ (exists_ray_shift he m).imp fun _ h i _ ↦ h.1 i)
+    (fun i _ ↦ ha i) (fun i _ ↦ hex i)
+    (fun i _ ↦ hf i) hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
+  exact ⟨y, fun i ↦ hy i (Finset.mem_univ _)⟩
+
 section
 
 variable (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
@@ -99,11 +114,8 @@ include he ha hex hf hinj hp hx hh
 realizes arbitrary principal parts on the rays of its open half-space. -/
 theorem exists_sub_mem_of_halfSpace [Finite ι] (c : ι → ℤ) (z : ι → M) :
     ∃ y ∈ H, ∀ i, z i - y ∈ P i (c i) := by
-  let _ := Fintype.ofFinite ι
-  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace (F := P) Finset.univ
-    (fun m ↦ (exists_ray_shift he m).imp fun _ h i _ ↦ h.1 i)
-    (fun i _ ↦ ha i) (fun i _ ↦ hex i)
-    (fun i _ ↦ hf i) hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
+  obtain ⟨y, hy⟩ := (surjective_pi_mkQ_iff_exists_sub_mem _).mp
+    (surjective_pi_mkQ_of_finite_grades he ha hex hinj hp hx hf c) z
   have ht (i j) : (P i j).map (a (of (ofAdd x))) ≤ P i (j + 1) :=
     ((isRayEquivariant_def _ _ _).mp (he i) x j).le.trans
       (ha i (add_le_add_right (hx i) _))
@@ -111,7 +123,7 @@ theorem exists_sub_mem_of_halfSpace [Finite ι] (c : ι → ℤ) (z : ι → M) 
   obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup.mp (hs.ge (show y ∈ ⊤ from mem_top))
   refine ⟨w, hw, fun i ↦ ?_⟩
   simpa only [sub_add_eq_sub_sub_swap, sub_add_cancel] using
-    (P i (c i)).add_mem (hy i (Finset.mem_univ _)) ((mem_iInf _).mp hu i)
+    (P i (c i)).add_mem (hy i) ((mem_iInf _).mp hu i)
 
 /-- The diagonal of the rows induced on the denominator submodule is onto. -/
 theorem surjective_pi_mkQ_of_halfSpace [Finite ι] (c : ι → ℤ) :

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.Algebra.Module.Filtration.Intersection.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Annihilator
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
 import QPainleve.Algebra.Module.Filtration.Denominator.Basic
