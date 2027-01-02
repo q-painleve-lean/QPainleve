@@ -44,22 +44,21 @@ attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
 section Single
 
 variable (j : Fin 2) (i : {i : ι // 0 < (if j = 0 then (1 : ℤ) else -1) * x (v i)})
-    (he : IsRayEquivariant a (v i) (P i)) (ha : Antitone (P i))
+    (he : ∀ k, IsRayEquivariant a (v k) (P k)) (ha : ∀ k, Antitone (P k))
     (hex : ⨆ n, P i n = ⊤) (n : ℤ) (hu : IsPrimitive (v i))
     [Module.Finite R ((P i 0).Subquotient (P i 1))]
     [Projective R ((P i 0).Subquotient (P i 1))]
 
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "hz" => bijective_chartPolynomialModule_X_smul R M j
-local notation "weight" => fun _ : Unit ↦ ε * x (v i)
-local notation "idx" => (Subtype.mk () i.property : {k // 0 < (weight) k})
-local notation "row" => positiveStep (b := weight) (F := fun _ ↦ P i)
-  (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) idx
-local notation "ray" => positiveStepLaurentExpansion (b := weight) (F := fun _ ↦ P i)
-  (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n
+local notation "row" => positiveStep (b := fun k ↦ ε * x (v k))
+  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) i
+local notation "ray" => positiveStepLaurentExpansion (b := fun k ↦ ε * x (v k))
+  (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
 
-/-- The projective lattice at a cut of a single ray. Only this ray
-needs equivariance, antitonicity, exhaustivity and finite projective grades. -/
+/-- The projective lattice at a cut of a single ray in the family's ambient
+punctured module. Only this ray needs exhaustivity, primitivity and finite
+projective grades. -/
 def transverseRayLattice (l : ℤ) :
     letI := act
     letI := tower
@@ -70,12 +69,11 @@ def transverseRayLattice (l : ℤ) :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have ht := fun l ↦ finite_projective_transverseRow (x := x)
-    (v := fun _ : Unit ↦ v i) (P := fun _ ↦ P i) (fun _ ↦ he) j (fun _ ↦ ha) idx l hu
+  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
-  exact positiveStepLaurentLattice (b := weight) (F := fun _ ↦ P i)
-    (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n l
+  exact positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
+    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n l
 
 local notation "Λ" => transverseRayLattice (x := x) j i he ha hex n hu
 
@@ -100,12 +98,11 @@ theorem antitone_transverseRayLattice : Antitone Λ := by
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  have ht := fun l ↦ finite_projective_transverseRow (x := x)
-    (v := fun _ : Unit ↦ v i) (P := fun _ ↦ P i) (fun _ ↦ he) j (fun _ ↦ ha) idx l hu
+  have ht := fun l ↦ finite_projective_transverseRow (x := x) he j ha i l hu
   have := fun l ↦ (ht l).1
   have := fun l ↦ (ht l).2
-  exact antitone_positiveStepLaurentLattice (b := weight) (F := fun _ ↦ P i)
-    (fun _ _ ↦ ha) (fun _ _ ↦ chart_X_smul_mem_iff x j he) hz idx hex n
+  exact antitone_positiveStepLaurentLattice (b := fun k ↦ ε * x (v k))
+    (fun k _ ↦ ha k) (fun k _ ↦ chart_X_smul_mem_iff x j (he k)) hz i hex n
 
 /-- Integral powers of the chart coordinate translate the lattice by
 the signed weight at this end. -/
