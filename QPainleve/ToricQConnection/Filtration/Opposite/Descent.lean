@@ -11,6 +11,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Finite
 public import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 import TauCeti.RingTheory.Ideal.Operations
 
 /-! # Descent of the sum of opposite cuts from stable fibres -/

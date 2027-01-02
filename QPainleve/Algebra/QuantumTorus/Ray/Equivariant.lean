@@ -73,6 +73,15 @@ theorem IsRayEquivariant.le_iff_add_of_equivariant {Q : ℤ → Submodule R M}
     ← (isRayEquivariant_def _ _ _).mp hq (n • m) l]
   exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := hi.unit)).symm
 
+/-- Two equivariant rows along a primitive ray coincide if they agree at
+one index. The test index need not be zero. -/
+theorem IsRayEquivariant.eq_of_apply_eq {Q : ℤ → Submodule R M}
+    (hq : IsRayEquivariant a v Q) {k : ℤ} (he : P k = Q k) : P = Q := by
+  funext n
+  apply le_antisymm
+  · simpa only [add_sub_cancel] using (hp.le_iff_add_of_equivariant hu hq k k (n - k)).mp he.le
+  · simpa only [add_sub_cancel] using (hq.le_iff_add_of_equivariant hu hp k k (n - k)).mp he.ge
+
 variable (ha : Antitone P)
 
 include ha
