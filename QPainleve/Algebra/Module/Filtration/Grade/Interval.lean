@@ -92,4 +92,22 @@ theorem flat_filtrationInterval {R : Type*} [CommRing R] [SMul R A]
     (T := fun P Q : Submodule A M ↦ Module.Flat R (P.Subquotient Q))
     (flat_subquotient_flag (R := R)) ha h hp
 
+/-- An interval with reversed endpoints contributes a zero subquotient
+provided the endpoint inclusion holds in that direction. -/
+theorem filtrationInterval_cases {c l : ℤ} (hr : l ≤ c → F c ≤ F l) {T : Prop}
+    (inc : c ≤ l → T) (rev : l ≤ c → Subsingleton ((F c).Subquotient (F l)) → T) : T := by
+  rcases le_total c l with h | h
+  · exact inc h
+  · exact rev h (Subquotient.subsingleton_iff.mpr (hr h))
+
+/-- For unordered cuts, only increasing intervals need finite grades. -/
+theorem finite_filtrationInterval_of_reverse_le {R : Type*} [Ring R] [SMul R A]
+    [Module R M] [IsScalarTower R A M] {c l : ℤ}
+    (ha : ∀ j, c ≤ j → j < l → F (j + 1) ≤ F j) (hr : l ≤ c → F c ≤ F l)
+    (hf : ∀ j ∈ Set.Ico c l, Module.Finite R ((F j).Subquotient (F (j + 1)))) :
+    Module.Finite R ((F c).Subquotient (F l)) :=
+  filtrationInterval_cases hr
+    (fun h ↦ finite_filtrationInterval ha h fun j hj hj' ↦ hf j ⟨hj, hj'⟩)
+    (fun _ _ ↦ inferInstance)
+
 end Submodule

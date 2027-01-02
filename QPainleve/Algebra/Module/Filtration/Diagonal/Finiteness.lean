@@ -107,4 +107,23 @@ theorem finite_intersectionStep_of_surjective
 
 end
 
+variable {ι A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
+    {P : ι → ℤ → Submodule A M} {c l : ι → ℤ}
+    (ha : ∀ i j, c i ≤ j → j < l i → P i (j + 1) ≤ P i j)
+    (hr : ∀ i, l i ≤ c i → P i (c i) ≤ P i (l i))
+
+variable [Finite ι] (hl : IndependentLifts (fun i ↦ P i (c i)) (fun i ↦ P i (l i)))
+
+include ha hr hl
+
+/-- Only the grades crossed in the increasing direction need be finite. -/
+theorem finite_intersectionStep_subquotient {R : Type*} [Ring R] [SMul R A]
+    [Module R M] [IsScalarTower R A M]
+    (hf : ∀ i, ∀ j ∈ Set.Ico (c i) (l i), Module.Finite R
+      ((P i j).Subquotient (P i (j + 1)))) :
+    Module.Finite R ((intersectionStep P c).Subquotient (intersectionStep P l)) := by
+  have h i := finite_filtrationInterval_of_reverse_le (ha i) (hr i) (hf i)
+  rw [intersectionStep_def, intersectionStep_def]
+  exact Module.Finite.equiv ((simultaneousEquiv _ _ hl).restrictScalars R).symm
+
 end Submodule

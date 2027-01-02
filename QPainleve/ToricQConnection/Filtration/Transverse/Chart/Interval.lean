@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
+public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Basic
+public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Interval
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Coefficients
 
 /-! # Jets between transverse charts at arbitrary cuts -/
@@ -36,19 +37,6 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
 local notation "X" => Units.map a.toMonoidHom (o.projectionX h q x)
 local notation "L(" d ")" => transverseLattices ha hex hD hq he hu hf hp hx hb d
 local notation "m(" j ")" => ite (j = (0 : Fin 2)) x (-x)
-
-/-- After forgetting the polynomial action, the chart is the simultaneous
-bound on exactly the rays positive on the signed character. -/
-theorem restrictScalars_transverseLattices_chart (j : Fin 2) :
-    letI := Module.compHom M (laurentEval (R := R) X).toRingHom
-    letI := (laurentEval (R := R) X).isScalarTower_compHom (M := M)
-    letI := chartPolynomialModule R M j
-    letI := isScalarTower_chartPolynomialModule R M j
-    ((L(c)).chart j).restrictScalars R =
-      intersectionStep (fun i : {i // 0 < (m(j)) (v i)} ↦ P i) (fun i ↦ c i) := by
-  ext z
-  rw [restrictScalars_mem, ← SetLike.mem_coe, coe_transverseLattices_chart]
-  by_cases hj : j = 0 <;> simp [hj]
 
 /-- At each prime the chart jets have exactly the weighted number of
 steps taken in the increasing direction on this side of the projection. -/

@@ -51,12 +51,44 @@ variable {ι : Type*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {
     {P : ι → ℤ → Submodule R M} {N : Type*} [AddCommGroup N] [Free ℤ N]
     {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
     {a : OrientedTorus o h q →ₐ[R] Module.End R M} {v : ι → N} {x : Dual ℤ N}
-    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
 
 local notation "X₀" => Units.map (RingHom.toMonoidHom (AlgHom.toRingHom a))
   (Orientation.projectionX o h q x)
 local notation "act" => Module.compHom M (AlgHom.toRingHom (laurentEval (R := R) X₀))
 local notation "tower" => AlgHom.isScalarTower_compHom (laurentEval (R := R) X₀) (M := M)
+
+section
+
+variable [Finite ι] {d : ι → ℤ}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hD : Function.Surjective (filtrationDiagonal P d))
+    [Module.Finite R (intersectionStep P d)] [Projective R (intersectionStep P d)]
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+
+variable (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    (hu : ∀ i, IsPrimitive (v i))
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    (hp : ∀ i, Projective R ((P i 0).Subquotient (P i 1)))
+    (hx : IsPrimitive x) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ)
+
+/-- After forgetting the polynomial action, the chart is the simultaneous
+bound on exactly the rays positive on the signed character. -/
+theorem restrictScalars_transverseLattices_chart (j : Fin 2) :
+    letI := act
+    letI := tower
+    letI := chartPolynomialModule R M j
+    letI := isScalarTower_chartPolynomialModule R M j
+    ((transverseLattices ha hex hD hq he hu hf hp hx hb c).chart j).restrictScalars R =
+      intersectionStep (fun i : {i // 0 < (if j = 0 then x else -x) (v i)} ↦ P i)
+        (fun i ↦ c i) := by
+  ext z
+  rw [restrictScalars_mem, ← SetLike.mem_coe, coe_transverseLattices_chart]
+  by_cases hj : j = 0 <;> simp [hj]
+
+end
+
+variable (he : ∀ i, IsRayEquivariant a (v i) (P i)) (hx : IsPrimitive x) (j : Fin 2)
+
 local notation "ε" => ite (j = 0) (1 : ℤ) (-1)
 local notation "J" => {i : ι // 0 < ε * x (v i)}
 

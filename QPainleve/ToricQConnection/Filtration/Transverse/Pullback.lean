@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Inclusion
 public import QPainleve.Algebra.QuantumTorus.Projection.Variable
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.BaseChange
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Comparison
 public import QPainleve.ToricQConnection.Filtration.Transverse.Coefficients
 
 /-! # Recomputing the transverse lattices after a coefficient extension -/
@@ -73,26 +73,9 @@ theorem baseChange_transverseLattices (c : ι → ℤ) :
   have := tower
   let := actS
   have := towerS
-  have hL : PolynomialLattices.IsDiagonal
-      (transverseLattices ha hex hD hq he hu hf hp hx hb) P (fun i ↦ x (v i)) :=
-    coe_transverseLattices_chart ha hex hD hq he hu hf hp hx hb
-  have hK := isDiagonal_tensorTransverseLattices ha hex hD hq he hu hf hp hx hb S
-  have hs (r : ι → ℤ) (j : Fin 2) : Function.Surjective (LinearMap.pi fun i :
-      {i // if j = 0 then 0 < x (v i) else x (v i) < 0} ↦ (P i.val (r i.val)).mkQ) := by
-    refine surjective_pi_mkQ_of_positive_character hD Subtype.val_injective
-      (fun i ↦ he i.val) (fun i ↦ ha i.val) (if j = 0 then x else -x) ?_ _
-    intro i
-    have hi := i.property
-    by_cases hj : j = 0
-    · simpa only [hj, ↓reduceIte] using hi
-    · simpa only [hj, ↓reduceIte, LinearMap.neg_apply, neg_pos] using hi
-  refine congrFun ((hL.baseChange_eq_iff hK bc ht (fun r j ↦ ?_)
-    (fun i _ ↦ (ha i).directed_le) (fun i _ ↦ hex i)).mpr ?_) c
-  · rw [LinearMap.range_eq_top.mpr (hs r j)]
-    exact LinearMap.lTensor_injective_of_exact_of_flat _ (Submodule.mkQ_surjective _)
-      _ (Submodule.injective_subtype _) (LinearMap.exact_subtype_mkQ _) S
-  · intro i _ n
-    rw [Submodule.baseChange_eq_span, Submodule.map_coe]
+  refine PolynomialLattices.ext fun j ↦ SetLike.coe_injective ?_
+  exact (PolynomialLattices.coe_baseChange_chart S L(c) bc ht j).trans
+    (coe_tensorTransverseLattices_chart_eq_span ha hex hD hq he hu hf hp hx hb S c j).symm
 
 local notation "π" => baseChangeProjection R S
 local notation "V(" c ")" => Functor.obj (pullback π) E(c)
@@ -107,10 +90,8 @@ open scoped TorusAtZero
 
 variable (c : ι → ℤ)
 
-local notation "chartEq" => fun j ↦ Eq.trans
-  (Eq.symm (PolynomialLattices.coe_baseChange_chart S L(c) bc ht j))
-  (congrArg (fun J : PolynomialLattices S Mₛ ↦ (J.chart j : Set Mₛ))
-    (baseChange_transverseLattices ha hex hD hq he hu hf hp hx hb S c))
+local notation "chartEq" => fun j ↦ Eq.symm
+  (coe_tensorTransverseLattices_chart_eq_span ha hex hD hq he hu hf hp hx hb S c j)
 
 /-- The comparison from pullback of the transverse bundle to the bundle
 rebuilt from the tensor product representation. -/
