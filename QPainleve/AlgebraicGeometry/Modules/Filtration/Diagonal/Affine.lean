@@ -43,18 +43,18 @@ theorem hasDiagonalIndex_iff_moduleSpecΓ {R : CommRingCat.{u}} {M : (Spec R).Mo
   exact exists_congr fun n ↦ exists_congr fun r ↦ and_congr_left fun _ ↦
     hasDiagonalRank_iff_moduleSpecΓ _ (fun i ↦ hP i _ (by omega)) r
 
-/-- On a nonempty affine chart, flatness of negative grades promotes the
+/-- On a nonempty affine chart, flatness of nonpositive principal parts promotes the
 linear index test to the index on every nonempty affine test scheme. -/
 theorem hasLocalDiagonalIndex_iff_moduleSpecΓ {R : CommRingCat.{u}} [Nonempty (Spec R)]
     {M : (Spec R).Modules} [M.IsQuasicoherent] {P : I → ℤ → Subobject M}
     (hP : ∀ i n, n ≤ 0 → (P i n : (Spec R).Modules).IsQuasicoherent)
-    (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hf : ∀ i n, n < 0 → IsFlatOver
-      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))) (𝟙 (Spec R))) :
+    (hf : ∀ i n, n ≤ 0 → IsFlatOver (cokernel (P i n).arrow) (𝟙 (Spec R))) :
     HasLocalDiagonalIndex P d e ↔ Submodule.HasDiagonalIndex (fun i n ↦ S (P i n)) d e := by
   rw [← hasDiagonalIndex_iff_moduleSpecΓ hP]
-  exact ⟨fun h ↦ hasDiagonalIndex_pulled_id.mp (hasLocalDiagonalIndex_iff.mp h (𝟙 _)),
-    fun h ↦ h.local ha he hf⟩
+  refine ⟨fun h ↦ hasDiagonalIndex_pulled_id.mp (hasLocalDiagonalIndex_iff.mp h (𝟙 _)),
+    fun h ↦ ?_⟩
+  obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
+  exact hasLocalDiagonalIndex_of_isFlatOver hr hnr fun i ↦ hf i _ (by omega)
 
 /-- The index can be checked in linear coordinates on any fpqc covering
 family of spectra. Neither a uniform bound nor flatness of each arrow

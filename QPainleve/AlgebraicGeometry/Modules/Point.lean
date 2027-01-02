@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-! # Modules over an affine scheme with at most one point -/
 

@@ -71,12 +71,11 @@ theorem iSup_sections_eq_top_iff [M.IsQuasicoherent] {I : Type*} {P : I → Subo
   rw [← sections_iSup_eq_iSup_sections hP]
   constructor
   · intro h
-    have : Epi ((G).map (⨆ i, P i).arrow) :=
-      (ModuleCat.epi_iff_surjective _).mpr (LinearMap.range_eq_top.mp h)
+    have : Epi ((G).map (⨆ i, P i).arrow) := (ModuleCat.epi_iff_range_eq_top _).mpr h
     have := epi_of_epi_moduleSpecΓFunctor_map (⨆ i, P i).arrow
     exact (isIso_arrow_iff_eq_top _).mp (isIso_of_mono_of_epi _)
   · intro h
     have : IsIso (⨆ i, P i).arrow := (isIso_arrow_iff_eq_top _).mpr h
-    exact LinearMap.range_eq_top.mpr ((ModuleCat.epi_iff_surjective _).mp inferInstance)
+    exact ModuleCat.range_eq_top_of_epi _
 
 end AlgebraicGeometry.Scheme.Modules

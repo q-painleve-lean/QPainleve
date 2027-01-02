@@ -24,31 +24,26 @@ local notation "G" => moduleSpecΓFunctor (R := R)
 /-- If the target is quasi-coherent then surjectivity on global
 sections implies epimorphy, with no restriction on the source. -/
 theorem epi_of_epi_moduleSpecΓFunctor_map [N.IsQuasicoherent] [Epi ((G).map f)] :
-    Epi f := by
-  refine f.epi_of_forall_surjective_app (V := fun _ : Unit ↦ ⊤)
-    (fun _ ↦ isAffineOpen_top (Spec R)) (by simp) fun _ y ↦ ?_
-  obtain ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective _).mp ‹Epi ((G).map f)›
-    (N.moduleSpecΓAddEquiv.symm y)
-  exact ⟨M.moduleSpecΓAddEquiv x,
-    ((f.moduleSpecΓAddEquiv_naturality x).symm.trans (congrArg N.moduleSpecΓAddEquiv hx)).trans
-      (N.moduleSpecΓAddEquiv.apply_symm_apply y)⟩
+    Epi f :=
+  f.epi_of_forall_surjective_app (V := fun _ : Unit ↦ ⊤)
+    (fun _ ↦ isAffineOpen_top (Spec R)) (by simp)
+    fun _ ↦ (ModuleCat.epi_iff_surjective ((G).map f)).mp ‹Epi ((G).map f)›
 
 /-- Global sections on an affine scheme preserve the colimit of any small
 diagram of quasi-coherent modules. -/
 theorem preservesColimit_moduleSpecΓFunctor {J : Type*} [Category* J] [EssentiallySmall.{u} J]
     {K : J ⥤ (Spec R).Modules} (hK : ∀ j, (K.obj j).IsQuasicoherent) :
     PreservesColimit K (moduleSpecΓFunctor (R := R)) := by
-  let e := (equivSmallModel.{u} J).symm
-  have : PreservesColimit (e.functor ⋙ K) (sectionsFunctor (⊤ : (Spec R).Opens)) :=
-    preservesColimit_sectionsFunctor (fun j ↦ hK (e.functor.obj j)) (isAffineOpen_top (Spec R))
-  have : PreservesColimit (e.functor ⋙ K)
-      (moduleSpecΓFunctor (R := R) ⋙ forget₂ (ModuleCat R) AddCommGrpCat) :=
-    preservesColimit_of_natIso (e.functor ⋙ K) (moduleSpecΓFunctorCompForget₂Iso R).symm
-  have : PreservesColimit (e.functor ⋙ K) (moduleSpecΓFunctor (R := R)) :=
-    preservesColimit_of_reflects_of_preserves (moduleSpecΓFunctor (R := R))
-      (forget₂ (ModuleCat R) AddCommGrpCat)
-  exact ⟨fun hc ↦ ⟨IsColimit.ofWhiskerEquivalence e
-    (isColimitOfPreserves (moduleSpecΓFunctor (R := R)) (hc.whiskerEquivalence e))⟩⟩
+  have : PreservesColimit K (sectionsFunctor (⊤ : (Spec R).Opens)) :=
+    preservesColimit_sectionsFunctor hK (isAffineOpen_top (Spec R))
+  let e : sectionsFunctor (⊤ : (Spec R).Opens) ⋙
+      ModuleCat.restrictScalars (Scheme.ΓSpecIso R).symm.commRingCatIsoToRingEquiv.toRingHom ≅
+      moduleSpecΓFunctor (R := R) :=
+    NatIso.ofComponents (fun M ↦
+      (M.moduleSpecΓAddEquiv.symm.toLinearEquiv fun r x ↦
+        M.moduleSpecΓAddEquiv_symm_smul r x).toModuleIso)
+      fun ψ ↦ by ext x; exact ψ.moduleSpecΓAddEquiv_symm_naturality x
+  exact preservesColimit_of_natIso K e
 
 /-- Global sections preserve the cokernel of any morphism of
 quasi-coherent modules on an affine scheme. -/
