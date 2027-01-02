@@ -6,10 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.Basic
-import QPainleve.Algebra.Module.LocalizedModule.Precomp
 import QPainleve.Order.Int
+import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.RingTheory.Localization.Module
 
 /-!
 # Changing the reference cut of a punctured row
@@ -59,22 +60,23 @@ include hl in
 private theorem isBaseChange_inclusion :
     IsBaseChange R⸨X⸩ ((g(n)).comp (c)) := by
   apply (isLocalizedModule_iff_isBaseChange (.powers p) R⸨X⸩ _).mp
-  apply (IsLocalizedModule.comp_iff_forall_exists_smul_mem_range (.powers p) (g(n))
-    (LocalizedModule.map_injective _ _
-      (show Function.Injective (c) from injective_map_inclusion_positiveStep ha hs i hl))).mpr
-  intro y
+  apply (IsLocalizedModule.comp_iff_bijective_localizedMap (.powers p) (c) (g(n))).mpr
   let k := (l - n).toNat
-  refine ⟨⟨p ^ k, ⟨k, rfl⟩⟩, ?_⟩
-  have he : p ^ k • y = z ^ k • y := by
-    rw [← IsScalarTower.algebraMap_smul R⟦X⟧ (z ^ k), map_pow,
-      show algebraMap R[X] R⟦X⟧ z = p from coe_X]
-  change p ^ k • y ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))
-  rw [he]
-  apply ker_eval_le_range_map (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
-    (Int.le_add_toNat_sub_nsmul n l i.prop))
-  apply pow_smul_top_le_ker_eval
-  rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
-  exact ⟨y, rfl⟩
+  apply LocalizedModule.bijective_map_of_smul_mem_range
+    (show p ^ k ∈ Submonoid.powers p from ⟨k, rfl⟩)
+  · intro y
+    have he : p ^ k • y = z ^ k • y := by
+      rw [← IsScalarTower.algebraMap_smul R⟦X⟧ (z ^ k), map_pow,
+        show algebraMap R[X] R⟦X⟧ z = p from coe_X]
+    change p ^ k • y ∈ LinearMap.range (AdicCompletion.map I (Submodule.inclusion hl))
+    rw [he]
+    apply ker_eval_le_range_map (pow_smul_top_le_range_inclusion_positiveStep ha hs i hl
+      (Int.le_add_toNat_sub_nsmul n l i.prop))
+    apply pow_smul_top_le_ker_eval
+    rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff]
+    exact ⟨y, rfl⟩
+  · intro x hx
+    rw [(map_eq_zero_iff _ (injective_map_inclusion_positiveStep ha hs i hl)).mp hx, smul_zero]
 
 private theorem inclusion_apply (x : M) :
     (isBaseChange_inclusion ha hs i hl).equiv (j(l) x) = j(n) x := by

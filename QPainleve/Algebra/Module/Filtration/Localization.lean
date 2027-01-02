@@ -142,12 +142,6 @@ variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
-private theorem X_smul_mem_positiveStep_add_one (i : Pos) (n : ℤ) (x : M)
-    (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
-  apply (mem_positiveStep ha hs).mpr
-  apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
-  exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
-
 /-- Each step of a single exhaustive positive row localizes to the original module. -/
 theorem isLocalizedModule_positiveStep
     (hz : Function.Bijective fun x : M ↦ z • x) (i : Pos)

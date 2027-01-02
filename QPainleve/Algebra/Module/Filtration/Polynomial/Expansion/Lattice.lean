@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.ChangeCut
+import QPainleve.Order.Int
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 
 /-!
@@ -149,8 +150,13 @@ corresponding bounds on the original module. -/
     toSubmodule_positiveStepLattice_of_le ha hs hz i r l hl,
     toSubmodule_positiveStepLattice_of_le ha hs hz i r k hk,
     map_le_map_iff_of_injective (injective_mk_one_puncturedCompletion hr)]
-  exact range_map_inclusion_positiveStep_le_iff ha hs i
-    (antitone_positiveStep ha hs i hl) (antitone_positiveStep ha hs i hk)
+  have ht := antitone_positiveStep ha hs i
+  have hb := pow_smul_top_le_range_inclusion_positiveStep ha hs i (ht hk)
+    (Int.le_add_toNat_sub_nsmul r k i.prop)
+  refine (range_map_le_iff_of_pow_smul_top_le_range hb (Submodule.inclusion (ht hl))).trans ?_
+  rw [range_inclusion, range_inclusion, comap_subtype_le_iff, inf_eq_right.mpr (ht hl),
+    inf_eq_right.mpr (ht hk), ← restrictScalars_le R, restrictScalars_positiveStep,
+    restrictScalars_positiveStep]
 
 /-- Advancing a period multiplies the recovered lattice by the coordinate. -/
 theorem toSubmodule_positiveStepLattice_add_eq_X_smul :
