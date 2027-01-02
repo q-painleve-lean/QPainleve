@@ -58,8 +58,7 @@ theorem existsUnique_comp_eq_of_mapsTo_preimage
     rintro _ ⟨x, hx, rfl⟩
     exact h (show π x ∈ L by rw [mem_ker.mp hx]; exact hL)
   have hf (x y : V) (hxy : π x = π y) : b x = b y :=
-    b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (by
-      rw [mem_ker, sub_eq_add_neg, map_add, hxy, ← map_add, add_neg_cancel, map_zero]))
+    b.sub_mem_ker_iff_eq.mp (le_ker_iff_map.mpr he (π.sub_mem_ker_iff_eq.mpr hxy))
   refine ⟨π.descend hp b hf, ⟨π.descend_comp hp b hf, ?_⟩,
     fun k hk ↦ π.descend_unique hp b hf k hk.1⟩
   refine hp.forall.mpr fun x hx ↦ ?_
