@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.ToricQConnection.Cyclic.Step.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Finite
 public import QPainleve.LinearAlgebra.End.QuotientRangePow.Rank
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Rank
