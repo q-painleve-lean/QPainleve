@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Basic
 public import QPainleve.Algebra.QuantumTorus.Projection.Action
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Rescale
 public import QPainleve.RingTheory.PowerSeries.Rescale.Completion
-import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
 # Translating completed rows on the two charts

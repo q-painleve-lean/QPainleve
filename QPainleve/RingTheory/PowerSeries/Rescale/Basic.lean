@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Trunc
 public import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Algebra.Polynomial.Eval.Degree
 
 /-! # Rescaling power series and their polynomial truncations -/
 
@@ -59,13 +58,10 @@ theorem map_span_X_le_of_rescale (q : R) : (I).map σ(q) ≤ I := by
 /-- Two substitutions by reciprocal multiples of the variable cancel. -/
 theorem rescale_comp_eq_id (a b : R) (h : a * b = 1) :
     (σ(b)).comp σ(a) = RingHom.id R[X] := by
-  apply Polynomial.ringHom_ext
-  · intro c
-    change aeval (C b * X) (aeval (C a * X) (C c)) = C c
-    simp
-  · change aeval (C b * X) (aeval (C a * X) X) = X
-    rw [aeval_X, map_mul, aeval_C, aeval_X, ← mul_assoc, algebraMap_eq, ← map_mul, h,
-      map_one, one_mul]
+  have he : (aeval (R := R) (C b * X)).comp (aeval (C a * X)) = AlgHom.id R R[X] := by
+    rw [← aeval_algHom, map_mul, aeval_C, aeval_X, ← mul_assoc, algebraMap_eq,
+      ← map_mul, h, map_one, one_mul, aeval_X_left]
+  exact congrArg AlgHom.toRingHom he
 
 /-- Reciprocal substitutions give inverse scalar maps for semilinear extension. -/
 theorem ringHomInvPair_rescale {a b : R} (h : a * b = 1) :

@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Completion
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Shift.Basic
 public import QPainleve.ToricQConnection.Filtration.Transverse.Shift.Lattices
 public import QPainleve.LinearAlgebra.TensorProduct.Semilinear
-import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
 # Splitting the completed transverse shift into ray shifts

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Basic
-public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 
 /-! # Rescaling in the two polynomial chart coordinates -/
@@ -30,14 +29,10 @@ local notation "z" => Polynomial.C (Units.val r) * Polynomial.X
 rescaling, with the inverse multiplier at infinity. -/
 theorem rescale_aeval_chart (p : R[X]) :
     rescale R q (Polynomial.aeval t p) = Polynomial.aeval t (Polynomial.aeval z p) := by
-  have he : (rescale R q).comp (Polynomial.aeval t) =
-      (Polynomial.aeval t).comp (Polynomial.aeval (R := R) z) := by
-    ext
-    rw [AlgHom.comp_apply, Polynomial.aeval_X, AlgHom.comp_apply, Polynomial.aeval_X,
-      map_mul, Polynomial.aeval_C, Polynomial.aeval_X, rescale_T]
-    rw [show q ^ ε = r by split <;> simp]
-    rfl
-  exact DFunLike.congr_fun he p
+  rw [← Polynomial.aeval_algHom_apply (rescale R q),
+    ← Polynomial.aeval_algHom_apply (Polynomial.aeval (R := R) t), rescale_T,
+    map_mul, Polynomial.aeval_C, Polynomial.aeval_X, show q ^ ε = r by split <;> simp]
+  rfl
 
 variable (f : M →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] N)
 
