@@ -107,12 +107,13 @@ theorem Submodule.mem_of_one_sided_shift {R M : Type*} [Semiring R] [AddCommMono
 
 namespace Submodule
 
-/-- Pulling back a shifted filtration along an injective endomorphism lowers
+/-- Pulling back a shifted filtration along an injective linear map lowers
 every step by the shift degree. -/
-theorem comap_of_map_eq_shift {G R M : Type*} [AddGroup G] [Semiring R]
-    [AddCommMonoid M] [Module R M] {P : G → Submodule R M} {T : Module.End R M} {b : G}
-    (hinj : Function.Injective T) (hT : ∀ n, (P n).map T = P (n + b)) (i : G) :
-    (P i).comap T = P (i - b) := by
+theorem comap_of_map_eq_shift {G R M M' : Type*} [AddGroup G] [Semiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid M'] [Module R M']
+    {P : G → Submodule R M} {Q : G → Submodule R M'} {T : M →ₗ[R] M'} {b : G}
+    (hinj : Function.Injective T) (hT : ∀ n, (P n).map T = Q (n + b)) (i : G) :
+    (Q i).comap T = P (i - b) := by
   have hmap := hT (i - b)
   rw [sub_add_cancel] at hmap
   rw [← hmap]
