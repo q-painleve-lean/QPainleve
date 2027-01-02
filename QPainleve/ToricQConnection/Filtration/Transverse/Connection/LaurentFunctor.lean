@@ -62,24 +62,31 @@ local notation "p(" f ")" => transversePresentationMap hq hu hb hy c f
 @[simp] theorem transversePresentationMap_linear_apply (f : X ⟶ Y) (m : X.carrier) :
     p(f).linear m = f.linear m := by rfl
 
+@[simp] theorem transversePresentationMap_id (X : RayModule.{u, w} o h q v) :
+    p(𝟙 X) = 𝟙 P(X) := by
+  apply LaurentPresentation.Hom.ext
+  rw [LaurentPresentation.id_linear]
+  apply LinearMap.ext
+  intro m
+  erw [transversePresentationMap_linear_apply, id_linear]
+
+@[simp] theorem transversePresentationMap_comp {Z : RayModule.{u, w} o h q v}
+    (f : X ⟶ Y) (g : Y ⟶ Z) :
+    p(f ≫ g) = p(f) ≫ p(g) := by
+  apply LaurentPresentation.Hom.ext
+  rw [LaurentPresentation.comp_linear]
+  apply LinearMap.ext
+  intro m
+  erw [LinearMap.comp_apply, transversePresentationMap_linear_apply,
+    transversePresentationMap_linear_apply, transversePresentationMap_linear_apply]
+
 /-- Transverse Laurent presentations at a common cut. -/
 def transverseLaurentFunctor :
     RayModule.{u, w} o h q v ⥤ LaurentPresentation.{u, w} q where
   obj X := P(X)
   map f := p(f)
-  map_id X := by
-    apply LaurentPresentation.Hom.ext
-    rw [LaurentPresentation.id_linear]
-    apply LinearMap.ext
-    intro m
-    erw [transversePresentationMap_linear_apply, id_linear]
-  map_comp f g := by
-    apply LaurentPresentation.Hom.ext
-    rw [LaurentPresentation.comp_linear]
-    apply LinearMap.ext
-    intro m
-    erw [LinearMap.comp_apply, transversePresentationMap_linear_apply,
-      transversePresentationMap_linear_apply, transversePresentationMap_linear_apply]
+  map_id := transversePresentationMap_id hq hu hb hy c
+  map_comp := transversePresentationMap_comp hq hu hb hy c
 
 local notation "T" => transverseLaurentFunctor hq hu hb hy c
 

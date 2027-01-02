@@ -46,20 +46,24 @@ def transverse (m : Dual ℤ N) : N := -(o.intersectionFormEquiv h).symm m
 @[simp] theorem apply_transverse (m : Dual ℤ N) : m (o.transverse h m) = 0 := by
   rw [← o.intersectionForm_transverse h m (o.transverse h m), o.intersectionForm_self]
 
+/-- Evaluating a character on the dual of a complementary character yields one. -/
+theorem apply_intersectionFormEquiv_symm {x y : Dual ℤ N}
+    (hy : y (o.transverse h x) = 1) : x ((o.intersectionFormEquiv h).symm y) = 1 := by
+  rw [← o.intersectionForm_transverse h x, o.intersectionForm_intersectionFormEquiv_symm, hy]
+
 /-- A character taking value one on the transverse vector is the intersection
 form of a vector on which the original character takes value one. -/
 theorem exists_apply_eq_one_and_intersectionForm_eq {x y : Dual ℤ N}
     (hy : y (o.transverse h x) = 1) :
-    ∃ w : N, x w = 1 ∧ o.intersectionForm w = y := by
-  let w := (o.intersectionFormEquiv h).symm y
-  have he : o.intersectionForm w = y := o.intersectionForm_intersectionFormEquiv_symm h y
-  exact ⟨w, by rw [← o.intersectionForm_transverse h x, he, hy], he⟩
+    ∃ w : N, x w = 1 ∧ o.intersectionForm w = y :=
+  ⟨(o.intersectionFormEquiv h).symm y, o.apply_intersectionFormEquiv_symm h hy,
+    o.intersectionForm_intersectionFormEquiv_symm h y⟩
 
 /-- A character whose transverse vector admits a degree-one dual functional is primitive. -/
 theorem isPrimitive_of_apply_transverse_eq_one {x y : Dual ℤ N}
-    (hy : y (o.transverse h x) = 1) : TauCeti.IsPrimitive x := by
-  obtain ⟨w, hw, -⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
-  exact TauCeti.isPrimitive_def.mpr ⟨Dual.eval ℤ N w, hw⟩
+    (hy : y (o.transverse h x) = 1) : TauCeti.IsPrimitive x :=
+  TauCeti.isPrimitive_def.mpr
+    ⟨Dual.eval ℤ N ((o.intersectionFormEquiv h).symm y), o.apply_intersectionFormEquiv_symm h hy⟩
 
 /-- Ray and transverse vector, dual to the degree-one and boundary characters. -/
 def rayBasis (hm : m v = 1) : Basis (Fin 2) ℤ N :=

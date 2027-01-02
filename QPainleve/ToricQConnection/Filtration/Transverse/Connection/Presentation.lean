@@ -96,6 +96,7 @@ variable (X : RayModule.{u, u} o h q v)
 the inverse linearization on the torus, with gluing its Laurent presentation. -/
 theorem connection_eq_glue :
     connection hq hu hb hy c hI X = LaurentPresentation.glue q hI P(X) := by
+  apply ObjectProperty.FullSubcategory.ext
   apply (Inserter.eq_iff_hom_eq (connection_sheaf hq hu hb hy c hI X)).mpr
   have e := connection_iso hq hu hb hy c hI X
   erw [transverseConnection_def] at e

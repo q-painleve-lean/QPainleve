@@ -87,7 +87,7 @@ theorem isTransverseFiltration_of_iso (φ : C(X) ≅ E) :
   have hs := (comp_connectionSectionsEquiv_mem_intertwiners_iff hq hu hb hy c hI X E
     f.toLinearMap).mp (by rw [hf]; exact ht.1)
   rw [← hg]
-  apply X.isTransverseFiltration_map hy f hs.1 hs.2
+  apply X.isTransverseFiltration_map f hs.1 hs.2
   intro i
   rw [← connectionSectionsEquiv_image_chartRange hq hu hb hy c hI X, Set.image_image]
   change (f.toLinearMap.comp e(X).toLinearMap) '' _ = _
@@ -99,19 +99,14 @@ specified by the identity on the original module of torus sections.
 The projection need not distinguish the rays for this direction. -/
 theorem existsUnique_iso_of_isTransverseFiltration
     {P : ι → ℤ → Submodule R H(E)}
-    (H₀ : IsTransverseFiltration B(E) (x ∘ v) (y ∘ v) c chart(E) P)
-    {w : N} (hw : x w = 1) (he : o.intersectionForm w = y) :
-    let Y := H₀.rayModule (h := h) hw he
+    (H₀ : IsTransverseFiltration B(E) (x ∘ v) (y ∘ v) c chart(E) P) :
+    let Y := H₀.rayModule (h := h) hy
     ∃! φ : C(Y) ≅ E, ∀ z, φ.hom.hom.hom.hom.app U z = e(Y) z := by
-  let Y := H₀.rayModule (h := h) hw he
-  have hop : rayOperatorEquiv o h q hw Y.action = B(E) := by
-    exact (rayOperatorEquiv o h q hw).apply_symm_apply B(E)
+  let Y := H₀.rayModule (h := h) hy
   apply (existsUnique_iso_connection_app_eq_iff hq hu hb hy c hI Y E LinearMap.id).mpr
   refine ⟨⟨fun z ↦ ?_, fun z ↦ ?_⟩, fun i ↦ ?_⟩
-  · rw [← hop, o.rayOperatorEquiv_X_eq_map_projectionX]
-    rfl
-  · rw [← hop, rayOperatorEquiv_F, he]
-    rfl
+  · rw [H₀.rayModule_action_projectionX]; rfl
+  · rw [H₀.rayModule_action_of_ofAdd]; rfl
   · rw [H₀.chart i]
     exact Set.bijOn_id _
 
@@ -130,10 +125,9 @@ theorem essImage_transverseFunctor_iff_existsUnique :
     have H₀ := isTransverseFiltration_of_iso hq hu hb hy c hI Y E φ
     exact ⟨_, H₀, fun _ K ↦ K.eq hy hu hv hb H₀⟩
   · rintro ⟨P, H₀, -⟩
-    obtain ⟨w, hw, he⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
     obtain ⟨φ, -, -⟩ :=
-      existsUnique_iso_of_isTransverseFiltration hq hu hb hy c hI E H₀ hw he
-    refine ⟨H₀.rayModule (h := h) hw he, ?_⟩
+      existsUnique_iso_of_isTransverseFiltration hq hu hb hy c hI E H₀
+    refine ⟨H₀.rayModule (h := h) hy, ?_⟩
     rw [transverseFunctor_obj]
     exact ⟨φ⟩
 

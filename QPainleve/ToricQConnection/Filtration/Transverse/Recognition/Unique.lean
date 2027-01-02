@@ -38,11 +38,10 @@ theorem le_of_subset {L' : Fin 2 → Set M} {c' : ι → ℤ}
     (K : IsTransverseFiltration B (x ∘ v) (y ∘ v) c' L' Q)
     (hl : ∀ i, L i ⊆ L' i) (j : ι) (n : ℤ) :
     P j (c j + n) ≤ Q j (c' j + n) := by
-  obtain ⟨w, hw, he⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
-  let A := (rayOperatorEquiv o h q hw).symm B
+  let A := (rayOperatorEquiv o h q (o.apply_intersectionFormEquiv_symm h hy)).symm B
   have hid (z) : Function.Semiconj (LinearMap.id : M →ₗ[R] M) (A z) (A z) := fun _ ↦ rfl
   have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hid l hv.injOn
-    (fun i _ ↦ hu i) (fun i _ ↦ H.equivariant hw he i) (fun i _ ↦ K.equivariant hw he i)
+    (fun i _ ↦ hu i) (fun i _ ↦ H.equivariant hy i) (fun i _ ↦ K.equivariant hy i)
     (fun i _ ↦ H.antitone i) (fun i _ ↦ K.antitone i) (fun i _ ↦ H.exhaustive i)
     (fun i _ ↦ H.finite i) c c'
   rcases lt_or_gt_of_ne (hb j) with hj | hj

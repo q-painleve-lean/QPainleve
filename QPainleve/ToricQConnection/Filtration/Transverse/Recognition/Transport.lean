@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Recognition.Basic
-public import QPainleve.Algebra.QuantumTorus.Projection.Basic
+import QPainleve.Algebra.QuantumTorus.Projection.Equivariant
 
 /-! # Transporting a ray filtration into prescribed transverse coordinates -/
 
@@ -22,7 +22,6 @@ variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {q : Rˣ}
     {L : Fin 2 → Set M} {P Q : ι → ℤ → Submodule R M}
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {v : ι → N} {x y : Dual ℤ N}
-    (hy : y (o.transverse h x) = 1)
 
 open Multiplicative TwistedMonoidAlgebra
 
@@ -30,7 +29,6 @@ namespace RayModule
 
 variable (X : RayModule o h q v) (e : X.carrier ≃ₗ[R] M)
 
-include hy in
 /-- Transport the filtration to a new module with specified generators and
 chart images. The witness to the diagonal condition is transported at its
 own cut, independently of the cut defining the two charts. -/
@@ -41,26 +39,16 @@ theorem isTransverseFiltration_map
       else {s | ∀ j, x (v j) < 0 → s ∈ X.step j (c j)}) = L i) :
     IsTransverseFiltration B (x ∘ v) (y ∘ v) c L
       (fun i n ↦ (X.step i n).map e.toLinearMap) := by
-  obtain ⟨w, hw, he⟩ := o.exists_apply_eq_one_and_intersectionForm_eq h hy
-  let A := rayOperatorEquiv o h q hw X.action
-  have hz' : Function.Semiconj e A.X.val B.X.val := by
-    unfold A
-    rw [o.rayOperatorEquiv_X_eq_map_projectionX]
-    exact hz
-  have hf' : Function.Semiconj e A.F.val B.F.val := by
-    unfold A
-    rw [rayOperatorEquiv_F, he]
-    exact hf
   refine ⟨fun i _ _ hle ↦ map_mono (X.antitone i hle), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     rw [← Submodule.map_iSup, X.exhaustive, Submodule.map_top,
       LinearMap.range_eq_top.mpr e.surjective]
   · intro i n
-    rw [Function.comp_apply, ← (X.equivariant i).X_smul X.action hw]
-    exact SetLike.coe_injective (hz'.set_image (X.step i n)).symm
+    rw [Function.comp_apply, ← projectionX_smul_step (X.equivariant i) x n]
+    exact SetLike.coe_injective (hz.set_image (X.step i n)).symm
   · intro i n
-    rw [Function.comp_apply, ← he, ← (X.equivariant i).F_smul X.action hw]
-    exact SetLike.coe_injective (hf'.set_image (X.step i n)).symm
+    rw [Function.comp_apply, ← (isRayEquivariant_def _ _ _).mp (X.equivariant i) y n]
+    exact SetLike.coe_injective (hf.set_image (X.step i n)).symm
   · intro i
     have := X.finite i
     exact Module.Finite.equiv (Subquotient.congr e rfl rfl)
