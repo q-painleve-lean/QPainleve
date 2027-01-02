@@ -70,7 +70,7 @@ theorem intersectionStepDefect_def :
 
 /-- When the source shift reflects each step by its weight, the kernel consists
 precisely of maps respecting all pairs in the cut related by a single shift. -/
-theorem mem_ker_intersectionStepDefect_iff
+@[simp↓] theorem mem_ker_intersectionStepDefect_iff
     (ht' : ∀ i n, (P i n).comap T = P i (n - b i)) (f : U →ₗ[R] V) :
     f ∈ ker (δ) ↔ ∀ x y : U, T x.val = y.val → (f y).val = S (f x).val := by
   rw [mem_ker, LinearMap.ext_iff]

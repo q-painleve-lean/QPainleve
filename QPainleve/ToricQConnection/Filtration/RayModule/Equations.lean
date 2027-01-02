@@ -86,7 +86,7 @@ theorem homEquations_def : Δ =
   exact coe_intersectionStepDefect_apply _ _ _ _ _ _ f x
 
 /-- At every cut, solutions of the equations are precisely the partial intertwiners. -/
-theorem mem_ker_homEquations_iff (f : A) :
+@[simp↓] theorem mem_ker_homEquations_iff (f : A) :
     f ∈ LinearMap.ker (Δ) ↔
       (∀ x y : H(X,c), p(X).X • x.val = y.val → (f y).val = p(Y).X • (f x).val) ∧
         ∀ x y : H(X,c), p(X).F • x.val = y.val → (f y).val = p(Y).F • (f x).val := by
