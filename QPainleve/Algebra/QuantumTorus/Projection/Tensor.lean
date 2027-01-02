@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Polynomial.Laurent.Rescale
+public import QPainleve.Algebra.Polynomial.Laurent.Rescale.Basic
 public import QPainleve.Algebra.QuantumTorus.Projection.Module
 
 /-!
