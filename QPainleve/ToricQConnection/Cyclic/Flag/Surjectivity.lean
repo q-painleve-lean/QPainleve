@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Span
 public import TauCeti.RingTheory.LocalProperties.Fiber
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
-import TauCeti.RingTheory.PowerSeries.Jacobson
+import QPainleve.ToricQConnection.Cyclic.Step.Approximation
 
 /-!
 # Surjectivity from a single ordered flag
@@ -56,15 +56,11 @@ private theorem map_top_eq_of_surjective
     (fun x ↦ by simp) hF).step
   have hl := le_map_sup_of_surjective_subquotient h hD.flag.monotone hs (Fin.last r)
   rw [hD.flag.last, hE.flag.last, hE.flag.first] at hl
-  have hn := le_sup_pow_smul_of_smul_le hi hl m
-  rw [hE.cyclic.period (smulOfUnit_commute q _) (smulOfUnit_commute q _) hE.relation
-    (smulOfUnit_smul q _), smul_restrictScalars_of_forall (coordinate R N)
-      (PowerSeries.X : R⟦X⟧) coordinate_apply_eq_X_smul, ← restrictScalars_map,
-    ← restrictScalars_sup, restrictScalars_le, ← ideal_span_singleton_smul] at hn
+  have hn := hE.cyclic.le_span_powerSeries hE.relation K.fg hi (by rwa [sup_comm] at hl)
+  rw [← restrictScalars_map, coe_restrictScalars, span_eq] at hn
   have hm := map_le_iff_le_comap.mpr (h (Fin.last r))
   rw [hD.flag.last, hE.flag.last, ← restrictScalars_map, restrictScalars_le] at hm
-  exact le_antisymm hm (le_of_le_smul_of_le_jacobson (Module.Finite.iff_fg.mp inferInstance)
-    (by rw [Ideal.span_singleton_le_iff_mem, PowerSeries.mem_jacobson_iff]; simp) hn)
+  exact le_antisymm hm hn
 
 /-- For an intertwiner preserving the ordered steps, surjectivity on
 all translated lattices is equivalent to surjectivity on the successive

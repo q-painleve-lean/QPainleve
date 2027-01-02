@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Grade
 public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
 import Mathlib.RingTheory.AdicCompletion.Completeness
+import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Factorization
 import TauCeti.RingTheory.AdicCompletion.Finite
 
@@ -142,7 +143,10 @@ theorem isScalarFlag_iff_existsUnique_cyclicEndFlag
       ∃! D : CyclicEndFlag p F m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset)),
         D.expansionStep f (n + offset) = C ∧
           ∀ l, D.lattice (l + offset) (Fin.last r) = L l
-  rw [CyclicEndFlag.isScalarFlag_iff_existsUnique_expansionStep i L hm hc ht hsp hF hB]
+  have hd := Operators.smul_restrictScalars_sup_range_eq_top_ofRescale hB
+    (by split <;> decide) hsp (L (-offset)).span_eq_top u v
+  rw [CyclicEndFlag.isScalarFlag_iff_existsUnique_expansionStep i L hm hc ht
+    (le_top.trans_eq hd.symm) hF hB]
   have heq (G : A ≃ₗ[R] A) (hG : Function.Semiconj j (fun x ↦ g(α) x) G)
       (D : CyclicEndFlag p G m a (fun l ↦ ↑(t l ^ ε)) d (L (-offset))) : G = F :=
     eq_of_comp_torusExpansion_eq R i («σ» := ρ) hp D.semilinear hF

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Projective
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 import QPainleve.Logic.Equiv
 
 /-!
@@ -40,11 +41,12 @@ local notation "z" => coordinate R A
 
 /-- A scalar refinement on a single global grade gives exactly one
 ordered cyclic flag. Its last stages at all degrees recover the
-prescribed lattice chain, with the original global indexing. -/
+prescribed lattice chain, with the original global indexing. Only
+surjectivity on the first quotient is required of the expansion. -/
 theorem isScalarFlag_iff_existsUnique_expansionStep
     (hm : 0 < m) (hc : HasCyclicStep z F m a u v cut(-offset))
     (ht : ∀ l : ℤ, (z ^ u * F ^ v) ^ l • cut(-offset) = cut(-offset + l))
-    (hsp : span R⸨X⸩ (Set.range f) = ⊤)
+    (hd : cut(-offset) ≤ (z ^ u * F ^ v) • cut(-offset) ⊔ f.range)
     (hF : ∀ b : R⸨X⸩, ∀ x, F (b • x) = TauCeti.LaurentSeries.rescale p b • F x)
     (hf : f ∈ B.intertwiners (Operators.ofRescale hF (q := q) (s := ε) (by split <;> simp)))
     (t : Fin r → Rˣ) (d : Fin r → ℕ) (n : ℤ) (C : Fin (r + 1) → Submodule R W) :
@@ -60,20 +62,22 @@ theorem isScalarFlag_iff_existsUnique_expansionStep
     congr 3
     omega
   simp only [he, implies_true, and_true]
-  revert hf hF
+  obtain ⟨hX, hY⟩ := (Operators.mem_intertwiners_ofRescale_iff hF _ B f).mp hf
+  clear hf
+  revert hF hX
   by_cases hi : i = 0
-  · simp only [hi, ↓reduceIte, mul_one, add_zero, neg_zero] at hc ht ⊢
-    intro hF hf
+  · simp only [hi, ↓reduceIte, mul_one, add_zero, neg_zero, zpow_one] at hc ht hd ⊢
+    intro hF hX
     rw [show (fun j ↦ ↑(t j ^ ε) : Fin r → R) = (fun j ↦ (t j : R)) by simp [hi],
       ite_eq_left hi, ite_eq_left hi, neg_zero]
     have H := Equiv.existsUnique_val_eq_iff
-      (zeroEquiv hm hc hsp hF hf (fun j ↦ (t j : R)) d n) C
+      (zeroEquiv (fun j ↦ (t j : R)) d hm hF hc hX hY hd n) C
     simpa only [zeroEquiv_apply, ht, zero_add] using H.symm
-  · simp only [hi, ↓reduceIte, mul_neg_one] at hc ht ⊢
-    intro hF hf
+  · simp only [hi, ↓reduceIte, mul_neg_one, zpow_neg_one] at hc ht hd ⊢
+    intro hF hX
     rw [show (fun j ↦ ↑(t j ^ ε) : Fin r → R) = (fun j ↦ ↑(t j)⁻¹) by simp [hi],
       ite_eq_right hi, ite_eq_right hi]
-    have H := Equiv.existsUnique_val_eq_iff (inftyEquiv hm hc hsp hF hf t d n) C
+    have H := Equiv.existsUnique_val_eq_iff (inftyEquiv t d hm hF hc hX hY hd n) C
     simpa only [inftyEquiv_apply, ht, ← add_assoc, show -(m : ℤ) + n + m = n by omega]
       using H.symm
 

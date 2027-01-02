@@ -63,14 +63,9 @@ include hs hf
 
 private theorem intertwine_signed :
     (∀ x, f (X • x) = z • f x) ∧ (∀ x, f (Y • x) = F • f x) := by
-  obtain ⟨eF, ez⟩ := (B.mem_intertwiners_iff _ _).mp hf
-  have he : ∀ x, f (toLinearEquiv B.X • x) = z ^ s • f x := by
-    rw [← toLinearEquiv_ofRescale_X hF hp]
-    exact ez
-  refine ⟨fun x ↦ ?_, ?_⟩
-  · rw [TauCeti.apply_zpow_smul he, ← zpow_mul, hs, zpow_one]
-  · rw [← toLinearEquiv_ofRescale_F hF hp]
-    exact eF
+  obtain ⟨he, hY⟩ := (mem_intertwiners_ofRescale_iff hF hp B f).mp hf
+  refine ⟨fun x ↦ ?_, hY⟩
+  rw [TauCeti.apply_zpow_smul he, ← zpow_mul, hs, zpow_one]
 
 include hP hx hy huv
 
