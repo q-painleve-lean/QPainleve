@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Descent
 public import QPainleve.ToricQConnection.Cyclic.Step.Expansion
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Torus.Expansion
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Projection
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
