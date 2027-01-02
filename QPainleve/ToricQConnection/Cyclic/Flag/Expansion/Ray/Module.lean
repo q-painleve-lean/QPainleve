@@ -1,0 +1,188 @@
+/-
+Copyright (c) 2027 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
+public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Period
+public import QPainleve.ToricQConnection.Filtration.RayModule
+import QPainleve.LinearAlgebra.Pi.Span
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Splitting
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Interval
+
+/-!
+# From two cyclic ends to an ordered ray module
+
+Use the original index of the rays, with a predicate selecting the
+positive end. The expansions intertwine the coordinate and shift,
+and jointly span the factors on each side. Only one pair of polynomial
+charts is needed, at arbitrary degrees and ordered positions. In
+particular no diagonal witness is required as input.
+
+The last flag positions give the integral filtrations: at degree zero
+the positive bound is the given lattice, and the negative bound is its
+coordinate multiple. The ordered rows between consecutive bounds have
+the original boundary values on both sides.
+-/
+
+public noncomputable section
+
+open scoped PowerSeries LaurentSeries Pointwise
+open LaurentPolynomial Submodule TauCeti TauCeti.LaurentSeries Module Module.Basis
+open TauCeti.AlgebraicGeometry.projectiveLine QPainleve.IntegralTorus
+
+namespace QPainleve.ToricQConnection.CyclicEndFlag
+
+universe u
+
+attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+
+variable {R : Type u} {ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
+    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
+    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
+    {W : Type u} [AddCommGroup W] [Module R W]
+    [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
+    [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
+    {q : Rˣ} {B : Operators q (Module.End R W)}
+    (hB : Algebra.lsmul R R W (T 1 : R[T;T⁻¹]) = B.X.val)
+    (hp : ∀ i, p i ^ (if e i then (1 : ℤ) else -1) = q)
+    (hf : ∀ i, f i ∈ B.intertwiners (Operators.ofRescale (D i).semilinear (hp i)))
+    (h₀ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (h₁ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (c : ι → ℤ) (s : ∀ i, Fin (r i + 1)) (K : PolynomialLattices R W)
+    (hc : ∀ x, x ∈ K.chart 0 ↔ ∀ i, e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+    (hd : ∀ x, x ∈ K.chart 1 ↔ ∀ i, ¬e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
+    {v : ι → N}
+    (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
+    (hy : ∀ i, b.repr (v i) 1 = a i)
+
+local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
+
+omit [Finite ι] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] in
+include hp hf h₀ h₁ in
+private theorem step_subquotient (i : ι) (k : ℤ) (a₁ a₂ : Fin (r i + 1)) :
+    C(i, k + 1) a₂ ≤ C(i, k) a₁ ∧
+      Module.Finite R ((C(i, k) a₁).Subquotient (C(i, k + 1) a₂)) ∧
+      Projective R ((C(i, k) a₁).Subquotient (C(i, k + 1) a₂)) ∧
+      ∀ x : PrimeSpectrum R,
+        rankAtStalk ((C(i, k) a₁).Subquotient (C(i, k + 1) a₂)) x =
+          cyclicJetRank (d i) 1 a₁ a₂ := by
+  have hsp := span_range_eq_top_of_span_range_pi_and_compl_eq_top (fun i ↦ f i) e h₀ h₁ i
+  have hz := Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide)
+  rw [add_right_comm k 1]
+  refine ⟨?_, ?_⟩
+  · refine le_trans ((D i).expansionStep_monotone _ _ (Fin.le_last a₂)) ?_
+    rw [← expansionStep_first]
+    exact (D i).expansionStep_monotone _ _ (Fin.zero_le a₁)
+  · have hjet :=
+      (D i).finite_projective_rankAtStalk_expansionStep_subquotient hz hsp (k + δ(i)) 1 a₁ a₂
+    dsimp only at hjet
+    rw [Nat.cast_one] at hjet
+    exact hjet
+
+/-- The ray module of Laurent sections at arbitrary ordered stages.
+The reference charts may use different positions from the output. -/
+@[expose] def rayModule (j : ∀ i, Fin (r i + 1)) : RayModule o h q v where
+  carrier := ModuleCat.of R W
+  action := α
+  step i n := C(i,n) (j i)
+  antitone i _ _ hle := (D i).expansionStep_antitone (f i) (j i) (by omega)
+  exhaustive i :=
+    (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep (f i) n (j i))
+      (Equiv.addRight δ(i))).trans ((D i).iSup_expansionStep (f i) (j i))
+  equivariant i := by
+    obtain ⟨hX, hY⟩ :=
+      (Operators.mem_intertwiners_ofRescale_iff (D i).semilinear (hp i) B (f i)).mp (hf i)
+    exact (D i).isRayEquivariant_expansionStep h hb (hx i) (hy i) hX hY δ(i) (j i)
+  finite i := by
+    have H := (step_subquotient D e hp hf h₀ h₁ i 0 (j i) (j i)).2.1
+    rwa [show (0 : ℤ) + 1 = 1 from zero_add 1] at H
+  projective i := by
+    have H := (step_subquotient D e hp hf h₀ h₁ i 0 (j i) (j i)).2.2.1
+    rwa [show (0 : ℤ) + 1 = 1 from zero_add 1] at H
+  exists_cut := by
+    have hX (i : ι) (x : W) : f i ((T 1 : R[T;T⁻¹]) • x) =
+        (unitX : R⸨X⸩ˣ) ^ (if e i then (1 : ℤ) else -1) • f i x := by
+      rw [← Operators.ofRescale_X_apply (D i).semilinear (hp i),
+        ← ((B.mem_intertwiners_iff _ _).mp (hf i)).2 x, ← hB, Algebra.lsmul_apply]
+    obtain ⟨l, hs, hfin, hproj⟩ :=
+      exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep_of_charts
+        D e (f := f)
+        (fun i hi x ↦ by simpa [hi] using hX i x)
+        (fun i hi x ↦ by simpa [hi] using hX i x) c s K hc hd (fun i ↦ δ(i)) (by
+          simp only [h₀, Submodule.map_top,
+            LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _), Submodule.pi_top]) h₁
+    refine ⟨l - 1, ?_⟩
+    let U := fun i ↦ C(i, l i - 1) (j i)
+    let V := fun i ↦ C(i, l i) (s i)
+    have hstep (i : ι) : V i ≤ U i ∧
+        Module.Finite R ((U i).Subquotient (V i)) ∧
+        Projective R ((U i).Subquotient (V i)) := by
+      have H := step_subquotient D e hp hf h₀ h₁ i (l i - 1) (j i) (s i)
+      rw [sub_add_cancel] at H
+      exact ⟨H.1, H.2.1, H.2.2.1⟩
+    have hVU : V ≤ U := fun i ↦ (hstep i).1
+    have : ∀ i, Module.Finite R ((U i).Subquotient (V i)) := fun i ↦ (hstep i).2.1
+    have : ∀ i, Projective R ((U i).Subquotient (V i)) := fun i ↦ (hstep i).2.2
+    rw [filtrationDiagonal_def] at hs ⊢
+    rw [intersectionStep_def] at hfin hproj ⊢
+    have hr := Subquotient.surjective_restriction_of_surjective_pi_mkQ U V hVU hs
+    exact ⟨Subquotient.surjective_pi_mkQ_of_le U V hVU hs,
+      Subquotient.finite_iInf_of_surjective_restriction U V hVU hr,
+      Subquotient.projective_iInf_of_surjective_restriction U V hVU hr⟩
+
+local notation "Y(" j ")" => rayModule D e hB hp hf h₀ h₁ c s K hc hd h hb hx hy j
+local notation "lastStage" => fun i ↦ Fin.last (r i)
+
+variable (j : ∀ i, Fin (r i + 1))
+
+@[simp] theorem rayModule_carrier : Y(j).carrier = ModuleCat.of R W := by rfl
+
+@[simp] theorem rayModule_step (i : ι) (n : ℤ) :
+    Y(j).step i n = C(i,n) (j i) := by rfl
+
+@[simp] theorem rayModule_action : Y(j).action = α := by rfl
+
+/-- Every grade has the full row multiplicity at every prime of the base. -/
+@[simp↓] theorem rankAtStalk_rayModule_grade (i : ι) (n : ℤ) (x : PrimeSpectrum R) :
+    rankAtStalk ((Y(j).step i n).Subquotient (Y(j).step i (n + 1))) x = ∑ l, d i l := by
+  change rankAtStalk ((C(i,n) (j i)).Subquotient (C(i, n + 1) (j i))) x = ∑ l, d i l
+  simpa only [cyclicJetRank_self, one_mul] using
+    (step_subquotient D e hp hf h₀ h₁ i n (j i) (j i)).2.2.2 x
+
+/-- Recover any formal lattice by expanding a single step and taking its
+power series span. No test on the other rays is needed. -/
+theorem span_image_rayModule_step (i : ι) (n : ℤ) :
+    span R⟦X⟧ (f i '' (SetLike.coe (Y(j).step i n))) =
+      ((D i).lattice (n + δ(i)) (j i)).toSubmodule := by
+  rw [rayModule_step]
+  exact (D i).span_image_expansionStep
+    (Operators.unitX_smul_range_of_mem_intertwiners (hf i) (by split <;> decide))
+    (span_range_eq_top_of_span_range_pi_and_compl_eq_top (fun i ↦ f i) e h₀ h₁ i) _ _
+
+/-- The power series span at degree zero recovers the original formal
+lattice at zero and its coordinate multiple at infinity. -/
+theorem span_image_rayModule_step_zero (i : ι) :
+    span R⟦X⟧ (f i '' (SetLike.coe (Y(lastStage).step i 0))) =
+      if e i then (L i).toSubmodule else (PowerSeries.X : R⟦X⟧) • (L i).toSubmodule := by
+  rw [span_image_rayModule_step]
+  by_cases hi : e i <;> simp only [hi, ↓reduceIte, add_zero, lattice_add_period, lattice_zero,
+    stage_last]
+
+end QPainleve.ToricQConnection.CyclicEndFlag

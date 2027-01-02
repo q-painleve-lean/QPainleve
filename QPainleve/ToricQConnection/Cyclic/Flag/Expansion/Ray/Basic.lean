@@ -39,6 +39,32 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
     {w : N}
 
+omit [Free ℤ N] in
+/-- The signed period and slope numerator of a cyclic flag give a primitive ray. -/
+theorem isPrimitive_of_repr (D : CyclicEndFlag p F m a t d L)
+    {s : ℤ} (hs : IsUnit s) (hx : b.repr w 0 = m * s) (hy : b.repr w 1 = a) :
+    IsPrimitive w := by
+  obtain ⟨z, y, hc⟩ := D.flag
+  rw [b.isPrimitive_iff_isCoprime_repr, hx, hy, isCoprime_mul_unit_right_left hs]
+  exact ⟨z, y, by rw [mul_comm z, mul_comm y, hc.cyclic.bezout]⟩
+
+omit [Free ℤ N] in
+/-- A nonzero multiple of the local period gives a transverse first coordinate. -/
+theorem coord_ne_zero_of_repr (D : CyclicEndFlag p F m a t d L)
+    {s : ℤ} (hs : s ≠ 0) (hx : b.repr w 0 = m * s) : b.coord 0 w ≠ 0 := by
+  change b.repr w 0 ≠ 0
+  rw [hx]
+  exact mul_ne_zero (Int.natCast_ne_zero.mpr D.m_pos.ne') hs
+
+omit [Free ℤ N] in
+/-- The sign of the first coordinate detects the chosen end, even
+when several rows have the same period. -/
+theorem repr_zero_pos_iff_and_neg_iff (D : CyclicEndFlag p F m a t d L)
+    {e : Prop} [Decidable e] (hx : b.repr w 0 = m * (if e then (1 : ℤ) else -1)) :
+    (0 < b.repr w 0 ↔ e) ∧ (b.repr w 0 < 0 ↔ ¬e) := by
+  rw [hx]
+  by_cases he : e <;> simp [he, D.m_pos]
+
 local notation "α(" B ")" =>
   AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
 local notation "β" => o.intersectionForm w

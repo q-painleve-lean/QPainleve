@@ -7,15 +7,18 @@ module
 
 public import Mathlib.LinearAlgebra.Pi
 import QPainleve.LinearAlgebra.Pi.Basic
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.LinearAlgebra.Span.Pi
 
-/-! # Spanning a finite product coordinate by coordinate -/
+/-! # Spanning products coordinate by coordinate -/
 
 public section
 
 open LinearMap
 
 namespace Submodule
+
+section
 
 variable {ι R : Type*} [Semiring R] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [Finite ι]
@@ -42,5 +45,28 @@ theorem span_pi_eq_pi_iff {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i)
     (P : ∀ i, Submodule R (M i)) :
     span R (Set.pi Set.univ A) = pi Set.univ P ↔ ∀ i, span R (A i) = P i := by
   simp only [span_pi_of_zero_mem h, pi_eq_pi_iff, Set.mem_univ, forall_const]
+
+end
+
+variable {ι S W : Type*} [Semiring S] {M : ι → Type*}
+    [∀ i, AddCommMonoid (M i)] [∀ i, Module S (M i)]
+
+/-- A map spanning a product spans each coordinate separately. -/
+theorem span_range_eq_top_of_span_range_pi (f : ∀ i, W → M i)
+    (h : span S (Set.range fun x i ↦ f i x) = ⊤) (i : ι) :
+    span S (Set.range (f i)) = ⊤ := by
+  have hi := span_image_eq_top_of_surjective h (LinearMap.proj_surjective (R := S) i)
+  rwa [← Set.range_comp] at hi
+
+/-- Separate generation on a subset and its complement implies generation
+of each coordinate, even when the joint map does not span the product. -/
+theorem span_range_eq_top_of_span_range_pi_and_compl_eq_top
+    (f : ∀ i, W → M i) (e : ι → Prop)
+    (h₀ : span S (Set.range fun x (i : Subtype e) ↦ f i.val x) = ⊤)
+    (h₁ : span S (Set.range fun x (i : {j // ¬e j}) ↦ f i.val x) = ⊤)
+    (i : ι) : span S (Set.range (f i)) = ⊤ := by
+  by_cases hi : e i
+  · exact span_range_eq_top_of_span_range_pi (fun j : Subtype e ↦ f j.val) h₀ ⟨i, hi⟩
+  · exact span_range_eq_top_of_span_range_pi (fun j : {j // ¬e j} ↦ f j.val) h₁ ⟨i, hi⟩
 
 end Submodule
