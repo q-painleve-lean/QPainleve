@@ -92,6 +92,27 @@ theorem comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff
     gluedConnection_symm_toLinearMap, gluedConnection_symm_toLinearMap,
     comp_pullbackSectionsHom_gluedLinearization_eq_iff]
 
+/-- With the actions of two comparisons on original sections prescribed, horizontality
+is exactly the intertwining identity for those two functions. The target parameter
+can be given by a different expression, as happens along towers of extensions. -/
+theorem comp_pullbackSectionsLinearEquiv_gluedConnection_iff_intertwines
+    {r : Sˣ} (hr : Units.map (algebraMap R S : R →* S) q = r)
+    (H : M' →ₛₗ[(rescaleEquiv r).toRingEquiv.toRingHom] N')
+    (hF : Function.Bijective F) (hH : Function.Bijective H)
+    (φ : B(E(L)) ⟶ E(L'))
+    (v : Γ(B(E(K)), U(S)) →ₗ[Γ(projectiveLine S, U(S))] Γ(E(K'), U(S)))
+    {f : M → M'} {g : N → N'}
+    (hf : ∀ x, φ.app U(S) (L.pullbackLaurent S x) = L'.gluedLaurentEquiv.symm (f x))
+    (hg : ∀ x, v (K.pullbackLaurent S x) = K'.gluedLaurentEquiv.symm (g x)) :
+    let w : CommSq π (qShift S r).hom (qShift R q).hom π :=
+      ⟨by rw [← hr]; exact baseChangeProjection_comp_qShift R S q⟩
+    let a := (pullbackCompIsoOfCommSq w).hom.app E(L) ≫ (pullback (qShift S r).hom).map φ
+    (a.appₗ U(S)).comp (bce (L.gluedConnection K F hF)).toLinearMap =
+      (L'.gluedConnection K' H hH).toLinearMap.comp v ↔ ∀ x, g (F x) = H (f x) := by
+  subst r
+  exact (comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff S q L K F L' K' H hF hH φ v).trans
+    (by simp only [hf, hg, LinearEquiv.apply_symm_apply])
+
 variable [Module R M'] [Module S M'] [IsScalarTower R S M'] [IsScalarTower S S[T;T⁻¹] M']
     [Module R N'] [Module S N'] [IsScalarTower R S N'] [IsScalarTower S S[T;T⁻¹] N']
     {u : M →ₗ[R] M'} (hu : IsBaseChange S u)
@@ -120,7 +141,11 @@ theorem pullbackIso_comp_gluedConnection_iff
     ((shift(φ)).appₗ U(S)).comp (bce (L.gluedConnection K F hF)).toLinearMap =
       (L'.gluedConnection K' G hG).toLinearMap.comp ((ψ).appₗ U(S)) ↔
       G = hu.rescaleLift htu htv F := by
-  rw [comp_pullbackSectionsLinearEquiv_gluedConnection_eq_iff, IsBaseChange.eq_rescaleLift_iff]
-  simp only [Hom.appₗ_apply, gluedLaurentEquiv_pullbackIso_hom_app, pullbackLaurentEquiv_apply]
+  rw [IsBaseChange.eq_rescaleLift_iff]
+  refine comp_pullbackSectionsLinearEquiv_gluedConnection_iff_intertwines S q L K F L' K'
+    rfl G hF hG φ ((ψ).appₗ U(S)) (f := u) (g := v)
+    (L.pullbackIso_hom_app_pullbackLaurent S hu htu L' hL) ?_
+  intro x
+  rw [Hom.appₗ_apply, pullbackIso_hom_app_pullbackLaurent]
 
 end TauCeti.AlgebraicGeometry.projectiveLine.PolynomialLattices
