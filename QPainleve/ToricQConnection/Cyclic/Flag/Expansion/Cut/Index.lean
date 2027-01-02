@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rank
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import TauCeti.RingTheory.Flat.Pi
 
 /-!
 # Degree and the relative diagonal condition
@@ -156,15 +155,9 @@ theorem finite_and_index_filtrationDiagonal_cutRow_baseChange_of_iso
   have ha := cutRow_antitone R D π s
   have hq (b : I) (j : ℤ) : Flat R (Γ(V.obj, U(R)) ⧸ P b j) :=
     flat_quotient_of_flat_grades (ha b) (iSup_cutRow R D π s b) (fun u _ ↦ hfl b u)
-  have hmin := Subquotient.surjective_pi_mkQ_of_le (fun b ↦ P b (min (c b) (l b)))
-    (fun b ↦ P b (l b)) (fun b ↦ ha b (min_le_right _ _))
-    (by rw [← filtrationDiagonal_def P]; exact hn)
-  obtain ⟨hk, hc, hi⟩ := finite_and_index_filtrationDiagonal_baseChange_of_injective
-    hn hf inferInstance c (fun b ↦ (ha b).antitoneOn _)
+  obtain ⟨hk, hc, hi⟩ := finite_and_index_filtrationDiagonal_baseChange
+    hn hf inferInstance c (fun b ↦ (ha b).antitoneOn _) (fun b ↦ hq b _)
     (fun b j _ ↦ (hgr b j).1) (fun b j _ ↦ hfl b j) K
-    ((isPure_iInf_of_surjective_pi_mkQ hmin).lTensor_injective K)
-    (fun b _ ↦ (isPure_subtype_of_flat_grades (ha b) (iSup_cutRow R D π s b)
-      (fun j _ ↦ hfl b j)).lTensor_injective K)
   refine ⟨hk, hc, hi.trans ?_⟩
   have h := rankAtStalk_intersectionStep_cutRow_eq R D π s k V g l hn x
   simp only [sub_mul, Finset.sum_sub_distrib, sub_sub_eq_add_sub] at h ⊢

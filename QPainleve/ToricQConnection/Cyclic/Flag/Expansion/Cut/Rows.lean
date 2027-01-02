@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Toru
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Algebraization
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Approximation
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
+import TauCeti.Logic.Function.Extend
 
 /-!
 # Rows on the common torus of two split formal charts
@@ -112,8 +112,7 @@ theorem surjective_pi_mkQ_cutRow (i : Fin 2) [Finite (ι i)] :
   · have h : span R⸨X⸩ (Set.range f(i)) = ⊤ :=
       (span_range_torusExpansionComponents R i _).trans
         (LinearMap.range_eq_top.mpr (π i).surjective)
-    have he : LinearMap.pi (fun j ↦ (LinearMap.proj j).comp f(i)) = f(i) := by rfl
-    simp only [he, h, Submodule.map_top, LinearMap.range_eq_top.mpr
+    simp only [LinearMap.pi_proj_comp, h, Submodule.map_top, LinearMap.range_eq_top.mpr
       (LinearMap.proj_surjective _), Submodule.pi_top]
 
 /-- Restricting the two-ended diagonal to any subset of one block is
@@ -121,17 +120,22 @@ surjective. -/
 theorem surjective_pi_mkQ_cutRow_subtype (e : I → Prop) (i : Fin 2) [Finite (ι i)]
     (he : ∀ b, e b → b.1 = i) :
     Function.Surjective (LinearMap.pi fun b : Subtype e ↦ (P b.val (k b.val)).mkQ) := by
-  classical
-  rw [surjective_pi_mkQ_iff_exists_sub_mem]
-  intro x
-  obtain ⟨y, hy⟩ := (surjective_pi_mkQ_iff_exists_sub_mem _).mp
+  let g (b : Subtype e) : ι i := he b.val b.property ▸ b.val.snd
+  have hb (b : Subtype e) : (⟨i, g b⟩ : I) = b.val := by
+    rcases b with ⟨⟨a, j⟩, ha⟩
+    have h : a = i := he _ ha
+    subst a
+    rfl
+  have hg : Function.Injective g := fun a b hab ↦
+    Subtype.ext (((hb a).symm.trans (congrArg (Sigma.mk i) hab)).trans (hb b))
+  let eqv := Equiv.piCongrRight fun b : Subtype e ↦
+    (Submodule.quotEquivOfEq (P ⟨i, g b⟩ (k ⟨i, g b⟩)) (P b.val (k b.val)) (by rw [hb b])).toEquiv
+  have hcomp := (eqv.surjective.comp (hg.surjective_pi_comp_right
+    (G := fun j ↦ Γ(M, U(R)) ⧸ P ⟨i, j⟩ (k ⟨i, j⟩)) 0)).comp
     (surjective_pi_mkQ_cutRow R D π s k i)
-    (fun j ↦ if h : e ⟨i, j⟩ then x ⟨⟨i, j⟩, h⟩ else 0)
-  refine ⟨y, ?_⟩
-  rintro ⟨⟨a, j⟩, ha⟩
-  have h : a = i := he _ ha
-  subst a
-  simpa only [dite_eq_left ha] using hy j
+  convert hcomp using 1
+  ext x b
+  simp [eqv]
 
 variable [∀ i, Finite (ι i)] [Module.Finite Γ(projectiveLine R, U(R)) Γ(M, U(R))]
     [Module.Projective Γ(projectiveLine R, U(R)) Γ(M, U(R))]

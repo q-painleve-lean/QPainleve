@@ -199,9 +199,10 @@ variable (hb : ∀ i, b i ≠ 0)
 
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "ob" =>
-  PolynomialLattices.cokernelFiltrationDiagonalEquivCohomologyOne (L c') P c' (fun i ↦ 0 < b i)
-    (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
-    (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
+  (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c'))) ≪≫ₗ
+    PolynomialLattices.cokernelEquivCohomologyOne (L c') (fun i ↦ P i (c' i)) (fun i ↦ 0 < b i)
+      (IsDiagonal.forall_mem_iff_mem_chart_zero hL c')
+      (IsDiagonal.forall_mem_iff_mem_chart_one hL hb c') su sv
 
 /-- First cohomology of the twist is the obstruction at the same shifted cut. -/
 def cokernelFiltrationDiagonalEquivTwist :
@@ -248,7 +249,8 @@ theorem cokernelFiltrationDiagonalEquivTwist_mk
         mayerVietorisBoundaryLinear _ D(0) D(1) (basicOpen_coord_sup_eq_top R)
           ((untwist).symm ((L c).gluedLaurentEquiv.symm (z - w))) := by
   rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.trans_apply,
-    cokernelFiltrationDiagonalEquivCohomologyOne_mk _ _ _ _ _ _ _ _ w z y hw
+    LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
+    cokernelEquivCohomologyOne_mk _ _ _ _ _ _ _ w z y hw
       (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i))),
     LinearEquiv.symm_apply_eq, cohomologyBaseLinearEquivOfIso_apply,
     cohomologyMapBaseLinear_apply, ← cohomologyMapLinear_apply,
@@ -271,8 +273,9 @@ principal parts on the negative indices. -/
   rw [cokernelFiltrationDiagonalEquivTwist_def, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, cohomologyBaseLinearEquivOfIso_apply, cohomologyMapBaseLinear_apply,
     ← cohomologyMapLinear_apply, mayerVietorisBoundaryLinear_naturality,
-    cokernelFiltrationDiagonalEquivCohomologyOne_symm_boundary,
-    gluedLaurentEquiv_twistIso_hom_app]
+    LinearEquiv.symm_trans_apply, cokernelEquivCohomologyOne_symm_boundary,
+    gluedLaurentEquiv_twistIso_hom_app, toCokernelPi_apply, LinearEquiv.symm_apply_eq,
+    Submodule.quotEquivOfEq_mk]
   congr 1
   funext i
   have := hb i
