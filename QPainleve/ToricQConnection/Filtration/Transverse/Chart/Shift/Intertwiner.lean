@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Transverse.Chart.Shift.Laurent
 import QPainleve.Algebra.QuantumTorus.Projection.Intertwiner
 import QPainleve.Algebra.Module.Filtration.Polynomial.Expansion.BoundedMap
+import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # Completing a bounded torus intertwiner on one ray -/
 
@@ -86,11 +87,11 @@ theorem existsUnique_comp_transverseRayExpansion (n m : ℤ) (g : M →ₗ[R] M'
   rw [transverseRayExpansion_def] at hsp
   simp_rw [transverseRayExpansion_def]
   obtain ⟨hl, hf⟩ := (AlgHom.semiconj_iff_projectionShift a b hy g).mp hg
-  let f : M →ₗ[R[X]] M' := {
-    toAddHom := g.toAddHom
-    map_smul' := fun p z ↦ by
-      change g (p • z) = p • g z
-      rw [chartPolynomialModule_smul, chartPolynomialModule_smul, hl] }
+  let gL : M →ₗ[R[T;T⁻¹]] M' := { g with map_smul' := hl }
+  have : LinearMap.CompatibleSMul M M' R[X] R[T;T⁻¹] :=
+    LinearMap.CompatibleSMul.of_compHom (chartPolynomialModule_smul R M j)
+      (chartPolynomialModule_smul R M' j)
+  let f : M →ₗ[R[X]] M' := gL.restrictScalars R[X]
   obtain ⟨p, ⟨hp, ht⟩, huniq⟩ := existsUnique_comp_positiveStepLaurentExpansion
     (b := fun k ↦ ε * x (v k)) (c := fun k ↦ ε * x (v' k))
     ha hs(he) (bijective_chartPolynomialModule_X_smul R M j) i hex n

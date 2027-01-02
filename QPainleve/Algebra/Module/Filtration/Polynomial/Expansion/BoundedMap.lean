@@ -66,23 +66,33 @@ theorem existsUnique_comp_positiveStepLaurentExpansion
   have hu : span R⸨X⸩ (Set.range (P u).subtype.puncturedExpansion) = ⊤ := by
     rw [puncturedExpansion_subtype_positiveStep ha hs hz i hex u]
     exact (span_range_positiveStepLaurentExpansion_eq_top_iff ha hs hz i hex n u).mp hsp
-  obtain ⟨p, hp, _⟩ := LinearMap.existsUnique_comp_puncturedExpansion
+  have hexu := LinearMap.existsUnique_comp_puncturedExpansion
     (P u).subtype (Q v).subtype hu (g.restrict (p := P u) (q := Q v) h) g (fun _ ↦ rfl)
   rw [puncturedExpansion_subtype_positiveStep ha hs hz i hex u,
-    puncturedExpansion_subtype_positiveStep ha' hs' hz' j hex' v] at hp
-  let q := (positiveStepExpansionEquiv ha' hs' j v m).toLinearMap.comp
-    (p.comp (positiveStepExpansionEquiv ha hs i n u).toLinearMap)
-  have hq (x : M) : q (E(n) x) = D(m) (g x) := by
-    simp only [q, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-      positiveStepExpansionEquiv_positiveStepLaurentExpansion, hp]
-  refine ⟨q, ⟨hq, fun l k ↦ ?_⟩, fun r hr ↦ ?_⟩
-  · have e : D(m) ⁻¹' (span R⟦X⟧ (D(m) '' (G j k : Set N)) : Set _) = G j k :=
+    puncturedExpansion_subtype_positiveStep ha' hs' hz' j hex' v] at hexu
+  let e₁ := positiveStepExpansionEquiv ha hs i u n
+  let e₂ := positiveStepExpansionEquiv ha' hs' j v m
+  let e : (puncturedCompletion R ↥(P u) →ₗ[R⸨X⸩] puncturedCompletion R ↥(Q v)) ≃ₗ[R⸨X⸩]
+      (puncturedCompletion R ↥(P n) →ₗ[R⸨X⸩] puncturedCompletion R ↥(Q m)) :=
+    LinearEquiv.arrowCongr e₁ e₂
+  have hdet (q : puncturedCompletion R ↥(P n) →ₗ[R⸨X⸩] puncturedCompletion R ↥(Q m))
+      (hq : ∀ x, q (E(n) x) = D(m) (g x)) (l k : ℤ) :
+      Set.MapsTo g (F i l) (G j k) ↔
+        Set.MapsTo q (span R⟦X⟧ (E(n) '' (F i l : Set M)))
+          (span R⟦X⟧ (D(m) '' (G j k : Set N))) := by
+    have he' : D(m) ⁻¹' (span R⟦X⟧ (D(m) '' (G j k : Set N)) : Set _) = G j k :=
       Set.ext (positiveStepLaurentExpansion_mem_span_image_iff ha' hs' hz' j hex' m k)
-    conv_lhs => rw [← e]
+    conv_lhs => rw [← he']
     exact mapsTo_preimage_iff_of_commutes (a := g) (b := q.restrictScalars R⟦X⟧)
       (g := D(m)) (f := E(n)) rfl (fun x ↦ (hq x).symm)
-  · apply LinearMap.ext_on_range hsp
-    exact fun x ↦ (hr.1 x).trans (hq x).symm
+  refine (e.toEquiv.existsUnique_congr fun p ↦ ?_).mp hexu
+  refine (forall_congr' fun x ↦ ?_).trans (iff_self_and.mpr (hdet (e p)))
+  have h1 : e₁.symm (E(n) x) = E(u) x := e₁.symm_apply_eq.mpr
+    (positiveStepExpansionEquiv_positiveStepLaurentExpansion ha hs hz i hex u n x).symm
+  have h2 : e₂ (D(v) (g x)) = D(m) (g x) :=
+    positiveStepExpansionEquiv_positiveStepLaurentExpansion ha' hs' hz' j hex' v m (g x)
+  simp only [LinearEquiv.coe_toEquiv, e, LinearEquiv.arrowCongr_apply, h1, ← h2]
+  exact e₂.injective.eq_iff.symm
 
 local notation "σ(" q ")" => AlgHom.toRingHom (aeval (R := R) (C (q : R) * X))
 
