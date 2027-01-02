@@ -50,6 +50,26 @@ variable (i : {i // 0 < b i}) {n : ℤ}
 local notation "L(" l ")" => span R⟦X⟧ (e '' (F i l : Set M))
 
 include he in
+/-- The image of the completed step is the image of the canonical completion map. -/
+theorem image_positiveStep_eq_image_range_of :
+    e '' (F i n : Set M) = j '' Set.range (of I (P i n)) := by
+  have hrow : (F i n : Set M) = (P i n : Set M) :=
+    Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
+  rw [hrow, Set.image_eq_range, ← Set.range_comp]
+  exact congrArg Set.range (funext fun x ↦ LinearMap.congr_fun he x)
+
+include he in
+private theorem comp_subtype_map_inclusion {l : ℤ} (hl : P i l ≤ P i n) :
+    letI := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
+    e.comp (P i l).subtype =
+      ((j.comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars
+        R⟦X⟧)).restrictScalars R[X]).comp (of I _) := by
+  let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
+  ext x
+  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, AdicCompletion.map_of]
+  exact LinearMap.congr_fun he (Submodule.inclusion hl x)
+
+include he in
 /-- The power series span of any included step lies in the image of
 the corresponding inclusion of completed modules. -/
 theorem span_image_le_range_map_inclusion_positiveStep {l : ℤ} (hl : P i l ≤ P i n) :
@@ -57,12 +77,8 @@ theorem span_image_le_range_map_inclusion_positiveStep {l : ℤ} (hl : P i l ≤
     L(l) ≤ LinearMap.range
       (j.comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧)) := by
   let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
-  apply span_le.mpr
-  rintro _ ⟨x, hx, rfl⟩
-  let y : P i l := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
-  refine ⟨of I _ y, ?_⟩
-  rw [LinearMap.comp_apply, LinearMap.restrictScalars_apply, AdicCompletion.map_of]
-  exact (LinearMap.congr_fun he (Submodule.inclusion hl y)).symm
+  rw [image_positiveStep_eq_image_range_of ha hs i (comp_subtype_map_inclusion ha hs i he hl)]
+  exact span_le.mpr (Set.image_subset_range _ _)
 
 include he in
 /-- When the completed row is finite, the original step spans its
@@ -74,14 +90,8 @@ theorem span_image_positiveStep_eq_range
     rw [Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem]
     exact PowerSeries.mem_jacobson_iff.mpr (by simp [show algebraMap R[X] R⟦X⟧ z =
       PowerSeries.X from Polynomial.coe_X])
-  have him : e '' (F i n : Set M) = j '' Set.range (of I (P i n)) := by
-    have hrow : (F i n : Set M) = (P i n : Set M) :=
-      Set.ext fun _ ↦ (mem_positiveStep ha hs).symm
-    rw [hrow, Set.image_eq_range, ← Set.range_comp]
-    exact congrArg Set.range (funext fun x ↦ LinearMap.congr_fun he x)
-  rw [him, ← Submodule.map_span, span_range_of_eq_top_of_le_jacobson _ _
-      (fg_span_singleton z) hjac,
-    Submodule.map_top]
+  rw [image_positiveStep_eq_image_range_of ha hs i he, ← Submodule.map_span,
+    span_range_of_eq_top_of_le_jacobson _ _ (fg_span_singleton z) hjac, Submodule.map_top]
 
 include he in
 /-- The submodule spanned by a deeper step is the image of its own
@@ -92,10 +102,7 @@ theorem span_image_positiveStep_eq_range_map_inclusion {l : ℤ} (hl : P i l ≤
     L(l) = LinearMap.range
       (j.comp ((AdicCompletion.map I (Submodule.inclusion hl)).restrictScalars R⟦X⟧)) := by
   let := compatibleSMul_powerSeriesModuleAdicCompletion R ↥(P i l) ↥(P i n)
-  apply span_image_positiveStep_eq_range ha hs i
-  ext x
-  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, AdicCompletion.map_of]
-  exact LinearMap.congr_fun he (Submodule.inclusion hl x)
+  exact span_image_positiveStep_eq_range ha hs i (comp_subtype_map_inclusion ha hs i he hl)
 
 include he hj in
 /-- On the given cut the expansion tests membership in every included

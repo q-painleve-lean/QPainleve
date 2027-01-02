@@ -141,10 +141,10 @@ theorem span_image_pi_positiveStepExpansion_eq_pi_span
   · rintro _ ⟨x, hx, rfl⟩ i _
     exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.trans (iInf_le _ i)) hx), rfl⟩
   · intro y hy i _
-    refine span_le.mpr ?_ (hy i (Set.mem_univ _))
-    rintro _ ⟨x, hx, rfl⟩
-    let u : row(i) := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
-    exact ⟨of I _ u, (LinearMap.congr_fun (he i) u).symm⟩
+    have hle : span R⟦X⟧ (e i '' (F i (c i) : Set M)) ≤ LinearMap.range (j i) := by
+      rw [image_positiveStep_eq_image_range_of ha hs i (he i)]
+      exact span_le.mpr (Set.image_subset_range _ _)
+    exact hle (hy i (Set.mem_univ _))
 
 end Span
 
