@@ -11,6 +11,7 @@ import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Descent
 import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Descent
 import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Transport
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Descent
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Descent
 
 /-! # Effective descent of ordered ray modules
