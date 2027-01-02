@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
+import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 import TauCeti.CategoryTheory.Subobject.Limits
 
@@ -31,42 +31,6 @@ variable {I : Type*}
 local notation "S" U:arg =>
   LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map moduleSpecΓFunctor
     (Subobject.arrow U)))
-
-/-- Global sections commute with arbitrary intersections of subobjects on an
-affine scheme. A common section corresponds to a morphism from the structure
-sheaf factoring through every member of the family. -/
-@[simp]
-theorem range_moduleSpecΓFunctor_iInf_arrow {R : CommRingCat.{u}} {M : (Spec R).Modules}
-    (U : I → Subobject M) : S (⨅ i, U i) = ⨅ i, S (U i) := by
-  refine le_antisymm (le_iInf fun i ↦ ?_) fun x hx ↦ ?_
-  · rw [← Subobject.ofLE_arrow (iInf_le U i), moduleSpecΓFunctor.map_comp, ModuleCat.hom_comp]
-    exact LinearMap.range_comp_le_range _ _
-  · let f : (show (Spec R).Modules from SheafOfModules.unit (Spec R).ringCatSheaf) ⟶ M :=
-      M.unitHomEquivTop.symm (M.moduleSpecΓAddEquiv x)
-    have hle : imageSubobject f ≤ ⨅ i, U i := le_iInf fun i ↦ by
-      obtain ⟨y, hy⟩ := (Submodule.mem_iInf _).mp hx i
-      let V : (Spec R).Modules := U i
-      refine imageSubobject_le _ (V.unitHomEquivTop.symm (V.moduleSpecΓAddEquiv y)) ?_
-      apply M.unitHomEquivTop.injective
-      erw [unitHomEquivTop_comp, Equiv.apply_symm_apply, ← Hom.moduleSpecΓAddEquiv_naturality]
-      exact (congrArg M.moduleSpecΓAddEquiv hy).trans (Equiv.apply_symm_apply _ _).symm
-    let V : (Spec R).Modules := (⨅ i, U i : Subobject M)
-    let g := factorThruImageSubobject f ≫ Subobject.ofLE _ _ hle
-    refine ⟨V.moduleSpecΓAddEquiv.symm (V.unitHomEquivTop g), ?_⟩
-    apply M.moduleSpecΓAddEquiv.injective
-    rw [Hom.moduleSpecΓAddEquiv_naturality]
-    erw [Equiv.apply_symm_apply, ← unitHomEquivTop_comp]
-    have hg : g ≫ (⨅ i, U i).arrow = f := by
-      rw [Category.assoc, ofLE_arrow, imageSubobject_arrow_comp]
-    erw [hg]
-    exact Equiv.apply_symm_apply _ _
-
-/-- If the intersection vanishes, there is no nonzero common section. -/
-theorem iInf_range_eq_bot_of_iInf_eq_bot {R : CommRingCat.{u}} {M : (Spec R).Modules}
-    {U : I → Subobject M} (h : ⨅ i, U i = ⊥) : ⨅ i, S (U i) = ⊥ := by
-  rw [← range_moduleSpecΓFunctor_iInf_arrow, h,
-    mk_eq_bot_iff_zero.mp (mk_arrow (⊥ : Subobject M)), Functor.map_zero, ModuleCat.hom_zero,
-    LinearMap.range_zero]
 
 /-- All base changes have zero common intersection precisely when the
 linear intersection of the images vanishes on each affine test. -/

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.GlobalSections
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
 import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.AlgebraicGeometry.Modules.Subobject.AffineRange
 
@@ -21,25 +21,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {R S : CommRingCat.{u}} {M N : (Spec R).Modules}
+variable {R S : CommRingCat.{u}} {M : (Spec R).Modules}
 local notation "G" => moduleSpecΓFunctor (R := R)
-
-/-- The range of the pulled back map is the image of the scalar extension
-of the range. Quasi-coherence of the source suffices. -/
-@[simp]
-theorem map_range_moduleSpecΓPullback [M.IsQuasicoherent] (φ : R ⟶ S) (f : M ⟶ N) :
-    (dsimp% (letI := φ.hom.toAlgebra;
-      ((LinearMap.range ((G).map f).hom).baseChange S).map ((φ.moduleSpecΓPullback.app N).hom))) =
-      LinearMap.range (moduleSpecΓFunctor.map ((pullback (Spec.map φ)).map f)).hom := by
-  let := φ.hom.toAlgebra
-  have he := φ.moduleSpecΓPullback.naturality f
-  simp only [Functor.comp_map] at he
-  erw [← LinearMap.range_baseChange, ← LinearMap.range_comp]
-  change LinearMap.range (((ModuleCat.extendScalars φ.hom).map ((G).map f) ≫
-    φ.moduleSpecΓPullback.app N).hom) = _
-  rw [he, ModuleCat.hom_comp, LinearMap.range_comp_of_range_eq_top]
-  rw [← φ.moduleSpecΓPullbackIso_hom]
-  exact ModuleCat.range_eq_top_of_epi _
 
 /-- On sections, the range of a pulled-back subobject equals the range of the
 pulled-back inclusion map. -/
