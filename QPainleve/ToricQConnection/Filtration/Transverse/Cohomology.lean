@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 
 /-!
@@ -113,14 +114,14 @@ def cokernelFiltrationDiagonalEquiv :
     ((∀ i, M ⧸ P i (c i)) ⧸ range (filtrationDiagonal P c)) ≃ₗ[R] Cohomology E 1 := by
   let := act
   have := tower
-  exact (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
+  exact filtrationDiagonalCokernelEquivCokernelPi P c ≪≫ₗ
     (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv
 
 theorem cokernelFiltrationDiagonalEquiv_def :
     letI := act
     letI := tower
     cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c =
-      (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
+      filtrationDiagonalCokernelEquivCokernelPi P c ≪≫ₗ
         (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv := by rfl
 
 attribute [local instance] Scheme.algebraOfOver
@@ -136,7 +137,8 @@ theorem cokernelFiltrationDiagonalEquiv_mk (w z : M) (y : ∀ i, M ⧸ P i (c i)
         ((L).gluedLaurentEquiv.symm (z - w)) := by
   let := act
   have := tower
-  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
+  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply,
+    filtrationDiagonalCokernelEquivCokernelPi_mk]
   exact (L).cokernelEquivCohomologyOne_mk A pos h₀ h₁ su sv w z y hw
     (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i)))
 
@@ -152,7 +154,7 @@ section on the negative rays, with zero entries on the positive rays. -/
   have := tower
   rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.symm_trans_apply,
     PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
-    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+    filtrationDiagonalCokernelEquivCokernelPi_symm_mk]
   congr 1
   funext i
   have := hb i

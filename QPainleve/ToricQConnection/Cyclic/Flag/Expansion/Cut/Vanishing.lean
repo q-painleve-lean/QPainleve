@@ -8,6 +8,8 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Obstruction
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.Hilbert
 import QPainleve.Order.Int
+import QPainleve.RingTheory.LaurentSeries.ScalarTower
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cohomology
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Twist
 
 /-!
@@ -38,6 +40,7 @@ local notation "D(" A "," i ")" =>
 local notation "U(" A ")" => D(A,0) ⊓ D(A,1)
 
 attribute [local instance] Scheme.algebraOfOver sectionsBaseModule
+  QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 open scoped TorusAtZero
 
@@ -101,20 +104,79 @@ theorem exists_surjective_filtrationDiagonal_and_finite_projective_intersectionS
       Function.Surjective (filtrationDiagonal (cutRow R D π v) l) ∧
         Module.Finite R (intersectionStep (cutRow R D π v) l) ∧
         Projective R (intersectionStep (cutRow R D π v) l) := by
-  let w : ∀ i j, Fin (r i j + 1) := fun _ _ ↦ 0
-  obtain ⟨z, hz⟩ := (eventually_surjective_filtrationDiagonal_cutRow R D π w 0 0).exists
-  let c : I → ℤ := fun b ↦ (0 : I → ℤ) b - z * period(0) b
-  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
-  refine ⟨n, ?_⟩
-  intro l hl v
-  suffices hs : Function.Surjective (filtrationDiagonal (cutRow R D π v) l) from
-    ⟨hs, finite_projective_intersectionStep_cutRow R D π v l hs⟩
-  rw [filtrationDiagonal_def] at hz ⊢
-  refine Subquotient.surjective_pi_mkQ_of_le _ _ ?_ hz
-  intro b
-  have he : l b ≤ c b := (hl b).trans (hn b)
-  exact (cutRow_antitone R D π w b he).trans
-    (cutRow_mono_position R D π w b _ (Fin.zero_le _))
+  let f : ∀ b : I, Γ(M, U(R)) →ₗ[R] A b.1 b.2 := fun b ↦
+    torusExpansionComponents R b.1 ((LinearMap.proj b.2).comp (π b.1).toLinearMap)
+  have := isScalarTower_sectionsBaseModule R M U(R)
+  let u := affineCoordinateUnit R (V := U(R)) inf_le_left inf_le_right
+  let T : Γ(M, U(R)) ≃ₗ[R] Γ(M, U(R)) :=
+    { toFun := fun x ↦ u • x
+      invFun := fun x ↦ u⁻¹ • x
+      left_inv := inv_smul_smul u
+      right_inv := smul_inv_smul u
+      map_add' := smul_add u
+      map_smul' := fun r x ↦ by
+        change u.val • (r • x) = r • (u.val • x)
+        exact smul_algebra_smul_comm r u.val x }
+  have hshift (b : I) (x : Γ(M, U(R))) :
+      f b (T x) = (TauCeti.LaurentSeries.unitX : R⸨X⸩ˣ) ^
+        (if b.1 = 0 then (1 : ℤ) else -1) • f b x := by
+    have h := torusExpansion_affineCoordinateUnit_smul R M b.1 (-1) 1 x
+    have h1 : (if b.1 = 0 then -(-1 : ℤ) else 1) = 1 := by split <;> norm_num
+    have h2 : (if b.1 = 0 then -(-1 : ℤ) else -1) = if b.1 = 0 then 1 else -1 := by
+      split <;> norm_num
+    rw [h1, zpow_one, h2] at h
+    simp only [f, T, u, torusExpansionComponents_apply, LinearMap.comp_apply, LinearMap.proj_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [h, Units.smul_def, (π b.1).map_smul, Pi.smul_apply, ← Units.smul_def]
+  have hspan (i : Fin 2) (q : I → Prop) (hq : ∀ b, q b ↔ b.1 = i) :
+      span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2)
+        (fun b ↦ f b.val))) = ⊤ := by
+    let eqv : (∀ j : ι i, A i j) ≃ₗ[R⸨X⸩] (∀ b : Subtype q, A b.val.1 b.val.2) :=
+      { toFun := fun g ⟨⟨_, j⟩, hb⟩ ↦ by cases (hq _).mp hb; exact g j
+        invFun := fun g j ↦ g ⟨⟨i, j⟩, (hq ⟨i, j⟩).mpr rfl⟩
+        map_add' := fun _ _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl
+        map_smul' := fun _ _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl
+        left_inv := fun _ ↦ by ext _; rfl
+        right_inv := fun _ ↦ by ext ⟨⟨_, _⟩, hb⟩; cases (hq _).mp hb; rfl }
+    have hcomp : LinearMap.pi (φ := fun b : Subtype q ↦ A b.val.1 b.val.2) (fun b ↦ f b.val) =
+        torusExpansionComponents R i ((π i).trans eqv).toLinearMap := by
+      ext x ⟨⟨_, _⟩, hb⟩
+      simp only [LinearMap.pi_apply, torusExpansionComponents_apply, LinearEquiv.coe_toLinearMap,
+        LinearEquiv.trans_apply, f, LinearMap.comp_apply, LinearMap.proj_apply]
+      cases (hq _).mp hb
+      rfl
+    rw [hcomp, span_range_torusExpansionComponents, LinearMap.range_eq_top]
+    exact ((π i).trans eqv).surjective
+  obtain ⟨n, hn⟩ := exists_surjective_filtrationDiagonal_and_finite_projective_intersectionStep
+    (fun b : I ↦ D b.1 b.2) (f := f) (fun b : I ↦ b.1 = 0) (T := T)
+    (fun b hb x ↦ by simpa [hb] using hshift b x)
+    (fun b hb x ↦ by simpa [hb] using hshift b x)
+    (hspan 1 (fun b ↦ ¬b.1 = 0) (fun b ↦ ⟨Fin.eq_one_of_ne_zero _, fun h ↦ by simp [h]⟩))
+    (by
+      rw [hspan 0 (fun b ↦ b.1 = 0) (fun _ ↦ Iff.rfl)]
+      simp [Submodule.map_top, LinearMap.range_eq_top.mpr (LinearMap.proj_surjective _),
+        Submodule.pi_top])
+    (0 : I → ℤ)
+  refine ⟨n, fun l hl v ↦ ?_⟩
+  have hrow : cutRow R D π v = fun b z ↦ (D b.1 b.2).expansionStep (f b) z (v b.1 b.2) := by
+    funext b z
+    exact cutRow_eq_expansionStep R D π v b z
+  rw [hrow]
+  refine hn l (fun b _ ↦ by simpa using hl b)
+    (fun b _ ↦ (hl b).trans (Int.neg_nonpos_of_nonneg (Int.natCast_nonneg n)))
+    (fun b ↦ v b.1 b.2) (cutPolynomialLattices R D π (fun i j ↦ l ⟨i, j⟩) v)
+    (fun x hx ↦ (mem_cutPolynomialLattices_chart R D π _ v 0 x).mpr fun j ↦ by
+      simpa only [mem_expansionStep, f, torusExpansionComponents_apply, LinearMap.comp_apply,
+        LinearMap.proj_apply, LinearEquiv.coe_toLinearMap] using hx ⟨0, j⟩ rfl)
+    (fun x hx ↦ (mem_cutPolynomialLattices_chart R D π _ v 1 x).mpr fun j ↦ by
+      simpa only [mem_expansionStep, f, torusExpansionComponents_apply, LinearMap.comp_apply,
+        LinearMap.proj_apply, LinearEquiv.coe_toLinearMap] using hx ⟨1, j⟩ one_ne_zero)
+    (by
+      ext x
+      simp only [mem_intersectionStep, mem_inf, PolynomialLattices.mem_baseChart,
+        mem_cutPolynomialLattices_chart, mem_expansionStep, f, torusExpansionComponents_apply,
+        LinearMap.comp_apply, LinearMap.proj_apply, LinearEquiv.coe_toLinearMap,
+        Sigma.forall, Fin.forall_fin_two])
 
 /-- Every sufficiently deep uniform translation of any reference cut
 has surjective diagonal. -/

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Rows
+import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.FinitePresentation
 
 /-!
@@ -104,8 +105,7 @@ local notation "δ" => mayerVietorisBoundaryLinear E(k) D(R,0) D(R,1) (basicOpen
 all intermediate positions and arbitrary signed degrees. -/
 def cutCokernelEquivCohomologyOne :
     ((∀ b, Γ(M, U(R)) ⧸ P b (k b)) ⧸ range (filtrationDiagonal P k)) ≃ₗ[R] Cohomology E(k) 1 :=
-  -- The diagonal is opaque outside its defining module.
-  (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P k))) ≪≫ₗ
+  filtrationDiagonalCokernelEquivCokernelPi P k ≪≫ₗ
     (C(k)).cokernelEquivCohomologyOne steps pos h₀ h₁ su sv
 
 theorem cutCokernelEquivCohomologyOne_mk (w z : Γ(M, U(R))) (y : (∀ b, Γ(M, U(R)) ⧸ P b (k b)))
@@ -113,7 +113,8 @@ theorem cutCokernelEquivCohomologyOne_mk (w z : Γ(M, U(R))) (y : (∀ b, Γ(M, 
     (hz : ∀ b : I, b.1 = 1 → (P b (k b)).mkQ z = y b) :
     cutCokernelEquivCohomologyOne R D π s k (Submodule.Quotient.mk y) =
       δ ((C(k)).gluedLaurentEquiv.symm (z - w)) := by
-  rw [cutCokernelEquivCohomologyOne, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
+  rw [cutCokernelEquivCohomologyOne, LinearEquiv.trans_apply,
+    filtrationDiagonalCokernelEquivCokernelPi_mk]
   exact (C(k)).cokernelEquivCohomologyOne_mk steps pos h₀ h₁ su sv w z y hw
     (fun b hb ↦ hz b (Fin.eq_one_of_ne_zero _ hb))
 
@@ -125,7 +126,7 @@ at infinity and zero principal parts at zero. -/
         if b.1 = 0 then 0 else (P b (k b)).mkQ ((C(k)).gluedLaurentEquiv x)) := by
   rw [cutCokernelEquivCohomologyOne, LinearEquiv.symm_trans_apply,
     PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
-    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+    filtrationDiagonalCokernelEquivCokernelPi_symm_mk]
 
 /-- The diagonal admits simultaneous lifts exactly at the acyclic cuts. -/
 theorem surjective_filtrationDiagonal_cutRow_iff :
