@@ -39,9 +39,8 @@ theorem isScalarFlag_inf_opposite {u : N} {r s : ℤ} (hle : r + s ≤ 1)
     (hg : IsScalarFlag (a (of (ofAdd m))) c d (F u r) L G) :
     IsScalarFlag (a (of (ofAdd m))) c d (F u r ⊓ F (-u) s) (L ⊓ F (-u) s)
       (fun i ↦ G i ⊓ F (-u) s) := by
-  refine hg.inf ?_ (by rw [sup_opposite_eq_top hv ha he hs hi u hle]; exact le_top)
-  rw [← map_le_iff_le_comap]
-  refine ((isRayEquivariant_def _ _ _).mp (isRayEquivariant_extend he (-u)) m s).le.trans ?_
-  rw [map_neg, hm, neg_zero, add_zero]
+  refine hg.inf ((isRayEquivariant_extend he (-u)).le_comap_of_apply_eq_zero
+    (by rw [map_neg, hm, neg_zero]) s)
+    (by rw [sup_opposite_eq_top hv ha he hs hi u hle]; exact le_top)
 
 end QPainleve.IntegralTorus

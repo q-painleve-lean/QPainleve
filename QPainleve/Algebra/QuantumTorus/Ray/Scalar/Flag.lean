@@ -45,6 +45,14 @@ structure IsRayScalarFlag (α : OrientedTorus o h q →ₐ[R] Module.End R W) (w
 
 namespace IsRayScalarFlag
 
+/-- The ambient row of an ordered refinement is itself ray-equivariant. -/
+theorem isRayEquivariant {α : OrientedTorus o h q →ₐ[R] Module.End R W} {w : N}
+    {P : ℤ → Submodule R W} {t : Fin r → R} {d : Fin r → ℕ}
+    {C : ℤ → Fin (r + 1) → Submodule R W} (H : IsRayScalarFlag α w P t d C) :
+    IsRayEquivariant α w P := by
+  have h : (fun k ↦ C k (Fin.last r)) = P := funext fun k ↦ (H.flag k).last
+  exact h ▸ H.equivariant (Fin.last r)
+
 variable {α : OrientedTorus o h q →ₐ[R] Module.End R W} {w : N}
     {P : ℤ → Submodule R W} (hw : IsPrimitive w) (hP : IsRayEquivariant α w P)
     (t : Fin r → R) (d : Fin r → ℕ) (n : ℤ)

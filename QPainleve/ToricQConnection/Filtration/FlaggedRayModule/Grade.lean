@@ -64,19 +64,16 @@ theorem ofGradeFlags_stage (W : RayModule.{u, w} o h q v)
 
 @[simp] theorem gradeFlag_ofGradeFlags (W : RayModule.{u, w} o h q v)
     (F : ∀ i, A(W,i,k i)) (i : ι) :
-    ((ofGradeFlags hv k W F).flag i).gradeFlag
-      ((ofGradeFlags hv k W F).underlying.equivariant i) (k i) = F i := by
+    ((ofGradeFlags hv k W F).flag i).gradeFlag (k i) = F i := by
   exact ((IsRayScalarFlag.gradeFlagEquiv_apply _ (hv i) (k i) _
     ((e(W,i)).symm (F i))).symm.trans ((e(W,i)).apply_symm_apply (F i)))
 
 /-- Passing to the quotients and extending gives the original object,
 including its stages at every degree. -/
 @[simp] theorem ofGradeFlags_gradeFlag (X : FlaggedRayModule.{u, w} o h q v t d) :
-    ofGradeFlags hv k X.underlying
-      (fun i ↦ (X.flag i).gradeFlag (X.underlying.equivariant i) (k i)) = X := by
-  have he (i : ι) : (e(X.underlying,i)).symm
-      ((X.flag i).gradeFlag (X.underlying.equivariant i) (k i)) =
-        ⟨X.stage i, X.flag i⟩ :=
+    ofGradeFlags hv k X.underlying (fun i ↦ (X.flag i).gradeFlag (k i)) = X := by
+  have he (i : ι) : (e(X.underlying,i)).symm ((X.flag i).gradeFlag (k i)) =
+      ⟨X.stage i, X.flag i⟩ :=
     (Equiv.symm_apply_eq _).mpr (IsRayScalarFlag.gradeFlagEquiv_apply
       _ (hv i) (k i) _ ⟨X.stage i, X.flag i⟩).symm
   unfold ofGradeFlags
@@ -90,10 +87,8 @@ theorem mapsTo_stage_iff (f : X.underlying ⟶ Y.underlying)
     (i : ι) (n : ℤ) (j : Fin (r i + 1)) :
     Set.MapsTo f.linear (X.stage i n j) (Y.stage i n j) ↔
       Set.MapsTo (Subquotient.map f.linear (f.mapsTo i n) (f.mapsTo i (n + 1)))
-        (((X.flag i).gradeFlag (X.underlying.equivariant i) n).val j)
-        (((Y.flag i).gradeFlag (Y.underlying.equivariant i) n).val j) := by
-  rw [← (X.flag i).intermediate_gradeFlag (X.underlying.equivariant i) n j,
-    ← (Y.flag i).intermediate_gradeFlag (Y.underlying.equivariant i) n j]
+        (((X.flag i).gradeFlag n).val j) (((Y.flag i).gradeFlag n).val j) := by
+  rw [← (X.flag i).intermediate_gradeFlag n j, ← (Y.flag i).intermediate_gradeFlag n j]
   exact Subquotient.intermediate_le_comap_iff f.linear (f.mapsTo i n) (f.mapsTo i (n + 1)) _ _
 
 include hv in
@@ -104,8 +99,7 @@ theorem mem_homSpace_iff_gradeFlag (l : ∀ i, Fin (r i + 1) → ℤ)
     (f : X.underlying ⟶ Y.underlying) :
     f ∈ X.homSpace Y ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
       Set.MapsTo (Subquotient.map f.linear (f.mapsTo i (l i j)) (f.mapsTo i (l i j + 1)))
-        (((X.flag i).gradeFlag (X.underlying.equivariant i) (l i j)).val j)
-        (((Y.flag i).gradeFlag (Y.underlying.equivariant i) (l i j)).val j) := by
+        (((X.flag i).gradeFlag (l i j)).val j) (((Y.flag i).gradeFlag (l i j)).val j) := by
   rw [mem_homSpace_iff_mapsTo hv _ l]
   simp only [mapsTo_stage_iff]
 

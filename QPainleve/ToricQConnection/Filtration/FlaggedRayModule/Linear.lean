@@ -36,21 +36,31 @@ variable {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : 
 
 local notation "U" => forget (o := o) (h := h) (q := q) (v := v) (t := t) (d := d)
 
-instance : Preadditive (FlaggedRayModule.{u, w} o h q v t d) where
+@[no_expose] instance : Preadditive (FlaggedRayModule.{u, w} o h q v t d) where
   homGroup X Y := inferInstanceAs (AddCommGroup (X.homSpace Y))
   add_comp _ _ _ f g h := hom_ext (Preadditive.add_comp _ _ _ f.val g.val h.val)
   comp_add _ _ _ f g h := hom_ext (Preadditive.comp_add _ _ _ f.val g.val h.val)
 
-instance : Linear R (FlaggedRayModule.{u, w} o h q v t d) where
+@[simp] theorem zero_val : (0 : X ⟶ Y).val = 0 := (rfl)
+
+@[simp] theorem add_val (f g : X ⟶ Y) : (f + g).val = f.val + g.val := (rfl)
+
+@[simp] theorem neg_val (f : X ⟶ Y) : (-f).val = -f.val := (rfl)
+
+@[simp] theorem sub_val (f g : X ⟶ Y) : (f - g).val = f.val - g.val := (rfl)
+
+@[no_expose] instance : Linear R (FlaggedRayModule.{u, w} o h q v t d) where
   homModule X Y := inferInstanceAs (Module R (X.homSpace Y))
   smul_comp _ _ _ r f g := hom_ext (Linear.smul_comp _ _ _ r f.val g.val)
   comp_smul _ _ _ f r g := hom_ext (Linear.comp_smul _ _ _ f.val r g.val)
 
+@[simp] theorem smul_val (r : R) (f : X ⟶ Y) : (r • f).val = r • f.val := (rfl)
+
 instance : (U).Additive where
-  map_add := by intros; rfl
+  map_add := add_val _ _
 
 instance : (U).Linear R where
-  map_smul _ _ := rfl
+  map_smul _ _ := smul_val _ _
 
 /-- Strictness at one integral step gives strictness at every ordered
 position in the grade below it. Surjectivity elsewhere is unnecessary. -/
@@ -77,12 +87,9 @@ instance : (U).ReflectsIsomorphisms where
     exact ⟨⟨inv f.val, hg⟩, hom_ext (IsIso.hom_inv_id f.val), hom_ext (IsIso.inv_hom_id f.val)⟩
 
 /-- A filtered isomorphism lifts uniquely to the ordered objects exactly
-when its forward map preserves the flag at the chosen degrees. -/
-theorem existsUnique_iso_iff_mapsTo (hv : ∀ i, IsPrimitive (v i))
-    (e : X.underlying ≅ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
-    (∃! φ : X ≅ Y, (U).mapIso φ = e) ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
-      Set.MapsTo e.hom.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) := by
-  rw [← mem_homSpace_iff_mapsTo hv]
+when its forward map belongs to the morphism space. -/
+theorem existsUnique_iso_iff (e : X.underlying ≅ Y.underlying) :
+    (∃! φ : X ≅ Y, (U).mapIso φ = e) ↔ e.hom ∈ X.homSpace Y := by
   constructor
   · rintro ⟨φ, rfl, -⟩
     exact φ.hom.property
@@ -92,6 +99,14 @@ theorem existsUnique_iso_iff_mapsTo (hv : ∀ i, IsPrimitive (v i))
     have := isIso_of_reflects_iso f (U)
     refine ⟨asIso f, Iso.ext rfl, fun φ hφ ↦ (U).mapIso_injective ?_⟩
     exact hφ.trans (Iso.ext rfl)
+
+/-- A filtered isomorphism lifts uniquely to the ordered objects exactly
+when its forward map preserves the flag at the chosen degrees. -/
+theorem existsUnique_iso_iff_mapsTo (hv : ∀ i, IsPrimitive (v i))
+    (e : X.underlying ≅ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
+    (∃! φ : X ≅ Y, (U).mapIso φ = e) ↔ ∀ i j, j ≠ 0 → j ≠ Fin.last (r i) →
+      Set.MapsTo e.hom.linear (X.stage i (k i j) j) (Y.stage i (k i j) j) :=
+  (existsUnique_iso_iff e).trans (mem_homSpace_iff_mapsTo hv _ k)
 
 end FlaggedRayModule
 

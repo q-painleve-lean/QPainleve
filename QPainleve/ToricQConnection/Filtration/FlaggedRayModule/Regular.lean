@@ -49,7 +49,7 @@ theorem mapsTo_stage_of_isRegular (f : X.underlying ⟶ Y.underlying) (i : ι) (
 
 /-- On primitive rays only positions across which regular separation
 fails need to be tested, each at one freely chosen degree. -/
-theorem mem_homSpace_iff_mapsTo_nonregular (hv : ∀ i, IsPrimitive (v i))
+theorem mem_homSpace_iff_mapsTo_of_not_isRegular (hv : ∀ i, IsPrimitive (v i))
     (f : X.underlying ⟶ Y.underlying) (k : ∀ i, Fin (r i + 1) → ℤ) :
     f ∈ X.homSpace Y ↔ ∀ i j, (∃ a b : Fin (r i), a.succ ≤ j ∧ j ≤ b.castSucc ∧
         d i a ≠ 0 ∧ d i b ≠ 0 ∧ ¬ IsRegular (t i b - t i a)) →
