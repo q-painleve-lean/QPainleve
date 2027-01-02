@@ -32,7 +32,6 @@ universe u v w
 
 variable {R : Type u} [CommRing R]
 
-local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
@@ -51,9 +50,6 @@ namespace CyclicConnection
 local notation "M(" E ")" => ObjectProperty.FullSubcategory.obj (sheaf (connection E))
 local notation "H(" E ")" => Γ(M(E), U)
 local notation "A(" E ")" => torusAction R q hI (connection E)
-local notation "V(" E "," i "," j ")" => CyclicFactor.carrier (factor E i j)
-local notation "F(" E "," i "," j ")" => CyclicFactor.shift (factor E i j)
-local notation "C(" E "," i "," j ")" => CyclicFactor.flag (factor E i j)
 local notation "J(" i "," j ")" => Fin (r i j + 1)
 
 variable (k : ∀ i j, Fin (r i j + 1) → ℤ)
@@ -77,6 +73,8 @@ local notation "S" => stepFunctor (q := q) (hI := hI) (m := m) (a := a) k
 local notation "Y(" E ")" => Functor.obj S E
 
 variable (E F : CyclicConnection.{u, v, w} q hI m a r)
+
+@[simp] theorem stepFunctor_obj_carrier : Y(E).carrier = SemimoduleCat.of R H(E) := by rfl
 
 @[simp] theorem stepFunctor_obj_operators : Y(E).operators = A(E) := by rfl
 

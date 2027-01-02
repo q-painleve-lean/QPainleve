@@ -100,14 +100,8 @@ def isoMk : X ≅ Y where
 /-- An isomorphism maps each of the specified submodules bijectively
 onto the corresponding target submodule. -/
 theorem bijOn_hom_linear (φ : X ≅ Y) (i : ι) :
-    Set.BijOn φ.hom.linear (X.bound i) (Y.bound i) := by
-  have hl := congrArg Hom.linear φ.hom_inv_id
-  have hr := congrArg Hom.linear φ.inv_hom_id
-  rw [comp_linear, id_linear] at hl
-  rw [comp_linear, id_linear] at hr
-  have hi : Set.InvOn φ.inv.linear φ.hom.linear (X.bound i) (Y.bound i) :=
-    ⟨fun x _ ↦ LinearMap.congr_fun hl x, fun y _ ↦ LinearMap.congr_fun hr y⟩
-  exact hi.bijOn (φ.hom.mapsTo i) (φ.inv.mapsTo i)
+    Set.BijOn φ.hom.linear (X.bound i) (Y.bound i) :=
+  (forget.mapIso φ).toLinearEquivₛ.toEquiv.bijOn' (φ.hom.mapsTo i) (φ.inv.mapsTo i)
 
 /-- An intertwiner of the underlying semimodules lifts uniquely to an
 isomorphism if and only if it identifies the indexed submodules. -/

@@ -32,7 +32,6 @@ universe u v w
 
 variable {R : Type u} [CommRing R]
 
-local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
 local notation "U" => D(0) ⊓ D(1)
@@ -52,9 +51,7 @@ local notation "M(" E ")" => ObjectProperty.FullSubcategory.obj (sheaf (connecti
 local notation "H(" E ")" => Γ(M(E), U)
 local notation "A(" E ")" => torusAction R q hI (connection E)
 local notation "V(" E "," i "," j ")" => CyclicFactor.carrier (factor E i j)
-local notation "F(" E "," i "," j ")" => CyclicFactor.shift (factor E i j)
 local notation "C(" E "," i "," j ")" => CyclicFactor.flag (factor E i j)
-local notation "J(" i "," j ")" => Fin (r i j + 1)
 
 open scoped Pointwise
 
@@ -73,8 +70,8 @@ theorem step_antitone : Antitone fun n ↦ E.step i j n l := by
   exact (C(E,i,j)).iInf_expansionStep _ l
 
 @[simp↓] theorem iUnion_step : ⋃ n, (E.step i j n l : Set H(E)) = Set.univ := by
-  rw [← Submodule.coe_iSup_of_directed _ (E.step_antitone i j l).directed_le,
-    iSup_step, Submodule.top_coe]
+  simp only [step_eq_expansionStep]
+  exact (C(E,i,j)).iUnion_expansionStep _ l
 
 local notation "ε" => ite (i = 0) (1 : ℤ) (-1)
 
@@ -95,35 +92,21 @@ theorem bijOn_step_of_bijOn_step {u : H(E) →ₗ[R] H(F)}
     (hu : u ∈ A(E).intertwiners A(F)) {n : ℤ}
     (hb : Set.BijOn u (E.step i j n l) (F.step i j n l)) (k : ℤ) :
     Set.BijOn u (E.step i j k l) (F.step i j k l) := by
-  obtain ⟨b, c, hd⟩ := (C(E,i,j)).flag
-  let x := ε * (b * (k - n))
-  let y := c * (k - n)
-  have he : n + (m i j * (ε * x) + a i j * y) = k := by
-    have hs : ε * x = b * (k - n) := by
-      by_cases hi : i = 0 <;> simp [x, hi]
-    rw [hs, ← mul_assoc, show y = c * (k - n) from rfl, ← mul_assoc, ← add_mul, hd.cyclic.bezout]
-    ring
-  have ht (G : CyclicConnection.{u, v, w} q hI m a r) :
-      (A(G)).characterAction (x, y) '' (G.step i j n l : Set H(G)) =
-        (G.step i j k l : Set H(G)) := by
-    rw [← he, ← G.characterAction_smul_step]
-    rfl
-  have hh : u ∘ (A(E)).characterAction (x, y) = (A(F)).characterAction (x, y) ∘ u := by
-    funext z
-    rw [Function.comp_apply, Function.comp_apply, Operators.characterAction_apply,
-      Operators.characterAction_apply]
-    exact ((A(E)).mem_intertwiners_iff_semiconj_lift _ _).mp hu _ z
-  rw [← ht E, ← ht F, ← Set.bijOn_comp_iff ((A(E)).characterAction (x, y)).injective.injOn, hh]
-  exact ((A(F)).characterAction (x, y)).injective.bijOn_image.comp hb
+  simp only [step_eq_expansionStep] at hb ⊢
+  exact (C(E,i,j)).bijOn_expansionStep_of_bijOn_expansionStep C(F,i,j)
+    (s := ε) (by split <;> simp) (by split <;> simp)
+    (E.expansion_mem_intertwiners_and_span_eq_top i j).1
+    (F.expansion_mem_intertwiners_and_span_eq_top i j).1 hu hb k
 
 /-- A single step detects bijectivity on the entire module of sections. -/
 theorem bijective_of_bijOn_step {u : H(E) →ₗ[R] H(F)}
     (hu : u ∈ A(E).intertwiners A(F)) {n : ℤ}
     (hb : Set.BijOn u (E.step i j n l) (F.step i j n l)) : Function.Bijective u := by
-  have h := Set.bijOn_iUnion_of_directed
-    (s := fun k ↦ (E.step i j k l : Set H(E))) (E.step_antitone i j l).directed_le
-    (bijOn_step_of_bijOn_step i j l hu hb)
-  rwa [iUnion_step, iUnion_step, Set.bijOn_univ] at h
+  simp only [step_eq_expansionStep] at hb
+  exact (C(E,i,j)).bijective_of_bijOn_expansionStep C(F,i,j)
+    (s := ε) (by split <;> simp) (by split <;> simp)
+    (E.expansion_mem_intertwiners_and_span_eq_top i j).1
+    (F.expansion_mem_intertwiners_and_span_eq_top i j).1 hu hb
 
 /-- The isomorphism induced on a labelled punctured factor. -/
 def factorEquiv (φ : E ≅ F) : V(E,i,j) ≃ₗ[R⸨X⸩] V(F,i,j) :=

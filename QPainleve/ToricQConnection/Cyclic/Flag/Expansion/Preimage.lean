@@ -83,6 +83,11 @@ theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ
   rw [lattice_add_mul_period]
   exact hi (mem_span_singleton_self _)
 
+@[simp↓] theorem iUnion_expansionStep (j : Fin (r + 1)) :
+    ⋃ k : ℤ, (D.expansionStep f k j : Set W) = Set.univ := by
+  rw [← Submodule.coe_iSup_of_directed _ (D.expansionStep_antitone f j).directed_le,
+    D.iSup_expansionStep f j, Submodule.top_coe]
+
 /-- Deep cuts detect exactly the kernel of the individual projection. -/
 @[simp↓] theorem iInf_expansionStep (j : Fin (r + 1)) :
     ⨅ k : ℤ, D.expansionStep f k j = LinearMap.ker f := by
@@ -155,6 +160,65 @@ theorem characterAction_smul_expansionStep (hp : p ^ s = q)
       (A.characterAction (i, j)).toLinearMap
   rw [mem_map_equiv, mem_map_equiv, LinearEquiv.symm_apply_apply,
     LinearEquiv.symm_apply_apply, mem_comap]
+
+section
+
+variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module R⟦X⟧ M'] [Module R⸨X⸩ M']
+    [IsScalarTower R R⟦X⟧ M'] [IsScalarTower R⟦X⟧ R⸨X⸩ M']
+    {F' : M' ≃ₗ[R] M'} {t' : Fin r → R} {d' : Fin r → ℕ}
+    {L' : ProjectiveLattice R⟦X⟧ R⸨X⸩ M'}
+    {W' : Type*} [AddCommMonoid W'] [Module R W']
+    {f' : W' →ₗ[R] M'} {B' : Operators q (Module.End R W')}
+
+/-- An intertwiner taking one expansion step bijectively onto the
+corresponding step does so at the same flag position in every degree. -/
+theorem bijOn_expansionStep_of_bijOn_expansionStep
+    (D' : CyclicEndFlag p F' m a t' d' L') (hs : s * s = 1) (hp : p ^ s = q)
+    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
+    {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
+    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) (k : ℤ) :
+    Set.BijOn u (D.expansionStep f k l) (D'.expansionStep f' k l) := by
+  obtain ⟨b, c, hd⟩ := D.flag
+  let x := s * (b * (k - n))
+  let y := c * (k - n)
+  have he : n + (m * (s * x) + a * y) = k := by
+    have hss : s * x = b * (k - n) := by
+      rw [show x = s * (b * (k - n)) from rfl, ← mul_assoc, hs, one_mul]
+    rw [hss, ← mul_assoc, show y = c * (k - n) from rfl, ← mul_assoc, ← add_mul,
+      hd.cyclic.bezout]
+    ring
+  have ht : B.characterAction (x, y) '' (D.expansionStep f n l : Set W) =
+      (D.expansionStep f k l : Set W) := by
+    rw [← he, ← D.characterAction_smul_expansionStep hp hf n l x y]
+    rfl
+  have ht' : B'.characterAction (x, y) '' (D'.expansionStep f' n l : Set W') =
+      (D'.expansionStep f' k l : Set W') := by
+    rw [← he, ← D'.characterAction_smul_expansionStep hp hf' n l x y]
+    rfl
+  have hh : u ∘ B.characterAction (x, y) = B'.characterAction (x, y) ∘ u := by
+    funext w
+    rw [Function.comp_apply, Function.comp_apply, Operators.characterAction_apply,
+      Operators.characterAction_apply]
+    exact (B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w
+  rw [← ht, ← ht', ← Set.bijOn_comp_iff (B.characterAction (x, y)).injective.injOn, hh]
+  exact (B'.characterAction (x, y)).injective.bijOn_image.comp hb
+
+/-- Bijectivity of an intertwiner on a single expansion step implies
+bijectivity on the entire source module. -/
+theorem bijective_of_bijOn_expansionStep
+    (D' : CyclicEndFlag p F' m a t' d' L') (hs : s * s = 1) (hp : p ^ s = q)
+    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
+    (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
+    {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
+    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) :
+    Function.Bijective u := by
+  have h := Set.bijOn_iUnion_of_directed
+    (s := fun k ↦ (D.expansionStep f k l : Set W)) (D.expansionStep_antitone f l).directed_le
+    (D.bijOn_expansionStep_of_bijOn_expansionStep D' hs hp hf hf' hu hb)
+  rwa [D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
+
+end
 
 /-- Every intermediate lattice is recovered by taking the power series span
 of expansions that meet its bound. -/

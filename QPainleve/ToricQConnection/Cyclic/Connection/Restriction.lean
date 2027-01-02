@@ -80,11 +80,11 @@ theorem forall_mapsTo_step_iff {u : H(E) →ₗ[R] H(F)} (hu : u ∈ A(E).intert
   let g : H(E) →ₗ[Γ(P, U)] H(F) := { toFun := u, map_add' := map_add u, map_smul' := hl }
   have h := CyclicEndFlag.forall_mem_imp_iff_existsUnique_map_lattice R i
     (E.projection_surjective i j) (ρ := F.projection i j) C(E,i,j) C(F,i,j)
-    g (shift := A(E).F.val) (fun x ↦ by rw [projection_apply, projection_apply, E.horizontal])
+    g (shift := A(E).F.val)
+    (fun x ↦ by simpa only [projection_apply, ← expansion_apply] using E.semiconj_expansion i j x)
     (fun x ↦ by
-      change F.projection i j (torusExpansion R M(F) i (u _)) = _
-      rw [hs, projection_apply, projection_apply, F.horizontal]
-      rfl) k
+      simpa only [projection_apply, ← expansion_apply, Function.comp_apply, g, LinearMap.coe_mk,
+        AddHom.coe_mk] using (F.semiconj_expansion i j).comp_left hs x) k
   simp only [comp_projection_eq_iff, projection_apply] at h
   simp only [Set.MapsTo, SetLike.mem_coe, mem_step, expansion_apply] at h ⊢
   exact h

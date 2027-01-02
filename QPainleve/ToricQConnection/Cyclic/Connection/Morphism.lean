@@ -186,14 +186,13 @@ theorem comp_projection_eq_iff (g : H(E) →ₗ[Γ(P, U)] H(F)) (b : c(E,F)) :
 theorem Hom.semiconj_factorMap (f : E ⟶ F) :
     Function.Semiconj (f.factorMap i j) F(E,i,j) F(F,i,j) := by
   have hs := ((A(E)).mem_intertwiners_iff _ _).mp f.mem_intertwiners |>.1
-  refine CyclicEndFlag.semiconj_of_comp_eq R i (E.projection_surjective i j)
-    C(E,i,j) C(F,i,j) (shift := A(E).F.val) ?_ ?_ (f.comm i j)
-  · intro x
-    rw [projection_apply, projection_apply, E.horizontal]
-  · intro x
-    have hx := hs x
-    rw [Hom.linear_eq, LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply] at hx
-    rw [hx, projection_apply, projection_apply, F.horizontal]
+  exact CyclicEndFlag.semiconj_of_comp_eq R i (E.projection_surjective i j)
+    C(E,i,j) C(F,i,j) (shift := A(E).F.val)
+    (fun x ↦ by simpa only [projection_apply, ← expansion_apply] using E.semiconj_expansion i j x)
+    (fun x ↦ by simpa only [projection_apply, ← expansion_apply, Function.comp_apply,
+      Hom.linear_eq, LinearMap.restrictScalars_apply] using
+        (F.semiconj_expansion i j).comp_left hs x)
+    (f.comm i j)
 
 /-- Preservation of the original stages implies preservation of all their translates. -/
 theorem Hom.mapsTo_lattice (f : E ⟶ F) (n : ℤ) (l : J(i,j)) :
