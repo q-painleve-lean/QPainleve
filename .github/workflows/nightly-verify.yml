@@ -362,7 +362,7 @@ jobs:
         id: fresh_build
         env:
           LAKE_ARTIFACT_CACHE: "true"
-          LAKE_RESTORE_ARTIFACTS: "false"
+          LAKE_RESTORE_ARTIFACTS: "true"
           LAKE_NO_CACHE: "true"
           LAKE_CACHE_DIR: ${{ github.workspace }}/fresh/.lake/cache
         run: ( cd fresh && lake build )
@@ -377,7 +377,7 @@ jobs:
         id: fresh_audit
         env:
           LAKE_ARTIFACT_CACHE: "true"
-          LAKE_RESTORE_ARTIFACTS: "false"
+          LAKE_RESTORE_ARTIFACTS: "true"
           LAKE_NO_CACHE: "true"
           LAKE_CACHE_DIR: ${{ github.workspace }}/fresh/.lake/cache
         run: |
