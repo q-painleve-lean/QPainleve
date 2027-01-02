@@ -176,7 +176,7 @@ local notation "large(" K ")" => Submodule.restrictScalars S (span S⟦X⟧ (f '
 /-- The scalar identity descends to the extended interval. The target
 operator need only be linear over the coefficients and preserve the
 extended lower submodule. -/
-theorem scalar_span {K L : Submodule R⟦X⟧ M}
+theorem sub_smul_mem_span_image {K L : Submodule R⟦X⟧ M}
     (h : K ≤ L) (ht : ∀ x ∈ L, ∃ n : ℕ, (PowerSeries.X : R⟦X⟧) ^ n • x ∈ K) {c : S}
     (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
     (hK : large(K) ≤ large(K).comap T') :
