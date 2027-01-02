@@ -110,14 +110,6 @@ The global sections rule takes precedence for the canonical action at the top op
 
 open TauCeti.AlgebraicGeometry
 
-/-- The global form uses the canonical action on global sections. -/
-@[simp] theorem Hom.smul_app_top_apply {X : Scheme.{u}} {M N : X.Modules}
-    (f : M ⟶ N) {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
-    (r : R) (x : Γ(M, ⊤)) :
-    (r • f).app ⊤ x = r • f.app ⊤ x := by
-  rw [base_smul_globalSections_eq_baseRingToStructurePresheaf_smul]
-  exact Hom.smul_app_apply r f ⊤ x
-
 /-- An isomorphism of modules induces a base-linear equivalence on global sections. -/
 def globalSectionsBaseLinearEquiv (A : Type u) [CommRing A] {Y : Scheme.{u}}
     [Y.Over (Spec (.of A))] {M N : Y.Modules} (e : M ≅ N) :

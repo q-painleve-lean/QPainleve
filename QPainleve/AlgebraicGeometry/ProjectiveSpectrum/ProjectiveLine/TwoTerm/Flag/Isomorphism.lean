@@ -26,7 +26,6 @@ public section
 
 open CategoryTheory Module AlgebraicGeometry TauCeti
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Hom
-open AlgebraicGeometry.Scheme.Modules.Hom
 open TauCeti.AlgebraicGeometry.Descent TauCeti.FunctorOfPoints
 
 universe u
@@ -64,12 +63,18 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     {k : α → ℕ} (L : ∀ i, Grassmannian R Γ((pullback (j i)).obj E.obj, ⊤) (k i))
     (M : ∀ i, Grassmannian R Γ((pullback (j i)).obj F.obj, ⊤) (k i))
     (hfg : ∀ i, (L i).toSubmodule.FG) :
-    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsToAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsOntoAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, A T f ∧ IsIso f ∧ Identifies T f
     ∃ J : Ideal R, J.FG ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
@@ -104,16 +109,19 @@ theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker_of_range
     (fun S T _ _ _ _ _ _ x y hxy ↦ hnat S T
       (Submodule.inclusion (hk S) x) (Submodule.inclusion (hk T) y) hxy)
     (fun T _ _ ↦ Good T) hr
+  have flag (T : Type u) [CommRing T] [Algebra R T]
+      (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) [IsIso f] :
+      Preserves T f ↔ Identifies T f :=
+    forall_congr' fun i ↦ mapsTo_affineRestrictionStep_iff_image_eq_of_isIso (j i)
+      (isPullback_baseChangeProjection R T) f (L i) (M i)
   have heq : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Good T f ∧ IsIso f := by
     funext T _ _
     apply propext
     constructor
     · rintro ⟨f, hf, hfi, hflag⟩
-      exact ⟨f, ⟨hf, (mapsToAffineRestrictionSteps_iff_mapsOnto_of_isIso j
-        (isPullback_baseChangeProjection R T) f L M).mpr hflag⟩, hfi⟩
+      exact ⟨f, ⟨hf, (flag T f).mpr hflag⟩, hfi⟩
     · rintro ⟨f, ⟨hf, hflag⟩, hfi⟩
-      exact ⟨f, hf, hfi, (mapsToAffineRestrictionSteps_iff_mapsOnto_of_isIso j
-        (isPullback_baseChangeProjection R T) f L M).mp hflag⟩
+      exact ⟨f, hf, hfi, (flag T f).mp hflag⟩
   rw [heq]
   refine ⟨J, hfgJ, ?_⟩
   intro S _ _ hp hi
@@ -148,12 +156,18 @@ include h hc hn hs hfg
 /-- For a homogeneous equation on bundle maps, impose the steps on its
 kernel and test invertibility only over the chosen algebra. -/
 theorem exists_fg_hasFppfWitness_isIso_image_eq_iff_le_ker :
-    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsToAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsOntoAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f
     ∃ J : Ideal R, J.FG ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
@@ -182,15 +196,23 @@ steps is a unique scalar multiple of any such isomorphism. -/
 theorem existsUnique_fg_cutsOutOn_isIso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] f, D K f = 0 →
-      MapsToAffineRestrictionSteps K (baseChangeProjection R K) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) →
+      (∀ i, let p := baseChangeProjection R K
+        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
+          (affineRestrictionStep (S := K) (p := p) (j i) E.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := K) (p := p) (j i) F.obj (M i).toSubmodule)) →
       f ≠ 0 → IsIso f) :
-    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsToAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
-    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      fun f ↦ MapsOntoAffineRestrictionSteps T (baseChangeProjection R T) f j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+    let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        Set.MapsTo (((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤)
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule)
+    let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
+        (f : (G(T)).obj E.obj ⟶ (G(T)).obj F.obj) ↦ ∀ i,
+        let p := baseChangeProjection R T
+        ((pullback (Limits.pullback.snd (j i) p)).map f).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p) (j i) E.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p) (j i) F.obj (M i).toSubmodule : Set _)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦
       ∃ f, D T f = 0 ∧ IsIso f ∧ Identifies T f
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocally Iso) ∧ J.CutsOutOn (HasFppfWitness Iso) ∧

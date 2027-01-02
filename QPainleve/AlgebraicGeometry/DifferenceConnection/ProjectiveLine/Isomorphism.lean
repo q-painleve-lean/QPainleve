@@ -69,10 +69,7 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_presentsPullbackHom
       specialize hi K
       rw [qShiftPullback_def] at hi
       exact fun f _ ↦ hi f)
-  simp only [Scheme.Modules.Hom.mapsToAffineRestrictionSteps_iff,
-    Scheme.Modules.Hom.mapsOntoAffineRestrictionSteps_iff, IsEmpty.forall_iff,
-    exists_true_iff_nonempty,
-    forall_true_left] at H
+  simp only [IsEmpty.forall_iff, exists_true_iff_nonempty, forall_true_left] at H
   obtain ⟨J, ⟨hfg, hJ, hW, hS⟩, -⟩ := H
   have he : FppfLocallyIsomorphic q E F = FppfLocally Iso := by
     funext T _ _

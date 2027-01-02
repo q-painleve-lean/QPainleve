@@ -26,7 +26,6 @@ public section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry Module
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Hom
-open AlgebraicGeometry.Scheme.Modules.Hom
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.projectiveLine
 open TauCeti.AlgebraicGeometry.Scheme.Modules
 open TauCeti.FunctorOfPoints
@@ -66,14 +65,17 @@ base ring. The geometric hypotheses are needed only above the test algebra
 on which the ideal is used. -/
 theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦
-      MapsToAffineRestrictionSteps T p(T)
-        (toModuleHom (p(T)) (e T) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f
+        Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E ≅ (G(T)).obj F) ↦
-      MapsOntoAffineRestrictionSteps T p(T)
-        (toModuleHom (p(T)) (e T) E F f.hom) j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+        (f : (G(T)).obj E ≅ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f.hom
+        ((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule : Set _)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Identifies T f
     ∃ J : Ideal R, J.FG ∧ ∀ (S : Type u) [CommRing S] [Algebra R S],
       (∀ q : PrimeSpectrum S, 0 < fiberRank F.sheaf (PrimeSpectrum.comap (algebraMap R S) q)) →
@@ -110,9 +112,11 @@ theorem exists_fg_hasFppfWitness_iso_image_eq_iff_le_ker :
   let sq (T : Type u) [CommRing T] [Algebra R T] : CommSq (τ T) (p(T)) (p(T)) σ := ⟨(e T).symm⟩
   let D := fun (T : Type u) [CommRing T] [Algebra R T] ↦ horizontalOperator T (sq T) a b
   have he : Iso = fun (T : Type u) [CommRing T] [Algebra R T] ↦
-      ∃ g, D T g = 0 ∧ IsIso g ∧
-        MapsOntoAffineRestrictionSteps T p(T)
-          g j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) := by
+      ∃ g, D T g = 0 ∧ IsIso g ∧ ∀ i,
+        ((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule :
+            Set _) := by
     funext T _ _
     have ht := (hrI.comap_of_isPullback (isPullback_baseChangeProjection R T)).isEffectiveCartier
     have := (I.comap (p(T))).isAffineHom_support_compl_ι_of_locallyPrincipal ht.locallyPrincipal
@@ -170,18 +174,23 @@ theorem existsUnique_fg_cutsOutOn_iso_image_eq_of_isIso_of_ne_zero
     (hp : ∀ p, 0 < fiberRank F.sheaf p)
     (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
       (f : (G(K)).obj E ⟶ (G(K)).obj F),
-      MapsToAffineRestrictionSteps K p(K)
-        (toModuleHom (p(K)) (e K) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule) →
+      (∀ i, let g := toModuleHom (p(K)) (e K) E F f
+        Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(K)))).map g).app ⊤)
+          (affineRestrictionStep (S := K) (p := p(K)) (j i) E.sheaf.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := K) (p := p(K)) (j i) F.sheaf.obj (M i).toSubmodule)) →
       f ≠ 0 → IsIso f) :
     let Preserves := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦
-      MapsToAffineRestrictionSteps T p(T)
-        (toModuleHom (p(T)) (e T) E F f) j (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+        (f : (G(T)).obj E ⟶ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f
+        Set.MapsTo (((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule)
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule)
     let Identifies := fun (T : Type u) [CommRing T] [Algebra R T]
-        (f : (G(T)).obj E ≅ (G(T)).obj F) ↦
-      MapsOntoAffineRestrictionSteps T p(T)
-        (toModuleHom (p(T)) (e T) E F f.hom) j
-        (fun i ↦ (L i).toSubmodule) (fun i ↦ (M i).toSubmodule)
+        (f : (G(T)).obj E ≅ (G(T)).obj F) ↦ ∀ i,
+        let g := toModuleHom (p(T)) (e T) E F f.hom
+        ((Scheme.Modules.pullback (Limits.pullback.snd (j i) (p(T)))).map g).app ⊤ ''
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) E.sheaf.obj (L i).toSubmodule : Set _) =
+          (affineRestrictionStep (S := T) (p := p(T)) (j i) F.sheaf.obj (M i).toSubmodule : Set _)
     let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦ ∃ f, Identifies T f
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocally Iso) ∧ J.CutsOutOn (HasFppfWitness Iso) ∧
       ∀ (S : Type u) [CommRing S] [Algebra R S],

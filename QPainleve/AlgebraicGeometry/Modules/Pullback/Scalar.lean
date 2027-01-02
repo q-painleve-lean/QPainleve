@@ -52,14 +52,6 @@ theorem pullback_map_smul_of_comp_eq
   rw [smul_eq_comp_globalSectionsSmul, Functor.map_comp, pullback_map_globalSectionsSmul,
     Scheme.Hom.appTop_baseRingToGlobalSections_of_comp_eq h, smul_eq_comp_globalSectionsSmul]
 
-/-- Pullback along a morphism over a fixed affine base preserves scalar multiplication. -/
-@[simp] theorem pullback_map_smul {W : Scheme.{u}} [W.Over (Spec (.of R))]
-    (k : W ⟶ X) [k.IsOver (Spec (.of R))] {M N : X.Modules} (r : R) (f : M ⟶ N) :
-    (pullback k).map (r • f) = r • (pullback k).map f := by
-  have h : k ≫ X ↘ Spec (.of R) = W ↘ Spec (.of R) ≫ Spec.map
-      (CommRingCat.ofHom (RingHom.id R)) := by simp
-  exact pullback_map_smul_of_comp_eq h r f
-
 end AlgebraicGeometry.Scheme.Modules
 
 namespace CategoryTheory.IsPullback

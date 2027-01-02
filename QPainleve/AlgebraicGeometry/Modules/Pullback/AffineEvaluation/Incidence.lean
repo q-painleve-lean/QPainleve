@@ -61,24 +61,4 @@ theorem Hom.mapsTo_affineRestrictionStep_iff_image_eq_of_isIso
   exact mapsTo_affineRestrictionStep_iff_image_eq_of_surjective j H f
     (bijective_evaluateAffineRestriction j H f).surjective A B
 
-/-- An isomorphism preserving a family of steps of pairwise equal corank
-identifies the steps on every affine restriction. -/
-theorem Modules.Hom.mapsToAffineRestrictionSteps_iff_mapsOnto_of_isIso
-    {α : Type*} {X : α → Scheme.{u}} {U V : Scheme.{u}} {E F : U.Modules}
-    {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
-    [∀ i, (X i).Over (Spec (.of R))] [U.Over (Spec (.of R))] [V.Over (Spec (.of S))]
-    (j : ∀ i, X i ⟶ U) [∀ i, (j i).IsOver (Spec (.of R))] [∀ i, IsAffine (X i)]
-    [E.IsQuasicoherent] [F.IsQuasicoherent] {p : V ⟶ U}
-    (H : IsPullback p (V ↘ Spec (.of S)) (U ↘ Spec (.of R)) (Spec.algebraMap R S))
-    (f : (pullback p).obj E ⟶ (pullback p).obj F) [IsIso f] {k : α → ℕ}
-    (A : ∀ i, Grassmannian R Γ((pullback (j i)).obj E, ⊤) (k i))
-    (B : ∀ i, Grassmannian R Γ((pullback (j i)).obj F, ⊤) (k i)) :
-    MapsToAffineRestrictionSteps S p f j
-        (fun i ↦ (A i).toSubmodule) (fun i ↦ (B i).toSubmodule) ↔
-      MapsOntoAffineRestrictionSteps S p f j
-        (fun i ↦ (A i).toSubmodule) (fun i ↦ (B i).toSubmodule) := by
-  rw [mapsToAffineRestrictionSteps_iff, mapsOntoAffineRestrictionSteps_iff]
-  exact forall_congr' fun i ↦
-    mapsTo_affineRestrictionStep_iff_image_eq_of_isIso (j i) H f (A i) (B i)
-
 end AlgebraicGeometry.Scheme
