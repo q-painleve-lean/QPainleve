@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Pullback.GlobalSections
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Basic
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
+import TauCeti.Algebra.Module.Submodule.ISupRange
 
 /-! # Induction on affine sections by pullback and generating families -/
 
@@ -82,18 +83,16 @@ theorem section_induction_of_iSup_imageSubobject_eq_top
     (mem : ∀ j (a : 𝟙_ (Spec R).Modules ⟶ L j), motive (a ≫ ι j))
     (zero : motive 0) (add : ∀ a b, motive a → motive b → motive (a + b))
     (c : 𝟙_ (Spec R).Modules ⟶ A) : motive c := by
-  let V := fun j ↦ LinearMap.range (moduleSpecΓFunctor.map (ι j)).hom
-  have he : ⨆ j, V j = ⊤ := by
+  have he : ⨆ j, LinearMap.range (moduleSpecΓFunctor.map (ι j)).hom = ⊤ := by
     have hq (j) : (imageSubobject (ι j) : (Spec R).Modules).IsQuasicoherent :=
       isQuasicoherent_imageSubobject (ι j)
     simpa only [range_moduleSpecΓFunctor_imageSubobject_arrow] using
       (iSup_sections_eq_top_iff hq).mpr hι
   let e (M : (Spec R).Modules) := M.moduleSpecΓAddEquiv.trans M.unitHomAddEquivTop.symm
   obtain ⟨x, rfl⟩ := (e A).surjective c
-  have hx : x ∈ ⨆ j, V j := he.symm ▸ Submodule.mem_top
-  refine Submodule.iSup_induction V (motive := fun z ↦ motive (e A z)) hx ?_ ?_ ?_
-  · intro j x hx
-    obtain ⟨y, rfl⟩ := hx
+  refine TauCeti.iSup_range_induction (fun j ↦ (moduleSpecΓFunctor.map (ι j)).hom) he
+    (p := fun z ↦ motive (e A z)) ?_ ?_ ?_ x
+  · intro j y
     have h : e A ((moduleSpecΓFunctor.map (ι j)).hom y) = e (L j) y ≫ ι j := by
       apply A.unitHomEquivTop.injective
       erw [unitHomEquivTop_comp]
