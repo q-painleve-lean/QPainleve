@@ -16,7 +16,8 @@ namespace TauCeti.ProjectiveLattice
 
 /-- Two lattices span the same localized module, so their relative quotient is
 torsion with respect to the denominators. No inclusion of lattices is required. -/
-theorem isTorsion'_relQuotient {B K V : Type*} [CommRing B] [CommRing K] [Algebra B K]
+theorem _root_.Submonoid.isTorsion'_relQuotient {B K V : Type*}
+    [CommRing B] [CommRing K] [Algebra B K]
     [AddCommGroup V] [Module B V] [Module K V] [IsScalarTower B K V]
     (T : Submonoid B) [IsLocalization T K] (L L' : ProjectiveLattice B K V) :
     Module.IsTorsion' (RelQuotient L L') T := by

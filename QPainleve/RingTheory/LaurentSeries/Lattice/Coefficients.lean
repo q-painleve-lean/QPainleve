@@ -67,7 +67,7 @@ theorem _root_.IsBaseChange.toSpanSubquotient
       L.toSubmodule K.toSubmodule).restrictScalars R) := by
   let := IsScalarTower.to₁₂₄ R⟦X⟧ R⸨X⸩ S⸨X⸩ N
   rw [LinearMap.isBaseChange_restrictScalars_iff_of_isTorsion'_X _
-    (isTorsion'_relQuotient T L K)]
+    ((T).isTorsion'_relQuotient L K)]
   let eQ : (L.baseChange S⟦X⟧ T hf).RelQuotient (K.baseChange S⟦X⟧ T hf) ≃ₗ[S⟦X⟧]
       (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' L.toSubmodule)).Subquotient
         (span S⟦X⟧ (f.restrictScalars R⟦X⟧ '' K.toSubmodule)) :=
