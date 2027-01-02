@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Transverse.Bundle
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Polynomial
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Cokernel
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
 
 /-!
@@ -67,15 +68,17 @@ def cohomologyZeroEquivIntersectionStep :
     Cohomology E 0 ≃ₗ[R] intersectionStep P c := by
   let := act
   have := tower
-  exact (L).cohomologyZeroEquivKer A pos h₀ h₁ ≪≫ₗ
-    LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal])
+  exact (L).cohomologyZeroEquivIntersectionStep P c pos h₀ h₁
 
 theorem cohomologyZeroEquivIntersectionStep_def :
     letI := act
     letI := tower
     cohomologyZeroEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c =
       (L).cohomologyZeroEquivKer A pos h₀ h₁ ≪≫ₗ
-        LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal]) := by rfl
+        LinearEquiv.ofEq _ _ (by rw [← filtrationDiagonal_def P, ker_filtrationDiagonal]) := by
+  let := act
+  have := tower
+  exact (L).cohomologyZeroEquivIntersectionStep_def P c pos h₀ h₁
 
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
@@ -87,7 +90,7 @@ local notation "U" => D(0) ⊓ D(1)
       (L).gluedLaurentEquiv ((E).presheaf.map (U).leTop.op (cohomologyZeroEquiv E s)) := by
   let := act
   have := tower
-  exact (L).cohomologyZeroEquivKer_apply A pos h₀ h₁ s
+  exact (L).cohomologyZeroEquivIntersectionStep_apply P c pos h₀ h₁ s
 
 @[simp] theorem cohomologyZeroEquivIntersectionStep_symm_apply (w : intersectionStep P c) :
     letI := act
@@ -95,9 +98,8 @@ local notation "U" => D(0) ⊓ D(1)
       ((cohomologyZeroEquivIntersectionStep ha hex hD hq he hu hf hp hx hb c).symm w)) =
         (L).gluedLaurentEquiv.symm w.val := by
   let := act
-  rw [LinearEquiv.eq_symm_apply,
-    ← cohomologyZeroEquivIntersectionStep_apply ha hex hD hq he hu hf hp hx hb c,
-    LinearEquiv.apply_symm_apply]
+  have := tower
+  exact (L).cohomologyZeroEquivIntersectionStep_symm_apply P c pos h₀ h₁ w
 
 local notation "block(" p ")" => surjective_pi_mkQ_of_positive_character hD
   (e := @Subtype.val ι p) Subtype.val_injective (w := fun i ↦ v (Subtype.val i))
@@ -112,14 +114,14 @@ def cokernelFiltrationDiagonalEquiv :
     ((∀ i, M ⧸ P i (c i)) ⧸ range (filtrationDiagonal P c)) ≃ₗ[R] Cohomology E 1 := by
   let := act
   have := tower
-  exact (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
+  exact filtrationDiagonalCokernelEquivCokernelPi P c ≪≫ₗ
     (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv
 
 theorem cokernelFiltrationDiagonalEquiv_def :
     letI := act
     letI := tower
     cokernelFiltrationDiagonalEquiv ha hex hD hq he hu hf hp hx hb c =
-      (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (filtrationDiagonal_def P c))) ≪≫ₗ
+      filtrationDiagonalCokernelEquivCokernelPi P c ≪≫ₗ
         (L).cokernelEquivCohomologyOne A pos h₀ h₁ su sv := by rfl
 
 attribute [local instance] Scheme.algebraOfOver
@@ -135,7 +137,8 @@ theorem cokernelFiltrationDiagonalEquiv_mk (w z : M) (y : ∀ i, M ⧸ P i (c i)
         ((L).gluedLaurentEquiv.symm (z - w)) := by
   let := act
   have := tower
-  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
+  rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.trans_apply,
+    filtrationDiagonalCokernelEquivCokernelPi_mk]
   exact (L).cokernelEquivCohomologyOne_mk A pos h₀ h₁ su sv w z y hw
     (fun i hi ↦ hz i (lt_of_le_of_ne (not_lt.mp hi) (hb i)))
 
@@ -151,7 +154,7 @@ section on the negative rays, with zero entries on the positive rays. -/
   have := tower
   rw [cokernelFiltrationDiagonalEquiv, LinearEquiv.symm_trans_apply,
     PolynomialLattices.cokernelEquivCohomologyOne_symm_boundary, toCokernelPi_apply,
-    LinearEquiv.symm_apply_eq, Submodule.quotEquivOfEq_mk]
+    filtrationDiagonalCokernelEquivCokernelPi_symm_mk]
   congr 1
   funext i
   have := hb i
