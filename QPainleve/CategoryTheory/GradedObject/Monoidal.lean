@@ -7,7 +7,6 @@ module
 
 public import TauCeti.CategoryTheory.GradedObject.Total
 public import TauCeti.CategoryTheory.Monoidal.Functor.Discrete
-public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Subobject.Limits
 import TauCeti.CategoryTheory.Subobject.Limits
 
@@ -148,15 +147,16 @@ theorem totalMon_X : F.totalMon.X = ∐ V :=
 /-- Inclusion of weight `i` into the underlying coproduct of the total monoid. -/
 abbrev ιTotalMon (i : M) : F.obj (deg i) ⟶ F.totalMon.X := ιTotal F.gradedMon.X i
 
-/-- When the coproduct inclusions are monomorphisms and subobjects have
-arbitrary suprema, the homogeneous summands generate the total monoid. -/
-theorem iSup_imageSubobject_ιTotalMon.{w} [LocallySmall.{w} C] [WellPowered.{w} C]
-    [HasCoproducts.{w} C] [HasImages C] [∀ i, Mono (Sigma.ι F.gradedMon.X i)] :
+/-- When subobjects have arbitrary suprema, the homogeneous summands
+generate the total monoid. -/
+@[simp] theorem iSup_imageSubobject_ιTotalMon_eq_top.{w} [LocallySmall.{w} C] [WellPowered.{w} C]
+    [HasCoproducts.{w} C] [HasImages C] :
     ⨆ i, imageSubobject (F.ιTotalMon i) = ⊤ := by
-  have (i : M) : Mono (F.ιTotalMon i) := inferInstanceAs (Mono (Sigma.ι F.gradedMon.X i))
-  simp only [imageSubobject_mono]
-  exact (CompleteSemilatticeSup.isLUB_sSup _).unique
-    (Subobject.isLUB_range_mk_sigma_ι F.gradedMon.X)
+  have h := Subobject.isLUB_imageSubobject_cofan (A := ∐ F.gradedMon.X)
+    (coproductIsCoproduct F.gradedMon.X) (𝟙 _)
+  simp only [Cofan.mk_pt, cofan_mk_inj, Category.comp_id] at h
+  rw [imageSubobject_mono, ← Subobject.top_eq_id] at h
+  exact (CompleteSemilatticeSup.isLUB_sSup _).unique h
 
 /-- The coproduct identification sends the homogeneous inclusions to the coprojections. -/
 @[reassoc (attr := simp)] theorem ιTotalMon_eqToHom (i : M) :

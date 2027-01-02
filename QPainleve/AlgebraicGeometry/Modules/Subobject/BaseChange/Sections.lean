@@ -28,6 +28,19 @@ local notation "S" U:arg =>
   LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map moduleSpecΓFunctor
     (Subobject.arrow U)))
 
+/-- The canonical base-change isomorphism carries the scalar extension of the
+section image of a quasi-coherent subobject onto the section image of its
+pullback. -/
+theorem map_baseChange_range_arrow_eq_range_pulled (V : Subobject M)
+    [(V : (Spec R).Modules).IsQuasicoherent] {A : CommRingCat.{u}} (φ : R ⟶ A) :
+    let := φ.hom.toAlgebra
+    ((S V).baseChange A).map (φ.moduleSpecΓPullbackIso M).hom.hom =
+      S (pulled (Spec.map φ) V) := by
+  let := φ.hom.toAlgebra
+  rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, pulled_eq_imageSubobject,
+    range_moduleSpecΓFunctor_imageSubobject_arrow]
+  exact φ.map_range_moduleSpecΓPullback V.arrow
+
 /-- Compare the intersection of the images after a change of rings with
 the intersection in the module of sections of the new ambient sheaf. -/
 theorem iInf_baseChange_eq_bot_iff_pulled (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent)
@@ -42,11 +55,7 @@ theorem iInf_baseChange_eq_bot_iff_pulled (hU : ∀ i, (U i : (Spec R).Modules).
   rw [← e.injective.eq_iff, e.map_bot, e.map_iInf]
   refine iff_of_eq (congrArg (fun p ↦ p = ⊥) (iInf_congr fun i ↦ ?_))
   have := hU i
-  change (letI := φ.hom.toAlgebra; ((S (U i)).baseChange A).map
-      (φ.moduleSpecΓPullbackIso M).hom.hom) =
-    S (pulled (Spec.map φ) (U i))
-  rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, φ.map_range_moduleSpecΓPullback,
-    pulled_eq_imageSubobject, range_moduleSpecΓFunctor_imageSubobject_arrow]
+  exact map_baseChange_range_arrow_eq_range_pulled (U i) φ
 
 /-- For a fixed test ring, giving a morphism of spectra amounts to
 specifying its algebra structure on the linear side. -/

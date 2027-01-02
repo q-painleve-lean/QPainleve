@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
-import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
+import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Affine
 
 /-! # Index stability by extension of the operators on affine sections -/
@@ -57,18 +56,14 @@ theorem isStableOn_specMap_iff_baseChange {K : Type u} [Field K] (φ : R ⟶ .of
     exact h
   have hq (i) : (((step) i).baseChange K).map e.toLinearMap = Q i := by
     have := hP i
-    change ((step) i |>.baseChange K).map (φ.moduleSpecΓPullbackIso W.X).hom.hom =
-      LinearMap.range (moduleSpecΓFunctor.map (pulled (Spec.map φ) (P i)).arrow).hom
-    rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, pulled_eq_imageSubobject,
-      range_moduleSpecΓFunctor_imageSubobject_arrow]
-    exact φ.map_range_moduleSpecΓPullback (P i).arrow
+    exact map_baseChange_range_arrow_eq_range_pulled (P i) φ
   erw [isStableOn_iff]
   constructor
   · intro h
     have h' : Submodule.IsIndexStable (K := K) B Q := by
       erw [Submodule.isIndexStable_iff] at h ⊢
       intro V hb ht hv
-      exact h V hb ht ((Action.mem_invtSubmodule_iff_pullback W φ V).mpr hv)
+      exact h V hb ht ((Action.forall_mem_invtSubmodule_iff_pullback W φ V).mpr hv)
     apply h'.of_equiv e.symm
     · intro i
       erw [Submodule.comap_equiv_eq_map_symm, LinearEquiv.symm_symm]

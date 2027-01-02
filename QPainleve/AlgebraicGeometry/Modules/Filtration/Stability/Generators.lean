@@ -32,18 +32,19 @@ variable [MonObj A] {I : Type*} (W : Mod (Spec R).Modules A)
 local notation "op" c:arg => ModuleCat.Hom.hom
   (CategoryTheory.Functor.map moduleSpecΓFunctor (Mod.operator W c))
 
-/-- After scalar extension to any field, index stability for a generating family
-of the algebra agrees with index stability for all sections of the algebra. -/
+/-- After scalar extension to any division ring, index stability for a generating
+family of the algebra agrees with index stability for all sections of the algebra. -/
 theorem isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top
     (hι : ⨆ j, imageSubobject (ι j) = ⊤)
-    (K : Type*) [Field K] [Algebra R K]
+    (K : Type*) [DivisionRing K] [Algebra R K]
     (Q : I → Submodule K (K ⊗[R] moduleSpecΓFunctor.obj W.X)) :
     Submodule.IsIndexStable (K := K) (fun c ↦ (op c).baseChange K) Q ↔
       Submodule.IsIndexStable (K := K)
         (fun p : Σ j, 𝟙_ (Spec R).Modules ⟶ L j ↦ (op (p.2 ≫ ι p.1)).baseChange K) Q := by
   rw [Submodule.isIndexStable_iff, Submodule.isIndexStable_iff]
   refine forall_congr' fun V ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  simp only [Action.mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top W ι hι K V,
+  simp only [
+    Action.forall_mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top W ι hι K V,
     Sigma.forall]
 
 variable [W.X.IsQuasicoherent] {P : I → Subobject W.X}
@@ -98,7 +99,7 @@ theorem isStableOn_specMap_totalMon_iff
   have : F.totalMon.X.IsQuasicoherent :=
     inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
   exact isStableOn_specMap_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    F.iSup_imageSubobject_ιTotalMon hQ φ
+    F.iSup_imageSubobject_ιTotalMon_eq_top hQ φ
 
 /-- For any lax monoidal total algebra, homogeneous sections suffice in every
 geometric fibre. The weight modules need not admit global frames. -/
@@ -116,7 +117,7 @@ theorem geometricallyIndexStable_totalMon_iff
   have : F.totalMon.X.IsQuasicoherent :=
     inferInstanceAs (∐ fun i : M ↦ F.obj (Discrete.mk i)).IsQuasicoherent
   exact geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top F.ιTotalMon Z
-    F.iSup_imageSubobject_ιTotalMon hQ
+    F.iSup_imageSubobject_ιTotalMon_eq_top hQ
 
 end Filtration
 

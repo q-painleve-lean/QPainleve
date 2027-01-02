@@ -43,7 +43,7 @@ theorem semiconj_moduleSpecΓPullback_operator (c : 𝟙_ (Spec R).Modules ⟶ A
 /-- For a quasi-coherent algebra it suffices to check invariance under
 the pulled-back sections. They generate the algebra of the new base
 as a module even if the change of rings is not flat. -/
-theorem mem_invtSubmodule_iff_pullback [A.IsQuasicoherent]
+theorem forall_mem_invtSubmodule_iff_pullback [A.IsQuasicoherent]
     (V : Submodule S (moduleSpecΓFunctor.obj (W').X)) :
     (∀ b, V ∈ Module.End.invtSubmodule (moduleSpecΓFunctor.map (Mod.operator W' b)).hom) ↔
       ∀ c : 𝟙_ (Spec R).Modules ⟶ A, V ∈ Module.End.invtSubmodule
@@ -67,7 +67,7 @@ theorem mem_invtSubmodule_iff_pullback [A.IsQuasicoherent]
 /-- When a quasi-coherent algebra is generated as a module by a family of
 quasi-coherent subobjects, invariance of a submodule after any base change
 can be tested on the generating summands alone. -/
-theorem mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top
+theorem forall_mem_invtSubmodule_baseChange_iff_of_iSup_imageSubobject_eq_top
     [A.IsQuasicoherent] {J : Type*} {L : J → (Spec R).Modules}
     [∀ j, (L j).IsQuasicoherent] (ι : ∀ j, L j ⟶ A)
     (hι : ⨆ j, Limits.imageSubobject (ι j) = ⊤)

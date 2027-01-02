@@ -67,7 +67,9 @@ theorem isStableOrdered_iff_moduleSpecΓ_of_iSup_imageSubobject_eq_top
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
 
-namespace QPainleve.IntegralTorus
+open QPainleve.IntegralTorus
+
+namespace Orientation
 
 variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (hN : finrank ℤ N = 2)
@@ -109,8 +111,8 @@ theorem isStableOrdered_iff_weightSections (hv : ∀ i, IsPrimitive (v i)) :
     rw [Functor.onAdditiveWeights_obj, WeightEvaluation.weightFunctor_obj]
     infer_instance
   exact isStableOrdered_iff_moduleSpecΓ_of_iSup_imageSubobject_eq_top X
-    (Scheme.Modules.twist Fₓ (orientedFactor o hN q)).iSup_imageSubobject_ιTotalMon
+    (Scheme.Modules.twist Fₓ (orientedFactor o hN q)).iSup_imageSubobject_ιTotalMon_eq_top
     fun i k _ ↦ isFlatOver_of_isFiniteLocallyFree (𝟙 (Spec R))
       (isVectorBundleOfRank_iff.mp (ordered_grade_rank o hN χ hJ hZ q P X i (hv i) k)).choose
 
-end QPainleve.IntegralTorus
+end Orientation
