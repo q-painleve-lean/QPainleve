@@ -107,3 +107,36 @@ def piSubquotientEquivOfSpanEqTop :
   Subquotient.piEquivOfLeSup_symm_apply ..
 
 end LinearMap
+
+namespace QPainleve.LaurentSeries
+
+variable {R ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {W : Type*} [AddCommGroup W] [Module R W] {f : W →ₗ[R] ∀ i, M i} [Finite ι]
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
+    (hf : span R⸨X⸩ (Set.range f) = ⊤)
+    {L : ∀ i, Submodule R⟦X⟧ (M i)} (hL : ∀ i, span R⸨X⸩ (L i : Set (M i)) = ⊤)
+
+local notation "step(" i ")" => Submodule.restrictScalars R (L i)
+local notation "row(" i ")" => Submodule.comap
+  (LinearMap.comp (LinearMap.proj i) f) step(i)
+local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ row(i))
+include hz hf hL
+
+/-- All individual classes of sections lift to one common section. -/
+theorem surjective_pi_mkQ_comap_lattice : Function.Surjective Δ :=
+  LinearMap.surjective_pi_mkQ_comap (fun i ↦ (LinearMap.proj (R := R) (φ := M) i).comp f)
+    (LinearMap.surjective_pi_mkQ_comp_proj_of_span_eq_top hz hf hL)
+
+variable [∀ i, Projective R⟦X⟧ (L i)] in
+/-- Representatives for tuples of individual classes may be chosen
+linearly, without choosing bases for the graded pieces. -/
+theorem exists_rightInverse_pi_mkQ_comap_lattice :
+    ∃ s : (∀ i, W ⧸ row(i)) →ₗ[R] W, Δ ∘ₗ s = LinearMap.id :=
+  LinearMap.exists_rightInverse_pi_mkQ_comap
+    (fun i ↦ (LinearMap.proj (R := R) (φ := M) i).comp f)
+    (LinearMap.exists_rightInverse_pi_mkQ_comp_proj hz hf hL)
+
+end QPainleve.LaurentSeries
