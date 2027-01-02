@@ -132,4 +132,51 @@ end
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply, positiveStepExpansionEquiv_trans,
     positiveStepExpansionEquiv_self, LinearEquiv.refl_apply]
 
+local notation "g(" k ")" => TensorProduct.mk R⟦X⟧ R⸨X⸩ A(k) 1
+
+/-- The completed cut at level `l`, transported into the punctured
+completion at level `n`, without finiteness or projectivity hypotheses. -/
+def positiveStepPuncturedSubmodule (l : ℤ) : Submodule R⟦X⟧ V(n) :=
+  (LinearMap.range (g(l))).map
+    ((positiveStepExpansionEquiv ha hs i l n).restrictScalars R⟦X⟧).toLinearMap
+
+theorem positiveStepPuncturedSubmodule_def (l : ℤ) :
+    positiveStepPuncturedSubmodule ha hs i n l =
+      (LinearMap.range (g(l))).map
+        ((positiveStepExpansionEquiv ha hs i l n).restrictScalars R⟦X⟧).toLinearMap := (rfl)
+
+/-- At its own defining cut, the transported submodule is the image of
+the completion in the punctured module. -/
+theorem positiveStepPuncturedSubmodule_self :
+    positiveStepPuncturedSubmodule ha hs i n n = LinearMap.range (g(n)) := by
+  rw [positiveStepPuncturedSubmodule, positiveStepExpansionEquiv_self]
+  exact Submodule.map_id _
+
+/-- Test any Laurent element by transporting it to its defining completion. -/
+theorem mem_positiveStepPuncturedSubmodule_iff (l : ℤ) (x : V(n)) :
+    x ∈ positiveStepPuncturedSubmodule ha hs i n l ↔
+      positiveStepExpansionEquiv ha hs i n l x ∈ LinearMap.range (g(l)) := by
+  rw [positiveStepPuncturedSubmodule, Submodule.mem_map_equiv,
+    LinearEquiv.restrictScalars_symm_apply, positiveStepExpansionEquiv_symm]
+
+/-- Each reference cut gives the same submodule under the canonical comparison. -/
+@[simp] theorem map_positiveStepPuncturedSubmodule (l k : ℤ) :
+    (positiveStepPuncturedSubmodule ha hs i n l).map
+      ((positiveStepExpansionEquiv ha hs i n k).toLinearMap.restrictScalars R⟦X⟧) =
+      positiveStepPuncturedSubmodule ha hs i k l := by
+  ext x
+  rw [← LinearEquiv.restrictScalars_toLinearMap, Submodule.mem_map_equiv,
+    LinearEquiv.restrictScalars_symm_apply, positiveStepExpansionEquiv_symm,
+    mem_positiveStepPuncturedSubmodule_iff, mem_positiveStepPuncturedSubmodule_iff,
+    ← LinearEquiv.trans_apply, positiveStepExpansionEquiv_trans]
+
+/-- Transporting a cut back to its own defining model recovers the image of
+the completion in the punctured module. -/
+theorem map_positiveStepPuncturedSubmodule_self (l : ℤ) :
+    (positiveStepPuncturedSubmodule ha hs i n l).map
+      ((positiveStepExpansionEquiv ha hs i n l).restrictScalars R⟦X⟧).toLinearMap =
+      LinearMap.range (g(l)) := by
+  simpa only [LinearEquiv.restrictScalars_toLinearMap, positiveStepPuncturedSubmodule_self] using
+    map_positiveStepPuncturedSubmodule ha hs i n l l
+
 end QPainleve
