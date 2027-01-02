@@ -105,4 +105,28 @@ theorem mapsTo_halfSpace_iff (x : Dual ℤ N) [Finite {i // 0 < x (v i)}]
     rw [add_zero, add_zero] at h
     exact h (hz i hi)
 
+/-- For a transverse character, the two simultaneous half-space tests
+together detect all step inclusions with prescribed offsets. -/
+theorem mapsTo_halfSpaces_iff [Finite ι] {x : Dual ℤ N} (hb : ∀ i, x (v i) ≠ 0)
+    (hv : Injective v) (hu : ∀ i, IsPrimitive (v i))
+    (he : ∀ i, IsRayEquivariant a (v i) (P i)) (he' : ∀ i, IsRayEquivariant b (v i) (Q i))
+    (ha : ∀ i, Antitone (P i)) (ha' : ∀ i, Antitone (Q i))
+    (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    (c c' : ι → ℤ) :
+    Set.MapsTo g {z | ∀ i, 0 < x (v i) → z ∈ P i (c i)}
+        {z | ∀ i, 0 < x (v i) → z ∈ Q i (c' i)} ∧
+      Set.MapsTo g {z | ∀ i, x (v i) < 0 → z ∈ P i (c i)}
+        {z | ∀ i, x (v i) < 0 → z ∈ Q i (c' i)} ↔
+      ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
+  have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hg l hv.injOn
+    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
+    (fun i _ ↦ ha i) (fun i _ ↦ ha' i) (fun i _ ↦ hex i)
+    (fun i _ ↦ hf i) c c'
+  have hn := aux (-x)
+  simp only [LinearMap.neg_apply, neg_pos] at hn
+  rw [aux x, hn]
+  exact ⟨fun h i ↦ (hb i).lt_or_gt.elim (h.2 i) (h.1 i),
+    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
+
 end QPainleve.IntegralTorus

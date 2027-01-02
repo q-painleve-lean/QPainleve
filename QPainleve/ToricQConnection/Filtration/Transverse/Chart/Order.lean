@@ -112,14 +112,7 @@ theorem mapsTo_transverseLattices_iff (hv : Function.Injective v) {g : M →ₗ[
       ∀ i n, Set.MapsTo g (P i (c i + n)) (Q i (c' i + n)) := by
   let := action(a,M)
   let := action(b,M')
-  have aux (l : Dual ℤ N) := mapsTo_halfSpace_iff hg l hv.injOn
-    (fun i _ ↦ hu i) (fun i _ ↦ he i) (fun i _ ↦ he' i)
-    (fun i _ ↦ ha i) (fun i _ ↦ ha' i) (fun i _ ↦ hex i)
-    (fun i _ ↦ hf i) c c'
-  have hn := aux (-x)
-  simp only [LinearMap.neg_apply, neg_pos] at hn
-  simp only [Fin.forall_fin_two, coe_transverseLattices_chart, ↓reduceIte, one_ne_zero, aux x, hn]
-  exact ⟨fun h i ↦ (lt_or_gt_of_ne (hb i)).elim (h.2 i) (h.1 i),
-    fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩⟩
+  simp only [Fin.forall_fin_two, coe_transverseLattices_chart, ↓reduceIte, one_ne_zero]
+  exact mapsTo_halfSpaces_iff hg hb hv hu he he' ha ha' hex hf c c'
 
 end QPainleve.IntegralTorus
