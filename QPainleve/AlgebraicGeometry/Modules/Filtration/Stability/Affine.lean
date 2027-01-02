@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
 import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Sections
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Affine
+import QPainleve.AlgebraicGeometry.Spec
 
 /-! # Index stability by extension of the operators on affine sections -/
 
@@ -86,15 +87,7 @@ theorem geometricallyIndexStable_iff_baseChange :
         Submodule.IsIndexStable (K := K) (fun c ↦ ((op) c).baseChange K)
           (fun i ↦ ((step) i).baseChange K) := by
   rw [geometricallyIndexStable_iff]
-  constructor
-  · intro h K _ _ _
-    let φ : R ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap R K)
-    have H := (isStableOn_specMap_iff_baseChange W hP φ).mp (h _)
-    have ha : φ.hom.toAlgebra = ‹Algebra R K› := toAlgebra_algebraMap
-    rwa [ha] at H
-  · intro h K _ _ x
-    let := (Spec.preimage x).hom.toAlgebra
-    rw [← Spec.map_preimage x]
-    exact (isStableOn_specMap_iff_baseChange W hP (Spec.preimage x)).mpr (h K)
+  exact forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
+    forall_specHom_iff_forall_algebra fun φ ↦ isStableOn_specMap_iff_baseChange W hP φ
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

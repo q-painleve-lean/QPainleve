@@ -47,23 +47,6 @@ theorem isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top
 
 variable [W.X.IsQuasicoherent] {P : I → Subobject W.X}
 
-/-- On a field-valued point, testing fibre stability reduces to the scalar
-extensions of operators coming from any generating family of the algebra. -/
-theorem isStableOn_specMap_iff_of_iSup_imageSubobject_eq_top
-    (hι : ⨆ j, imageSubobject (ι j) = ⊤)
-    (hP : ∀ i, (P i : (Spec R).Modules).IsQuasicoherent)
-    {K : Type u} [Field K] (φ : R ⟶ .of K) :
-    let := φ.hom.toAlgebra
-    IsStableOn (K := K) (moduleSpecΓFunctor (R := .of K))
-      (((pullback (Spec.map φ)).mapMod A).obj W)
-      (fun i ↦ pulled (Spec.map φ) (P i)) ↔
-      Submodule.IsIndexStable (K := K)
-        (fun p : Σ j, 𝟙_ (Spec R).Modules ⟶ L j ↦ (op (p.2 ≫ ι p.1)).baseChange K)
-        (fun i ↦ (LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom).baseChange K) := by
-  intro alg
-  exact (isStableOn_specMap_iff_baseChange W hP φ).trans
-    (isIndexStable_baseChange_iff_of_iSup_imageSubobject_eq_top ι W hι K _)
-
 /-- If the algebra is generated as a module by the specified summands,
 only the operators coming from the summands need to be tested. -/
 theorem geometricallyIndexStable_iff_of_iSup_imageSubobject_eq_top

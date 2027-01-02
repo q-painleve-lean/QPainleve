@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
 import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
+import QPainleve.AlgebraicGeometry.Spec
 
 /-! # Images of quasi-coherent subobjects under affine base change -/
 
@@ -70,17 +71,8 @@ specifying its algebra structure on the linear side. -/
 theorem forall_iInf_range_pulled_eq_bot_iff
     (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent) (A : CommRingCat.{u}) :
     (∀ g : Spec A ⟶ Spec R, (⨅ i, S (pulled g (U i))) = ⊥) ↔
-      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ := by
-  constructor
-  · intro h _
-    let φ : R ⟶ A := CommRingCat.ofHom (algebraMap R A)
-    have H := (iInf_baseChange_eq_bot_iff_pulled hU φ).mpr (h _)
-    have ha : φ.hom.toAlgebra = ‹Algebra R A› := toAlgebra_algebraMap
-    rwa [ha] at H
-  · intro h x
-    let := (Spec.preimage x).hom.toAlgebra
-    rw [← Spec.map_preimage x]
-    exact (iInf_baseChange_eq_bot_iff_pulled hU (Spec.preimage x)).mp h
+      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ :=
+  forall_specHom_iff_forall_algebra fun φ ↦ (iInf_baseChange_eq_bot_iff_pulled hU φ).symm
 
 /-- When the target spectrum has at most one point, vanishing of the pulled-back
 intersection is equivalent to vanishing of the base-changed section intersection. -/
