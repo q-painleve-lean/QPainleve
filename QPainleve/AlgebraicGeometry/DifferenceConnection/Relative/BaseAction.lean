@@ -136,7 +136,7 @@ theorem baseAction_asHom (r : Γ(S, ⊤)) :
 def baseAut (hp : σ ≫ p = p) : Γ(S, ⊤)ˣ →* Aut E :=
   (Aut.unitsEndEquivAut _).toMonoidHom.comp (Units.map (baseAction E p hp).toMonoidHom)
 
-theorem baseAut_eq (hp : σ ≫ p = p) :
+theorem baseAut_def (hp : σ ≫ p = p) :
     baseAut E p hp =
       (Aut.unitsEndEquivAut E).toMonoidHom.comp (Units.map (baseAction E p hp).toMonoidHom) := by
   rfl

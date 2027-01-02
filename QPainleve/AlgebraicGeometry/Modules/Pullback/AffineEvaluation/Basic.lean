@@ -475,9 +475,9 @@ theorem MapsOntoAffineRestrictionSteps.units_smul {f : (pullback p).obj E ⟶ (p
 
 section Tower
 
-variable {W : Scheme.{u}} {l : W ⟶ V} {q : W ⟶ U} {T : Type u} [CommRing T] [Algebra S T]
-    [W.Over (Spec (.of T))]
-    (K : CommSq l (W ↘ Spec (.of T)) (V ↘ Spec (.of S)) (Spec.algebraMap S T))
+variable {W : Scheme.{u}} {l : W ⟶ V} {q : W ⟶ U} {T : Type u} [CommRing T]
+    [W.Over (Spec (.of T))] {b : Spec (.of T) ⟶ Spec (.of S)}
+    (K : CommSq l (W ↘ Spec (.of T)) (V ↘ Spec (.of S)) b)
     (w : l ≫ p = q)
 
 local notation "snd(" i "," p ")" => Limits.pullback.snd (j i) p
@@ -498,6 +498,10 @@ private theorem exists_stepImageMap (i : α) (F : U.Modules) :
           (affineRestrictionStep (S := S) (p := p) (j i) E P : Set _)) =
         ((pullback snd(i,q)).map (modulesPullHom f l q q w w)).app ⊤ ''
           (affineRestrictionStep (S := T) (p := q) (j i) E P : Set _) := by
+  let : Algebra S T := (Spec.preimage b).hom.toAlgebra
+  have hb_eq : Spec.algebraMap S T = b := by
+    change Spec.map (CommRingCat.ofHom (Spec.preimage b).hom) = b
+    rw [CommRingCat.ofHom_hom, Spec.map_preimage]
   let a : Limits.pullback (j i) q ⟶ Limits.pullback (j i) p :=
     Limits.pullback.lift fst(i,q) (snd(i,q) ≫ l)
       (by rw [Category.assoc, w, Limits.pullback.condition])
@@ -505,7 +509,7 @@ private theorem exists_stepImageMap (i : α) (F : U.Modules) :
   have c : CommSq a snd(i,q) snd(i,p) l := ⟨Limits.pullback.lift_snd ..⟩
   have H : CommSq a (Limits.pullback (j i) q ↘ Spec (.of T))
       (Limits.pullback (j i) p ↘ Spec (.of S)) (Spec.algebraMap S T) :=
-    c.vert_comp K
+    c.vert_comp (hb_eq.symm ▸ K)
   let N := (pullback (j i)).obj F
   let g := bigSectionsRestrictLESemilinear N a e ⊤ ⊤ a.preimage_top.ge H
   let u := (globalSectionsBaseLinearEquiv S ((pullbackCompIsoOfCommSq sq(i,p)).app F)).trans
@@ -517,13 +521,13 @@ private theorem exists_stepImageMap (i : α) (F : U.Modules) :
   refine ⟨⟨fun s ↦ ↑(Submodule.span T (d '' s)),
     fun _ _ h ↦ Submodule.span_mono (Set.image_mono h)⟩, ?_⟩
   intro E f P
-  let b := ((pullback snd(i,p)).map f).globalSectionsMap S
+  let b₀ := ((pullback snd(i,p)).map f).globalSectionsMap S
   let b' := ((pullback snd(i,q)).map (modulesPullHom f l q q w w)).globalSectionsMap T
-  have hb : ⇑b = ⇑(((pullback snd(i,p)).map f).app ⊤) := funext (globalSectionsMap_apply _)
+  have hb : ⇑b₀ = ⇑(((pullback snd(i,p)).map f).app ⊤) := funext (globalSectionsMap_apply _)
   have hb' : ⇑b' = ⇑(((pullback snd(i,q)).map (modulesPullHom f l q q w w)).app ⊤) :=
     funext (globalSectionsMap_apply _)
   rw [← hb, ← hb']
-  change (Submodule.span T (d '' (Submodule.map b
+  change (Submodule.span T (d '' (Submodule.map b₀
     (affineRestrictionStep (S := S) (p := p) (j i) E P) : Set Γ(res(i,p,F), ⊤))) :
       Set Γ(res(i,q,F), ⊤)) = (Submodule.map b'
         (affineRestrictionStep (S := T) (p := q) (j i) E P) : Set Γ(res(i,q,F), ⊤))
@@ -534,7 +538,7 @@ private theorem exists_stepImageMap (i : α) (F : U.Modules) :
   rw [Set.image_image, Set.image_image, Set.image_image]
   congr 2
   funext x
-  simp only [d, b, b', u, v, g, N, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
+  simp only [d, b₀, b', u, v, g, N, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, globalSectionsMap_apply,
     globalSectionsBaseLinearEquiv_apply, globalSectionsLinearEquivSectionsBaseTop_apply,
     bigSectionsRestrictLESemilinear_apply, Iso.app_hom]

@@ -231,16 +231,15 @@ theorem HasNonpositiveGeometricInvariantDegrees.existsUnique_unit_scalarHom_comp
     ∃! c : Rˣ, scalarHom E (c : R) ≫ i.hom = j.hom :=
   (bijective_scalarAut_iff_existsUnique E i).mp (hs.bijective_scalarAut hrI hd) j
 
-/-- On an arbitrary affine base, the fppf isomorphism locus of the two connections
-is defined by a unique finitely generated ideal. The rank, degree and invariant
-subspace conditions are fiberwise. No global presentation of relative Hom is needed. -/
-theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
+/-- On an arbitrary affine base, if `F` has positive fiber rank and every nonzero
+geometric-fiber horizontal map `E → F` is an isomorphism, then the fppf isomorphism
+locus is defined by a unique finitely generated ideal. No global presentation of
+relative Hom is needed. -/
+theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_isIso_of_ne_zero
     (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
-    (hr : ∀ p, fiberRank E.sheaf p ≤ fiberRank F.sheaf p)
-    (hd : ∀ p, 0 < fiberDegree E.sheaf p)
-    (hle : ∀ p, fiberDegree F.sheaf p ≤ fiberDegree E.sheaf p)
-    (hs : HasNonpositiveGeometricInvariantDegrees q E)
-    (hs' : HasNonpositiveGeometricInvariantDegrees q F) :
+    (hp : ∀ p, 0 < fiberRank F.sheaf p)
+    (hi : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K]
+      (f : D(K).obj E ⟶ D(K).obj F), f ≠ 0 → IsIso f) :
     ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocallyIsomorphic q E F) := by
   let Iso := fun (T : Type u) [CommRing T] [Algebra R T] ↦ Nonempty (D(T).obj E ≅ D(T).obj F)
   suffices hh : ∃ J : Ideal R, J.FG ∧ ∀ (T : Type u) [CommRing T] [Algebra R T],
@@ -253,10 +252,7 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
   · exact fun T _ _ B _ _ _ _ ↦ nonempty_iso_qShiftPullback_of_tower q E F T B
   intro x
   obtain ⟨U, hx, hu, J, hfg, hj, -⟩ :=
-    exists_isAffineOpen_isomorphism_and_scalar (E := E) (F := F) hrI
-      (fun p ↦ (Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
-        (hd p).ne')).trans_le (hr p))
-      (fun K _ _ _ f ↦ (hs.at K).isIso_of_ne_zero (hs'.at K) (hr _) (hd _) (hle _) f) x
+    exists_isAffineOpen_isomorphism_and_scalar (E := E) (F := F) hrI hp hi x
   refine ⟨U, hx, hu, ?_⟩
   let A := Γ(Spec (.of R), U)
   let : Algebra R A := (Spec.preimage hu.fromSpec).hom.toAlgebra
@@ -265,6 +261,22 @@ theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
   exact (fppfLocallyIsomorphic_iff q E F T).symm.trans
     ((fppfLocallyIsomorphic_qShiftPullback_iff q E F A T).symm.trans
       (Ideal.CutsOutOn.self_iff.mp hj T))
+
+/-- On an arbitrary affine base, the fppf isomorphism locus of the two connections
+is defined by a unique finitely generated ideal. The rank, degree and invariant
+subspace conditions are fiberwise. No global presentation of relative Hom is needed. -/
+theorem existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic
+    (hrI : I.IsRelativeEffectiveCartier (projectiveLine R ↘ Spec (.of R)))
+    (hr : ∀ p, fiberRank E.sheaf p ≤ fiberRank F.sheaf p)
+    (hd : ∀ p, 0 < fiberDegree E.sheaf p)
+    (hle : ∀ p, fiberDegree F.sheaf p ≤ fiberDegree E.sheaf p)
+    (hs : HasNonpositiveGeometricInvariantDegrees q E)
+    (hs' : HasNonpositiveGeometricInvariantDegrees q F) :
+    ∃! J : Ideal R, J.FG ∧ J.CutsOutOn (FppfLocallyIsomorphic q E F) :=
+  existsUnique_fg_cutsOutOn_fppfLocallyIsomorphic_of_isIso_of_ne_zero hrI
+    (fun p ↦ (Nat.pos_of_ne_zero (mt (fiberDegree_eq_zero_of_fiberRank_eq_zero E.sheaf p)
+      (hd p).ne')).trans_le (hr p))
+    (fun K _ _ _ f ↦ (hs.at K).isIso_of_ne_zero (hs'.at K) (hr _) (hd _) (hle _) f)
 
 /-- The ideal cutting out local isomorphism extends to the corresponding ideal
 for the pulled-back connections over any coefficient algebra. -/

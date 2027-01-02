@@ -185,7 +185,7 @@ theorem bijective_scalarAut_of_bijective_scalarHom
     Function.Bijective (scalarAut E R) := by
   let a := (scalarEndEquiv E h).toMonoidHom
   have he : scalarAut E R = (Aut.unitsEndEquivAut E).toMonoidHom.comp (Units.map a) := by
-    rw [scalarAut, baseAut_eq, MonoidHom.comp_assoc, ← Units.map_comp]
+    rw [scalarAut, baseAut_def, MonoidHom.comp_assoc, ← Units.map_comp]
     rfl
   rw [he]
   exact (Aut.unitsEndEquivAut E).bijective.comp (Units.map_bijective (f := a)
