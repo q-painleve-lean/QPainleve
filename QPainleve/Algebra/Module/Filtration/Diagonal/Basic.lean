@@ -64,6 +64,14 @@ theorem independentLifts_of_surjective_filtrationDiagonal
     (fun i ↦ F i (d i)) (fun i ↦ (he i).trans inf_le_left) hs).mono
     fun i ↦ (he i).trans inf_le_right
 
+/-- Surjectivity of the diagonal depends only on the steps selected at the cut. -/
+theorem surjective_filtrationDiagonal_iff_of_eq
+    {G : ι → ℤ → Submodule K M} {c l : ι → ℤ}
+    (h : ∀ i, F i (c i) = G i (l i)) :
+    Function.Surjective (filtrationDiagonal F c) ↔ Function.Surjective (filtrationDiagonal G l) :=
+  iff_of_eq (congrArg (fun A : ι → Submodule K M ↦
+    Function.Surjective (LinearMap.pi fun i ↦ (A i).mkQ)) (funext h))
+
 end
 
 end Submodule

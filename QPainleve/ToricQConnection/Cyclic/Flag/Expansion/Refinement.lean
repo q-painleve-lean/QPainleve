@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
 public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
 import QPainleve.ToricQConnection.Cyclic.Step.Bound
 

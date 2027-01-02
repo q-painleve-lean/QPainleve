@@ -140,6 +140,25 @@ theorem IsDiagonal.chart_le {c l : ι → ℤ} (h : ∀ i, P i (c i) ≤ P i (l 
 
 end
 
+/-- A diagonal chart matches any polynomial lattice whose two charts impose
+the same positive and negative rows, even under another Laurent action. -/
+theorem IsDiagonal.coe_chart_eq_of_mem_chart_iff {ι R M : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    {A : Module R[T;T⁻¹] M} [B : Module R[T;T⁻¹] M]
+    {L : letI := A
+         (ι → ℤ) → PolynomialLattices R M}
+    (hL : @IsDiagonal ι R M _ _ _ A L P b)
+    (K : PolynomialLattices R M) (c : ι → ℤ)
+    (h₀ : ∀ x, x ∈ K.chart 0 ↔ ∀ i, 0 < b i → x ∈ P i (c i))
+    (h₁ : ∀ x, x ∈ K.chart 1 ↔ ∀ i, b i < 0 → x ∈ P i (c i)) (j : Fin 2) :
+    (letI := A
+     ((L c).chart j : Set M)) = (K.chart j : Set M) := by
+  rw [hL]
+  ext x
+  fin_cases j
+  · exact (h₀ x).symm
+  · exact (h₁ x).symm
+
 section
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
