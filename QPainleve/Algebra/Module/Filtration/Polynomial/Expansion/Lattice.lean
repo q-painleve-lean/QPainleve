@@ -11,6 +11,7 @@ import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Order.Int
 import QPainleve.Algebra.Module.Filtration.Localization
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.AdicCompletion.PrimaryComponent
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -145,11 +146,8 @@ corresponding bounds on the original module, even with coordinate torsion. -/
   have hker : LinearMap.ker (g(r)) ≤ LinearMap.range ((φ(ht hk)).restrictScalars R⟦X⟧) := by
     intro y hy
     let := isLocalizedModule_puncturedCompletion R ↥(P r)
-    obtain ⟨d, hd⟩ := IsLocalizedModule.Away.exists_of_eq (f := (g(r)).restrictScalars R[X]) z
-      (show ((g(r)).restrictScalars R[X]) y = ((g(r)).restrictScalars R[X]) 0 by
-        simpa only [LinearMap.restrictScalars_apply, _root_.map_zero] using
-          LinearMap.mem_ker.mp hy)
-    rw [smul_zero] at hd
+    obtain ⟨d, hd⟩ := (IsLocalizedModule.Away.eq_zero_iff (f := z)
+      ((g(r)).restrictScalars R[X])).mp (LinearMap.mem_ker.mp hy)
     obtain ⟨u, hu, he⟩ := exists_pow_smul_eq_zero_and_mkQ_eq_eval y hd c
     have hu_mem : u ∈ LinearMap.range (Submodule.inclusion (ht hk)) := by
       rw [range_inclusion, mem_comap, coe_subtype,
