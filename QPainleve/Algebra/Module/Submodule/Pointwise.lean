@@ -38,6 +38,20 @@ theorem zpow_smul_le_sup_of_le_smul_sup {R M G : Type*} [Semiring R] [AddCommMon
   rw [smul_sup', ← mul_smul, ← zpow_add_one] at he
   exact he.trans (sup_le_sup_left hp _)
 
+/-- If a submodule is generated modulo one translate by representatives
+stable under the translation, they generate modulo any nonnegative power. -/
+theorem le_sup_pow_smul_of_smul_le {R M G : Type*} [Semiring R] [AddCommMonoid M]
+    [Module R M] [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
+    {L P : Submodule R M} {g : G} (hp : g • P ≤ P) (h : L ≤ P ⊔ g • L) (n : ℕ) :
+    L ≤ P ⊔ g ^ n • L := by
+  refine Monotone.seq_le_seq (f := fun x : Submodule R M ↦ P ⊔ g • x)
+    (x := fun _ ↦ L) (y := fun k ↦ P ⊔ g ^ k • L)
+    (fun _ _ hle ↦ sup_le_sup_left (smul_mono_right g hle) _) n ?_ (fun _ _ ↦ h) ?_
+  · simpa only [pow_zero, one_smul] using (le_sup_right : L ≤ P ⊔ L)
+  · intro k _
+    rw [smul_sup', ← mul_smul, ← pow_succ']
+    exact sup_le le_sup_left (sup_le_sup_right hp _)
+
 /-- Semilinear maps which differ pointwise by a unit have the same image.
 The multiplier need not commute with the ground scalars. -/
 theorem map_eq_of_apply_eq_smul {R S M N C : Type*} [Semiring R] [Semiring S]

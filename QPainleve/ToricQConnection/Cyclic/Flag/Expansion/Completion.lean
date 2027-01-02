@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Completion
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 import Mathlib.Algebra.Module.PointwisePi
 import TauCeti.LinearAlgebra.Pi
 import TauCeti.RingTheory.Ideal.Operations.LinearEquiv

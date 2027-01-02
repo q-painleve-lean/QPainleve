@@ -164,14 +164,27 @@ theorem span_image_expansionStep (hz : z • Set.range f = Set.range f)
   apply f.span_image_preimage_eq_of_span_eq hz
   rw [(D.lattice k j).span_eq_top, hsp]
 
+/-- A spanning expansion detects the flag from one cut for each intermediate
+step. The cuts need not occur at the same degree. -/
+theorem eq_iff_expansionStep_eq (E : CyclicEndFlag p F m a t d L)
+    (hz : (unitX : R⸨X⸩ˣ) • Set.range f = Set.range f)
+    (hf : span R⸨X⸩ (Set.range f) = ⊤) (n : Fin (r + 1) → ℤ) :
+    D = E ↔ ∀ j, j ≠ 0 → j ≠ Fin.last r →
+      D.expansionStep f (n j) j = E.expansionStep f (n j) j := by
+  refine ⟨by rintro rfl; exact fun _ _ _ ↦ rfl, fun H ↦ ?_⟩
+  apply D.ext_of_lattice_eq
+  intro j h₀ hj
+  refine ⟨n j, ProjectiveLattice.toSubmodule_injective ?_⟩
+  rw [← D.span_image_expansionStep hz hf, ← E.span_image_expansionStep hz hf, H j h₀ hj]
+
 /-- If an equivalence records all expansion steps at one degree, its inverse
 recovers the lattices there by taking the span of each recorded step. -/
 theorem lattice_symm_of_expansionStep (hz : z • Set.range f = Set.range f)
     (hsp : span R⸨X⸩ (Set.range f) = ⊤) (k : ℤ)
-    {H : (Fin (r + 1) → Submodule R W) → Prop}
-    (e : CyclicEndFlag p F m a t d L ≃ {C // H C})
-    (he : ∀ D, (e D).val = D.expansionStep f k) (C : {C // H C}) (j : Fin (r + 1)) :
-    ((e.symm C).lattice k j).toSubmodule = span R⟦X⟧ (f '' (C.val j : Set W)) := by
+    {H : Type*} (e : CyclicEndFlag p F m a t d L ≃ H)
+    (read : H → Fin (r + 1) → Submodule R W)
+    (he : ∀ D, read (e D) = D.expansionStep f k) (C : H) (j : Fin (r + 1)) :
+    ((e.symm C).lattice k j).toSubmodule = span R⟦X⟧ (f '' (read C j : Set W)) := by
   have h := (e.symm C).span_image_expansionStep hz hsp k j
   rw [← he, e.apply_symm_apply] at h
   exact h.symm
