@@ -7,15 +7,45 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Image
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Subobject.Limits
 import TauCeti.CategoryTheory.Subobject.Limits
 
-/-! # Suprema of images under functors preserving coproducts -/
+/-! # Suprema of images of colimit cofans and functors preserving coproducts -/
 
 public noncomputable section
 
 open CategoryTheory.Limits
 
 universe w w'
+
+namespace CategoryTheory.Subobject
+
+/-- The images of the injections of any colimit cofan have `⊤` as least upper bound. -/
+theorem isLUB_imageSubobject_cofan_top {C : Type*} [Category* C]
+    {I : Type*} {X : I → C} {c : Cofan X} (hc : IsColimit c) [∀ i, HasImage (c.inj i)] :
+    IsLUB (Set.range fun i ↦ imageSubobject (c.inj i)) ⊤ := by
+  have (i : I) : HasImage (c.inj i ≫ 𝟙 c.pt) := by
+    rw [Category.comp_id]; infer_instance
+  have h := isLUB_imageSubobject_cofan hc (𝟙 c.pt)
+  simp only [Category.comp_id] at h
+  rwa [imageSubobject_mono, ← top_eq_id] at h
+
+/-- The images of the coproduct injections have `⊤` as least upper bound. -/
+theorem isLUB_imageSubobject_sigmaι_top {C : Type*} [Category* C]
+    {I : Type*} (X : I → C) [HasCoproduct X] [∀ i, HasImage (Sigma.ι X i)] :
+    IsLUB (Set.range fun i ↦ imageSubobject (Sigma.ι X i)) ⊤ := by
+  have (i : I) : HasImage ((Cofan.mk (∐ X) (Sigma.ι X)).inj i) := by
+    rw [cofan_mk_inj]; infer_instance
+  exact isLUB_imageSubobject_cofan_top (coproductIsCoproduct X)
+
+/-- The images of the coproduct injections join to the top subobject. -/
+@[simp] theorem iSup_imageSubobject_sigmaι_eq_top {C : Type*} [Category* C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] [HasImages C]
+    {I : Type*} (X : I → C) [HasCoproduct X] :
+    ⨆ i, imageSubobject (Sigma.ι X i) = ⊤ :=
+  (isLUB_imageSubobject_sigmaι_top X).iSup_eq
+
+end CategoryTheory.Subobject
 
 namespace CategoryTheory.Functor
 

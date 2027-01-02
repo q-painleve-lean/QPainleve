@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.AffineSections
 import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Affine.Range
+import QPainleve.AlgebraicGeometry.Spec
 
 /-! # Images of quasi-coherent subobjects under affine base change -/
 
@@ -18,6 +19,28 @@ open CategoryTheory TauCeti.AlgebraicGeometry
 open CategoryTheory.Limits hiding pullback
 
 universe u
+
+namespace CategoryTheory.Subobject
+
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+/-- The canonical base-change isomorphism carries the scalar extension of the
+section image of a quasi-coherent subobject onto the section image of its
+pullback. -/
+@[simp↓] theorem map_baseChange_range_arrow_eq_range_pulled
+    {R : CommRingCat.{u}} {M : (Spec R).Modules}
+    [M.IsQuasicoherent] (V : Subobject M) [(V : (Spec R).Modules).IsQuasicoherent]
+    {A : CommRingCat.{u}} (φ : R ⟶ A) :
+    let := φ.hom.toAlgebra
+    ((LinearMap.range (moduleSpecΓFunctor.map V.arrow).hom).baseChange A).map
+        (φ.moduleSpecΓPullbackIso M).hom.hom =
+      LinearMap.range (moduleSpecΓFunctor.map (pulled (Spec.map φ) V).arrow).hom := by
+  let := φ.hom.toAlgebra
+  rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, pulled_eq_imageSubobject,
+    range_moduleSpecΓFunctor_imageSubobject_arrow]
+  exact φ.map_range_moduleSpecΓPullback V.arrow
+
+end CategoryTheory.Subobject
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -42,28 +65,15 @@ theorem iInf_baseChange_eq_bot_iff_pulled (hU : ∀ i, (U i : (Spec R).Modules).
   rw [← e.injective.eq_iff, e.map_bot, e.map_iInf]
   refine iff_of_eq (congrArg (fun p ↦ p = ⊥) (iInf_congr fun i ↦ ?_))
   have := hU i
-  change (letI := φ.hom.toAlgebra; ((S (U i)).baseChange A).map
-      (φ.moduleSpecΓPullbackIso M).hom.hom) =
-    S (pulled (Spec.map φ) (U i))
-  rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, φ.map_range_moduleSpecΓPullback,
-    pulled_eq_imageSubobject, range_moduleSpecΓFunctor_imageSubobject_arrow]
+  exact (U i).map_baseChange_range_arrow_eq_range_pulled φ
 
 /-- For a fixed test ring, giving a morphism of spectra amounts to
 specifying its algebra structure on the linear side. -/
 theorem forall_iInf_range_pulled_eq_bot_iff
     (hU : ∀ i, (U i : (Spec R).Modules).IsQuasicoherent) (A : CommRingCat.{u}) :
     (∀ g : Spec A ⟶ Spec R, (⨅ i, S (pulled g (U i))) = ⊥) ↔
-      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ := by
-  constructor
-  · intro h _
-    let φ : R ⟶ A := CommRingCat.ofHom (algebraMap R A)
-    have H := (iInf_baseChange_eq_bot_iff_pulled hU φ).mpr (h _)
-    have ha : φ.hom.toAlgebra = ‹Algebra R A› := toAlgebra_algebraMap
-    rwa [ha] at H
-  · intro h x
-    let := (Spec.preimage x).hom.toAlgebra
-    rw [← Spec.map_preimage x]
-    exact (iInf_baseChange_eq_bot_iff_pulled hU (Spec.preimage x)).mp h
+      ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ :=
+  forall_specHom_iff_forall_algebra fun φ ↦ (iInf_baseChange_eq_bot_iff_pulled hU φ).symm
 
 /-- When the target spectrum has at most one point, vanishing of the pulled-back
 intersection is equivalent to vanishing of the base-changed section intersection. -/
