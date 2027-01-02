@@ -7,138 +7,241 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Basic
-import QPainleve.Algebra.QuantumTorus.PrincipalParts.Basic
+import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
+import TauCeti.Algebra.Module.Equiv.Basic
+import QPainleve.ToricQConnection.Cyclic.Step.Approximation
 
 /-!
-# Recovering the projective cyclic flag from a Laurent refinement
+# Recovering a cyclic end flag from the torus
 
-For a spanning expansion intertwining the two operators, a scalar flag on
-any single graded piece is equivalent to the entire projective end flag.
-At infinity, ambient degree `n` reads local degree `n + m`. In either chart
-the corresponding complete lattices are the power series spans of the
-images of the scalar flag.
+Fix the ambient projective lattice and its cyclic step. An equivariant
+expansion hitting the first cyclic quotient identifies cyclic end flags with
+ordered scalar flags at any chosen integer degree of the ray. At infinity
+the degree on the formal chain is one period ahead of the ray degree.
 -/
 
 public noncomputable section
 
-open scoped LaurentSeries PowerSeries Pointwise
+open scoped PowerSeries LaurentSeries Pointwise
 open TauCeti TauCeti.LaurentSeries QPainleve.LaurentSeries Submodule
-open QPainleve.IntegralTorus LinearMap.GeneralLinearGroup
+open LinearEquiv LinearMap.GeneralLinearGroup QPainleve.IntegralTorus
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
-    [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+namespace QPainleve.ToricQConnection
+
+variable {R W M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module R⟦X⟧ M] [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
+    {m r : ℕ} {a : ℤ} {p : Rˣ} {F : M ≃ₗ[R] M}
+    {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
 
 attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
-namespace QPainleve.ToricQConnection.CyclicEndFlag
-
-variable {q : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
-    {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    {W : Type*} [AddCommGroup W] [Module R W]
-
-open Operators
-
-variable {B : Operators q (Module.End R W)} {f : W →ₗ[R] M} {u v : ℤ}
+variable {q : Rˣ}
 
 local notation "z" => coordinate R M
-local notation "P" => L.toSubmodule.restrictScalars R
-local notation "T" => (z ^ u * F ^ v)
 
-variable (hm : 0 < m) (c : HasCyclicStep (coordinate R M) F m a u v
-    (L.toSubmodule.restrictScalars R)) (hsp : span R⸨X⸩ (Set.range f) = ⊤)
+variable {u v : ℤ}
+
+local notation "T" => (z ^ u * F ^ v)
+local notation "P" => L.toSubmodule.restrictScalars R
+
+namespace CyclicEndFlag
+
+variable [AddCommGroup W] [Module R W] {B : Operators q (Module.End R W)} {f : W →ₗ[R] M}
+
+local notation "Y" => toLinearEquiv B.F
+
+local notation "X" => toLinearEquiv B.X
 
 section Zero
 
-variable (hF : ∀ b : R⸨X⸩, ∀ x, F (b • x) = rescale q b • F x)
-local notation "A" => ofRescale hF (zpow_one q)
-variable (hf : f ∈ B.intertwiners (ofRescale hF (zpow_one q)))
-    (t : Fin r → R) (d : Fin r → ℕ)
+variable (t : Fin r → R) (d : Fin r → ℕ) (hm : 0 < m)
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale q c • F x)
+    (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M) • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (coordinate R M ^ u * F ^ v) • L.toSubmodule.restrictScalars R ⊔ f.range)
 
-/-- At zero the global and local degree indices coincide. A scalar refinement
-at any degree suffices to reconstruct the projective flag. -/
-def zeroEquiv (n : ℤ) : CyclicEndFlag q F m a t d L ≃
-    {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
-      ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C} := by
-  have hc : HasCyclicStep (toLinearEquiv (A).X) (toLinearEquiv (A).F) m a u v P := by
-    simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one] using c
-  let e := zeroExpansionEquiv t d hf hc
-    (le_top.trans_eq (Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-      hf (unitX_smul_range_of_mem_intertwiners hf (by decide))
-      hsp L.span_eq_top u v).symm) n
-  refine (stageEquiv hm hF t d c.bezout).trans
-    ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
+/-- Scalar flags on any ray grade at zero classify projective cyclic
+end flags on the given lattice. -/
+def zeroEquiv (hm : 0 < m)
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale q c • F x)
+    (c : HasCyclicStep z F m a u v P) (hX : ∀ w, f (X • w) = z • f w)
+    (hY : ∀ w, f (Y • w) = F • f w) (hd : P ≤ T • P ⊔ f.range) (n : ℤ) :
+    CyclicEndFlag q F m a t d L ≃
+      {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
+        ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C} := by
+  let A := Operators.ofRescale hF (zpow_one q)
+  have hi : f ∈ B.intertwiners A := by
+    rw [Operators.mem_intertwiners_ofRescale_iff hF (zpow_one q), zpow_one]
+    exact ⟨hX, hY⟩
+  have hc : HasCyclicStep (toLinearEquiv A.X) (toLinearEquiv A.F) m a u v P := by
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one] using c
+  have hl : P ≤ ((toLinearEquiv A.X) ^ u * toLinearEquiv A.F ^ v) • P ⊔ f.range := by
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one] using hd
+  refine (stageEquiv (L := L) hm hF t d c.bezout).trans
+    ((Equiv.subtypeEquivRight ?_).trans ((Operators.zeroExpansionEquiv t d hi hc hl n).trans
+      (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C
-    simp only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_one]
+    simp only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_one]
 
-@[simp] theorem zeroEquiv_apply (n : ℤ) (D : CyclicEndFlag q F m a t d L) :
-    (zeroEquiv hm c hsp hF hf t d n D).val = D.expansionStep f n := by
+@[simp] theorem zeroEquiv_apply (n : ℤ)
+    (D : CyclicEndFlag q F m a t d L) :
+    (zeroEquiv t d hm hF c hX hY hd n D).val = D.expansionStep f n := by
   funext j
+  rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
+    ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [zeroEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
-    zeroExpansionEquiv_apply, stageEquiv_apply, toLinearEquiv_ofRescale_X,
-    toLinearEquiv_ofRescale_F, zpow_one, expansionStep_eq_comap,
-    D.restrictScalars_lattice c.bezout]
+    Operators.zeroExpansionEquiv_apply, Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_one]
 
-/-- The inverse equivalence at zero takes the power series span at the tested degree. -/
+@[simp] theorem zeroEquiv_symm_apply (n : ℤ)
+    (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
+        ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
+    (((zeroEquiv t d hm hF c hX hY hd n).symm C).stage j).toSubmodule.restrictScalars R =
+      T ^ (-n) • (T ^ (n + 1) • P ⊔ (C.val j).map f) := by
+  simp only [zeroEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply,
+    Equiv.subtypeEquivRight_symm_apply,
+    Operators.zeroExpansionEquiv_symm_apply,
+    Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_one]
+
+/-- Recover the translated lattice by spanning the corresponding torus step. -/
 @[simp↓] theorem lattice_zeroEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
-      ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
-    (((zeroEquiv hm c hsp hF hf t d n).symm C).lattice n j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val j : Set W)) :=
-  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
-    hsp n
-    (zeroEquiv hm c hsp hF hf t d n) Subtype.val
-    (zeroEquiv_apply hm c hsp hF hf t d n) C j
+        ((T ^ (n + 1) • P).comap f) ((T ^ n • P).comap f) C}) (j) :
+    (((zeroEquiv t d hm hF c hX hY hd n).symm C).lattice n j).toSubmodule =
+      span R⟦X⟧ (f '' (C.val j : Set W)) := by
+  have hz := (toLinearEquiv B.X).map_range_of_intertwine z f f hX
+  have hf : span R⸨X⸩ (Set.range f) = ⊤ := by
+    rw [← LinearMap.coe_range]
+    exact c.span_eq_top_of_stable_generators (mul_coordinate hF) hz
+      ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
+  exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf n
+    (zeroEquiv t d hm hF c hX hY hd n) Subtype.val
+    (zeroEquiv_apply t d hm hF c hX hY hd n) C j
+
+variable {t d}
+
+/-- The ordered scalar flag on the positive ray is intrinsic.
+No choice of degree-one parameter appears in the statement. -/
+theorem isScalarFlag_lift_Z_expansionStep_zero (D : CyclicEndFlag q F m a t d L)
+    (hX : ∀ w, f (X • w) = z • f w) (hY : ∀ w, f (Y • w) = F • f w)
+    (hd : P ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
+    IsScalarFlag (B.lift (Z q (-a, m))) (fun i ↦ (↑(q ^ n) : R) * t i) d
+      (D.expansionStep f (n + 1) (Fin.last r)) (D.expansionStep f n (Fin.last r))
+      (D.expansionStep f n) := by
+  obtain ⟨u, v, h⟩ := D.flag
+  rw [h.flag.first] at hd
+  have he := zeroEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
+  have hc := (zeroEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
+  rw [he] at hc
+  rw [D.expansionStep_last f h.cyclic.bezout,
+    D.expansionStep_last f h.cyclic.bezout]
+  exact hc
 
 end Zero
 
 section Infinity
 
-variable (hF : ∀ b : R⸨X⸩, ∀ x, F (b • x) = rescale q⁻¹ b • F x)
+variable (t : Fin r → Rˣ) (d : Fin r → ℕ) (hm : 0 < m)
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale q⁻¹ c • F x)
+    (c : HasCyclicStep (coordinate R M) F m a u v (L.toSubmodule.restrictScalars R))
+    (hX : ∀ w, f (toLinearEquiv B.X • w) = (coordinate R M)⁻¹ • f w)
+    (hY : ∀ w, f (toLinearEquiv B.F • w) = F • f w)
+    (hd : L.toSubmodule.restrictScalars R ≤
+      (coordinate R M ^ u * F ^ v) • L.toSubmodule.restrictScalars R ⊔ f.range)
 
-local notation "A" => ofRescale hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))
-variable (hf : f ∈ B.intertwiners (ofRescale hF (Eq.trans (zpow_neg_one q⁻¹) (inv_inv q))))
-    (t : Fin r → Rˣ) (d : Fin r → ℕ)
-
-/-- At infinity the global degree `n` corresponds to local degree `n + m`.
-This shift gives the same graded values as at zero, with the original labels. -/
-def inftyEquiv (n : ℤ) : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
-    {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
-      ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
-  have hc : HasCyclicStep (toLinearEquiv (A).X)⁻¹ (toLinearEquiv (A).F) m a u v P := by
-    simpa only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
-      using c
-  have hd := Operators.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-    hf (unitX_smul_range_of_mem_intertwiners hf (by decide))
-    hsp L.span_eq_top (-u) v
-  rw [zpow_neg, ← inv_zpow] at hd
-  let e := inftyExpansionEquiv t d hf hc (le_top.trans_eq hd.symm) n
-  refine (stageEquiv hm hF _ d c.bezout).trans
-    ((Equiv.subtypeEquivRight ?_).trans (e.trans (Equiv.subtypeEquivRight ?_)))
+/-- The negative ray starts at the lattice multiplied by the inverse global
+coordinate. Its normalized boundary values are read in the original order. -/
+def inftyEquiv (hm : 0 < m)
+    (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale q⁻¹ c • F x)
+    (c : HasCyclicStep z F m a u v P) (hX : ∀ w, f (X • w) = z⁻¹ • f w)
+    (hY : ∀ w, f (Y • w) = F • f w) (hd : P ≤ T • P ⊔ f.range) (n : ℤ) :
+    CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L ≃
+      {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
+        ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C} := by
+  let A := Operators.ofRescale hF ((zpow_neg_one q⁻¹).trans (inv_inv q))
+  have hi : f ∈ B.intertwiners A := by
+    rw [Operators.mem_intertwiners_ofRescale_iff hF ((zpow_neg_one q⁻¹).trans (inv_inv q)),
+      zpow_neg_one]
+    exact ⟨hX, hY⟩
+  have hc : HasCyclicStep (toLinearEquiv A.X)⁻¹ (toLinearEquiv A.F) m a u v P := by
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv] using c
+  have hl : P ≤ ((toLinearEquiv A.X)⁻¹ ^ u * toLinearEquiv A.F ^ v) • P ⊔ f.range := by
+    simpa only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv] using hd
+  refine (stageEquiv (L := L) hm hF (fun i ↦ ↑(t i)⁻¹) d c.bezout).trans
+    ((Equiv.subtypeEquivRight ?_).trans ((Operators.inftyExpansionEquiv t d hi hc hl n).trans
+      (Equiv.subtypeEquivRight ?_)))
   all_goals
     intro C
-    simp only [toLinearEquiv_ofRescale_X, toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
+    simp only [A, Operators.toLinearEquiv_ofRescale_X,
+      Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
 @[simp] theorem inftyEquiv_apply (n : ℤ)
     (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L) :
-    (inftyEquiv hm c hsp hF hf t d n D).val = D.expansionStep f (n + m) := by
+    (inftyEquiv t d hm hF c hX hY hd n D).val = D.expansionStep f (n + m) := by
   funext j
+  rw [expansionStep_eq_comap, D.restrictScalars_lattice c.bezout,
+    ← stageEquiv_apply hm hF _ _ c.bezout]
   simp only [inftyEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
-    inftyExpansionEquiv_apply, stageEquiv_apply, toLinearEquiv_ofRescale_X,
-    toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv, expansionStep_eq_comap,
-    D.restrictScalars_lattice c.bezout]
+    Operators.inftyExpansionEquiv_apply, Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
 
-/-- At infinity the power series span recovers the shifted lattice. -/
+@[simp] theorem inftyEquiv_symm_apply (n : ℤ)
+    (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
+        ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
+    (((inftyEquiv t d hm hF c hX hY hd n).symm C).stage j).toSubmodule.restrictScalars R =
+      T ^ (-(n + m)) • (T ^ (n + m + 1) • P ⊔ (C.val j).map f) := by
+  simp only [inftyEquiv, Equiv.symm_trans_apply, stageEquiv_symm_apply,
+    Equiv.subtypeEquivRight_symm_apply,
+    Operators.inftyExpansionEquiv_symm_apply,
+    Operators.toLinearEquiv_ofRescale_X,
+    Operators.toLinearEquiv_ofRescale_F, zpow_neg_one, inv_inv]
+
+/-- Recover the translated lattice by spanning the corresponding torus step. -/
 @[simp↓] theorem lattice_inftyEquiv_symm (n : ℤ)
     (C : {C // IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
-      ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
-    (((inftyEquiv hm c hsp hF hf t d n).symm C).lattice (n + m) j).toSubmodule =
-      span R⟦X⟧ (f '' (C.val j : Set W)) :=
-  lattice_symm_of_expansionStep (unitX_smul_range_of_mem_intertwiners hf (by decide))
-    hsp (n + m)
-    (inftyEquiv hm c hsp hF hf t d n) Subtype.val
-    (inftyEquiv_apply hm c hsp hF hf t d n) C j
+        ((T ^ (n + m + 1) • P).comap f) ((T ^ (n + m) • P).comap f) C}) (j) :
+    (((inftyEquiv t d hm hF c hX hY hd n).symm C).lattice (n + m) j).toSubmodule =
+      span R⟦X⟧ (f '' (C.val j : Set W)) := by
+  have hz := (inv_smul_eq_iff.mp (show z⁻¹ • f.range = f.range from
+      (toLinearEquiv B.X).map_range_of_intertwine z⁻¹ f f hX)).symm
+  have hf : span R⸨X⸩ (Set.range f) = ⊤ := by
+    rw [← LinearMap.coe_range]
+    exact c.span_eq_top_of_stable_generators (mul_coordinate hF) hz
+      ((toLinearEquiv B.F).map_range_of_intertwine F f f hY) hd
+  exact lattice_symm_of_expansionStep (f.coordinate_smul_range_eq_iff.mp hz) hf (n + m)
+    (inftyEquiv t d hm hF c hX hY hd n) Subtype.val
+    (inftyEquiv_apply t d hm hF c hX hY hd n) C j
+
+variable {t d}
+
+/-- The ordered scalar flag on the negative ray is intrinsic.
+No choice of degree-one parameter appears in the statement. -/
+theorem isScalarFlag_lift_Z_expansionStep_infty (D : CyclicEndFlag q⁻¹ F m a (fun i ↦ ↑(t i)⁻¹) d L)
+    (hX : ∀ w, f (X • w) = z⁻¹ • f w) (hY : ∀ w, f (Y • w) = F • f w)
+    (hd : P ≤ (D.stage 0).toSubmodule.restrictScalars R ⊔ f.range) (n : ℤ) :
+    IsScalarFlag (B.lift (Z q (-a, -(m : ℤ)))) (fun i ↦ (↑(q ^ n) : R) * ↑(t i)) d
+      (D.expansionStep f (n + 1 + m) (Fin.last r)) (D.expansionStep f (n + m) (Fin.last r))
+      (D.expansionStep f (n + m)) := by
+  obtain ⟨u, v, h⟩ := D.flag
+  rw [h.flag.first] at hd
+  have he := inftyEquiv_apply t d D.m_pos D.semilinear h.cyclic hX hY hd n D
+  have hc := (inftyEquiv t d D.m_pos D.semilinear h.cyclic hX hY hd n D).property
+  rw [he] at hc
+  rw [add_right_comm n 1 (m : ℤ), D.expansionStep_last f h.cyclic.bezout,
+    D.expansionStep_last f h.cyclic.bezout]
+  exact hc
 
 end Infinity
 
-end QPainleve.ToricQConnection.CyclicEndFlag
+end CyclicEndFlag
+
+end QPainleve.ToricQConnection

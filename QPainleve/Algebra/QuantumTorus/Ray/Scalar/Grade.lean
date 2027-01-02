@@ -55,15 +55,15 @@ local notation "quot(" hP "," n "," t "," d ")" => Subquotient.scalarFlagEquiv B
 
 /-- Pass to the grade of an ordered row. -/
 def gradeFlag (H : IsRayScalarFlag α w P t d C) (n : ℤ) :
-    H.isRayEquivariant.GradeFlag t d n :=
-  (quot(H.isRayEquivariant,n,t,d) (Set.nonempty_Icc.mp ⟨_, (H.flag n).mem_Icc 0⟩)).symm
+    H.row_equivariant.GradeFlag t d n :=
+  (quot(H.row_equivariant,n,t,d) (H.antitone (Int.le_add_one (le_refl n)))).symm
     ⟨C n, H.flag n⟩
 
 @[simp] theorem intermediate_gradeFlag (H : IsRayScalarFlag α w P t d C)
     (n : ℤ) (j : Fin (r + 1)) :
     Subquotient.intermediate (P n) (P (n + 1)) ((H.gradeFlag n).val j) = C n j := by
   rw [gradeFlag, ← Subquotient.scalarFlagEquiv_apply
-    (Set.nonempty_Icc.mp ⟨_, (H.flag n).mem_Icc 0⟩), Equiv.apply_symm_apply]
+    (H.antitone (Int.le_add_one (le_refl n))), Equiv.apply_symm_apply]
 
 /-- On a primitive ray the flag on one quotient determines and realizes
 the entire refinement, with no restriction on the chosen degree. -/

@@ -45,17 +45,27 @@ structure IsRayScalarFlag (α : OrientedTorus o h q →ₐ[R] Module.End R W) (w
 
 namespace IsRayScalarFlag
 
-/-- The ambient row of an ordered refinement is itself ray-equivariant. -/
-theorem isRayEquivariant {α : OrientedTorus o h q →ₐ[R] Module.End R W} {w : N}
-    {P : ℤ → Submodule R W} {t : Fin r → R} {d : Fin r → ℕ}
-    {C : ℤ → Fin (r + 1) → Submodule R W} (H : IsRayScalarFlag α w P t d C) :
-    IsRayEquivariant α w P := by
-  have h : (fun k ↦ C k (Fin.last r)) = P := funext fun k ↦ (H.flag k).last
-  exact h ▸ H.equivariant (Fin.last r)
-
 variable {α : OrientedTorus o h q →ₐ[R] Module.End R W} {w : N}
     {P : ℤ → Submodule R W} (hw : IsPrimitive w) (hP : IsRayEquivariant α w P)
     (t : Fin r → R) (d : Fin r → ℕ) (n : ℤ)
+
+section
+
+variable {t d} {C : ℤ → Fin (r + 1) → Submodule R W} (H : IsRayScalarFlag α w P t d C)
+
+include H
+
+/-- The upper endpoints form an equivariant row. -/
+theorem row_equivariant : IsRayEquivariant α w P := by
+  simpa only [fun n ↦ (H.flag n).last] using H.equivariant (Fin.last r)
+
+/-- The endpoints of the ordered flags force the row to be decreasing. -/
+theorem antitone : Antitone P := by
+  apply antitone_int_of_succ_le
+  intro i
+  exact le_trans ((H.flag i).mem_Icc 0).1 ((H.flag i).mem_Icc 0).2
+
+end
 
 local notation "H(" k "," C ")" => IsScalarFlag (α β(w))
   (fun i ↦ Units.val (q ^ k) * t i) d (P (k + 1)) (P k) C

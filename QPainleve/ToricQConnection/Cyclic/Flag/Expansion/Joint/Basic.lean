@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Preimage
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
+import QPainleve.LinearAlgebra.Pi.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.PeriodRank
 import TauCeti.LinearAlgebra.Pi
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Simultaneous
@@ -53,6 +55,11 @@ theorem jointPreimage_def (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
     jointPreimage D f k j = (Submodule.pi Set.univ (fun i ↦ step(i,k,j))).comap f := by
   rw [jointPreimage]
 
+/-- A joint bound is the intersection of the individual ray bounds. -/
+theorem jointPreimage_eq_iInf_expansionStep (k : ι → ℤ) (j : ∀ i, Fin (r i + 1)) :
+    jointPreimage D f k j = ⨅ i, (D i).expansionStep (LinearMap.proj i ∘ₗ f) (k i) (j i) := by
+  simp only [jointPreimage_def, Submodule.comap_pi_eq_iInf, ← expansionStep_eq_comap]
+
 @[simp] theorem mem_jointPreimage {k : ι → ℤ} {j : ∀ i, Fin (r i + 1)} {w : W} :
     w ∈ jointPreimage D f k j ↔ ∀ i, f w i ∈ (D i).lattice (k i) (j i) := by
   simp [jointPreimage, Submodule.mem_comap, Submodule.mem_pi]
@@ -71,6 +78,68 @@ theorem jointPreimage_mono
     (h : ∀ i, (D i).lattice (l i) (s i) ≤ (E i).lattice (k i) (j i)) :
     jointPreimage D f l s ≤ jointPreimage E f k j :=
   fun _ hw ↦ (mem_jointPreimage E f).mpr fun i ↦ h i ((mem_jointPreimage D f).mp hw i)
+
+end
+
+section
+
+variable (k : ι → ℤ) (j : ∀ i, Fin (r i + 1))
+
+local notation "π(" i ")" => (LinearMap.proj i ∘ₗ f)
+
+/-- Joint separation can be checked on the combined expansion. -/
+@[simp↓] theorem iInf₂_expansionStep :
+    (⨅ i, ⨅ n : ℤ, (D i).expansionStep π(i) (n + k i) (j i)) = LinearMap.ker f := by
+  have he (i : ι) : (⨅ n : ℤ, (D i).expansionStep π(i) (n + k i) (j i)) = LinearMap.ker π(i) :=
+    (Equiv.iInf_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
+      ((D i).iInf_expansionStep π(i) (j i))
+  simp only [he]
+  exact (LinearMap.ker_pi (fun i ↦ π(i))).symm
+
+/-- It suffices to raise all degrees simultaneously. -/
+@[simp↓] theorem iInf_jointPreimage :
+    (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = LinearMap.ker f := by
+  simp only [jointPreimage_eq_iInf_expansionStep]
+  rw [iInf_comm]
+  exact iInf₂_expansionStep D f k j
+
+/-- For finitely many rays, lowering all bounds together exhausts the source,
+including when some bounds cut out intermediate steps of a flag. -/
+@[simp↓] theorem iSup_jointPreimage [Finite ι] :
+    (⨆ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = ⊤ := by
+  let P (n : ℤᵒᵈ) (i : ι) := (D i).expansionStep π(i) (OrderDual.ofDual n + k i) (j i)
+  have ha : Monotone P :=
+    fun _ _ h i ↦ (D i).expansionStep_antitone π(i) (j i) (add_le_add_left h _)
+  have he (i : ι) : (⨆ n, P n i) = ⊤ :=
+    (Equiv.iSup_comp (g := fun n ↦ (D i).expansionStep π(i) n (j i)) (Equiv.addRight (k i))).trans
+      ((D i).iSup_expansionStep π(i) (j i))
+  simp only [jointPreimage_eq_iInf_expansionStep]
+  change (⨆ n, ⨅ i, P n i) = ⊤
+  rw [iSup_iInf_eq_iInf_iSup_of_monotone ha]
+  simp [he]
+
+/-- Raising all cuts together shrinks the space of bounded sections. -/
+theorem jointPreimage_add_antitone :
+    Antitone fun n : ℤ ↦ jointPreimage D f (fun i ↦ n + k i) j :=
+  fun _ _ h ↦ jointPreimage_mono D f D fun i ↦
+    (D i).lattice_left_antitone (j i) (add_le_add_left h _)
+
+/-- A single degree shift suffices to bound the poles of a section. -/
+theorem exists_mem_jointPreimage_add [Finite ι] (w : W) :
+    ∃ n : ℤ, w ∈ jointPreimage D f (fun i ↦ n + k i) j :=
+  (mem_iSup_of_directed _ (jointPreimage_add_antitone D f k j).directed_le).mp
+    (by rw [iSup_jointPreimage]; exact mem_top)
+
+end
+
+section
+
+variable {p' : ι → Rˣ} {F' : ∀ i, M i ≃ₗ[R] M i}
+    {m' r' : ι → ℕ} {a' : ι → ℤ}
+    {t' : ∀ i, Fin (r' i) → R} {d' : ∀ i, Fin (r' i) → ℕ}
+    {L' : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (E : ∀ i, CyclicEndFlag (p' i) (F' i) (m' i) (a' i) (t' i) (d' i) (L' i))
+    {l k : ι → ℤ} {s : ∀ i, Fin (r i + 1)} {j : ∀ i, Fin (r' i + 1)}
 
 /-- A spanning expansion detects inclusion between bounds from different
 families, even when the flag lengths and the reference lattices differ. -/

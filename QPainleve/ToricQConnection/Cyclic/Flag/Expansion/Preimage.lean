@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Laurent.Expansion
 public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
-import QPainleve.Order.Filter.NegativeStep
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
@@ -17,15 +15,12 @@ import TauCeti.RingTheory.AdicCompletion.Finite
 
 Every stage is indexed in the local parameter. The pullbacks exhaust the
 source, and the common intersection is precisely the kernel of expansion.
-Each normalized global character transports all stages, including the
-intermediate ones, by its signed degree.
 -/
 
 public noncomputable section
 
 open scoped LaurentSeries PowerSeries Pointwise
 open TauCeti TauCeti.LaurentSeries QPainleve.LaurentSeries Submodule
-open QPainleve.IntegralTorus LinearMap.GeneralLinearGroup
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
     [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
@@ -34,7 +29,7 @@ attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
 
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
-variable {p q : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
+variable {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
     {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
     {W : Type*} [AddCommMonoid W] [Module R W]
 
@@ -64,6 +59,12 @@ theorem expansionStep_antitone (j : Fin (r + 1)) : Antitone fun k ↦ D.expansio
 theorem expansionStep_first (k : ℤ) :
     D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
   rw [expansionStep, expansionStep, lattice_first]
+
+-- When the flag is empty, the last index is zero and this rewrite would repeat.
+@[simp] theorem expansionStep_first_of_neZero [NeZero r] (k : ℤ) :
+    D.expansionStep f k 0 = D.expansionStep f (k + 1) (Fin.last r) := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne r)
+  exact D.expansionStep_first f k
 
 /-- The last step is the preimage of the full ray bound in any cyclic parameter. -/
 theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ) :
@@ -111,126 +112,56 @@ theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ
 section
 
 variable {f} {U : Type*} [AddCommMonoid U] [Module R U]
-    {T : W →ₗ[R] U} {g : U →ₗ[R] M} {b : ℤ}
-    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x) (n : ℤ) (j : Fin (r + 1))
+    {T : W →ₗ[R] U} {g : U →ₗ[R] M}
 
-include h
+/-- Intertwining with an ordered monomial shifts the preimage stage by
+the monomial's degree, with no injectivity or surjectivity assumption on `T`. -/
+theorem comap_expansionStep_of_intertwine {i j : ℤ}
+    (h : ∀ w, g (T w) = (coordinate R M ^ i * F ^ j) • f w) (n : ℤ) (l : Fin (r + 1)) :
+    (D.expansionStep g (n + (m * i + a * j)) l).comap T = D.expansionStep f n l := by
+  ext w
+  rw [mem_comap, expansionStep_eq_comap, expansionStep_eq_comap, mem_comap, mem_comap, h,
+    ← D.translate_eq n l i j, mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+
+/-- A surjective intertwiner translates each expansion stage by the degree
+of its monomial. -/
+theorem map_expansionStep_of_intertwine {i j : ℤ}
+    (h : ∀ w, g (T w) = (coordinate R M ^ i * F ^ j) • f w)
+    (n : ℤ) (l : Fin (r + 1)) (hT : Function.Surjective T) :
+    (D.expansionStep f n l).map T = D.expansionStep g (n + (m * i + a * j)) l := by
+  rw [← D.comap_expansionStep_of_intertwine h n l, map_comap_eq_of_surjective hT]
 
 /-- Comparison under a coordinate monomial, with no injectivity or
 surjectivity assumption on the map of sections. -/
-theorem comap_expansionStep :
+theorem comap_expansionStep {b : ℤ}
+    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x) (n : ℤ) (j : Fin (r + 1)) :
     (D.expansionStep g (n + m * b) j).comap T = D.expansionStep f n j := by
-  ext x
-  rw [mem_comap, mem_expansionStep, mem_expansionStep, h,
-    ← ProjectiveLattice.mem_toSubmodule, ← ProjectiveLattice.mem_toSubmodule,
-    lattice_add_mul_period]
-  erw [mem_pointwise_smul_iff_inv_smul_mem (g := (unitX : R⸨X⸩ˣ) ^ b), inv_smul_smul]
+  simpa only [mul_zero, add_zero] using
+    D.comap_expansionStep_of_intertwine (i := b) (j := 0)
+      (fun x ↦ by
+        simpa only [zpow_zero, mul_one, LinearEquiv.smul_def, coordinate_zpow_apply] using h x) n j
 
 /-- A surjective comparison translates the row by the corresponding
 multiple of its own period. -/
-theorem map_expansionStep (hT : Function.Surjective T) :
+theorem map_expansionStep {b : ℤ}
+    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x)
+    (n : ℤ) (j : Fin (r + 1)) (hT : Function.Surjective T) :
     (D.expansionStep f n j).map T = D.expansionStep g (n + m * b) j := by
-  rw [← D.comap_expansionStep h n j, map_comap_eq_of_surjective hT]
+  simpa only [mul_zero, add_zero] using
+    D.map_expansionStep_of_intertwine (i := b) (j := 0)
+      (fun x ↦ by
+        simpa only [zpow_zero, mul_one, LinearEquiv.smul_def, coordinate_zpow_apply] using h x)
+      n j hT
 
 end
 
-variable {f} {B : Operators q (Module.End R W)} {s : ℤ}
+variable {f}
 
-/-- The global monomial of exponents `(i,j)` shifts every preimage by
-`m * s * i + a * j` when the global coordinate is `z ^ s`. -/
-theorem characterAction_smul_expansionStep (hp : p ^ s = q)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
-    (k : ℤ) (l : Fin (r + 1)) (i j : ℤ) :
-    B.characterAction (i, j) • D.expansionStep f k l =
-      D.expansionStep f (k + (m * (s * i) + a * j)) l := by
-  let A := Operators.ofRescale D.semilinear hp
-  have ht : A.characterAction (i, j) • lat(k,l).restrictScalars R =
-      lat(k + (m * (s * i) + a * j),l).restrictScalars R := by
-    rw [Operators.characterAction_smul, Operators.toLinearEquiv_ofRescale_X,
-      Operators.toLinearEquiv_ofRescale_F, ← zpow_mul]
-    exact D.translate_eq k l (s * i) j
-  have he (w : W) : f (B.characterAction (i, j) w) = A.characterAction (i, j) (f w) := by
-    rw [Operators.characterAction_apply, Operators.characterAction_apply]
-    exact (B.mem_intertwiners_iff_semiconj_lift A f).mp hf _ w
-  ext w
-  obtain ⟨x, rfl⟩ := (B.characterAction (i, j)).surjective w
-  rw [expansionStep, expansionStep, ← ht, mem_comap, he]
-  change B.characterAction (i, j) x ∈
-    (lat(k,l).restrictScalars R |>.comap f).map (B.characterAction (i, j)).toLinearMap ↔
-    A.characterAction (i, j) (f x) ∈ (lat(k,l).restrictScalars R).map
-      (A.characterAction (i, j)).toLinearMap
-  rw [mem_map_equiv, mem_map_equiv, LinearEquiv.symm_apply_apply,
-    LinearEquiv.symm_apply_apply, mem_comap]
-
-section
-
-variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module R⟦X⟧ M'] [Module R⸨X⸩ M']
-    [IsScalarTower R R⟦X⟧ M'] [IsScalarTower R⟦X⟧ R⸨X⸩ M']
-    {F' : M' ≃ₗ[R] M'} {t' : Fin r → R} {d' : Fin r → ℕ}
-    {L' : ProjectiveLattice R⟦X⟧ R⸨X⸩ M'}
-    {W' : Type*} [AddCommMonoid W'] [Module R W']
-    {f' : W' →ₗ[R] M'} {B' : Operators q (Module.End R W')}
-
-/-- An intertwiner taking one expansion step bijectively onto the
-corresponding step does so at the same flag position in every degree
-differing by a character degree. -/
-theorem bijOn_expansionStep_of_bijOn_expansionStep
-    (D' : CyclicEndFlag p F' m a t' d' L') (hp : p ^ s = q)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
-    (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
-    {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
-    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l))
-    {k : ℤ} (hk : k - n ∈ Set.range (degree ((m : ℤ) * s, a))) :
-    Set.BijOn u (D.expansionStep f k l) (D'.expansionStep f' k l) := by
-  obtain ⟨⟨x, y⟩, hxy⟩ := hk
-  have he : n + (m * (s * x) + a * y) = k := by
-    rw [degree_apply] at hxy
-    linarith
-  have hc (w : W) : B'.characterAction (x, y) (u w) = u (B.characterAction (x, y) w) := by
-    rw [Operators.characterAction_apply, Operators.characterAction_apply]
-    exact ((B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w).symm
-  rw [← he, ← D.characterAction_smul_expansionStep hp hf n l x y,
-    ← D'.characterAction_smul_expansionStep hp hf' n l x y]
-  apply (Set.bijOn_comp_iff (B.characterAction (x, y)).injective.injOn).mp
-  exact (((B'.characterAction (x, y)).injective.bijOn_image).comp hb).congr fun w _ ↦ hc w
-
-/-- Bijectivity of an intertwiner on a single expansion step implies
-bijectivity on the entire source module whenever the character degree
-map is nonzero. -/
-theorem bijective_of_bijOn_expansionStep
-    (D' : CyclicEndFlag p F' m a t' d' L')
-    (hsa : s ≠ 0 ∨ a ≠ 0) (hp : p ^ s = q)
-    (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
-    (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
-    {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
-    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) :
-    Function.Bijective u := by
-  have ⟨g, hg⟩ : ∃ g : ℤ × ℤ, degree ((m : ℤ) * s, a) g < 0 := by
-    have hv : ∃ g : ℤ × ℤ, degree ((m : ℤ) * s, a) g ≠ 0 := by
-      rcases hsa with hs | ha
-      · exact ⟨(1, 0), by
-          simpa [degree_apply] using mul_ne_zero (Int.natCast_ne_zero.mpr D.m_pos.ne') hs⟩
-      · exact ⟨(0, 1), by simpa [degree_apply] using ha⟩
-    obtain ⟨g, hne⟩ := hv
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact ⟨g, hlt⟩
-    · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
-  let w : ℤ := degree ((m : ℤ) * s, a) g
-  have ha : Antitone fun k ↦ (D.expansionStep f k l : Set W) :=
-    fun _ _ h ↦ D.expansionStep_antitone f l h
-  have ha' : Antitone fun k ↦ (D'.expansionStep f' k l : Set W') :=
-    fun _ _ h ↦ D'.expansionStep_antitone f' l h
-  have hm := ha.monotone_add_nsmul hg.le n
-  have h := Set.bijOn_iUnion_of_directed
-    (s := fun t : ℕ ↦ (D.expansionStep f (n + t • w) l : Set W)) hm.directed_le
-    (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
-      ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [w]⟩)
-  unfold Set.iUnion at h
-  rw [ha.iSup_add_nsmul hg n, ha'.iSup_add_nsmul hg n, Set.iSup_eq_iUnion, Set.iSup_eq_iUnion,
-    D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
-  exact h
-
-end
+/-- An intertwining equivalence translates each stage by the degree of its monomial. -/
+theorem smul_expansionStep_of_intertwine (g : W ≃ₗ[R] W) (i j : ℤ)
+    (hg : ∀ w, f (g • w) = (coordinate R M ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
+    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l :=
+  D.map_expansionStep_of_intertwine (T := g.toLinearMap) hg k l g.surjective
 
 /-- Every intermediate lattice is recovered by taking the power series span
 of expansions that meet its bound. -/

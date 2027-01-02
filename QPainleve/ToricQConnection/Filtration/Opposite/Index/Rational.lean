@@ -9,7 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
-import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts.Basic
 import QPainleve.Algebra.QuantumTorus.WeightAction.Finite
 import QPainleve.Order.CompleteLattice
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
