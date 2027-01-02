@@ -87,11 +87,6 @@ theorem jointPreimage_eq_iInf_expansionStep :
   rw [iInf_comm]
   exact iInf₂_expansionStep D f k j
 
-theorem iInf_jointPreimage_eq_bot_iff :
-    (⨅ n : ℤ, jointPreimage D f (fun i ↦ n + k i) j) = ⊥ ↔ Function.Injective f := by
-  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup R
-  rw [iInf_jointPreimage, LinearMap.ker_eq_bot]
-
 /-- For finitely many rays, lowering all bounds together exhausts the source,
 including when some bounds cut out intermediate steps of a flag. -/
 @[simp↓] theorem iSup_jointPreimage [Finite ι] :
