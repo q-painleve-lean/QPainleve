@@ -270,14 +270,6 @@ theorem isQuasicoherent_imageSubobject {N : Y.Modules} [M.IsQuasicoherent] [N.Is
   (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (imageSubobjectIso a).symm (isQuasicoherent_image a)
 
-/-- The image of a pulled-back subobject is quasicoherent for any morphism of schemes
-whenever the pullbacks of the ambient sheaf and subobject are quasicoherent (in particular
-whenever both are quasicoherent on the target). -/
-theorem isQuasicoherent_pulled_of_isQuasicoherent (f : T ⟶ Y) (U : Subobject M)
-    [((pullback f).obj M).IsQuasicoherent] [((pullback f).obj (U : Y.Modules)).IsQuasicoherent] :
-    (pulled f U : T.Modules).IsQuasicoherent :=
-  isQuasicoherent_imageSubobject ((pullback f).map U.arrow)
-
 /-- A scalar relation on an interval is preserved under arbitrary pullback. -/
 theorem pulled_factors_sub_smul (f : T ⟶ Y) {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V : Subobject M}
     (h : V.Factors (U.arrow ≫ (b - M.globalSectionsSmul r))) :

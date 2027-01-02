@@ -21,34 +21,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {R S : CommRingCat.{u}} {M : (Spec R).Modules}
-local notation "G" => moduleSpecΓFunctor (R := R)
-
-/-- On sections, the range of a pulled-back subobject equals the range of the
-pulled-back inclusion map. -/
-@[simp]
-theorem range_moduleSpecΓFunctor_pulled_arrow {Y : Scheme.{u}} {M : Y.Modules}
-    (f : Spec S ⟶ Y) (U : Subobject M)
-    [((pullback f).obj M).IsQuasicoherent] [((pullback f).obj (U : Y.Modules)).IsQuasicoherent] :
-    LinearMap.range (moduleSpecΓFunctor.map (pulled f U).arrow).hom =
-      LinearMap.range (moduleSpecΓFunctor.map ((pullback f).map U.arrow)).hom := by
-  rw [pulled_eq_imageSubobject, range_moduleSpecΓFunctor_imageSubobject_arrow]
-
-/-- After an arbitrary extension of scalars the step is recomputed as
-an image. The original inclusion may lose injectivity. -/
-theorem map_baseChange_eq_range_pulled [M.IsQuasicoherent] (φ : R ⟶ S)
-    (U : Subobject M) [(U : (Spec R).Modules).IsQuasicoherent] :
-    let := φ.hom.toAlgebra
-    ((LinearMap.range ((G).map U.arrow).hom).baseChange S).map
-      (φ.moduleSpecΓPullbackIso M).hom.hom =
-        LinearMap.range (moduleSpecΓFunctor.map (pulled (Spec.map φ) U).arrow).hom := by
-  dsimp only
-  simp only [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, map_range_moduleSpecΓPullback,
-    range_moduleSpecΓFunctor_pulled_arrow]
-
-section
-
-variable {I : Type*} [M.IsQuasicoherent] {U : I → Subobject M}
+variable {I : Type*} {R : CommRingCat.{u}} {M : (Spec R).Modules} [M.IsQuasicoherent]
+    {U : I → Subobject M}
 
 local notation "S" U:arg =>
   LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map moduleSpecΓFunctor
@@ -60,14 +34,19 @@ theorem iInf_baseChange_eq_bot_iff_pulled (hU : ∀ i, (U i : (Spec R).Modules).
     {A : CommRingCat.{u}} (φ : R ⟶ A) :
     let := φ.hom.toAlgebra
     (⨅ i, (S (U i)).baseChange A) = ⊥ ↔ (⨅ i, S (pulled (Spec.map φ) (U i))) = ⊥ := by
-  intro alg
-  let a : TensorProduct R A (moduleSpecΓFunctor.obj M) ≃ₗ[A]
+  dsimp only
+  let a : letI := φ.hom.toAlgebra; TensorProduct R A (moduleSpecΓFunctor.obj M) ≃ₗ[A]
       moduleSpecΓFunctor.obj ((pullback (Spec.map φ)).obj M) :=
     (φ.moduleSpecΓPullbackIso M).toLinearEquiv
   let e := Submodule.orderIsoMapComap a
   rw [← e.injective.eq_iff, e.map_bot, e.map_iInf]
-  refine iff_of_eq (congrArg (fun p ↦ p = ⊥) ?_)
-  exact iInf_congr fun i ↦ map_baseChange_eq_range_pulled φ (U i)
+  refine iff_of_eq (congrArg (fun p ↦ p = ⊥) (iInf_congr fun i ↦ ?_))
+  have := hU i
+  change (letI := φ.hom.toAlgebra; ((S (U i)).baseChange A).map
+      (φ.moduleSpecΓPullbackIso M).hom.hom) =
+    S (pulled (Spec.map φ) (U i))
+  rw [CommRingCat.Hom.moduleSpecΓPullbackIso_hom, φ.map_range_moduleSpecΓPullback,
+    pulled_eq_imageSubobject, range_moduleSpecΓFunctor_imageSubobject_arrow]
 
 /-- For a fixed test ring, giving a morphism of spectra amounts to
 specifying its algebra structure on the linear side. -/
@@ -107,7 +86,5 @@ theorem forall_iInf_pulled_eq_bot_iff_baseChange_of_subsingleton
       ∀ [Algebra R A], (⨅ i, (S (U i)).baseChange A) = ⊥ :=
   (forall_congr' fun _ ↦ iInf_eq_bot_iff_iInf_range_eq_bot _).trans
     (forall_iInf_range_pulled_eq_bot_iff hU A)
-
-end
 
 end AlgebraicGeometry.Scheme.Modules
