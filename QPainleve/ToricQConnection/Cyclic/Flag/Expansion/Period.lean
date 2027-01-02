@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.PolynomialGluing.Translate
-import QPainleve.Algebra.Polynomial.Laurent.Action
 
 /-!
 # A single pair of charts suffices for the diagonal condition
@@ -28,32 +27,6 @@ open TauCeti.AlgebraicGeometry.projectiveLine
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
 universe u
-
-section
-
-variable {R M W : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R⟦X⟧ M]
-    [Module R⸨X⸩ M] [IsScalarTower R R⟦X⟧ M] [IsScalarTower R⟦X⟧ R⸨X⸩ M]
-    {p : Rˣ} {F : M ≃ₗ[R] M} {m r : ℕ} {a : ℤ}
-    {t : Fin r → R} {d : Fin r → ℕ} {L : ProjectiveLattice R⟦X⟧ R⸨X⸩ M}
-    (D : CyclicEndFlag p F m a t d L)
-    [AddCommMonoid W] [Module R W] [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
-    {f : W →ₗ[R] M} {b : ℤ}
-
-/-- Multiplication by a Laurent monomial on sections shifts the degree
-by the corresponding signed number of periods on a single row. -/
-theorem T_smul_mem_expansionStep_iff
-    (h : ∀ x, f ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ) ^ b • f x)
-    (n k : ℤ) (j : Fin (r + 1)) (x : W) :
-    (T n : R[T;T⁻¹]) • x ∈ D.expansionStep f k j ↔
-      x ∈ D.expansionStep f (k - m * (b * n)) j := by
-  have hs (l : ℤ) : (T 1 : R[T;T⁻¹]) • D.expansionStep f l j =
-      D.expansionStep f (l + m * b) j :=
-    D.map_expansionStep (T := Algebra.lsmul R R W (T 1 : R[T;T⁻¹])) (f := f) (g := f)
-      (b := b) h l j (isUnit_T 1).smul_bijective.surjective
-  have he := T_smul_mem_iff_of_shift hs n (k - m * (b * n)) x
-  rwa [smul_eq_mul, mul_comm n, mul_assoc, sub_add_cancel] at he
-
-end
 
 variable {R : Type u} {ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
@@ -126,5 +99,33 @@ theorem eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
       PolynomialLattices.mem_baseChart, he, hf]
     exact ⟨fun h ↦ ⟨fun i _ ↦ h i, fun i _ ↦ h i⟩,
       fun h i ↦ if hi : e i then h.1 i hi else h.2 i hi⟩
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+local notation "row(" j ")" => fun i n ↦ C(i,n) (j i)
+
+/-- The simultaneous diagonal at the given positions is surjective with
+finite projective kernel at some global cut. The positive image needs
+only to split as a product, and no shift operator is required. -/
+theorem exists_surjective_finite_projective_filtrationDiagonal_of_charts
+    [DecidablePred e]
+    (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val)))
+      H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
+    (hm : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤) :
+    ∃ l : ι → ℤ, Function.Surjective (filtrationDiagonal row(s) l) ∧
+      Module.Finite R (intersectionStep row(s) l) ∧
+      Module.Projective R (intersectionStep row(s) l) := by
+  obtain ⟨n, hn⟩ := (eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
+    D e h₀ h₁ c s K hc hd hp hm).exists
+  let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
+  let l := fun i ↦ k i - δ(i)
+  let G := fun i n ↦ (D i).expansionStep (f i) n (s i)
+  have he (i) : C(i,l i) (s i) = G i (k i) := by simp only [l, sub_add_cancel, G]
+  refine ⟨l, ?_⟩
+  rw [surjective_filtrationDiagonal_iff_of_eq _ (G := G) (l := k) he,
+    intersectionStep_eq_of_eq _ (G := G) (l := k) he]
+  exact hn 0
 
 end QPainleve.ToricQConnection.CyclicEndFlag

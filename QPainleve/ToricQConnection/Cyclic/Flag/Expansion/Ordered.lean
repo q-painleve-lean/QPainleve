@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
+import QPainleve.LinearAlgebra.Pi.Span
 
 /-!
 # Ordered rows with a single convention for both ends
@@ -25,6 +26,8 @@ open TauCeti Submodule Module Module.Basis QPainleve.IntegralTorus
 namespace QPainleve.ToricQConnection.CyclicEndFlag
 
 attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
+
+section
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
@@ -62,5 +65,50 @@ theorem isRayScalarFlag_expansionStep (e : Prop) [Decidable e]
     simp only [ite_eq_right he, add_right_comm n 1 (m : ℤ)]
     exact isScalarFlag_expansionStep_infty h hb (t := v) D
       (by simpa [he] using hx) hy (by simpa [he] using hf) hsp n
+
+end
+
+section
+
+variable {R : Type*} {ι : Type*} [CommRing R]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
+    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
+    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
+    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
+    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
+    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
+    {W : Type*} [AddCommGroup W] [Module R W]
+    {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
+    {q : Rˣ} {B : Operators q (Module.End R W)}
+    (hp : ∀ i, p i ^ (if e i then (1 : ℤ) else -1) = q)
+    (hf : ∀ i, f i ∈ B.intertwiners (Operators.ofRescale (D i).semilinear (hp i)))
+    (h₀ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+    (h₁ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
+      (fun i ↦ f i.val))) = ⊤)
+
+local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
+local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
+    {v : ι → N} {u : ∀ i, Fin (r i) → R}
+    (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
+    (hy : ∀ i, b.repr (v i) 1 = a i)
+    (ht : ∀ i, e i → t i = u i) (hu : ∀ i, ¬e i → ∀ j, u i j * t i j = 1)
+
+local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
+
+include hf h₀ h₁ hx hy ht hu in
+/-- A spanning expansion at each end gives ordered flags on the original rays. -/
+theorem isRayScalarFlag_of_joint_span (i : ι) :
+    IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
+      (fun n ↦ C(i,n)) :=
+  (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
+    (if hi : e i then span_range_of_span_range_pi h₀ ⟨i, hi⟩
+      else span_range_of_span_range_pi h₁ ⟨i, hi⟩) (ht i) (hu i)
+
+end
 
 end QPainleve.ToricQConnection.CyclicEndFlag

@@ -10,6 +10,7 @@ public import QPainleve.ToricQConnection.Cyclic.Flag.Lattice
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
+import QPainleve.Algebra.Polynomial.Laurent.Action
 
 /-!
 # The filtration induced by expansion at a single cyclic factor
@@ -125,6 +126,28 @@ multiple of its own period. -/
 theorem map_expansionStep (hT : Function.Surjective T) :
     (D.expansionStep f n j).map T = D.expansionStep g (n + m * b) j := by
   rw [← D.comap_expansionStep h n j, map_comap_eq_of_surjective hT]
+
+end
+
+section
+
+open LaurentPolynomial
+
+variable {f} [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W] {b : ℤ}
+
+/-- Multiplication by a Laurent monomial on sections shifts the degree
+by the corresponding signed number of periods on a single row. -/
+theorem T_smul_mem_expansionStep_iff
+    (h : ∀ x, f ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ) ^ b • f x)
+    (n k : ℤ) (j : Fin (r + 1)) (x : W) :
+    (T n : R[T;T⁻¹]) • x ∈ D.expansionStep f k j ↔
+      x ∈ D.expansionStep f (k - m * (b * n)) j := by
+  have hs (l : ℤ) : (T 1 : R[T;T⁻¹]) • D.expansionStep f l j =
+      D.expansionStep f (l + m * b) j :=
+    D.map_expansionStep (T := Algebra.lsmul R R W (T 1 : R[T;T⁻¹])) (f := f) (g := f)
+      (b := b) h l j (isUnit_T 1).smul_bijective.surjective
+  have he := T_smul_mem_iff_of_shift hs n (k - m * (b * n)) x
+  rwa [smul_eq_mul, mul_comm n, mul_assoc, sub_add_cancel] at he
 
 end
 

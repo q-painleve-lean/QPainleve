@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ordered
+public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ray.Basic
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Period
 public import QPainleve.ToricQConnection.Filtration.RayModule
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.DiagonalGluing.Basic
-import QPainleve.LinearAlgebra.Pi.Basic
+import QPainleve.LinearAlgebra.Pi.Span
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Splitting
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Expansion
@@ -41,98 +41,6 @@ namespace QPainleve.ToricQConnection.CyclicEndFlag
 universe u
 
 attribute [local instance] QPainleve.LaurentSeries.isScalarTower_of_powerSeries
-
-section
-
-variable {R : Type*} {ι : Type*} [CommRing R]
-    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
-    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
-    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
-    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
-    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
-    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
-    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
-    {W : Type*} [AddCommGroup W] [Module R W]
-    {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
-    {q : Rˣ} {B : Operators q (Module.End R W)}
-    (hp : ∀ i, p i ^ (if e i then (1 : ℤ) else -1) = q)
-    (hf : ∀ i, f i ∈ B.intertwiners (Operators.ofRescale (D i).semilinear (hp i)))
-    (h₀ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
-      (fun i ↦ f i.val))) = ⊤)
-    (h₁ : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
-      (fun i ↦ f i.val))) = ⊤)
-
-local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
-local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
-
-variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    (h : finrank ℤ N = 2) {b : Basis (Fin 2) ℤ N} (hb : b.orientation = o)
-    {v : ι → N} {u : ∀ i, Fin (r i) → R}
-    (hx : ∀ i, b.repr (v i) 0 = m i * (if e i then (1 : ℤ) else -1))
-    (hy : ∀ i, b.repr (v i) 1 = a i)
-    (ht : ∀ i, e i → t i = u i) (hu : ∀ i, ¬e i → ∀ j, u i j * t i j = 1)
-
-local notation "α" => AlgHom.comp (Operators.lift B) (AlgEquiv.toAlgHom (coordinateEquiv o h q hb))
-
-include hf h₀ h₁ hx hy ht hu in
-/-- A spanning expansion at each end gives ordered flags on the original rays. -/
-theorem isRayScalarFlag_of_joint_span (i : ι) :
-    IsRayScalarFlag α (v i) (fun n ↦ C(i,n) (Fin.last (r i))) (u i) (d i)
-      (fun n ↦ C(i,n)) :=
-  (D i).isRayScalarFlag_expansionStep h hb (e i) (hp i) (hx i) (hy i) (hf i)
-    (if hi : e i then span_range_of_span_range_pi h₀ ⟨i, hi⟩
-      else span_range_of_span_range_pi h₁ ⟨i, hi⟩) (ht i) (hu i)
-
-end
-
-section
-
-variable {R : Type u} {ι : Type*} [CommRing R]
-    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
-    [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
-    [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)] [∀ i, IsScalarTower R R⟦X⟧ (M i)]
-    {p : ι → Rˣ} {F : ∀ i, M i ≃ₗ[R] M i} {m r : ι → ℕ} {a : ι → ℤ}
-    {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
-    {L : ∀ i, ProjectiveLattice R⟦X⟧ R⸨X⸩ (M i)}
-    (D : ∀ i, CyclicEndFlag (p i) (F i) (m i) (a i) (t i) (d i) (L i))
-    {W : Type u} [AddCommGroup W] [Module R W]
-    [Finite ι] {f : ∀ i, W →ₗ[R] M i} (e : ι → Prop) [DecidablePred e]
-    [Module R[T;T⁻¹] W] [IsScalarTower R R[T;T⁻¹] W]
-    (h₀ : ∀ i, e i → ∀ x, f i ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ) • f i x)
-    (h₁ : ∀ i, ¬e i → ∀ x, f i ((T 1 : R[T;T⁻¹]) • x) = (unitX : R⸨X⸩ˣ)⁻¹ • f i x)
-    (c : ι → ℤ) (s : ∀ i, Fin (r i + 1)) (K : PolynomialLattices R W)
-    (hc : ∀ x, x ∈ K.chart 0 ↔ ∀ i, e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
-    (hd : ∀ x, x ∈ K.chart 1 ↔ ∀ i, ¬e i → x ∈ (D i).expansionStep (f i) (c i) (s i))
-
-local notation "δ(" i ")" => ite (e i) (0 : ℤ) (m i : ℤ)
-local notation "C(" i "," n ")" => expansionStep (D i) (f i) (n + δ(i))
-local notation "row(" j ")" => fun i n ↦ C(i,n) (j i)
-
-include h₀ h₁ hc hd in
-/-- The simultaneous diagonal at the given positions is surjective with
-finite projective kernel at some global cut. The positive image needs
-only to split as a product, and no shift operator is required. -/
-theorem exists_surjective_finite_projective_filtrationDiagonal_of_charts
-    (hp : let H := span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : Subtype e ↦ M i.val)
-      (fun i ↦ f i.val)))
-      H = Submodule.pi Set.univ (fun i ↦ H.map (LinearMap.proj i)))
-    (hm : span R⸨X⸩ (Set.range (LinearMap.pi (φ := fun i : {i // ¬e i} ↦ M i.val)
-      (fun i ↦ f i.val))) = ⊤) :
-    ∃ l : ι → ℤ, Function.Surjective (filtrationDiagonal row(s) l) ∧
-      Module.Finite R (intersectionStep row(s) l) ∧
-      Projective R (intersectionStep row(s) l) := by
-  obtain ⟨n, hn⟩ := (eventually_surjective_filtrationDiagonal_and_finite_projective_of_chart
-    D e h₀ h₁ c s K hc hd hp hm).exists
-  let k := fun i ↦ c i - (m i : ℤ) * (if e i then n else 0 : ℕ)
-  let l := fun i ↦ k i - δ(i)
-  let G := fun i n ↦ (D i).expansionStep (f i) n (s i)
-  have he (i) : C(i,l i) (s i) = G i (k i) := by simp only [l, sub_add_cancel, G]
-  refine ⟨l, ?_⟩
-  rw [surjective_filtrationDiagonal_iff_of_eq _ (G := G) (l := k) he,
-    intersectionStep_eq_of_eq _ (G := G) (l := k) he]
-  exact hn 0
-
-end
 
 variable {R : Type u} {ι : Type*} [CommRing R]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
@@ -263,7 +171,7 @@ variable (j : ∀ i, Fin (r i + 1))
 @[simp] theorem rayModule_action : Y(j).action = α := by rfl
 
 /-- Every grade has the full row multiplicity at every prime of the base. -/
-@[simp] theorem rankAtStalk_rayModule_grade (i : ι) (n : ℤ) (x : PrimeSpectrum R) :
+@[simp↓] theorem rankAtStalk_rayModule_grade (i : ι) (n : ℤ) (x : PrimeSpectrum R) :
     rankAtStalk ((Y(j).step i n).Subquotient (Y(j).step i (n + 1))) x = ∑ l, d i l := by
   change rankAtStalk ((C(i,n) (j i)).Subquotient (C(i, n + 1) (j i))) x = ∑ l, d i l
   simpa only [cyclicJetRank_self, one_mul] using
