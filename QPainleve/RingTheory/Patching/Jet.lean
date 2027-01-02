@@ -38,14 +38,19 @@ namespace LinearMap
 variable (f)
 
 include hspan hw in
+/-- A spanning map sends each power of a parameter to a spanning family
+for the corresponding power on the target. -/
+theorem span_image_pow_smul_top (n : ℕ) :
+    span S (f '' (↑V(n) : Set M)) = W(n) := by
+  simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
+    (g).span_image_smul_top (z ^ n)
+
+include hspan hw in
 /-- Surjectivity modulo the parameter yields representatives at every order. -/
 theorem exists_sub_mem_pow_smul_top (hs : Function.Surjective (Ideal.quotientMap
     ((Ideal.span {z}).map (algebraMap R S)) (algebraMap R S) Ideal.le_comap_map))
     (n : ℕ) (y : N) : ∃ x, f x - y ∈ W(n) := by
-  have he : span S (f '' (↑V(n) : Set M)) = W(n) := by
-    simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hspan] using
-      (g).span_image_smul_top (z ^ n)
-  rw [← he]
+  rw [← f.span_image_pow_smul_top hspan hw n]
   exact f.exists_sub_mem_span_image (P := V(n)) hspan hs
     (eq_top_iff'.mpr fun m ↦ (Ideal.mem_primaryComponent_span_singleton_iff z).mpr
       ⟨n, Module.isTorsionBy_quotient_element_smul M (z ^ n) (x := m)⟩) y
@@ -59,9 +64,7 @@ variable {n : ℕ} (hq : Function.Bijective (Ideal.quotientMap
 
 /-- The order-`n` scalar comparison alone identifies the two modules of jets. -/
 def jetEquiv : (M ⧸ V(n)) ≃ₗ[R] (N ⧸ W(n)) :=
-  hf.quotientEquivOfIsTorsionBySet (by
-      simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hf.span_range_eq_top] using
-        (g).span_image_smul_top (z ^ n)) hq
+  hf.quotientEquivOfIsTorsionBySet (f.span_image_pow_smul_top hf.span_range_eq_top hw n) hq
     (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
 
 @[simp] theorem jetEquiv_mk (x : M) :
@@ -72,10 +75,7 @@ include hf hw hq in
 /-- Vanishing to a given order is detected after extension. -/
 theorem comap_pow_smul_top :
     (W(n).restrictScalars R).comap f = V(n) := by
-  have he : span S (f '' (↑V(n) : Set M)) = W(n) := by
-    simpa only [LinearMap.coe_toSemilinearMapOfCompHom, map_pow, hw, hf.span_range_eq_top] using
-      (g).span_image_smul_top (z ^ n)
-  rw [← he]
+  rw [← f.span_image_pow_smul_top hf.span_range_eq_top hw n]
   exact hf.comap_span_image_eq_of_isTorsionBySet (P := V(n)) hq
     (Module.isTorsionBySet_quotient_element_smul M (z ^ n))
 

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.RestrictScalars
 public import TauCeti.Algebra.Module.LinearMap.CompHom
 
 /-! # Preimages along linear maps promoted to semilinear maps -/
