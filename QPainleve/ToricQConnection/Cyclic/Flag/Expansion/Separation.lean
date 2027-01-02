@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Separation
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
-import TauCeti.LinearAlgebra.LinearMap.Fiber
 
 /-!
 # Universal separation by the cyclic flags at a single end
@@ -98,9 +97,13 @@ theorem iInf_baseChange_jointPreimage_eq_bot
     (hk : ∀ a (n : ℤ), ∃ t, n ≤ k t a) (S : Type*) [Semiring S] [Algebra R S] :
     letI := sectionsBaseModule R M U
     ⨅ t, (cut((k t),(j t))).baseChange S = ⊥ := by
+  let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
-  rw [← Submodule.restrictScalars_eq_bot_iff R, restrictScalars_iInf]
-  exact iInf_range_lTensor_jointPreimage_eq_bot R i D hp hm k j hk S
+  have := isScalarTower_laurentModule R M i
+  have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
+  obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
+  rw [he]
+  exact iInf_baseChange_jointPreimage_eq_bot_of_isBaseChange D hf k j hk S
 
 local notation "lat(" a "," k "," j ")" => Submodule.restrictScalars R
   (ProjectiveLattice.toSubmodule (lattice (D a) (k a) (j a)))
@@ -147,11 +150,12 @@ theorem injective_pi_pi_mkQ_baseChange_torusExpansion
     (hk : ∀ a (n : ℤ), ∃ t, n ≤ k t a) (S : Type*) [Ring S] [Algebra R S] :
     letI := sectionsBaseModule R M U
     Function.Injective (LinearMap.pi fun t ↦ tests(S,(k t),(j t))) := by
+  let := laurentModuleAt R M i
   let := sectionsBaseModule R M U
-  have h : LinearMap.ker (LinearMap.pi fun t ↦ tests(S,(k t),(j t))) = ⊥ := by
-    rw [LinearMap.ker_pi]
-    exact (iInf_congr fun t ↦ ker_pi_mkQ_baseChange_torusExpansion R i D hp.surjective
-      (k t) (j t) S).trans (iInf_baseChange_jointPreimage_eq_bot R i D hp hm k j hk S)
-  exact (LinearMap.ker_eq_bot_iff_injective_of_addCommMonoid _).mp h
+  have := isScalarTower_laurentModule R M i
+  have : Module.Projective R[T;T⁻¹] Γ(M, U) := hm
+  obtain ⟨f, hf, he⟩ := exists_isBaseChange_torusExpansionComponents R i π hp
+  rw [he]
+  exact injective_pi_pi_mkQ_baseChange_of_isBaseChange D hf k j hk S
 
 end QPainleve.ToricQConnection.CyclicEndFlag
