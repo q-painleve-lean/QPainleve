@@ -85,9 +85,9 @@ theorem unitX_smul_range_positiveStepExpansion :
 theorem ker_positiveStepExpansion :
     LinearMap.ker j = ⨅ l, F i l := by
   let := isLocalizedModule_positiveStep ha hs hz i hex n
-  have hr : IsSMulRegular ↥(P n) z := fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h))
   rw [positiveStepExpansion_eq_restrictScalars, LinearMap.ker_restrictScalars,
-    LinearMap.ker_puncturedExpansion _ (injective_mk_one_puncturedCompletion hr),
+    LinearMap.ker_puncturedExpansion _
+      (injective_mk_one_puncturedCompletion (IsSMulRegular.submodule (P n) z hz.1)),
     Submodule.map_iInf _ (Submodule.subtype_injective _), restrictScalars_iInf]
   simp only [Submodule.map_pointwise_smul, Submodule.map_top, range_subtype,
     Ideal.span_singleton_pow, ideal_span_singleton_smul, X_pow_smul_positiveStep ha hs hz.2,

@@ -58,7 +58,9 @@ local notation "c" =>
   LinearMap.restrictScalars R⟦X⟧ (AdicCompletion.map I (Submodule.inclusion hl))
 
 include hl in
-private theorem isBaseChange_inclusion :
+/-- Completing a deeper positive step into a shallower one still exhibits
+the punctured completion as its Laurent scalar extension. -/
+theorem isBaseChange_map_inclusion_positiveStep :
     IsBaseChange R⸨X⸩ ((g(n)).comp (c)) := by
   apply (isLocalizedModule_iff_isBaseChange (.powers p) R⸨X⸩ _).mp
   apply (IsLocalizedModule.comp_iff_bijective_localizedMap (.powers p) (c) (g(n))).mpr
@@ -80,8 +82,8 @@ private theorem isBaseChange_inclusion :
     rw [(map_eq_zero_iff _ (injective_map_inclusion_positiveStep ha hs i hl)).mp hx, smul_zero]
 
 private theorem inclusion_apply (x : M) :
-    (isBaseChange_inclusion ha hs i hl).equiv (j(l) x) = j(n) x := by
-  let e := (isBaseChange_inclusion ha hs i hl).equiv
+    (isBaseChange_map_inclusion_positiveStep ha hs i hl).equiv (j(l) x) = j(n) x := by
+  let e := (isBaseChange_map_inclusion_positiveStep ha hs i hl).equiv
   let := isLocalizedModule_positiveStep ha hs hz i hex l
   let := isLocalizedModule_positiveStep ha hs hz i hex n
   let := isLocalizedModule_puncturedCompletion R ↥(P n)
@@ -93,7 +95,7 @@ private theorem inclusion_apply (x : M) :
     change e ((P l).subtype.puncturedExpansion ((P l).subtype y)) =
       (P n).subtype.puncturedExpansion ((P n).subtype (Submodule.inclusion hl y))
     rw [LinearMap.puncturedExpansion_apply, LinearMap.puncturedExpansion_apply]
-    rw [show e = (isBaseChange_inclusion ha hs i hl).equiv from rfl,
+    rw [show e = (isBaseChange_map_inclusion_positiveStep ha hs i hl).equiv from rfl,
       IsBaseChange.equiv_tmul, one_smul, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       AdicCompletion.map_of]
     rfl
@@ -106,8 +108,8 @@ end
 completion at the deeper of the two indices. -/
 def positiveStepExpansionEquiv (l : ℤ) : V(n) ≃ₗ[R⸨X⸩] V(l) :=
   let ht := antitone_positiveStep ha hs i
-  (isBaseChange_inclusion ha hs i (ht (le_max_left n l))).equiv.symm.trans
-    (isBaseChange_inclusion ha hs i (ht (le_max_right n l))).equiv
+  (isBaseChange_map_inclusion_positiveStep ha hs i (ht (le_max_left n l))).equiv.symm.trans
+    (isBaseChange_map_inclusion_positiveStep ha hs i (ht (le_max_right n l))).equiv
 
 @[simp↓] theorem positiveStepExpansionEquiv_apply (l : ℤ) (x : M) :
     positiveStepExpansionEquiv ha hs i n l (j(n) x) = j(l) x := by
@@ -123,23 +125,34 @@ variable {n l k : ℤ}
 local notation "φ(" h ")" => AdicCompletion.map I (Submodule.inclusion h)
 
 private theorem inclusion_tmul (h : P l ≤ P n) (h' : P k ≤ P l) (x : A(k)) :
-    (isBaseChange_inclusion ha hs i h).equiv (1 ⊗ₜ[R⟦X⟧] φ(h') x) =
+    (isBaseChange_map_inclusion_positiveStep ha hs i h).equiv (1 ⊗ₜ[R⟦X⟧] φ(h') x) =
       1 ⊗ₜ[R⟦X⟧] φ(h'.trans h) x := by
   rw [IsBaseChange.equiv_tmul, one_smul, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     ← LinearMap.comp_apply, AdicCompletion.map_comp]
   rfl
 
-/-- On any common deeper completion, the change of cut identifies
+/-- On any common included step, the change of cut identifies
 the two natural inclusions into the punctured modules. -/
-theorem positiveStepExpansionEquiv_tmul (hn : n ≤ k) (hl : l ≤ k) (x : A(k)) :
-    positiveStepExpansionEquiv ha hs i n l
-        (1 ⊗ₜ[R⟦X⟧] φ(antitone_positiveStep ha hs i hn) x) =
-      1 ⊗ₜ[R⟦X⟧] φ(antitone_positiveStep ha hs i hl) x := by
+theorem positiveStepExpansionEquiv_tmul (hn : P k ≤ P n) (hl : P k ≤ P l) (x : A(k)) :
+    positiveStepExpansionEquiv ha hs i n l (1 ⊗ₜ[R⟦X⟧] φ(hn) x) =
+      1 ⊗ₜ[R⟦X⟧] φ(hl) x := by
   have ht := antitone_positiveStep ha hs i
-  have hk := ht (max_le hn hl)
-  rw [positiveStepExpansionEquiv, LinearEquiv.trans_apply,
-    ← inclusion_tmul ha hs i (ht (le_max_left n l)) hk x, LinearEquiv.symm_apply_apply,
-    inclusion_tmul]
+  let r := max (max n l) k
+  have hrm : P r ≤ P (max n l) := ht (le_max_left _ _)
+  have hrk : P r ≤ P k := ht (le_max_right _ _)
+  have hmap : (positiveStepExpansionEquiv ha hs i n l).toLinearMap.comp
+      (isBaseChange_map_inclusion_positiveStep ha hs i hn).equiv.toLinearMap =
+      (isBaseChange_map_inclusion_positiveStep ha hs i hl).equiv.toLinearMap := by
+    apply (isBaseChange_map_inclusion_positiveStep ha hs i hrk).algHom_ext
+    intro y
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.restrictScalars_apply,
+      TensorProduct.mk_apply, inclusion_tmul]
+    rw [positiveStepExpansionEquiv, LinearEquiv.trans_apply,
+      ← inclusion_tmul ha hs i (ht (le_max_left n l)) hrm y, LinearEquiv.symm_apply_apply,
+      inclusion_tmul]
+  have hx := LinearMap.congr_fun hmap (1 ⊗ₜ[R⟦X⟧] x)
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, IsBaseChange.equiv_tmul, one_smul,
+    LinearMap.restrictScalars_apply, TensorProduct.mk_apply] using hx
 
 end
 
@@ -147,12 +160,13 @@ end
 @[simp] theorem positiveStepExpansionEquiv_trans (l k : ℤ) :
     (positiveStepExpansionEquiv ha hs i n l).trans (positiveStepExpansionEquiv ha hs i l k) =
       positiveStepExpansionEquiv ha hs i n k := by
+  have ht := antitone_positiveStep ha hs i
   let r := max (max n l) k
-  have hn : n ≤ r := le_max_of_le_left (le_max_left _ _)
-  have hl : l ≤ r := le_max_of_le_left (le_max_right _ _)
-  have hk : k ≤ r := le_max_right _ _
+  have hn : P r ≤ P n := ht (le_max_of_le_left (le_max_left _ _))
+  have hl : P r ≤ P l := ht (le_max_of_le_left (le_max_right _ _))
+  have hk : P r ≤ P k := ht (le_max_right _ _)
   apply LinearEquiv.toLinearMap_injective
-  apply (isBaseChange_inclusion ha hs i (antitone_positiveStep ha hs i hn)).algHom_ext
+  apply (isBaseChange_map_inclusion_positiveStep ha hs i hn).algHom_ext
   intro x
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearMap.comp_apply,
     LinearMap.restrictScalars_apply, TensorProduct.mk_apply,
@@ -173,14 +187,11 @@ end
 /-- Laurent generation by the expanded module is independent of the reference cut. -/
 theorem span_range_positiveStepExpansion_eq_top_iff (l : ℤ) :
     span R⸨X⸩ (Set.range j(n)) = ⊤ ↔ span R⸨X⸩ (Set.range j(l)) = ⊤ := by
-  have h (k m : ℤ) (hk : span R⸨X⸩ (Set.range j(k)) = ⊤) :
-      span R⸨X⸩ (Set.range j(m)) = ⊤ := by
-    have he := Submodule.span_image_eq_top_of_surjective hk
-      (f := (positiveStepExpansionEquiv ha hs i k m).toLinearMap)
-      (positiveStepExpansionEquiv ha hs i k m).surjective
-    simpa only [← Set.range_comp, Function.comp_def, LinearEquiv.coe_toLinearMap,
-      positiveStepExpansionEquiv_apply] using he
-  exact ⟨h n l, h l n⟩
+  have hr : Set.range j(l) = positiveStepExpansionEquiv ha hs i n l '' Set.range j(n) := by
+    rw [← Set.range_comp]
+    exact congrArg Set.range
+      (funext fun x ↦ (positiveStepExpansionEquiv_apply ha hs hz i hex n l x).symm)
+  rw [hr, Submodule.span_image_linearEquiv, Submodule.map_eq_top_iff]
 
 variable [Module.Finite R⟦X⟧
   (AdicCompletion (Ideal.span {(X : R[X])}) (positiveStep ha hs i n))] in

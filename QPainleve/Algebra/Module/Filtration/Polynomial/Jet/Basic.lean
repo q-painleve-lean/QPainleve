@@ -73,6 +73,28 @@ theorem positiveStepQuotEquiv_symm_mk (h : Function.Surjective fun x : M ↦ z �
         positiveStep ha hs i n) :=
   subquotientEquivOfEq_symm_mk _ _ _ _ _ _ _
 
+/-- Multiplication by the coordinate identifies consecutive period quotients
+along a positive row. -/
+def positiveStepPeriodShiftEquiv (h : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) :
+    (F i n).Subquotient (F i (n + b i)) ≃ₗ[R]
+      (F i (n + b i)).Subquotient (F i (n + b i + b i)) :=
+  let g := (LinearMap.lsmul R[X] M z).restrictScalars R
+  (subquotientEquivOfEq _ _ _ _
+    (SetLike.ext fun x ↦ (hs i i.prop (n + b i) x).symm)
+    (SetLike.ext fun x ↦ (hs i i.prop n x).symm)).trans
+    (g.comapSubquotientEquivOfSurjective (show Function.Surjective g from h)
+      (F i (n + b i + b i)) (F i (n + b i)))
+
+@[simp]
+theorem positiveStepPeriodShiftEquiv_mk (h : Function.Surjective fun x : M ↦ z • x)
+    (i : Pos) (n : ℤ) (x : F i n) :
+    positiveStepPeriodShiftEquiv hs h i n (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (⟨z • x.val, (hs i i.prop n x.val).mpr x.prop⟩ : F i (n + b i)) := by
+  rw [positiveStepPeriodShiftEquiv, LinearEquiv.trans_apply, subquotientEquivOfEq_mk,
+    LinearMap.comapSubquotientEquivOfSurjective_apply]
+  rfl
+
 /-- Reducing a row to a smaller order commutes with its interval identification. -/
 @[simp] theorem positiveStepQuotEquiv_factor (h : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) {k l : ℕ} (hkl : k ≤ l)

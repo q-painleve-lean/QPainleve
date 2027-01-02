@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.AdicCompletion.Punctured
 public import QPainleve.RingTheory.PowerSeries.PolynomialCompletion
-public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.LinearAlgebra.Span.Basic
@@ -67,30 +66,6 @@ theorem injective_mk_one_puncturedCompletion (hr : IsSMulRegular U (X : R[X])) :
   let := isLocalizedModule_puncturedCompletion R U
   exact IsLocalizedModule.injective_of_isSMulRegular_powers ι hr.adicCompletion
 
-section
-
-variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
-
-variable [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
-
-variable (R U) in
-/-- The projective lattice on the punctured disc defined by the
-completed model. Projectivity is only required after completion. -/
-def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V where
-  toSubmodule := LinearMap.range (g)
-  fg := Submodule.fg_range _
-  projective := Module.Projective.of_equiv (LinearEquiv.ofInjective _
-    (IsLocalizedModule.injective_of_isSMulRegular_powers (r := p) (g)
-      (Module.Flat.isSMulRegular_of_nonZeroDivisors MvPowerSeries.X_mem_nonZeroDivisors)))
-  span_eq_top := by
-    simpa only [Set.image_univ, LinearMap.coe_range] using
-      span_eq_top_of_isLocalizedModule R⸨X⸩ (.powers p) (g) span_univ
-
-@[simp] theorem toSubmodule_puncturedCompletionLattice :
-    (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) := by rfl
-
-end
-
 end QPainleve
 
 namespace LinearMap
@@ -139,13 +114,5 @@ theorem span_range_puncturedExpansion :
     (.powers p) (g) (span_range_adicCompletionOf_eq_top_of_finite R U)) |>.trans (span_mono ?_))
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
   exact ⟨f x, puncturedExpansion_apply f x⟩
-
-variable [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
-
-/-- Membership in the projective lattice is detected on the original
-model, even when the map to the completion has a kernel. -/
-@[simp↓] theorem puncturedExpansion_mem_puncturedCompletionLattice (x : W) :
-    puncturedExpansion f x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range f :=
-  SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
 
 end LinearMap

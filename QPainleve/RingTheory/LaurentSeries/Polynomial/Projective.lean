@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 public import TauCeti.Algebra.Module.ProjectiveLattice
 public import TauCeti.RingTheory.LaurentSeries.LaurentPolynomial
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.RingTheory.Patching.Polynomial
 
@@ -44,3 +46,59 @@ def powerSeries : ProjectiveLattice R⟦X⟧ R⸨X⸩ V :=
   rw [toSubmodule_powerSeries]
 
 end TauCeti.ProjectiveLattice
+
+section PuncturedCompletionLattice
+
+open scoped TensorProduct
+open Polynomial AdicCompletion Submodule QPainleve
+
+attribute [local instance] Polynomial.powerSeriesModuleAdicCompletion
+  Polynomial.isScalarTower_powerSeriesModuleAdicCompletion
+
+variable {R U W : Type*} [CommRing R] [AddCommGroup U] [Module R[X] U]
+    [AddCommGroup W] [Module R[X] W]
+
+local notation "I" => Ideal.span (singleton (X : R[X]) : Set R[X])
+local notation "C" => AdicCompletion I U
+local notation "V" => puncturedCompletion R U
+local notation "g" => TensorProduct.mk R⟦X⟧ R⸨X⸩ C 1
+local notation "p" => (PowerSeries.X : R⟦X⟧)
+
+namespace QPainleve
+
+variable [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
+    [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
+
+variable (R U) in
+/-- The projective lattice on the punctured disc defined by the
+completed model. Projectivity is only required after completion. -/
+def puncturedCompletionLattice : TauCeti.ProjectiveLattice R⟦X⟧ R⸨X⸩ V where
+  toSubmodule := LinearMap.range (g)
+  fg := Submodule.fg_range _
+  projective := Module.Projective.of_equiv (LinearEquiv.ofInjective _
+    (IsLocalizedModule.injective_of_isSMulRegular_powers (r := p) (g)
+      (Module.Flat.isSMulRegular_of_nonZeroDivisors MvPowerSeries.X_mem_nonZeroDivisors)))
+  span_eq_top := by
+    simpa only [Set.image_univ, LinearMap.coe_range] using
+      span_eq_top_of_isLocalizedModule R⸨X⸩ (.powers p) (g) span_univ
+
+@[simp] theorem toSubmodule_puncturedCompletionLattice :
+    (puncturedCompletionLattice R U).toSubmodule = LinearMap.range (g) := by rfl
+
+end QPainleve
+
+namespace LinearMap
+
+variable (f : U →ₗ[R[X]] W) [IsLocalizedModule (Submonoid.powers (X : R[X])) f]
+    [Module.Finite R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
+    [Module.Projective R⟦X⟧ (AdicCompletion (Ideal.span {(X : R[X])}) U)]
+
+/-- Membership in the projective lattice is detected on the original
+model, even when the map to the completion has a kernel. -/
+@[simp↓] theorem puncturedExpansion_mem_puncturedCompletionLattice (x : W) :
+    puncturedExpansion f x ∈ puncturedCompletionLattice R U ↔ x ∈ LinearMap.range f :=
+  SetLike.ext_iff.mp (comap_range_puncturedExpansion f) x
+
+end LinearMap
+
+end PuncturedCompletionLattice
