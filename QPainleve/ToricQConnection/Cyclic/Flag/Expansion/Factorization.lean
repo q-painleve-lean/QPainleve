@@ -159,10 +159,12 @@ theorem forall_mem_iff_existsUnique_equiv_lattice
 omit E in
 /-- For matching multiplicities the reverse implication on torus sections
 is needed at just one position. The forward tests may use a different
-degree at each step, independently of the reverse test. -/
+degree at each step, independently of the reverse test. Surjectivity
+is required only after expansion and projection. -/
 theorem forall_mem_lattice_iff_of_forall_mem_imp
     (E' : CyclicEndFlag p G m a t' d K)
-    (hr : Function.Surjective ρ) (g : Γ(M, U) ≃ₗ[Γ(P, U)] Γ(N, U))
+    (g : Γ(M, U) →ₗ[Γ(P, U)] Γ(N, U))
+    (hr : Function.Surjective (ρ.comp (torusExpansionMap R i g)))
     {shift : Γ(M, U) → Γ(M, U)}
     (hF : ∀ x : Γ(M, U), π (torusExpansion R M i (shift x)) = F (π (torusExpansion R M i x)))
     (hG : ∀ x : Γ(M, U),
@@ -176,15 +178,19 @@ theorem forall_mem_lattice_iff_of_forall_mem_imp
     ∀ n l x, π (torusExpansion R M i x) ∈ D.lattice n l ↔
       ρ (torusExpansion R N i (g x)) ∈ E'.lattice n l := by
   obtain ⟨c, ⟨hc, hs, hmap⟩, hu⟩ :=
-    (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E' g.toLinearMap hF hG k).mp hm
+    (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E' g hF hG k).mp hm
   have hforward := (forall_mem_imp_iff_existsUnique_map_lattice R i hp D E'
-    g.toLinearMap hF hG (fun _ ↦ b)).mpr ⟨c, ⟨hc, hs, hmap⟩, hu⟩
-  obtain ⟨e, ⟨he, hb⟩, _⟩ := (forall_mem_iff_torusExpansion_iff_existsUnique R i hp ρ
+    g hF hG (fun _ ↦ b)).mpr ⟨c, ⟨hc, hs, hmap⟩, hu⟩
+  have ht := forall_mem_iff_torusExpansion_iff_existsUnique R i hp
+    (ρ.comp (torusExpansionMap R i g))
     (D.lattice b j).span_eq_top
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
       (E'.lattice b j).toSubmodule).toIsHausdorff hr
     (IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
-      (D.lattice b j).toSubmodule).toIsHausdorff g).mp fun x ↦ ⟨hforward j x, hj x⟩
+      (D.lattice b j).toSubmodule).toIsHausdorff (LinearEquiv.refl _ _)
+  simp only [LinearEquiv.refl_apply, LinearEquiv.refl_toLinearMap, torusExpansionMap_id,
+    LinearMap.comp_id, LinearMap.comp_apply, torusExpansionMap_torusExpansion] at ht
+  obtain ⟨e, ⟨he, hb⟩, _⟩ := ht.mp fun x ↦ ⟨hforward j x, hj x⟩
   have hec : c = e.toLinearMap := (LinearMap.cancel_right hp).mp (hc.trans he.symm)
   subst c
   have h₀ (l : J) : Set.MapsTo e (D.stage l) (E'.stage l) := by
@@ -192,11 +198,13 @@ theorem forall_mem_lattice_iff_of_forall_mem_imp
   have hi := (D.bijective_and_forall_map_lattice_eq_iff_map_lattice_eq E'
     (f := e.toLinearMap.restrictScalars R⟦X⟧) hs h₀ b j).mpr
     (SetLike.coe_injective hb.image_eq)
-  intro n
-  apply (forall_mem_iff_existsUnique_equiv_lattice R i hp D E' hr g hF hG (fun _ ↦ n)).mpr
-  refine ⟨e, ⟨he, hs, fun n l ↦ e.toEquiv.image_eq_iff_bijOn.mp
-    (SetLike.coe_set_eq.mpr (hi.2 n l))⟩, ?_⟩
-  exact fun _ h ↦ LinearEquiv.toLinearMap_injective ((LinearMap.cancel_right hp).mp
-    (h.1.trans he.symm))
+  intro n l x
+  have hx := DFunLike.congr_fun he (torusExpansion R M i x)
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.comp_apply,
+    torusExpansionMap_torusExpansion] at hx
+  change _ ↔ _ ∈ (E'.lattice n l : Set B)
+  rw [← hx, show (E'.lattice n l : Set B) = e '' (D.lattice n l) from
+    (SetLike.coe_set_eq.mpr (hi.2 n l)).symm]
+  exact e.injective.mem_set_image.symm
 
 end QPainleve.ToricQConnection.CyclicEndFlag

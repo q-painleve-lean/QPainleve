@@ -65,23 +65,25 @@ theorem bijective_of_map_lattice_eq {k l : ℤ} {i : Fin (r + 1)} {j : Fin (r' +
 
 /-- An inclusion between lower steps is an equality of images if
 the upper steps correspond and the target interval is at least as
-long as the source interval. The map need not intertwine the shifts. -/
-theorem map_lattice_eq_of_cyclicJetRank_le
+long as the source interval. The map need only be linear over the
+coefficient ring and need not intertwine the shifts. -/
+theorem map_lattice_eq_of_cyclicJetRank_le {f : M →ₗ[R] N}
     {k l : ℤ} {n n' : ℕ} {i j : Fin (r + 1)} {i' j' : Fin (r' + 1)}
     (he : n' = 0 → B.lattice l j' ≤ B.lattice l i')
-    (hi : (D.lattice k i).toSubmodule.map f = (B.lattice l i').toSubmodule)
-    (hj : (D.lattice (k + n) j).toSubmodule.map f ≤ (B.lattice (l + n') j').toSubmodule)
+    (hi : ((D.lattice k i).toSubmodule.restrictScalars R).map f =
+      (B.lattice l i').toSubmodule.restrictScalars R)
+    (hj : ((D.lattice (k + n) j).toSubmodule.restrictScalars R).map f ≤
+      (B.lattice (l + n') j').toSubmodule.restrictScalars R)
     (hr : cyclicJetRank d n i j ≤ cyclicJetRank c n' i' j') :
-    (D.lattice (k + n) j).toSubmodule.map f = (B.lattice (l + n') j').toSubmodule := by
+    ((D.lattice (k + n) j).toSubmodule.restrictScalars R).map f =
+      (B.lattice (l + n') j').toSubmodule.restrictScalars R := by
   obtain ⟨hfin, hp, hU⟩ := D.finite_projective_rankAtStalk_cyclicJet k n i j
   obtain ⟨hl, _, hq, hV⟩ :=
     B.finite_projective_rankAtStalk_lattice_subquotient l n' i' j' he
   refine le_antisymm hj ?_
-  rw [← (restrictScalars_injective R _ _).eq_iff, restrictScalars_map] at hi
-  rw [← restrictScalars_le R, restrictScalars_map] at hj ⊢
-  have hi' : span R (f.restrictScalars R '' (D.lattice k i).toSubmodule.restrictScalars R) =
+  have hi' : span R (f '' (D.lattice k i).toSubmodule.restrictScalars R) =
       (B.lattice l i').toSubmodule.restrictScalars R := by rwa [← map_span, span_eq]
-  have hj' : span R (f.restrictScalars R ''
+  have hj' : span R (f ''
       (D.lattice (k + n) j).toSubmodule.restrictScalars R) ≤
       (B.lattice (l + n') j').toSubmodule.restrictScalars R := by rwa [← map_span, span_eq]
   have hle := ((rankAtStalk_subquotient_le_iff_of_span_image_eq hi' hj').mp fun _ _ ↦ by
@@ -107,6 +109,8 @@ theorem bijective_and_forall_map_lattice_eq_iff_map_lattice_eq
   apply (D.map_lattice_eq_iff E' hF l j j).mpr
   have hl : (D.stage j).toSubmodule.map f ≤ (E'.stage j).toSubmodule :=
     map_le_iff_le_comap.mpr (hm j)
+  rw [← (restrictScalars_injective R _ _).eq_iff, restrictScalars_map] at htop ⊢
+  rw [← restrictScalars_le R, restrictScalars_map] at hl
   simpa only [Nat.cast_one, neg_add_cancel, lattice_zero] using
     D.map_lattice_eq_of_cyclicJetRank_le E' (n := 1) (n' := 1) (j := j) (j' := j)
       (by simp) htop

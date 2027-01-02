@@ -44,14 +44,13 @@ theorem le_sup_pow_smul_of_smul_le {R M G : Type*} [Semiring R] [AddCommMonoid M
     [Module R M] [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
     {L P : Submodule R M} {g : G} (hp : g • P ≤ P) (h : L ≤ P ⊔ g • L) (n : ℕ) :
     L ≤ P ⊔ g ^ n • L := by
-  induction n with
-  | zero =>
-    rw [pow_zero, one_smul]
-    exact le_sup_right
-  | succ n ih =>
-    have he := smul_mono_right g ih
-    rw [smul_sup', ← mul_smul, ← pow_succ'] at he
-    exact h.trans (sup_le le_sup_left (he.trans (sup_le_sup_right hp _)))
+  refine Monotone.seq_le_seq (f := fun x : Submodule R M ↦ P ⊔ g • x)
+    (x := fun _ ↦ L) (y := fun k ↦ P ⊔ g ^ k • L)
+    (fun _ _ hle ↦ sup_le_sup_left (smul_mono_right g hle) _) n ?_ (fun _ _ ↦ h) ?_
+  · simpa only [pow_zero, one_smul] using (le_sup_right : L ≤ P ⊔ L)
+  · intro k _
+    rw [smul_sup', ← mul_smul, ← pow_succ']
+    exact sup_le le_sup_left (sup_le_sup_right hp _)
 
 /-- Semilinear maps which differ pointwise by a unit have the same image.
 The multiplier need not commute with the ground scalars. -/
