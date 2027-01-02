@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Formal.Splitting
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Separation
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
+import TauCeti.LinearAlgebra.LinearMap.Fiber
 
 /-!
 # Universal separation by the cyclic flags at a single end
@@ -151,6 +152,6 @@ theorem injective_pi_pi_mkQ_baseChange_torusExpansion
     rw [LinearMap.ker_pi]
     exact (iInf_congr fun t ↦ ker_pi_mkQ_baseChange_torusExpansion R i D hp.surjective
       (k t) (j t) S).trans (iInf_baseChange_jointPreimage_eq_bot R i D hp hm k j hk S)
-  exact (injective_iff_map_eq_zero _).mpr (LinearMap.ker_eq_bot'.mp h)
+  exact (LinearMap.ker_eq_bot_iff_injective_of_addCommMonoid _).mp h
 
 end QPainleve.ToricQConnection.CyclicEndFlag

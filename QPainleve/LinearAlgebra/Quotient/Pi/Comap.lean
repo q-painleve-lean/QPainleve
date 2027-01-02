@@ -38,13 +38,7 @@ theorem exists_rightInverse_pi_mkQ_comap (g : ∀ i, W →ₗ[R] M i) {Q : ∀ i
   obtain ⟨s, hs⟩ := hs
   let e := LinearMap.piMap fun i ↦ ((Q i).comap (g i)).mapQ (Q i) (g i) le_rfl
   refine ⟨s.comp e, LinearMap.ext fun x ↦ Submodule.injective_piMap_mapQ_comap Q g ?_⟩
-  change e ((LinearMap.pi fun i ↦ ((Q i).comap (g i)).mkQ) (s (e x))) = e x
-  have hcomp : e.comp (LinearMap.pi fun i ↦ ((Q i).comap (g i)).mkQ) =
-      LinearMap.pi fun i ↦ (Q i).mkQ.comp (g i) := by
-    ext w i
-    rfl
-  simpa only [← LinearMap.comp_apply, ← LinearMap.comp_assoc, hcomp, LinearMap.id_comp] using
-    LinearMap.congr_fun hs (e x)
+  exact LinearMap.congr_fun hs (e x)
 
 local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ (P i) ∘ₗ proj i ∘ₗ f)
 

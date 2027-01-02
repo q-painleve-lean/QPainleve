@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Joint.Basic
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Separation
 import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Tensor
+import TauCeti.LinearAlgebra.LinearMap.Fiber
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-! # Joint separation by cyclic flags in a Laurent expansion
@@ -96,6 +97,6 @@ theorem injective_pi_pi_mkQ_baseChange_of_isBaseChange
     rw [jointPreimage_def]
     exact ker_pi_mkQ_comp_proj_baseChange (f := expn) hz hf.span_range_eq_top
       sp((k t),(j t)) S
-  exact (injective_iff_map_eq_zero _).mpr (LinearMap.ker_eq_bot'.mp h)
+  exact (LinearMap.ker_eq_bot_iff_injective_of_addCommMonoid _).mp h
 
 end QPainleve.ToricQConnection.CyclicEndFlag
