@@ -187,18 +187,24 @@ theorem IsRayEquivariant.F_smul {u : N} {P : ℤ → Submodule R M} (hp : IsRayE
   simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
     o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul] using hp β i
 
+/-- In coordinates adapted to `v`, the ray of an arbitrary vector `u`
+is tested by two translations, of degrees `m u` and `β u`. -/
+theorem isRayEquivariant_iff_forall_smul (u : N) (P : ℤ → Submodule R M) :
+    IsRayEquivariant a u P ↔
+      (∀ i, (p).X • P i = P (i + m u)) ∧ ∀ i, (p).F • P i = P (i + β u) := by
+  refine ⟨fun hp ↦ ⟨hp.X_smul a hm, hp.F_smul a hm⟩, ?_⟩
+  rintro ⟨hx, hf⟩ n i
+  have hn := LinearMap.congr_fun (o.dual_decomposition h hm n) u
+  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply] at hn
+  rw [of_smul_eq_ordered a hm, zpow_smul_eq_add_zsmul hf, zpow_smul_eq_add_zsmul hx,
+    hn, add_assoc, add_comm (_ • β u)]
+
 /-- The conditions on all monomials reduce to the shift and one stabilizer. -/
 theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
     IsRayEquivariant a v P ↔
       (∀ i, (p).X • P i = P (i + 1)) ∧ ∀ i, (p).F • P i = P i := by
-  constructor
-  · intro hp
-    exact ⟨fun i ↦ by simpa [hm] using hp.X_smul a hm i,
-      fun i ↦ by simpa using hp.F_smul a hm i⟩
-  · rintro ⟨hu, hb⟩ n i
-    rw [of_smul_eq_ordered a hm, show (p).F ^ n (o.transverse h m) • P i = P i from
-      MulAction.mem_fixedBy_zpow (g := (p).F) (a := P i) (hb i) _]
-    simpa using zpow_smul_eq_add_zsmul hu (n v) i
+  simpa only [hm, o.intersectionForm_self, add_zero] using
+    isRayEquivariant_iff_forall_smul a hm v P
 
 theorem IsRayEquivariant.eq_zpow_smul {P : ℤ → Submodule R M} (hp : IsRayEquivariant a v P)
     (i : ℤ) : P i = (p).X ^ i • P 0 := by
