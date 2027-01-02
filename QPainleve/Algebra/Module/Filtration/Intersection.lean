@@ -58,10 +58,8 @@ variable {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
 /-- Along a nonpositive weight, a single decreasing row is increasing. -/
 theorem monotone_step_add_nsmul {P : ℤ → Submodule R M} (ha : Antitone P) {w : ℤ}
-    (hw : w ≤ 0) (n : ℤ) : Monotone fun t : ℕ ↦ P (n + t • w) := by
-  refine monotone_nat_of_le_succ fun t ↦ ha ?_
-  rw [succ_nsmul, ← add_assoc]
-  exact add_le_of_nonpos_right hw
+    (hw : w ≤ 0) (n : ℤ) : Monotone fun t : ℕ ↦ P (n + t • w) :=
+  fun _ _ h ↦ ha (add_le_add_right (nsmul_le_nsmul_left_of_nonpos hw h) n)
 
 /-- A strictly negative weight exhausts the union of a decreasing row,
 even if that union is a proper subset of the ambient module. -/

@@ -186,18 +186,11 @@ theorem bijOn_expansionStep_of_bijOn_expansionStep
   have he : n + (m * (s * x) + a * y) = k := by
     rw [degree_apply] at hxy
     linarith
-  have ht : B.characterAction (x, y) '' (D.expansionStep f n l : Set W) =
-      (D.expansionStep f k l : Set W) := by
-    rw [← he, ← D.characterAction_smul_expansionStep hp hf n l x y]
-    rfl
-  have ht' : B'.characterAction (x, y) '' (D'.expansionStep f' n l : Set W') =
-      (D'.expansionStep f' k l : Set W') := by
-    rw [← he, ← D'.characterAction_smul_expansionStep hp hf' n l x y]
-    rfl
   have hc (w : W) : B'.characterAction (x, y) (u w) = u (B.characterAction (x, y) w) := by
     rw [Operators.characterAction_apply, Operators.characterAction_apply]
     exact ((B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w).symm
-  rw [← ht, ← ht']
+  rw [← he, ← D.characterAction_smul_expansionStep hp hf n l x y,
+    ← D'.characterAction_smul_expansionStep hp hf' n l x y]
   apply (Set.bijOn_comp_iff (B.characterAction (x, y)).injective.injOn).mp
   exact (((B'.characterAction (x, y)).injective.bijOn_image).comp hb).congr fun w _ ↦ hc w
 
