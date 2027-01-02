@@ -84,12 +84,15 @@ theorem _root_.IsBaseChange.isScalarFlag_span {r : ℕ} {c : Fin r → R} {d : F
         exists_smul_mem (Submonoid.powers (PowerSeries.X : R⟦X⟧)) (K b.succ) (K b.castSucc)
       exact fun x hx ↦ ⟨n, hLK x hx⟩
     have step (b : Fin r) :=
-      PowerSeries.sub_smul_mem_span_image (f := f.restrictScalars R⟦X⟧) (T' := T')
+      PowerSeries.sub_smul_mem_span_image (f := f) (fun x ↦ by
+        rw [← PowerSeries.algebraMap_X (A := R) (S := S), IsScalarTower.algebraMap_smul S⟦X⟧]
+        exact (f.restrictScalars R⟦X⟧).map_smul (PowerSeries.X : R⟦X⟧) x) (T' := T')
+      (K := ((K b.castSucc).toSubmodule : Set M)) (L := (K b.succ).toSubmodule)
       (c := algebraMap R S (c b)) (htor b) (by
         intro x hx
         have he : f (c b • x) = algebraMap R S (c b) • f x :=
           ((f.restrictScalars R⟦X⟧).restrictScalars R).map_smul (c b) x
-        rw [LinearMap.restrictScalars_apply, ← ht, ← he, ← map_sub]
+        rw [← ht, ← he, ← map_sub]
         exact subset_span ⟨_, h.scalar b x hx, rfl⟩)
     have stable (j : Fin (r + 1)) : large(K j) ≤ large(K j).comap T' := by
       induction j using Fin.induction with

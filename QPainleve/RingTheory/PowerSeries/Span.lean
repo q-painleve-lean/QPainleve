@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.Trunc
 import TauCeti.LinearAlgebra.Span.Basic
-import TauCeti.RingTheory.PowerSeries.Operator
 
 /-! # Power series spans modulo `X`-power torsion submodules -/
 
@@ -80,26 +79,28 @@ theorem sub_smul_mem_of_mem_span {T' : Module.End S N} {P : Submodule S⟦X⟧ N
 
 /-- The scalar identity descends to the extended interval. The target
 operator need only be linear over the coefficients and preserve the
-extended lower submodule. -/
-theorem sub_smul_mem_span_image {R M : Type*} [CommSemiring R] [Algebra R S]
-    [AddCommMonoid M] [Module R⟦X⟧ M] [Module R⟦X⟧ N] [IsScalarTower R⟦X⟧ S⟦X⟧ N]
-    {f : M →ₗ[R⟦X⟧] N} {T' : Module.End S N} {K L : Submodule R⟦X⟧ M}
+extended lower submodule, and `f` need only intertwine `X`. -/
+theorem sub_smul_mem_span_image {R M : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R⟦X⟧ M]
+    {f : M → N} (hf : ∀ x, f ((X : R⟦X⟧) • x) = (X : S⟦X⟧) • f x)
+    {T' : Module.End S N} {K : Set M} {L : Submodule R⟦X⟧ M}
     (ht : ∀ x ∈ L, ∃ n : ℕ, (X : R⟦X⟧) ^ n • x ∈ K) {c : S}
-    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' (K : Set M)))
-    (hK : (span S⟦X⟧ (f '' (K : Set M))).restrictScalars S ≤
-      ((span S⟦X⟧ (f '' (K : Set M))).restrictScalars S).comap T') :
-    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' (K : Set M)) := by
-  refine sub_smul_mem_of_mem_span (P := span S⟦X⟧ (f '' (K : Set M)))
+    (hc : ∀ x ∈ L, T' (f x) - c • f x ∈ span S⟦X⟧ (f '' K))
+    (hK : (span S⟦X⟧ (f '' K)).restrictScalars S ≤
+      ((span S⟦X⟧ (f '' K)).restrictScalars S).comap T') :
+    ∀ x ∈ span S⟦X⟧ (f '' (L : Set M)), T' x - c • x ∈ span S⟦X⟧ (f '' K) := by
+  have hfpow (n : ℕ) (x : M) : f ((X : R⟦X⟧) ^ n • x) = (X : S⟦X⟧) ^ n • f x := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [pow_succ', mul_smul, hf, ih, ← mul_smul, ← pow_succ']
+  refine sub_smul_mem_of_mem_span (P := span S⟦X⟧ (f '' K))
     (s := f '' (L : Set M)) ?_ ?_ (by rintro _ ⟨x, hx, rfl⟩; exact hc x hx) hK
   · rintro _ ⟨x, hx, rfl⟩
-    rw [← PowerSeries.algebraMap_X (A := R), IsScalarTower.algebraMap_smul, ← map_smul]
+    rw [← hf]
     exact subset_span ⟨_, L.smul_mem _ hx, rfl⟩
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨n, hxn⟩ := ht x hx
-    refine ⟨n, ?_⟩
-    rw [← PowerSeries.algebraMap_X (A := R), ← map_pow,
-      IsScalarTower.algebraMap_smul, ← map_smul]
-    exact subset_span ⟨_, hxn, rfl⟩
+    exact ⟨n, hfpow n x ▸ subset_span ⟨_, hxn, rfl⟩⟩
 
 end Ring
 

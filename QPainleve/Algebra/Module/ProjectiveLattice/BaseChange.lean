@@ -26,7 +26,7 @@ variable {B K V : Type*} [CommRing B] [CommRing K] [Algebra B K]
     [IsScalarTower B K K'] [IsScalarTower B B' K']
     [Module B V'] [Module K V']
     [IsScalarTower K K' V'] [IsScalarTower B K V']
-    [IsScalarTower B B' V'] [IsScalarTower B K' V']
+    [IsScalarTower B B' V']
 
 /-- For nested projective lattices, the induced map to the subquotient of
 their spanned images is a base change over the extended integral ring,
@@ -36,6 +36,7 @@ theorem _root_.IsBaseChange.toSpanSubquotient (T : Submonoid B) [IsLocalization 
     {f : V →ₗ[K] V'} (hf : IsBaseChange K' f)
     {L L' : ProjectiveLattice B K V} (h : L' ≤ L) :
     IsBaseChange B' (toSpanSubquotient B' (f.restrictScalars B) L.toSubmodule L'.toSubmodule) := by
+  have := IsScalarTower.to₁₃₄ B B' K' V'
   let eQ : (L.baseChange B' T hf).RelQuotient (L'.baseChange B' T hf) ≃ₗ[B']
       (span B' (f.restrictScalars B '' L.toSubmodule)).Subquotient
         (span B' (f.restrictScalars B '' L'.toSubmodule)) :=
