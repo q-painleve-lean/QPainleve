@@ -167,6 +167,17 @@ theorem finite_and_index_filtrationDiagonal_baseChange
   exact finite_and_index_filtrationDiagonal_baseChange_of_injective
     hs hc₀ hp₀ a ha hf hp K hi ht
 
+/-- Sum the grade ranks over a prefix of each interval. The prescribed
+ranks only have to agree at the point where the index is computed. -/
+theorem sum_rankAtStalk_grade_eq {a b : ι → ℤ} (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R)
+    {d : ι → ℤ → ℕ} (hd : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j) :
+    (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
+      rankAtStalk ((F i j).Subquotient (F i (j + 1))) p) =
+    ∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i), d i j :=
+  Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+    hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩
+
 /-- For a reference diagonal of rank `r` and constant grade ranks, the same
 integer computes the index at every field-valued point. Flat principal parts
 at the common lower bound supply the required tensor injectivity. -/
@@ -189,25 +200,13 @@ theorem HasDiagonalRank.finite_and_index_filtrationDiagonal_baseChange {r : ℕ}
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
         ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
   intro G
-  have hs₀ : Function.Surjective (filtrationDiagonal F c) := by
-    rw [filtrationDiagonal_def]
-    exact H.surjective
-  have hc₀ : Module.Finite R (intersectionStep F c) := by
-    rw [intersectionStep_def]
-    exact H.finite
-  have hp₀ : Module.Flat R (intersectionStep F c) := by
-    rw [intersectionStep_def]
-    have := H.projective
-    infer_instance
+  rw [hasDiagonalRank_iff, ← intersectionStep_def F c, ← filtrationDiagonal_def F c] at H
+  obtain ⟨hs₀, hc₀, hp₀, hr⟩ := H
   obtain ⟨hk, hq, he⟩ := Submodule.finite_and_index_filtrationDiagonal_baseChange
-    hs₀ hc₀ hp₀ a ha hfl hf hp K
+    hs₀ hc₀ inferInstance a ha hfl hf hp K
   refine ⟨hk, hq, he.trans ?_⟩
-  have hs' (b : ι → ℤ) (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R) :
-      (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
-        rankAtStalk ((F i j).Subquotient (F i (j + 1))) p) =
-      ∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i), d i j :=
-    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
-      hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩ p
-  rw [intersectionStep_def F c, H.rank, hs' c le_sup_right, hs' a le_sup_left]
+  rw [hr, sum_rankAtStalk_grade_eq (a := a) (c := c) le_sup_right _
+    (fun i j hj ↦ hd i j hj _), sum_rankAtStalk_grade_eq (a := a) (c := c) le_sup_left _
+    (fun i j hj ↦ hd i j hj _)]
 
 end Submodule

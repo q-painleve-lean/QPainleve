@@ -101,12 +101,8 @@ local notation "U" => D(0) ⊓ D(1)
   have := tower
   exact (L).cohomologyZeroEquivIntersectionStep_symm_apply P c pos h₀ h₁ w
 
-local notation "block(" p ")" => surjective_pi_mkQ_of_positive_character hD
-  (e := @Subtype.val ι p) Subtype.val_injective (w := fun i ↦ v (Subtype.val i))
-  (fun i ↦ he i) (fun i ↦ ha i)
-local notation "su" => block(pos) x (fun i ↦ Subtype.property i) (fun i ↦ c i)
-local notation "sv" => block(fun i ↦ ¬0 < x (v i)) (-x)
-  (fun i ↦ neg_pos.mpr (lt_of_le_of_ne (not_lt.mp (Subtype.property i)) (hb i))) (fun i ↦ c i)
+local notation "su" => And.left (surjective_pi_mkQ_of_transverse he ha hD hb c)
+local notation "sv" => And.right (surjective_pi_mkQ_of_transverse he ha hD hb c)
 
 /-- The diagonal cokernel at any cut measures the failure of sections
 on the two charts to glue. -/

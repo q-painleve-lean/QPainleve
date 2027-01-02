@@ -35,6 +35,42 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 attribute [local instance] Submodule.extendedGroup
 
+include ha he hx hu hf hp in
+/-- Over a disconnected base the index is computed using the ranks at the image
+of the given field point. Neither the grades nor the reference intersection
+need have globally constant rank. -/
+theorem finite_and_index_at_point_of_isRayEquivariant
+    (hs : Function.Surjective (filtrationDiagonal P c))
+    (hf₀ : Module.Finite R (intersectionStep P c))
+    (hp₀ : Module.Flat R (intersectionStep P c))
+    (a : ι → ℤ) (K : Type*) [Field K] [Algebra R K] :
+    let p := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
+    let G i j := (P i j).baseChange K
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (rankAtStalk (intersectionStep P c) p : ℤ) -
+        ∑ i, (a i - c i) * (rankAtStalk ((P i 0).Subquotient (P i 1)) p : ℤ) := by
+  intro p G
+  have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
+  obtain ⟨hk, hq, hidx⟩ := Submodule.finite_and_index_filtrationDiagonal_baseChange
+    hs hf₀ hp₀ a (fun i ↦ (ha i).antitoneOn _)
+    (fun i ↦ flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i))
+    (fun i j _ ↦ finite_grade_of_lattice_shifts (hshift i) (hu i) j)
+    (fun i j _ ↦ by
+      obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P i) (hshift i) (hu i) j
+      exact Module.Flat.of_linearEquiv E.symm) K
+  refine ⟨hk, hq, hidx.trans ?_⟩
+  let m i := rankAtStalk ((P i 0).Subquotient (P i 1)) p
+  have hw (i) (j : ℤ) (_ : j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i))) :
+      rankAtStalk ((P i j).Subquotient (P i (j + 1))) p = m i := by
+    rw [rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i) j]
+  rw [sum_rankAtStalk_grade_eq (d := fun i _ ↦ m i) (a := a) (c := c) le_sup_right p hw,
+    sum_rankAtStalk_grade_eq (d := fun i _ ↦ m i) (a := a) (c := c) le_sup_left p hw,
+    Finset.interval_index_min (d := m) (c := c) (add_sub_cancel_right _ _).symm]
+  simp only [m, p, sub_mul, Finset.sum_sub_distrib]
+  omega
+
 include ha he hx hu hf hp hd H hr in
 /-- At every field-valued point, the diagonal of primitive equivariant rays has
 finite kernel and cokernel at any cut. Each step subtracts the rank of the
@@ -46,17 +82,13 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
       Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
         LinearMap.range (filtrationDiagonal G a)) ∧
       (filtrationDiagonal G a).index = e - ∑ i, a i * (d i : ℤ) := by
-  have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
-  obtain ⟨hk, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange a
-    (d := fun i _ ↦ d i) (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i))
-    (fun i j _ ↦ finite_grade_of_lattice_shifts (hshift i) (hu i) j)
-    (fun i j _ ↦ by
-      obtain ⟨E⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P i) (hshift i) (hu i) j
-      exact Module.Flat.of_linearEquiv E.symm)
-    (fun i j _ ↦ by
-      rw [rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i) j]
-      exact hd i) K
-  exact ⟨hk, hq, hidx.trans (Finset.interval_index_min (c := c) (d := d) hr a)⟩
+  rw [hasDiagonalRank_iff, ← intersectionStep_def P c, ← filtrationDiagonal_def P c] at H
+  obtain ⟨hs, hf₀, hp₀, hrank⟩ := H
+  obtain ⟨hk, hq, hi⟩ := finite_and_index_at_point_of_isRayEquivariant
+    ha he hx hu hf hp hs hf₀ inferInstance a K
+  refine ⟨hk, hq, hi.trans ?_⟩
+  rw [hrank, hr]
+  simp only [hd, sub_mul, Finset.sum_sub_distrib]
+  omega
 
 end QPainleve.IntegralTorus

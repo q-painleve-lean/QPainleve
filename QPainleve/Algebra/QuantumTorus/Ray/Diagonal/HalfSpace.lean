@@ -53,6 +53,22 @@ theorem surjective_pi_mkQ_of_positive_character {d : ι → ℤ}
   rw [filtrationDiagonal_def] at hs
   exact hs
 
+include he ha in
+/-- Transversality gives simultaneous approximation separately on the two
+signs at every cut, starting from a single surjective diagonal. -/
+theorem surjective_pi_mkQ_of_transverse [Finite ι] {d : ι → ℤ}
+    (hD : Surjective (filtrationDiagonal P d)) (hb : ∀ i, x (v i) ≠ 0) (c : ι → ℤ) :
+    Surjective (LinearMap.pi fun i : {i // 0 < x (v i)} ↦ (P i.val (c i.val)).mkQ) ∧
+    Surjective (LinearMap.pi fun i : {i // ¬0 < x (v i)} ↦ (P i.val (c i.val)).mkQ) := by
+  constructor
+  · exact surjective_pi_mkQ_of_positive_character hD
+      (e := @Subtype.val ι (fun i ↦ 0 < x (v i))) Subtype.val_injective
+      (w := fun i ↦ v i.val) (fun i ↦ he i) (fun i ↦ ha i) x (fun i ↦ i.property) (fun i ↦ c i)
+  · exact surjective_pi_mkQ_of_positive_character hD
+      (e := @Subtype.val ι (fun i ↦ ¬0 < x (v i))) Subtype.val_injective
+      (w := fun i ↦ v i.val) (fun i ↦ he i) (fun i ↦ ha i) (-x)
+      (fun i ↦ neg_pos.mpr (lt_of_le_of_ne (not_lt.mp i.property) (hb i))) (fun i ↦ c i)
+
 /-- The diagonal at the common refinement supplies independent lifts for either cut. -/
 theorem independentLifts_of_positive_character {d : ι → ℤ}
     (hD : Surjective (filtrationDiagonal P d)) {κ : Type*} [Finite κ]
