@@ -88,6 +88,12 @@ variable {E F}
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
+@[simp↓] theorem stepFunctor_map_linear (f : E ⟶ F) :
+    (eqToHom (stepFunctor_obj k E).symm ≫ (S).map f ≫ eqToHom (stepFunctor_obj k F)).linear =
+      f.linear := by
+  simp only [stepFunctor_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Category.assoc, eqToHom_trans, Category.comp_id]
+
 /-- Full faithfulness for any independent choice of translates. The
 preimage reconstructs the bundle map and all maps of punctured factors. -/
 def fullyFaithfulStepFunctor : (S).FullyFaithful where
@@ -112,10 +118,7 @@ instance : (S).Faithful := (ff).faithful
 @[simp] theorem fullyFaithfulStepFunctor_preimage_linear (f : Y(E) ⟶ Y(F)) :
     ((ff).preimage f).linear =
       (eqToHom (stepFunctor_obj k E).symm ≫ f ≫ eqToHom (stepFunctor_obj k F)).linear := by
-  have h := congrArg (fun g ↦ (eqToHom (stepFunctor_obj k E).symm ≫ g ≫
-    eqToHom (stepFunctor_obj k F)).linear) ((ff).map_preimage f)
-  simpa only [stepFunctor_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Category.assoc, eqToHom_trans, Category.comp_id] using h
+  rw [← stepFunctor_map_linear k ((ff).preimage f), (ff).map_preimage]
 
 end CyclicConnection
 

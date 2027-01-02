@@ -171,16 +171,17 @@ variable {M' : Type*} [AddCommGroup M'] [Module R M'] [Module R⟦X⟧ M'] [Modu
     {f' : W' →ₗ[R] M'} {B' : Operators q (Module.End R W')}
 
 /-- An intertwiner taking one expansion step bijectively onto the
-corresponding step does so at the same flag position in every degree. -/
+corresponding step does so at the same flag position in every degree
+differing by a character degree. -/
 theorem bijOn_expansionStep_of_bijOn_expansionStep
-    (D' : CyclicEndFlag p F' m a t' d' L')
-    (hdeg : Function.Surjective (degree ((m : ℤ) * s, a))) (hp : p ^ s = q)
+    (D' : CyclicEndFlag p F' m a t' d' L') (hp : p ^ s = q)
     (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
     (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
     {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
-    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) (k : ℤ) :
+    (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l))
+    {k : ℤ} (hk : k - n ∈ Set.range (degree ((m : ℤ) * s, a))) :
     Set.BijOn u (D.expansionStep f k l) (D'.expansionStep f' k l) := by
-  obtain ⟨⟨x, y⟩, hxy⟩ := hdeg (k - n)
+  obtain ⟨⟨x, y⟩, hxy⟩ := hk
   have he : n + (m * (s * x) + a * y) = k := by
     rw [degree_apply] at hxy
     linarith
@@ -192,28 +193,62 @@ theorem bijOn_expansionStep_of_bijOn_expansionStep
       (D'.expansionStep f' k l : Set W') := by
     rw [← he, ← D'.characterAction_smul_expansionStep hp hf' n l x y]
     rfl
-  have hh : u ∘ B.characterAction (x, y) = B'.characterAction (x, y) ∘ u := by
-    funext w
-    rw [Function.comp_apply, Function.comp_apply, Operators.characterAction_apply,
-      Operators.characterAction_apply]
-    exact (B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w
-  rw [← ht, ← ht', ← Set.bijOn_comp_iff (B.characterAction (x, y)).injective.injOn, hh]
-  exact (B'.characterAction (x, y)).injective.bijOn_image.comp hb
+  have hc (w : W) : B'.characterAction (x, y) (u w) = u (B.characterAction (x, y) w) := by
+    rw [Operators.characterAction_apply, Operators.characterAction_apply]
+    exact ((B.mem_intertwiners_iff_semiconj_lift B' u).mp hu _ w).symm
+  rw [← ht, ← ht']
+  refine Set.bijOn_image_image hc hb ?_
+  rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩ h
+  rw [← hc, ← hc] at h
+  exact congrArg _ (hb.injOn hw₁ hw₂ ((B'.characterAction (x, y)).injective h))
 
 /-- Bijectivity of an intertwiner on a single expansion step implies
-bijectivity on the entire source module. -/
+bijectivity on the entire source module whenever the character degree
+map is nonzero. -/
 theorem bijective_of_bijOn_expansionStep
     (D' : CyclicEndFlag p F' m a t' d' L')
-    (hdeg : Function.Surjective (degree ((m : ℤ) * s, a))) (hp : p ^ s = q)
+    (hsa : s ≠ 0 ∨ a ≠ 0) (hp : p ^ s = q)
     (hf : f ∈ B.intertwiners (Operators.ofRescale D.semilinear hp))
     (hf' : f' ∈ B'.intertwiners (Operators.ofRescale D'.semilinear hp))
     {u : W →ₗ[R] W'} (hu : u ∈ B.intertwiners B') {n : ℤ} {l : Fin (r + 1)}
     (hb : Set.BijOn u (D.expansionStep f n l) (D'.expansionStep f' n l)) :
     Function.Bijective u := by
+  have ⟨g, hg⟩ : ∃ g : ℤ × ℤ, degree ((m : ℤ) * s, a) g < 0 := by
+    have hv : ∃ g : ℤ × ℤ, degree ((m : ℤ) * s, a) g ≠ 0 := by
+      rcases hsa with hs | ha
+      · exact ⟨(1, 0), by
+          simpa [degree_apply] using mul_ne_zero (Int.natCast_ne_zero.mpr D.m_pos.ne') hs⟩
+      · exact ⟨(0, 1), by simpa [degree_apply] using ha⟩
+    obtain ⟨g, hne⟩ := hv
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact ⟨g, hlt⟩
+    · exact ⟨-g, by rwa [map_neg, neg_lt_zero]⟩
+  let k (t : ℕ) : ℤ := n + (t : ℤ) * degree ((m : ℤ) * s, a) g
+  have hk_anti : Antitone k := fun t₁ t₂ ht ↦ by
+    have : (t₁ : ℤ) ≤ (t₂ : ℤ) := Int.ofNat_le.mpr ht
+    simp only [k]
+    nlinarith
+  have hk_cov : ∀ j : ℤ, ∃ t : ℕ, k t ≤ j := fun j ↦
+    ⟨(n - j).toNat, by
+      have : n - j ≤ ((n - j).toNat : ℤ) := Int.self_le_toNat _
+      simp only [k]
+      nlinarith⟩
+  have hU : ⋃ t : ℕ, (D.expansionStep f (k t) l : Set W) = Set.univ :=
+    Set.iUnion_eq_univ_iff.mpr fun w ↦ by
+      obtain ⟨j, hj⟩ := Set.iUnion_eq_univ_iff.mp (D.iUnion_expansionStep f l) w
+      obtain ⟨t, ht⟩ := hk_cov j
+      exact ⟨t, D.expansionStep_antitone f l ht hj⟩
+  have hU' : ⋃ t : ℕ, (D'.expansionStep f' (k t) l : Set W') = Set.univ :=
+    Set.iUnion_eq_univ_iff.mpr fun w ↦ by
+      obtain ⟨j, hj⟩ := Set.iUnion_eq_univ_iff.mp (D'.iUnion_expansionStep f' l) w
+      obtain ⟨t, ht⟩ := hk_cov j
+      exact ⟨t, D'.expansionStep_antitone f' l ht hj⟩
   have h := Set.bijOn_iUnion_of_directed
-    (s := fun k ↦ (D.expansionStep f k l : Set W)) (D.expansionStep_antitone f l).directed_le
-    (D.bijOn_expansionStep_of_bijOn_expansionStep D' hdeg hp hf hf' hu hb)
-  rwa [D.iUnion_expansionStep f l, D'.iUnion_expansionStep f' l, Set.bijOn_univ] at h
+    (s := fun t : ℕ ↦ (D.expansionStep f (k t) l : Set W))
+    (Monotone.directed_le fun _ _ ht ↦ D.expansionStep_antitone f l (hk_anti ht))
+    (fun t ↦ D.bijOn_expansionStep_of_bijOn_expansionStep D' hp hf hf' hu hb
+      ⟨(t : ℤ) • g, by rw [map_zsmul]; simp [k]⟩)
+  rwa [hU, hU', Set.bijOn_univ] at h
 
 end
 

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Connection.Morphism
-import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Factorization
+import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Extension
 
 /-!
 # Restriction and extension of cyclic connection morphisms
@@ -60,7 +60,6 @@ variable {E F G : CyclicConnection.{u, v, w} q hI m a r}
 
 local notation "res(" f ")" => AlgebraicGeometry.Scheme.Modules.Hom.appₗ f U
 local notation "lin(" f ")" => LinearMap.restrictScalars R (res(f))
-local notation "pr(" E "," i "," j ")" => projection E i j
 
 variable (i : Fin 2) (j : ι i)
 
@@ -101,34 +100,46 @@ theorem existsUnique_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
   · rintro ⟨f, rfl, _⟩
     exact ⟨f.mem_intertwiners, fun i j l ↦ f.mapsTo_step i j (k i j l) l⟩
   rintro ⟨hu, ht⟩
-  have he (i : Fin 2) (j : ι i) :=
-    (E.forall_mapsTo_step_iff F i j hu (k i j)).mp (ht i j)
-  let b := fun i j ↦ (he i j).choose
-  have hb (i : Fin 2) (j : ι i) (x : H(E)) :
-      b i j (E.expansion i j x) = F.expansion i j (u x) := (he i j).choose_spec.1.1 x
-  have hs (i : Fin 2) (j : ι i) (l : J(i,j)) :
-      Set.MapsTo (b i j) ((C(E,i,j)).stage l) ((C(F,i,j)).stage l) := by
-    simpa only [CyclicEndFlag.lattice_zero] using (he i j).choose_spec.1.2.2 0 l
-  have hm (i : Fin 2) : Set.MapsTo u (chartRange R M(E) i) (chartRange R M(F) i) := by
-    intro x hx
-    rw [E.mem_chartRange_iff] at hx
-    rw [F.mem_chartRange_iff]
-    intro j
-    specialize hx j
-    simp only [mem_step, CyclicEndFlag.lattice_zero] at hx ⊢
-    rw [← hb]
-    exact hs i j _ hx
-  let φ := (torusHomEquiv R q hI E.connection F.connection).symm ⟨u, hu, hm⟩
-  have hφ : lin(φ.hom.hom.hom) = u :=
-    torusHomEquiv_symm_apply R q hI E.connection F.connection ⟨u, hu, hm⟩
-  have hc (i : Fin 2) (j : ι i) : (b i j).comp pr(E,i,j) =
-      (pr(F,i,j)).comp (torusExpansionMap R i res(φ.hom.hom.hom)) := by
-    apply (comp_projection_eq_iff i j _ _).mpr
-    intro x
-    rw [hb, ← hφ, LinearMap.restrictScalars_apply]
-  let f : E ⟶ F := ⟨φ, b, hc, hs⟩
-  have hf : f.linear = u := f.linear_eq.trans hφ
-  exact ⟨f, hf, fun g hg ↦ linear_injective (hg.trans hf.symm)⟩
+  obtain ⟨hl, hs⟩ := (mem_intertwiners_torusAction_iff R q hI E.connection F.connection u).mp hu
+  let g : H(E) →ₗ[Γ(P, U)] H(F) := { toFun := u, map_add' := map_add u, map_smul' := hl }
+  have := E.connection.sheaf.property.1
+  have := F.connection.sheaf.property.1
+  obtain ⟨φ, ⟨hφ, hfac⟩, _⟩ := (CyclicEndFlag.forall_mem_imp_iff_existsUnique_extension R
+    (fun i j ↦ E.projection_surjective i j) (ρ := F.projection)
+    (fun i y hy j ↦ by
+      simpa only [projection_apply, mem_step, expansion_apply, CyclicEndFlag.lattice_zero,
+        CyclicEndFlag.stage_last] using (E.mem_chartRange_iff i y).mp hy j)
+    (fun i y hy ↦ (F.mem_chartRange_iff i y).mpr fun j ↦ by
+      simpa only [projection_apply, mem_step, expansion_apply, CyclicEndFlag.lattice_zero,
+        CyclicEndFlag.stage_last] using hy j)
+    (fun i j ↦ C(E,i,j)) (fun i j ↦ C(F,i,j))
+    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R
+      F.connection.sheaf.property)
+    g (shift := A(E).F.val)
+    (fun i j x ↦ by
+      simpa only [projection_apply, ← expansion_apply] using E.semiconj_expansion i j x)
+    (fun i j x ↦ by
+      simpa only [projection_apply, ← expansion_apply, Function.comp_apply, g,
+        LinearMap.coe_mk, AddHom.coe_mk] using (F.semiconj_expansion i j).comp_left hs x)
+    k).mp (fun i j l x hx ↦ by
+      simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply, g,
+        LinearMap.coe_mk, AddHom.coe_mk] using ht i j l (by
+        simpa only [SetLike.mem_coe, projection_apply, mem_step, expansion_apply] using hx))
+  have hlin : lin(φ) = u := by
+    rw [hφ]
+    rfl
+  let ψ : E.connection ⟶ F.connection :=
+    homMk (ObjectProperty.homMk φ)
+      ((comm_iff_mem_intertwiners_torusAction R q hI E.connection F.connection _).mpr (by
+        rwa [ObjectProperty.homMk_hom, hlin]))
+  let f : E ⟶ F :=
+    { hom := ψ
+      factorMap := fun i j ↦ (hfac i j).choose
+      comm := fun i j ↦ (hfac i j).choose_spec.1.1
+      mapsTo := fun i j l ↦ by
+        simpa only [CyclicEndFlag.lattice_zero] using (hfac i j).choose_spec.1.2.2 0 l }
+  have hf : f.linear = u := f.linear_eq.trans hlin
+  exact ⟨f, hf, fun g' hg' ↦ linear_injective (hg'.trans hf.symm)⟩
 
 end CyclicConnection
 

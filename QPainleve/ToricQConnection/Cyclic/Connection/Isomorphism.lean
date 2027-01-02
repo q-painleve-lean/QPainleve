@@ -53,26 +53,15 @@ local notation "A(" E ")" => torusAction R q hI (connection E)
 local notation "V(" E "," i "," j ")" => CyclicFactor.carrier (factor E i j)
 local notation "C(" E "," i "," j ")" => CyclicFactor.flag (factor E i j)
 
-open scoped Pointwise
-
 variable {E F : CyclicConnection.{u, v, w} q hI m a r} (i : Fin 2) (j : ι i) (l : Fin (r i j + 1))
-
-local notation "ε" => ite (i = 0) (1 : ℤ) (-1)
 
 /-- A single step detects bijectivity on the entire module of sections. -/
 theorem bijective_of_bijOn_step {u : H(E) →ₗ[R] H(F)}
     (hu : u ∈ A(E).intertwiners A(F)) {n : ℤ}
     (hb : Set.BijOn u (E.step i j n l) (F.step i j n l)) : Function.Bijective u := by
   simp only [step_eq_expansionStep] at hb
-  obtain ⟨b, c, hd⟩ := (C(E,i,j)).flag
-  have hdeg : Function.Surjective (degree ((m i j : ℤ) * ε, a i j)) := by
-    refine degree_surjective (u := (ε * b, c)) ?_
-    rw [degree_apply]
-    have hε : ε * ε = 1 := by split <;> simp
-    calc
-      ε * b * ((m i j : ℤ) * ε) + c * a i j = (m i j : ℤ) * b * (ε * ε) + a i j * c := by ring
-      _ = 1 := by rw [hε, mul_one, hd.cyclic.bezout]
-  exact (C(E,i,j)).bijective_of_bijOn_expansionStep C(F,i,j) hdeg (by split <;> simp)
+  exact (C(E,i,j)).bijective_of_bijOn_expansionStep C(F,i,j)
+    (s := if i = 0 then 1 else -1) (Or.inl (by split <;> simp)) (by split <;> simp)
     (E.expansion_mem_intertwiners_and_span_eq_top i j).1
     (F.expansion_mem_intertwiners_and_span_eq_top i j).1 hu hb
 
@@ -128,7 +117,8 @@ theorem existsUnique_iso_hom_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
     refine ⟨φ.hom.mem_intertwiners, fun i j l ↦ ?_⟩
     let ψ : X₀ ≅ Y₀ := eE.symm ≪≫ (S).mapIso φ ≪≫ eF
     have hψ : ψ.hom.linear = φ.hom.linear := by
-      simp [ψ, eE, eF, stepFunctor_map]
+      simpa only [ψ, eE, eF, Iso.trans_hom, Iso.symm_hom, eqToIso.hom, eqToIso.inv,
+        Functor.mapIso_hom, Category.assoc] using stepFunctor_map_linear k φ.hom
     simpa only [hψ] using OperatorsWithSubmodules.bijOn_hom_linear ψ ⟨i, j, l⟩
   · intro h
     have hu : Function.Bijective u := by
@@ -147,8 +137,10 @@ theorem existsUnique_iso_hom_linear_eq_iff (u : H(E) →ₗ[R] H(F)) :
       (ff).isoEquiv.trans (Iso.isoCongr eE eF)
     refine Iff.mpr (cong.existsUnique_congr ?_) hl
     intro φ
-    change φ.hom.linear = u ↔ (eE.inv ≫ (S).map φ.hom ≫ eF.hom).linear = e.toLinearMap
-    simp [eE, eF, stepFunctor_map, e]
+    change φ.hom.linear = u ↔
+      (eqToHom (stepFunctor_obj k E).symm ≫ (S).map φ.hom ≫ eqToHom (stepFunctor_obj k F)).linear =
+        e.toLinearMap
+    rw [stepFunctor_map_linear]
     rfl
 
 variable {E F}
