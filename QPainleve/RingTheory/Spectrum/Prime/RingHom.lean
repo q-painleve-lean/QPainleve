@@ -31,7 +31,7 @@ theorem forall_iff_forall_comap_bot {R : Type u} [CommRing R] (P : PrimeSpectrum
       P (comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩) := by
   refine ⟨fun h _ _ _ ↦ h _, fun h x ↦ ?_⟩
   have he : comap (algebraMap R x.asIdeal.ResidueField) ⟨⊥, Ideal.isPrime_bot⟩ = x :=
-    PrimeSpectrum.ext x.asIdeal.ker_algebraMap_residueField
+    Set.mem_singleton_iff.mp ((PrimeSpectrum.residueField_comap x).le ⟨_, rfl⟩)
   exact he ▸ h x.asIdeal.ResidueField
 
 end PrimeSpectrum

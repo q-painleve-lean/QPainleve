@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Connection.Reconstruction
+public import QPainleve.ToricQConnection.Cyclic.Connection.Ray.Basic
 public import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Index
 
 /-!
@@ -74,7 +74,7 @@ local notation "V₀" => sheaf (connection E)
 /-- On normalized rows the diagonal at a geometric or field-valued point
 has finite defects at every cut. Its index at zero is the degree of the
 original bundle, with no residual correction from the negative end. -/
-theorem finite_and_index_rayModule_baseChange (c : (Σ i, ι i) → ℤ)
+theorem finite_and_index_filtrationDiagonal_rayModule_baseChange (c : (Σ i, ι i) → ℤ)
     (K : Type*) [Field K] [Algebra R K] :
     let x := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
     let G l n := (show Submodule R H from P l n).baseChange K

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Connection.Reconstruction
+public import QPainleve.ToricQConnection.Cyclic.Connection.Ray.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Separation
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Interval
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Cut.Vanishing
@@ -107,7 +107,7 @@ attribute [local instance] Submodule.extendedGroup
 /-- A single bound on the normalized degrees works for every ordered
 position and every coefficient algebra, including nonflat ones. The
 diagonal remains onto and its kernel remains finite projective. -/
-theorem exists_forall_surjective_finite_projective_rayModule_baseChange :
+theorem exists_forall_surjective_finite_projective_filtrationDiagonal_rayModule_baseChange :
     ∃ n : ℕ, ∀ c : J → ℤ, (∀ l, c l ≤ -(n : ℤ)) →
       ∀ (s : ∀ l : J, Fin (r l.1 l.2 + 1)) (S : Type*) [Ring S] [Algebra R S],
       let Q l j := (show Submodule R H from Y(s).step l j).baseChange S

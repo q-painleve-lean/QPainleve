@@ -10,6 +10,7 @@ public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Index
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Fiber.Invariants
 import QPainleve.ToricQConnection.Cyclic.Connection.Degree
 import QPainleve.RingTheory.Spectrum.Prime.RingHom
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # From fixed degree to fixed index
@@ -54,6 +55,18 @@ theorem hasFiberDegree_iff (e : ℤ) (E : (P).FullSubcategory) :
     hasFiberDegree (q := q) (hI := hI) (m := m) (a := a) (r := r) t d e E ↔
       ∀ x, fiberDegree E.obj.connection.sheaf x = e := by rfl
 
+instance (e : ℤ) :
+    (hasFiberDegree (q := q) (hI := hI) (m := m) (a := a) (r := r) t d e).IsClosedUnderIsomorphisms
+      where
+  of_iso {E F} f hE x := by
+    let φ : E.obj.connection.sheaf.obj ≅ F.obj.connection.sheaf.obj :=
+      { hom := f.hom.hom.hom.hom.hom.hom
+        inv := f.inv.hom.hom.hom.hom.hom
+        hom_inv_id := congrArg (fun g : E ⟶ E ↦ g.hom.hom.hom.hom.hom) f.hom_inv_id
+        inv_hom_id := congrArg (fun g : F ⟶ F ↦ g.hom.hom.hom.hom.hom) f.inv_hom_id }
+    rw [← congrFun (fiberDegree_eq_of_iso φ) x]
+    exact hE x
+
 end
 
 variable [∀ i, Fintype (ι i)]
@@ -80,11 +93,12 @@ zero ring. On any nonempty base, the index is exactly the fibre degree. -/
 theorem hasIndex_flaggedRayFunctor_obj_iff (E : (P).FullSubcategory) (e : ℤ) :
     L(e) ((G).obj E) ↔
       (Subsingleton R → ∃ n : ℕ, 0 ≤ e + n * ∑ i, ((∑ j, d i j : ℕ) : ℤ)) ∧ A(e) E := by
-  rw [FlaggedRayModule.hasIndex_iff_forall_index _ e 0, hasFiberDegree_iff]
+  rw [FlaggedRayModule.hasIndex_iff_forall_index _ e 0, hasFiberDegree_iff,
+    flaggedRayFunctor_obj, flaggedRayModule_underlying]
   refine and_congr_right fun _ ↦ ?_
   rw [PrimeSpectrum.forall_iff_forall_comap_bot]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
-  have hi := (E.obj.finite_and_index_rayModule_baseChange h hb hx hy 0 K).2.2
+  have hi := (E.obj.finite_and_index_filtrationDiagonal_rayModule_baseChange h hb hx hy 0 K).2.2
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hi ⊢
   exact iff_of_eq (congrArg (· = e) hi)
 
@@ -97,7 +111,7 @@ theorem inverseImage_hasIndex_flaggedRayFunctor (e : ℕ) :
     and_iff_right (fun _ ↦ ⟨0, by simp⟩)]
 
 /-- Recover the ordered affine family of a cyclic connection of fixed degree. -/
-@[expose] def fixedDegreeFunctor (e : ℕ) :
+def fixedDegreeFunctor (e : ℕ) :
     (A(e)).FullSubcategory ⥤ (L(e)).FullSubcategory :=
   (L(e)).lift ((A(e)).ι ⋙ G) (by
     intro E
@@ -107,11 +121,23 @@ theorem inverseImage_hasIndex_flaggedRayFunctor (e : ℕ) :
 
 local notation "F(" e ")" => fixedDegreeFunctor (q := q) (hI := hI) (r := r) h hb hx hy t d e
 
+/-- Forgetting the index stratum recovers the ordered ray functor on the
+degree stratum. -/
+theorem fixedDegreeFunctor_comp_ι (e : ℕ) :
+    (F(e)) ⋙ (L(e)).ι = (A(e)).ι ⋙ G :=
+  ObjectProperty.lift_comp_ι _ _ _
+
 @[simp] theorem fixedDegreeFunctor_obj_obj (e : ℕ) (E : (A(e)).FullSubcategory) :
     ((F(e)).obj E).obj = (G).obj E.obj := by rfl
 
 @[simp] theorem fixedDegreeFunctor_map_hom (e : ℕ) {E F : (A(e)).FullSubcategory} (f : E ⟶ F) :
-    ((F(e)).map f).hom = (G).map f.hom := by rfl
+    ((F(e)).map f).hom =
+      eqToHom (fixedDegreeFunctor_obj_obj h hb hx hy t d e E) ≫
+        (G).map f.hom ≫
+        eqToHom (fixedDegreeFunctor_obj_obj h hb hx hy t d e F).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (fixedDegreeFunctor_comp_ι h hb hx hy t d e) f
+    (fixedDegreeFunctor_obj_obj h hb hx hy t d e E)
+    (fixedDegreeFunctor_obj_obj h hb hx hy t d e F)
 
 instance (e : ℕ) : (F(e)).Faithful := by unfold fixedDegreeFunctor; infer_instance
 

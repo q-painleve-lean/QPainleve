@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cyclic.Connection.RayFunctor
+public import QPainleve.ToricQConnection.Cyclic.Connection.Ray.Functor
 public import QPainleve.ToricQConnection.Filtration.FlaggedRayModule.Basic
 import QPainleve.ToricQConnection.Cyclic.Flag.Expansion.Ordered
 
@@ -80,7 +80,7 @@ local notation "δ(" l ")" => ite (Sigma.fst l = 0) (0 : ℤ)
 The shift by one period at infinity is the same at every flag stage. -/
 @[expose] def flaggedRayModule (E : (P).FullSubcategory) :
     FlaggedRayModule.{u, u} o h q ρ t d where
-  underlying := (T).obj E.obj
+  underlying := E.obj.rayModule h hb hx hy lastStage
   stage l n j := E.obj.step l.1 l.2 (n + δ(l)) j
   flag l := by
     have hE := (rayParameters_iff t d E.obj).mp E.property l
@@ -91,7 +91,7 @@ The shift by one period at infinity is the same at every flag stage. -/
       h hb (l.1 = 0) (by split <;> simp) (hx l) (hy l) hf.1 hf.2 hE.2.1 hE.2.2
 
 @[simp] theorem flaggedRayModule_underlying (E : (P).FullSubcategory) :
-    (flaggedRayModule h hb hx hy t d E).underlying = (T).obj E.obj := by rfl
+    (flaggedRayModule h hb hx hy t d E).underlying = E.obj.rayModule h hb hx hy lastStage := by rfl
 
 @[simp] theorem flaggedRayModule_stage (E : (P).FullSubcategory)
     (l : Σ i, ι i) (n : ℤ) (j : Fin (r l.1 l.2 + 1)) :
@@ -100,31 +100,83 @@ The shift by one period at infinity is the same at every flag stage. -/
 
 /-- Ordered reconstruction on the full subcategory with fixed ranks
 and boundary values. -/
-@[expose] def flaggedRayFunctor :
+def flaggedRayFunctor :
     (P).FullSubcategory ⥤ FlaggedRayModule.{u, u} o h q ρ t d where
   obj := flaggedRayModule h hb hx hy t d
-  map f := ⟨(T).map f.hom, (FlaggedRayModule.mem_homSpace_iff _).mpr fun l n j ↦
-    f.hom.mapsTo_step l.1 l.2 (n + δ(l)) j⟩
-  map_id E := FlaggedRayModule.hom_ext ((T).map_id E.obj)
-  map_comp f g := FlaggedRayModule.hom_ext ((T).map_comp f.hom g.hom)
+  map {E F} f :=
+    ⟨eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj).symm ≫ (T).map f.hom ≫
+      eqToHom (rayFunctor_obj h hb hx hy lastStage F.obj),
+      (FlaggedRayModule.mem_homSpace_iff _).mpr fun l n j ↦ by
+        erw [rayFunctor_map_linear]
+        exact f.hom.mapsTo_step l.1 l.2 (n + δ(l)) j⟩
+  map_id E := FlaggedRayModule.hom_ext (by
+    change eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj).symm ≫
+      (T).map (𝟙 E.obj) ≫ eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj) =
+      𝟙 (E.obj.rayModule h hb hx hy lastStage)
+    simp only [CategoryTheory.Functor.map_id, Category.id_comp, eqToHom_trans, eqToHom_refl])
+  map_comp f g := FlaggedRayModule.hom_ext (by
+    change eqToHom (rayFunctor_obj h hb hx hy lastStage _).symm ≫
+      (T).map (f.hom ≫ g.hom) ≫ eqToHom (rayFunctor_obj h hb hx hy lastStage _) =
+      (eqToHom (rayFunctor_obj h hb hx hy lastStage _).symm ≫ (T).map f.hom ≫
+        eqToHom (rayFunctor_obj h hb hx hy lastStage _)) ≫
+      (eqToHom (rayFunctor_obj h hb hx hy lastStage _).symm ≫ (T).map g.hom ≫
+        eqToHom (rayFunctor_obj h hb hx hy lastStage _))
+    simp only [CategoryTheory.Functor.map_comp, Category.assoc, eqToHom_trans_assoc,
+      eqToHom_refl, Category.id_comp])
 
 local notation "G" => flaggedRayFunctor (q := q) (hI := hI) (r := r) h hb hx hy t d
+
+/-- Forgetting the ordered flags recovers the last-stage ray functor
+on the underlying cyclic connections. -/
+theorem flaggedRayFunctor_comp_forget :
+    (G) ⋙ FlaggedRayModule.forget = (P).ι ⋙ T := by
+  refine CategoryTheory.Functor.ext
+    (fun E ↦ (rayFunctor_obj h hb hx hy lastStage E.obj).symm) fun E F f ↦ ?_
+  rfl
 
 @[simp] theorem flaggedRayFunctor_obj (E : (P).FullSubcategory) :
     (G).obj E = flaggedRayModule h hb hx hy t d E := by rfl
 
 @[simp] theorem flaggedRayFunctor_map_val {E F : (P).FullSubcategory} (f : E ⟶ F) :
-    ((G).map f).val = (T).map f.hom := by rfl
+    ((G).map f).val =
+      eqToHom (by rw [flaggedRayFunctor_obj, flaggedRayModule_underlying, rayFunctor_obj]) ≫
+        (T).map f.hom ≫
+      eqToHom (by rw [flaggedRayFunctor_obj, flaggedRayModule_underlying, rayFunctor_obj]) := by
+  rfl
 
-instance : (G).Faithful where
-  map_injective hf := ObjectProperty.hom_ext _ ((T).map_injective (congrArg Subtype.val hf))
+instance : (G).Faithful := by
+  have hcomp : ((G) ⋙ FlaggedRayModule.forget).Faithful := by
+    rw [flaggedRayFunctor_comp_forget]
+    infer_instance
+  exact Functor.Faithful.of_comp G FlaggedRayModule.forget
 
 instance : (G).Full where
   map_surjective {E F} g := by
-    have hg := (FlaggedRayModule.mem_homSpace_iff _).mp g.property
+    let g₀ : flaggedRayModule h hb hx hy t d E ⟶ flaggedRayModule h hb hx hy t d F :=
+      eqToHom (flaggedRayFunctor_obj h hb hx hy t d E).symm ≫ g ≫
+        eqToHom (flaggedRayFunctor_obj h hb hx hy t d F)
+    have hg := (FlaggedRayModule.mem_homSpace_iff _).mp g₀.property
+    let u₀ : E.obj.rayModule h hb hx hy lastStage ⟶ F.obj.rayModule h hb hx hy lastStage := g₀.val
+    let g₁ : (T).obj E.obj ⟶ (T).obj F.obj :=
+      eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj) ≫ u₀ ≫
+        eqToHom (rayFunctor_obj h hb hx hy lastStage F.obj).symm
+    have hg₁ : eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj).symm ≫ g₁ ≫
+        eqToHom (rayFunctor_obj h hb hx hy lastStage F.obj) = u₀ := by
+      simp only [g₁, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+        eqToHom_trans, Category.comp_id]
     obtain ⟨f, hf, -⟩ := (existsUnique_rayFunctor_map_eq_iff h hb hx hy lastStage
-      (E := E.obj) (F := F.obj) g.val (fun i j _ ↦ 0 + δ(⟨i, j⟩))).mpr
-        (fun i j l _ ↦ hg ⟨i, j⟩ 0 l)
-    exact ⟨ObjectProperty.homMk f, FlaggedRayModule.hom_ext hf⟩
+      (E := E.obj) (F := F.obj) g₁ (fun i j _ ↦ 0 + δ(⟨i, j⟩))).mpr (fun i j l _ ↦ by
+        rw [hg₁]
+        exact hg ⟨i, j⟩ 0 l)
+    refine ⟨ObjectProperty.homMk f, FlaggedRayModule.hom_ext ?_⟩
+    have hval := flaggedRayFunctor_map_val h hb hx hy t d (ObjectProperty.homMk f)
+    rw [ObjectProperty.homMk_hom, hf] at hval
+    refine hval.trans ?_
+    change eqToHom (rayFunctor_obj h hb hx hy lastStage E.obj).symm ≫ g₁ ≫
+      eqToHom (rayFunctor_obj h hb hx hy lastStage F.obj) = g.val
+    rw [hg₁]
+    change (eqToHom (flaggedRayFunctor_obj h hb hx hy t d E).symm ≫ g ≫
+      eqToHom (flaggedRayFunctor_obj h hb hx hy t d F)).val = g.val
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 end QPainleve.ToricQConnection.CyclicConnection

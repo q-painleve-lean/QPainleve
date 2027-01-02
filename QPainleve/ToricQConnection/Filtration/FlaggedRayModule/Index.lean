@@ -70,6 +70,9 @@ theorem hasIndex_iff_forall_index (e : ℤ) (a : ι → ℤ) :
   obtain ⟨c, hs, hf, hp⟩ := X.underlying.exists_cut
   exact hasDiagonalIndex_iff_forall_index_baseChange X.underlying.antitone
     X.underlying.exhaustive hs hf hp a
-    (fun i n _ ↦ ((X.flag i).flag n).finite_projective_rankAtStalk_endpoints)
+    (fun i n _ ↦
+      have h := ((X.flag i).flag n).finite_projective_rankAtStalk_endpoints
+      ⟨h.1, by have := h.2.1; infer_instance, h.2.2⟩)
+    (fun i n _ ↦ ((X.flag i).flag n).finite_projective_rankAtStalk_endpoints.2.1)
 
 end QPainleve.IntegralTorus.FlaggedRayModule
