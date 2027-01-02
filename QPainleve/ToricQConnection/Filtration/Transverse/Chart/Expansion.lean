@@ -163,7 +163,7 @@ theorem span_image_transverseExpansion :
   have := tower
   let := chartPolynomialModule R M j
   have := isScalarTower_chartPolynomialModule R M j
-  exact span_image_pi_positiveStepLaurentExpansion _ _ hz (fun i ↦ hex i) _ cut
+  exact span_image_pi_positiveStepLaurentExpansion _ _ hz (fun i ↦ hex i) _ (cut).le
     (splitChart).span_range_eq_top
 
 end QPainleve.IntegralTorus

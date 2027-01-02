@@ -242,14 +242,17 @@ theorem antitone_positiveStepLaurentLattice :
 end Single
 
 variable [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = ⊤)
-    (c : {i // 0 < b i} → ℤ)
-    {H : Submodule R[X] M} (hH : H = ⨅ i, positiveStep ha hs i (c i))
+    (c : {i // 0 < b i} → ℤ) {H : Submodule R[X] M}
 
 local notation "row(" i ")" => P i (c i)
+local notation "E(" i ")" => positiveStepLaurentExpansion ha hs hz i (hex i) (c i)
+
+section Span
+
+variable (hH : H ≤ ⨅ i, positiveStep ha hs i (c i))
 
 local notation "toRow(" i ")" => Submodule.inclusion
-  (le_trans (Eq.le hH) (iInf_le (fun l : Pos ↦ row(l)) i))
-local notation "E(" i ")" => positiveStepLaurentExpansion ha hs hz i (hex i) (c i)
+  (le_trans hH (iInf_le (fun l : Pos ↦ row(l)) i))
 
 omit [Finite {i // 0 < b i}] in
 include hH in
@@ -263,6 +266,13 @@ theorem span_image_pi_positiveStepLaurentExpansion
   span_image_pi_positiveStepExpansion_eq_pi_span ha hs hz hex c
     (fun i ↦ TensorProduct.mk R⟦X⟧ R⸨X⸩ (AdicCompletion I row(i)) 1)
     (fun _ ↦ TauCeti.LaurentSeries.bijective_X_smul (R := R) _) hH h
+
+end Span
+
+variable (hH : H = ⨅ i, positiveStep ha hs i (c i))
+
+local notation "toRow(" i ")" => Submodule.inclusion
+  (le_trans (Eq.le hH) (iInf_le (fun l : Pos ↦ row(l)) i))
 
 include hH in
 /-- The Laurent expansions at the different rays jointly exhibit scalar

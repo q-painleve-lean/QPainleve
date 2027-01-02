@@ -102,11 +102,14 @@ variable [Finite {i // 0 < b i}] (hex : ∀ i : {i // 0 < b i}, ⨆ l, F i l = �
 local notation "row(" i ")" => P i (c i)
 local notation "e(" i ")" => positiveStepExpansion ha hs hz i (hex i) (c i) (j i) (hv i)
 
-variable {H : Submodule R[X] M} (hH : H = ⨅ i, positiveStep ha hs i (c i))
-    (hK : IsUnit (algebraMap R[X] K X)) (hj : ∀ i, IsBaseChange K (j i))
+variable {H : Submodule R[X] M}
+
+section Span
+
+variable (hH : H ≤ ⨅ i, positiveStep ha hs i (c i))
 
 local notation "toRow(" i ")" => Submodule.inclusion
-  (le_trans (Eq.le hH) (iInf_le (fun l : Pos ↦ row(l)) i))
+  (le_trans hH (iInf_le (fun l : Pos ↦ row(l)) i))
 
 omit [Finite {i // 0 < b i}] in
 include hH in
@@ -140,12 +143,20 @@ theorem span_image_pi_positiveStepExpansion_eq_pi_span
   have hspl := span_image_pi_positiveStepExpansion ha hs hz hex c j hv hH h
   refine le_antisymm (span_le.mpr ?_) (le_trans ?_ hspl.ge)
   · rintro _ ⟨x, hx, rfl⟩ i _
-    exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.le.trans (iInf_le _ i)) hx), rfl⟩
+    exact subset_span ⟨x, (mem_positiveStep ha hs).mp ((hH.trans (iInf_le _ i)) hx), rfl⟩
   · intro y hy i _
     refine span_le.mpr ?_ (hy i (Set.mem_univ _))
     rintro _ ⟨x, hx, rfl⟩
     let u : row(i) := ⟨x, (mem_positiveStep ha hs).mpr hx⟩
     exact ⟨of I _ u, (positiveStepExpansion_apply_coe ha hs hz i (hex i) (c i) (j i) (hv i) u).symm⟩
+
+end Span
+
+variable (hH : H = ⨅ i, positiveStep ha hs i (c i))
+    (hK : IsUnit (algebraMap R[X] K X)) (hj : ∀ i, IsBaseChange K (j i))
+
+local notation "toRow(" i ")" => Submodule.inclusion
+  (le_trans (Eq.le hH) (iInf_le (fun l : Pos ↦ row(l)) i))
 
 include hH hK hj in
 /-- Puncturing the split polynomial chart gives the simultaneous expansion
