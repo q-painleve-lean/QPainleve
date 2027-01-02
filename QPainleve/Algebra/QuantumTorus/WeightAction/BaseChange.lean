@@ -79,10 +79,7 @@ theorem intertwines_baseChangeAction_iff {M' : Type*} [AddCommMonoid M'] [Module
       (M →ₗ[R] M') → S ⊗[R] M →ₗ[S] S ⊗[R] M')) {e : M →ₗ[R] M'} :
     (∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction ρ S z) (baseChangeAction σ S z)) ↔
       ∀ a, Function.Semiconj e (ρ a) (σ a) := by
-  refine ⟨fun h ↦ (CentralBaseChange.intertwines_baseChangeAction_iff R S ρ σ hi).mp
-    (fun z ↦ ?_), intertwines_baseChangeAction ρ S σ e⟩
-  simpa only [baseChangeAction_def, TwistedMonoidAlgebra.baseChangeAction_def,
-    AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, AlgEquiv.symm_apply_apply] using
-    h (TwistedMonoidAlgebra.baseChange _ _ (algebraMap_orientedFactor o hN q S) z)
+  simp only [baseChangeAction_def]
+  exact TwistedMonoidAlgebra.intertwines_baseChangeAction_iff _ _ _ hi
 
 end QPainleve.IntegralTorus

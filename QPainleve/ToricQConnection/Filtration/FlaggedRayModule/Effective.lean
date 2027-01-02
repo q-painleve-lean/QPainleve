@@ -102,8 +102,9 @@ theorem exists_iso_baseChange_iff :
       refine ⟨c, ?_⟩
       rw [intersectionStep_def] at hf hproj ⊢
       rw [filtrationDiagonal_def] at hsurj ⊢
-      exact surjective_finite_projective_pi_mkQ_of_baseChange D.baseChangeEquiv
-        (fun i ↦ hp i (c i)) hsurj)
+      exact ⟨surjective_pi_mkQ_of_baseChange D.baseChangeEquiv.surjective
+        (fun i ↦ hp i (c i)) hsurj,
+        finite_projective_iInf_of_baseChange D.baseChangeEquiv (fun i ↦ hp i (c i))⟩)
   let f : Y.baseChange S ⟶ X := ⟨{
     linear := D.baseChangeEquiv.toLinearMap
     intertwine := he
@@ -136,9 +137,7 @@ theorem exists_iso_baseChange_iff_of_primitive (hv : ∀ i, IsPrimitive (v i)) :
     rw [← ((X.flag i).flag 0).last]
     exact hs i 0 _
   rintro ⟨hp, hc⟩ i n j
-  obtain ⟨k, hk⟩ := hp i
-  have H := (X.underlying.equivariant i).stable_of_apply (hv i) (fun _ ↦ ha _) hk
-  exact (X.flag i).stable_of_exists_of_stable_row (hv i) (fun _ ↦ ha _) H (hc i) n j
+  exact (X.flag i).stable_of_exists_of_stable_row (hv i) (fun _ ↦ ha _) (hp i) (hc i) n j
 
 local notation "B" => baseChangeFunctor (o := o) (h := h) (q := q) (v := v) (t := t) (d := d) S
 

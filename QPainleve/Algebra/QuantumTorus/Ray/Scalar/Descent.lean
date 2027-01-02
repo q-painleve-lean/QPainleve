@@ -59,21 +59,23 @@ can be tested together over a faithfully flat cover. -/
 
 namespace IsRayScalarFlag
 
-/-- Once a primitive row is stable, it suffices to check a single
+/-- Once some degree of a primitive row is stable, it suffices to check a single
 degree per intermediate stage, for an arbitrary ambient coaction. -/
-theorem stable_of_exists_of_stable_row {A : Type*} [CommRing A] [Algebra A R]
+theorem stable_of_exists_of_stable_row {A : Type*} [CommSemiring A] [Algebra A R]
     [Module A W] [IsScalarTower A R W] {D : ModuleDescent A R W}
     (H : IsRayScalarFlag α w P t d C) (hw : IsPrimitive w)
     (ha : ∀ χ : Dual ℤ N, D.CompatibleHom D (α (of (ofAdd χ))))
-    (hp : ∀ k, D.Stable (P k))
+    (hp : ∃ m, D.Stable (P m))
     (hs : ∀ j, j ≠ 0 → j ≠ Fin.last r → ∃ n, D.Stable (C n j))
     (k : ℤ) (j : Fin (r + 1)) : D.Stable (C k j) := by
+  obtain ⟨m, hm⟩ := hp
+  have hP := H.row_equivariant.stable_of_apply hw ha hm
   by_cases h₀ : j = 0
   · rw [h₀, (H.flag k).first]
-    exact hp _
+    exact hP _
   by_cases hl : j = Fin.last r
   · rw [hl, (H.flag k).last]
-    exact hp _
+    exact hP _
   obtain ⟨n, hn⟩ := hs j h₀ hl
   exact (H.equivariant j).stable_of_apply hw ha hn k
 
@@ -101,7 +103,7 @@ theorem stable_of_exists (hw : IsPrimitive w)
     ModuleDescent.Stable δ (B k j) := by
   exact H.stable_of_exists_of_stable_row hw
     (fun χ ↦ by simp only [baseChangeAction_of, ModuleDescent.compatibleHom_baseChange])
-    (fun _ ↦ ModuleDescent.stable_baseChange S _) hs k j
+    ⟨0, ModuleDescent.stable_baseChange S _⟩ hs k j
 
 variable (S) (hw : IsPrimitive w) (α P t d)
 
