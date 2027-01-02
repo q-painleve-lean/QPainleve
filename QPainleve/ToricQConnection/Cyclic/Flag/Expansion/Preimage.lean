@@ -109,26 +109,46 @@ theorem expansionStep_last {u v : ℤ} (hb : (m : ℤ) * u + a * v = 1) (k : ℤ
 section
 
 variable {f} {U : Type*} [AddCommMonoid U] [Module R U]
-    {T : W →ₗ[R] U} {g : U →ₗ[R] M} {b : ℤ}
-    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x) (n : ℤ) (j : Fin (r + 1))
+    {T : W →ₗ[R] U} {g : U →ₗ[R] M}
 
-include h
+/-- Intertwining with an ordered monomial shifts the preimage stage by
+the monomial's degree, with no injectivity or surjectivity assumption on `T`. -/
+theorem comap_expansionStep_of_intertwine {i j : ℤ}
+    (h : ∀ w, g (T w) = (coordinate R M ^ i * F ^ j) • f w) (n : ℤ) (l : Fin (r + 1)) :
+    (D.expansionStep g (n + (m * i + a * j)) l).comap T = D.expansionStep f n l := by
+  ext w
+  rw [mem_comap, expansionStep_eq_comap, expansionStep_eq_comap, mem_comap, mem_comap, h,
+    ← D.translate_eq n l i j, mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+
+/-- A surjective intertwiner translates each expansion stage by the degree
+of its monomial. -/
+theorem map_expansionStep_of_intertwine {i j : ℤ}
+    (h : ∀ w, g (T w) = (coordinate R M ^ i * F ^ j) • f w)
+    (hT : Function.Surjective T) (n : ℤ) (l : Fin (r + 1)) :
+    (D.expansionStep f n l).map T = D.expansionStep g (n + (m * i + a * j)) l := by
+  rw [← D.comap_expansionStep_of_intertwine h n l, map_comap_eq_of_surjective hT]
 
 /-- Comparison under a coordinate monomial, with no injectivity or
 surjectivity assumption on the map of sections. -/
-theorem comap_expansionStep :
+theorem comap_expansionStep {b : ℤ}
+    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x) (n : ℤ) (j : Fin (r + 1)) :
     (D.expansionStep g (n + m * b) j).comap T = D.expansionStep f n j := by
-  ext x
-  rw [mem_comap, mem_expansionStep, mem_expansionStep, h,
-    ← ProjectiveLattice.mem_toSubmodule, ← ProjectiveLattice.mem_toSubmodule,
-    lattice_add_mul_period]
-  erw [mem_pointwise_smul_iff_inv_smul_mem (g := (unitX : R⸨X⸩ˣ) ^ b), inv_smul_smul]
+  simpa only [mul_zero, add_zero] using
+    D.comap_expansionStep_of_intertwine (i := b) (j := 0)
+      (fun x ↦ by
+        simpa only [zpow_zero, mul_one, LinearEquiv.smul_def, coordinate_zpow_apply] using h x) n j
 
 /-- A surjective comparison translates the row by the corresponding
 multiple of its own period. -/
-theorem map_expansionStep (hT : Function.Surjective T) :
+theorem map_expansionStep {b : ℤ}
+    (h : ∀ x, g (T x) = (unitX : R⸨X⸩ˣ) ^ b • f x)
+    (hT : Function.Surjective T) (n : ℤ) (j : Fin (r + 1)) :
     (D.expansionStep f n j).map T = D.expansionStep g (n + m * b) j := by
-  rw [← D.comap_expansionStep h n j, map_comap_eq_of_surjective hT]
+  simpa only [mul_zero, add_zero] using
+    D.map_expansionStep_of_intertwine (i := b) (j := 0)
+      (fun x ↦ by
+        simpa only [zpow_zero, mul_one, LinearEquiv.smul_def, coordinate_zpow_apply] using h x)
+      hT n j
 
 end
 
@@ -137,14 +157,8 @@ variable {f}
 /-- An intertwining equivalence translates each stage by the degree of its monomial. -/
 theorem smul_expansionStep_of_intertwine (g : W ≃ₗ[R] W) (i j : ℤ)
     (hg : ∀ w, f (g • w) = (coordinate R M ^ i * F ^ j) • f w) (k : ℤ) (l : Fin (r + 1)) :
-    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l := by
-  ext w
-  obtain ⟨y, rfl⟩ := g.surjective w
-  change g • y ∈ _ ↔ g • y ∈ _
-  rw [mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul,
-    expansionStep_eq_comap, expansionStep_eq_comap,
-    mem_comap, mem_comap, hg, ← D.translate_eq k l i j,
-    mem_pointwise_smul_iff_inv_smul_mem, inv_smul_smul]
+    g • D.expansionStep f k l = D.expansionStep f (k + (m * i + a * j)) l :=
+  D.map_expansionStep_of_intertwine (T := g.toLinearMap) hg g.surjective k l
 
 /-- Every intermediate lattice is recovered by taking the power series span
 of expansions that meet its bound. -/
