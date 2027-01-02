@@ -28,29 +28,33 @@ variable (S : Type*) [CommSemiring S] [Algebra R S]
 
 local notation "qS" => Units.map (algebraMap R S : R →* S) q
 
+/-- The oriented factor set commutes with change of coefficients. -/
+theorem algebraMap_orientedFactor (o : Orientation ℤ N (Fin 2))
+    (hN : finrank ℤ N = 2) (q : Rˣ) (S : Type*) [CommSemiring S] [Algebra R S]
+    (a b : Multiplicative (Dual ℤ N)) :
+    algebraMap R S (orientedFactor o hN q a b : R) =
+      (orientedFactor o hN (Units.map (algebraMap R S : R →* S) q) a b : S) := by
+  rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
+  rfl
+
 /-- Scalar extension on representations uses the canonical comparison of
 twisted algebras and central scalar extension of the original action. -/
 def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M) :=
   TwistedMonoidAlgebra.baseChangeAction (β := orientedFactor o hN qS)
-    (fun a b ↦ by
-      rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
-      rfl) ρ
+    (algebraMap_orientedFactor o hN q S) ρ
 
 /-- The extended oriented action uses the coefficient comparison of its factor sets. -/
 theorem baseChangeAction_def :
     baseChangeAction ρ S =
       TwistedMonoidAlgebra.baseChangeAction (β := orientedFactor o hN qS)
-        (fun a b ↦ by
-          rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
-          rfl) ρ :=
+        (algebraMap_orientedFactor o hN q S) ρ :=
   (rfl)
 
 /-- Transporting a torus element along the coefficient map extends its operator. -/
 @[simp] theorem baseChangeAction_mapRingHom (x : OrientedTorus o hN q) :
     baseChangeAction ρ S (TwistedMonoidAlgebra.mapRingHom (orientedFactor o hN q)
-      (orientedFactor o hN qS) (algebraMap R S) (fun a b ↦ by
-        rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
-        rfl) x) = (ρ x).baseChange S := by
+      (orientedFactor o hN qS) (algebraMap R S) (algebraMap_orientedFactor o hN q S) x) =
+        (ρ x).baseChange S := by
   rw [baseChangeAction_def]
   exact TwistedMonoidAlgebra.baseChangeAction_mapRingHom _ _ _
 
@@ -75,5 +79,19 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
     ∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction ρ S z) (baseChangeAction σ S z) := by
   rw [baseChangeAction_def, baseChangeAction_def]
   exact TwistedMonoidAlgebra.intertwines_baseChangeAction _ _ _ _ h
+
+/-- Scalar extension detects intertwiners as soon as it is injective
+on the underlying space of linear maps. -/
+theorem intertwines_baseChangeAction_iff {M' : Type*} [AddCommMonoid M'] [Module R M']
+    (σ : OrientedTorus o hN q →ₐ[R] Module.End R M')
+    (hi : Function.Injective (LinearMap.baseChange S :
+      (M →ₗ[R] M') → S ⊗[R] M →ₗ[S] S ⊗[R] M')) {e : M →ₗ[R] M'} :
+    (∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction ρ S z) (baseChangeAction σ S z)) ↔
+      ∀ a, Function.Semiconj e (ρ a) (σ a) := by
+  refine ⟨fun h ↦ (CentralBaseChange.intertwines_baseChangeAction_iff R S ρ σ hi).mp
+    (fun z ↦ ?_), intertwines_baseChangeAction ρ S σ e⟩
+  simpa only [baseChangeAction_def, TwistedMonoidAlgebra.baseChangeAction_def,
+    AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, AlgEquiv.symm_apply_apply] using
+    h (TwistedMonoidAlgebra.baseChange _ _ (algebraMap_orientedFactor o hN q S) z)
 
 end QPainleve.IntegralTorus

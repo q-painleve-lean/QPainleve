@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.RayModule.Linear
 public import QPainleve.Algebra.QuantumTorus.Ray.Scalar.Flag
 import QPainleve.Algebra.QuantumTorus.Ray.Intertwiner
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.Basic
 
 /-!
 # Ordered flags on affine ray modules
@@ -45,6 +46,29 @@ namespace FlaggedRayModule
 variable {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2} {q : Rˣ} {v : ι → N}
     {r : ι → ℕ} {t : ∀ i, Fin (r i) → R} {d : ∀ i, Fin (r i) → ℕ}
     {X Y : FlaggedRayModule.{u, w} o h q v t d}
+
+/-- Assemble the object from exhaustive ordered rows and a good cut.
+Equivariance, monotonicity and finite projectivity of the integral grades
+follow from the flags, including for an empty list of parameters. -/
+@[expose] def ofRows (M : ModuleCat.{w} R) (α : OrientedTorus o h q →ₐ[R] Module.End R M)
+    (P : ι → ℤ → Submodule R M) (C : ∀ i, ℤ → Fin (r i + 1) → Submodule R M)
+    (H : ∀ i, IsRayScalarFlag α (v i) (P i) (t i) (d i) (C i))
+    (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hcut : ∃ c, Function.Surjective (filtrationDiagonal P c) ∧
+      Module.Finite R (intersectionStep P c) ∧ Projective R (intersectionStep P c)) :
+    FlaggedRayModule.{u, w} o h q v t d where
+  underlying := {
+    carrier := M
+    action := α
+    step := P
+    antitone := fun i ↦ (H i).antitone
+    exhaustive := hex
+    equivariant := fun i ↦ (H i).row_equivariant
+    finite := fun i ↦ ((H i).flag 0).finite_projective_rankAtStalk_endpoints.1
+    projective := fun i ↦ ((H i).flag 0).finite_projective_rankAtStalk_endpoints.2.1
+    exists_cut := hcut }
+  stage := C
+  flag := H
 
 /-- The submodule of filtered intertwiners that also preserve each flag stage. -/
 def homSpace (X Y : FlaggedRayModule.{u, w} o h q v t d) :

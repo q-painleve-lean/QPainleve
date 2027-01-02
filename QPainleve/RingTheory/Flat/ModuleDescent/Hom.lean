@@ -83,6 +83,20 @@ theorem CompatibleHom.symm (he : D.CompatibleHom E e.toLinearMap) :
       LinearMap.id := by ext; simp
   rw [h, LinearMap.lTensor_id, LinearMap.id_apply]
 
+/-- An endomorphism induced on a compatible quotient is itself compatible. -/
+theorem CompatibleHom.of_semiconj (hf : D.CompatibleHom E f) (hs : Function.Surjective f)
+    {a : Module.End S M} {b : Module.End S N} (ha : D.CompatibleHom D a)
+    (h : Function.Semiconj f a b) : E.CompatibleHom E b := by
+  intro y
+  obtain ⟨x, rfl⟩ := hs y
+  have eq : f ∘ₗ a = b ∘ₗ f := LinearMap.ext h
+  have hd := hf.comp ha
+  rw [eq] at hd
+  have hx := hd x
+  rw [LinearMap.comp_apply, LinearMap.restrictScalars_comp, LinearMap.lTensor_comp,
+    LinearMap.comp_apply, ← hf x] at hx
+  exact hx
+
 /-- Restrict a compatible isomorphism and its inverse to the two fixed modules. -/
 def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
     D.descended ≃ₗ[R] E.descended :=
