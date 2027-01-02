@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Order.Int
 import TauCeti.Algebra.Module.Submodule.Map
 public import TauCeti.LinearAlgebra.End.MulGenerator
 import TauCeti.Algebra.Group.Action.Pow
@@ -74,6 +76,13 @@ theorem antitone_positiveStep (i : Pos) : Antitone (positiveStep ha hs i) :=
   ext x
   simp only [mem_comap, mem_positiveStep, LinearMap.lsmul_apply, hs i i.prop]
 
+/-- A positive shift raises the filtration by at least one step. -/
+theorem X_smul_mem_positiveStep_succ (i : Pos) (n : ℤ)
+    (x : M) (hx : x ∈ positiveStep ha hs i n) : z • x ∈ positiveStep ha hs i (n + 1) := by
+  apply antitone_positiveStep ha hs i (add_le_add_right (show 1 ≤ b i from i.prop) n)
+  rw [← comap_lsmul_X_positiveStep ha hs i n] at hx
+  exact hx
+
 /-- The coordinate takes each positive step onto the step one weight higher. -/
 theorem X_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) :
@@ -88,6 +97,28 @@ theorem X_pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) (k : ℕ) :
     z ^ k • positiveStep ha hs i n = positiveStep ha hs i (n + k • b i) :=
   TauCeti.pow_smul_eq_add_nsmul (X_smul_positiveStep ha hs hz i) k n
+
+/-- Arbitrary positive powers shift membership by the corresponding
+multiple of the weight, without a surjectivity assumption. -/
+theorem X_pow_smul_mem_positiveStep_iff (i : Pos) (n : ℤ) (k : ℕ) (x : M) :
+    z ^ k • x ∈ positiveStep ha hs i (n + k • b i) ↔ x ∈ positiveStep ha hs i n := by
+  have h := pow_smul_mem_intersectionStep_iff (F := fun _ : Unit ↦ positiveStep ha hs i)
+    (b := fun _ ↦ b i) («z» := (X : R[X])) (fun _ l y ↦ by
+      simp only [mem_positiveStep, hs i i.prop]) (fun _ ↦ n) k x
+  simpa only [mem_intersectionStep, Pi.add_apply, Pi.smul_apply, forall_const] using h
+
+/-- A common power moves the vector into the requested cut and moves
+a prescribed lower bound past the same cut. No regularity is needed. -/
+theorem exists_X_pow_smul_mem_positiveStep (i : Pos) (hex : ⨆ l, F i l = ⊤)
+    (n l : ℤ) (x : M) :
+    ∃ k : ℕ, z ^ k • x ∈ positiveStep ha hs i n ∧ n ≤ l + k • b i := by
+  obtain ⟨t, ht⟩ := (mem_iSup_of_directed _ (ha i i.prop).directed_le (x := x)).mp
+    (by rw [hex]; exact mem_top)
+  let k := (n - min t l).toNat
+  have hk : n ≤ min t l + k • b i := Int.le_add_toNat_sub_nsmul _ _ i.prop
+  exact ⟨k, antitone_positiveStep ha hs i (hk.trans (add_le_add_left (min_le_left t l) _))
+    ((X_pow_smul_mem_positiveStep_iff ha hs i t k x).mpr ((mem_positiveStep ha hs).mpr ht)),
+    hk.trans (add_le_add_left (min_le_right t l) _)⟩
 
 /-- The order-`k` bound lies in the deeper step as soon as its
 weighted width covers the interval. -/
