@@ -124,17 +124,4 @@ theorem range_sup_restrictScalars_eq_top_of_span_eq_top
     smul_restrictScalars_sup_range_eq_top_of_span_eq_top hz hf hL
       (e := 1) (one_smul _ _).le
 
-omit hz in
-/-- Every bound containing the coordinate translate of a spanning lattice gives
-a quotient on which the spanning expansion is surjective. -/
-theorem sup_range_eq_top_of_coordinate_smul_le {S : Submodule R M}
-    (h : QPainleve.LaurentSeries.coordinate R M • L.restrictScalars R ≤ S)
-    (hL : span R⸨X⸩ (L : Set M) = ⊤)
-    (he : QPainleve.LaurentSeries.coordinate R M • f.range = f.range)
-    (hf : span R⸨X⸩ (Set.range f) = ⊤) :
-    S ⊔ f.range = ⊤ := by
-  refine top_unique (le_trans ?_ (sup_le_sup_right h _))
-  exact (smul_restrictScalars_sup_range_eq_top_of_span_eq_top
-    (f.coordinate_smul_range_eq_iff.mp he) hf hL he.le).ge
-
 end LinearMap

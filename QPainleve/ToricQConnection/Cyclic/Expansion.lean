@@ -45,7 +45,9 @@ theorem HasCyclicStep.step_sup_range_eq_top {U : Submodule R⟦X⟧ M}
   change T ^ (m : ℤ) • U.restrictScalars R ≤ T ^ (1 : ℤ) • U.restrictScalars R at h
   rw [zpow_natCast, c.period (smulOfUnit_commute p z) (smulOfUnit_commute p F)
     hF (smulOfUnit_smul p _), zpow_one] at h
-  exact LinearMap.sup_range_eq_top_of_coordinate_smul_le h hU hz hf
+  exact eq_top_mono (sup_le_sup_right h _)
+    (LinearMap.smul_restrictScalars_sup_range_eq_top_of_span_eq_top
+      (f.coordinate_smul_range_eq_iff.mp hz) hf hU hz.le)
 
 /-- Approximation on the first cyclic quotient forces spanning on the punctured
 factor. Only forward stability under the cyclic step is needed. -/
