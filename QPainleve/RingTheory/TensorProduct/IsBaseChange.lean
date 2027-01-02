@@ -63,6 +63,35 @@ theorem restrict_of_injective_of_eq_span {U : Submodule R M} {V : Submodule S N}
   (restrict_iff_injective_and_injOn_and_eq_span hg).mpr
     ⟨hi, hf.liftBaseChange_injective.injOn, he⟩
 
+variable {ι : Sort*} (P : ι → Submodule R M)
+
+/-- The extension of a simultaneous bound agrees with imposing each
+extended bound separately precisely when the tensor product commutes
+with this intersection as an image. -/
+theorem span_image_iInf_eq_iff :
+    span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i) ↔
+      (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
+  simp_rw [hf.span_image_eq_map_baseChange]
+  exact ((orderIsoMapComap hf.equiv).map_iInf (fun i ↦ (P i).baseChange S) ▸
+    (orderIsoMapComap hf.equiv).injective.eq_iff)
+
+/-- Restrict a scalar extension to simultaneous bounds when the intersection
+stays embedded and its image spans the intersection of the extended bounds. -/
+theorem restrict_iInf_of_span_image_eq_of_injective
+    (he : span S (f '' (⨅ i, P i : Submodule R M)) = ⨅ i, span S (f '' P i))
+    (hi : Function.Injective ((⨅ i, P i).subtype.lTensor S))
+    {Q : ι → Submodule S N}
+    (hQ : ∀ i, Q i = span S (f '' P i)) :
+    IsBaseChange S (f.restrict (p := ⨅ i, P i)
+      (q := (⨅ i, Q i).restrictScalars R) (by
+        intro x hx
+        rw [restrictScalars_mem, mem_iInf]
+        intro i
+        rw [hQ]
+        exact subset_span ⟨x, (mem_iInf _).mp hx i, rfl⟩)) := by
+  exact hf.restrict_of_injective_of_eq_span (fun _ ↦ rfl) hi
+    ((iInf_congr hQ).trans he.symm)
+
 end
 
 variable {R S A B M N P Q : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A]
