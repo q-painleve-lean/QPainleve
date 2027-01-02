@@ -81,6 +81,11 @@ def torusAction : Operators q (Module.End R Γ(E.sheaf.obj, U)) :=
 
 local notation "B(" E ")" => torusAction R q hI E
 
+theorem torusAction_eq :
+    B(E) = (torusOperatorsEquiv R q E.sheaf.obj
+      (affineSectionsEquiv (σ := shiftQ) aff hI E.sheaf E.iso)).val := by
+  rw [torusAction, torusActionEquiv_apply]
+
 @[simp] theorem torusAction_X :
     B(E).X.val = Algebra.lsmul R R Γ(E.sheaf.obj, U) (T 1 : R[T;T⁻¹]) :=
   (torusActionEquiv R q hI E.sheaf E.iso).property.symm
@@ -88,7 +93,7 @@ local notation "B(" E ")" => torusAction R q hI E
 @[simp] theorem torusAction_F_apply (x : Γ(E.sheaf.obj, U)) :
     B(E).F.val x = (affineSectionsEquiv (σ := shiftQ) aff hI E.sheaf E.iso).symm
       (qShiftTorusSections R q E.sheaf.obj x) := by
-  rw [torusAction, torusActionEquiv_apply, torusOperatorsEquiv_F_apply]
+  rw [torusAction_eq, torusOperatorsEquiv_F_apply]
 
 /-- Intertwining the two operators forces linearity over all regular
 functions on the torus. The remaining equation is equivariance for
@@ -98,8 +103,7 @@ theorem mem_intertwiners_torusAction_iff (u : Γ(E.sheaf.obj, U) →ₗ[R] Γ(F.
       (∀ a : Γ(P, U), ∀ x, u (a • x) = a • u x) ∧
         Function.Semiconj u B(E).F.val B(F).F.val := by
   simp only [Function.Semiconj, torusAction_F_apply]
-  rw [torusAction, torusAction, torusActionEquiv_apply, torusActionEquiv_apply,
-    mem_intertwiners_torusOperatorsEquiv_iff]
+  rw [torusAction_eq, torusAction_eq, mem_intertwiners_torusOperatorsEquiv_iff]
 
 attribute [local instance 50] isScalarTower_sectionsBaseModule
 
