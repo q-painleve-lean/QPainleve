@@ -102,8 +102,9 @@ theorem exists_iso_baseChange_iff :
       refine ⟨c, ?_⟩
       rw [intersectionStep_def] at hf hproj ⊢
       rw [filtrationDiagonal_def] at hsurj ⊢
-      exact ⟨surjective_pi_mkQ_of_baseChange D.baseChangeEquiv.surjective
-        (fun i ↦ hp i (c i)) hsurj,
+      exact ⟨(surjective_pi_mkQ_iff_of_baseChange
+        (by rw [LinearMap.range_eq_top.mpr D.baseChangeEquiv.surjective, top_sup_eq])
+        (fun i ↦ hp i (c i))).mpr hsurj,
         finite_projective_iInf_of_baseChange D.baseChangeEquiv (fun i ↦ hp i (c i))⟩)
   let f : Y.baseChange S ⟶ X := ⟨{
     linear := D.baseChangeEquiv.toLinearMap
