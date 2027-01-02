@@ -69,9 +69,8 @@ theorem forall_mem_lattice_imp_iff_of_injective_slope
       (fun _ _ hij ↦ hs.ne hij) hb hl
   intro i
   have hz (x : M i) : b i ((unitX : R⸨X⸩ˣ) • x) = (unitX : S⸨X⸩ˣ) • b i x := by
-    rw [Units.smul_def, Units.smul_def, ← algebraMap_isUnit_X_unit_eq_unitX,
-      ← algebraMap_isUnit_X_unit_eq_unitX, IsUnit.unit_spec, IsUnit.unit_spec,
-      map_smul, hl, hx, algebraMap_smul]
+    rw [unitX_smul_eq_X_smul, unitX_smul_eq_X_smul,
+      ← algebraMap_smul R⸨X⸩ (PowerSeries.X : R⟦X⟧) x, map_smul, hl, hx]
   have hF : Semiconj (b i) (F i) (G i) := hb.block hf i i
   have htest (n : ℤ) (j : Fin (r i + 1)) (hj : j ≠ 0 ∨ j = Fin.last (r i)) :
       Set.MapsTo (b i) ((D i).lattice n j) ((E i).lattice n j) := by

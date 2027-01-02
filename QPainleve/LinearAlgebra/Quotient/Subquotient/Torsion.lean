@@ -5,8 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.RingTheory.Localization.Defs
 public import TauCeti.Algebra.Module.Submodule.Saturation
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
+import TauCeti.Algebra.Module.LocalizedModule.Submodule
+import TauCeti.Algebra.Module.Torsion.Basic
 
 /-! # Torsion in a subquotient and containment after saturation -/
 
@@ -99,5 +102,16 @@ theorem finrank_subquotient_inf_saturation_eq_zero_iff
   rfl
 
 end
+
+/-- Any subquotient modulo a submodule spanning the localized module is
+torsion with respect to the denominators. -/
+theorem isTorsion'_subquotient_of_span_eq_top {B K V : Type*}
+    [CommRing B] [CommRing K] [Algebra B K]
+    [AddCommGroup V] [Module B V] [Module K V] [IsScalarTower B K V]
+    (T : Submonoid B) [IsLocalization T K] {P Q : Submodule B V}
+    (hQ : Submodule.span K (Q : Set V) = ⊤) :
+    Module.IsTorsion' (P.Subquotient Q) T :=
+  (Submodule.isTorsion'_quotient_iff _ _).mpr fun x ↦
+    (Submodule.span_eq_top_iff_forall_exists_smul_mem (F := K) T).mp hQ x.val
 
 end Submodule
