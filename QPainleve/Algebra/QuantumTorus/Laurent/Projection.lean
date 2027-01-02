@@ -36,12 +36,14 @@ theorem ofLaurentShift_projectionShift (hy : y (o.transverse h x) = 1)
     ofLaurentShift (a.bijective_projectionShift hy) = rayOperatorEquiv o h q hw a := by
   let := act
   have := tower
-  apply Operators.ext <;> apply Units.ext
-  · exact (ofLaurentShift_X (a.bijective_projectionShift hy)).trans
-      (lsmul_T_one_eq_rayOperatorEquiv_X hw a)
-  · rw [rayOperatorEquiv_F, he]
-    exact LinearMap.ext fun u ↦
-      (ofLaurentShift_F_apply (a.bijective_projectionShift hy) u).trans
-        (a.projectionShift_apply hy u)
+  let p := rayOperatorEquiv o h q hw a
+  have hT := lsmul_T_one_eq_rayOperatorEquiv_X hw a
+  have hshift : a.projectionShift hy = p.laurentShift hT := by
+    ext u
+    rw [p.laurentShift_apply hT u, rayOperatorEquiv_F, he, a.projectionShift_apply hy u]
+  have hEq : ofLaurentShift (a.bijective_projectionShift hy) =
+      ofLaurentShift (p.laurentShift_bijective hT) := by
+    congr 1
+  exact hEq.trans (p.ofLaurentShift_laurentShift hT)
 
 end QPainleve.IntegralTorus.Operators

@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.PowerSeries.Trunc
 public import Mathlib.RingTheory.QuotSMulTop
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.PowerSeries.Trunc
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
@@ -273,8 +274,8 @@ theorem finite_powerSeriesModuleAdicCompletion_of_quotSMulTop [Module.Finite R Q
 private def subquotientEquivQuotSMulTop (N : Submodule R[X] M) :
     N.Subquotient (z • N) ≃ₗ[R] QuotSMulTop z ↥N :=
   (quotEquivOfEq _ _ (by
-    rw [← map_lsmul_eq_smul, TauCeti.comap_subtype_map_lsmul,
-      TauCeti.range_lsmul_eq_smul_top])).restrictScalars R
+    rw [← ideal_span_singleton_smul, Submodule.comap_subtype_smul,
+      ideal_span_singleton_smul])).restrictScalars R
 
 /-- A completed polynomial submodule is finite over power series once its
 first quotient is finite over the coefficients. -/

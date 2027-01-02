@@ -79,9 +79,10 @@ private theorem comap_start (hm : ε * x (v i) = m) :
   · rw [neg_zero]
   · have e := map_smulOfUnit_transverseRayLattice j i he ha hex n hu (-(m : ℤ)) 1
     rw [zpow_one, one_smul, hm, neg_add_cancel] at e
-    rw [← e, ProjectiveLattice.toSubmodule_map]
-    apply SetLike.coe_injective
-    rw [coe_coordinate_smul, coe_restrictScalars, coe_restrictScalars, map_coe, ← Set.image_smul]
+    rw [← e, ProjectiveLattice.toSubmodule_map,
+      Submodule.smul_restrictScalars_of_forall (coordinate R V) (unitX : R⸨X⸩ˣ)
+        (fun w ↦ coordinate_apply w),
+      Submodule.pointwise_smul_def]
     rfl
 
 /-- For either end, the original boundary flag is equivalent to a unique

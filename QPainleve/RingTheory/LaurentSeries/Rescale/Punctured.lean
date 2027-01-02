@@ -9,8 +9,8 @@ public import QPainleve.RingTheory.LaurentSeries.Rescale.Completion
 public import QPainleve.RingTheory.LaurentSeries.Polynomial.Punctured
 import QPainleve.RingTheory.LaurentSeries.Polynomial.Variable
 import TauCeti.Algebra.Algebra.IsUnit
-import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
+import TauCeti.Algebra.Module.LocalizedModule.ChangeSource
 
 /-! # Naturality of punctured expansions under rescaling -/
 
@@ -45,24 +45,24 @@ theorem rescaleLaurentCompletion_puncturedExpansion
   let b : W →ₛₗ[σ] puncturedCompletion R V := j.puncturedExpansion.comp g
   have hres (z) : (f.rescaleLaurentCompletion.restrictScalarsₛₗ (τ := σ) he) z =
       f.rescaleLaurentCompletion z := restrictScalarsₛₗ_apply he _ z
-  have hact (r : R[X]) (z : puncturedCompletion R V) :
-      algebraMap R[X] R⸨X⸩ (σ r) • z = σ r • z := IsScalarTower.algebraMap_smul R⸨X⸩ (σ r) z
-  let m₀ : Module R[X] (puncturedCompletion R V) := inferInstance
-  let m : Module R[X] (puncturedCompletion R V) :=
-    Module.compHom _ ((algebraMap R[X] R⸨X⸩).comp σ)
-  let a' := @LinearMap.toLinearMapOfCompHom _ _ _ _ _ _ _ _ _ _ m₀ m a hact
-  let b' := @LinearMap.toLinearMapOfCompHom _ _ _ _ _ _ _ _ _ _ m₀ m b hact
-  have hEq : a' = b' := by
-    refine IsLocalizedModule.ext (.powers (X : R[X])) i (fun s ↦ ?_) (LinearMap.ext fun y ↦ ?_)
-    · have hu := ((laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers s).map (rescale q)
+  have : IsLocalizedModule (.powers (X : R[X])) (LinearMap.id : W →ₗ[R[X]] W) :=
+    ⟨IsLocalizedModule.map_units i, fun w ↦ ⟨(w, 1), one_smul _ _⟩, fun h ↦ ⟨1, congrArg _ h⟩⟩
+  have hi : Function.Bijective (LocalizedModule.map (.powers (X : R[X])) i) :=
+    (IsLocalizedModule.comp_iff_bijective_localizedMap (.powers (X : R[X])) i
+      (LinearMap.id : W →ₗ[R[X]] W)).mp (by simpa only [id_comp] using ‹IsLocalizedModule _ i›)
+  have hEq : a = b := (IsLocalizedModule.bijective_semilinearPrecomp_of_bijective_smul
+    (.powers (X : R[X])) i σ hi fun s ↦ by
+      have hu := ((laurentSeries_isUnit_algebraMap_X (R := R)).algebraMap_powers s).map (rescale q)
       rw [he] at hu
-      refine (Module.End.isUnit_iff _).mpr ?_
-      change Function.Bijective fun z : puncturedCompletion R V ↦ algebraMap R[X] R⸨X⸩ (σ s) • z
-      rw [← hu.unit_spec]
-      exact (MulAction.toPerm (β := puncturedCompletion R V) hu.unit).bijective
-    · simp only [a', b', comp_apply, coe_toLinearMapOfCompHom, a, b, hres,
-        puncturedExpansion_apply, h, rescaleLaurentCompletion_tmul, map_one, rescaleCompletion_of]
-  simpa only [a', b', coe_toLinearMapOfCompHom, a, b, comp_apply, hres] using
-    LinearMap.congr_fun hEq x
+      have hsmul : (fun z : puncturedCompletion R V ↦ σ s • z) =
+          fun z : puncturedCompletion R V ↦ hu.unit • z := by
+        ext z
+        rw [Units.smul_def, hu.unit_spec, IsScalarTower.algebraMap_smul]
+      rw [hsmul]
+      exact (MulAction.toPerm (β := puncturedCompletion R V) hu.unit).bijective).injective <| by
+    ext y
+    simp only [a, b, comp_apply, hres, puncturedExpansion_apply, h,
+      rescaleLaurentCompletion_tmul, map_one, rescaleCompletion_of]
+  simpa only [a, b, comp_apply, hres] using LinearMap.congr_fun hEq x
 
 end LinearMap
